@@ -1,0 +1,568 @@
+{
+ "repo": "coddingtonbear/obsidian-local-rest-api",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1795747086000,
+ "releases": [
+  {
+   "tag": "5.6.0",
+   "name": "5.6.0",
+   "publishedAt": "2026-11-27T02:38:06Z",
+   "prerelease": false,
+   "notes": "This release fixes a path traversal hole that could let an API client read and write files outside your vault (GHSA-h363-vqpq-479g), and now requires Obsidian 1.15.1. It also shows the settings page in Chinese when Obsidian is set to Chinese, and tells you when a server can't start because its port is taken instead of failing silently.\n\n## At a glance\n\n**Features**\n- **Settings page in Chinese** — the settings page was English-only\n\n**Bug fixes**\n- **`..` paths could reach a folder named `vault` outside the vault** — the containment check could be fooled by a path that climbed out and came back in under that name\n- **A port conflict stopped the server with no explanation** — most often hit with the plugin enabled in two open vaults\n- **API key comparison leaked timing** — the key check stopped at the first wrong character\n\n---\n\n## Features\n\n### Settings page in Chinese: the settings page was English-only\n\nThe settings page now follows Obsidian's language setting. When Obsidian is set to Chinese, every label, description and warning on it is shown in Simplified Chinese; Traditional Chinese settings get the Simplified strings too until a separate translation exists. Any string that hasn't been translated falls back to English rather than showing a blank. (#399; thanks @kmizmal!)\n\n## Bug fixes\n\n### `..` paths could reach a folder named `vault` outside the vault\n\n**The problem:** The plugin checked that a path stayed inside the vault by resolving it against a stand-in root named `/vault`. Resolving can't climb above `/`, so `../vault/x.md`, `../../vault/x.md` and `a/../../vault/x.md` all came out as `/vault/x.md` and passed the check. Obsidian then joined the original path onto your real vault directory, which put it in a folder named `vault` *next to or above* your vault. A client holding your API key could read, create, overwrite, delete, move and copy files there. If a folder above your vault is itself named `vault` (for example `~/vault/Notes`), the same trick also got past the guard on Obsidian's configuration directory, which means a client could replace another plugin's code.\n\nThis was reported privately and has been reproduced in testing. The precondition is a folder named `vault` somewhere above (or beside) your vault; if there isn't one, these paths were already refused. (GHSA-h363-vqpq-479g; thanks @kyanagisawa-dev for the report!)\n\n**What's new:** Any path containing a `..` segment is now refused with a `400` (error code `40021`), on every REST endpoint, every MCP tool and signed URLs, including the `Destination` of `MOVE` and `COPY`. That includes paths like `notes/../a.md` that would have resolved back inside the vault; see *Breaking changes* below. On top of that, the plugin now requires Obsidian 1.15.1, whose file adapter refuses `..` paths on its own, so there are two independent checks in the way instead of one. (#407)\n\n### A port conflict stopped the server with no explanation\n\n**The problem:** When a server couldn't bind its port, the error went uncaught and the API simply didn't start, with nothing shown to you. Ports are a per-vault setting and every vault starts on 27124 (HTTPS) and 27123 (HTTP), so the easiest way to hit this was enabling the plugin in a second vault while the first was open.\n\n**What's new:** A server that can't bind now shows a notice naming the port and the reason: the port is already in use (possibly by this plugin in another vault), needs elevated privileges, or the binding host isn't an address on this machine. The same reason appears next to the server under **Settings → Local REST API → Server status**, and updates when you change the port. Choose a different port in one of the vaults to fix it. The plugin never changes a port on its own, since tools that talk to it may expect the defaults. (#398; thanks @BozhengLong!)\n\nObsidian doesn't show notices for a window that isn't focused, so if several vaults open at startup, the one in the background may only show the reason in its settings and the developer console.\n\n**Also fixed**\n\n- The API key check compared the key character by character and stopped at the first mismatch, so a client that could time responses precisely enough could learn how much of a guessed key was right. The comparison now takes the same time whatever the guess, which together with the throttle on wrong keys added in 5.4.0 closes that off. (#394; thanks @ChristophPfeuffer!)\n\n---\n\n## Breaking changes and migration\n\n**What changed:** Two things, both part of the path traversal fix above.\n\n- **Obsidian 1.15.1 or later is required.** On older versions, Obsidian won't offer you this update.\n- **Paths containing `..` are refused**, even ones that stay inside the vault. `notes/../a.md` used to be read as `a.md`; it's now a `400` with error code `40021`. This applies to signed URLs too.\n\n**You are affected if you...**\n\n- run an Obsidian version older than 1.15.1, or\n- have a script or tool that builds vault paths by joining relative pieces and sends them without normalizing them first.\n\n**Not affected:** anyone sending the paths Obsidian itself uses. No path Obsidian produces contains `..`, and paths from `GET /vault/`, search results or the document map are all already normalized.\n\n**What to try first:**\n\n- On an older Obsidian: update Obsidian, then the plugin.\n- If a tool starts getting `40021`: normalize the path before sending it (resolve the `..` yourself, so `notes/../a.md` becomes `a.md`).\n\nThere's no setting to turn the `..` refusal off, since that's the fix."
+  },
+  {
+   "tag": "5.5.2",
+   "name": "5.5.2",
+   "publishedAt": "2026-10-17T16:23:52Z",
+   "prerelease": false,
+   "notes": "Re-release of 5.5.1 with a complete package-lock.json. The 5.5.0 and 5.5.1 lockfiles listed only one platform's esbuild binary, which npm 11 rejects as out of date and which failed Obsidian's post-release source review; the plugin's code is otherwise identical to 5.5.0.\n\n- Fixes the incomplete npm lockfile shipped with 5.5.0 and 5.5.1."
+  },
+  {
+   "tag": "5.5.1",
+   "name": "5.5.1",
+   "publishedAt": "2026-10-17T16:11:19Z",
+   "prerelease": false,
+   "notes": "Re-release of 5.5.0 with a corrected package-lock.json. The 5.5.0 lockfile still recorded the previous version, which failed Obsidian's post-release source review; the plugin's code is otherwise identical to 5.5.0.\n\n- Fixes the out-of-date npm lockfile shipped with 5.5.0."
+  },
+  {
+   "tag": "5.5.0",
+   "name": "5.5.0",
+   "publishedAt": "2026-10-17T03:14:09Z",
+   "prerelease": false,
+   "notes": "This release makes every write able to say \"only if nobody else changed this first,\" so two clients editing the same note can no longer silently overwrite each other, and puts limits on simple search so a query full of common words can't return megabytes of results into an MCP client's context.\n\n---\n\n## Features\n\n### Conditional writes: two clients writing the same note could silently lose one of the writes\n\n**The problem:** Only `PATCH` could be made conditional (through the instruction's `ifMatch`). `PUT`, `POST`, `DELETE`, `MOVE` and `COPY` always went through, so if two clients each read a note and wrote their edited copy back, the second write replaced the first one and nobody was told. The only workaround was to re-read the note right before writing and hope nothing changed in between. (#379)\n\n**What's new:** Every write to a file now accepts `If-Match` and `If-None-Match`, on `/vault/{path}` and `/active/`, including writes aimed at a heading, block or frontmatter field. When the precondition doesn't hold, the response is a `412` (error code `41200`) and nothing is written.\n\n```bash\n# Read the note; the ETag response header is its current version\ncurl -i -H \"Authorization: Bearer $KEY\" https://127.0.0.1:27124/vault/notes/todo.md\n# => ETag: \"a1b2c3\"\n\n# Write it back only if nobody has changed it since\ncurl -X PUT -H \"Authorization: Bearer $KEY\" -H 'If-Match: \"a1b2c3\"' \\\n     -H \"Content-Type: text/markdown\" --data-binary @todo.md \\\n     https://127.0.0.1:27124/vault/notes/todo.md\n# => 204 with the new version in ETag, or 412 and nothing written\n```\n\nThere's one version token for a file everywhere you see one: the `ETag` on a `GET` of the file (or a section of it), the `version` in a document map, the new `version` field in note JSON, and a PATCH instruction's `ifMatch` are all the same value. `PUT`, `POST` and `PATCH` answer with the new version, so you can chain edits without reading the note again, and `If-None-Match: *` makes a write create-only. A `GET` with a matching `If-None-Match` gets a `304`.\n\nWrites made through the API are now queued per file, so two clients holding the same version can't both pass the check before either one writes. That queue only covers writes made through this API. Edits made in Obsidian's editor or by sync plugins aren't part of it, but they do change the file's version, so a conditional write will still notice them.\n\nTwo limits to know about: a note's HTML rendering and its note JSON keep their old, non-matching `ETag`, because they also depend on other files through embeds and backlinks (read note JSON's `version` field instead). And on `MOVE` and `COPY`, the precondition applies to the source; whether the destination may be replaced is still decided by `Allow-Overwrite`.\n\nOver MCP, `vault_write`, `vault_append`, `vault_delete`, `vault_move` and `vault_copy` take an `ifMatch` argument, `vault_write` and `vault_append` also take `ifNoneMatch: \"*\"`, `vault_read` returns `version`, and the write tools return the new one. (#383; thanks @ErikEvenson for the proposal!)\n\n### Simple search limits: one search could return more than a model's whole context window\n\n**The problem:** `POST /search/simple/` and the `search_simple` MCP tool returned every match in every matching file. Obsidian's simple search matches each word of the query separately, so a query containing a common word like \"the\" matches almost everywhere. In the report that prompted this, one `search_simple` call returned 3,159 matches across just nine files, about 1.4 MB of JSON. That was larger than the model's entire context window, and because the result was saved in the conversation, every retry failed the same way. Lowering `contextLength` didn't help much, because the number of matches stayed the same. (#384)\n\n**What's new:** Simple search takes two new limits:\n\n- `maxResults` keeps only the highest-scoring files.\n- `maxMatchesPerFile` keeps the first matches in each file, in document order.\n\nEach result now has a `totalMatches` count, so you can compare it with the length of `matches` to see what was left out, and the REST response has a `Total-Results` header giving how many files matched in all.\n\nOn REST, there's no limit unless you ask for one, so existing scripts get the same results they always have. The new parameters are strict, though: anything other than a single positive integer is a `400` (error code `40090`), because a typo that silently returned everything would be exactly the problem the limits are there to prevent.\n\nOver MCP, `search_simple` now defaults to 20 files and 10 matches per file, and `contextLength` can be at most 500. When anything was left out, a second text block starting `[Search results limited:` says how much and how to see more. The first block is still the same JSON array. (#387; thanks @chagwood for the report!)\n\nIf you have an MCP client that needs every match, pass a larger `maxResults` or `maxMatchesPerFile`. For more than 500 characters around a match, use `vault_read` on the file that matched. And if your client joins all of a result's text blocks together before parsing it, read only the first block from `search_simple`. REST callers and the other MCP tools aren't affected."
+  },
+  {
+   "tag": "5.4.0",
+   "name": "5.4.0",
+   "publishedAt": "2026-10-06T01:37:46Z",
+   "prerelease": false,
+   "notes": "This release adds a new `state` section to `GET /` so clients can tell whether Obsidian has finished indexing, and fixes some security problems including a vulnerability that allowed an *authenticated* client to write into your vault's configuration folder (`.obsidian`), which could allow that client to alter the code of running Obsidian plugins.\n\n## At a glance\n\n**Features**\n- **Server state on `GET /`** — clients had no way to tell whether Obsidian was still indexing links\n- **Failed authentication is throttled** — nothing limited how quickly a client could guess at the key\n\n**Bug fixes**\n- **Configuration directory is off-limits** — the API could change Obsidian's plugins and settings, not only your notes (GHSA-66m9-r757-qvq7)\n- **Certificate serials** — about 1 in 60 generated certificate pairs was malformed\n- **Search and empty fields**, **re-registering extensions** — two gaps in the documentation\n\n---\n\n## Features\n\n### Server state: there was no way to tell whether Obsidian had finished indexing links\n\n**The problem:** Backlinks, outgoing links, and unresolved links come from Obsidian's metadata cache, which fills in over time after Obsidian starts or a batch of files changes. A client reading links had no way to know whether it was reading a finished index or one that was still being built. The only signal was the cache's `resolved` event, and that fires every time Obsidian's resolver queue drains — many times before indexing is actually done.\n\n**What's new:** An authenticated `GET /` now includes a `state` section with what the plugin has observed about the cache:\n\n```json\n\"state\": {\n  \"metadataCache\": {\n    \"listeningSince\": \"2026-10-03T21:02:34.788Z\",\n    \"lastResolvedAt\": null,\n    \"lastActivityAt\": \"2026-10-03T21:03:20.804Z\"\n  }\n}\n```\n\nIndexing in progress looks like recent activity; done looks like quiet. The plugin doesn't try to decide for you when \"quiet\" is quiet enough, because Obsidian doesn't give it a reliable way to know. A vault that was already indexed before the plugin loaded never fires anything at all, which is why `listeningSince` is there: \"never resolved, but listening for a while\" is as good as done. Unauthenticated callers don't see this section, since these timestamps reveal when the vault's owner was last active.\n\nThe same document is available to MCP clients as a new `server-status` resource at `obsidian://local-rest-api/status`.\n\nOther plugins can add their own namespaces to `state` with a new `addState` method on the extension API (API version 4). Each extension's state is read in parallel within a shared time budget (100 ms by default, adjustable under *Advanced settings*); one that is slow, throws, or returns something that isn't a JSON object is reported as `null` without affecting anything else in the response. If you're writing an extension, remember to update the `obsidian-local-rest-api` types package to pick up `addState`. (#327, #375)\n\n### Failed authentication is throttled: nothing limited how fast a client could guess at the API key\n\n**The problem:** A client could present wrong API keys as fast as the server would answer. The generated key is long enough that this wasn't a practical attack on its own, but the key can be replaced with one you choose and the server can be bound to `0.0.0.0`, and either of those makes unlimited guessing a real risk. `GET /` was the cheapest place to guess, since it answers `200` either way and just reports whether you were authenticated.\n\n**What's new:** After ten wrong credentials (a wrong API key, or an invalid, expired, or already-used signed URL) from the same source within a minute, further wrong credentials get `429` (error code `42901`) with a `Retry-After` header until the minute is up. Requests with a correct key or a valid signed URL are never counted or delayed, and neither are requests that present no credential at all. (#374)\n\n## Bug fixes\n\n### The configuration directory is now off-limits by default: the API could change Obsidian's plugins and settings, not only your notes\n\nThe API key belongs to the vault's owner, and the API treated everything inside the vault the same way, including Obsidian's configuration directory. That meant anything holding the key could read and change Obsidian's settings and installed plugins as well as your notes, including installing a plugin and having it run on the next reload. For someone managing their own setup through the API, that can be exactly what they want. It's a lot more reach than most people intend to give an AI agent or script they've handed the key to just for working with notes. It matters most if that agent can be steered by text it reads (prompt injection), or if you'd rather the key stored in this plugin's own `data.json` not be readable through the API.\n\nThe API now leaves the configuration directory alone by default, across REST endpoints (`403`, error code `40321`), MCP tools, and signed URLs. It respects a relocated configuration directory, and it recognizes alternate spellings that reach the same directory on case-insensitive or Windows filesystems. If you manage your Obsidian configuration through the API on purpose, turn on \"Allow access to the configuration directory\" under *Advanced settings* to restore the previous behavior. (GHSA-66m9-r757-qvq7, #372)\n\n### Certificate serials: about 1 in 60 generated certificate pairs was malformed\n\nThe self-signed certificate's serial number sometimes started with a zero byte, which isn't valid DER. Strict parsers, such as Go's, reject a certificate like that. Since each generation produces both a CA and a certificate, about 1.6% of generations were affected. Serials now always start with a nonzero byte. A certificate you already have keeps its serial until you regenerate it, so if a strict client has been refusing to connect, regenerating the certificate in settings (and trusting the new one) will fix it. (#378)\n\n**Also fixed**\n\n- The documentation didn't mention that a search query selecting a value, like `{\"var\": \"frontmatter.aliases\"}`, drops notes where that value is empty (`[]`, `{}`, `\"\"`) exactly as it drops notes without the field. The search docs and the `search_query` MCP tool now explain this and show how to use `missing` to test whether a field is present. (#371, #376; thanks @ErikEvenson!)\n- The extension docs never mentioned that an extension has to register again each time this plugin reloads, so an extension that registered only once started answering `404` after the plugin was updated or re-enabled, with no error. The README now has a section showing how to re-register on the `obsidian-local-rest-api:loaded` event. (#377)\n- The `GET /` schema documented its first field as `ok`; it is actually `status`, and the schema now says so. (#375)"
+  },
+  {
+   "tag": "5.3.1",
+   "name": "5.3.1",
+   "publishedAt": "2026-09-28T11:34:05Z",
+   "prerelease": false,
+   "notes": "Re-rolls 5.3.0 with a freshly resolved package-lock.json; 5.3.0's lockfile\nwas regenerated on top of already-installed packages, so it didn't pick up\nany dependency updates. The plugin itself is otherwise identical to 5.3.0.\n\n- Updates bundled dependencies to their latest compatible releases,\n  including the MCP SDK's zod (4.4.3 → 4.6.5), hono (4.12.33 → 4.13.10), express\n  (4.22.2 → 4.22.3), and jose (6.2.3 → 6.2.12).\n- Updates the 1.x to 2.x migration guide to cover heading re-leveling. (#370)"
+  },
+  {
+   "tag": "5.3.0",
+   "name": "5.3.0",
+   "publishedAt": "2026-09-27T21:03:10Z",
+   "prerelease": false,
+   "notes": "This release is mostly about two things: you can now follow what happens in your vault as a live stream of events, and plugins that extend this one can do a lot more than add routes and simple tools. There are also three small fixes, none of which were reported from the wild.\n\n## At a glance\n\n**Features**\n\n- **Event streams** — find out when a note changes without polling for it\n- **Sub-resources under a note** — an extension couldn't serve anything under `/vault/`\n- **Full MCP results, resources, and prompts** — an extension's tool could only return JSON text\n- **Extension routes in the OpenAPI spec** — an extension's routes were invisible to docs and generated clients\n- **Extension events** — an extension's own events can be streamed too\n- **`/openapi.json`** — the spec as JSON, alongside the YAML\n\n**Bug fixes**\n\n- **Public routes could sit under the plugin's own prefixes** — ahead of the API key check\n- Two smaller fixes\n\n---\n\n## Features\n\n### Event streams: the only way to find out a note had changed was to ask again\n\n**The problem:** The API could tell you what a note looked like right now, and nothing else. If you wanted to react to a note being created, renamed, or having its frontmatter changed, you polled: list or search on a timer, compare against what you saw last time, and accept that anything which happened and un-happened between two polls was invisible to you.\n\n**What's new:** You can follow one of Obsidian's own events as a [Server-Sent Events](https://html.spec.whatwg.org/multipage/server-sent-events.html) stream. It takes two steps, because a browser's `EventSource` can only make a `GET`, and a `GET` has no body to carry a filter:\n\n```sh\n# 1. Subscribe to notes under journal/ being modified\ncurl -X POST -H \"Authorization: Bearer <your-api-key>\" \\\n  -H \"Content-Type: application/vnd.olrapi.jsonlogic+json\" \\\n  -d '{\"glob\": [\"journal/*\", {\"var\": \"path\"}]}' \\\n  https://127.0.0.1:27124/events/vault/modify/\n\n# 2. Follow the stream, using the \"url\" from the response\ncurl -N \"<url>\"\n```\n\nThe filter is optional, and it's the same JsonLogic that `/search/` takes, `glob` and `regexp` included. With signed URLs turned on the URL that comes back is signed, so whatever follows the stream doesn't need your API key. For agents, the `events_get_listener_url` MCP tool does both steps and hands back a ready-to-run `curl` command.\n\nThese are the events that can be streamed:\n\n| Emitter | Events |\n|---|---|\n| `vault` | `create`, `modify`, `delete`, `rename` |\n| `metadataCache` | `changed`, `deleted`, `resolve`, `resolved` |\n| `workspace` | `file-open`, `active-leaf-change`, `layout-change` |\n\nEach message carries the path and the file's NoteJson (the same shape `/search/` evaluates), plus a few fields specific to the event, like `oldPath` on a rename. Note content is sent only when your filter reads `file.content`. Events whose payloads are keystrokes, clipboard data, or UI objects (`editor-change`, `editor-paste`, the menu events, and so on) are left out on purpose.\n\nSome limits worth knowing about:\n\n- *Nothing is replayed*: each message's `id` is `<epoch>-<counter>`, and a new epoch or a gap in the counter means you missed something. It doesn't get re-sent.\n- *Expiry only stops new streams*: a stream URL expires after the signed-URL lifetime (or `?ttl=<seconds>`), but a stream opened before then stays open.\n- *16 streams at once*: that's the cap across all subscriptions.\n- *A stream URL is a capability*: anyone holding one sees the path and metadata of every event its filter matches, so treat it like the notes themselves.\n\nIf what you want is \"a note's frontmatter changed\", use `metadataCache` `changed` rather than `vault` `modify`. The latter fires before Obsidian has re-read the file's metadata.\n\n### Sub-resources under a note: an extension couldn't serve anything under `/vault/`\n\n**The problem:** Routes added with `addRoute` are mounted after the plugin's own, so a request for `/vault/Notes/draft.md/comments/` was claimed by the `/vault/*` handler, which treated `comments` as an unknown target type and answered with an error before the extension's router ever ran. An extension that wanted to hang something off of a note had to put it somewhere else and carry the note's path some other way.\n\n**What's new:** From extension API version 3, `addVaultSubresource(name)` returns a router that serves `/vault/<note>/<name>/...` for every note, and `/active/<name>/...` for the active one:\n\n```ts\nconst comments = api.addVaultSubresource(\"comments\");\ncomments.get(\"/:id\", (req, res) => {\n  const { vaultFile } = req as VaultSubresourceRequest;\n  // GET /vault/Notes/draft.md/comments/a1f3 arrives here as GET /a1f3\n});\n```\n\nThe plugin resolves the note before your router runs, so your router only ever sees notes that exist, and a request it doesn't answer carries on to the plugin's own handlers. Requests need the API key; a signed URL never reaches a sub-resource. `heading`, `block`, and `frontmatter` are reserved, and a name can only be held by one extension at a time.\n\n### Full MCP results, resources, and prompts: an extension's tool could only return JSON text\n\n**The problem:** Whatever an extension's `addMcpTool` callback returned was JSON-encoded into a single text block. That ruled out returning an image, returning `structuredContent` with an `outputSchema`, and returning an `isError` result that tells the model a call failed in a way it can recover from. Tools were also the only thing an extension could register: no resources, no prompts.\n\n**What's new:** From extension API version 3, `addMcpTool` also accepts a definition object, and that form's callback returns the complete MCP result, which reaches the client unchanged:\n\n```ts\napi.addMcpTool({\n  name: \"comments_count\",\n  description: \"Count the comments on a note\",\n  inputSchema: { path: z.string() },\n  outputSchema: { count: z.number() },\n  callback: async ({ path }) => {\n    const count = await countComments(path as string);\n    return {\n      content: [{ type: \"text\", text: `${count} comments` }],\n      structuredContent: { count },\n    };\n  },\n});\n```\n\n`addMcpResource`, `addMcpResourceTemplate`, and `addMcpPrompt` cover the rest. Clients that are already connected are told when these lists change. The original four-argument `addMcpTool` works exactly as it did.\n\n### Extension routes in the OpenAPI spec: an extension's routes were invisible to anything built from the spec\n\n**The problem:** `/openapi.yaml` was a file baked in at build time. An extension's routes never appeared in it, so they were also missing from the docs viewer, from generated clients, and from the `openapi-spec` resource an MCP client reads to learn the API.\n\n**What's new:** From extension API version 3, `addOpenApiDescription` takes the `paths`, `components`, and `tags` an extension's routes need and merges them into the published spec. Each path an extension contributes is marked with an `x-obsidian-extension` field naming it, so you can tell the plugin's operations from an extension's. A description that declares a path, component, or tag which already exists is refused rather than merged over the top of the existing one.\n\nThe plugin can't check a description against the routes an extension actually registered, so the description is only as accurate as its author made it.\n\n### Extension events: an extension's own events can be streamed too\n\n**What's new:** From extension API version 3, `addStreamableEvent` adds one of an extension's events to the event streams above, under the extension's plugin id: `POST /events/<plugin id>/<event>/`. The extension supplies the function that turns the event's arguments into what the stream sends, so what gets exposed is the extension's decision.\n\n### `/openapi.json`: the spec as JSON\n\n**What's new:** `/openapi.json` serves the same document as `/openapi.yaml`, for tools that would rather not parse YAML. Like the YAML, it needs no API key.\n\n---\n\n## Bug fixes\n\n### Public routes could sit under the plugin's own prefixes\n\n**The problem:** Routes added with `addPublicRoute` are answered before the API key is checked. That's the point of them, but nothing stopped an extension from registering one at `/vault/*`, or at a pattern like `/:anything/*` that matches it, and such a route would have answered requests for the plugin's own endpoints with no authentication at all. Only a handful of exact paths were refused.\n\nI haven't seen an extension do this. It would have taken an installed plugin to do it, and an installed plugin can already do whatever it likes, so this is a guard against a mistake more than against an attack.\n\n**What's fixed:** `addPublicRoute` now throws for a path under any prefix the plugin serves (`/vault/`, `/active/`, `/search/`, `/commands/`, `/events/`, `/mcp/`, `/open/`, `/tags/`), in any letter case, and for a path whose first segment is a pattern rather than a literal.\n\n**You are affected if** your extension registers a public route whose first segment is a parameter, wildcard, or group, or which has a `|` outside of a group. It'll now throw when it registers. Start the path with a literal segment, such as your plugin's id.\n\n**Not affected:** authenticated routes added with `addRoute`, vault sub-resources, and public routes that already start with a segment of their own.\n\n**Also fixed**\n\n- An extension could register an MCP tool named `vault_get_download_url`, `vault_get_upload_url`, or `events_get_listener_url` while signed URLs were turned off, and turning them on afterward would fail. Those names are now reserved whatever the setting is. This was found in review, and hasn't been seen in the wild. (#369)\n- The `Events` and `Tags` tags were used by operations in the OpenAPI spec but missing from its list of tags, so a docs viewer that groups by declared tags could misplace those sections. (#368)"
+  },
+  {
+   "tag": "5.2.0",
+   "name": "5.2.0",
+   "publishedAt": "2026-09-21T23:37:56Z",
+   "prerelease": false,
+   "notes": "This release is mostly about getting files that aren't markdown in and out of your vault. An agent can now actually look at an image in your notes instead of being handed a wall of base64, and anything else moves over a signed, expiring link rather than through the conversation. Alongside that: a path traversal in the MCP tools is fixed (GHSA-j9qv-qgpv-345g), and the HTTPS certificate the plugin generates now works in Firefox, which it never has.\n\n## At a glance\n\n**Features**\n\n- **Images an agent can see** — `vault_read_binary` returns a real image, not base64 text\n- **Signed URLs** — move a file's bytes without putting them in the conversation\n- **`Content-Location` on targeted routes** — find out which file your URL actually resolved to\n- **Readable response headers in browsers** — sessionful MCP works from JavaScript at all\n- **Cached backlinks index** — one graph walk per change instead of one per read\n- **MCP revision 2026-07-28** — served on SDK v2, with older clients still working\n\n**Bug fixes**\n\n- **MCP tools could write outside your vault** — `vault_write` accepted `../../escape.md` (GHSA-j9qv-qgpv-345g)\n- **`vault_read` silently destroyed attachments** — reading a PNG as text, then writing it back, ate the file\n- **Firefox rejected the generated certificate** — the plugin served a CA certificate where a leaf belongs\n- Three smaller fixes\n\n---\n\n## Features\n\n### Images an agent can see: an attachment could only reach a model as base64 text\n\n**The problem:** MCP had no way to hand a model a picture. Reading an attachment meant getting its bytes back as base64 inside a text block — roughly 0.4 tokens per byte, so a multi-megabyte photo was hundreds of thousands of tokens, and after all that the model still couldn't see the image. It had a base64 string.\n\n**What's new:** `vault_read_binary` returns a raster image as an MCP `image` block, downscaled on Obsidian's own canvas to fit 1568px on its long edge, with a short text block giving the path, MIME type, size, and dimensions. That same multi-megabyte photo is now a couple of thousand tokens and the model can look at it. SVGs skip the canvas entirely and come back as their source text, byte-for-byte what's in the vault, so the model reads the markup directly. This closes #205.\n\nAnything that isn't an image comes back as a link to a signed download URL, so its bytes never enter the conversation at all. With signed URLs turned off, a file under 512 KiB is embedded directly and larger ones are refused with a pointer at the REST endpoint. `as: \"bytes\"` and `as: \"link\"` override the default either way.\n\n### Signed URLs: getting a file in or out of the vault meant routing every byte through the API client\n\n**The problem:** Every read and write went through the bearer token, which meant the bytes had to travel through whatever was holding that token. For an agent, that's the conversation. There was no way to say \"here is a link to this file\" and let something else do the transfer.\n\n**What's new:** `GET` and `PUT /vault/<path>` now accept a time-limited, HMAC-signed URL in place of the `Authorization` header, and two MCP tools mint them: `vault_get_download_url` and `vault_get_upload_url`. Each comes with a ready-to-run `curl` command. An upload URL is single-use.\n\nThis is on by default. A signed link is a capability — anyone holding it can use it until it expires — so there's an **Enable signed URLs** setting to turn the whole thing off, which also unregisters the two tools, and a configurable TTL.\n\n### `Content-Location` on targeted routes: a URL with a target embedded in it was ambiguous, and nothing told you how it resolved\n\n**The problem:** `/vault/notes/log.md/heading/Today` could mean the `Today` section of `notes/log.md`, or a file literally named `notes/log.md/heading/Today`. The server resolves it by walking backwards down the path until it finds a real file, but nothing in the response said which way that went. You could write to a section and not know which file you'd written to.\n\n**What's new:** `GET`, `PUT`, `POST`, and `PATCH` on `/vault/{filename}` set `Content-Location` to the vault-relative path the URL resolved to whenever the URL embedded a target. It's percent-encoded per path segment, so a filename containing `#`, `?`, `,` or a space survives the round trip and can be pasted straight back into a request URL.\n\nWhole-file requests don't get the header, and neither does header-based targeting (`Target-Type`/`Target`) — in both cases you named the file yourself, so there's nothing to report.\n\n### Readable response headers in browsers: JavaScript clients couldn't read anything this API tells them\n\n**The problem:** Both CORS configurations set `methods` and nothing else, and the `cors` package omits `Access-Control-Expose-Headers` entirely when `exposedHeaders` is unset. A browser client could read only the seven CORS-safelisted response headers. Everything this API sets to tell you something was on the wire, readable by `curl`, and invisible to JavaScript.\n\nThe sharp edge was `Mcp-Session-Id`: the MCP SDK's own client reads it off the response to complete a handshake, and got `null`. Sessionful MCP could not work from a browser at all. `Content-Location`, `Markdown-Patch-Warnings`, `ETag`, `Content-Disposition`, `Deprecation`, and `X-Response-Time` were all degraded more quietly.\n\n**What's new:** Both routers expose their response headers, so browser clients — including this project's own web extension — can read them.\n\n### Cached backlinks index: every single-note read walked the entire vault link graph\n\n**The problem:** Asking for one note's metadata — `GET /vault/<path>` with `Accept: application/vnd.olrapi.note+json`, or the MCP `vault_read` tool — walked all of `resolvedLinks` and every target inside it, kept the one entry it needed, and threw the rest away. The bulk search path had always passed a prebuilt index through its loop; the single-note paths never did.\n\n**What's new:** The index is memoised and rebuilt only when Obsidian reports the link graph has moved. Bulk callers can still pass their own snapshot, so every row of a result set describes the same moment even if the graph shifts mid-loop.\n\n### MCP revision 2026-07-28: the served protocol revision predated SDK v2\n\n**What's new:** The [July 28, 2026 specification](https://modelcontextprotocol.io/specification/2026-07-28) is served through the official TypeScript SDK v2, with `server/discover`, per-request protocol metadata, and modern Streamable HTTP validation. The sessionful legacy path is kept alongside it — `Mcp-Session-Id`, GET/DELETE lifecycle, and `tools/list_changed` notifications — so initialization-based clients keep working. A client asking for an unsupported revision gets a `-32022` naming the ones that are supported.\n\n---\n\n## Bug fixes\n\n### MCP tools could write outside your vault (GHSA-j9qv-qgpv-345g)\n\n**The problem:** The MCP `vault_write` tool accepted a `path` of `../../Ausserhalb.md`, wrote two directories above the vault, and returned `{\"message\": \"OK\"}`. The advisory that reported it noted that every other mutating tool refused the same input and concluded `vault_write` was a lone regression.\n\nThat turned out not to be the story. Obsidian's Vault API isn't a sandbox, and its two halves disagree about what an out-of-vault path means — the other tools were refusing by accident, not by design, which is what decided where the fix goes.\n\n**What's fixed:** Escaping paths are refused at a single chokepoint in the vault operations layer, so every path-taking tool is covered by the same rule rather than by whichever accident happened to catch it. Tests assert that no create, write, or remove call is made at all, not merely that an error came back.\n\n**Known limitation:** this is a textual containment check, not a real-path one. A path that stays inside the vault as written can still point outside it through a symlinked folder, and Obsidian's API exposes no real-path primitive to check that with. A symlink inside your vault is something you put there deliberately, so that's a judged-acceptable gap rather than an oversight — but it is a gap.\n\n**You are affected if** you expose this plugin's MCP server to anything you don't fully trust to choose its own paths. Upgrading is the fix; there's no setting that mitigates it.\n\n### `vault_read` silently destroyed attachments\n\n**The problem:** `vault_read` decoded a file as UTF-8 and returned whatever that produced. Point it at a PNG and you got a lossy, unusable string and a result that looked successful. Write that string back through `vault_write` and the file was gone. Every step of that round trip reported success, so nothing told you the attachment had been eaten — and `vault_list` would happily lead an agent to your attachments folder.\n\n**What's fixed:** `vault_read` refuses a file whose bytes aren't valid UTF-8, and the refusal names `vault_read_binary` as the way to read it instead. The check decodes the bytes, re-encodes them, and compares — anything that doesn't survive that round trip lost data on the way in.\n\n### Firefox rejected the generated certificate\n\n**The problem:** Since the beginning, the plugin generated one self-signed certificate with `basicConstraints cA:true` and served that same certificate as the TLS leaf. RFC 5280 doesn't forbid it, but Firefox is among the verifiers that do: importing the certificate as an authority there still produced `MOZILLA_PKIX_ERROR_CA_CERT_USED_AS_END_ENTITY`. The README's \"download and trust the certificate\" advice was never achievable for Firefox users. (Fixes #338, and revisits the position taken in #270.)\n\n**What's fixed:** The plugin now generates a ten-year CA plus a one-year server certificate signed by it. The HTTPS server presents leaf plus CA, and `/obsidian-local-rest-api.crt` serves the CA, since that's what people import. Anything that trusted the old certificate as an authority validates the new chain the same way. Because there's now a CA, the server certificate renews itself on plugin load inside its last 30 days, so the yearly expiry nag is gone.\n\n**Existing installs are not regenerated automatically.** A new CA means re-importing it everywhere you trusted the old one, which is your call to make. The Certificates settings page shows a mild \"Update available\" note, and `GET /` reports `certificateInfo.regenerateReason: \"ca-used-as-leaf\"`. Your current certificate keeps working. The Certificates page also gains \"CA certificate\" and \"CA private key\" fields if you'd rather bring your own.\n\n**Also fixed**\n\n- A write to `/active/` that failed never sent a reply — the request simply hung. `redirectToVaultPath` fired its delegated call with `void`, so the outer handler resolved before the inner one finished and the rejection never reached the error handler. (#354; Thanks @ChristophPfeuffer!)\n- `simpleSearch` could slice its context window through the middle of a surrogate pair, splitting an emoji or other astral character into replacement characters. (#330, #331; Thanks @jtulak!)\n- The sample MCP configuration in the Readme no longer overflows its code block. (#325; Thanks @rca-umb!)"
+  },
+  {
+   "tag": "5.1.0",
+   "name": "5.1.0",
+   "publishedAt": "2026-08-01T00:00:43Z",
+   "prerelease": false,
+   "notes": "- Updates the plugin's settings tab to use Obsidian 1.13's declarative settings framework. Note that this raises the minimum supported Obsidian version to 1.13.1.\n  - Moves the \"How to access via REST\" and \"How to access via MCP\" instructions onto dedicated sub-pages, keeping the main settings page focused on server status and your API key.\n  - Adds copy buttons to the API key, authorization header, and connection URL displays.\n- Adds a typed, documented extension API for plugin authors, generated from a single source-of-truth module (`publicApi.d.ts`/`publicApi.js`); type-only dependencies are now declared as peers, and bundled dependencies are no longer shipped to extension consumers.\n- Fixes an issue in which a read immediately following a write could observe stale content, by routing vault writes through Obsidian's Vault API.\n- Updates @modelcontextprotocol/sdk to 1.30.0 and esbuild to 0.28.1, and patches several in-range dependency advisories.\n- Removes several unused dependencies (obsidian-dataview, uuid, minimatch, matcher)."
+  },
+  {
+   "tag": "5.0.3",
+   "name": "5.0.3",
+   "publishedAt": "2026-07-30T01:38:28Z",
+   "prerelease": false,
+   "notes": "- Fixes MCP heading targeting being unusable from clients that do not\n  resolve anyOf parameter schemas: vault_read and vault_patch now accept\n  a heading target that arrives as the JSON-encoded text of an array\n  (or \"null\" for vault_patch's document root), and the bare-string\n  rejection now explains that the client may not support anyOf-typed\n  tool parameters instead of blaming the caller. (#315; thanks\n  @yoshihiro-saita for the excellent diagnosis and @MarkDiGiovanni for\n  confirming!)"
+  },
+  {
+   "tag": "5.0.2",
+   "name": "5.0.2",
+   "publishedAt": "2026-07-24T15:15:15Z",
+   "prerelease": false,
+   "notes": "The 5.0.0/5.0.1 releases required Obsidian 1.13.1, which remains a\nCatalyst-only early-access release — leaving all community-directory\nusers pinned to plugin 4.1.7. This release lowers the minimum Obsidian\nversion to 1.8.7 so the 5.x line is installable on current stable\nObsidian. It also ends periodic-note support, which will return as a\nseparate companion plugin built on the public API extension interface.\n\n- Updates the settings tab back to the pre-1.13 imperative settings\n  API and lowers minAppVersion from 1.13.1 to 1.8.7, making 5.x\n  installable on stable-channel Obsidian. The 1.13 declarative\n  settings tab will be restored once Obsidian 1.13 is publicly\n  released.\n- Removes periodic-note support (the /periodic/ REST endpoints and\n  the periodic_note_get_path MCP tool). Periodic notes are end-of-life\n  in core; a dedicated companion plugin providing periodic-note routes\n  via the API extension interface is available via an [API extension](https://github.com/coddingtonbear/obsidian-local-rest-api-periodic-notes)."
+  },
+  {
+   "tag": "5.0.1",
+   "name": "5.0.1",
+   "publishedAt": "2026-07-24T14:40:00Z",
+   "prerelease": false,
+   "notes": "This release addresses the community plugin review feedback for 5.0.0;\nit contains no functional changes beyond those fixes.\n\n- Fixes community plugin review errors by removing all disallowed\n  eslint-disable directives (obsidianmd/ui/sentence-case,\n  @typescript-eslint/no-explicit-any, and\n  @typescript-eslint/no-misused-promises suppressions).\n- Updates the /mcp/ route to forward handler rejections to the API's\n  error-handling middleware instead of leaving them unhandled.\n- Updates json-logic-js and glob-to-regexp to standard ESM imports,\n  removing the require()-style imports flagged by the plugin review.\n- Fixes the documentation deploy workflow by installing npm\n  dependencies before building."
+  },
+  {
+   "tag": "5.0.0",
+   "name": "5.0.0",
+   "publishedAt": "2026-07-24T03:31:14Z",
+   "prerelease": false,
+   "notes": "This is a major release. The headline change is a rewrite of the section-targeting and PATCH engine ([markdown-patch](https://github.com/coddingtonbear/markdown-patch) 1.x → 2.x), which is now the default for targeted reads/writes, PATCH, and the document map. Riding alongside it are several smaller but user-visible additions that landed on `main` during the same cycle.\n\nThis document is organized by feature, but each section leads with **what was frustrating before** — the point isn't \"here's a new capability,\" it's \"here's what you no longer have to fight.\"\n\n---\n\n## Markdown Patch 2.0: the PATCH instruction format was scattered across headers, and easy to get subtly wrong\n\n**The pain:** Building a PATCH request meant assembling an instruction out of up to eight different headers (`Operation`, `Target-Type`, `Target`, `Target-Delimiter`, `Target-Scope`, `Create-Target-If-Missing`, `Reject-If-Content-Preexists`, `Trim-Target-Whitespace`) plus a body. Getting the delimiter wrong, forgetting to escape a heading that itself contained `::`, or mixing up which header controlled what, produced confusing failures — or worse, a \"successful\" write to the wrong place. There was also no way to move a section, and deleting one required a read-modify-write round trip.\n\n**What's new:** The instruction is now a single JSON object:\n\n```json\n{ \"targetType\": \"heading\", \"target\": [\"Heading 1\", \"Subheading 1:1\"], \"operation\": \"append\", \"content\": \"Hello\" }\n```\n\n- `target` is a real array — no delimiter, no escaping headings that contain `::` or `/`.\n- `operation` gains `delete` (remove a section outright) alongside `replace`/`prepend`/`append`.\n- `scope` gains `parent`, which **moves** a heading elsewhere in the document tree (with heading levels rebased automatically) via a `destination`.\n- Frontmatter values are sent as typed JSON in `value` (a string, number, list, or dict) instead of a serialized string body.\n\nIf your client can't easily produce JSON bodies — templating tools, shell scripts building a body from a variable — raw markdown/plain-text bodies are still accepted; see the [interactive docs](https://coddingtonbear.github.io/obsidian-local-rest-api/) for that mode's headers and URL-targeting details.\n\nEverything else in this document builds on top of this rewrite.\n\n## ifMatch: there was no safe way to know a file hadn't changed out from under your edit\n\n**The pain:** If a note changed between when you read it and when you patched it, your patch could silently land against stale content — no built-in way to detect the race.\n\n**What's new:** The document map now returns a `version` token (a content hash). Pass it back as `ifMatch` in a PATCH instruction (or an `If-Match` header in raw-content mode); if the file changed in the meantime, the patch fails with `412 Precondition Failed` and the file is left untouched, instead of silently applying against outdated content.\n\n## Foolproof Whitespace: appending or prepending content near a heading produced unpredictable whitespace\n\n**The pain:** Whether a naive `append` merged into the tail of the previous paragraph, created a double blank line, or landed flush against the heading depended on details of the surrounding document that were hard to reason about from the client side. Padding your own `\\n`s into `content` to compensate meant your output depended on guessing the engine's internals, and the guess could break on the next release.\n\n**What's new:** Whitespace is now **library-owned**. Your `content` is reduced to a canonical trimmed form (leading/trailing blank lines are meaningless input), and the engine supplies exactly one blank-line separator wherever inserted content faces existing body text. A naive `append`/`prepend` always lands as its own distinct block and can never accidentally merge into an existing paragraph. This also makes `replace` **byte-identical and idempotent** under retries — replacing a section with its own content is now guaranteed to be a no-op, in both \"spaced\" and \"flush\" heading styles. The accepted trade-off: `content`-scope append/prepend can no longer *continue* an existing list or paragraph — see `within`, below, for how that's still possible.\n\n## Block-level Targeting: there was no way to append to a list or paragraph without pre-planting a block ID on it\n\n**The pain:** Because content-scope writes always start a new block (see **Foolproof Whitespace**), continuing an existing list — adding one more `- item` under an existing bullet list — required either a full read-modify-write of the whole section, or asking users to manually add a `^block-id` anchor to every list you might ever want to extend.\n\n**What's new:** A new `within` field on heading instructions lets you address one of the section's existing top-level body blocks by position (0-based, negative counts from the end — `-1` is \"the last block\"), and splice into it literally. (Not to be confused with the existing `targetType: \"block\"`, which addresses a block by its `^id` marker rather than by position — `within` is for the common case where you never anchored one.)\n\n```json\n{ \"targetType\": \"heading\", \"target\": [\"Log\"], \"within\": -1, \"operation\": \"append\", \"content\": \"\\n- new item\" }\n```\n\nBecause this is a literal splice (you own the joint, including whitespace), it's the tool for \"add one more line to this list\" without restructuring the whole section. `within` is positional, so pair it with `ifMatch` to guard against the document shifting between your map read and your edit.\n\n## PATCH/GET Symmetry: reading a section and reading its heading/label were two different, inconsistent things\n\n**The pain:** A targeted GET always returned just the body content under a heading — there was no way to also get the heading's own text/level, or to read a block's raw content in a shape you could turn around and `replace` with, without hand-reconstructing it.\n\n**What's new:** `Target-Scope` (REST) / `scope` (MCP `vault_read`) now works symmetrically with PATCH's write scopes: `content` (default, unchanged), `marker` (just the label — heading text, block id, or frontmatter key), or `markerAndContent` (the whole node, in exactly the shape a `replace` at that scope expects back — a heading subtree reads as `# Title` with levels relative to its parent). The invariant this buys you: **read at scope S, then replace at scope S, is a no-op.** That makes \"read a section, edit it locally, write it back\" reliable for the first time.\n\n## Duplicate Addressing: ambiguous or duplicate headings/block IDs were either silently mishandled or caused a 500\n\n**The pain:** Two sibling headings with the same text, or a repeated block id, meant the API had no consistent way to say which one you meant — targeting could hit the wrong one, and some duplicate-marker edge cases surfaced as an unhelpful `500` rather than a clear error.\n\n**What's new:** Duplicates are now individually addressable. The document map gives the first occurrence its plain key/text, and each later occurrence a key carrying a non-printable marker suffix that you copy verbatim out of the map into your `target` — no guessing, no typing markers by hand. Genuinely ambiguous or reserved-marker cases now return a clean `400` instead of a `500`.\n\n## Compact Document Map: the document map repeated every ancestor's full path in every entry, wasting space and context budget\n\n**The pain:** The old map returned headings as a flat array of `::`-joined path strings (`\"Heading 1::Subheading 1:1\"`) — every entry re-stated the full chain of ancestor headings down to itself. Reconstructing hierarchy meant splitting on a delimiter that could itself appear inside heading text, and a deeply nested document repeated the same heading text over and over, bloating the response (and, for MCP/LLM clients, burning context budget on redundant text).\n\n**What's new:** `headings` is now a nested tree — each heading's text appears exactly once, as a key mapping to its own children, however many descendants it has. A path through the tree is exactly the array you'd send as a heading `target`, and the whole map is smaller for anything but a flat, shallow document. The map also carries the new `version` hash (see `ifMatch`).\n\n## Frontmatter, Preserved: frontmatter keys with unusual formatting could be silently lost on write\n\n**The pain:** Frontmatter rewrites used to be built off a naive line-scan. A key whose written form differed from its parsed form — a quoted key, or a key containing a colon — could be dropped entirely and silently destroyed the next time frontmatter was patched, with no error to indicate anything had gone wrong.\n\n**What's new:** Frontmatter is now parsed and rebuilt from a positioned AST, so quoted keys and keys containing special characters survive a round trip. Unparseable YAML or a duplicate key now return a clear `400`/`409` instead of corrupting the file.\n\n## Cleaner Errors: some error conditions surfaced as unhelpful generic errors or crashes\n\n**The pain:** A handful of edge cases — unparseable frontmatter, a frontmatter key collision, a mismatched table row, a table cell containing a line break, a malformed patch instruction — used to come back as a generic error or an opaque `500`, giving you little to act on.\n\n**What's new:** These all now map to specific, correctly-coded responses: `400` for unparseable frontmatter YAML, malformed instructions (with field-path-specific messages), and bad table cells; `409` for a frontmatter key collision; `412` for an `ifMatch`/`If-Match` mismatch. The JSON instruction body is now validated against the same schema the engine itself uses, so a malformed instruction tells you exactly which field is wrong instead of a generic complaint.\n\n## Trash by Default: deleting a file was permanent, with no recovery path\n\n**The pain:** `DELETE` removed the file outright. A scripting mistake — wrong path, bad loop bound — meant the file was gone, full stop.\n\n**What's new:** Deletes now move the file to Obsidian's system trash by default, so an accidental delete is recoverable the same way a manual delete in the Obsidian UI is.\n\n## COPY: copying a note required a manual read-then-write\n\n**The pain:** There was no single API call to duplicate a file — you had to `GET` the content and metadata, then `PUT` it to a new path, handling binary files and frontmatter yourself.\n\n**What's new:** A `COPY` method (REST) and `vault_copy` (MCP) duplicate a vault file to a new path in one call.\n\n## Rendered HTML: there was no way to get a rendered preview of a note without opening Obsidian\n\n**The pain:** If you wanted the same rendering a human sees in Obsidian's preview pane — embeds, callouts, and other Obsidian-flavored Markdown resolved — your only option was to open the vault in the app. Useful for anything that displays notes outside Obsidian (a browser extension, a static export, a dashboard).\n\n**What's new:** `GET` with `Accept: text/html` returns the note (or a targeted heading/block section) rendered to HTML using Obsidian's own renderer — the same one used in preview mode.\n\n## unresolvedLinks: no way to discover broken wiki-links via the API\n\n**The pain:** Obsidian tracks which `[[links]]` in a note don't resolve to an existing file, but that information wasn't exposed — you'd only discover a broken link by opening the note in the app and looking for the \"create note\" prompt.\n\n**What's new:** `vault_read` (MCP) and file reads now include `unresolvedLinks` — an array of link text in the file that doesn't resolve to an existing vault file — alongside the existing `links`/`backlinks`.\n\n---\n\n## Breaking changes and migration\n\n### The 1.x PATCH/targeting/document-map format is deprecated\n\nEvery response served the 1.x way carries a `Deprecation: true; sunset-version=\"6.0\"` header. The stopgap for any client that isn't ready to migrate: send `Markdown-Patch-Version: 1` on every affected request and behavior is unchanged. This buys time until 6.0, when the 1.x format is removed entirely.\n\nYou are affected if you currently:\n- Send PATCH requests using `Operation`/`Target-Type`/`Target`/`Target-Delimiter`/`Target-Scope`/`Create-Target-If-Missing`/`Reject-If-Content-Preexists`/`Trim-Target-Whitespace` headers.\n- Target a heading/block/frontmatter field on GET, PUT, or POST via `Target-Type`/`Target` headers.\n- Consume the document map (`Accept: application/vnd.olrapi.document-map+json`).\n- Parse the `MD-Patch-Warnings` response header (renamed to `Markdown-Patch-Warnings`, and now percent-encoded).\n- Use the MCP tools `vault_patch`, `vault_read` (with a heading target), or `vault_get_document_map` — these moved to the 2.x shape with **no version escape hatch**; MCP clients must migrate in this release.\n\n**Not affected:** clients that only read/write whole files, search, or use active-file endpoints without section targeting.\n\nOld-style requests sent *without* a version header now fail loudly (`400`) rather than being silently reinterpreted — see the full [\"Migrating from 1.x to 2.x\" guide](https://coddingtonbear.github.io/obsidian-local-rest-api/) in the interactive docs for the complete request/response mapping table and worked examples.\n\n#### What to try first\n\n- If you only read/write whole notes or search, this release changes nothing for you.\n- If you use targeted reads/writes/PATCH and want to keep existing behavior for now, add `Markdown-Patch-Version: 1` to those requests and revisit before 6.0.\n- If you're ready to move: read the field-by-field mapping table in the [interactive docs](https://coddingtonbear.github.io/obsidian-local-rest-api/). If your client templates raw markdown into a request body, the interactive docs also cover a raw-body mode that avoids JSON escaping while still using the new engine.\n- MCP users: `vault_patch` and heading-targeted `vault_read` calls need their inputs updated to the array-based target shape immediately — there's no 1.x fallback on MCP.\n\n### Periodic Notes: end of life\n\nPeriodic-note support is **end-of-life as of the 5.0 line**. The `/periodic/` endpoints and the `periodic_note_get_path` MCP tool historically resolved daily/weekly/monthly/quarterly/yearly notes through undocumented internals of the core Daily Notes plugin and the effectively-abandoned community [Periodic Notes plugin](https://github.com/liamcain/obsidian-periodic-notes) (last release April 2022). This release briefly shipped a native reimplementation, but rather than carry that surface forward it has been removed from the 5.x line entirely (as of 5.0.2).\n\nPeriodic note support is now available via an [API extension](https://github.com/coddingtonbear/obsidian-local-rest-api-periodic-notes)."
+  },
+  {
+   "tag": "4.1.7",
+   "name": "4.1.7",
+   "publishedAt": "2026-07-11T02:32:19Z",
+   "prerelease": false,
+   "notes": "- Improves the search_query MCP tool description to include a concrete NoteJson example, an inline JsonLogic operator cheatsheet, additional query examples, and a pointer to vault_read for inspecting real vault data."
+  },
+  {
+   "tag": "4.1.6",
+   "name": "4.1.6",
+   "publishedAt": "2026-07-11T02:18:49Z",
+   "prerelease": false,
+   "notes": "- Fixes a 500 error when PATCHing a document whose YAML frontmatter contains\n  values valid in Obsidian but invalid per strict YAML 1.2 (e.g. an unquoted\n  colon in a scalar). The REST PATCH endpoints and MCP vault_patch tool now\n  return HTTP 400 with error code 40005 (InvalidFrontmatter) so callers know\n  the document's frontmatter needs to be fixed.\n- Bumps markdown-patch from 1.0.0 to 1.1.0, which adds FrontmatterParseError,\n  fixes silent ignoring of rejectIfContentPreexists for application/json table\n  content, handles empty frontmatter blocks, and fixes a bare Error thrown on\n  type mismatch.\n\nThis is a re-release of 4.1.5. That release contained a TypeScript compilation\nerror caused by ErrorCode.InvalidFrontmatter being added to the enum without a\ncorresponding entry in ERROR_CODE_MESSAGES. The underlying behavior is otherwise\nidentical. Recurrence is prevented by a new constants.test.ts that asserts every\nErrorCode value has a message entry, and by adding typecheck + test steps to the\nrelease CI workflow."
+  },
+  {
+   "tag": "4.1.5",
+   "name": "4.1.5",
+   "publishedAt": "2026-07-11T02:09:26Z",
+   "prerelease": false,
+   "notes": "- Fixes a 500 error when PATCHing a document whose YAML frontmatter contains\n  values valid in Obsidian but invalid per strict YAML 1.2 (e.g. an unquoted\n  colon in a scalar). The REST PATCH endpoints and MCP vault_patch tool now\n  return HTTP 400 with error code 40005 (InvalidFrontmatter) so callers know\n  the document's frontmatter needs to be fixed.\n- Bumps markdown-patch from 1.0.0 to 1.1.0, which adds FrontmatterParseError,\n  fixes silent ignoring of rejectIfContentPreexists for application/json table\n  content, handles empty frontmatter blocks, and fixes a bare Error thrown on\n  type mismatch."
+  },
+  {
+   "tag": "4.1.4",
+   "name": "4.1.4",
+   "publishedAt": "2026-07-10T02:54:16Z",
+   "prerelease": false,
+   "notes": "- Fixes MCP vault_patch storing application/json content as a quoted string. (#268; Thanks @psalkowski!)"
+  },
+  {
+   "tag": "4.1.3",
+   "name": "4.1.3",
+   "publishedAt": "2026-06-04T13:20:30Z",
+   "prerelease": false,
+   "notes": "- Fixes authenticated path traversal vulnerability in /vault/{path} endpoints\n  (GET, PUT, POST, PATCH, DELETE, MOVE). A percent-encoded slash (%2F) in the\n  path could escape the vault root and allow arbitrary host file read, write,\n  or delete with the privileges of the Obsidian process. (GHSA-62gx-5q78-wrvx;\n  Thanks @AgenticWizard for the responsible disclosure!)"
+  },
+  {
+   "tag": "4.1.2",
+   "name": "4.1.2",
+   "publishedAt": "2026-05-29T02:46:57Z",
+   "prerelease": false,
+   "notes": "- Fixes MCP server hanging on all but the most-recently-connected session. (#267; Thanks @psalkowski!)"
+  },
+  {
+   "tag": "4.1.1",
+   "name": "4.1.1",
+   "publishedAt": "2026-05-27T10:47:49Z",
+   "prerelease": false,
+   "notes": "- Renames plugin to \"Local REST API with MCP\" to comply with Obsidian plugin directory naming guidelines."
+  },
+  {
+   "tag": "4.1.0",
+   "name": "4.1.0",
+   "publishedAt": "2026-05-22T22:47:09Z",
+   "prerelease": false,
+   "notes": "- Adds \"move\" operation via MOVE HTTP verb. (#191; Thanks @mairas!)\n- Fixes release workflow not extracting annotated tag message."
+  },
+  {
+   "tag": "4.0.3",
+   "name": "4.0.3",
+   "publishedAt": "2026-05-21T00:29:13Z",
+   "prerelease": false,
+   "notes": "- Fixes a crash when accessing periodic notes.\n- Fixes an issue where unexpected handler errors could cause the server to hang; they now return HTTP 500.\n- Adds MOVE method support in CORS policy.\n- Fixes an O(N²) performance issue in JSON Logic search backlinks scanning.\n- Skips file content reads during search when the query doesn't reference content, improving search performance.\n- Closes all connections on server shutdown and settings refresh, preventing stale connection issues.\n- Configures server keep-alive timeouts to prevent stale connections. (#253; Thanks @fa1k3!)\n- Fixes missing trailing slash on MCP URLs shown in the settings UI.\n- Switches API documentation from Swagger UI to Stoplight Elements."
+  },
+  {
+   "tag": "4.0.2",
+   "name": "4.0.2",
+   "publishedAt": "2026-05-17T02:43:59Z",
+   "prerelease": false,
+   "notes": "Release 4.0.2\n\n- Fixes GitHub release workflow to set an explicit release title, resolving\n  a validation error from the Obsidian community release checker.\n- Removes vendorized Swagger UI docs from the repository."
+  },
+  {
+   "tag": "4.0.1",
+   "name": "4.0.1",
+   "publishedAt": "2026-05-16T14:41:10Z",
+   "prerelease": false,
+   "notes": "Release 4.0.1\n\n- Removes the deprecated 2.x PATCH format (Heading / Content-Insertion-Position headers) that was sunset at 4.0. All PATCH requests now require the 3.x Target-Type, Operation, and Target headers.\n- Updates the release workflow to use `gh release create` with `--notes-from-tag`, removing deprecated release actions."
+  },
+  {
+   "tag": "4.0.0",
+   "name": "4.0.0",
+   "publishedAt": "2026-05-15T22:14:52Z",
+   "prerelease": false,
+   "notes": "Release 4.0.0\n\n- Adds a built-in Streamable HTTP MCP server at /mcp/ for use with AI assistants.\n- Adds configurable logging behind an Advanced Settings toggle; by default, nothing is logged.\n- Adds links and backlinks to file metadata responses.\n- Adds API version negotiation and a plugin extension API for third-party plugins to register MCP tools.\n- Adds artifact attestations to the release workflow.\n- Upgrades to markdown-patch 1.0.0, adding the targetScope parameter to vault patch operations and renaming Apply-If-Content-Preexists to Reject-If-Content-Preexists. This is a backward-incompatible change — users relying on Apply-If-Content-Preexists will need to migrate to Reject-If-Content-Preexists.\n- Removes Dataview DQL search support. This is a backward-incompatible change — users relying on DQL queries should migrate to JsonLogic.\n- Fixes popout window compatibility by using activeWindow timer functions."
+  },
+  {
+   "tag": "3.6.2",
+   "name": "3.6.2",
+   "publishedAt": "2026-05-06T02:59:25Z",
+   "prerelease": false,
+   "notes": "Release 3.6.2\n\n- Fixes route conflict causing 400 errors on date-based periodic note paths. (#242)\n- Updates markdown-patch dependency to 0.4.5, fixing section boundary detection\n  that could corrupt files containing markdown tables with code-span heading\n  references (e.g. `## Heading` inside a table cell)."
+  },
+  {
+   "tag": "3.6.1",
+   "name": "3.6.1",
+   "publishedAt": "2026-04-09T03:08:34Z",
+   "prerelease": false,
+   "notes": "Release 3.6.1\n\n- Fixes GET /vault/ returning an error instead of an empty list on an empty vault.\n- Fixes PATCH append-under-heading inserting an extra blank line before content. (#231)\n- Adds better type guards and error handling around patch operations."
+  },
+  {
+   "tag": "3.6.0",
+   "name": "3.6.0",
+   "publishedAt": "2026-04-06T01:09:07Z",
+   "prerelease": false,
+   "notes": "Release 3.6.0\n\n- Sub-document sections are now fully addressable via the API. Any heading,\n  block reference, or frontmatter field can be read, replaced, or appended\n  to directly — without fetching or rewriting the whole file — using either\n  request headers (Target-Type / Target) or by embedding the target in the\n  URL path itself (e.g. /vault/note.md/heading/My%20Section). Targeting is\n  now supported across GET, PUT, POST, and PATCH. (#226, Thanks @grimlor!\n  #233)"
+  },
+  {
+   "tag": "3.5.0",
+   "name": "3.5.0",
+   "publishedAt": "2026-03-19T01:46:36Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.4.6",
+   "name": "3.4.6",
+   "publishedAt": "2026-03-07T16:59:16Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.4.5",
+   "name": "3.4.5",
+   "publishedAt": "2026-03-07T16:56:05Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.4.4",
+   "name": "3.4.4",
+   "publishedAt": "2026-02-22T21:20:10Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.4.3",
+   "name": "3.4.3",
+   "publishedAt": "2026-02-07T22:23:50Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.4.2",
+   "name": "3.4.2",
+   "publishedAt": "2026-01-13T00:46:44Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.4.1",
+   "name": "3.4.1",
+   "publishedAt": "2026-01-11T01:32:17Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.4.0",
+   "name": "3.4.0",
+   "publishedAt": "2026-01-11T01:03:01Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.3.0",
+   "name": "3.3.0",
+   "publishedAt": "2026-01-08T02:49:58Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.2.0",
+   "name": "3.2.0",
+   "publishedAt": "2025-05-25T20:15:58Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.1.0",
+   "name": "3.1.0",
+   "publishedAt": "2025-03-17T01:09:26Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.0.6",
+   "name": "3.0.6",
+   "publishedAt": "2025-03-09T17:21:03Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.0.5",
+   "name": "3.0.5",
+   "publishedAt": "2025-03-09T17:15:42Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.0.4",
+   "name": "3.0.4",
+   "publishedAt": "2024-11-19T16:39:53Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.0.3",
+   "name": "3.0.3",
+   "publishedAt": "2024-11-19T16:33:03Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.0.2",
+   "name": "3.0.2",
+   "publishedAt": "2024-11-17T17:38:26Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.0.1",
+   "name": "3.0.1",
+   "publishedAt": "2024-11-17T17:15:03Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.5.4",
+   "name": "2.5.4",
+   "publishedAt": "2024-08-01T22:56:30Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.4.3",
+   "name": "2.4.3",
+   "publishedAt": "2024-06-19T02:24:14Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.4.1",
+   "name": "2.4.1",
+   "publishedAt": "2024-06-17T14:28:56Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.3.0",
+   "name": "2.3.0",
+   "publishedAt": "2024-03-08T14:28:59Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.2.2",
+   "name": "2.2.2",
+   "publishedAt": "2024-03-06T05:13:36Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.2.1",
+   "name": "2.2.1",
+   "publishedAt": "2024-03-06T04:01:07Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.2.0",
+   "name": "2.2.0",
+   "publishedAt": "2024-03-06T03:53:36Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1",
+   "publishedAt": "2024-02-17T06:06:23Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2024-02-13T03:58:28Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.0.6",
+   "name": "2.0.6",
+   "publishedAt": "2024-01-30T02:30:39Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.0.4",
+   "name": "2.0.4",
+   "publishedAt": "2023-12-29T20:53:24Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.0.3",
+   "name": "2.0.3",
+   "publishedAt": "2023-12-24T09:13:39Z",
+   "prerelease": false,
+   "notes": "New Features:\n- Increases maximum incoming payload size to 1GB from the\n  express-defined default of 100kB.\n- Fixes handling of incoming binary content such that you can PUT binary\n  files into your vault -- just be sure to set an appropriate\n  `Content-Type` header.\n\nBackward-incompatible Changes:\n- Removes /search/gui/ endpoint -- this endpoint was brittle and relied\n  on private/undocumented behavior (see #71).  This functionality was\n  removed due to not being maintanable long-term.\n\nNote: this is a re-release of 2.0.0 following a handful of release build process fixes."
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2023-06-16T21:08:06Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2023-06-16T03:31:25Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2023-01-08T00:37:14Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2022-11-06T06:17:42Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2022-10-31T03:10:16Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.9",
+   "name": "1.3.9",
+   "publishedAt": "2022-05-29T18:29:49Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.5",
+   "name": "1.3.5",
+   "publishedAt": "2022-04-26T16:50:18Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.4",
+   "name": "1.3.4",
+   "publishedAt": "2022-04-26T16:30:15Z",
+   "prerelease": false,
+   "notes": "- #13: Fixes bug in handling of non-ascii filenames.\n- #15: Fixes bug causing PATCH to a newly-created periodic note to complete unsuccessfully.\n- #10: Fixes bug preventing user from updating insecure HTTP port\n  (thanks @ericzinnikas!)."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2022-02-26T03:59:57Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2022-02-26T02:12:34Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2022-02-25T05:09:31Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2022-02-24T06:20:53Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2022-02-11T05:15:25Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.12",
+   "name": "1.0.12",
+   "publishedAt": "2022-02-07T14:05:38Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.11",
+   "name": "1.0.11",
+   "publishedAt": "2022-02-07T05:47:28Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.10",
+   "name": "1.0.10",
+   "publishedAt": "2022-02-06T19:57:16Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2022-01-31T01:12:29Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2022-01-31T00:00:16Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2022-01-30T00:29:00Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2022-01-28T03:21:59Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2022-01-28T03:21:59Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2022-01-28T02:58:40Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2022-01-27T21:33:28Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

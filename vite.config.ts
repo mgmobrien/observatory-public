@@ -1,0 +1,25 @@
+import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
+
+// On Vercel these addresses lead to the keeper (vercel.json). Here, `npm run dev:keeper` answers them.
+const proxy = Object.fromEntries(
+	['answers', 'requests', 'searches', 'release-counts'].map((name) => [
+		`/api/${name}`,
+		process.env.KEEPER_URL || 'http://localhost:5181'
+	])
+);
+
+export default defineConfig(({ command }) => ({
+	plugins: [sveltekit()],
+	server: { proxy },
+	preview: { proxy },
+	// Packages are built into the server's own files. Loading them one small file at a time
+	// made the first visit after a quiet spell wait. resvg is a compiled program, so it can't be.
+	ssr:
+		command === 'build'
+			? {
+					noExternal: true,
+					external: ['@resvg/resvg-js']
+				}
+			: {}
+}));

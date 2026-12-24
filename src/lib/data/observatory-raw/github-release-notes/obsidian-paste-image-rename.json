@@ -1,0 +1,134 @@
+{
+ "repo": "reorx/obsidian-paste-image-rename",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1792946618000,
+ "releases": [
+  {
+   "tag": "1.7.3",
+   "name": "1.7.3",
+   "publishedAt": "2026-10-25T16:43:38Z",
+   "prerelease": false,
+   "notes": "# 1.7.3\n\nFix the missing rename prompt for **opted-in Excalidraw dual-mode Markdown\npastes**, without removing drawing protection globally.\n\nAdd `allow-paste-image-rename: true` to the note's YAML frontmatter, switch to\nMarkdown mode, and paste one raster image above `# Excalidraw Data`. Automatic\nrenaming and the ordinary rename dialog are supported after verifying the native\ninsertion, source text, image bytes, and absence of shared/drawing references.\nDefault behavior is unchanged without this explicit opt-in.\n\n- Close all Excalidraw/Canvas panes before pasting; unsaved parallel scenes cannot\n  be verified. Large, malformed or ambiguously encoded textual data also refuses\n  the rename rather than risking shared references.\n- Drawing mode, batch commands, conversion, and Cancel and Delete remain protected.\n- Shared/existing images, multi-file or unverified pastes, SVG/PDF files, stale\n  prompts, modified source text, and ambiguous references are left unchanged.\n- The current note’s conventional same-basename PNG/SVG exports (including light/dark variants) are reserved during\n  filename allocation. Attachment directories never change.\n- Requires the native editor event APIs in Obsidian 1.1.1+ for this opt-in path;\n  the plugin's existing minimum version and ordinary Markdown behavior remain.\n- PR #124's independent logging proposal and the whole-vault experiment are not\n  included in this fix.\n\nVerified in updated native Obsidian **1.14.5** with Excalidraw **2.29.0**:\nmanual and automatic body renaming, normal-note controls, default-off behavior,\ndrawing-mode exclusion, image hashes, drawing reopen, and SVG export.\n205 regression tests and 20 release-policy tests pass. Typecheck/build pass;\nCommunity ESLint remains **0 errors, 35 warnings**, with no new suppressions.\nThe actual remote Community scan is not claimed passed.\n\n[Verification details](https://github.com/reorx/obsidian-paste-image-rename/blob/1.7.3/docs/test-evidence/excalidraw-1.7.3.md)."
+  },
+  {
+   "tag": "1.7.2",
+   "name": "1.7.2",
+   "publishedAt": "2026-10-15T16:34:31Z",
+   "prerelease": false,
+   "notes": "# 1.7.2\n\nA focused compatibility cleanup for setting labels. The sixteen plain-text labels\nnow use the older public name-element and chaining APIs, avoiding the Community\nscanner's incorrect treatment of the overloaded setName method.\n\nNo labels, settings/defaults, controls, click callbacks, link resolution, editor\ntransactions, rename logic, or deletion safeguards change. Minimum Obsidian remains\n0.12.0. The whole-vault experiment is not included.\n\n## Verification and remaining advisories\n\n- 179 runtime/regression tests and 20 release-policy tests pass.\n- TypeScript, production build, and release-asset checks pass.\n- Official Community ESLint 0.4.2: **0 errors, 35 warnings**, down from 51 warnings.\n  API-version warnings decrease from **41 to 25**; Stylelint remains **0 errors\n  and 0 warnings**. No lint rule overrides or suppressions were added.\n- The 25 remaining API warnings concern host button callbacks, link resolution,\n  and editor transactions. Their existing behavior is deliberately retained;\n  replacing them just to silence a warning could affect click handling, filenames\n  selected by links, or undo behavior.\n- Historical SDK declarations do not certify corresponding old app runtimes.\n  Existing capability guards and fallbacks remain in place.\n\nSee the [audit](https://github.com/reorx/obsidian-paste-image-rename/blob/1.7.2/docs/community-review.md)\nfor the verified overload issue and remaining warnings. This does not guarantee a\nfuture Community scan or manual approval; another patch awaits new review feedback."
+  },
+  {
+   "tag": "1.7.1",
+   "name": "1.7.1",
+   "publishedAt": "2026-10-15T15:50:47Z",
+   "prerelease": false,
+   "notes": "# 1.7.1\n\nA behavior-preserving maintenance patch for Community review. Filename handling,\nsettings/defaults, native paste/drop, link updates, and recoverable local-trash\nsafeguards remain unchanged. The separate whole-vault experiment is not included.\n\n- Remove the runtime package.json require, its undescribed lint-disable comment,\n  and startup/debug console.log output. Development diagnostics use console.debug.\n- Replace the build-only builtin-modules dependency with Node's builtinModules.\n  The generated bundle retains a build-time version marker for asset validation.\n- Remove unnecessary async callbacks and type assertions; express optional\n  promises and queue fallbacks without Promise boolean conditions.\n- Move static error visibility into CSS classes with equivalent styling; normalize\n  CSS to the official Stylelint configuration.\n- Use the host window's cryptography for UUID generation with the same algorithm.\n- Correct the manifest description typo and punctuation.\n- Add the official Community ESLint and Stylelint tooling, lockfile, and regressions.\n\n## Verification\n\n- 175 runtime/regression tests and 20 release-automation policy tests pass.\n- TypeScript, production build, and release-asset validation pass.\n- Official ESLint plugin 0.4.2 with documented scanner settings: **0 errors,\n  51 advisory warnings**. Official Stylelint config 0.1.0: **0 errors, 0 warnings**.\n- No plugin-specific rule suppressions. Existing minimum Obsidian version 0.12.0\n  remains unchanged. Runtime tests include an absent version-check API and the\n  modern native-event observer path, including cancellation of prior proof.\n\nThe remaining advisories are documented in the\n[Community review audit](https://github.com/reorx/obsidian-paste-image-rename/blob/1.7.1/docs/community-review.md). In particular, observer handlers\nmust not cancel Obsidian's native insertion, and the optional discard action must\ncontinue using recoverable vault .trash. Historical published SDK declarations\nalso disagree with some current API-version annotations. This local result does\nnot guarantee a future Community scan or manual approval; the next submitted\nscan will determine any further patch."
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-10-15T03:38:40Z",
+   "prerelease": false,
+   "notes": "# 1.7.0\n\nThis minor release brings safer attachment handling, more flexible filename patterns,\nan image-link conversion command, and an optional action for discarding a verified\nnew insertion.\n\n## Highlights\n\n- **Safer automatic and batch renaming.** Automatic handling waits for a new parsed\n  reference in the original Markdown note, including delayed insertions. Batch\n  renaming handles mixed embeds and repeated references without renaming the same\n  attachment twice. Renames are serialized, shared links use Obsidian's link updates,\n  and repeated batches retain already-conforming numbered names.\n- **Preview before a manual batch.** Changed inputs invalidate the preview. The\n  batch checks previewed file identities and names before its first rename, stops\n  on errors, and reports partial progress. Closing a running batch stops subsequent\n  work; completed renames are retained.\n- **More naming controls.** Use the original attachment stem in the prompt, choose\n  the input selection/caret position, pad duplicate numbers to 1–12 digits, and\n  optionally share one duplicate counter across extensions in the same folder.\n- **Richer filename templates.** Added original-attachment-name variables, Unicode\n  filename slugs with casing/separator options, nearest-heading variables, UUID/HEX\n  values, an explicit `{{fileExt}}` token without a doubled final extension,\n  `{{DATETIME:format}}`, ordered named-variable fallbacks, and conditional separators.\n  Numeric zero and false frontmatter values are preserved. Existing DATE and\n  frontmatter syntax remains supported; DATETIME's percent directives are limited\n  to the documented hour/minute/second compatibility forms.\n- **Convert Markdown image links to wiki embeds.** A separate command previews\n  supported local inline images, preserves numeric dimensions, and applies changes\n  in one undoable editor transaction. It skips descriptive alt text, titles,\n  reference-style images, remote URLs, ambiguous syntax, and protected content.\n  Conversion never renames, moves, or deletes files and never runs automatically.\n- **Optional Cancel and Delete.** A manual rename prompt can discard a verified\n  new, single-file native paste/drop: remove only that insertion's link, save and\n  verify the note, then move the unchanged image to recoverable vault `.trash`.\n  Ordinary Cancel, Escape, and dismissal leave the insertion and file intact.\n\n## Safety and scope\n\n- Turn on Obsidian's **Automatically update internal links** before renaming. The\n  plugin blocks renames when that setting is explicitly disabled.\n- New **Excluded folders** settings protect automatic handling of managed folders.\n  Temporary/hidden files are ignored; invalid extension filters pause automatic\n  handling until corrected. Unreferenced creations and sync-style restores with\n  pre-existing references are left unchanged. Not every importer can be identified.\n- **Renaming changes filenames only and preserves the existing directory.** Paths,\n  traversal, destination routing, and folder creation are unsupported. Configure\n  new-attachment placement in Obsidian's own Files and links settings. The separate,\n  explicitly selected Cancel and Delete action is the only local-trash exception.\n- **Canvas and Excalidraw drawing sources are intentionally excluded** from\n  attachment tracking, rename prompts, batch commands, and link conversion,\n  including recognized Excalidraw Markdown drawings. This release does not add\n  Canvas or Excalidraw integration or certify ownership of assets referenced from\n  ordinary Markdown notes.\n- **Cancel and Delete is deliberately conservative.** Turn off Auto rename to use\n  it. It requires a trusted single-file gesture, identical clipboard/file bytes,\n  an exact new reference, and unchanged source/file state within 30 seconds. It\n  supports verifiable Markdown-plus-raster-image vaults; Canvas, Excalidraw, SVG,\n  other unsupported containers, shared/ambiguous references, dirty competing\n  editors, and unverifiable syntax refuse deletion. A paste that also creates an\n  attachment folder is ineligible. Verification is bounded to 2,000 files and\n  2,000 folders, 200 MB of scanned content, 20 MB per file, and 2 million characters\n  per note (Markdown files over 4 MB are rejected). See the README for all guards.\n- **Undo after discard restores text only, not the trashed image.** Restore the\n  image separately from the vault's `.trash` folder. Failed verification keeps the\n  attachment; uncertain trash results are never automatically retried, and there\n  is no permanent-delete fallback. Third-party private state and external apps are\n  outside the ownership checks.\n\n## Compatibility and verification\n\n- The manifest's existing minimum Obsidian version remains **0.12.0**. Optional\n  image-link conversion checks for the editor transaction API (0.13.0+); Cancel\n  and Delete requires Obsidian **1.1.1+** and the required public editor APIs.\n  Ordinary rename's exact-reference repair uses the legacy `replaceRange` API when\n  transactions are unavailable, applying validated ranges from last to first.\n- The release passes **159 automated regression tests**, TypeScript checks, ESLint,\n  and a production build. Test bundles and source maps are not release assets;\n  bundled third-party license notices are included in `main.js`.\n- Native verification was performed in isolated vaults on **Linux with Obsidian\n  1.14.4**. It includes saved-link/file-byte checks, template and numbering cases,\n  conversion/drawing-source guards, and successful/refused discard flows with\n  text-only Undo and manual trash recovery. This is targeted coverage, not a\n  certification of every feature or of macOS, Windows, or mobile behavior. Native\n  discard testing used genuine single-PNG file clipboard paste; other clipboard\n  encodings, every raster format, and drag/drop are not independently certified.\n  The final legacy-editor compatibility branch is covered by automated regressions;\n  a native Obsidian 0.12.x runtime was not tested.\n\nSee the [README](https://github.com/reorx/obsidian-paste-image-rename/blob/1.7.0/README.md)\nfor syntax, limits, and usage, and the\n[verification report](https://github.com/reorx/obsidian-paste-image-rename/blob/1.7.0/docs/real-app-test-report.md)\nand [discard verification](https://github.com/reorx/obsidian-paste-image-rename/blob/1.7.0/docs/test-evidence/cancel-delete/RESULT.md)\nfor evidence.\n\nFull changelog: https://github.com/reorx/obsidian-paste-image-rename/compare/1.6.1...1.7.0"
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2023-01-30T09:08:23Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix \"Always add duplicate number\" option not working (#34)\n* fix typo: `Alwasy` to `Always` by @omeiirr in https://github.com/reorx/obsidian-paste-image-rename/pull/36\n\n## New Contributors\n* @omeiirr made their first contribution in https://github.com/reorx/obsidian-paste-image-rename/pull/36\n\n**Full Changelog**: https://github.com/reorx/obsidian-paste-image-rename/compare/1.6.0...1.6.1"
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2023-01-28T14:30:05Z",
+   "prerelease": false,
+   "notes": "Fixed:\n- Markdown image link not replaced after the file is renamed, affecting #11, #12, #13, #24\n\n    This problem has been there for a very long time, I first wanted to say sorry to all the people who\n    encountered this problem. I didn't have much idea about how to solve it before,\n    partly because the way I tried to match and replace the Wikilink or Markdown link\n    went the wrong way, which was not only complicated but also very inconsistent.\n    Today I finally fixed this issue by using the Obsidian API `FileManager.generateMarkdownLink`,\n    thanks to all of you who attended the discussion on the relevant issues,\n    you are patient and tolerant and provided detailed information for me to work it out.\n\nNew:\n- Add the following template variables:\n    - `{{firstHeading}}`: the headline of the Markdown file, `# My Heading` results in `My Heading` for this variable. (#26)\n    - `{{dirName}}`: the directory name of the Markdown file. (#31)\n    - `{{frontmatter:VAR}}`: any variable in the frontmatter, for example, `{{frontmatter:noteid}}` results in the value of `noteid` in the frontmatter. (#21)\n- Add new settings option: `dupNumberAlways`. If enabled, duplicate number will always be added to the image name. Otherwise, it will only be added when the name is duplicated. (#27)\n\n**Full Changelog**: https://github.com/reorx/obsidian-paste-image-rename/compare/1.5.2...1.6.0"
+  },
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2023-01-27T16:18:43Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fixed \"Handle all attachments\" not working for drag'n drop and pasting files, which was actually caused by excludeExtensionPattern matched all extensions when its empty (#10)\n* Corrected typo `valut` to `vault` seen at `Handle all attachments` by @wardoflores in https://github.com/reorx/obsidian-paste-image-rename/pull/15\n\n## New Contributors\n* @wardoflores made their first contribution in https://github.com/reorx/obsidian-paste-image-rename/pull/15\n\n**Full Changelog**: https://github.com/reorx/obsidian-paste-image-rename/compare/1.5.1...1.5.2"
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2023-01-27T15:06:43Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fixes date formats messing up everything after it by @saezhe in https://github.com/reorx/obsidian-paste-image-rename/pull/18\n* Unicode characters in name, resolves #30, #28, #9 by @bessangel in https://github.com/reorx/obsidian-paste-image-rename/pull/32\n\n## New Contributors\n* @saezhe made their first contribution in https://github.com/reorx/obsidian-paste-image-rename/pull/18\n* @bessangel made their first contribution in https://github.com/reorx/obsidian-paste-image-rename/pull/32\n\n**Full Changelog**: https://github.com/reorx/obsidian-paste-image-rename/compare/1.5.0...1.5.1"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2022-05-12T16:26:37Z",
+   "prerelease": false,
+   "notes": "New features:\n- add batch rename all images command\n\nFixes:\n- always ignore markdown file creation\n- enhance replace current line strategy"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2022-05-08T17:47:41Z",
+   "prerelease": false,
+   "notes": "- support handling all attachments, add an option to exclude files by extension"
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2022-05-08T17:19:33Z",
+   "prerelease": false,
+   "notes": "- Add option to disable rename notice"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2022-05-08T17:04:47Z",
+   "prerelease": false,
+   "notes": "- Add batch renaming feature"
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2022-04-19T02:00:50Z",
+   "prerelease": false,
+   "notes": "- use generateMarkdownLink to generate markdown links (d1095f6)\n- escape user input string before constructing RegExp (48239de)"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2022-04-18T16:16:35Z",
+   "prerelease": false,
+   "notes": "- Replace markdown links if useMarkdownLinks is enabled\n- Sanitize new name input and delimiter setting\n- Stop relying on nodejs path module\n- Fix potential memory leak of modals references"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2022-04-10T08:56:41Z",
+   "prerelease": false,
+   "notes": "- add `{{fileName}}` variable for imageNamePattern"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2022-04-10T02:58:04Z",
+   "prerelease": false,
+   "notes": "- add handleAllImages setting, allow renaming for drag'n drop"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2022-04-08T16:55:23Z",
+   "prerelease": false,
+   "notes": "- remove file extension in auto-filled new name"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2022-04-08T15:18:11Z",
+   "prerelease": false,
+   "notes": "Initial release"
+  }
+ ]
+}

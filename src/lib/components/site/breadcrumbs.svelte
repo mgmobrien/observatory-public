@@ -1,0 +1,48 @@
+<script lang="ts">
+	import { page } from '$app/stores';
+	import { ChevronRight } from 'lucide-svelte';
+	import { breadcrumbSchema, trailFor, type Trail } from '$lib/navigation';
+	import { pagePath } from '$lib/share';
+	import ShareButton from './share/ShareButton.svelte';
+
+	let trail: Trail | null;
+	$: trail = $page.error
+		? {
+				crumbs: [
+					{ label: 'Home', path: '/' },
+					{ label: $page.status === 404 ? 'Page not found' : 'Error', path: '' }
+				],
+				width: ''
+			}
+		: trailFor($page.route.id, pagePath($page.url.pathname), $page.data);
+</script>
+
+<svelte:head>
+	{#if trail && !$page.error}
+		{@html `<script type="application/ld+json">${breadcrumbSchema(trail.crumbs)}</script>`}
+	{/if}
+</svelte:head>
+
+{#if trail}
+	<div class="container -mb-3 flex items-center justify-between gap-4 pt-4 {trail.width}">
+	<nav aria-label="Breadcrumbs" class="min-w-0">
+		<ol class="flex items-center gap-1 text-sm">
+			{#each trail.crumbs as { label, path }, i}
+				{@const last = i === trail.crumbs.length - 1}
+				<li class="flex items-center gap-1 {last ? 'min-w-0' : 'shrink-0'}">
+					{#if i}
+						<ChevronRight class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+					{/if}
+					{#if last}
+						<span class="truncate py-1 text-muted-foreground" aria-current="page">{label}</span>
+					{:else}
+						<a href={path} class="text-link py-1">{label}</a>
+					{/if}
+				</li>
+			{/each}
+		</ol>
+	</nav>
+	<!-- The list in /following stays in the visitor's browser, so its address says nothing to others -->
+	{#if !$page.error && $page.route.id !== '/following'}<ShareButton />{/if}
+	</div>
+{/if}

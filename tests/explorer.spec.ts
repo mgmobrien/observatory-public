@@ -1,0 +1,143 @@
+import { test, expect } from '@playwright/test';
+import { buildExplorer, growthOf, type ExplorerData } from '../src/lib/downloads/explorer';
+import { buildSeries, toDate, toDay } from '../src/lib/downloads/series';
+
+const START = '2026-01-01';
+/** A plugin with these downloads a day */
+const plugin = (id: string, perDay: number[]) => {
+	let count = 1000;
+	const points = [
+		{ date: START, count },
+		...perDay.map((downloads, i) => ({ date: toDate(toDay(START) + i + 1), count: (count += downloads) }))
+	];
+	return { id, name: id, description: '', points, series: buildSeries(points)! };
+};
+const days = (count: number, perDay: number) => new Array<number>(count).fill(perDay);
+
+test.describe('What counts as growing', () => {
+	test('a lasting rise does, a single jump and a rise that is over do not', () => {
+		const steady = growthOf(plugin('a', [...days(30, 100), ...days(30, 200)]).series, 'month')!;
+		expect([steady.before, steady.now]).toEqual([700, 1400]);
+		expect(steady.weeks).toHaveLength(30);
+		expect(steady.weeks.at(-1)).toBe(2);
+		const jump = [...days(30, 100), ...days(15, 100), 50_000, ...days(14, 100)];
+		expect(growthOf(plugin('b', jump).series, 'month')).toBeNull();
+		const over = [...days(30, 100), ...days(20, 300), ...days(10, 50)];
+		expect(growthOf(plugin('c', over).series, 'month')).toBeNull();
+		expect(growthOf(plugin('d', days(20, 100)).series, 'month')).toBeNull();
+	});
+
+	test('a short spike does not lead the list, and its height is not the growth', () => {
+		// The mean week of the spike is far above the steady one, the typical week is below it
+		const spike = plugin('spike', [...days(30, 100), ...days(8, 130), ...days(7, 3000), ...days(15, 130)]);
+		const steady = plugin('steady', [...days(30, 100), ...days(30, 200)]);
+		const growth = growthOf(spike.series, 'month')!;
+		expect(growth.before).toBe(700);
+		expect(growth.now).toBeLessThan(1400);
+		const all = { daily: days(60, 200), weekly: days(9, 1400), uncounted: [], unknown: [], gaps: [], total: 0, kept: 0 };
+		const { growing } = buildExplorer('small', [spike, steady], all, steady.series.end).periods.month;
+		expect(growing!.lines.map(({ id }) => id)).toEqual(['steady', 'spike']);
+	});
+
+	test('the newest week has to be clearly above the period before', () => {
+		const fading = (last: number) => growthOf(plugin('a', [...days(30, 100), ...days(20, 300), ...days(10, last)]).series, 'month');
+		expect(fading(101)).toBeNull();
+		expect(fading(110)).not.toBeNull();
+	});
+
+	test('a small category asks for fewer downloads, and never for none', () => {
+		const rising = (id: string, perDay: number) => plugin(id, [...days(30, perDay), ...days(30, 2 * perDay)]);
+		const plugins = [rising('a', 100), rising('b', 9), rising('c', 8), rising('tiny', 1)];
+		const all = { daily: days(60, 118), weekly: days(9, 826), uncounted: [], unknown: [], gaps: [], total: 0, kept: 0 };
+		const { growing } = buildExplorer('small', plugins, all, plugins[0].series.end).periods.month;
+		expect(growing!.floor).toBe(50);
+		expect(growing!.lines.map(({ id }) => id).sort()).toEqual(['a', 'b', 'c']);
+	});
+});
+
+test('Each chart has its own colors and says the same as the rest of the site', async ({ request }) => {
+	const load = async (path: string) => (await request.get(`/observatory/page-data/${path}.json`)).json();
+	const home = await load('home');
+	for (const { id, pluginCount } of home.categories) {
+		const data: ExplorerData = await load(`explorer/${id}`);
+		for (const [range, { downloads, growing, new: added }] of Object.entries(data.periods)) {
+			for (const lines of [downloads, growing?.lines ?? [], added?.lines ?? []]) {
+				expect(new Set(lines.map(({ color }) => color)).size, `${id} ${range}`).toBe(lines.length);
+				for (const line of lines) expect(data.plugins[line.id], line.id).toBeTruthy();
+			}
+			const values = downloads.map(({ value }) => value);
+			expect(values).toEqual([...values].sort((a, b) => b - a));
+		}
+		if (id === 'all') continue;
+		const page = await load(`categories/${id}`);
+		expect(page.category.pluginCount).toBe(pluginCount);
+		expect(data.periods.quarter!.downloads.slice(0, 6).map(({ id }) => id)).toEqual(page.trends.leaders.quarter);
+	}
+});
+
+test('Picking a category, a view and a period changes the chart in place, and the address keeps it', async ({
+	page
+}) => {
+	const fetched: string[] = [];
+	page.on('request', (request) => {
+		const [, file] = request.url().match(/explorer\/(.+)\.json$/) ?? [];
+		if (file) fetched.push(file);
+	});
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const explorer = page.locator('section[aria-labelledby=explorer-title]');
+	const title = explorer.getByRole('heading');
+	await expect(title).toHaveText('Most downloaded plugins');
+	await explorer.getByRole('button', { name: 'Fastest growing' }).click();
+	await expect(title).toHaveText('Fastest growing plugins');
+	await expect(explorer.getByRole('button', { name: 'All time' })).toHaveCount(0);
+	// The page itself holds what it opens with
+	expect(fetched).toEqual([]);
+
+	await explorer.getByRole('link', { name: /^Backup & Sync/ }).click();
+	await expect(title).toHaveText('Fastest growing plugins in Backup & Sync');
+	await explorer.getByRole('button', { name: 'Month', exact: true }).click();
+	await expect(page).toHaveURL(/\/#view=growing&period=month&category=backup-sync$/);
+	expect(fetched).toEqual(['backup-sync']);
+	await page.reload({ waitUntil: 'networkidle' });
+	await expect(title).toHaveText('Fastest growing plugins in Backup & Sync');
+	await expect(explorer.getByRole('link', { name: /^Open Backup & Sync, / })).toHaveAttribute(
+		'href',
+		'/categories/backup-sync'
+	);
+});
+
+test('The scale goes back to downloads after a view that counts in multiples', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', ({ message }) => errors.push(message));
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const chart = page.locator('section[aria-labelledby=explorer-title] [role=img]');
+	await page.getByRole('button', { name: 'Fastest growing' }).click();
+	await expect(chart).toContainText('2×');
+	await page.getByRole('button', { name: 'Most downloaded' }).click();
+	await expect(chart).not.toContainText('×');
+	await expect(chart).toContainText('100K');
+	expect(errors).toEqual([]);
+});
+
+test('A category that does not load leaves the chart as it was and says so', async ({ page }) => {
+	await page.route('**/explorer/*.json', (route) => route.abort());
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const explorer = page.locator('section[aria-labelledby=explorer-title]');
+	await explorer.getByRole('link', { name: /^Backup & Sync/ }).click();
+	await expect(explorer).toContainText("That didn't load");
+	await expect(explorer.getByRole('heading')).toHaveText('Most downloaded plugins');
+	await expect(explorer.locator('[role=img] path')).toHaveCount(7);
+});
+
+test('Totals that are higher than the ones Obsidian gives say so', async ({ page, request }) => {
+	const { periods } = await (await request.get('/observatory/page-data/explorer/all.json')).json();
+	const own = async (id: string) =>
+		(await (await request.get(`/observatory/plugins/${id}.json`)).json()).downloads.total;
+	const higher = [];
+	for (const { id, value } of periods.all.downloads) if (value !== (await own(id))) higher.push(id);
+	expect(Boolean(periods.all.kept)).toBe(higher.length > 0);
+	await page.goto('/#view=downloads&period=all', { waitUntil: 'networkidle' });
+	const explorer = page.locator('section[aria-labelledby=explorer-title]');
+	await expect(explorer.getByRole('button', { name: 'All time' })).toHaveAttribute('aria-pressed', 'true');
+	if (periods.all.kept) await expect(explorer).toContainText(periods.all.kept);
+});

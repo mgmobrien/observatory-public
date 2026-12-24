@@ -1,0 +1,198 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+	:root {
+		--background: 0 0% 100%;
+		--foreground: 240 10% 3.9%;
+
+		--muted: 240 4.8% 95.9%;
+		--muted-foreground: 240 4% 41%;
+
+		--popover: 0 0% 100%;
+		--popover-foreground: 240 10% 3.9%;
+
+		--card: 0 0% 100%;
+		--card-foreground: 240 10% 3.9%;
+
+		--border: 240 5.9% 90%;
+		--input: 240 5.9% 90%;
+
+		--primary: 240 5.9% 10%;
+		--primary-foreground: 0 0% 98%;
+
+		--secondary: 240 4.8% 95.9%;
+		--secondary-foreground: 240 5.9% 10%;
+
+		--accent: 240 4.8% 95.9%;
+		--accent-foreground: 240 5.9% 10%;
+
+		--destructive: 0 72.22% 50.59%;
+		--destructive-foreground: 0 0% 98%;
+
+		--ring: 240 5% 64.9%;
+
+		--radius: 0.5rem;
+	}
+
+	.dark {
+		--background: 240 10% 3.9%;
+		--foreground: 0 0% 98%;
+
+		--muted: 240 3.7% 15.9%;
+		--muted-foreground: 240 5% 64.9%;
+
+		--popover: 230 14% 8%;
+		--popover-foreground: 0 0% 98%;
+
+		--card: 230 14% 8%;
+		--card-foreground: 0 0% 98%;
+
+		--border: 240 3.7% 15.9%;
+		--input: 240 3.7% 15.9%;
+
+		--primary: 0 0% 98%;
+		--primary-foreground: 240 5.9% 10%;
+
+		--secondary: 240 3.7% 15.9%;
+		--secondary-foreground: 0 0% 98%;
+
+		--accent: 240 3.7% 15.9%;
+		--accent-foreground: 0 0% 98%;
+
+		--destructive: 0 62.8% 30.6%;
+		--destructive-foreground: 0 85.7% 97.3%;
+
+		--ring: 240 3.7% 48%;
+	}
+}
+@layer base {
+	@font-face {
+		font-family: 'geist-sans';
+		src: url('/fonts/Geist/geist.woff2') format('woff2');
+		font-display: swap;
+	}
+
+	* {
+		@apply border-border;
+	}
+	body {
+		@apply bg-background text-foreground;
+		/* font-feature-settings: "rlig" 1, "calt" 1; */
+		font-synthesis-weight: none;
+		text-rendering: optimizeLegibility;
+	}
+
+	/* Mobile tap highlight */
+	/* https://developer.mozilla.org/en-US/docs/Web/CSS/-webkit-tap-highlight-color */
+	html {
+		-webkit-tap-highlight-color: rgba(128, 128, 128, 0.5);
+		overflow-y: overlay;
+		scroll-padding-top: 80px;
+	}
+
+	/* Font face Geist font */
+
+	/* === Scrollbars === */
+
+	.hide-scrollbar::-webkit-scrollbar {
+		display: none;
+	}
+
+	.hide-scrollbar {
+		-ms-overflow-style: none;
+		scrollbar-width: none;
+	}
+	.antialised {
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+}
+
+/* How links look, so that people can see where they can go. See docs/style-guide.md. */
+@layer components {
+	.text-link {
+		@apply text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400;
+	}
+
+	/* A pane on the sky. Cards, tables and charts all stand on one. See docs/style-guide.md. */
+	.pane,
+	.link-card {
+		@apply rounded-xl border bg-card dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04)];
+	}
+
+	/* The edge of the pane already closes the table */
+	.pane tbody:last-child > tr:last-child {
+		border-bottom-width: 0;
+	}
+
+	/* A chart lights its own pane very faintly, in its main color */
+	.chart-pane {
+		@apply p-3 sm:p-5;
+		background-image: radial-gradient(
+			90% 80% at 50% 100%,
+			color-mix(in srgb, var(--glow, #10b981) var(--glow-strength, 9%), transparent),
+			transparent
+		);
+	}
+
+	/* A card whose main link covers it: put .cover-link on that link */
+	.link-card {
+		@apply relative transition-colors focus-within:border-emerald-600 hover:border-emerald-600 hover:bg-emerald-50 dark:focus-within:border-emerald-500 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40;
+	}
+
+	.cover-link::before {
+		content: '';
+		@apply absolute inset-0 rounded-xl;
+	}
+
+	/*
+	 * Every link that leaves the site shows an arrow, without anything to remember when writing one.
+	 * The words after the slash are for screen readers. The joiner keeps the arrow on the line of
+	 * the last word. A chart or a mark in one that is itself a link takes data-mark instead.
+	 */
+	a[href^='http']:not([href^='https://observatory.md'], [data-mark])::after {
+		--arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8 8 2M3.2 2H8v4.8'/%3E%3C/svg%3E");
+		content: '\2060';
+		content: '\2060' / ' (opens another site)';
+		padding-left: 0.85em;
+		background: currentColor;
+		-webkit-mask: var(--arrow) no-repeat right center / 0.65em;
+		mask: var(--arrow) no-repeat right center / 0.65em;
+	}
+
+	.link-button {
+		@apply inline-flex min-h-11 items-center gap-2 rounded-lg border bg-card px-4 py-2 text-sm font-medium text-emerald-700 transition-colors hover:border-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40;
+	}
+
+	.link-button-main {
+		@apply border-emerald-700 bg-emerald-700 text-white hover:border-emerald-800 hover:bg-emerald-800 dark:border-emerald-500 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:border-emerald-400 dark:hover:bg-emerald-400;
+	}
+}
+
+@media (max-width: 640px) {
+	.container {
+		@apply px-4;
+	}
+}
+
+/* The chart that a shared link opened, lit for a moment so that it is clear which one was meant */
+@media (prefers-reduced-motion: no-preference) {
+	.shared-chart {
+		border-radius: 0.75rem;
+		animation: shared-chart 2.4s ease-out 0.5s;
+	}
+}
+
+@keyframes shared-chart {
+	0%,
+	60% {
+		outline: 3px solid rgb(16 185 129 / 0.7);
+		outline-offset: 10px;
+	}
+	100% {
+		outline: 3px solid rgb(16 185 129 / 0);
+		outline-offset: 10px;
+	}
+}

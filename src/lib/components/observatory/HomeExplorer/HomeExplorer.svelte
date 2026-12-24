@@ -1,0 +1,476 @@
+<script lang="ts">
+	// Every category beside one chart. The reader picks a category, a period, and whether to see the
+	// most downloaded, the fastest growing or the new plugins. The page holds the opening choice, and
+	// the rest of a category is one file, fetched when someone asks for it.
+	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
+	import { onMount } from 'svelte';
+	import { replaceState } from '$app/navigation';
+	import { dateTicks, formatCompact, formatCount, formatDate, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
+	import { changeOf, compareText, percentText } from '$lib/downloads/change';
+	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
+	import ChartKey from '$lib/downloads/ChartKey.svelte';
+	import LineRows from '$lib/downloads/LineRows.svelte';
+	import { LINE_COLORS } from '$lib/downloads/colors';
+	import {
+		ALL,
+		EXPLORER_RANGES,
+		HOME_RANGE,
+		VIEWS,
+		explorerDays,
+		type ExplorerCategory,
+		type ExplorerData,
+		type ExplorerRange,
+		type View
+	} from '$lib/downloads/explorer';
+	import { DIP, DIP_NOTE } from '$lib/downloads/notes';
+	import RangePicker from '$lib/downloads/RangePicker.svelte';
+	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
+	import { AUTOMATED_REQUESTS, RANGE_DAYS, RANGE_LENGTHS, isByWeek, toDate, toDay } from '$lib/downloads/series';
+	import { PAGE_DATA_PATH } from '$lib/page-data';
+	import { askedOf, pickFrom, readChoice } from '$lib/share';
+
+	export let opening: ExplorerData;
+	export let categories: ExplorerCategory[];
+
+	const VIEW_LABELS: Record<View, string> = {
+		downloads: 'Most downloaded',
+		growing: 'Fastest growing',
+		new: 'New plugins'
+	};
+	const LIST_LABELS: Record<View, string> = { downloads: 'Downloads', growing: 'Change', new: 'New plugins' };
+	const TOGETHER = 'together';
+	const AUTOMATED_NOTE =
+		'Part of these changes comes from automated requests, which grew from July 2026 and mostly stopped in early November.';
+
+	interface Choice {
+		view: View;
+		range: ExplorerRange;
+		category: string;
+	}
+
+	/** What is on the screen. It changes once the numbers are there. */
+	let shown: Choice = { view: 'downloads', range: HOME_RANGE, category: opening.id };
+	let data = opening;
+	let wanted = shown;
+	let failed = false;
+	/** The period on its button */
+	let pickedRange = shown.range;
+	$: pickRange(pickedRange);
+	function pickRange(range: ExplorerRange) {
+		if (range !== wanted.range) choose({ range });
+	}
+
+	let measure: 'weeks' | 'running' = 'weeks';
+	let hidden = new Set<string>();
+	let focused: string | null = null;
+	let hovered: number | null = null;
+	/** The line pointed at in the chart. `focused` is the one pointed at in the table. */
+	let pointed: string | null = null;
+	$: lit = focused ?? pointed;
+	let explorer: HTMLElement;
+
+	const files = new Map<string, Promise<ExplorerData>>();
+	function load(category: string): Promise<ExplorerData> {
+		let file = files.get(category);
+		if (!file) {
+			file = fetch(`${PAGE_DATA_PATH}/explorer/${category}.json`).then((response) => {
+				if (!response.ok) throw new Error(`No data for ${category}`);
+				return response.json();
+			});
+			// So that another press tries again
+			file.catch(() => files.delete(category));
+			files.set(category, file);
+		}
+		return file;
+	}
+
+	async function choose(change: Partial<Choice>, remember = true) {
+		const next = { ...wanted, ...change };
+		// Nothing can grow or be new since the beginning
+		if (next.view !== 'downloads' && next.range === 'all') next.range = 'year';
+		wanted = next;
+		pickedRange = next.range;
+		failed = false;
+		try {
+			const held = [data, opening].find(({ id, periods }) => id === next.category && periods[next.range]);
+			const found = held ?? (await load(next.category));
+			// Someone may have picked something else in the meantime
+			if (wanted !== next) return;
+			data = found;
+		} catch {
+			if (wanted === next) {
+				wanted = shown;
+				pickedRange = shown.range;
+				failed = true;
+			}
+			return;
+		}
+		if (next.range !== shown.range) measure = next.range === 'all' ? 'running' : 'weeks';
+		shown = next;
+		hidden = new Set();
+		focused = null;
+		if (remember) {
+			replaceState(`#view=${next.view}&period=${next.range}&category=${next.category}`, {});
+		}
+	}
+
+	onMount(() => {
+		// The choice someone made here, or else the one in the link they opened
+		const asked = location.hash ? readChoice(new URLSearchParams(location.hash.slice(1))) : askedOf('explorer');
+		const view = pickFrom(VIEWS, asked?.view);
+		const range = pickFrom(EXPLORER_RANGES, asked?.period);
+		const category = categories.find(({ id }) => id === asked?.category)?.id;
+		if (view || range || category) {
+			choose({ view: view ?? shown.view, range: range ?? shown.range, category: category ?? shown.category }, false);
+		}
+	});
+
+	/** A click picks the category here. In a new tab, or without scripts, the link opens its page. */
+	function pick(event: MouseEvent, category: string) {
+		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		event.preventDefault();
+		choose({ category });
+		if (explorer.getBoundingClientRect().top < 0) explorer.scrollIntoView();
+	}
+
+	$: ({ view, range } = shown);
+	$: category = categories.find(({ id }) => id === shown.category)!;
+	$: isAll = category.id === ALL;
+	$: period = data.periods[range]!;
+	$: length = range === 'all' ? '' : RANGE_LENGTHS[range];
+	$: during = range === 'all' ? '' : `in the last ${length}`;
+	$: running = view === 'new' || (view === 'downloads' && measure === 'running');
+	$: showBefore = view === 'downloads' && !running && range !== 'all';
+
+	interface Drawn {
+		id: string;
+		name: string;
+		stroke: string;
+		fill: string;
+		values: Array<number | null>;
+		cut: number[];
+	}
+	$: lines = linesOf(period, view, running);
+	function linesOf({ downloads, growing, new: added }: typeof period, view: View, running: boolean): Drawn[] {
+		const draw = (id: string, color: number, values: Drawn['values'], cut: number[] = []) => ({
+			id,
+			name: data.plugins[id].name,
+			...LINE_COLORS[color],
+			values,
+			cut
+		});
+		if (view === 'downloads') {
+			return downloads.map((line) =>
+				running ? draw(line.id, line.color, line.running) : draw(line.id, line.color, line.weeks, line.cut)
+			);
+		}
+		if (view === 'new') return added!.lines.map((line) => draw(line.id, line.color, line.running));
+		return growing!.lines.map((line) => draw(line.id, line.color, line.weeks));
+	}
+	$: together = {
+		id: TOGETHER,
+		name: isAll ? 'All plugins together' : 'The whole category',
+		stroke: 'stroke-zinc-500 dark:stroke-zinc-400',
+		fill: 'bg-zinc-500 dark:bg-zinc-400',
+		values: period.growing?.together ?? [],
+		cut: []
+	} satisfies Drawn;
+	$: all = view === 'growing' && lines.length ? [...lines, together] : lines;
+	$: drawn = all.filter(({ id }) => !hidden.has(id));
+
+	$: count = Math.max(1, ...lines.map(({ values }) => values.length));
+	$: days = explorerDays(range, data.end, count);
+	$: smallest = view === 'growing' ? 0.5 : 1;
+	$: max =
+		Math.max(
+			view === 'growing' ? 1.5 : 1,
+			...drawn.flatMap(({ values, cut }) => values.map((value, i) => (cut.includes(i) ? 0 : (value ?? 0))))
+		) * 1.05;
+	$: dates = dateTicks(days[0], data.end).map((tick) => ({
+		...tick,
+		position:
+			((toDay(tick.date) - toDay(days[0])) / Math.max(1, toDay(data.end) - toDay(days[0]))) * (count - 1) + 0.5
+	}));
+	$: unit = unitOf(view, range, running);
+	$: comparedFrom = range === 'all' ? '' : toDate(toDay(data.end) - 2 * RANGE_DAYS[range]);
+	$: isAutomated =
+		view !== 'new' &&
+		range !== 'all' &&
+		comparedFrom <= AUTOMATED_REQUESTS.to &&
+		data.end >= AUTOMATED_REQUESTS.from;
+	$: notes = [
+		...(isAutomated ? [AUTOMATED_NOTE] : []),
+		...(range === 'all' || view === 'new' || days[0] > DIP.to ? [] : [DIP_NOTE]),
+		...(view === 'downloads' ? [period.kept, ...period.downloads.map(({ note }) => note)] : [])
+	].filter(Boolean);
+
+	function unitOf(view: View, range: ExplorerRange, running: boolean): string {
+		if (view === 'new') return 'Downloads since each plugin arrived';
+		if (view === 'growing') return `Weekly downloads, as a multiple of a typical week in the ${RANGE_LENGTHS[range as 'month']} before`;
+		if (running) return range === 'all' ? 'Total downloads' : 'Downloads added up since the period began';
+		return isByWeek(range) ? 'Downloads a week' : 'Downloads in the seven days up to each date';
+	}
+
+	function path(values: Drawn['values'], max: number): string {
+		let drawing = false;
+		let d = '';
+		values.forEach((value, i) => {
+			if (value !== null) d += `${drawing ? 'L' : 'M'}${i + 0.5} ${(max - value).toFixed(3)}`;
+			drawing = value !== null;
+		});
+		return d;
+	}
+
+	const times = (value: number) => `${value.toFixed(value < 10 ? 1 : 0)}×`;
+	const formatValue = (value: number | null, view: View) =>
+		value === null ? 'No count' : view === 'growing' ? times(value) : formatCount(value);
+	const dayOf = (date: string, range: ExplorerRange) =>
+		range === 'year' ? shortDate(date) : formatDate(date, { month: 'short', day: 'numeric' });
+	const monthYear = (date: string) => formatDate(date, { month: 'short', year: 'numeric' });
+
+	$: title = `${{ downloads: 'Most downloaded plugins', growing: 'Fastest growing plugins', new: 'Most downloaded new plugins' }[view]}${isAll ? '' : ` in ${category.name}`}`;
+	$: finding = describe(period, view, range);
+	function describe({ downloads, growing, new: added }: typeof period, view: View, range: ExplorerRange): string {
+		if (view === 'downloads') {
+			const [first] = downloads;
+			if (!first) return 'Nothing here has been counted yet.';
+			const { name, since } = data.plugins[first.id];
+			if (range === 'all') return `${name} leads with ${formatCount(first.value)} downloads. We have counted it since ${monthYear(since)}.`;
+			const change = compareText(first.compared, false);
+			return `${name} leads with ${formatCount(first.value)} downloads ${during}${change ? `, ${change} ${change.includes('from') ? 'in' : change.startsWith('about') ? 'as' : 'on'} the ${length} before` : ''}.`;
+		}
+		if (view === 'new') {
+			const [first] = added!.lines;
+			if (!first) return `No new plugins arrived here ${during}.`;
+			return `${formatCount(added!.count)} ${added!.count === 1 ? 'plugin' : 'plugins'} arrived ${during}. ${data.plugins[first.id].name} leads them with ${formatCount(first.value)} downloads so far.`;
+		}
+		const { floor, lines } = growing!;
+		if (!lines.length) return `No plugin with at least ${floor} downloads a week kept growing here ${during}. Try another period.`;
+		const [first] = lines;
+		return `${data.plugins[first.id].name} went from ${formatCount(first.before)} to ${formatCount(first.now)} downloads in a typical week. This compares plugins that had at least ${floor} a week in the ${length} before, and leaves out rises that didn't last.`;
+	}
+
+	$: columns = {
+		downloads: range === 'all' ? ['Total downloads', 'Counted since'] : ['Downloads', 'Change'],
+		growing: ['Growth', 'Downloads a week'],
+		new: ['Downloads', 'Arrived']
+	}[view];
+	$: rows = rowsOf(period, view, range);
+	function rowsOf({ downloads, growing, new: added }: typeof period, view: View, range: ExplorerRange) {
+		const row = (id: string, value: string, detail: string) => ({ id, ...data.plugins[id], value, detail });
+		if (view === 'growing') {
+			return growing!.lines.map(({ id, before, now }) =>
+				row(id, times(now / before), `${formatCount(before)} to ${formatCount(now)}`)
+			);
+		}
+		if (view === 'new') {
+			return added!.lines.map(({ id, value }) => row(id, formatCount(value), dayOf(data.plugins[id].since, range)));
+		}
+		return downloads.map(({ id, value, compared }) => {
+			const { since } = data.plugins[id];
+			const change = range === 'all' ? monthYear(since) : compareText(compared, false);
+			return row(id, formatCount(value), change ?? (changeOf(compared) === null ? `counted since ${monthYear(since)}` : ''));
+		});
+	}
+
+	function listValue({ periods }: ExplorerCategory, view: View, range: ExplorerRange): string {
+		const { downloads, change, added } = periods[range];
+		if (view === 'new') return formatCount(added);
+		if (view === 'growing') return change === null ? '' : percentText(change);
+		return formatCompact(downloads);
+	}
+</script>
+
+<section
+	bind:this={explorer}
+	aria-labelledby="explorer-title"
+	class="flex scroll-mt-4 flex-col lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:pane"
+>
+	<nav aria-label="Categories" class="order-last mt-10 lg:order-none lg:mt-0 lg:border-r lg:p-3">
+		<p class="flex items-baseline justify-between px-2.5 pb-1.5 text-xs text-muted-foreground">
+			<span class="text-xl font-semibold tracking-tight text-foreground lg:text-sm">Categories</span>
+			{LIST_LABELS[view]}
+		</p>
+		<ul>
+			{#each categories as item (item.id)}
+				{@const isShown = item.id === wanted.category}
+				<li>
+					<a
+						href={item.id === ALL ? '/plugins' : `/categories/${item.id}`}
+						aria-current={isShown ? 'true' : undefined}
+						class="flex items-baseline justify-between gap-2 rounded-md px-2.5 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring lg:py-2 {isShown
+							? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-zinc-950'
+							: 'text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40'}"
+						on:click={(event) => pick(event, item.id)}
+					>
+						<span class="truncate {isShown ? 'font-medium' : ''}">{item.name}</span>
+						<span class="shrink-0 text-xs tabular-nums {isShown ? '' : 'text-muted-foreground'}"
+							>{listValue(item, view, range)}</span
+						>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</nav>
+
+	<div class="min-w-0 lg:p-6 lg:pt-4" aria-busy={wanted !== shown}>
+		<label class="mb-4 block text-sm text-muted-foreground lg:hidden">
+			Category
+			<select
+				class="mt-1 block h-12 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground"
+				value={wanted.category}
+				on:change={(event) => choose({ category: event.currentTarget.value })}
+			>
+				{#each categories as { id, name } (id)}<option value={id}>{name}</option>{/each}
+			</select>
+		</label>
+		<div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 sm:border-b">
+			<div role="group" aria-label="What to show" class="flex w-full flex-wrap justify-between gap-x-2 border-b sm:w-auto sm:justify-start sm:gap-6 sm:border-0">
+				{#each VIEWS as option (option)}
+					<button
+						type="button"
+						aria-pressed={wanted.view === option}
+						class="-mb-px whitespace-nowrap border-b-2 pb-2.5 pt-2 text-[0.95rem] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-base {wanted.view ===
+						option
+							? 'border-emerald-600 text-foreground'
+							: 'border-transparent text-muted-foreground hover:text-foreground'}"
+						on:click={() => choose({ view: option })}>{VIEW_LABELS[option]}</button
+					>
+				{/each}
+			</div>
+			<div class="sm:mb-2">
+				<RangePicker
+					ranges={wanted.view === 'downloads' ? EXPLORER_RANGES : EXPLORER_RANGES.slice(0, 3)}
+					bind:value={pickedRange}
+				/>
+			</div>
+		</div>
+
+		<div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
+			<h2 id="explorer-title" class="mr-auto text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2>
+			<a class="text-link text-sm font-medium" href={isAll ? '/plugins' : `/categories/${category.id}`}
+				>{isAll ? 'Browse all' : `Open ${category.name},`} {formatCount(category.pluginCount)} plugins</a
+			>
+			<ShareButton chart="explorer" choice={{ view, period: range, category: category.id }} />
+		</div>
+		<p class="mt-1 max-w-3xl text-pretty text-muted-foreground" aria-live="polite">
+			{#if failed}That didn't load, so this is still what you saw before. Please try again.{:else}{finding}{/if}
+		</p>
+
+		{#if lines.length}
+			<div class="mt-3 transition-opacity {wanted === shown ? '' : 'opacity-50'}">
+				<div class="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+					<ChartKey
+						items={all.map(({ id, name, fill }) => ({ id, label: name, shape: 'line', tone: fill }))}
+						bind:hidden
+					/>
+					{#if view === 'downloads' && range !== 'all'}
+						<SegmentedControl
+							label="How to count"
+							options={[
+								{ value: 'weeks', label: 'Per week' },
+								{ value: 'running', label: 'Running total' }
+							]}
+							bind:value={measure}
+						/>
+					{/if}
+				</div>
+				<ChartFrame
+					glow={LINE_COLORS[0].glow}
+					pane="max-lg:pane max-lg:chart-pane"
+					label="Line chart: {title} {during}. The table below lists the same plugins."
+					{count}
+					{max}
+					valueLines={valueTicks(max, smallest)}
+					format={view === 'growing' ? (value) => `${value}×` : undefined}
+					{unit}
+					{dates}
+					split={showBefore ? count / 2 : null}
+					spots={(index) =>
+						drawn.flatMap(({ id, name, values, fill }) => {
+							const value = values[index];
+							return value == null || value > max ? [] : [{ id, name, value, fill }];
+						})}
+					bind:hovered
+					bind:pointed
+				>
+					{#if view === 'growing'}
+						<line x1="0" x2={count} y1={max - 1} y2={max - 1} vector-effect="non-scaling-stroke" stroke-dasharray="3 4" class="stroke-foreground/50" />
+					{/if}
+					{#each drawn as { id, values, stroke } (id)}
+						<path
+							d={path(values, max)}
+							fill="none"
+							stroke-width={lit === id ? 3.5 : id === TOGETHER ? 1.5 : 2}
+							stroke-linejoin="round"
+							stroke-linecap="round"
+							vector-effect="non-scaling-stroke"
+							class="{stroke} transition-[stroke-opacity] {lit && lit !== id ? '[stroke-opacity:0.2]' : ''}"
+						/>
+					{/each}
+					{#if hovered !== null}
+						<line x1={hovered + 0.5} x2={hovered + 0.5} y1="0" y2={max} vector-effect="non-scaling-stroke" class="stroke-foreground/40" />
+					{/if}
+					<svelte:fragment slot="tooltip" let:index>
+						<p>{running ? `By ${longDate(days[index])}` : `Week to ${shortDate(days[index])}`}</p>
+						<LineRows
+							{pointed}
+							rows={[...drawn]
+								.filter(({ values }) => values[index] != null)
+								.sort((a, b) => (b.values[index] ?? 0) - (a.values[index] ?? 0))
+								.map(({ id, name, fill, values }) => ({ id, name, fill, value: formatValue(values[index], view) }))}
+						/>
+					</svelte:fragment>
+					<div slot="above">
+						{#if showBefore}
+							<div class="grid grid-cols-2 text-center text-xs" aria-hidden="true">
+								<span class="py-1 text-muted-foreground">The {length} before</span>
+								<span class="py-1 font-medium">Last {length}</span>
+							</div>
+						{/if}
+					</div>
+					<div slot="beneath" class="border-t border-foreground/40"></div>
+				</ChartFrame>
+
+				<table class="mt-3 w-full text-left text-sm">
+					<thead class="text-xs text-muted-foreground">
+						<tr>
+							<th class="py-2 pr-4 font-normal">Plugin</th>
+							<th class="hidden py-2 pr-4 font-normal md:table-cell">What it does</th>
+							<th class="py-2 pr-4 text-right font-normal">{columns[0]}</th>
+							<th class="whitespace-nowrap py-2 text-right font-normal">{columns[1]}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each rows as { id, name, description, value, detail } (id)}
+							<tr
+								class="border-t transition-colors {lit === id ? 'bg-emerald-50 dark:bg-emerald-950/40' : ''}"
+								on:pointerenter={() => (focused = hidden.has(id) ? null : id)}
+								on:pointerleave={() => (focused = null)}
+							>
+								<td class="pr-4 md:whitespace-nowrap"
+									><a
+										class="text-link block py-2 font-medium"
+										href="/plugins/{id}"
+										on:focus={() => (focused = hidden.has(id) ? null : id)}
+										on:blur={() => (focused = null)}>{name}</a
+									></td
+								>
+								<td class="hidden w-full max-w-0 truncate pr-4 text-muted-foreground md:table-cell" title={description}
+									>{description}</td
+								>
+								<td class="whitespace-nowrap pr-4 text-right tabular-nums">{value}</td>
+								<td class="text-right text-xs tabular-nums text-muted-foreground sm:whitespace-nowrap">{detail}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+				{#if notes.length}
+					<div class="mt-3 space-y-1 text-xs text-muted-foreground">
+						{#each notes as note (note)}<p>{note}</p>{/each}
+					</div>
+				{/if}
+			</div>
+		{/if}
+	</div>
+</section>

@@ -1,0 +1,372 @@
+{
+ "repo": "meld-cp/obsidian-encrypt",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1792986688000,
+ "releases": [
+  {
+   "tag": "3.1.1",
+   "name": "3.1.1",
+   "publishedAt": "2026-10-26T03:51:28Z",
+   "prerelease": false,
+   "notes": "### Improvements\n\n* Added persistent visibility controls for each ribbon icon, including delayed plugin startup. Hidden icons leave commands available ([#220](https://github.com/meld-cp/obsidian-encrypt/issues/220)).\n* Expanded setup, password-provider, recovery, and encryption/security documentation.\n* Updated password-dialog styling to follow Obsidian community CSS guidelines.\n\n### Bug Fixes\n\n* Preserved cursor selection and scroll position when switching whole encrypted notes between Editing and Reading views ([#236](https://github.com/meld-cp/obsidian-encrypt/issues/236)).\n* Allowed Enter in an empty optional password hint field to submit whole-note and inline encryption dialogs. Enter still advances through the password fields to the hint, where it can be entered or explicitly skipped ([#221](https://github.com/meld-cp/obsidian-encrypt/issues/221))."
+  },
+  {
+   "tag": "3.1.0",
+   "name": "3.1.0",
+   "publishedAt": "2026-10-25T21:59:06Z",
+   "prerelease": false,
+   "notes": "### New Features\n\n* Added an opt-in Obsidian Keychain password provider for whole-note and inline encryption, with Obsidian's native secret selector. Only the secret ID is stored in plugin settings; configure the secret on each device.\n* Keychain passwords are used for decryption when available, with manual entry as a fallback. Manual passwords never overwrite the shared secret.\n\n### Improvements\n\n* Explicit encryption now always shows a password dialog for new notes, note conversions, and inline text across all password providers. The provider password is prefilled and can be overridden, with optional confirmation and hints. Saving an already unlocked note does not prompt again.\n* Clarified password-provider settings and Keychain behavior. Changing a note or inline block's password affects only that content; changing a Keychain secret does not update existing encrypted content. Keep old passwords for existing notes and backups."
+  },
+  {
+   "tag": "3.0.2",
+   "name": "3.0.2",
+   "publishedAt": "2026-10-24T19:14:34Z",
+   "prerelease": false,
+   "notes": "### Improvements\n\n* Password dialogs now use Obsidian's native title area, shorter labels, and Encrypt/Decrypt action buttons, with tighter spacing on mobile.\n* Made password preview buttons compact on mobile, leaving more room for password and confirmation inputs.\n\n### Bug Fixes\n\n* Improved whole-note and inline password dialogs on mobile with top positioning, constrained height, and scrollable fields so controls remain reachable when the keyboard is open. Verified on Android; iOS device testing remains pending."
+  },
+  {
+   "tag": "3.0.1",
+   "name": "3.0.1",
+   "publishedAt": "2026-10-24T08:15:46Z",
+   "prerelease": false,
+   "notes": "## Compatibility\n\n- Requires Obsidian 1.13.0 or later on desktop and mobile.\n- Continues to use the v3 encryption format introduced in 3.0.0. Update Meld Encrypt on every device before saving encrypted content; older plugin versions cannot decrypt v3 content.\n\n## Improvements\n\n- Settings now appear in Obsidian settings search, including password remembering and inline encryption options.\n- External password files support vault-relative paths, including `../`, on all platforms subject to filesystem permissions. Desktop also supports absolute paths. Password contents, including whitespace, are preserved.\n- Added installation steps and basic usage instructions to the README, and clarified the standalone Node recovery CLI's expected review warnings.\n- Updated the Obsidian SDK, lint rules, and development dependencies, including security fixes.\n- Added local release validation and optional desktop smoke checks in a disposable vault.\n\n## Fixes\n\n- Fixed heading-link navigation in unlocked encrypted notes (#214).\n- Prevented stale asynchronous file loads and decryptions from overwriting newer encrypted-note contents.\n- Improved external password-file reads and fallback handling for missing, inaccessible, or empty files.\n- Stopped detaching encrypted-note tabs during plugin unload; the explicit lock-and-close command remains available.\n- Added explicit asynchronous error handling to the standalone recovery CLI.\n\n## Validation\n\n- 391 automated tests passed.\n- Typecheck, lint, recovery-bundle freshness, production build, and release artifact checks passed.\n- Live desktop/mobile verification remains outstanding.\n\n## Assets\n\nAttached: `main.js`, `manifest.json`, `styles.css`, and `meld-encrypt-3.0.1.zip`. All four downloaded assets match the SHA-256 hashes from local release validation."
+  },
+  {
+   "tag": "3.0.0",
+   "name": "3.0.0",
+   "publishedAt": "2026-10-24T01:21:09Z",
+   "prerelease": false,
+   "notes": "**Update Meld Encrypt on every device before saving encrypted content. Earlier plugin versions cannot decrypt the new v3 format. Keep a backup before upgrading.**\n\nChanges since v2.4.5.\n\n### Compatibility\n\n* Requires Obsidian 1.1.13 or later.\n* New encryption uses the v3 format. Existing encrypted notes remain readable, but saving a legacy whole note upgrades it to v3; inline blocks upgrade when edited and saved through the decryption dialog. Update the plugin on all devices before saving: earlier plugin versions cannot decrypt v3 content.\n* Command IDs have changed to follow Obsidian plugin conventions. Existing custom hotkeys may need to be reassigned.\n\n### New Features\n\n* Added v3 encryption for whole notes and inline text, using PBKDF2-HMAC-SHA512 with 220,000 iterations and AES-256-GCM. Encryption parameters are stored with the ciphertext and authenticated; inline text uses compact gamma (`γ`) markers.\n* Added v3 support to the `mdenc` CLI and offline decryptor while retaining support for released legacy formats.\n\n### Improvements\n\n* Updated dependencies, TypeScript checks, and linting to address Obsidian community review requirements.\n* Added automated coverage for encryption formats, password caching, inline text analysis, note saving and conversion, password changes, and recovery tools.\n* Consolidated password forms, inline encryption writing, encrypted-note context-menu actions, CLI block scanning and password attempts, and byte/Base64 conversions into shared helpers.\n* Added regression coverage for password-dialog cancellation and focus, preservation of inline hints and marker visibility, legacy Base64 compatibility, large payloads, and CLI recovery of marker-like plaintext.\n* Release builds now produce a real ZIP archive and report packaging failures.\n* Resolved remaining lint findings, including asynchronous inline-dialog error handling and popout-aware settings detection.\n* Development builds now write to the test vault under `tests/test-vault`.\n* Updated documentation for inline commands and ribbon buttons, plaintext and password storage, external password file setup, running `mdenc` from the vault directory, and release validation and artifact paths.\n\n### Bug Fixes\n\n* Fixed undo wiping decrypted whole-note contents ([#241](https://github.com/meld-cp/obsidian-encrypt/issues/241), [#242](https://github.com/meld-cp/obsidian-encrypt/pull/242)).\n* Fixed overlapping saves during note unloading that could write plaintext to an encrypted file. Closing a note now waits for its save to succeed.\n* Preserved unsaved edits when encryption or disk writes fail, including edits made while a save is running.\n* Fixed note conversion to wait for saves and view unloading before reading the final contents, retain edits made during password entry, and prevent simultaneous conversions of the same file.\n* Password changes now update the active password and session cache only after a successful save, and reject changes if the note is no longer available.\n* Creating an encrypted note now prompts for a password when an external password file is unavailable or empty, instead of using an empty password.\n* Fixed inconsistent password cache keys between file and path lookups, so whole-note and inline operations share and clear remembered passwords consistently.\n* Made decrypted inline text in reading view read-only, with a Copy action. Use the editor's Decrypt command to edit and save changes.\n* Rejected reserved encryption markers in inline password hints to prevent unreadable encrypted blocks.\n* Hardened encrypted file and v3 payload validation to reject malformed data and unsupported encryption parameters.\n* Fixed `mdenc` detection of supported inline markers and testing of every encrypted block. The `test` and `decrypt` commands now return a nonzero exit status when any decryption fails.\n* Fixed CLI recovery altering literal plaintext containing replacement sequences such as `$&`.\n* Fixed `mdenc` recovery rescanning decrypted text as ciphertext. Literal 🔐 markers and encrypted-looking text inside recovered plaintext are now preserved, and a failed inline block leaves that note's existing output untouched.\n* Fixed password dialogs treating Enter in the confirmation field as final acceptance before the hint was submitted. Cancelling at that stage now discards the result; remembered passwords no longer focus a hidden confirmation field when confirmation is disabled.\n* Fixed large payloads exceeding the function-argument limit in the obsolete encryption writer by using a shared chunked Base64 encoder. Legacy decoding tolerance and strict v3 validation are preserved.\n* Fixed offline decryptor format detection and handling of invalid encrypted input.\n\n### Validation\n\n325 automated tests passed, along with desktop and Android smoke tests on Obsidian 1.14.4. The minimum Obsidian version remains 1.1.13, based on the required APIs. That exact historical runtime was not tested because its official download is unavailable."
+  },
+  {
+   "tag": "2.4.5",
+   "name": "v2.4.5",
+   "publishedAt": "2025-07-12T12:51:32Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Improvements\n* Documentation by @kalarp in https://github.com/meld-cp/obsidian-encrypt/pull/209\n* Updated libs\n\n### New Features\n* Added command palette option to Lock and Close all open encrypted notes https://github.com/meld-cp/obsidian-encrypt/issues/110\n\n### Bug Fixes\n* Fixed encrypted wholenote status icon showing on normal views\n* Fixed slash commands not working if expand selection to whole line option is enabled https://github.com/meld-cp/obsidian-encrypt/issues/212\n\n## New Contributors\n* @kalarp made their first contribution in https://github.com/meld-cp/obsidian-encrypt/pull/209\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.4.4...2.4.5"
+  },
+  {
+   "tag": "2.4.4",
+   "name": "v2.4.4",
+   "publishedAt": "2025-06-30T17:38:26Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n- Fixed Can't decrypt inplace notes [#206](https://github.com/meld-cp/obsidian-encrypt/issues/206)\n- Added guards to check we aren't encrypting selections containing already encrypted text in inplace notes\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.4.3...2.4.4"
+  },
+  {
+   "tag": "2.4.3",
+   "name": "v2.4.3",
+   "publishedAt": "2025-06-26T14:05:23Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n- Fixed too many view actions being created, [#207](https://github.com/meld-cp/obsidian-encrypt/issues/207)\n- Updated libs\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.4.2...2.4.3"
+  },
+  {
+   "tag": "2.4.2",
+   "name": "v2.4.2",
+   "publishedAt": "2025-06-17T11:27:13Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n- Fixed view moves offscreen when editing whole notes on android, [#205](https://github.com/meld-cp/obsidian-encrypt/issues/205)\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.4.1...2.4.2"
+  },
+  {
+   "tag": "2.4.1",
+   "name": "v2.4.1",
+   "publishedAt": "2025-06-15T08:30:29Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: tab order, [#173](https://github.com/meld-cp/obsidian-encrypt/issues/173)\n* fix: switching view modes may lose content (feat-whole-note), [#187](https://github.com/meld-cp/obsidian-encrypt/issues/187)\n* fix: decrypt not working for large text (feat-in-place), [#188](https://github.com/meld-cp/obsidian-encrypt/issues/188), added new settings to adjust scan range per user requirements.\n* fix: missing view actions (feat-whole-note), [#192](https://github.com/meld-cp/obsidian-encrypt/issues/192)\n* fix: typo in decrypting message by @cfgnunes in https://github.com/meld-cp/obsidian-encrypt/pull/195\n\n## New Contributors\n* @cfgnunes made their first contribution in https://github.com/meld-cp/obsidian-encrypt/pull/195\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.4.0...2.4.1"
+  },
+  {
+   "tag": "2.4.0",
+   "name": "v2.4.0",
+   "publishedAt": "2025-02-03T19:00:49Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n- Rewrite the encrypted note editor to be based off the Obsidian note editor. Fixes [#142](https://github.com/meld-cp/obsidian-encrypt/issues/142), [#145](https://github.com/meld-cp/obsidian-encrypt/issues/145), [#148](https://github.com/meld-cp/obsidian-encrypt/issues/148), [#152](https://github.com/meld-cp/obsidian-encrypt/issues/152), [#153](https://github.com/meld-cp/obsidian-encrypt/issues/153), [#154](https://github.com/meld-cp/obsidian-encrypt/issues/154), [#159](https://github.com/meld-cp/obsidian-encrypt/issues/159)\n- Build a standalone CLI script (mdenc) to work with encrypted notes independently to Obsidian. See [#105](https://github.com/meld-cp/obsidian-encrypt/issues/105).\n- Icon changes for consistency\n- Add 'External File' option to store passwords in external files. See [#162](https://github.com/meld-cp/obsidian-encrypt/issues/162)\n- Add In place editing by @naturecodevoid (@amsam0) See [#166](https://github.com/meld-cp/obsidian-encrypt/issues/166).\n- Fix for [#183](https://github.com/meld-cp/obsidian-encrypt/issues/183)\n## New Contributors\n* @amsam0 made their first contribution in https://github.com/meld-cp/obsidian-encrypt/pull/166\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.3.7...2.4.0"
+  },
+  {
+   "tag": "2.4.0-beta.4",
+   "name": "2.4.0-beta.4",
+   "publishedAt": "2024-07-13T22:51:03Z",
+   "prerelease": true,
+   "notes": "## Changes from v2.3.7:\n- Rewrite the encrypted note editor to be based off the Obsidian note editor. Fixes [#142](https://github.com/meld-cp/obsidian-encrypt/issues/142), [#145](https://github.com/meld-cp/obsidian-encrypt/issues/145), [#148](https://github.com/meld-cp/obsidian-encrypt/issues/148), [#152](https://github.com/meld-cp/obsidian-encrypt/issues/152), [#153](https://github.com/meld-cp/obsidian-encrypt/issues/153), [#154](https://github.com/meld-cp/obsidian-encrypt/issues/154), [#159](https://github.com/meld-cp/obsidian-encrypt/issues/159)\n- Build a standalone CLI script (mdenc) to work with encrypted notes independently to Obsidian. See [#105](https://github.com/meld-cp/obsidian-encrypt/issues/105)\n- Icon changes for consistency\n- Add 'External File' option to store passwords in external files. See [#162](https://github.com/meld-cp/obsidian-encrypt/issues/162)\n- Add In place editing by @naturecodevoid See #166\n\n**Full Changelog from v2.3.7**: https://github.com/meld-cp/obsidian-encrypt/compare/2.3.7...2.4.0-beta.4\n\n## Installing the beta version for testing\n1. Backup your vault!\n2. Uninstall any existing Meld Encrypt plugin\n3. Install the [BRAT](https://github.com/TfTHacker/obsidian42-brat) plugin\n4. In BRAT settings, click `Add Beta plugin`\n5. Use: `https://github.com/meld-cp/obsidian-encrypt` for the repository\n6. Tick `Enable after installing the plugin`"
+  },
+  {
+   "tag": "2.4.0-beta.3",
+   "name": "2.4.0-beta.3",
+   "publishedAt": "2024-06-08T23:46:29Z",
+   "prerelease": true,
+   "notes": "## Changes:\n- Rewrite the encrypted note editor to be based off the Obsidian note editor. Fixes [#142](https://github.com/meld-cp/obsidian-encrypt/issues/142), [#145](https://github.com/meld-cp/obsidian-encrypt/issues/145), [#148](https://github.com/meld-cp/obsidian-encrypt/issues/148), [#152](https://github.com/meld-cp/obsidian-encrypt/issues/152), [#153](https://github.com/meld-cp/obsidian-encrypt/issues/153), [#154](https://github.com/meld-cp/obsidian-encrypt/issues/154), [#159](https://github.com/meld-cp/obsidian-encrypt/issues/159)\n- Build a standalone CLI script (mdenc) to work with encrypted notes independently to Obsidian. See [#105](https://github.com/meld-cp/obsidian-encrypt/issues/105)\n- Icon changes for consistency\n- Add 'External File' option to store passwords in external files. See [#162](https://github.com/meld-cp/obsidian-encrypt/issues/162)\n\n**Full Changelog from v2.3.7**: https://github.com/meld-cp/obsidian-encrypt/compare/2.3.7...2.4.0-beta.3\n\n## Installing the beta version for testing\n1. Backup your vault!\n2. Uninstall any existing Meld Encrypt plugin\n3. Install the [BRAT](https://github.com/TfTHacker/obsidian42-brat) plugin\n4. In BRAT settings, click `Add Beta plugin`\n5. Use: `https://github.com/meld-cp/obsidian-encrypt` for the repository\n6. Tick `Enable after installing the plugin`"
+  },
+  {
+   "tag": "2.4.0-beta.2",
+   "name": "2.4.0-beta.2",
+   "publishedAt": "2024-05-18T02:25:30Z",
+   "prerelease": true,
+   "notes": "## Installing the beta version for testing\n1. Backup your vault!\n2. Uninstall any existing Meld Encrypt plugin\n3. Install the [BRAT](https://github.com/TfTHacker/obsidian42-brat) plugin\n4. In BRAT settings, click `Add Beta plugin`\n5. Use: `https://github.com/meld-cp/obsidian-encrypt` for the repository\n6. Tick `Enable after installing the plugin`\n\n## Changes\n- prep for standalone cli tool\n- fix for #161\n- add Lock & Close command for encrypted notes\n- tweak icons\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.4.0-beta...2.4.0-beta.2"
+  },
+  {
+   "tag": "2.4.0-beta",
+   "name": "2.4.0-beta",
+   "publishedAt": "2024-04-06T03:42:31Z",
+   "prerelease": true,
+   "notes": "## New\n- Encrypted note editor based off the markdown editor in Obsidian.\n\n## Installing the beta version for testing\n- Backup your vault!\n- Uninstall Meld Encrypt plugin\n- Install the [BRAT](https://github.com/TfTHacker/obsidian42-brat) plugin\n- In BRAT settings, click 'Add Beta plugin with frozen version'\n- Use: `https://github.com/meld-cp/obsidian-encrypt` for the repository\n- Use: `2.4.0-beta` for the tag\n- Tick `Enable after installing the plugin`\n\nPlease provide feedback.\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.3.7...2.4.0-beta"
+  },
+  {
+   "tag": "2.3.7",
+   "name": "2.3.7",
+   "publishedAt": "2024-03-10T03:19:34Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Updated README.md by @hearsid in https://github.com/meld-cp/obsidian-encrypt/pull/147\n\n## New Contributors\n* @hearsid made their first contribution in https://github.com/meld-cp/obsidian-encrypt/pull/147\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.3.6...2.3.7"
+  },
+  {
+   "tag": "2.3.6",
+   "name": "v2.3.6",
+   "publishedAt": "2024-01-04T23:56:38Z",
+   "prerelease": false,
+   "notes": "- Fix internal links not working in an encrypted note (https://github.com/meld-cp/obsidian-encrypt/issues/144)\n- Add 'New encrypted note' option to folder context menu (https://github.com/meld-cp/obsidian-encrypt/issues/106)\n- Add encrypted text directly to the note (https://github.com/meld-cp/obsidian-encrypt/issues/143)\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.3.5...2.3.6"
+  },
+  {
+   "tag": "2.3.5",
+   "name": "v2.3.5 - fix breaking other plugins",
+   "publishedAt": "2023-11-05T02:01:40Z",
+   "prerelease": false,
+   "notes": "- #132 broke some other plugins, this fixes that fix 🤞 ([#136](https://github.com/meld-cp/obsidian-encrypt/issues/136))\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.3.4...2.3.5"
+  },
+  {
+   "tag": "2.3.4",
+   "name": "2.3.4 - Bug fixes",
+   "publishedAt": "2023-11-03T19:26:55Z",
+   "prerelease": false,
+   "notes": "- improve indenting when editing encrypted whole-notes ([#108](https://github.com/meld-cp/obsidian-encrypt/issues/108))\n- fix incorrect rendering of markdown for in-place encrypted notes in reading view ([#132](https://github.com/meld-cp/obsidian-encrypt/issues/132))\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.3.3...2.3.4"
+  },
+  {
+   "tag": "2.3.3",
+   "name": "v2.3.3 - Bug fixes",
+   "publishedAt": "2023-10-27T21:12:12Z",
+   "prerelease": false,
+   "notes": "- fix broken consecutive in-place markers in reading view ([#102](https://github.com/meld-cp/obsidian-encrypt/issues/102))\n- fix bottom text is hidden when editing encrypted whole-notes ([#124](https://github.com/meld-cp/obsidian-encrypt/issues/124))\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.3.2...2.3.3"
+  },
+  {
+   "tag": "2.3.2",
+   "name": "2.3.2",
+   "publishedAt": "2023-09-29T22:34:54Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Grammatical fix by @LiamSwayne in https://github.com/meld-cp/obsidian-encrypt/pull/123\n* Add quick edit toggle command for encrypted notes by @meld-cp in https://github.com/meld-cp/obsidian-encrypt/pull/125\n* Change encrypted note file extension to `.mdenc` by @meld-cp in https://github.com/meld-cp/obsidian-encrypt/pull/126\n\n## New Contributors\n* @LiamSwayne made their first contribution in https://github.com/meld-cp/obsidian-encrypt/pull/123\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.3.1...2.3.2"
+  },
+  {
+   "tag": "2.3.1",
+   "name": "2.3.1 - Linking bug fix",
+   "publishedAt": "2023-09-08T22:41:02Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* encrypting notes that are already linked to breaks the links because of the renaming. by @meld-cp in https://github.com/meld-cp/obsidian-encrypt/pull/120\n\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.3.0...2.3.1"
+  },
+  {
+   "tag": "2.3.0",
+   "name": "v2.3.0",
+   "publishedAt": "2023-08-27T03:40:21Z",
+   "prerelease": false,
+   "notes": "- add encrypt/decrypt of `.md` or `.encrypted` notes #68 (via file context menu, ribbon icon or command palette, helps with #91, #103, #108, #114)\n- fix double blank line #107\n- fix offline decrypt tool #111 (found in `/tools/decrypt.html`)\n- ribbon icon changes\n- code refactor and clean up\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.2.0...2.3.0"
+  },
+  {
+   "tag": "2.2.0",
+   "name": "v2.2.0",
+   "publishedAt": "2023-04-29T23:00:49Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Stronger encryption by @brycx, @meld-cp  in https://github.com/meld-cp/obsidian-encrypt/pull/95\n* Encrypting text in-place in a table breaks by @meld-cp in https://github.com/meld-cp/obsidian-encrypt/pull/96\n* Selection text in Reading view by @meld-cp in https://github.com/meld-cp/obsidian-encrypt/pull/97\n\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.1.3...2.2.0"
+  },
+  {
+   "tag": "2.1.3",
+   "name": "v2.1.3 - Styling changes",
+   "publishedAt": "2023-04-10T00:32:56Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Meld-cp/issue88 by @meld-cp in https://github.com/meld-cp/obsidian-encrypt/pull/90\n\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.1.2...2.1.3"
+  },
+  {
+   "tag": "2.1.2",
+   "name": "v2.1.2 - Add clickable Reading view marker",
+   "publishedAt": "2023-04-09T00:08:18Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Meld-cp/issue86 by @meld-cp in https://github.com/meld-cp/obsidian-encrypt/pull/89\n\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.1.1...2.1.2"
+  },
+  {
+   "tag": "2.1.1",
+   "name": "v2.1.1 - MD in encrypted notes",
+   "publishedAt": "2023-04-08T01:13:37Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Markdown inside encrypted notes by @meld-cp in https://github.com/meld-cp/obsidian-encrypt/pull/87\n\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.1.0...2.1.1"
+  },
+  {
+   "tag": "2.1.0",
+   "name": "v2.1.0",
+   "publishedAt": "2023-04-07T08:44:23Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Auto decrypt note if password known by @meld-cp in https://github.com/meld-cp/obsidian-encrypt/pull/85\n\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.0.5...2.1.0"
+  },
+  {
+   "tag": "2.0.5",
+   "name": "v2.0.5 - fix can't create note on mobile",
+   "publishedAt": "2023-03-26T01:16:42Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* cannot create new encrypted note on iOS by @meld-cp in https://github.com/meld-cp/obsidian-encrypt/pull/84\n\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/2.0.4...2.0.5"
+  },
+  {
+   "tag": "2.0.4",
+   "name": "v2.0.4",
+   "publishedAt": "2022-12-24T23:37:16Z",
+   "prerelease": false,
+   "notes": "fix password remembered even when 'remember password' setting is unchecked"
+  },
+  {
+   "tag": "2.0.3",
+   "name": "",
+   "publishedAt": "2022-11-13T06:26:52Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.0.2",
+   "name": "",
+   "publishedAt": "2022-11-12T22:48:42Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.0.1",
+   "name": "",
+   "publishedAt": "2022-11-08T02:15:21Z",
+   "prerelease": false,
+   "notes": "Bug fixes\n- fix large files can't be encrypted (#41)\n- add 'Change Password' and 'Lock' actions to note tab context menu (#49)"
+  },
+  {
+   "tag": "2.0.0",
+   "name": "v2.0.0",
+   "publishedAt": "2022-11-07T08:37:27Z",
+   "prerelease": false,
+   "notes": "To make encrypted notes more resilient, starting from v2.0.0, the plugin has taken a new direction in how it works.  It no longer encrypts selections of text within your notes, instead, it opts in to creating an always encrypted note file.\n\nThe advantages of this new approach are:\n\n- Your note contents are always encrypted on disk.\n- Encrypted bytes are hidden away from the user making it difficult to accidentally corrupt the encryption and thus making the note un-decryptable.\n- Encrypted notes are easily identifiable by their '.encrypted' file extension.\n- Better workflow for editing encrypted notes.\n\n> ⚠️ It is recommended that you change all previously inline encrypted text into the new encrypted note format.  The old functionality will be removed at a later date."
+  },
+  {
+   "tag": "1.6.2",
+   "name": "",
+   "publishedAt": "2022-03-12T01:26:04Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.6.1",
+   "name": "",
+   "publishedAt": "2022-03-12T00:54:19Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2021-12-11T05:38:59Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Add support for password hints by @meld-cp in https://github.com/meld-cp/obsidian-encrypt/pull/30\n\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/1.5.2...1.6.0"
+  },
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2021-12-11T02:12:36Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Make decrypt less clunky when expand to whole line setting is off by @meld-cp in https://github.com/meld-cp/obsidian-encrypt/pull/29\n\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/1.5.1...1.5.2"
+  },
+  {
+   "tag": "1.5.1",
+   "name": "",
+   "publishedAt": "2021-10-24T01:09:47Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.0",
+   "name": "",
+   "publishedAt": "2021-10-24T00:33:20Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.4.3",
+   "name": "",
+   "publishedAt": "2021-10-23T05:47:52Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2021-10-09T22:03:21Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix: Unable to Add encrypt or dencrypt command in Customizable Sidebar Settings Plugin. by @meld-cp in https://github.com/meld-cp/obsidian-encrypt/pull/19\n\n\n**Full Changelog**: https://github.com/meld-cp/obsidian-encrypt/compare/1.4.1...1.4.2"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "",
+   "publishedAt": "2021-09-04T03:01:56Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.4.0",
+   "name": "",
+   "publishedAt": "2021-09-04T02:37:48Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.4",
+   "name": "",
+   "publishedAt": "2021-08-08T03:38:31Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.3",
+   "name": "",
+   "publishedAt": "2021-05-30T02:08:26Z",
+   "prerelease": false,
+   "notes": "Enable mobile use for testing"
+  },
+  {
+   "tag": "1.3.2",
+   "name": "",
+   "publishedAt": "2021-04-02T04:11:56Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.1",
+   "name": "",
+   "publishedAt": "2021-03-13T05:03:21Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.0",
+   "name": "",
+   "publishedAt": "2021-03-07T03:53:02Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.0",
+   "name": "",
+   "publishedAt": "2021-02-24T01:09:49Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.0",
+   "name": "",
+   "publishedAt": "2021-02-20T03:56:28Z",
+   "prerelease": false,
+   "notes": "Added button to decrypt in-place"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "",
+   "publishedAt": "2021-02-18T11:32:29Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

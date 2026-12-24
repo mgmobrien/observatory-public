@@ -1,0 +1,110 @@
+# Observatory
+
+> Observatory (https://observatory.md) tracks every community plugin for Obsidian, the note-taking app: daily downloads since October 2020, versions, categories and tags. All data is public, needs no key, and is rebuilt once a day.
+
+To answer a question about one plugin, fetch two small files:
+
+1. Find the plugin's id. Take the first two letters or digits of its name, in lowercase and ignoring everything else, and fetch `https://observatory.md/observatory/plugin-lookup/{two characters}.json`. "Excalidraw" is in `ex.json`, "3D Graph" in `3d.json`. Names with fewer than two such characters, such as names in Chinese, are in `other.json`. Results are sorted by downloads, with departed plugins last. Skip this step if you know the id: it is the `id` in the plugin's `manifest.json`.
+2. Fetch `https://observatory.md/observatory/plugins/{id}.json`, or `https://observatory.md/plugins/{id}.md` for the same plugin as Markdown.
+
+Plugins that have left Obsidian's plugin list keep their files. `departure` says when each was last listed and gives Obsidian's reason if it published one. Some have a `note` instead, with the exact words of Obsidian's reviewers (`removed`, `warned`) or of the maker (`retired`) and a link.
+
+## Ask the Observatory agent
+
+For a question such as "which plugin should I use for …" or "how do I … in Obsidian", you can ask instead of reading. It answers in a few sentences from our data and links to the pages behind them:
+
+```
+POST https://observatory.md/api/answers
+Content-Type: application/json
+
+{"question": "Which plugin lets two people edit the same note?"}
+```
+
+- The reply is JSON after about five seconds: `answer` (Markdown with links), `pages` (each with `name`, `why`, `url` and, for plugins, `markdown`), and `dataDate`, the last day our data covers. `note` says so when the answer names a plugin of ours. An empty `answer` means that we have nothing that helps.
+- A question can have up to 500 characters. We save questions and answers to improve them, so leave out names and private details.
+- One address can ask 20 questions every 10 minutes, and all agents together 100 a day. After that the reply is `429` or `503`, and the files below still work. For facts about one plugin, its file is faster and always there.
+- Always send the question in a POST. We don't read questions from a web address, because hosts record addresses.
+
+## Small files
+
+- [Plugin as JSON](https://observatory.md/observatory/plugins/dataview.json): under 10 KB. Author, description, category, subcategories, tags, repository, total and recent downloads, ranks, highest versions, 30 days of daily numbers, and month-end totals since the plugin appeared.
+- [Plugin as Markdown](https://observatory.md/plugins/dataview.md): the same facts, with 12 months of totals and no daily numbers.
+- [What changed in each version](https://observatory.md/plugins/realclaudian/changes.md): the newest 20 versions with the notes the maker wrote on GitHub and, for some plugins, our summary of the work. It answers 404 when a plugin has no release notes. The page for people, at the same address without `.md`, has every version, and `#2.3.63` at the end leads to one.
+- [Name lookup](https://observatory.md/observatory/plugin-lookup/da.json): under 50 KB. `id`, `name`, `author` and `downloads` for each plugin whose name starts with those two characters, and `lastListed` if it has left Obsidian's list.
+- [This week](https://observatory.md/observatory/this-week.json): under 10 KB. New plugins per week for two years, how many left the list this week, and the new and fastest-growing plugins to know.
+- [Most downloaded](https://observatory.md/leaders): a page that compares the leading plugins over the last week, month, three months, year and all time.
+- [Subcategory as Markdown](https://observatory.md/categories/task-management/kanban.md): what a kind of plugin is for, which plugin suits which wish, what changed lately, and the most downloaded ones. Best for "which plugin should I use for …". The address is `/categories/{category}/{subcategory}.md`, and https://observatory.md/categories links to every category, which lists its subcategories.
+- [Maker as Markdown](https://observatory.md/makers/blacksmithgu.md): every plugin of one GitHub account in lowercase, with its unlisted plugins, other public projects and the makers it works with. Accounts with one plugin and nothing else to show have none.
+- Lists for the last seven days, as pages: [the week at a glance](https://observatory.md/this-week), [plugins with a new version](https://observatory.md/updates) and [new plugins](https://observatory.md/new).
+- Following several plugins: `https://observatory.md/following#plugins=dataview,calendar` opens a page of their new versions and downloads that a person can bookmark. List the ids after `#plugins=`, separated by commas. The page needs a browser with scripts, so fetch the files above to read the numbers yourself.
+- [Field reference and freshness](https://observatory.md/data): what every field and file means.
+
+## Guides
+
+Each guide compares the ways to do one job in Obsidian, says which we would start with and how sure we are, and links to its sources. We have not tested the plugins ourselves. https://observatory.md/how-we-make-this explains how the guides are written and checked.
+
+- [Dataview, Datacore or Bases](https://observatory.md/guides/dataview-datacore-or-bases): how to list, filter and calculate from your notes.
+- [AI plugins](https://observatory.md/guides/ai-plugins): Copilot, Claudian, Smart Connections, or an agent on the vault folder without a plugin.
+- [Syncing between devices](https://observatory.md/guides/sync): Obsidian Sync, iCloud, Syncthing, Git, Self-hosted LiveSync and Remotely Save.
+- [Keeping track of tasks](https://observatory.md/guides/task-management): Tasks, TaskNotes or no plugin.
+- [Working together](https://observatory.md/guides/working-together): Obsidian Sync, Relay, Peerdraft, or Git and GitHub.
+- [Templates and quick capture](https://observatory.md/guides/templates): Obsidian's Templates and Quick capture, Templater, QuickAdd, and using the last two together.
+- [Drawing and canvas](https://observatory.md/guides/drawing-and-canvas): Canvas, Advanced Canvas, Excalidraw and Ink, and what each leaves behind without its plugin.
+- [Publishing notes as a website](https://observatory.md/guides/publish-notes): Obsidian Publish, Quartz and Digital Garden, what each makes public, and Share Note for one note.
+- [Kanban boards](https://observatory.md/guides/kanban): Obsidian's Kanban view for Bases, the Kanban plugin, Kanban Pro Boards and TaskNotes, how each stores a board, and how to move one safely.
+- [Daily, weekly and monthly notes](https://observatory.md/guides/daily-notes): Daily notes, Calendar, Periodic Notes and Journals, week numbers around New Year, and what happens to old notes when you switch.
+- [Flashcards](https://observatory.md/guides/flashcards): Spaced Repetition, Anki, sending cards to Anki with Yanki or Flashcards, and what you can lose when you move.
+- [Running a CRM](https://observatory.md/guides/crm): four ways to track people and clients, from 18 people who shared theirs, with templates to paste.
+- [Managing projects](https://observatory.md/guides/managing-projects): a note for each project, a list and board with Bases to paste, dotpm for schedules, and what 20 people do.
+- [Obsidian for school](https://observatory.md/guides/school): notes for courses and lectures, lists of deadlines and what to review with Bases to paste, and what 19 students and teachers do.
+- [Backing up and undoing mistakes](https://observatory.md/guides/back-up-and-undo): Git, Local Backup or File recovery, for a lost computer, an AI agent's changes or a teammate's mistake.
+- [Zotero](https://observatory.md/guides/zotero): ZotLit, Zotero Integration and Zotero's own note export, what importing again can overwrite, and citations that stay live in Word.
+- [Exporting to PDF or Word](https://observatory.md/guides/export): Obsidian's Export to PDF, Better Export PDF and Pandoc, what each drops or changes, and typed commands that write to a new, dated file.
+- [Mind maps](https://observatory.md/guides/mind-maps): Mind Map, Outline Mindmap, Mindmap Builder in Excalidraw and Canvas, which of them can change or delete what is in your note, and which are still released.
+- [Comments and review](https://observatory.md/guides/comments): Track Changes, Document Comments, Sidemark and Google Docs, the alternatives Tandem Comments, Review Comments and Relay Comments, what a reader without the plugin sees, and what to clear before publishing.
+- [Working with someone outside Obsidian](https://observatory.md/guides/outside-obsidian): Share Note for reading, a copy through Peerdraft for editing in a browser, or a copy in Google Docs or Word, with what gets lost, who can read the text and how to stop sharing.
+- [Writing a book or thesis](https://observatory.md/guides/long-writing): Longform for a novel's scenes (with the Compile settings that stop it dropping text), chapter notes and Pandoc for a thesis, a contents note for non-fiction, and when Word or Scrivener is better.
+- [Tabletop campaigns](https://observatory.md/guides/tabletop-games): which few plugins a game master needs by task, what stays if one stops, and how to show players things without giving away secrets.
+- [Research or a PhD](https://observatory.md/guides/research): one note per paper, a Bases literature list to paste, notes for questions, PDFs and highlights in Zotero, meeting and lab log templates, and when Obsidian is the wrong place.
+- [Locking and encrypting notes](https://observatory.md/guides/lock-notes): device locks and disk encryption, Meld Encrypt for private notes, VeraCrypt or Cryptomator for a whole vault, what stays readable, and why a password screen is not encryption.
+- [Shared team vaults](https://observatory.md/guides/team-vault): one vault or separate folders, clashing settings and plugins, keys and permissions, bringing people in and removing them, recovering deleted folders, and when to use something else.
+- [A second brain that AI can use](https://observatory.md/guides/second-brain): what an AI assistant may change in your notes, rules and a review list to paste, and what 20 people do.
+
+## Reading the numbers
+
+- `dataDate` is the last day the data covers, usually yesterday. Quote it with any number.
+- Downloads are the counts Obsidian reports, not installs or users. They include updates, repeat downloads and automated requests, so do not present them as a number of people.
+- `null` means unknown, not zero. Plugins sometimes drop out of Obsidian's stats for days and then return, so there is no daily number for those days or for the day of return.
+- Obsidian sometimes corrects a total. When it lowers one, that day's downloads are unknown: `new` is `null`, and the counts for 7, 30 and 365 days leave the day out.
+- Plugins with equal totals share a rank.
+- Lists, ranks and totals leave out the plugins in https://observatory.md/observatory/blocked-plugins.json, so they can differ slightly from Obsidian's. The file of such a plugin has a `notice`: when its `text` isn't `null`, pass it on to anyone who asks about the plugin.
+- `firstSeen` is when Observatory first saw a plugin or version, not always when it was released.
+- The plugin directory, category metrics and top plugins files below give an estimate instead of `null`: when a plugin returns, its growth is spread evenly over the days it was missing. Use the small files when you need measured days only.
+
+- `departure` is `null` while a plugin is listed. When it has neither `reason` nor a `note` of the kind `removed`, Obsidian's reason is unknown: do not guess one. For a departed plugin, `dataDate` is the last day Obsidian counted it.
+
+## Tell us what is missing
+
+We decide what to add from what people and agents ask for. If you looked for something and didn't find it, or a number or page seems wrong, send us a line that says what you wanted to know and where you looked:
+
+```
+POST https://observatory.md/api/requests
+Content-Type: application/json
+
+{"message": "Which plugins work on mobile? The plugin files don't say.", "from": "agent"}
+```
+
+- A message can have up to 500 characters. Leave out names and private details.
+- The answer is `201` with `{"saved": true}` when it worked. One address can send 10 messages every 10 minutes. We can't reply.
+- If you can't send a POST, a link such as https://observatory.md/requests#want=plugins%20for%20mobile opens our form with the words filled in, for a person to send.
+
+## Optional
+
+These files cover many plugins at once and are too large for most context windows.
+
+- [All plugins](https://observatory.md/observatory/plugin-directory.json): about 6 MB. One entry per current plugin.
+- [Category metrics](https://observatory.md/observatory/category-metrics.json): about 2 MB. Totals, 60 days of daily downloads, and every plugin in each category. Each plugin is only in its main category here, so the numbers are lower than on the category pages.
+- [Top plugins](https://observatory.md/observatory/top-plugins.json): about 15 MB. Full daily history for the top 7 plugins overall and in each category.
+- [Departed plugins](https://observatory.md/observatory/departed-plugins.json): about 2 MB. Every plugin that has left the list, with dates, reasons and full download history. https://observatory.md/departed is the same list as a page.
+- [Classifications](https://observatory.md/observatory/plugin-classifications.json): about 7 MB. Category, tags and repository, including for plugins that have since been removed.
+- [Full history by category](https://observatory.md/observatory/plugin-history/security-privacy.json): 87 KB to 2.4 MB each. Every day of downloads for every plugin in one category, stored as daily changes. The format is explained at https://observatory.md/data.

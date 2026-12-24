@@ -1,0 +1,106 @@
+{
+ "repo": "heliostatic/completed-task-display",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1793727125000,
+ "releases": [
+  {
+   "tag": "1.0.13",
+   "name": "1.0.13",
+   "publishedAt": "2026-11-03T17:32:05Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.12",
+   "name": "1.0.12",
+   "publishedAt": "2026-08-18T20:53:29Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.11",
+   "name": "1.0.11 -- Two pass hiding",
+   "publishedAt": "2025-12-16T18:32:48Z",
+   "prerelease": false,
+   "notes": "## 1.0.11\n\n### Changes\n- fix: resolve toggle and sub-bullet hiding bugs (#33, #34, #35)\n- chore: close Beads issue completed-task-display-zcq after release 1.0.10\n\n\n**Full Changelog**: https://github.com/heliostatic/completed-task-display/compare/1.0.10...1.0.11"
+  },
+  {
+   "tag": "1.0.10",
+   "name": "1.0.10",
+   "publishedAt": "2025-11-24T16:09:23Z",
+   "prerelease": false,
+   "notes": "## 1.0.10: Fix display of collapsed tasks in source mode\n\n### Changes\n\n- fix: properly collapse hidden task lines in source mode (fixes #32)\n\n\n**Full Changelog**: https://github.com/heliostatic/completed-task-display/compare/1.0.9...1.0.10"
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2025-11-13T16:11:06Z",
+   "prerelease": false,
+   "notes": "## Critical Bug Fix: Nested Bullets Display\nVersion 1.0.9 fixes a critical regression introduced in 1.0.8 where nested bullet points were incorrectly hidden even when the \"Hide sub-bullets\" setting was disabled.\n\n### What Was Fixed\n- **Nested bullets now display correctly** ([#30](https://github.com/heliostatic/completed-task-display/issues/30))\n  - Fixed Level 2+ bullets disappearing when Level 3+ items existed below them\n  - Nested items are now only hidden when BOTH conditions are met:\n    1. \"Toggle Completed Task View\" is active (hiding completed tasks)\n    2. \"Hide sub-bullets\" setting is enabled\n    3. The nested item is beneath a COMPLETED task `[x]` or `[X]`\n  - Plain bullets at any indentation level are never incorrectly hidden\n\n### Root Cause\nThe CSS rules for hiding sub-bullets in edit mode were too aggressive and not properly scoped:\n- CSS selector `:has([contenteditable=\"false\"])` matched ALL lines (fold indicators have this attribute)\n- Sub-bullet hiding CSS applied whenever completed tasks were hidden, regardless of the hideSubBullets setting\n- No body class to distinguish when the \"Hide sub-bullets\" feature was enabled\n\n### Technical Changes\n- **Removed problematic CSS rules** - Deleted overly broad selectors that were hiding sub-bullets in edit mode\n- **Added body class management** - New `updateBodyClasses()` method manages both `hide-completed-tasks` and `hide-sub-bullets` body classes\n- **Proper CSS scoping** - Sub-bullet CSS now requires BOTH body classes to be present\n- **Simplified selectors** - Removed `:not(:has(.cm-list-1)):not(:has(.cm-list-2))` that was causing false matches\n\n### For Users\nIf you experienced nested bullets disappearing unexpectedly in v1.0.8, this update resolves the issue. The \"Hide sub-bullets\" setting now works as intended - only hiding indented items beneath completed tasks when explicitly enabled.\n\n**Full Changelog**: https://github.com/heliostatic/completed-task-display/compare/1.0.8...v1.0.9"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "v1.0.8 – Greatly improved line number support",
+   "publishedAt": "2025-10-29T19:42:15Z",
+   "prerelease": false,
+   "notes": "## Live Preview Line Hiding Overhaul\nVersion 1.0.8 completely reimplements how completed tasks are hidden in Live Preview mode, fixing several long-standing issues and providing a much more polished experience.\n\n### Key Features & Fixes\n  - Fixed overlapping line numbers (https://github.com/heliostatic/completed-task-display/issues/28)\n    - Switched from line decorations to CodeMirror replace decorations\n    - Properly removes hidden lines from editor layout\n    - Gutter line numbers now align correctly without visual artifacts\n  - Improved Live Preview support\n    - Tasks hide cleanly without breaking Obsidian's rendering\n    - Toggle functionality works seamlessly in all view modes\n  - Sub-bullets hiding feature                          \n  - Added new setting to hide sub-bullets when parent task is completed\n    - Works intelligently in Edit/Live Preview mode with JavaScript-based indentation detection\n    - In Reading view, sub-bullets automatically hide when parent is hidden (standard DOM\n  behavior)                                             \n- Fully documented in README with mode-specific behavior explanations\n  Technical\n\n**Full Changelog**: https://github.com/heliostatic/completed-task-display/compare/1.0.7...1.0.8"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "v1.0.7 - Critical Bug Fix for Custom Task Statuses",
+   "publishedAt": "2025-10-21T19:51:25Z",
+   "prerelease": false,
+   "notes": "## v1.0.7 - Critical Bug Fix for Custom Task Statuses\n\nThis is a critical bug fix release that resolves an issue where the plugin was incorrectly hiding ALL custom task statuses, not just completed tasks.\n\n### 🐛 Critical Bug Fix\n- **Fix plugin hiding non-completed task statuses** - The plugin was hiding all task statuses except empty `[ ]`, including custom statuses like `[?]`, `[!]`, `[/]`, etc.\n- Now only hides truly completed tasks: `[x]` and `[X]`\n\n### What Was Broken\nPreviously, if you used custom task statuses (supported by the Tasks plugin, AnuPpuccin theme, or other tools), they would all be hidden when the plugin was enabled:\n- `[?]` possible tasks ❌ (was hidden)\n- `[!]` urgent tasks ❌ (was hidden)\n- `[/]` in-progress tasks ❌ (was hidden)\n- `[-]` cancelled tasks ❌ (was hidden)\n- Any other custom status ❌ (was hidden)\n\n### What's Fixed\nNow only completed tasks are hidden:\n- `[x]` completed tasks ✅ (hidden)\n- `[X]` completed tasks ✅ (hidden)\n- `[?]` possible tasks ✅ (visible)\n- `[!]` urgent tasks ✅ (visible)\n- `[/]` in-progress tasks ✅ (visible)\n- `[-]` cancelled tasks ✅ (visible)\n- Any other custom status ✅ (visible)\n\n### Technical Details\nChanged CSS selector from:\n```css\n[data-task]:not([data-task=\" \"])  /* Hide everything except empty */\n```\n\nTo:\n```css\n[data-task=\"x\"], [data-task=\"X\"]  /* Hide only completed */\n```\n\n### Issues Resolved\n- Fixes #3 - Main bug report about custom statuses being hidden\n- Addresses #13 - Task status support request\n- Addresses #19 - In-progress status support\n\n---\n\n**Full Changelog**: https://github.com/heliostatic/completed-task-display/compare/1.0.6...1.0.7"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "v1.0.6 - Bug Fixes and Modernization",
+   "publishedAt": "2025-10-21T15:52:50Z",
+   "prerelease": false,
+   "notes": "## v1.0.6 - Bug Fixes and Modernization\n\nThis release includes critical bug fixes and modernizes the development infrastructure to current standards.\n\n### 🐛 Bug Fixes\n- Fix CSS syntax error causing parsing issues\n- Add error handling for corrupted plugin data\n- Improve CSS selectors for hiding completed tasks in edit mode\n- Fix line number display issues in edit mode (#28)\n\n### 🔧 Code Quality Improvements\n- Update package.json metadata to accurately reflect the plugin\n- Remove console.log statements from production code\n- Add proper error handling with try-catch blocks\n- Improve CSS organization with comments\n\n### 🚀 Infrastructure Modernization\n- Update TypeScript from 4.0.3 to 5.9.3\n- Update Rollup from 2.32.1 to 4.52.5 \n- Update all Rollup plugins to latest versions\n- Update @types/node from v14 to v24\n- Update Obsidian API to v1.10.0\n- Modernize GitHub Actions workflow (Node 15.x → 20.x LTS)\n- Replace deprecated GitHub Actions with current versions\n\n### 📄 Legal & Documentation\n- Add MIT LICENSE file\n- Initialize Beads issue tracker for project management\n\n### 🏗️ Build System\n- Add \"type\": \"module\" to package.json\n- Fix deprecated GitHub Actions warnings\n- Ensure zero vulnerabilities in dependency audit\n\n---\n\n**Full Changelog**: https://github.com/heliostatic/completed-task-display/compare/1.0.5...1.0.6"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5 -- Persisting display state across restarts",
+   "publishedAt": "2025-07-18T18:16:59Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix plugin update mechanism by adding missing version entries to versions.json by @Copilot in https://github.com/heliostatic/completed-task-display/pull/23\n* save hiddenState between restarts by @dpowers in https://github.com/heliostatic/completed-task-display/pull/20\n\n## New Contributors\n* @zhao414 made their first contribution in https://github.com/heliostatic/completed-task-display/pull/16\n* @Copilot made their first contribution in https://github.com/heliostatic/completed-task-display/pull/23\n* @dpowers made their first contribution in https://github.com/heliostatic/completed-task-display/pull/20\n\n**Full Changelog**: https://github.com/heliostatic/completed-task-display/compare/1.0.4...1.0.5"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2023-04-13T21:44:40Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2022-02-14T20:07:49Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2021-01-05T02:02:29Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2021-01-04T18:27:32Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.0",
+   "name": "",
+   "publishedAt": "2021-01-04T17:55:40Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

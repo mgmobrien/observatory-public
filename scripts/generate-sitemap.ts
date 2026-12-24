@@ -1,0 +1,173 @@
+import fs from 'fs';
+import path from 'path';
+import { blockedPlugins } from '../src/lib/blocked-plugins';
+import { people } from '../src/lib/loadouts/people';
+
+const SITE_URL = 'https://observatory.md';
+
+interface RouteConfig {
+	priority: number;
+	changefreq: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
+}
+
+const routePriorities: Record<string, number> = {
+	'/': 1.0,
+	'/plugins': 0.8,
+	'/categories': 0.8,
+	'/plugins/*': 0.7,
+	'/categories/*': 0.7
+};
+
+const changeFrequencies: Record<string, RouteConfig['changefreq']> = {
+	'/': 'daily',
+	'/plugins': 'daily',
+	'/categories': 'daily',
+	'/plugins/*': 'daily',
+	'/categories/*': 'daily'
+};
+
+const DEFAULT_PRIORITY = 0.5;
+const DEFAULT_CHANGEFREQ: RouteConfig['changefreq'] = 'monthly';
+
+function getRouteConfig(route: string): RouteConfig {
+	const priority =
+		routePriorities[route] ||
+		Object.entries(routePriorities).find(
+			([pattern]) => pattern.endsWith('*') && route.startsWith(pattern.slice(0, -1))
+		)?.[1] ||
+		DEFAULT_PRIORITY;
+
+	const changefreq =
+		changeFrequencies[route] ||
+		Object.entries(changeFrequencies).find(
+			([pattern]) => pattern.endsWith('*') && route.startsWith(pattern.slice(0, -1))
+		)?.[1] ||
+		DEFAULT_CHANGEFREQ;
+
+	return { priority, changefreq };
+}
+
+function getStaticRoutes(): string[] {
+	const routes: string[] = [];
+	const routesDir = 'src/routes';
+
+	function walk(dir: string) {
+		const entries = fs.readdirSync(dir, { withFileTypes: true });
+		for (const entry of entries) {
+			const fullPath = path.join(dir, entry.name);
+			if (entry.isDirectory()) {
+				walk(fullPath);
+			} else if (entry.name === '+page.svelte') {
+				const route = dir.replace(routesDir, '').replace(/\[.*\]/, '*') || '/';
+				if (!route.includes('/*')) {
+					routes.push(route);
+				}
+			}
+		}
+	}
+
+	walk(routesDir);
+	return routes;
+}
+
+function getDynamicRoutes(): string[] {
+	const routes: string[] = people.map((person) => `/loadouts/${person.id}`);
+
+	try {
+		const pluginDirectory = JSON.parse(
+			fs.readFileSync('static/observatory/plugin-directory.json', 'utf-8')
+		);
+		const pluginIds = pluginDirectory.plugins.map((plugin: { id: string }) => plugin.id);
+		pluginIds.forEach((id) => {
+			routes.push(`/plugins/${id}`);
+		});
+
+		// Plugins that Obsidian lists but has no current stats for, as when one has just come back.
+		// The directory leaves them out, but they have pages.
+		const inDirectory = new Set(pluginIds);
+		const listedFiles = [
+			'uncategorized-plugins.json',
+			...fs.readdirSync('static/observatory/plugin-history').map((file) => `plugin-history/${file}`)
+		];
+		for (const file of listedFiles) {
+			const { plugins } = JSON.parse(fs.readFileSync(`static/observatory/${file}`, 'utf-8'));
+			for (const id of Object.keys(plugins)) {
+				if (!inDirectory.has(id)) routes.push(`/plugins/${id}`);
+			}
+		}
+
+		// Written by generate-page-data.ts, which the nightly update doesn't run. The build does.
+		const makersDir = 'static/observatory/page-data/makers';
+		if (fs.existsSync(makersDir)) {
+			for (const file of fs.readdirSync(makersDir)) {
+				routes.push(`/makers/${file.slice(0, -'.json'.length)}`);
+			}
+		}
+
+		const departed = JSON.parse(
+			fs.readFileSync('static/observatory/departed-plugins.json', 'utf-8')
+		);
+		Object.keys(departed.plugins).forEach((id) => {
+			routes.push(`/plugins/${id}`);
+		});
+
+		for (const [id, { page }] of blockedPlugins) if (!page) routes.push(`/plugins/${id}`);
+		// Pages of release notes repeat what GitHub has, so only those with our own summary are listed
+		const summaries = 'src/lib/data/changes-summaries';
+		if (fs.existsSync(summaries)) {
+			const known = new Set(routes);
+			for (const file of fs.readdirSync(summaries)) {
+				const page = `/plugins/${path.basename(file, '.json')}`;
+				if (known.has(page)) routes.push(`${page}/changes`);
+			}
+		}
+
+		const categoryMetrics = JSON.parse(
+			fs.readFileSync('static/observatory/category-metrics.json', 'utf-8')
+		);
+		const categoryIds = categoryMetrics.categories.map((c: { id: string }) => c.id);
+		categoryIds.forEach((id: string) => {
+			routes.push(`/categories/${id}`);
+			routes.push(`/categories/${id}/all`);
+		});
+
+		// Like the makers above, known only to the build
+		const subcategoriesFile = 'static/observatory/page-data/subcategories.json';
+		if (fs.existsSync(subcategoriesFile)) {
+			const subcategories: Array<{ category: string; id: string }> = JSON.parse(
+				fs.readFileSync(subcategoriesFile, 'utf-8')
+			);
+			for (const { category, id } of subcategories) routes.push(`/categories/${category}/${id}`);
+		}
+	} catch (error) {
+		console.error('Error reading dynamic routes:', error);
+	}
+
+	return routes;
+}
+
+function generateSitemap() {
+	const staticRoutes = getStaticRoutes();
+	const dynamicRoutes = getDynamicRoutes();
+
+	const allRoutes = [...staticRoutes, ...dynamicRoutes].sort();
+
+	const urlEntries = allRoutes.map((route) => {
+		const { priority, changefreq } = getRouteConfig(route);
+		return `  <url>
+    <loc>${SITE_URL}${route}</loc>
+    <changefreq>${changefreq}</changefreq>
+    <priority>${priority}</priority>
+  </url>`;
+	});
+
+	const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urlEntries.join('\n')}
+</urlset>`;
+
+	fs.writeFileSync('static/sitemap.xml', sitemap);
+	console.log(`Sitemap generated: ${allRoutes.length} URLs written to static/sitemap.xml`);
+}
+
+generateSitemap();

@@ -1,0 +1,269 @@
+<script lang="ts">
+	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
+	import PageMeta from '$lib/components/site/PageMeta.svelte';
+	import { keptNote } from '$lib/downloads/notes';
+	import VersionChart from '$lib/components/observatory/VersionChart/VersionChart.svelte';
+	import { drawsVersions, type VersionLine } from '$lib/version-line';
+	import { versionUrl } from '$lib/versions';
+	import DownloadsChart from '$lib/components/observatory/DownloadsChart/DownloadsChart.svelte';
+	import PluginMaintenance from '$lib/components/observatory/PluginMaintenance/PluginMaintenance.svelte';
+	import type {
+		MaintenanceRecord,
+		MaintenanceSignal
+	} from '$lib/components/observatory/PluginMaintenance/utils/maintenanceSignal';
+	import DepartureNotice from '$lib/components/observatory/DepartureNotice/DepartureNotice.svelte';
+	import { describeDeparture } from '$lib/departed-plugins';
+	import type { PluginPageData } from '$lib/page-data';
+	import type { DownloadSeries } from '$lib/downloads/series';
+	import type { PluginOpening as Opening } from '$lib/plugin-opening';
+	import PluginOpening from '$lib/components/observatory/PluginOpening/PluginOpening.svelte';
+	import PluginWriteUp from '$lib/components/observatory/PluginWriteUp/PluginWriteUp.svelte';
+	import type { WriteUp } from '$lib/plugin-profile';
+	import PluginMedia from '$lib/components/observatory/PluginMedia/PluginMedia.svelte';
+	import type { MediaItem } from '$lib/plugin-media';
+
+	import ComparePlugins from '$lib/components/observatory/NextPlugins/ComparePlugins.svelte';
+	import SimilarPlugins from '$lib/components/observatory/NextPlugins/SimilarPlugins.svelte';
+	import WhereNext from '$lib/components/observatory/NextPlugins/WhereNext.svelte';
+	import type { CategoryLeaders, NextPlugins } from '$lib/next-plugins';
+	import { usesOfPlugin } from '$lib/loadouts/people';
+
+	interface PluginMetadata {
+		name: string;
+		author: string;
+		description: string;
+		category: string;
+		categoryName?: string;
+		alsoIn?: Array<{ id: string; name: string }>;
+		subcategories?: PluginPageData['subcategories'];
+		id: string;
+		tags?: string[];
+		dailyDownloads: number;
+		totalDownloads: number;
+		birthdate: string;
+		repo?: string;
+		maker?: string;
+	}
+
+	interface PageData {
+		chart: { series: DownloadSeries; totals: number[]; dataDate: string } | null;
+		/** [version, first seen date], oldest first */
+		versions: Array<[string, string]>;
+		versionLine: VersionLine | null;
+		releases?: Omit<NonNullable<PluginPageData['releases']>, 'published' | 'early'>;
+		opening: Opening;
+		next?: NextPlugins;
+		/** Of the plugin's main category */
+		leaders?: Pick<CategoryLeaders, 'plugins' | 'totals'>;
+		dataDate: string;
+		writeUp?: WriteUp;
+		/** Pictures and videos of it in use. Empty for most plugins. */
+		media: MediaItem[];
+		metadata: PluginMetadata;
+		departure?: PluginPageData['departure'];
+		maintenance?: MaintenanceRecord & { signal: MaintenanceSignal; asOf: string };
+	}
+
+	export let data: PageData;
+	// Reactive, because this page stays mounted when a link leads to another plugin
+	$: ({ chart, versions, versionLine, releases, opening, writeUp, media, next, leaders, dataDate, metadata, maintenance, departure } = data);
+	$: showVersions = drawsVersions(versionLine);
+	$: notesUrl = (version: string) =>
+		versionUrl(metadata.id, version, releases, departure ? undefined : metadata.repo);
+	$: [latestVersion, latestVersionDate] = versions[versions.length - 1] ?? [];
+
+	// Format dates for schema
+	$: schemaLd = {
+		'@context': 'https://schema.org',
+		'@type': 'SoftwareApplication',
+		name: metadata.name,
+		applicationCategory: 'Plugin',
+		operatingSystem: 'Any',
+		author: metadata.author ? { '@type': 'Person', name: metadata.author } : undefined,
+		description: metadata.description,
+		softwareVersion: latestVersion, // new plugins can have none yet
+		datePublished: metadata.birthdate,
+		dateModified: latestVersionDate
+			? new Date(latestVersionDate).toISOString()
+			: metadata.birthdate,
+		category: metadata.category,
+		keywords: metadata.tags?.join(', '),
+		applicationSubCategory: 'Obsidian plugin',
+		url: `https://observatory.md/plugins/${metadata.id}`,
+		downloadCount: metadata.totalDownloads || undefined,
+		offers: {
+			'@type': 'Offer',
+			price: '0',
+			priceCurrency: 'USD'
+		}
+	};
+
+	$: byline = metadata.author ? ` by ${metadata.author}` : '';
+	$: title = `${metadata.name}: Obsidian plugin${byline} | Observatory`;
+	$: departureStatus = departure && describeDeparture(departure, departure.listDate).status;
+	$: downloadsKnown = !departure || metadata.totalDownloads > 0;
+	$: summary = `${metadata.name} ${departureStatus ? `${departureStatus}. It is` : 'is'} an Obsidian plugin${byline}${downloadsKnown ? ` with ${metadata.totalDownloads.toLocaleString('en-US')} downloads` : ''}. See its download history, versions and trends. ${metadata.description}`;
+
+	$: peopleUsing = usesOfPlugin(metadata.id);
+
+	// Names and descriptions are written by plugin authors, so they must not close the script tag
+	$: schemaString = JSON.stringify(schemaLd).replace(/</g, '\\u003c');
+</script>
+
+<PageMeta {title} description={summary} path="/plugins/{metadata.id}" />
+<svelte:head>
+	<meta
+		name="keywords"
+		content="Obsidian plugin, {metadata.name}, {metadata.category}, plugin analytics, download statistics, version history, {metadata.tags?.join(
+			', '
+		)}"
+	/>
+	<link rel="alternate" type="text/markdown" href="/plugins/{metadata.id}.md" />
+	<link
+		rel="alternate"
+		type="application/json"
+		href="/observatory/plugins/{metadata.id}.json"
+	/>
+	{@html `<script type="application/ld+json">${schemaString}</script>`}
+</svelte:head>
+
+<div class="pb-6">
+	<div class="container">
+		<div class="pt-8">
+			{#if departure}
+				<div class="mb-8">
+					<DepartureNotice {departure} name={metadata.name} repo={metadata.repo} />
+				</div>
+			{/if}
+			<PluginOpening plugin={metadata} {opening} hasChart={!!chart} />
+			{#if media.length}
+				<div class="mt-12">
+					{#key metadata.id}
+						<PluginMedia name={metadata.name} items={media} />
+					{/key}
+				</div>
+			{/if}
+			{#if next?.similar.length}
+				<p class="mt-8 text-sm" data-testid="similar-links">
+					<span class="font-semibold">Similar plugins:</span>
+					{#each next.similar.slice(0, 4) as { id, name }, i (id)}{i ? ', ' : ''}<a
+							class="text-link"
+							href="/plugins/{id}">{name}</a
+						>{/each}.
+					<a class="text-link font-semibold" href="#compare">Compare them</a>
+				</p>
+			{/if}
+			{#if chart}
+				<div class="mt-12">
+					{#key metadata.id}
+						<DownloadsChart
+							id={metadata.id}
+							onGitHub={releases}
+							runningTotal={!showVersions}
+							name={metadata.name}
+							{...chart}
+							{versions}
+							repo={departure ? undefined : metadata.repo}
+						/>
+					{/key}
+				</div>
+			{:else}
+				<p class="mt-8 text-muted-foreground">
+					{departure
+						? 'Obsidian never reported downloads by version for this plugin, so there is no chart.'
+						: 'A chart will appear here once Obsidian has counted downloads of this plugin for a few days.'}
+				</p>
+			{/if}
+			{#if releases?.page || showVersions}
+				<section class="mt-12" id="versions">
+					<div class="flex items-start justify-between gap-4">
+						<h2 class="text-xl font-semibold">
+							{showVersions ? `How ${metadata.name} grew, version by version` : 'What has been changing'}
+						</h2>
+						{#if chart && showVersions}<ShareButton chart="versions" />{/if}
+					</div>
+					{#if releases?.headline}<p class="mt-2 max-w-3xl">{releases.headline}</p>{/if}
+					{#if chart && versionLine && showVersions}
+						{#key metadata.id}
+							<VersionChart
+								name={metadata.name}
+								line={versionLine}
+								steps={chart.series.steps}
+								keptNote={keptNote(metadata.name, chart.series)}
+								{notesUrl}
+							/>
+						{/key}
+					{/if}
+					{#if releases?.page}<p class="mt-4">
+						<a class="link-button" href="/plugins/{metadata.id}/changes"
+							>See what changed in each version of {metadata.name}</a
+						>
+					</p>{/if}
+				</section>
+			{/if}
+			{#if next && (next.similar.length || leaders)}
+				<div class="mt-14">
+					{#key metadata.id}
+						<ComparePlugins
+							id={metadata.id}
+							name={metadata.name}
+							own={next.self}
+							similar={next.similar}
+							category={leaders && {
+								id: metadata.category,
+								name: metadata.categoryName ?? metadata.category,
+								...leaders
+							}}
+							{dataDate}
+						/>
+					{/key}
+				</div>
+			{/if}
+			{#if writeUp}
+				<div class="mt-14">
+					<PluginWriteUp name={metadata.name} {writeUp} repo={metadata.repo} />
+				</div>
+			{/if}
+			{#if maintenance}
+				<div class="mt-12">
+					<PluginMaintenance {maintenance} />
+				</div>
+			{/if}
+			{#if next?.similar.length}
+				<div class="mt-14">
+					{#key metadata.id}
+						<SimilarPlugins
+							name={metadata.name}
+							own={next.self?.week ?? null}
+							similar={next.similar}
+							close={next.close}
+							{dataDate}
+						/>
+					{/key}
+				</div>
+			{/if}
+			{#if peopleUsing.length}
+				<section class="mt-12">
+					<h2 class="text-xl font-semibold">How people use {metadata.name}</h2>
+					<ul class="pane mt-4 divide-y">
+						{#each peopleUsing as use}
+							<li class="p-5">
+								<p class="text-sm">
+									<a class="text-link font-semibold" href="/loadouts/{use.id}">{use.name}</a>
+									{#if use.label}<span class="ml-1 rounded border px-1.5 py-0.5 text-xs">{use.label}</span>{/if}
+									<span class="text-muted-foreground"> · {use.job} · <a class="text-link" href={use.url}>{use.when}</a></span>
+								</p>
+								<p class="mt-1 text-sm">{use.reason ?? 'No reason given.'}</p>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
+			{#if next}
+				{#key metadata.id}
+					<WhereNext plugin={metadata} {next} {dataDate} />
+				{/key}
+			{/if}
+		</div>
+	</div>
+</div>

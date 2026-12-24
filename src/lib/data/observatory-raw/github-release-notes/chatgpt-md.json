@@ -1,0 +1,470 @@
+{
+ "repo": "bramses/chatgpt-md",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1796506122000,
+ "releases": [
+  {
+   "tag": "3.3.2",
+   "name": "ChatGPT MD 3.3.2",
+   "publishedAt": "2026-12-05T21:28:42Z",
+   "prerelease": false,
+   "notes": "## ChatGPT MD 3.3.2\n\nSecurity and maintenance release. It fixes a way for a note's frontmatter to send your provider API key and note content to a host you never configured, and upgrades dependencies.\n\n### Security\n- A note's frontmatter `url` can no longer send your stored API key, the note's text, or linked-note content to an untrusted host on its own. When a note points to a host other than the address configured for the provider, ChatGPT MD asks once and names the host and provider before anything is sent.\n- Approvals are listed under **Settings → ChatGPT MD → Trusted Custom Hosts**. Remove a line there to stop trusting that host.\n- The check also covers title inference, and it follows the provider implied by the model, not only the selected service.\n\n### Changes\n- The model picker and the startup model fetch only use the addresses configured in settings. A per-note URL no longer contributes models to the picker.\n- Re-thrown errors keep the original error as `cause`, which helps when debugging.\n\n### Upgrades\n- AI SDK family (`ai` 7.1.1) and zod 4.6.7\n- Dev toolchain: ESLint 10.16, Jest 30.5.2, Prettier 3.10, `eslint-plugin-obsidianmd` 0.6.0, `obsidian` typings 1.16.0 with matching CodeMirror peers. TypeScript stays on 6.x.\n\n**Compatibility**: still requires Obsidian 1.11.4 or newer.\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/3.3.1...3.3.2"
+  },
+  {
+   "tag": "3.3.1",
+   "name": "ChatGPT MD 3.3.1",
+   "publishedAt": "2026-08-31T17:44:17Z",
+   "prerelease": false,
+   "notes": "## ChatGPT MD 3.3.1\n\nMaintenance release: dependency and toolchain upgrades plus agent-instruction housekeeping. No user-facing behavior changes.\n\n### Upgrades\n- Vercel AI SDK family upgraded to `ai` 7.0.85 with current `@ai-sdk/*` provider packages; zod 4.5.4\n- Dev toolchain: TypeScript 6.0.3, ESLint 10.9, Jest 30.5\n- `obsidian` typings pinned to the 1.11.4 compatibility floor so the compiler enforces it alongside the lint rules\n\n### Under the hood\n- Tool arguments are narrowed through each tool's zod schema, required by TypeScript 6's stricter parameter variance checking; runtime validation is unchanged\n- All CLAUDE.md agent instructions migrated to AGENTS.md; the root CLAUDE.md remains as a pointer for tooling compatibility\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/3.3.0...3.3.1"
+  },
+  {
+   "tag": "3.3.0",
+   "name": "ChatGPT MD 3.3.0",
+   "publishedAt": "2026-08-31T17:18:42Z",
+   "prerelease": false,
+   "notes": "## ChatGPT MD 3.3.0\n\nThis release adopts the official Obsidian developer guidelines (obsidianmd/eslint-plugin) across the codebase: **267 guideline violations resolved**, 0 errors remaining.\n\n### Compatibility\n- **Requires Obsidian 1.11.4 or newer.** Secure API key storage depends on Obsidian's SecretStorage API; the plugin now declares this requirement honestly (previous releases claimed 0.15.0 while already needing newer APIs). Users on older Obsidian versions will stay on 3.2.1 until they update Obsidian.\n\n### Improvements\n- All inline element styling moved to CSS classes (`styles.css`) for better theme compatibility\n- No more runtime-injected `<style>` elements — spinner animation ships via styles.css\n- `window.confirm` replaced with an Obsidian-style confirmation modal\n- UI text follows Obsidian's sentence case convention\n- Mobile hardening: no static Node.js imports in the bundle; desktop keeps the CORS-bypassing Node transport via guarded `require`\n- Type-safety fixes across tool handling, YAML parsing, the Anthropic adapter, and error formatting\n- `ZodSchema` migrated to `z.ZodType` (Zod 4)\n- Template folder lookups now use `instanceof TFolder`/`TFile` checks instead of unsafe casts\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/3.2.1...3.3.0"
+  },
+  {
+   "tag": "3.2.1",
+   "name": "3.2.1",
+   "publishedAt": "2026-08-12T06:17:35Z",
+   "prerelease": false,
+   "notes": "## ChatGPT MD 3.2.1\n\nThis patch restores Android compatibility after 3.2.0 by removing Node-only runtime imports from the mobile bundle.\n\nIt also adds secure API key storage through Obsidian, with safe migration of existing credentials and fallback support for older Obsidian versions."
+  },
+  {
+   "tag": "3.2.0",
+   "name": "ChatGPT MD 3.2.0 — Provider reliability, safer tools, AI SDK 7",
+   "publishedAt": "2026-07-22T18:21:57Z",
+   "prerelease": false,
+   "notes": "## A stronger foundation for every provider\n\nChatGPT MD 3.2.0 is a reliability-focused release that modernizes the plugin's AI stack while tightening the boundaries around provider routing, streaming, and human-approved tool execution.\n\nThe headline change is the migration to **AI SDK 7** and current provider SDKs. Underneath, provider configuration now flows through a centralized registry, making model selection, credentials, base URLs, defaults, and frontmatter behavior more consistent across OpenAI, OpenRouter, Anthropic, Gemini, Ollama, LM Studio, and Z.AI.\n\n### Highlights\n\n- **Correct provider routing everywhere.** Title inference now derives its provider from the configured model, so non-OpenAI models use the right API key, base URL, and model-name handling.\n- **No stale provider clients.** Provider instances are rebuilt when the provider, URL, or API key changes, preventing credentials or routing from leaking across requests.\n- **Safer tool calling.** Models receive tool declarations, but execution remains inside ChatGPT MD's explicit approval flow. Tool calls now pass through stricter normalization, schema validation, and deterministic result formatting.\n- **More resilient streaming.** Request handling, stream consumption, cancellation, and error reporting have been hardened across desktop and mobile environments.\n- **Current model coverage.** The default tool-capable model list has been refreshed for OpenAI, Anthropic, Gemini, OpenRouter, and Z.AI.\n\n### Under the hood\n\nThis release introduces a provider registry as the operational source of truth for provider metadata and extracts smaller components for runtime provider construction, stream consumption, settings rendering, tool approval, and result formatting. Provider API responses are parsed more defensively, and OpenAI prompt/search model filtering has been corrected.\n\nThe test suite now covers **173 tests across 22 suites**, including provider routing, URL construction, settings migrations, tool approval behavior, streaming, cancellation, and editor/file interactions. CI also validates formatting, linting, type safety, tests, production builds, and runtime dependency audits.\n\n### Privacy remains the boundary\n\nThe SDK upgrade does **not** bypass ChatGPT MD's human-in-the-loop design. Vault and web tools still require approval before execution and before selected results are shared with a model.\n\n### Upgrade notes\n\nThis is a drop-in upgrade from 3.1.x with no user configuration changes required. Existing agents, provider settings, frontmatter, and tool approval workflows continue to work as before.\n\n**Full diff:** [3.1.0...3.2.0](https://github.com/bramses/chatgpt-md/compare/3.1.0...3.2.0)"
+  },
+  {
+   "tag": "3.1.0",
+   "name": "3.1.0",
+   "publishedAt": "2026-02-11T19:05:50Z",
+   "prerelease": false,
+   "notes": "v3.1.0 — Agents\n\n  Build your own AI team, right inside Obsidian.\n\n  Agents are reusable AI personas that live as Markdown files in your vault. Each agent carries its own model, temperature, and system prompt — so you can switch between a creative writing partner, a code reviewer, and a research assistant in\n  seconds.\n\n  Create agents in two ways\n\n  AI Wizard — Just describe what you need. \"A Socratic tutor that teaches through questions\" — the AI generates a name, tunes the temperature, and writes a comprehensive system prompt. Review it, tweak it if you want, save.\n\n  Manual — Full control. Pick your model (with autocomplete across all your configured providers), dial in the temperature, write your system prompt.\n\n  Use them anywhere\n\n  Run Choose Agent on any note. The agent's settings merge seamlessly with your note's frontmatter — your per-note overrides still win. Switch agents mid-conversation. Mix and match.\n\n  What else is new\n\n  Streaming is now rock-solid. Tables, code blocks, and other block-level markdown no longer corrupt during streaming. The new line-boundary flushing engine writes content at natural breakpoints, eliminating the cursor race conditions that\n  caused visual glitches.\n\n  Dependencies updated across the board — all packages at their latest compatible versions.\n\n  ---\n  Getting Started\n\n  1. Open Settings → ChatGPT MD and set your Agent Folder (default: ChatGPT_MD/agents)\n  2. Run the Create new agent command\n  3. Choose AI Wizard or Manual\n  4. Apply it to any chat note with Choose Agent\n\n  Your agents are just Markdown files — version them, share them, sync them across devices. They're yours.\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/3.0.1...3.1.0"
+  },
+  {
+   "tag": "3.0.3-beta",
+   "name": "3.0.3-beta",
+   "publishedAt": "2026-02-11T07:44:02Z",
+   "prerelease": true,
+   "notes": "fixes broken tables when streaming"
+  },
+  {
+   "tag": "3.0.2-beta",
+   "name": "3.0.2-beta",
+   "publishedAt": "2026-02-09T22:27:37Z",
+   "prerelease": true,
+   "notes": "introduces agents"
+  },
+  {
+   "tag": "3.0.1",
+   "name": "3.0.1",
+   "publishedAt": "2026-02-08T18:08:30Z",
+   "prerelease": false,
+   "notes": "adds z.ai Provider and simplifies the settings UI"
+  },
+  {
+   "tag": "3.0.0",
+   "name": "3.0.0",
+   "publishedAt": "2026-02-01T19:36:17Z",
+   "prerelease": false,
+   "notes": "🚀 ChatGPT MD v3.0.0 — Privacy-First AI Tool Calling\n\n  Your AI assistant can now actively search your vault, read files, and query the web—with a human-in-the-loop architecture that keeps you in complete control.\n\n  This release introduces a tool calling system built on privacy-first principles. When your AI needs information, it requests permission to use tools—you approve execution, review results, and\n   control exactly what gets shared back to the model. Nothing leaves your vault without explicit consent.\n\n  ---\n  ✨ Key Features\n\n  🔍 Vault Search\n\n  - AI discovers relevant notes across your entire vault\n  - Multi-word OR search matches ANY query term\n  - Searches both filenames and content simultaneously\n  - Edit search queries before execution\n  - Configurable result limits (default: 5 files)\n\n  📄 File Reading\n\n  - AI can request access to specific files you've discovered\n  - Batch reading support for multiple files\n  - Full content extraction with granular file selection\n  - You choose exactly which files to share\n\n  🌐 Web Search\n\n  - Powered by Brave Search API (privacy-focused, 1,000 free queries/month)\n  - Custom search provider support for self-hosted endpoints\n  - Edit web queries before execution\n  - Review and filter results before sharing\n  - Only appears when API key is configured\n\n  ✅ Three-Layer Approval System\n\n  Every tool call goes through explicit approval:\n\n  1. Execution Approval — See what the AI wants to do, edit parameters if needed\n  2. Results Review — See what the tool found\n  3. Selective Sharing — Choose exactly which results reach the AI\n\n  🔒 Privacy-First Design\n\n  - Local-first execution: All vault operations run entirely within Obsidian's API\n  - No telemetry: Zero tracking or analytics—tool usage stays private\n  - Opt-in only: All tools disabled by default\n  - Selective sharing: Multi-select modals let you choose exactly what to share\n\n  ---\n  🎯 Supported AI Providers\n\n  Tool calling works with all 6 providers:\n  - ✅ OpenAI (GPT-4, GPT-4o, o1, o3-mini)\n  - ✅ Anthropic (Claude 3.5, Claude 3)\n  - ✅ Google Gemini (Gemini 2.0, 1.5)\n  - ✅ OpenRouter (100+ models with tool support)\n  - ✅ Ollama (Local models with function calling)\n  - ✅ LM Studio (Local models)\n\n  Note: Not all models support tool calling. The plugin includes a whitelist of 161 patterns covering 194 verified models. Visual indicators show tool compatibility in the model selector.\n\n  ---\n  🚀 Getting Started\n\n  1. Update: Install v3.0.0 from Obsidian Community Plugins\n  2. Enable: Go to Settings → ChatGPT MD → Tool Calling → Enable\n  3. Optional: Add https://brave.com/search/api/ for web search (free tier: 1,000 queries/month)\n  4. Chat: Use the ChatGPT MD: Chat command—AI will request tool use when needed\n\n  ---\n  💡 Use Cases\n\n  Research Assistant\n  \"Search my vault for notes about quantum computing and find recent papers on the topic\"\n\n  → AI discovers relevant notes → You approve which files to share → AI synthesizes with proper attribution\n\n  Knowledge Synthesis\n  \"Find all my Q3 meeting notes and summarize key decisions about the product roadmap\"\n\n  → Vault search returns meeting files → You select the relevant ones → AI extracts and summarizes\n\n  Web-Enhanced Writing\n  \"Search the web for latest climate change statistics and incorporate them into my article\"\n\n  → Web search fetches current data → You filter reliable sources → AI integrates citations\n\n  Cross-Reference Discovery\n  \"Find notes that mention both machine learning and productivity techniques\"\n\n  → Multi-word search finds intersections → You approve interesting connections → AI highlights patterns\n\n  ---\n  🏗️ Architecture Improvements\n\n  This release includes significant under-the-hood improvements:\n\n  - Unified AI Provider Service — Consolidated 6 separate services into one with adapter pattern\n  - Service Container — Cleaner dependency injection replacing the old ServiceLocator\n  - Modular Command Handlers — Extracted monolithic CommandRegistry into focused handlers\n  - Enhanced Streaming — Improved real-time response handling\n  - Updated Dependencies — Latest Vercel AI SDK v6, TypeScript 5.9.3, and more\n\n  ---\n  🔄 Backward Compatibility\n\n  - ✅ No breaking changes — existing configurations work unchanged\n  - ✅ Tools disabled by default — existing users unaffected\n  - ✅ Settings migration — automatic upgrade handling\n\n  ---\n  📋 Full Changelog\n\n  Added\n\n  - Privacy-first AI tool calling system with three-layer approval\n  - Vault search tool with query editing\n  - File read tool with batch support\n  - Web search tool via Brave Search API\n  - Custom search provider support\n  - Tool approval modals with editable parameters\n  - Search results approval modal with file selection\n  - Web search results modal with source filtering\n  - Model whitelist for tool support (161 patterns, 194 verified models)\n  - Tool compatibility indicators in model selector\n  - Debug mode for tool operation logging\n\n  Changed\n\n  - Unified AiProviderService with adapter pattern (replaces 6 services)\n  - ServiceContainer for cleaner dependency injection\n  - Modular command handlers (extracted from CommandRegistry)\n  - Updated to Vercel AI SDK v6\n  - Updated all dependencies to latest versions\n\n  Improved\n\n  - Streaming response handling\n  - Error messages and formatting\n  - TypeScript type safety throughout\n  - Code organization with utility modules\n\n  ---\n  🙏 Acknowledgments\n\n  Thank you to our beta testers who helped shape the tool calling system. Your feedback on privacy controls and approval workflows was invaluable.\n\n  ---\n  Happy chatting with your AI-powered second brain! 🧠✨\n\n  ---\n  Questions or issues? https://github.com/bramses/chatgpt-md/issues or join the discussion.\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.9.1...3.0.0"
+  },
+  {
+   "tag": "2.13.3-beta",
+   "name": "2.13.3-beta",
+   "publishedAt": "2026-02-01T18:27:15Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.13.2-beta...2.13.3-beta"
+  },
+  {
+   "tag": "2.13.2-beta",
+   "name": "2.13.2-beta",
+   "publishedAt": "2026-02-01T17:22:08Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.13.1-beta...2.13.2-beta"
+  },
+  {
+   "tag": "2.13.1-beta",
+   "name": "2.13.1-beta",
+   "publishedAt": "2025-12-27T08:59:10Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "2.13.0-beta",
+   "name": "2.13.0-beta",
+   "publishedAt": "2025-12-26T11:55:29Z",
+   "prerelease": true,
+   "notes": "## 🚀 What's New in v3.0.0: Privacy-First AI Tool Calling\n\n**Your AI assistant can now search your vault, read files, and search the web—with explicit approval at every step.**\n\n### Key Features\n\n- **🔍 Vault Search**: AI discovers relevant notes in your vault (you approve which files to share)\n- **📄 File Reading**: AI can request access to specific files (you select which ones)\n- **🌐 Web Search**: AI searches the web via Brave Search API (1,000 free queries/month)\n- **✅ Three-Layer Approval System**: \n  1. Approve what the AI wants to do\n  2. Review what it found\n  3. Select exactly which results to share\n- **🔒 Privacy-First Design**: No data reaches the AI without your explicit consent\n- **🎯 All Providers Supported**: OpenAI, Anthropic, Gemini, OpenRouter, Ollama, LM Studio\n- **⚙️ Disabled by Default**: Opt-in feature only—enable in Settings → Tool Calling\n\n### Why This Matters\n\nFor privacy-conscious note-takers, this is a game-changer. You get the power of AI with full control over your data. Your vault stays yours.\n\n### Getting Started with Tool Calling\n\n1. **Install the beta**: Use [BRAT plugin](https://github.com/TfTHacker/obsidian42-brat) and select version **2.12.0-beta**\n2. **Enable in settings**: Go to Settings → ChatGPT MD → Tool Calling\n3. **Optional**: Add Brave Search API key for web search (1,000 free queries/month)\n4. **Start chatting**: Your AI will ask for approval when it wants to use tools\n\n⚠️ **Beta Warning**: Test on a backup/test vault first. This is a beta release with active development.\n\n### Use Cases\n\n- **Research Assistant**: \"Search my vault for notes about quantum computing and find recent papers\"\n- **Knowledge Synthesis**: \"Find all my Q3 meeting notes and summarize key decisions\"\n- **Web-Enhanced Writing**: \"Search the web for latest statistics and incorporate them\"\n- **Note Discovery**: \"Find connections between notes I might have missed\""
+  },
+  {
+   "tag": "2.12.0-beta",
+   "name": "2.12.0-beta",
+   "publishedAt": "2025-12-16T11:49:33Z",
+   "prerelease": true,
+   "notes": "# AI Tool Calling with Privacy-First Human-in-the-Loop\n\n## Summary\n\nThis Release introduces **privacy-focused AI tool calling** to ChatGPT MD, enabling AI assistants to search your vault, read files, and search the web—with explicit user approval at every step.\n\n**Key Principle**: No data reaches the LLM without your consent.\n\n## What's New\n\n### Three Core Tools\n\n- **`vault_search`**: AI discovers relevant notes in your vault\n- **`file_read`**: AI requests access to specific files\n- **`web_search`**: AI searches the web using Brave Search API (1,000 free queries/month)\n\n### Three-Layer Approval System\n\n1. **Approve execution**: See what the AI wants to do\n2. **Review results**: See what the tool found\n3. **Approve sharing**: Select exactly which results to share with AI\n\nAll tools disabled by default—opt-in feature only.\n\n### Privacy Features\n\n- Human-in-the-loop at every step\n- Granular control over data sharing\n- Full transparency into AI requests\n- Audit trail with debug mode\n- All API keys stored locally\n\n## Technical Changes\n\n### Architecture\n- **40 files changed**: 3,632 insertions, 2,176 deletions\n- **New Services**: ToolService, ToolRegistry, ToolExecutor, VaultTools, WebSearchService, StreamingHandler, Logger\n- **New UI**: ToolApprovalModal, SearchResultsApprovalModal, WebSearchApprovalModal\n- **New Models**: Tool.ts with comprehensive type definitions\n\n### AI Service Updates\n- All 6 providers updated to support tool calling (OpenAI, Anthropic, Gemini, OpenRouter, Ollama, LM Studio)\n- Improved streaming response handling\n- Better error handling and user feedback\n\n### Settings\n- New \"Tool Calling\" settings section\n- Enable/disable tools globally\n- Web search configuration (Brave Search or custom provider)\n- Debug mode for troubleshooting\n\n## Tool Execution Flow\n\n```\nAI requests tool → User approves/denies → Tool executes → User reviews results →\nUser selects what to share → AI responds with approved context\n```\n\n### Installation via BRAT\n\n1. Install [BRAT plugin](https://github.com/TfTHacker/obsidian42-brat) if you haven't already\n2. BRAT Settings → \"Add Beta plugin\"\n3. Enter \"bramses/chatgpt-md\" as the repository\n4. BRAT will show available versions → select **2.12.0-beta**\n5. Enable ChatGPT MD in Community Plugins\n6. Settings → Tool Calling → Enable AI Tool Calling\n\n\n## How to Test\n\n1. Settings → Tool Calling → Enable AI Tool Calling\n2. Ask: \"Search my vault for notes about machine learning\"\n3. Approve execution → Review results → Select files to share\n4. Optional: Enable web search with Brave Search API key (https://api.search.brave.com/)\n\n**⚠️ Test on backup/test vault first!** While read-only, beta software can have unexpected behavior.\n\n## Breaking Changes\n\nNone. Feature is disabled by default.\n\n## Migration\n\nNo migration required.\n\n---\n\n**Version**: 2.12.0-beta\n**Branch**: ai-sdk-v6 → master"
+  },
+  {
+   "tag": "2.11.0-beta",
+   "name": "2.11.0-beta",
+   "publishedAt": "2025-12-15T13:37:32Z",
+   "prerelease": true,
+   "notes": "adds a websearch tool via brave search (api key required)"
+  },
+  {
+   "tag": "2.10.0-beta",
+   "name": "2.10.0-beta",
+   "publishedAt": "2025-12-14T15:14:36Z",
+   "prerelease": true,
+   "notes": "Adds tool calls to search the vault and read files. Needs to be turned on in the settings"
+  },
+  {
+   "tag": "2.9.3-beta",
+   "name": "2.9.3-beta",
+   "publishedAt": "2025-12-08T11:56:16Z",
+   "prerelease": true,
+   "notes": "# 🚀 AI SDK Migration: Modernize & Simplify Streaming Architecture\n\n## Overview\n\nThis PR migrates the plugin from manual stream parsing to the [Vercel AI SDK](https://sdk.vercel.ai/docs), resulting in **~1000 lines of code removed** and a dramatically simplified architecture. All 6 AI providers (OpenAI, Anthropic, Google Gemini, OpenRouter, Ollama, LM Studio) now use a unified, battle-tested streaming implementation.\n\n## 🎯 What Changed\n\n### Before: Manual Everything\n```typescript\n// Custom stream parsing for each provider\nprocessAnthropicFormat() { /* 53 lines */ }\nprocessOpenAIFormat() { /* 57 lines */ }\nprocessGeminiFormat() { /* 51 lines */ }\n// Custom buffer management\nflushBuffer() { /* 36 lines */ }\n// Service-specific payload construction\ncreatePayload() { /* 30-40 lines per service */ }\n```\n\n### After: AI SDK Handles It\n```typescript\n// One unified streaming method\nconst { textStream } = streamText({\n  model: this.provider(modelName),\n  messages: aiSdkMessages,\n  abortSignal: abortController.signal,\n});\n\nfor await (const textPart of textStream) {\n  // Direct editor updates with proper cursor tracking\n}\n```\n\n## ✨ Key Benefits\n\n### For Users\n- **More Reliable Streaming**: AI SDK is battle-tested across thousands of applications\n- **Better Error Handling**: Unified error messages and recovery\n- **Faster Bug Fixes**: Issues in stream parsing are fixed upstream by Vercel\n- **Future-Proof**: New AI providers can be added with minimal code\n\n### For Developers\n- **75% Less Code in ApiResponseParser** (565 → 143 lines)\n- **30-40% Smaller Service Files**: Each AI service is dramatically simplified\n- **Single Source of Truth**: No more maintaining 5 different stream parsers\n- **Easier to Understand**: Clear, linear code flow without complex state management\n\n## 📊 The Numbers\n\n**Total Lines Removed: ~983 lines** (nearly 1000!)\n\n### By Service:\n- ApiResponseParser: **75% reduction** (565 → 143 lines)\n- AnthropicService: **42% reduction** (~304 → ~177 lines)\n- OpenAiService: **36% reduction** (~225 → ~161 lines)\n- GeminiService: **35% reduction** (~289 → ~182 lines)\n- OpenRouterService: **31% reduction** (~231 → ~176 lines)\n- OllamaService: **24% reduction** (~175 → ~136 lines)\n- LmStudioService: **32% reduction** (~211 → ~160 lines)\n\n## 🔧 Technical Details\n\n### What Was Removed\n\n#### 1. Manual Stream Parsing (Phase 1)\n- ❌ Custom SSE/JSON stream parsers for each provider\n- ❌ Buffer management system (6 properties, 5 methods)\n- ❌ Service-specific format handlers\n- ❌ Complex flush timers and state tracking\n\n#### 2. Legacy Streaming Infrastructure (Phase 2)\n- ❌ `defaultCallStreamingAPI()` - old streaming entry point\n- ❌ `makeStreamingRequest()` - manual HTTP streaming\n- ❌ `processStreamResponse()` - custom response processor\n\n#### 3. Payload Construction (Phase 3)\n- ❌ `createPayload()` methods in all services\n- ❌ Service-specific payload interfaces\n- ❌ Custom message format converters\n- ❌ Redundant error handlers\n\n### What Was Added\n\n#### Unified AI SDK Integration\n```typescript\n// BaseAiService now provides two clean methods:\nprotected async callAiSdkStreamText(...)   // For streaming\nprotected async callAiSdkGenerateText(...) // For non-streaming\n```\n\nEach service simply:\n1. Creates its provider (e.g., `createOpenAI()`, `createAnthropic()`)\n2. Calls the base class method\n3. AI SDK handles the rest\n\nThe changes are entirely internal architecture improvements.\n\n## 🚢 Version\n\nThis ships as **v2.9.3-beta** for testing before stable release."
+  },
+  {
+   "tag": "2.9.2-beta",
+   "name": "2.9.2-beta",
+   "publishedAt": "2025-11-02T15:51:55Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.9.1...2.9.2-beta"
+  },
+  {
+   "tag": "2.9.1",
+   "name": "2.9.1",
+   "publishedAt": "2025-10-12T20:16:46Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* moves the cursor to the end of the answer from the LLM by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/185\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.9.0...2.9.1"
+  },
+  {
+   "tag": "2.9.0",
+   "name": "2.9.0",
+   "publishedAt": "2025-10-07T22:46:09Z",
+   "prerelease": false,
+   "notes": "🔧 ChatGPT MD v2.8.3-beta\n\n  Release Type: Bug Fix ReleaseFocus: Streaming reliability & developer experience improvements\n\n  Critical Fixes\n\n  Streaming Now Actually Works When Disabled\n\n  Fixed a sneaky bug where stream: false in frontmatter was being completely ignored. If you've been wondering why your notes kept streaming despite your settings—this is your fix. The requestStream.ts service now correctly respects per-note\n   streaming preferences.\n\n  No More Markdown Scrambling During Streaming\n\n  Resolved markdown corruption that occurred during real-time AI streaming. The parser was too eager, rendering incomplete markdown syntax and turning tables into abstract art. Implemented time-based buffering in ApiResponseParser.ts that\n  waits for complete markdown chunks before rendering. Your tables and code blocks now arrive intact.\n\n  Developer Experience\n\n  Documentation Overhaul for AI-Assisted Development\n\n  Completely restructured the project's CLAUDE.md documentation architecture for more efficient Claude Code integration:\n\n  - Cross-cutting guides: New docs/development.md (build/tooling) and docs/message-flow.md (complete chat architecture)\n  - Context-aware structure: Added directory-specific CLAUDE.md files that auto-load relevant context\n  - Reduced root noise: Condensed main CLAUDE.md from 102 to 50 lines—overview only\n\n  This restructure cuts token usage dramatically when working with Claude Code while improving discoverability. Each subsystem (Services, Models, Views, Core) now has targeted documentation that loads only when needed.\n\n  Under the Hood\n\n  - Dependency updates: TypeScript 5.9.3, ESLint 9.37.0, esbuild 0.25.10\n  - Code quality: Fixed linting errors, removed dead code\n  - 17 files changed: +1,791/-841 lines\n\n  Migration Notes\n\n  No breaking changes. Upgrade and enjoy more reliable streaming behavior.\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.8.0...2.9.0"
+  },
+  {
+   "tag": "2.8.3-beta",
+   "name": "2.8.3-beta",
+   "publishedAt": "2025-10-07T22:38:28Z",
+   "prerelease": true,
+   "notes": "🔧 **ChatGPT MD v2.8.3-beta**\n\n  Release Type: Bug Fix ReleaseFocus: Streaming reliability & developer experience improvements\n\n  Critical Fixes\n\n  Streaming Now Actually Works When Disabled\n\n  Fixed a sneaky bug where stream: false in frontmatter was being completely ignored. If you've been wondering why your notes kept streaming despite your settings—this is your fix. The requestStream.ts service now correctly respects per-note\n   streaming preferences.\n\n  No More Markdown Scrambling During Streaming\n\n  Resolved markdown corruption that occurred during real-time AI streaming. The parser was too eager, rendering incomplete markdown syntax and turning tables into abstract art. Implemented time-based buffering in ApiResponseParser.ts that\n  waits for complete markdown chunks before rendering. Your tables and code blocks now arrive intact.\n\n  Developer Experience\n\n  Documentation Overhaul for AI-Assisted Development\n\n  Completely restructured the project's CLAUDE.md documentation architecture for more efficient Claude Code integration:\n\n  - Cross-cutting guides: New docs/development.md (build/tooling) and docs/message-flow.md (complete chat architecture)\n  - Context-aware structure: Added directory-specific CLAUDE.md files that auto-load relevant context\n  - Reduced root noise: Condensed main CLAUDE.md from 102 to 50 lines—overview only\n\n  This restructure cuts token usage dramatically when working with Claude Code while improving discoverability. Each subsystem (Services, Models, Views, Core) now has targeted documentation that loads only when needed.\n\n  Under the Hood\n\n  - Dependency updates: TypeScript 5.9.3, ESLint 9.37.0, esbuild 0.25.10\n  - Code quality: Fixed linting errors, removed dead code\n  - 17 files changed: +1,791/-841 lines\n\n  Migration Notes\n\n  No breaking changes. Upgrade and enjoy more reliable streaming behavior."
+  },
+  {
+   "tag": "2.8.2-beta",
+   "name": "2.8.2-beta",
+   "publishedAt": "2025-08-25T07:19:21Z",
+   "prerelease": true,
+   "notes": "Fixes a bug for mobile streaming requests\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.8.1-beta...2.8.2-beta"
+  },
+  {
+   "tag": "2.8.1-beta",
+   "name": "2.8.1-beta",
+   "publishedAt": "2025-08-24T07:00:14Z",
+   "prerelease": true,
+   "notes": "# 🌐 Network & Streaming Improvements - v2.8.1-beta\n\n  This beta release focuses on eliminating network connectivity issues and improving streaming reliability across all AI providers.\n\n  ## 🚀 What's New\n\n  ### CORS-Free Streaming Architecture\n  We've completely redesigned the network layer to eliminate CORS (Cross-Origin Resource Sharing) issues that were affecting streaming requests:\n\n  - **Native HTTP Streaming**: Streaming requests now use Node.js native HTTP modules instead of browser `fetch()`\n  - **Local Service Reliability**: Fixed connection issues with LM Studio, Ollama, and other localhost services\n  - **Cloud Service Improvements**: Better reliability for OpenAI, Anthropic, Gemini, and OpenRouter streaming\n\n  ### Localhost Connection Fixes\n  - **IPv4/IPv6 Resolution**: Fixed the common `ECONNREFUSED ::1:1234` error by forcing IPv4 resolution for localhost\n  - **Better Error Messages**: More helpful error messages when services are unreachable\n  - **Improved Debugging**: Better logging to help troubleshoot connection issues\n\n  ## 🔧 Technical Improvements\n\n  ### Unified Network Stack\n  - All HTTP requests now use either:\n    - `requestStream()` - Our custom CORS-free streaming solution\n    - `requestUrl()` - Obsidian's native method for non-streaming requests\n  - Eliminated all direct `fetch()` calls that were subject to CORS restrictions\n  - Optimized for Obsidian's Electron environment\n\n  ## ⚠️ Beta Testing Notes\n\n  - **Always test on a backup vault** - Never use beta versions on your main vault\n  - **Report issues** on GitHub with console logs if you encounter problems\n  - **Feedback welcome** - Let us know how the new network layer performs for you\n\n  ## 🔄 Upgrade Path\n\n  This version maintains full compatibility with existing configurations. Your settings and chat history will be preserved.\n\n  ---\n\n\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.8.0...2.8.1-beta"
+  },
+  {
+   "tag": "2.8.0",
+   "name": "2.8.0",
+   "publishedAt": "2025-08-13T11:07:28Z",
+   "prerelease": false,
+   "notes": "Release 2.8.0 🚀\n\n  🆕 What's New\n\n  - Latest OpenAI Models: Full support for OpenAI's newest GPT-5 family:\n    - gpt-5 - The flagship model with enhanced reasoning capabilities\n    - gpt-5-mini - Optimized for speed and efficiency\n    - gpt-5-nano - Ultra-lightweight for quick responses\n    - gpt-5-chat-latest - Always-updated chat model\n\n  🔧 Technical Improvements\n\n  - Smart Token Management: Enhanced handling of token limit responses in non-streaming mode for more reliable interactions\n  - Robust API Integration: Improved response parsing and error handling for the new model endpoints\n  - Performance Optimizations: Refined message service architecture for faster processing\n\n  📦 Under the Hood\n\n  - Updated OpenAI service integration for GPT-5 compatibility\n  - Enhanced settings configuration for new model options\n  - Dependency updates for better security and performance\n\n  Ready to experience the next generation of AI assistance! 🎯\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.7.0...2.8.0"
+  },
+  {
+   "tag": "2.7.0",
+   "name": "2.7.0",
+   "publishedAt": "2025-08-05T10:18:07Z",
+   "prerelease": false,
+   "notes": "ChatGPT MD v2.7.0 - Provider-Specific Defaults & Customizable System Messages\n\n  🎯 What's New\n\n  Provider-Specific Default Models: Each AI service now maintains its own default configuration in settings, eliminating the need to specify models in every note's\n  frontmatter.\n\n  Customizable Plugin System Message: The system message that provides Obsidian context to AI models is now fully configurable through the settings interface, allowing users\n  to tailor how AI understands their workspace environment.\n\n  🔧 Key Features\n\n  - Service-Specific Settings: OpenAI, Anthropic, Gemini, Ollama, LM Studio, and OpenRouter each have dedicated default configurations\n  - Enhanced Settings UI: Redesigned settings panel with provider-specific sections and improved textarea controls\n  - Automatic Migration: Existing configurations are preserved and automatically upgraded\n\n  🛠️ Technical Improvements\n\n  - Fixed Critical API Issue: Resolved method signature mismatches that prevented chat commands from making API requests\n  - Improved Architecture: Enhanced service detection and configuration management across all AI providers\n  - Better Documentation: Updated model prefix examples and corrected local model setup instructions\n\n  📝 Migration Notes\n\n  - Previous global settings are automatically migrated to provider-specific configurations\n  - Existing notes with frontmatter continue to work without changes\n  - New notes benefit from improved default configurations per service\n\n  🚀 Impact\n\n  This release significantly improves the user experience by reducing configuration overhead while providing more granular control over AI interactions. Users can now set up\n  their preferred models once per service and start chatting immediately, with the option to customize the plugin's system context to better suit their workflow.\n\n  ---\n  Full changelog: [CHANGELOG.md](https://github.com/bramses/chatgpt-md/blob/master/CHANGELOG.md)\n  Download: Available through Obsidian Community Plugins or manual installation\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.6.0...2.7.0"
+  },
+  {
+   "tag": "2.6.0",
+   "name": "2.6.0",
+   "publishedAt": "2025-07-10T20:51:06Z",
+   "prerelease": false,
+   "notes": "## 🚀 Added Google Gemini Support\n\n### ✨ New Features\n\n- **Google Gemini Integration**: Full support for Google's Gemini API through Google AI Studio\n- **Real-time Streaming**: Experience Gemini's responses in real-time with proper streaming support\n- **Model Selection**: Access all available Gemini models (`gemini-1.5-pro`, `gemini-1.5-flash`, `gemini-pro`, etc.)\n- **Auto Title Inference**: Automatic conversation title generation using Gemini models\n- **Settings Integration**: Easy setup with dedicated API key and URL configuration fields\n\n### 🔧 Configuration\n\n- Add your Google AI Studio API key in plugin settings\n- Supports custom API URLs for enterprise deployments\n- Use `gemini@model-name` format in frontmatter or let the plugin auto-detect\n\n### 📝 Usage Example\n\n```yaml\n---\nmodel: gemini@gemini-1.5-pro\naiService: gemini\ntemperature: 0.7\nmax_tokens: 1024\nsystem_commands: [\"You are a helpful assistant.\"]\n---\n```\n\n### 🛠️ Developer Resources\n\n- **Service Architecture Documentation**: Added comprehensive guide for implementing new AI services\n- **Consistent Patterns**: Follows established plugin architecture for seamless integration\n\n### 🔄 Compatibility\n\n- Works alongside existing OpenAI, Anthropic, Ollama, and other AI services\n- Automatic service detection based on model names and URLs\n- Full feature parity with existing services (streaming, title inference, error handling)\n\n---\n\n**Getting Started**: Add your Google AI Studio API key in Settings → ChatGPT MD → API Keys → Gemini API Key\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.5.0...2.5.1-beta\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.5.0...2.6.0"
+  },
+  {
+   "tag": "2.5.1-beta",
+   "name": "2.5.1-beta",
+   "publishedAt": "2025-06-30T15:36:53Z",
+   "prerelease": true,
+   "notes": "## 🚀 Added Google Gemini Support\n\n### ✨ New Features\n\n- **Google Gemini Integration**: Full support for Google's Gemini API through Google AI Studio\n- **Real-time Streaming**: Experience Gemini's responses in real-time with proper streaming support\n- **Model Selection**: Access all available Gemini models (`gemini-1.5-pro`, `gemini-1.5-flash`, `gemini-pro`, etc.)\n- **Auto Title Inference**: Automatic conversation title generation using Gemini models\n- **Settings Integration**: Easy setup with dedicated API key and URL configuration fields\n\n### 🔧 Configuration\n\n- Add your Google AI Studio API key in plugin settings\n- Supports custom API URLs for enterprise deployments\n- Use `gemini@model-name` format in frontmatter or let the plugin auto-detect\n\n### 📝 Usage Example\n\n```yaml\n---\nmodel: gemini@gemini-1.5-pro\naiService: gemini\ntemperature: 0.7\nmax_tokens: 1024\nsystem_commands: [\"You are a helpful assistant.\"]\n---\n```\n\n### 🛠️ Developer Resources\n\n- **Service Architecture Documentation**: Added comprehensive guide for implementing new AI services\n- **Consistent Patterns**: Follows established plugin architecture for seamless integration\n\n### 🔄 Compatibility\n\n- Works alongside existing OpenAI, Anthropic, Ollama, and other AI services\n- Automatic service detection based on model names and URLs\n- Full feature parity with existing services (streaming, title inference, error handling)\n\n---\n\n**Getting Started**: Add your Google AI Studio API key in Settings → ChatGPT MD → API Keys → Gemini API Key\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.5.0...2.5.1-beta"
+  },
+  {
+   "tag": "2.5.0",
+   "name": "2.5.0",
+   "publishedAt": "2025-06-27T16:31:18Z",
+   "prerelease": false,
+   "notes": "# 🚀 ChatGPT MD v2.5.0 - Anthropic Claude Integration\n\nChatGPT MD v2.5.0 introduces support for Anthropic's Claude models alongside several improvements to build performance and code quality.\n\n## ✨ New Features\n\n### 🎯 Anthropic Claude Support\n- **🧠 Multiple Claude Models**: Access Claude's reasoning capabilities directly in Obsidian\n- **🔄 Provider Switching**: Choose between OpenAI and Anthropic providers as needed\n- **🎨 Consistent Interface**: Same familiar experience across all AI providers\n\n## 🛠️ Improvements\n\n### ✅ Code Quality\n- **🔍 ESLint Integration**: Comprehensive linting for consistent code quality\n- **🏗️ Architecture Updates**: Improved CommandRegistry and ServiceLocator for better extensibility\n- **🐛 Bug Fixes**: Various stability improvements and edge case handling\n\n## 🔧 Technical Updates\n\n- **📦 Dependency Updates**: Refreshed core dependencies for security and performance\n- **🏛️ Service Architecture**: Refactored to cleanly support multiple AI providers\n- **📋 Model Consistency**: Streamlined model handling across different providers\n- **🧪 Enhanced Testing**: Improved test coverage and reliability\n\n## 📥 Installation\n\n- **New Users**: Install from Obsidian Community Plugins\n- **Existing Users**: Update through plugin settings (configurations preserved)\n\n## 🙏 Contributors\n\nThanks to the contributors and community feedback, especially PR #165 for Claude integration.\n\n---\n\n*Version 2.5.0 gives you access to both OpenAI and Anthropic models within your Obsidian workflow.*\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.4.5...2.5.0"
+  },
+  {
+   "tag": "2.4.5",
+   "name": "2.4.5",
+   "publishedAt": "2025-06-27T15:54:08Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* centralizes frontmatter handling using only Obsidians own methods by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/164\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.4.3...2.4.5"
+  },
+  {
+   "tag": "2.4.4-beta",
+   "name": "2.4.4-beta",
+   "publishedAt": "2025-06-04T16:38:10Z",
+   "prerelease": true,
+   "notes": "**ChatGPT MD v2.4.4-beta**\n\n- Added Anthropic Claude support with proper system message handling\n- Improved model prefixes for consistency (openai@, anthropic@, ollama@)\n- Fixed OpenAI o1/o4 models - removed unsupported temperature parameters\n- Build optimizations - tree shaking and code stripping (~57KB bundle)\n- Fixed table rendering in model selection modal\n- Simplified AI service architecture - reduced code duplication by ~50%\n- Upgraded to ESLint v9 and fixed all linting issues\n- Enhanced frontmatter operations and error handling\n\nBeta release for testing new Anthropic integration and build optimizations.\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.4.3...2.4.4-beta"
+  },
+  {
+   "tag": "2.4.3",
+   "name": "2.4.3",
+   "publishedAt": "2025-06-01T06:55:26Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Adds Support for LM Studio by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/158\n* Better streaming and system commands by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/159\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.4.0...2.4.3"
+  },
+  {
+   "tag": "2.4.2-beta",
+   "name": "2.4.2-beta",
+   "publishedAt": "2025-05-30T08:33:54Z",
+   "prerelease": true,
+   "notes": "## What's Changed\n* LmstudioAdds Support for LM Studio by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/158\n* Adds buffering for streaming responses containing mark down tables\n* Adds context for better mark down responses via system prompt\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.4.0...2.4.2-beta"
+  },
+  {
+   "tag": "2.4.1-beta",
+   "name": "2.4.1-beta",
+   "publishedAt": "2025-05-23T17:15:22Z",
+   "prerelease": true,
+   "notes": "## What's Changed\n* adds LM Studio as a local LLM provider\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.4.0...2.4.1-beta"
+  },
+  {
+   "tag": "2.4.0",
+   "name": "2.4.0",
+   "publishedAt": "2025-05-20T12:21:48Z",
+   "prerelease": false,
+   "notes": "What's New in v2.4.0 🚀\n🌐 **GPT-4o Web Search Integration**\n\nExperience the power of `gpt-4o-search-preview` - now your conversations can directly access and cite information from the web, bringing real-time knowledge into your notes\n\n\n- Enhanced Model Support: Added compatibility with OpenAI's latest models:\n- Reasoning Models: Full support for o1, o3, and o4-mini models designed for complex reasoning tasks\n- Next-Gen GPT Models: Access to gpt-4.1 (Flagship GPT model for complex tasks) and gpt-4.5 (Largest and most capable GPT model)\n\n---\n\n- Better Default Settings: Upgraded from gpt-4o-mini to the more capable but still cost-effective gpt-4.1-mini\n- Smart Parameter Handling: Automatically omits breaking parameters when using search models\n- Improved Model Filtering: Better filtering of non-chat models from model selection lists\n\n## What's Changed\n* OpenAI reasoning and web search models by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/156\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.3.5...2.4.0"
+  },
+  {
+   "tag": "2.3.6-beta",
+   "name": "2.3.6-beta",
+   "publishedAt": "2025-05-18T22:33:34Z",
+   "prerelease": true,
+   "notes": "Introduces better compatibility with openAI models (o1, o3, o4, search)\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.3.5...2.3.6-beta"
+  },
+  {
+   "tag": "2.3.5",
+   "name": "2.3.5",
+   "publishedAt": "2025-05-18T06:23:29Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* show all available models in the suggest modal by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/155\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.3.4...2.3.5"
+  },
+  {
+   "tag": "2.3.4",
+   "name": "2.3.4",
+   "publishedAt": "2025-05-09T13:17:31Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Unblock Obsidian Plugin Startup by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/151\n* fixes openrouter.ai api bug by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/151\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.3.1...2.3.4"
+  },
+  {
+   "tag": "2.3.3-beta",
+   "name": "2.3.3-beta",
+   "publishedAt": "2025-05-09T09:26:16Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.3.2-beta...2.3.3-beta"
+  },
+  {
+   "tag": "2.3.2-beta",
+   "name": "2.3.2-beta",
+   "publishedAt": "2025-05-07T15:30:50Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.3.1...2.3.2-beta"
+  },
+  {
+   "tag": "2.3.1",
+   "name": "2.3.1",
+   "publishedAt": "2025-04-24T17:59:22Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fetch models on startup by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/150\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.2.3...2.3.1"
+  },
+  {
+   "tag": "2.2.3",
+   "name": "2.2.3",
+   "publishedAt": "2025-04-14T04:50:50Z",
+   "prerelease": false,
+   "notes": "Reintroduces real streaming for Ollama\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.2.1...2.2.3"
+  },
+  {
+   "tag": "2.2.2",
+   "name": "2.2.2",
+   "publishedAt": "2025-04-13T16:56:37Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.2.1...2.2.2"
+  },
+  {
+   "tag": "2.2.1",
+   "name": "2.2.1",
+   "publishedAt": "2025-04-13T11:03:22Z",
+   "prerelease": false,
+   "notes": "fixes changed citations API response from Perplexity\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.2.0...2.2.1"
+  },
+  {
+   "tag": "2.2.0",
+   "name": "2.2.0",
+   "publishedAt": "2025-04-13T08:11:46Z",
+   "prerelease": false,
+   "notes": "## v2.2.0 (April 12, 2024) - URL Parameter Refactoring\n\n### Service Configuration\n\n- **Service-Specific URLs**: Each AI service now has its own dedicated URL parameter in both global settings and note frontmatter:\n  - `openaiUrl` for OpenAI API\n  - `openrouterUrl` for OpenRouter.ai\n  - `ollamaUrl` for Ollama\n- **Automatic Settings Migration**: Added migration logic to standardize service URLs for better consistency and compatibility\n\n### Feature Enhancements\n\n- **Perplexity Source Citations**: Added support for web source citations when using Perplexity models via OpenRouter.ai. Access models like openrouter@perplexity/llama-3.1-sonar-small-128k-online and openrouter@perplexity/llama-3.1-sonar-large-128k-online without needing a Perplexity Pro subscription.\n\n### Bug Fixes & Improvements\n\n- **Fixed Ollama Streaming**: Resolved CORS issues when using Ollama on mobile devices with an alternative request method\n- **Better Error Handling**: Improved feedback for service type and API key validation issues\n- **System Commands Fix**: Fixed missing system commands from notes' frontmatter\n- **Consistent API Endpoints**: Simplified URL and endpoint usage across all services\n- **Template Organization**: Templates now appear in alphabetical order in the template suggest modal (fixes #91)\n\n### Mobile Enhancements\n\n- **Improved Mobile Support**: Enhanced Ollama support on mobile with a CORS-friendly request method\n- **URL Priority Logic**: Refined URL priority for fetching available models\n\n### Code Maintenance\n\n- **Removed Unused Services**: Removed deprecated services for a cleaner codebase\n- **Dependency Updates**: Updated project dependencies to latest versions\n\n## v2.1.4 (Beta) - Endpoint Handling\n\n### Improvements\n\n- **Simplified URL and Endpoint Usage**: Streamlined the way service endpoints are handled across the application\n- **Model Fetching Priority**: Improved URL priority for fetching available models\n\n## v2.1.3 (Beta) - System Commands Update\n\n### Enhancements\n\n- **System Command Handling**: Fixed system commands from settings not being applied correctly\n- **Code Cleanup**: Removed unused services and improved code organization\n- **Template Improvements**: Added alphabetical ordering to templates in the template suggestion modal\n- **Settings Framework**: Introduced a robust settings migration framework\n- **Citation Support**: Added support for Perplexity response citations\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.1.2...2.2.0"
+  },
+  {
+   "tag": "2.1.5",
+   "name": "2.1.5",
+   "publishedAt": "2025-04-12T19:26:02Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.1.4...2.1.5"
+  },
+  {
+   "tag": "2.1.4",
+   "name": "2.1.4",
+   "publishedAt": "2025-04-12T14:17:52Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.1.3...2.1.4"
+  },
+  {
+   "tag": "2.1.3",
+   "name": "2.1.3",
+   "publishedAt": "2025-04-07T19:18:16Z",
+   "prerelease": true,
+   "notes": "## What's Changed\n* Fix system commands by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/144\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.1.2...2.1.3"
+  },
+  {
+   "tag": "2.1.2",
+   "name": "2.1.2",
+   "publishedAt": "2025-03-23T10:34:34Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fixes default front matter collection order by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/140\n* removes external links from fetching linked content for context by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/141\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.1.0...2.1.2"
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2025-03-20T17:05:55Z",
+   "prerelease": false,
+   "notes": "## What's New in v2.1.0 🚀\n- We've added support for **OpenRouter.ai** as an LLM provider in our Obsidian plugin.\nSet an OpenRouter.ai API key in the settings, and you can access a wide range of models like \n**Gemini, DeepSeek, Llama, Perplexity** and many more (full list: https://openrouter.ai/models).\n- The new command `ChatGPT MD: Select Model` allows you to select from all available LLMs (openAI, Ollama, OpenRouter.ai) \nand set the current model for your note.\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.0.1...2.1.0"
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2025-02-21T16:55:55Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix clear chat by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/133\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/2.0.0...2.0.1"
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2025-02-15T13:05:16Z",
+   "prerelease": false,
+   "notes": "# **Changelog - Version 2.0.0**\n\n## 🚀 Major Features & Improvements\n\n### **1. Ollama Integration**\n- **OllamaService Prototype:** Introduced a new `OllamaService` class to streamline interactions with the Ollama AI model.\n- **Non-stream Fetch Fix:** Resolved issues with non-stream data fetching for Ollama, ensuring smoother integration.\n- **AI Service Parameterization:** Added flexibility by introducing an `aiService` parameter for better customization.\n### **2. Link notes for context**\n- **Inline Link Content:** Improved message formatting by inlining link content and removing chat delimiters from messages.\n\n### **3. AIService Refactoring**\n- **Simplified AIService Architecture:** Created an `AIService` class and an `IAIService` interface to simplify the codebase and improve maintainability.\n- **Infer Title Local Models Update:** Modified the `inferTitle` function to utilize local models, reducing reliance on external services.\n\n## 🎨 UI/UX Improvements\n\n### **1. Better User Feedback**\n- **Added Model Name to Assistant Divider:** Now displays the model name in the assistant divider, providing users with more context about responses.\n\n### **2. Error Handling Enhancements**\n- **Improved Error Messaging:** Enhanced error messages sent to the chat interface for clearer communication with users.\n\n## 🛠️ Under the Hood\n\n### **1. Performance & Optimization**\n- **Minified Production Build:** Optimized the production build for faster load times and reduced bandwidth usage.\n- **Zero Dependencies:** removed the SSE library to now work natively with no external dependencies.\n- **Dependency Updates:** Updated all developer dependencies to their latest versions, ensuring security patches and improved performance.\n\n### **2. Codebase Clean-Up**\n- **Removed Duplicate Text:** Eliminated redundant text in bottom bar notifications for a cleaner user experience.\n- **Refactored AI Services:** Streamlined the structure of AI services for better readability and maintainability.\n\n## 📚 Documentation & Community\n\n### **1. Enhanced Onboarding**\n- **New README Update:** Refreshed the project documentation to provide clearer guidance for new contributors and users.\n\n---\n\n## 🎉 What's Next?\nThis release represents a significant step forward in improving the stability, performance, and user experience of our platform. We encourage all users to upgrade to version 2.0.0 to take advantage of these improvements.\n\nYour feedback is invaluable! If you encounter any issues or have suggestions for future releases, please reach out to us on GitHub or through our support channels.\n\nHappy upgrading! 🚀"
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2025-01-15T09:17:15Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* 1.6.0 by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/113\n* Fixes create new chat from template works now everywhere #62 by @lukemt in https://github.com/bramses/chatgpt-md/pull/63\n* Updates dependencies and fix streaming from gpt-4 models by @sparrovv in https://github.com/bramses/chatgpt-md/pull/100\n* Adds .prettierrc respecting current settings by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/105\n* Fixes TS build issues by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/106\n* Updates dependencies by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/110\n* Shows model name in the notification #109 by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/111\n* Removes maintainer search message by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/112\n* Introduces MVC Architecture by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/108\n* Fixes openAI config keys by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/114\n* Enables manual title inference #56 by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/115\n* Uses gpt-4o-mini as default model by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/117\n* Fixes frontmatter usage from settings by @DenizOkcu in https://github.com/bramses/chatgpt-md/pull/118\n* Deprecates max tokens and system command by @mehranShG in https://github.com/bramses/chatgpt-md/pull/121\n\n## New Contributors\n* @sparrovv made their first contribution in https://github.com/bramses/chatgpt-md/pull/100\n* @DenizOkcu made their first contribution in https://github.com/bramses/chatgpt-md/pull/105\n* @mehranShG made their first contribution in https://github.com/bramses/chatgpt-md/pull/121\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/1.5.0...1.6.0"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2023-04-03T21:06:20Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* add setting inferTitleLanguage by @Schumi543 in https://github.com/bramses/chatgpt-md/pull/43\n* \"move-to-chat\" opens in source mode by @szw in https://github.com/bramses/chatgpt-md/pull/46\n* Feature Request: add a command to clear conversation (Except frontmatter) by @bramses in https://github.com/bramses/chatgpt-md/pull/49\n* chatgpt comment block by @bramses in https://github.com/bramses/chatgpt-md/pull/51\n\n## pictures of new features in action\n\n![Screenshot 2023-04-03 16-29-25](https://user-images.githubusercontent.com/3282661/229627057-9bce56d7-5102-4a93-85ae-8bc6f474c14c.png)\n\n---\n\n![Screenshot 2023-04-03 16-30-16](https://user-images.githubusercontent.com/3282661/229627060-6c112496-f3ef-443e-8354-9f30b72595d2.png)\n\n---\n\n![Screenshot 2023-04-03 16-47-05](https://user-images.githubusercontent.com/3282661/229627132-dc1b3048-ae74-4fa5-b410-52613d1c18ec.png)\n\n---\n\n![Screenshot 2023-04-03 16-47-14](https://user-images.githubusercontent.com/3282661/229627161-7adbfc70-5c03-4ebc-97dd-343859bb9c1b.png)\n\n---\n\n![Screenshot 2023-04-03 16-59-26](https://user-images.githubusercontent.com/3282661/229627163-cfa36468-a9f3-4490-9e66-d31afe0f4d98.png)\n\n\n## New Contributors\n* @Schumi543 made their first contribution in https://github.com/bramses/chatgpt-md/pull/43\n* @szw made their first contribution in https://github.com/bramses/chatgpt-md/pull/46\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/1.4.3...1.5.0"
+  },
+  {
+   "tag": "1.4.3",
+   "name": "1.4.3",
+   "publishedAt": "2023-03-25T21:04:44Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Infer title error by @bramses in https://github.com/bramses/chatgpt-md/pull/33\n\nhttps://user-images.githubusercontent.com/3282661/227741750-073bf47b-09f0-44b1-8e5a-c4e370f05ccc.mov\n\n\n* New chat from template doesn't work if `chats` folder is missing by @bramses in https://github.com/bramses/chatgpt-md/pull/35\n\n![Screenshot 2023-03-25 15-17-54](https://user-images.githubusercontent.com/3282661/227741773-00402999-0454-45de-9770-b463bed1b634.png)\n\n\n\n**Full Changelog**: https://github.com/bramses/chatgpt-md/compare/1.4.2...1.4.3"
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2023-03-24T13:47:17Z",
+   "prerelease": false,
+   "notes": "The new stop command is causing some weird object artifacts across the plugin. Restored old error workflow while trying to also keep stop feature in.\n\n```ts\nsource.addEventListener(\"abort\", (e: any) => {\n\tconsole.log(\"[ChatGPT MD] SSE Closed Event\");\n\n\t// if e was triggered by stopStreaming, then resolve\n\tif (this.manualClose) {\n\t\tresolve(txt);\n\t}\n        // else passthrough as normal\n});\n```"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2023-03-24T02:39:20Z",
+   "prerelease": false,
+   "notes": "- fixes error notice that pops up on SSE"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2023-03-23T22:27:03Z",
+   "prerelease": false,
+   "notes": "(release notes written by gpt-4 lol)\n\n🚀🎉 Introducing ChatGPT MD 1.4.0! 🎉🚀\n\nI'm super excited to bring you this fun-packed update with new features and bug fixes that will make your experience even more delightful! 😄 Let's dive in!\n\n✨ New Features ✨\n1️⃣ 🛑 Stop Button: Tired of waiting for a long API request? No worries, we've got you covered! Now, the stop button allows you to cancel any currently running API requests with ease. Say goodbye to unnecessary waiting times! ⏱️ #20 \n\n2️⃣ 🔗 Azure Custom URLs: Want more control over your ChatGPT instances? You got it! With this update, Azure now lets you host your own ChatGPT instances 🌐 Customize away by using custom endpoints rather than the default OpenAI one – how cool is that?! 😎 #25 \n\n🐞 Bug Fixes 🐞\n1️⃣ (bug) Folder Requirements Notice: We heard some confusion about the `chat` and `templates` folder requirements. So, we've added a friendly notice 💬 just to clarify that these folders are indeed required for smooth functionality. No more guessing games here!  😉 #28 \n\nThat's all for now, folks! Enjoy these fantastic updates in ChatGPT MD 1.4.0 and stay tuned for even more exciting features coming soon... Happy chatting! 💬💖\n\n\nhttps://user-images.githubusercontent.com/3282661/227378409-43b2265b-90f5-4134-916f-3ac40c379854.mov"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2023-03-21T02:04:58Z",
+   "prerelease": false,
+   "notes": "New (!):\n\n- Added heading levels that can be set in settings (#22, thanks @LukeMt!) see example pic below:\n\n![Screenshot 2023-03-20 21-56-42](https://user-images.githubusercontent.com/3282661/226502237-02abf619-f6b0-4a4e-9d85-26980c8e0d18.png)\n\nChanged:\n\n- fixed temperature bug where 0 or 0.0 in settings was causing it to default to 0.5\n- add code block helper that attempts to close unfinished code blocks from chatgpt so you don't have to!"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2023-03-20T15:58:10Z",
+   "prerelease": false,
+   "notes": "Changed:\n\n- better error reporting for SSE workflow for both mobile and desktop\n![IMG_7133](https://user-images.githubusercontent.com/3282661/226393371-e2b739ff-332f-4879-9406-a392efc20afc.PNG)\n![Screenshot 2023-03-20 11-45-16](https://user-images.githubusercontent.com/3282661/226393435-8f6d236d-767a-4cad-9708-78cd6aa37d81.png)\n- removed `streamSpeed` setting since speed is directly determined by connection and inference now"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2023-03-19T00:03:20Z",
+   "prerelease": false,
+   "notes": "- Really fast streaming! Streaming uses SSE now (thanks @lukemt for the suggestion!) Solves #19\n\nhttps://user-images.githubusercontent.com/3282661/226146278-8d48d1f5-7816-42c3-ad4f-bef655c3c81f.mov"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2023-03-15T21:28:26Z",
+   "prerelease": false,
+   "notes": "Changed:\n- Actually 4 messages sent instead of 5 for title inference to auto fire\n- stream bug fixed #15"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2023-03-13T21:21:25Z",
+   "prerelease": false,
+   "notes": "New(!!):\n- Infer Title from Messages - Uses ChatGPT to automagically infer a title from messages sent back and forth. Can be set to run automatically after four messages are sent back and forth\n\n\nChanged:\n- Generate at cursor or end of file with setting (#14)\n- Configurable automatic timestamp title of chats (#8)\n- Added icons to mobile version commands for clarity\n- Added notices on mobile to show when API call is in flight\n- Default max_tokens set to 512 (#9, and more)"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2023-03-11T02:13:59Z",
+   "prerelease": false,
+   "notes": "- gray-matter package was causing the plugin to silently fail on iOS"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2023-03-10T21:44:11Z",
+   "prerelease": false,
+   "notes": "- fixed details in https://github.com/obsidianmd/obsidian-releases/pull/1722#issuecomment-1464328188\n- better error reporting"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2023-03-06T03:23:53Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

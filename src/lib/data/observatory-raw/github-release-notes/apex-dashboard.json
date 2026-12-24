@@ -1,0 +1,799 @@
+{
+ "repo": "pandorareads/apex-dashboard",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1797261841000,
+ "releases": [
+  {
+   "tag": "3.9.15",
+   "name": "3.9.15 样式括号修复与主题更名",
+   "publishedAt": "2026-12-14T15:24:01Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- **styles.css 括号错误** — 统计面板区域两处多余闭括号导致其后的部分布局规则失效（工作台塌成单列的问题），已删除并补回被误删的规则闭括号；全文件括号平衡校验通过（4857 对完全匹配）\n- **主题更名** — 「新粗野」系列中文显示名简化为「樱桃 / 纸白 / 洋红 / 淡粉」（英文展示名不变），主题 id 与已保存的选择不受影响\n\n**安装**：下载 `main.js`、`manifest.json`、`styles.css` 放入 `<vault>/.obsidian/plugins/apex-dashboard/`，重启 Obsidian 并启用插件。\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.14...3.9.15"
+  },
+  {
+   "tag": "3.9.14",
+   "name": "3.9.14 官方评审修复与微信读书书架微调",
+   "publishedAt": "2026-12-14T14:01:39Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n### 官方插件评审（obsidian-releases bot）指出的问题，逐项清理\n\n- **多余类型断言**：`dql/functions.ts`、`pm-section.ts`（×2）、`weread-service.ts`\n- **未使用的导入与变量**：`pm-section.ts`（pmIncome / pmCycleText / pmKeyDate / isKeyDateOverdue / pmFieldLabelOr / pmFaceFields / pmRawField / PmBuiltInField / fm）、`pipeline-section.ts`（allItems）、`pm-config-modal.ts`（keyLabel）、`sticky-config-modal.ts`（TFolder）、`parser.ts`（PM_FIELD_KEY_RE）\n- **正则多余转义 `\\-`**：`parser.ts`、`pm-model.ts`\n- **硬编码 `.obsidian` 配置目录**：改用 `Vault#configDir` 动态获取\n- **悬空 Promise**：`weread-section.ts` 书单泳道补上 `void`\n- **弃用的 querySelectorAll**：`modal-theme.ts` 改用 `getElementsByClassName`\n- **Electron require 类型安全**：`open-file.ts` 去掉 any 断言，改为类型化接口\n- **styles.css 一处多余 `}`**：统计面板卡片编辑时残留，会导致后续布局规则失效\n\n### 上轮体验修复（一并入版）\n\n- **新主题按钮配色遗漏** — 激活态切换按钮（项目卡片/甘特图）、筛选按钮/标签、费用统计 active 态仍是「强调底 + 强调字」看不清，统一改用按钮墨色标记\n- **微信读书** — 书架上所有书籍下方显示进度条 + 百分比（未开始 = 0%，已读完 = 100%）；搜索框去除输入框自带的灰色底\n\n**安装**：下载 `main.js`、`manifest.json`、`styles.css` 放入 `<vault>/.obsidian/plugins/apex-dashboard/`，重启 Obsidian 并启用插件。\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.13...3.9.14"
+  },
+  {
+   "tag": "3.9.13",
+   "name": "3.9.13 微信读书书架改版与项目分组管理",
+   "publishedAt": "2026-12-14T13:24:51Z",
+   "prerelease": false,
+   "notes": "## 微信读书\n\n- **读数状态准确了** — 书架接口本身不返回进度字段，此前除读完标记外一律显示「未读 0%」；现以账号级「读过/读完」名单为状态基准，只为在读的少数书籍调取精确进度，限流时不再丢失未处理书籍\n- **书架样式改版** — 按「正在阅读 → 尚未阅读 → 已读完」分泳道，封面加大（84×120），图书按分区宽度自动换行成多排书架；每本书下方显示进度条 + 百分比（未开始 = 0%）；未读按分类筛选；听书与书单各有泳道；账号累计与书架内两个口径分开标注\n- **统计面板美化** — 右侧数字改为一张张着色小卡（总时长 + 读过/读完/阅读/笔记，带主题色标记条）\n- **Skill 1.0.6** — 官方随数据返回的升级提示不再阻断渲染，版本常量升至 1.0.6\n\n## 项目管理\n\n- **卡片改版（全览卡）** — 卡片内新增「里程碑 / 待办 / 相关文件」三个可折叠区块：待办可直接勾选与快速添加（写回卡片正文），相关文件按类型分组；原字段表格与金额条移入项目弹窗\n- **相关文件支持全部格式** — 修复 Word 等非 Markdown 文件无法关联的问题；docx/xlsx/pptx 等桌面端用系统默认应用打开，pdf/图片/音视频在 Obsidian 内打开；文件夹扫描改用项目卡真实所在文件夹\n- **分组管理** — 看板组名双击重命名（自动改写组内所有卡片）；看板末尾「+ 新建分组」，空分组列可拖入卡片；卡片在分组列间拖动会真正改写所属分组；列头精简（移除统计行/进度条/「+」），组名居左\n- **卡片加宽** — 卡片视图最小宽度 240px → 320px\n\n## 便利贴\n\n- **分区独立保存路径** — 备忘录保存文件夹 / 备忘录模板 / 待办归档目标 / 待办归档文件这 4 个设置，每个便利贴分区可各自覆盖（分区头部 ⚙），留空跟随全局；面板输入框统一宽度\n\n## 通用\n\n- **分区搜索状态保留** — 数据库（library/folder）、图片/视频分区与素材库的搜索词、排序、分组、页码在分区重建（如删除文件后）不再被清空\n- **新增 5 个主题** — 冰岛 / 粗野 / 粗野纸感 / 粗野纸感·洋红 / 粗野纸感·玫瑰，浅色深色分别校准\n- **新主题按钮配色修复** — 修复新主题下「深底黑字」「黄底白字」「强调底强调字」等看不清的按钮（--db-btn-ink 墨色标记，32+ 处统一）\n- **渲染失败可见化** — 单个分区渲染出错时显示错误卡片（含报错信息），不再拖垮整个面板白屏\n\n**安装**：下载 `main.js`、`manifest.json`、`styles.css` 放入 `<vault>/.obsidian/plugins/apex-dashboard/`，重启 Obsidian 并启用插件。\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.12...3.9.13"
+  },
+  {
+   "tag": "3.9.12",
+   "name": "3.9.12 音乐清理与字段自定义",
+   "publishedAt": "2026-12-01T05:35:00Z",
+   "prerelease": false,
+   "notes": "## 音乐播放列表\n\n- 播放列表面板超过约 10 首后改为内部滚动浏览（此前超出部分被面板高度静默裁掉）\n- 未登录 VIP 账号时,底栏出现「清理 VIP 歌曲」按钮:一键移除当前无法播放的歌曲并提示清理数量\n\n## 素材库\n\n- 排序方式、方向与分组模式按设备持久化,离开页面再回来不再被重置为默认\n\n## 工作流分区\n\n- 「看板｜列表｜卡片」切换组在普通工作台改为悬停分区标题时出现,与其他操作按钮一致（沉浸式与窄窗口下保持可见）\n\n## 项目管理\n\n- 分区配置新增「元数据字段」区:内置字段（当前阶段、客户、尾款等）可开关、改名,可添加自定义 frontmatter 键字段\n- 隐藏字段不会删除笔记数据;卡片、看板、新建表单版式与升级前完全一致\n- 修复字段/阶段编辑器中标签与开关互相覆盖输入的问题\n\n## 微信读书\n\n- 网关要求升级 skill 版本时,自动采纳其声明的版本号并在本次会话内重试,不必等插件发版\n- 修复书架分页在容量变化后不回写的问题\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.11...3.9.12\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.11...3.9.12"
+  },
+  {
+   "tag": "3.9.11",
+   "name": "3.9.11 工作流卡片视图",
+   "publishedAt": "2026-11-16T18:50:46Z",
+   "prerelease": false,
+   "notes": "## 工作流卡片视图\n\n- 分区头切换变为「看板｜列表｜卡片」三段：卡片复刻小红书图文笔记形态\n- 封面按「封面属性 → 正文图片 → 占位图」链路渲染，3:4 竖版\n- 标题取笔记「标题」属性（其次 `title`、文件名），下方一行显示更新日期与阶段\n- 操作按钮（含内置归档/删除）在封面右下角竖排：纯图标、无背景框无底色\n- 底行整行留给技能按钮，数量再多也完整显示\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.10...3.9.11"
+  },
+  {
+   "tag": "3.9.10",
+   "name": "3.9.10",
+   "publishedAt": "2026-11-15T17:53:20Z",
+   "prerelease": false,
+   "notes": "Apex Dashboard 3.9.10\n\n- 配套 Chrome 插件 Apex Clipper 上架 Chrome 应用商店：一键转存网页文本、视频字幕、视频封面图、关键帧、截图等到本地仓库；截图自动存入指定文件夹并进素材库。首次使用需在插件面板设置仓库与图片存放路径，日常使用前在面板点击「授权仓库」\n- 工作流筛选条上移：阶段筛选居于最左并与平台/项目同时生效，右端内嵌标题搜索框\n- 工作流列表视图：分区头新增「看板｜列表」切换，标题右侧直排技能与操作两组按钮（含内置归档/删除）全部直接可点，50 行分页\n- 排序方向切换：排序菜单再次点击当前项即在正序/倒序间切换\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.9...3.9.10\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.9...3.9.10"
+  },
+  {
+   "tag": "3.9.9",
+   "name": "3.9.9",
+   "publishedAt": "2026-11-09T13:12:58Z",
+   "prerelease": false,
+   "notes": "## 3.9.9\n\n- **素材卡快捷操作** — 收藏心形左侧新增归档与删除按钮,悬停滑出,静止完全隐藏\n- **列表与表格删除按钮重排** — 列表视图在标题与更新时间之间新增悬浮删除;表格删除按钮移到标题列尾部\n- **素材库设置弹窗主题修复** — 从沉浸式工作台切到素材库后不再变深色\n- **新增 agent:DeepSeek Harness、Kimi Code、Hermes** — 提示词投递到对应客户端(DeepSeek Harness 自动粘贴进输入框);一律只投递不代发\n- **多选素材发送修复** — 自定义模板只引用 {path} 时完整清单自动补齐\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.8...3.9.9\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.8...3.9.9"
+  },
+  {
+   "tag": "3.9.8",
+   "name": "3.9.8",
+   "publishedAt": "2026-11-08T08:46:26Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.7...3.9.8"
+  },
+  {
+   "tag": "3.9.7",
+   "name": "3.9.7",
+   "publishedAt": "2026-11-04T12:01:25Z",
+   "prerelease": false,
+   "notes": "## 3.9.7\n\n- **社区审核合规** — 修复官方插件审核报出的 2 项错误(新手教程卡片改为纯 DOM 构建不再使用 innerHTML、内联样式清理改走 setCssProps),并清零全部约 90 条审核警告与建议\n- **稳定性** — pdf.js 封面加载改用原生动态 import;技能库文件访问层改为本地类型门面;顺带修掉素材库工具条一个空的筛选条残留\n\n**Marketplace review compliance round: innerHTML elimination, inline-style cleanup, unsafe-any seals, dead code sweep.**\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.6...3.9.7"
+  },
+  {
+   "tag": "3.9.6",
+   "name": "3.9.6",
+   "publishedAt": "2026-11-04T11:06:02Z",
+   "prerelease": false,
+   "notes": "## 3.9.6\n\n- **新手引导教程** — 首次安装自动开启聚光灯式新手教程（仅桌面端）：分步高亮真实控件，点击真实控件即进入下一步；命令面板「重新查看新手教程」可随时重看\n- **设置弹窗布局统一** — 全部分区设置弹窗的输入框统一为静默灰色细线、聚焦强调色细线；技能/按钮配置卡对齐成列，「直接发送」选择框在左文字在右\n- **提示语精简** — 33 条设置弹窗提示语按「留空 = X」句式全量重写（11 种语言同步）\n- **素材库手机端真瀑布流** — 手机和平板双列错落卡片流，图片按真实宽高排布\n- **音乐小组件修复** — 修复登录后约四分之三曲目静默失败（CDN 403）；歌单导入不再截断在 10 首\n- **项目管理卡片金额条开关** — 新增「显示收入与合同尾款」选项\n\n**Onboarding tour / unified config dialogs / mobile masonry / NetEase fixes / PM money toggle — full notes in the README changelog.**\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.5...3.9.6\n\n## What's Changed\n* docs: 更新全部 11 个语种 README 的特色功能使用指南 by @PandoraReads in https://github.com/PandoraReads/apex-dashboard/pull/71\n* docs: 修复全部语言版 README 的图片路径 by @PandoraReads in https://github.com/PandoraReads/apex-dashboard/pull/72\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.5...3.9.6"
+  },
+  {
+   "tag": "3.9.5",
+   "name": "3.9.5",
+   "publishedAt": "2026-11-02T13:36:03Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.4...3.9.5\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.4...3.9.5"
+  },
+  {
+   "tag": "3.9.4",
+   "name": "3.9.4",
+   "publishedAt": "2026-11-01T17:26:57Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.3...3.9.4"
+  },
+  {
+   "tag": "3.9.3",
+   "name": "3.9.3",
+   "publishedAt": "2026-10-28T02:53:27Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.2...3.9.3"
+  },
+  {
+   "tag": "3.9.2",
+   "name": "3.9.2",
+   "publishedAt": "2026-10-27T19:25:03Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.1...3.9.2"
+  },
+  {
+   "tag": "3.9.1",
+   "name": "3.9.1",
+   "publishedAt": "2026-10-27T13:57:41Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.9.0...3.9.1"
+  },
+  {
+   "tag": "3.9.0",
+   "name": "3.9.0",
+   "publishedAt": "2026-10-27T10:49:12Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.8.11...3.9.0"
+  },
+  {
+   "tag": "3.8.11",
+   "name": "3.8.11",
+   "publishedAt": "2026-10-22T12:40:56Z",
+   "prerelease": false,
+   "notes": "## 3.8.11\n\n- 扩展为 11 种离线界面语言，并提供跟随 Obsidian 语言的选项和语言选择列表。\n- 沉浸式工作台可独立设置背景图，以及顶部时钟的字体和颜色。\n- 习惯支持计数模式；统计面板可切换模式，小组件显示并累加当天计数。\n- 属性分组中的双向链接可点击打开目标笔记。\n- 修复倒计时目标时间选择交互；Google OAuth 登录可在外部浏览器中继续授权。\n- 日历、天气、农历和年度进度等界面显示会跟随当前语言。\n\n本版本保留现有插件内更新通知的内容。\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.8.10...3.8.11"
+  },
+  {
+   "tag": "3.8.10",
+   "name": "3.8.10",
+   "publishedAt": "2026-10-21T14:19:47Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Release 3.8.9: Gantt chart and dashboard updates by @PandoraReads in https://github.com/PandoraReads/apex-dashboard/pull/63\n\n## New Contributors\n* @PandoraReads made their first contribution in https://github.com/PandoraReads/apex-dashboard/pull/63\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.8.9...3.8.10"
+  },
+  {
+   "tag": "3.8.9",
+   "name": "3.8.9",
+   "publishedAt": "2026-10-21T12:24:52Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.8.8...3.8.9"
+  },
+  {
+   "tag": "3.8.8",
+   "name": "3.8.8 工作流归档根治 · 技能按钮排序修复 · 技能卡自定义调用按钮",
+   "publishedAt": "2026-10-19T13:23:31Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n- **工作流归档根治** —— 归档改为「先移动、后写状态」并对移动结果做验证与一次自动重试：iCloud 仓库上偶发的静默移动失败，不再产生「状态已写 archived、笔记却滞留原文件夹」的半归档（此前已连续发生四次）；移动未落地时明确提示，卡片留在板上重点一次即恢复，拖拽换阶段同样纳入保护\n- **卡片技能按钮拖拽排序修复** —— 找到真正的根因：即使拦截了卡片的原生拖拽，Chromium 仍会顺带释放按钮的指针捕获，按钮自带的移动/抬起监听在指针离开按钮的一瞬全部失联，跨按钮的排序手势当场中断。手势监听已迁移到文档捕获层，拖动实时换位、松手写入配置全链路可用；松手落点压在其它技能按钮上也不会误开弹窗\n\n### 其他改进\n\n- 技能库分区：技能卡菜单新增「配置调用按钮…」——任选目标 agent、标签、图标、提示词模板与直发开关；自定义技能目录（如 vault 内目录）的技能从此也有发送入口，配置随分区保存\n- 工作流设置弹窗：Agent 选择器收窄为固定窄槽并挪到技能名输入框旁，不再被长选项撑爆换行；提示词模板新增「查看完整提示词」浮窗，整段内容即看即改、实时回写\n- 工作台底部留白：桌面端滚到底时最后一个分区与「添加分区」按钮抬升到底部停靠的 AI 对话框上方（60 → 200px），手机端与沉浸式布局不受影响\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.8.7...3.8.8"
+  },
+  {
+   "tag": "3.8.7",
+   "name": "3.8.7",
+   "publishedAt": "2026-10-18T10:48:50Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n- **语言界面新增繁体中文** —— 设置中一键切换（语言切换命令循环：English → 简体中文 → 繁體中文）\n- **主题「花漾」焕新为「芭比」** —— 不透明冰淇淋质感：莓果夜底色、下沉糖浆分区托盘、树莓奶油卡片\n\n### 其他改进\n\n- 沉浸式工作台：修复卡片拖放调整大小后相互重叠的问题\n- 工作流/项目管理分区卡片渐进渲染（首屏 20 张 + 加载更多），大幅降低大数据量下的首载成本\n- 工作流卡片上的技能按钮支持拖动调整顺序；按住按钮不再误拖整张卡片\n- 手机端：移除分区导航轨（滚动卡顿主因）、修复回到顶部按钮消失及统计弹窗漂移\n- 工作台左上角页面切换按钮加大\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.8.6...3.8.7\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.8.6...3.8.7"
+  },
+  {
+   "tag": "3.8.6",
+   "name": "3.8.6",
+   "publishedAt": "2026-10-16T18:52:34Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.8.5...3.8.6"
+  },
+  {
+   "tag": "3.8.5",
+   "name": "3.8.5 分区导航轨 · 项目板清单编辑 · 手机端项目管理",
+   "publishedAt": "2026-10-14T17:59:22Z",
+   "prerelease": false,
+   "notes": "- **分区导航轨** — 普通工作台右缘新增极简导航：每条淡灰短横线代表一个分区，点击平滑定位；当前所在分区的横线保持点亮，悬停滑出分区名；鼠标离开右缘时整列自动隐形（触屏设备保持常显）\n- **项目板清单编辑** — 里程碑与待办支持双击就地重命名（勾选状态与 [due::] 时间标记保留），拖拽把手调整顺序（触屏可用）\n- **项目管理分区登陆手机端** — 60vh 工作台高度、归档/删除按钮触屏常显，看板弹窗自动单列布局\n- **技能来源文件夹入口** — 技能库分区设置弹窗可直接添加自定义技能目录（支持 ~）\n- **界面微调** — 移除备忘录卡片颜色按钮；首装默认固定小组件侧栏；删除技能库设置中与工具栏重复的「默认排序」\n- **修复** — 发送到 Claudian 后不再弹「桥接未确认」误报（真实失败仍会提示）\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.8.4...3.8.5"
+  },
+  {
+   "tag": "3.8.4",
+   "name": "3.8.4 Claudian 2.3 发送适配 · 微信读书 Skill 1.0.5",
+   "publishedAt": "2026-10-12T11:41:00Z",
+   "prerelease": false,
+   "notes": "## 修复\n- 技能按钮适配 Claudian 2.3：Claudian 本次更新把插件接口迁往内部 views 域，导致看板技能按钮全部报「当前版本不支持」。桥接现按新旧两种接口形状解析（2.3+ 与旧版均可用），并把回合准备中也计为忙碌，避免消息静默丢失\n- 微信读书 Skill 版本协商升到官方 1.0.5：修复添加分区后提示「微信读书 Skill 需要升级」、无法加载数据的问题（官方网关契约未变，纯版本号升级）\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.8.3...3.8.4\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.8.3...3.8.4"
+  },
+  {
+   "tag": "3.8.3",
+   "name": "3.8.3 抹茶暗色模式 · 置顶星星微调",
+   "publishedAt": "2026-10-11T12:02:25Z",
+   "prerelease": false,
+   "notes": "## 修复\n- 抹茶主题补齐暗色模式：深茶绿底 + 米白文字 + 亮化抹茶金强调色，暗色外观下文件名不再隐形\n- 技能卡置顶星星基线微调，与发射按钮对齐\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.8.2...3.8.3"
+  },
+  {
+   "tag": "3.8.2",
+   "name": "3.8.2 项目分组与看板视图 · 置顶星星 · 技能库 GitHub 导入",
+   "publishedAt": "2026-10-11T10:14:54Z",
+   "prerelease": false,
+   "notes": "## 项目管理分区\n- 分组视图：纵向分组 + 横向看板（每组一列，自动紧凑卡）\n- 置顶：卡片右下角星星一键置顶/取消，恒排最前\n- 排序：阶段/名称/里程碑进度/到期时间；阶段筛选漏斗\n- 卡片自由拖拽排序（持久化）；统一卡片高度；金额未填显示 N/A\n- 新建项目可选子文件夹与分组；提醒改为闹钟图标；待办行内日期时间选择器\n- 修复分区高度溢出重叠、筛选无法切回全部、日历漏任务等缺陷\n\n## 技能库分区\n- 置顶改为卡片右下角星星（同项目卡方案）\n- GitHub 仓库导入：粘贴仓库地址即可批量安装技能\n- 修复发射按钮点击后内容不可见的问题\n\n## 其他\n- 新建分区选择器重排；README 更新\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.8.1...3.8.2"
+  },
+  {
+   "tag": "3.8.1",
+   "name": "3.8.1 官方审核合规修复",
+   "publishedAt": "2026-10-11T08:46:55Z",
+   "prerelease": false,
+   "notes": "- **官方审核合规** — 清理插件市场审核提出的全部告警：弹窗内显示/隐藏改用 CSS 类而非内联样式、定时器统一 `window.setTimeout`、`globalThis` 换 `window`（弹窗窗口兼容）、移除约 70 处多余类型断言并收敛 `any` 访问；无功能变化，通知弹窗保持不变"
+  },
+  {
+   "tag": "3.8.0",
+   "name": "3.8.0 项目管理分区 · 技能库分区 · 新建分区选类型",
+   "publishedAt": "2026-10-11T05:44:38Z",
+   "prerelease": false,
+   "notes": "- **新分区：项目管理** — 一项目一笔记的轻量 PM 看板：项目 = 分区根目录下带 `type: project` 的笔记，「里程碑 / 待办」两段正文直接构成卡片进度；看板弹窗即改即存（改状态、编辑里程碑与待办、归档全部直写笔记），字段支持中文别名，卡片技能按钮可与工作流共用同一套 AI 调度\n- **新分区：技能库** — 把机器上的 AI 技能收进一个分区：自动扫描本地 / WorkBuddy / GitHub 技能目录，同名技能聚合为一张卡（来源徽章 + 各自的 agent 启动钮）；支持预设与自定义分组（关键词自动归类 + 拖拽调整）、分组 / 看板双视图、置顶、排序与搜索，可从本地文件夹或 GitHub 一键导入新技能\n- **工作流增强** — 待办行内时间标记扩展为 `[due::]` / `[scheduled::]` / `[start::]` 三种（均上日历）；卡片技能按钮的调度机制抽为共享模块，项目管理分区复用\n- **新建分区统一走类型选择** — 快捷命令「添加新分区」不再只建笔记分区：与「+ 添加分区」按钮一致，先选 15 种分区类型再命名；类型选择网格重排为三行五列\n- **记账小组件** — 英文界面下标题栏只显示钱包图标（其他语言保留图标 + 文字）\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.7.6...3.8.0\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.7.6...3.8.0"
+  },
+  {
+   "tag": "3.7.6",
+   "name": "3.7.6 番茄钟正计时 · 快捷输入小组件 · WorkBuddy 接入",
+   "publishedAt": "2026-10-08T19:11:31Z",
+   "prerelease": false,
+   "notes": "- **番茄钟正计时** — 计时模式在番茄钟卡片齿轮的设置弹窗里一键切换：正计时从 0 往上累计，可设「每 N 分钟提醒」（0 = 不提醒一直计）；到点响铃并弹窗二选一「继续计时 / 结束并记录」，Esc、点空白等任何被动关闭都视为继续；结束时按实际专注分钟（暂停不计入）记为一个番茄并计入今日数量，不足一分钟视为误触不记录；迷你悬浮计时条同步支持\n- **番茄钟设置收口** — 卡片齿轮统一打开设置弹窗：计时模式、正计时提醒、活动标签管理、卡片背景一站式调整，全部即时生效无需保存按钮\n- **常用操作条输入框二选一** — 操作条设置里新增「输入框用途」：搜集闪念或文件搜索；选文件搜索后输入即出下拉结果（方向键选择、回车打开、Esc 收起），沉浸工作台同样生效；手机端跟随同一设置。全新安装默认开启操作条与搜集闪念\n- **闪念搜集 / 文件搜索小组件** — 两个新的侧栏小组件（设置 → 小组件开启，侧栏/堆叠/沉浸均可摆放）：一条圆角亮面输入条——前导图标 + 无边框输入框 + 圆形确认键，卡片不再套第二层框；文件搜索的 ➕ 打开最近浏览的文件（带相对时间），搜索结果以不透明浮窗出现在输入条下方，点选即开\n- **技能按钮自动分行** — 键位超过一排自动换行，每行最多 5 颗（含齿轮键）；多行时条体自动换用卡片级圆角，单排保持胶囊造型\n- **WorkBuddy 桌面端接入** — 技能按钮第五个目标：通过官方 deep link 把技能提示词直接送进 WorkBuddy 新任务（自动带上仓库路径）；技能名下拉自动发现 `~/.workbuddy/skills` 里的已装技能\n- **ZCode 文案修正** — 技能确认弹窗对 ZCode 不再错显示「Codex」：直发 / 预填 / 剪贴板三类目标的说明、按钮与结果提示各自正确\n- **三主题看板滚动回归修复** — 苔原 / 花开 / 抹茶主题下右侧看板无法上下滚动（3.7.3 引入）：共享样式块在删除丁香主题时选择器并组，看板被误改为不滚动；已恢复，三主题的透明分区样式与紧凑列距一并还原\n- **沉浸式文字可读性** — 沉浸板打开的弹窗与浮层中，输入框、占位符与设置行文字恒为浅色（跟随镜像的主题变量，亮色板不受影响），不再黑字压深底；两个输入小组件在沉浸式下剥除磁贴的白色直角外框，输入条自身即边框\n- **RSS 阅读器关闭按钮** — 文章阅读弹窗右上角「保存到仓库」旁新增关闭键\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.7.5...3.7.6"
+  },
+  {
+   "tag": "3.7.5",
+   "name": "3.7.5 全量图标库 · 每技能直发 · 输入框白底根治",
+   "publishedAt": "2026-10-08T09:40:39Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.7.4...3.7.5"
+  },
+  {
+   "tag": "3.7.4",
+   "name": "3.7.4 桌面端 agent 全接入",
+   "publishedAt": "2026-10-07T08:17:46Z",
+   "prerelease": false,
+   "notes": "## 3.7.4 ｜ 桌面端 agent 接入完成\n\n技能按钮与快念技能现在可派活给四个目标：\n\n- **Claudian** — 应用内对话直接发送\n- **Copilot** — Agent Chat 会话发送\n- **Codex Desktop** — deep-link 打开预填新会话草稿，自动带上仓库路径\n- **ZCode** — 无 CLI/无 URL scheme 的诚实桥接：prompt 复制到剪贴板并唤起 ZCode.app，粘贴即新任务\n\n技能 token 按目标归一（`$name` 与 `/name` 互写均可，发送时规整为各 agent 原生语法）；技能名注册表覆盖 ZCode/Codex 的库内技能目录自动发现。\n\n（3.7.3：胶囊主题 + 技能按钮小组件；3.7.2：工作流分区；3.7.1：RSS；3.7.0：沉浸式工作台）\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.7.3...3.7.4"
+  },
+  {
+   "tag": "3.7.3",
+   "name": "3.7.3 胶囊主题 · 技能按钮小组件 · 工作流分区精修",
+   "publishedAt": "2026-10-07T07:58:25Z",
+   "prerelease": false,
+   "notes": "## 3.7.3 ｜ 胶囊主题 + 技能按钮小组件 + 工作流分区精修\n\n- **全新胶囊主题**：以圆键质感为基点的拟物设计——凸起键帽卡坐在内凹分区托盘里，马卡龙粉彩只染按键与徽章\n- **技能按钮小组件**：侧栏触感键条，每技能一枚圆键（按压行程），支持直接发送，技能名注册表自动发现\n- **工作流分区精修**：默认阶段/皮肤/排序/筛选维度全面配置化，多值属性拆分，截止时间+提醒闹钟，待办勾选（带时间自动上日历），四套看板皮肤\n- **通知弹窗防护**：发送后弹窗一律关闭（超时兜底），agent 桥接挂起有明确提示\n- 快念操作条技能按钮支持直接发送；修复沉浸式海报溢出到导航栏、配置弹窗主题适配等 20+ 问题\n\n## 3.7.2 ｜ 全新工作流分区\n\n内容创作搬上看板：选题→草稿→待审核→待发布→待复盘逐列推进，拖拽即写状态并归档；卡片技能按钮调度 AI agent（Claudian/Copilot）。\n\n## 3.7.1 ｜ RSS 订阅分区\n\n订阅任意 RSS/Atom 源，弹窗畅读全文，筛选分页，一键存为仓库笔记，OPML 导入导出。\n\n## 3.7.0 ｜ 沉浸式工作台\n\n海报铺满全页，时钟与输入框居中，小组件、备忘录、待办化为可自由拖拽的玻璃卡片。\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.7.2...3.7.3"
+  },
+  {
+   "tag": "3.7.2",
+   "name": "3.7.2 工作流分区",
+   "publishedAt": "2026-10-06T19:22:28Z",
+   "prerelease": false,
+   "notes": "## 3.7.2 ｜ 全新工作流分区\n\n内容创作搬上看板：选题 → 草稿 → 待审核 → 已发布 逐列推进，拖拽即写状态并归档。\n\n- **AI agent 调度**：卡片/列头技能按钮一键派活（现支持 Claudian，Copilot 已接入适配层），预览确认后发送，列级可选只跑勾选稿件\n- **卡片工具箱**：截止时间+提醒闹钟、待办清单勾选（带 `[due::]` 的待办自动上日历）、归档、双击重命名\n- **筛选与排序**：左侧平台/项目（及自定义维度）筛选栏，多属性值自动拆分，修改/创建时间与平台排序，可拖列宽\n- **四套看板皮肤**：适配主题 / 马卡龙 / 牛油果 / 玫瑰粉\n- 技能名注册表（记住+自动发现）、快念操作条技能按钮、沉浸式分区实时刷新等底层强化\n\n## 3.7.1 ｜ RSS 订阅分区\n\n订阅任意 RSS/Atom 源，弹窗畅读全文（纯摘要源自动抓取原文），未读/分组/订阅源筛选与分页，一键存为仓库笔记，OPML 导入导出。\n\n## 3.7.0 ｜ 沉浸式工作台\n\n海报铺满全页，时钟与输入框居中，小组件、备忘录、待办化为可自由拖拽的玻璃卡片：边缘拉伸、智能吸附、右键整理。"
+  },
+  {
+   "tag": "3.7.1",
+   "name": "3.7.1",
+   "publishedAt": "2026-10-05T17:16:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.7.0...3.7.1"
+  },
+  {
+   "tag": "3.7.0",
+   "name": "3.7.0",
+   "publishedAt": "2026-10-05T07:09:24Z",
+   "prerelease": false,
+   "notes": "全新沉浸式工作台布局\n\n- 每个工作台可独立选择布局：侧栏 / 堆叠 / 沉浸式（工作台药丸右键切换，或从 + 按钮新建沉浸式工作台）\n- 沉浸式：海报铺满全页、时钟居中、闪念输入框卡片化；小组件、备忘录、待办全部化作可自由拖拽的玻璃卡片\n- 卡片交互：顶部按压移动、右/下边缘拉伸、智能吸附对齐（顶/底/左右）、满板对调、最近空位解析、右键整理布局\n- 小组件按板面独立管理（板内添加/移除），与全局开关互不影响\n- 大量稳定性修复：频闪根治、弹窗显示不完整修复、拖拽手势全面指针化（系统休眠后不再失效）\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.6.6...3.7.0"
+  },
+  {
+   "tag": "3.6.6",
+   "name": "3.6.6 — 自定义外观大升级：保存为自定义主题 · 快捷命令 · 实时渲染 · 音乐静默跳过 · 国庆上新公告",
+   "publishedAt": "2026-10-02T06:15:24Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.6.5...3.6.6"
+  },
+  {
+   "tag": "3.6.5",
+   "name": "3.6.5 — 数据库分区增强：卡片直接删除 · 模板一键新建笔记 · 表格列显隐 · 大库分组渲染保护 · 农历纪念日 · 封面焦点 · 日历待办时间",
+   "publishedAt": "2026-09-27T16:34:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.6.3...3.6.5"
+  },
+  {
+   "tag": "3.6.3",
+   "name": "3.6.3 — 库分区四视图分组 · 备忘录笔记模板 · 音乐会员误判修复 · 刷新风暴与滚动跳回修复 · 小组件尺寸系统",
+   "publishedAt": "2026-09-22T10:13:24Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.6.2...3.6.3"
+  },
+  {
+   "tag": "3.6.2",
+   "name": "3.6.2 — 外观配色一键深浅 · 笔记分区新建笔记与模板 · 备忘录 Markdown 渲染",
+   "publishedAt": "2026-09-22T04:26:50Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.6.1...3.6.2"
+  },
+  {
+   "tag": "3.6.1",
+   "name": "3.6.1 — 分区工具栏下拉化 · 媒体显示范围与新笔记模板 · 日历待办落点 · 全主题玻璃按钮与透明度",
+   "publishedAt": "2026-09-21T17:04:32Z",
+   "prerelease": false,
+   "notes": "- 分区工具栏下拉化：数据库/文件夹/图片/视频分区的视图切换与 S/M/L 尺寸各收为一个当前项按钮，点击弹原生菜单选择\n- 图片/视频分区显示范围：多选文件夹（含选择器），留空为全仓库；排除项仍在范围内生效\n- 分区新笔记模板：文件夹/数据库分区可选模板笔记，新笔记以模板正文起始（{{title}}/{{date:…}} 替换），筛选属性照常预填\n- 日历待办落点：默认链（当天日记 → 工作台）之外，可指定固定文件或文件夹（每天一篇自动创建）\n- 快捷按钮全主题玻璃化：大地/北欧/岛屿/苔原/抹茶/丁香/朱砂/宝莉统一为强调色透明玻璃，十二主题一致\n- 主题工作室：颜色项新增透明度滑杆；自定义页面底色真正生效（替换水彩渐变），透明度 0 透出 Obsidian 背景\n- 背景图卡片毛玻璃内框（真模糊独立玻璃层）；番茄钟小组件加入背景图支持\n- 修复：Windows 双排分区拖拽、农历拖拽排序失联、快捷按钮前景文字不变色、折叠书签常显等多项\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/3.6.0...3.6.1"
+  },
+  {
+   "tag": "3.6.0",
+   "name": "3.6.0 — 全新上下布局 · 小组件背景图与前景配色 · 纪念日与多相册",
+   "publishedAt": "2026-09-21T13:07:55Z",
+   "prerelease": false,
+   "notes": "- 全新上下布局（桌面与平板）：设置 → 常规 → 布局 新增\"堆叠\"图示选择，小组件按高度比例（全高 / 三分之二 / 二分之一 / 三分之一）拼成卡片墙，闪念工作条置顶固定，小组件与分区间页滚动，图钉折叠照旧\n- 小组件背景图：纪念日 / 倒计时 / 年度倒计 / 音乐 / 习惯 / 快捷按钮支持自定义背景（图片选择器只列图片，支持网络图片链接），透明度 / 黑色蒙版 / 模糊度可调，浅色 / 深色 / 取色器前景配色；卡片右上角齿轮不离开工作台即可换图\n- 新增纪念日小组件：历史日期计时（年月日 / 总天数 / 天+小时三档精度），每年同日提醒，原生日期选择器\n- 相册小组件支持多实例：可添加任意数量，每个独立选择文件夹与卡片尺寸\n- 修复：Windows 双排分区拖拽宽度失效（伙伴行脏值换行 bug + 指针捕获拖拽守卫）、农历小组件无法拖拽排序（事件委托）\n- 界面统一：小组件右上按钮统一尺寸与半隐藏方案；番茄钟 / 记账适配半高卡片无滚动条\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/2.5.4...3.6.0"
+  },
+  {
+   "tag": "2.5.4",
+   "name": "2.5.4 — 分区内新建笔记 · 双排分区自定义宽度 · 记账一二级分类与历史统计",
+   "publishedAt": "2026-09-20T14:10:37Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/2.5.3...2.5.4"
+  },
+  {
+   "tag": "2.5.3",
+   "name": "2.5.3 — 记账类目排序与一级分类 · 历史周/月统计 · 看板属性分组与封面",
+   "publishedAt": "2026-09-19T11:34:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/2.5.2...2.5.3"
+  },
+  {
+   "tag": "2.5.2",
+   "name": "2.5.2 — 音乐断流自愈 · 名言字体下拉",
+   "publishedAt": "2026-09-13T08:28:29Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/2.5.1...2.5.2"
+  },
+  {
+   "tag": "2.5.1",
+   "name": "2.5.1 — 网易云账号播放 · 跨分区移卡 · 名言字体 · 手机分区加高",
+   "publishedAt": "2026-09-12T05:41:08Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/2.5.0...2.5.1"
+  },
+  {
+   "tag": "2.5.0",
+   "name": "2.5.0 — 相册 + 音乐:侧栏双小组件",
+   "publishedAt": "2026-09-11T06:35:45Z",
+   "prerelease": false,
+   "notes": "侧栏新增两个小组件:相册把指定文件夹变成电子相框,音乐把网易云免费曲库搬进工作台。另修掉一个影响全部小组件的拖拽误触。\n\n## 相册小组件\n\n- **电子相框轮播** — 指定仓库文件夹即自动轮播其中图片,悬停暂停、左右手动切换(手动后重新计时,不会连着跳两张)、右下角序号角标\n- **面板比例** — 1:1 正方形或 3:4 竖版,随侧栏宽度自适应\n- **四种切换动画** — 渐隐 / 左推 / 右推 / 放大淡入,双层交替实现\n- **轮播间隔** — 3–60 秒可调;起始张按时间播种(不会每次都停在第一张),下一张自动预载\n- **递归子文件夹** — 默认包含子目录图片,可在设置中收窄到仅顶层\n- **原地刷新** — 文件夹内图片增删改名后自动重扫:列表没变完全不打扰,当前照片幸存则留在原位继续播放\n\n## 音乐小组件\n\n- **网易云免费曲库** — 侧栏直接搜索并播放,无需登录;VIP 曲目自动跳过并提示\n- **歌单导入** — 粘贴歌单链接或 id 一键导入整份播放列表\n- **播放控制** — 播放/暂停、上一首/下一首、音量、循环模式;取址失败自动跳下一首,连续失败过多则停止\n- **播放列表持久化** — 重启后保留,封面懒加载补全\n- **浮动迷你播放条** — 可选开启,关掉仪表盘也能控制播放(仅桌面端)\n\n## 修复与调整\n\n- **小组件内控件拖动误触发排序** — 侧栏小组件此前整体设为可拖拽,从音量滑块、输入框、下拉或按钮上按下拖动会被识别成\"拖动排序\"(音乐面板调音量时最明显)。现在改为按下时按手势判定:落在表单控件与按钮上不武装拖拽,落在面板空白处才可拖动排序,全部小组件一致生效\n- **公告弹窗** — 标题改为「新增 2 个分区+2 个小组件」,内容补上相册与音乐两个小组件的介绍(每用户升级后重弹一次)\n\n完整变更见 [README 更新日志](https://github.com/PandoraReads/apex-dashboard#更新日志)。"
+  },
+  {
+   "tag": "2.4.1",
+   "name": "2.4.1 — 朱砂:墨白重生",
+   "publishedAt": "2026-09-11T04:41:57Z",
+   "prerelease": false,
+   "notes": "「墨白」改版为「朱砂」——纯黑白搭配的丧礼感根治。\n\n## 朱砂(原墨白)\n\n- **宣纸与松烟墨** — 暖米白纸底 + 蓝调墨黑替代纯中性灰阶;暗色从纯黑抬到夜墨,文字用宣纸白\n- **墨晕缓漂** — 40 秒超慢速单色墨晕扩散(全主题最慢),纯灰阶不破黑白戒律\n- **朱砂印章** — 全画面唯一的印泥朱红强调色:链接、复选框、输入焦点、进度条头部;番茄钟主按钮即一方盖在纸上的印;引用竖条保持墨色(毛笔意象)\n- **纸感投影** — 卡片极淡阴影,墨迹浮于纸上\n- 黑白搭配原样保留,气质从灵堂变成书房;主题更名 Mono → Vermilion,存量选择无缝保留\n\n## 其他\n\n- 主题顺序调整:花漾、丁香移至宝莉之后,朱砂移至抹茶之后(下拉/循环命令/主题表三处同步)\n\n完整变更见 [README 更新日志](https://github.com/PandoraReads/apex-dashboard#更新日志)。"
+  },
+  {
+   "tag": "2.4.0",
+   "name": "2.4.0 — 主题文艺复兴:五款活起来的主题",
+   "publishedAt": "2026-09-11T04:21:39Z",
+   "prerelease": false,
+   "notes": "五款主题全面重绘,每一款都获得慢速漂移的洗地背景动画(26–32 秒呼吸感;移动端与 reduced-motion 下自动停漂)。\n\n## 新主题面貌\n\n- **宝莉(原「极光」)** — 小马宝莉风高饱和彩虹:深夜空上双轮六色糖果极光,每个分区一匹小马的专属标题色与悬停光晕(闪念=萍琪粉、待办=苹果杰克琥珀、书库=暮光紫……),进度条糖果双色渐变\n- **丁香** — 印象派庭院:藤紫/玫瑰/象牙水彩 28 秒缓漂,半透明象牙卡片,藤紫强调色\n- **大地** — 托斯卡纳暖阳:暖光 32 秒爬过羊皮纸,暖玻璃分区+奶油卡片,陶土红强调色\n- **北欧** — 极夜峡湾:霜蓝冰青极光缓漂冷白底,冰川青强调色\n- **抹茶** — 茶碗美学:茶庭洗地+米色陶瓷卡片,深抹茶强调色与底色明确分离,金茶点缀\n\n## 修复与加固\n\n- 添加分区、微信读书等 4 处硬编码紫色选中态改为按各主题强调色自动派生(全部主题受益)\n- 五款动画主题补上不透明弹窗底色保险,杜绝亮色 Obsidian 下弹窗白底白字\n- 移动端停漂与 reduced-motion 守卫覆盖全部六款动画主题\n\n完整变更见 [README 更新日志](https://github.com/PandoraReads/apex-dashboard#更新日志)。"
+  },
+  {
+   "tag": "2.3.1",
+   "name": "网页分区拖拽修复 · 嵌入引擎全自动化",
+   "publishedAt": "2026-09-11T03:20:40Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- **网页分区在 Windows 上无法拖动调整高度、底部\"新增分区\"按钮与分区重合** — 拖动分区高度时,鼠标一旦扫过内嵌网页帧面,移动与抬起事件会被内嵌页面吞掉,拖拽随之中断且手柄被帧面盖住;现在拖拽期间内嵌帧暂时不拦截鼠标事件,分区手柄与\"新增分区\"按钮也始终保持在帧面之上、随时可点。\n\n## 改进\n\n- **网页分区嵌入引擎全自动化** — 移除设置弹窗中\"自动 / iframe / 网页视图\"的手动选择,预检站点嵌入策略后自动挑选最合适的引擎;旧配置中已锁定的模式会在下次保存时自动迁移为自动模式。\n- **显示比例改为预设按钮** — 设置弹窗中 50%–125% 预设一键选择(此前需手动填写数字),选中态清晰可见。\n\n**Full changelog**: https://github.com/PandoraReads/apex-dashboard/compare/2.3.0...2.3.1"
+  },
+  {
+   "tag": "2.3.0",
+   "name": "日历分区 · 网页嵌入分区",
+   "publishedAt": "2026-09-10T16:52:14Z",
+   "prerelease": false,
+   "notes": "## 新增\n\n- **日历分区** — 侧栏日历的放大视图直接嵌入工作台：完整月视图（多日事件横跨横条）与周时间轴网格、月/周切换、任务筛选与今日跳转；悬停日期即可速览当天全部待办，点击日期数字直接添加任务（自动写入日记或工作台待办清单）；待办自动汇总全库，笔记变更原地刷新、不打断当前浏览。\n- **网页嵌入分区** — 把常用网页钉进工作台：填入网址即可嵌入。自动模式预检站点嵌入策略——允许 iframe 的站点直接嵌入，拒绝的站点在桌面端自动改用网页视图（自带持久登录态，Google Keep、滴答清单网页版适用），手机端显示兜底卡片并可一键在浏览器打开；支持手动锁定 iframe/网页视图模式与 0.5–2 倍缩放。\n\n## 修复\n\n- **删除确认弹窗按 Enter 屏幕逐层变黑** — 弹窗此前不接管键盘与焦点，回车会反复触发底下仍聚焦的删除按钮、叠出多层半黑遮罩；现在弹窗打开即聚焦安全默认按钮，Enter/Escape 行为明确，不再叠层。\n\n**Full changelog**: https://github.com/PandoraReads/apex-dashboard/compare/2.2.2...2.3.0"
+  },
+  {
+   "tag": "2.2.2",
+   "name": "2.2.2 — 微信读书分区大优化",
+   "publishedAt": "2026-09-09T09:21:07Z",
+   "prerelease": false,
+   "notes": "## 微信读书分区优化\n\n- **阅读进度修复**: 修复进度恒为 0 的问题(接口嵌套字段解析 + 完读判定)\n- **接口提速防限流**: 进度数据 15 分钟缓存 + 跨会话进度存储,告别频繁限流\n- **书架四维筛选**: 按阅读状态、内容类型、时间、笔记筛选,支持分组展示\n- **统计区块自定义**: 周/月/年切换居右;总览、阅读趋势、读得最多、偏好分类改为双排布局,可在配置中勾选显示/隐藏并拖动排序\n\n## 其他改进\n\n- 数据库分区属性筛选新增 等于/包含/不等于 运算符(包含模式支持输入自定义文本)\n- 新建数据库分区不再默认带\"最近 7 天\"筛选\n- 笔记(无封面)分区卡片改为横向排列,超出一行时横向滚动"
+  },
+  {
+   "tag": "2.2.1",
+   "name": "2.2.1 — 快捷按钮小组件 · 设置三标签 · 快捷筛选改版",
+   "publishedAt": "2026-09-03T12:27:59Z",
+   "prerelease": false,
+   "notes": "## 🎉 快捷按钮小组件\n\n- 快捷操作更名为「快捷按钮」，正式加入侧栏小组件体系：设置中可开关、与其他小组件一样拖动排序\n- 新增调色板按钮：分别自定义组件背景色与按钮颜色（暖色预设 + 自定义取色 + 跟随主题）\n- 按钮改为两列等宽网格、小圆角；面板高度 180px、隐藏滚动条\n- 侧栏固定图钉移至 Banner 左下角（桌面端，手机端布局不变）\n\n### 设置页三标签\n\n- 设置重构为「常规 / 小组件 / Buy Me a Coffee」横向标签页，默认落在常规\n- 微信读书与滴答清单（数据服务）保留在常规页\n- 新增 Buy Me a Coffee 打赏页（设置内二维码 + 仓库 README 打赏区）\n\n### 快捷筛选改版\n\n- 弹窗更名「快捷筛选」，移除文件夹筛选；单个日期按钮 + 日历面板直接框选起止区间（不透明底色、区间高亮）\n- 筛选生效时工具栏只高亮按钮，不再显示筛选内容；「取消提醒」更正为「清除筛选」\n\n### 修复\n\n- 待办卡片内向下拖拽排序会多跳一位的问题\n- 设置页样式：搜索框宽度/间距、数字输入框高度、日历添加行输入等高、微信读书与番茄钟设置卡等宽、页顶双分割线、下拉框右对齐\n- 公告弹窗改为内容驱动：版本升级不再触发弹窗，只有公告内容真正更新时才会再次显示"
+  },
+  {
+   "tag": "2.2.0",
+   "name": "2.2.0 — 画廊视图 · 卡片三档尺寸 · 指定显示字段",
+   "publishedAt": "2026-09-03T06:33:42Z",
+   "prerelease": false,
+   "notes": "## 🎉 新增功能：画廊视图\n\n- 数据库和文件夹分区\n- 支持小、中、大三种卡片尺寸（小档封面 1:1 方形，选择持久保存）\n\n### 其他更新\n\n- 文件夹配置弹窗：标签筛选区新增搜索框\n- 卡片属性支持指定显示字段（通用字段勾选 + 自定义添加，与最多属性数互补）\n- 修复：笔记预览弹窗在 Obsidian 1.13+ 出现两个关闭按钮的问题\n- 媒体分区缩略图尺寸现在跨刷新记忆\n- 日历任务插入位置、日期数字渲染、路径选择器、天气符号映射等多项强化"
+  },
+  {
+   "tag": "2.1.2",
+   "name": "2.1.2 — 岛屿默认主题 · 双默认 Banner 图 · 编辑后滚动保持",
+   "publishedAt": "2026-09-01T09:57:32Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/2.1.1...2.1.2"
+  },
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1 — 习惯补打卡 · 待办置顶 · 手机端局部刷新",
+   "publishedAt": "2026-08-31T13:51:17Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/2.1.0...2.1.1"
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0 多工作台",
+   "publishedAt": "2026-08-30T16:46:54Z",
+   "prerelease": false,
+   "notes": "## 多工作台支持 🗂️\n\n每个工作台对应一个独立的仪表盘文件，看板内容互不干扰。\n\n### 新增\n- **横幅左上角数字药丸切换器**：点击数字即时切换工作台，`[+]` 新建，右键药丸重命名/移除；静息半隐约可见，悬停完全显示\n- **设置 → 多工作台**：列表管理（拖拽手柄排序、每行路径输入框——移动过文件后可重新接上、重命名、移除），移除工作台不删除 md 文件\n- **切换到上/下一个工作台** 命令（可绑快捷键）\n\n### 隔离与共享\n- 看板内容（分区/卡片/横幅/快捷入口）按工作台完全隔离\n- 习惯打卡、番茄钟、阅读计时、记账、天气等侧栏数据全库共享，互不打断\n- 每工作台独立的安全备份（`.dashboard-backup/<文件名>.<时间戳>.md`，各保留 5 份）\n\n### 稳定性\n- 切换时先排干写入队列再指向新文件，杜绝跨文件串写\n- 在文件管理器里改名/删除工作台文件，列表自动跟随\n- 日历插入任务、备份恢复等自动作用于当前活跃工作台\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/2.0.2...2.1.0"
+  },
+  {
+   "tag": "2.0.2",
+   "name": "2.0.2 — 侧栏小组件紧凑化, 卡片标题缩小",
+   "publishedAt": "2026-08-30T03:53:28Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **侧栏小组件紧凑化** — 番茄钟卡片的圆环-按钮、按钮-底部间距收紧(整体矮约 10px)。记账录入表单改为单行:支出/收入标签移到金额框前面(原来的独立标签行让面板高度翻倍),行内的单项当日统计数字移除(它们挤压输入行并使两行的类目按钮错位;标题行保留当日净额),备注行贴近卡片底——整卡矮约 30%。\n- **卡片标题比分区标题小一档** — 备忘录/待办/便利贴/笔记/项目分区的卡片标题从 1.0em(与分区标题同大)调到 0.875em,标题与内容的间距统一从 10px 收紧到 6px。"
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1 — 分区横向滚动修复, 小组件数据备份",
+   "publishedAt": "2026-08-30T03:23:39Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **分区横向滚动条回归修复** — 便利贴/备忘/待办/项目分区的横向滚动在双排布局(1.9.13)后消失:分区行成为主轴 flex item,默认 `min-width: auto` 让不换行的卡组把行撑过 100% 基准,卡片区不再溢出、整板被撑宽。现在行被 `min-width: 0` 钳回基准宽度。(2.0.0 更新日志中列出的看板列头吸附修复实际随本版发出——2.0.0 的 tag 早于该样式改动。)\n\n### Added\n- **小组件数据加入定期备份** — 习惯/记账/番茄钟/阅读的 json 与看板文件按同一节奏快照(`data-<时间戳>-<名称>.json`),按完整时间戳组清理。此前插件目录里的活文件是唯一副本——同步截断或重装插件会无回滚点地丢失历史。恢复功能仍只针对看板;数据快照供手动恢复用。\n\n### Changed\n- **启动与视图打开的数据加载并行化** — 手机端任一文件都可能阻塞在 iCloud 下载上,旧的串行 await 把每次等待叠进启动耗时;现在并发加载(最坏等待=最慢的单个文件)。\n- **Banner 与侧栏/看板的间距收紧** — 约 20px 的间隔带收紧为约 12px。\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/2.0.0...2.0.1"
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0 — Tighter grouped-view gutters, toolbar alignment, new community QR",
+   "publishedAt": "2026-08-30T02:44:10Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.9.13...2.0.0"
+  },
+  {
+   "tag": "1.9.13",
+   "name": "1.9.13 — Side-by-side sections (分区双排), bracket-filename book fix",
+   "publishedAt": "2026-08-29T17:11:29Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.9.12...1.9.13"
+  },
+  {
+   "tag": "1.9.12",
+   "name": "1.9.12 — Kanban drag-to-move files, parent-group suppression",
+   "publishedAt": "2026-08-28T17:17:06Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Library/folder sections: drag-to-move files in the folder-grouped kanban** — In kanban view with folder grouping (desktop), dragging a card onto another column now moves the underlying file into that group's folder via `fileManager.renameFile`, so internal links update per your vault's \"auto-update links\" setting. The move is optimistic (the card hops columns immediately) with a rollback + notice on failure; a same-name file in the target folder blocks the move with a clear message. The \"not set\" column rejects drops but its cards can be dragged out to file loose notes. Memo-card and section-reorder drags elsewhere on the board are unaffected. Folder grouping also stops showing a parent folder as its own column next to its children — files sitting directly in the parent (e.g. the scan root itself) now land in the not-set column.\n- The quick-note config modal's insert-position control is reworked: the dropdown (whose closed-state text clipped in the narrow modal) is replaced by two mutually exclusive checkbox options.\n\n### Fixed\n- In-card task/memo item drags carry a drag marker (`ITEM_DRAG_TYPE`) so the card-level file-drop layer no longer forces `dropEffect: link` over them — drops into empty cards work again, and empty cards keep a droppable height. Library kanban card drags are likewise recognized and declined everywhere they don't apply (section rows, quick-actions, TickTick rows) instead of painting misleading highlights."
+  },
+  {
+   "tag": "1.9.11",
+   "name": "1.9.11 — TickTick habits card label fix",
+   "publishedAt": "2026-08-28T16:24:13Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.9.10...1.9.11"
+  },
+  {
+   "tag": "1.9.10",
+   "name": "1.9.10 — Timer chimes fixed on mobile, new bell ding sound",
+   "publishedAt": "2026-08-28T16:05:14Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.9.9...1.9.10"
+  },
+  {
+   "tag": "1.9.9",
+   "name": "1.9.9 — Pomodoro mini panel idle fold, calendar preview readable text",
+   "publishedAt": "2026-08-27T16:52:05Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.9.8...1.9.9"
+  },
+  {
+   "tag": "1.9.8",
+   "name": "1.9.8 — Capture position options, expense Log button, theme-matched controls",
+   "publishedAt": "2026-08-27T16:09:28Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.9.7...1.9.8"
+  },
+  {
+   "tag": "1.9.7",
+   "name": "1.9.7 — Pomodoro stats mobile fix, header wrap, mini panel labels",
+   "publishedAt": "2026-08-27T04:34:19Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.9.6...1.9.7"
+  },
+  {
+   "tag": "1.9.6",
+   "name": "1.9.6 — Expense ledger, custom categories, multi-device widget sync",
+   "publishedAt": "2026-08-26T16:22:45Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.9.5...1.9.6\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.9.5...1.9.6"
+  },
+  {
+   "tag": "1.9.5",
+   "name": "1.9.5 — Expense tracker, phone calendar widget, calendar scheduled & span bars",
+   "publishedAt": "2026-08-25T18:18:19Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.9.4...1.9.5"
+  },
+  {
+   "tag": "1.9.4",
+   "name": "1.9.4 — Dark-theme dialog fix, phone sticky & input, habit persistence",
+   "publishedAt": "2026-08-25T16:28:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.9.2...1.9.4"
+  },
+  {
+   "tag": "1.9.2",
+   "name": "1.9.2 — Unified themed config dialogs, excluded folders",
+   "publishedAt": "2026-08-25T04:28:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.9.1...1.9.2"
+  },
+  {
+   "tag": "1.9.1",
+   "name": "1.9.1",
+   "publishedAt": "2026-08-25T03:41:56Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.9.0...1.9.1"
+  },
+  {
+   "tag": "1.9.0",
+   "name": "1.9.0 — Habit tracker widget, theme overhaul with Neon / Volt / Magma",
+   "publishedAt": "2026-08-24T17:12:32Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Habit tracker sidebar widget** — A new sidebar widget shows your check-in habits as tap-to-toggle rows: one tap marks today done (tap again to undo), with a live \"x/y\" done counter and a per-habit streak badge. The header has a `+` button to add habits (names are validated: no duplicates, 1–50 chars) and a stats button. Enabled from Settings → Widgets (on by default on fresh installs; existing installs keep their current sidebar untouched). The widget joins the drag-to-reorder system and survives day rollover automatically.\n- **Habit stats overlay** — The stats button opens an overlay with one card per habit: current streak, last-30-days completion rate (denominator capped at the habit's age so a new habit shows 100%, not 3%), all-time total, and a 12-week check-in heatmap with date tooltips. Renaming and deleting habits live here, keeping the widget itself a pure one-tap surface; deleting sweeps the habit's history and every view updates live.\n- **Stats banner: heatmap source** — The banner's stats settings gained a \"Heatmap source\" option: note activity (default) or habit check-ins. Habit mode plots either one chosen habit (two-tone grid) or the all-habits rollup (daily completion count on the existing gradient scale), and the center sub-label switches to habit copy (\"2/3 done today\" / \"85% last 30 days\") so the text always matches the chart. If the referenced habit is deleted or none exist, the heatmap silently falls back to note activity instead of blanking.\n- Habit data is stored in the plugin folder as `habits.json` (pomodoro.json pattern): versioned, validated on load, records pruned after 730 days, and shared across every open dashboard view — a check-in in one view refreshes the widget and banner in all of them.\n- **Three new dark themes: Neon (霓虹), Volt (电光), Magma (熔岩)** — A family of near-black themes built on the Onyx pattern: one high-impact accent color over a dark background with light text, and deliberately zero light/dark-mode overrides so the dashboard looks identical whether Obsidian is in light or dark mode. Neon pairs near-black with neon magenta, Volt with electric cyan, Magma with a warm near-black and lava orange. Each theme ships the full set of companion overrides: banner scrim, modal styling, and solid-accent Pomodoro buttons, with the button text color chosen per accent brightness for legibility (black on the bright cyan/orange, white on magenta).\n- **Theme picker slims from 14 to 13** — Haze (薄雾), Jade (翡翠), and Eclipse (日食) are removed; existing installs migrate automatically to the closest surviving theme (Haze → Volt, Jade → Matcha, Eclipse → Mono; the legacy Ember preset now maps to Magma), so no one falls back to the default after updating."
+  },
+  {
+   "tag": "1.8.8",
+   "name": "1.8.8 — Stats banner exclusions, duplicate-section safeguards, first-run defaults",
+   "publishedAt": "2026-08-24T04:20:05Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.8.7...1.8.8"
+  },
+  {
+   "tag": "1.8.7",
+   "name": "1.8.7 — Sticky notes section, sidebar widget preservation, text size setting",
+   "publishedAt": "2026-08-23T17:28:44Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.8.6...1.8.7"
+  },
+  {
+   "tag": "1.8.6",
+   "name": "1.8.6 — Startup popup gate, quick-command persistence, sidebar calendar fixes",
+   "publishedAt": "2026-08-17T13:18:59Z",
+   "prerelease": false,
+   "notes": "## Fixed\n- **\"New section: Dataview\" popup on every Obsidian launch** — The announcement had its version gate removed during 1.8.2 verification and never got it back, so it appeared (and wrote settings) on every startup. The gate is restored: it now shows once per plugin version — on install/update or a plugin reload, not on each vault launch.\n- **Quick commands lost after restart** — Commands added in the Common Actions config modal only reached disk when \"Save\" was clicked; closing the modal via Esc or the X silently discarded them. Adding, deleting, or drag-reordering a command now persists immediately (label/icon tweaks still ride on Save).\n- **Sidebar collapsing when switching the calendar widget between week/month** — The toggle rebuilt its own buttons inside the click handler, detaching the clicked button from the DOM before the click bubbled out; the sidebar's \"click outside to collapse\" check no longer recognized the detached target and folded an unpinned sidebar. The toggle's clicks now stay inside the sidebar (same for the expand button).\n- **Calendar expand button pushed out of view** — The two-segment week/month control is now a single toggle button (the icon shows the view you'd switch to), leaving room for the expand button. The expand button is also restyled as a bare icon — no background or border — matching the toggle and nav arrows; hover still tints it.\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.8.5...1.8.6"
+  },
+  {
+   "tag": "1.8.5",
+   "name": "1.8.5 — Quick commands in the Common Actions bar",
+   "publishedAt": "2026-08-17T04:42:44Z",
+   "prerelease": false,
+   "notes": "## Added\n- **Quick commands in the Common Actions bar** — A fourth chip type on the pinned top bar: one-click execution of any Obsidian command (core or plugin). In the bar's config modal, a new **Quick commands** section lets you add commands via a live-filtered search over the vault's entire command registry (match by name or id), then rename each one, re-icon it (fuzzy icon picker), and drag-reorder rows with the grip handle — the same row pattern as create buttons and pinned notes. Clicking a command chip runs it through Obsidian's command system; if a command goes stale (its plugin disabled or removed), clicking shows a notice instead of failing silently. Commands persist in global plugin settings, and the bar's chip order is Today → create buttons → pinned notes → commands.\n\n## Fixed\n- **Aurora background drift caused scroll jank on mobile** — Aurora and Tundra's animated gradient repainted the entire root every frame, competing with scrolling on phones (iOS WKWebView especially). The drift is pinned to its start frame on ≤640px displays (theme look unchanged); desktop keeps the animation, and the reduced-motion exemption now covers Tundra too.\n- **Weather city suggest dropdown never appeared** — Typing a custom city name in settings killed the suggestion dropdown with an internal DOM error before it could render. The dropdown now builds and positions itself correctly, and manually editing the city name refreshes the widget's label immediately.\n\n---\n\n**Minimum Obsidian version:** 1.8.7\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.8.4...1.8.5\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.8.4...1.8.5"
+  },
+  {
+   "tag": "1.8.4",
+   "name": "1.8.4",
+   "publishedAt": "2026-08-16T11:28:29Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.8.3...1.8.4"
+  },
+  {
+   "tag": "1.8.3",
+   "name": "1.8.3",
+   "publishedAt": "2026-08-16T05:32:57Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.8.2...1.8.3"
+  },
+  {
+   "tag": "1.8.2",
+   "name": "1.8.2",
+   "publishedAt": "2026-08-15T11:50:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.7.1...1.8.2"
+  },
+  {
+   "tag": "1.7.1",
+   "name": "1.7.1 — Tablet layout fixes (quick notes toolbar, scroll-to-top, todo rows, calendar widget)",
+   "publishedAt": "2026-08-14T09:53:35Z",
+   "prerelease": false,
+   "notes": "## Fixed — tablet-only; phones and desktop unchanged\n\n- **Quick Notes toolbar split into two rows** — Obsidian sets `.is-mobile` on phones *and* tablets, so the phone-only rule that wraps the Quick Notes bar (capture input on its own row, chips above) was hijacking the tablet layout too. The wrap rules are now scoped to `.is-phone`; tablets keep the desktop single-row toolbar.\n- **Scroll-to-top button distorted with no visible icon** — Obsidian's tablet stylesheet ships `.is-tablet button:not(.clickable-icon) { padding: 4px 20px }` (specificity 0,2,1), which overrode the plugin's `padding: 0` and inflated the 36px round button into a wide pill, pushing the arrow glyph out of view. The plugin now re-asserts zero padding at matching specificity for its fixed-size icon buttons (scroll-to-top, calendar expand, calendar refresh).\n- **Todo delete & reminder buttons squeezing task text** — The same Obsidian tablet button-padding rule added 40px of horizontal padding to *each* of the todo row's two action buttons, eating ~80px of task-text width on every row. Both buttons are back to their intended 2px footprint (icon size unchanged — only the occupied width).\n- **Sidebar calendar stuck on \"tap refresh to load\" with no refresh button** — The widget used `Platform.isMobile` to pick the phone's deferred manual-load branch; tablets also match, so they showed the manual-load hint forever with no way to load. Tablets now auto-load the grid like desktop, and the phone branch gained an actual refresh button under the hint text.\n\n---\n\n**Minimum Obsidian version:** 1.8.7\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.7.0...1.7.1\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.7.0...1.7.1"
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0 — Dataview/DQL section, scroll-to-top, major performance work",
+   "publishedAt": "2026-08-12T17:44:08Z",
+   "prerelease": false,
+   "notes": "## Added\n- **Dataview section — query your vault with DQL** — A brand-new section type that runs Dataview-style queries directly inside the dashboard, no external plugin required. Write a self-contained DQL engine covering `TABLE`, `LIST`, `TASK`, `CALENDAR`, and `HEATMAP` query types with the full clause set (`FROM` folders/tags/links with `AND`/`OR`/`NOT`, `WHERE`, `SORT`, `GROUP BY`, `FLATTEN`, `LIMIT`), ~40 built-in functions, all `file.*` implicit fields, YAML frontmatter, and inline fields (`[key:: value]`). The config modal offers live syntax validation and one-click sample queries; `TASK` rows toggle back to the source note, `CALENDAR` plots a month grid, and `HEATMAP` plots a year contribution grid from any numeric field. Results reuse the dashboard's glassmorphism theme and refresh on demand (manual refresh button).\n- **Dataview heatmap queries** — `HEATMAP <value> [USING <date>]` aggregates a numeric field by day into a year heatmap; `USING` may sit before or after `FROM`.\n- **Scroll-to-top button** — A small floating button in the bottom-right corner smoothly scrolls the dashboard back to the top once you've scrolled down, with safe-area inset on mobile so it clears the native bottom bar.\n- **Calendar week-view day preview** — Compact week view caps visible tasks per day and truncates titles; hovering a day header now surfaces the full day's task list in a readable, opaque popup.\n\n## Changed\n- **Calendar DQL date fields** — `CALENDAR <field>` now uses the requested date field instead of silently falling back to file creation dates.\n\n## Fixed\n- **Subtask collapse/expand lag** — Tapping the chevron to expand or collapse a parent task's subtasks (or a project's nested docs) could take several seconds to respond. The \"quiet\" collapse path was still echoing through the full-board re-render: the deferred disk write unconditionally notified the view, rebuilding the entire dashboard a second after every toggle. The write is now silent, and the chevron handler tracks collapse state locally instead of reading a stale closed-over snapshot (which could only ever fold once after the re-render was removed). Toggling is now instant.\n- **Collapsed parent could not be expanded after a sibling change** — If a parent task (or nested doc) was collapsed and then anything triggered a full re-render of the card — e.g. checking off a sibling task, which moves the completed task to the bottom — the collapsed parent's children were never re-created in the DOM, so the in-place expand had nothing to unhide and the chevron appeared dead. The renderer now always builds the child DOM (hidden via a class when collapsed) and recomputes visibility from a DOM-readable `aria-expanded` flag, so collapse/expand stays correct across full re-renders, including nested collapse.\n- **Memo card drag lag and afterimage** — Dragging a memo card to a new spot felt sluggish and left a brief visual ghost. The move triggered a full-board re-render (every section, every card, with each memo line re-parsing links), which is what the user waited on, and it landed during the dragged card's `transform` settle transition — tearing the half-rotated card into a double image. Card moves are now zero-rebuild: the dragged card's DOM node is physically relocated (keeping its already-parsed links and hover bindings intact) while the data persists in the background, so the drop is instant and no re-render interrupts the transition.\n\n## Performance\n- **Wikilink resolution on large vaults** — Every `[[link]]` in a memo or project card that didn't match by exact path used to fall back to scanning the entire vault for a matching basename — once per link, per render. On a vault with thousands of notes this added hundreds of ms to each render and scaled with the number of links. Links now resolve against a cached basename index (built once, kept in sync on file create/delete/rename), turning the per-link cost from a full vault scan into a hash lookup.\n\n## Removed\n- **Standalone heatmap section** — The old heatmap section type has been removed. Use a Dataview section with `HEATMAP rating FROM \"Books\" USING finished`, or the existing tracker card heatmap style, depending on the use case. Existing `type: heatmap` sections safely fall back to regular project-style sections on load.\n- **Legacy sidebar heatmap widget settings** — Dropped the unused `widgetHeatmap*` settings strings left over from the removed sidebar widget.\n\n---\n\n**Minimum Obsidian version:** 1.8.7\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.6.3...1.7.0"
+  },
+  {
+   "tag": "1.6.3",
+   "name": "1.6.3",
+   "publishedAt": "2026-08-10T04:35:51Z",
+   "prerelease": false,
+   "notes": "## iOS tap-crash fix\n\nTapping the dashboard right after it finished rendering could crash the Obsidian render process on iOS — the app would restart and you'd lose your place. The mobile `backdrop-filter` pass now disables **all** blur, not just the variable-driven panels: hardcoded blur layers (file-suggest dropdown, heatmap popup) and modal blur were still active and, combined with iOS's sticky-`:hover` repaint on the first tap, pushed the WKWebView past its GPU/memory limit.\n\nFrosted glass on mobile degrades to flat translucent fills; desktop is untouched.\n\n### Other\n- The three-column statistics banner now shows only the center (Activity) column on phone-width screens; the side columns were clipped before\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.6.2...1.6.3\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.6.2...1.6.3"
+  },
+  {
+   "tag": "1.6.2",
+   "name": "1.6.2",
+   "publishedAt": "2026-08-09T08:42:23Z",
+   "prerelease": false,
+   "notes": "## Banner Statistics view\n\nA new banner mode alongside Poster & Quotes — switch at the top of the wand (edit) modal.\n\n**Three-column dashboard (1:3:1):**\n- **Scale** — total notes + a small stat strip (new this month, tags, links)\n- **Activity** — day streak + a horizontal contribution heatmap\n- **Productivity** — task completion / links-per-note / connectivity with progress bars\n\nEvery metric computes live from the vault (no file reads) and refreshes as you edit.\n\n### Configurable\n- Per-column show/hide + hero-stat picker\n- Right-column progress-metric checkboxes\n- Background blur & darkness sliders, accent color\n- Daily-notes folder override for the streak\n\n### Fixes\n- **Persistence** — the banner view and its config now survive reload / plugin update (was resetting to Poster)\n- **Live refresh** — stats now refresh as you edit (the refresh was being skipped under the default config)\n\n### Other\n- The poster image stays visible behind the stats panel through an adjustable blur + dark scrim\n- Default UI language is now 中文\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.6.1...1.6.2"
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2026-08-09T04:32:01Z",
+   "prerelease": false,
+   "notes": "## Added\n- **Capture template** — Fleeting notes created via the capture box's folder flow can now be seeded from a template. New `quickCaptureTemplate` setting (vault path to a template file) in the Common Actions config modal; the template's `{{date}}`/`{{time}}` vars are substituted and the captured line is appended below.\n\n## Changed\n- **Capture timestamp** — Captured lines are now stamped `[[YYYY-MM-DD]] HH:mm` (a wiki-link to the daily note plus time) instead of time-only `HH:mm`, enabling cross-vault date filtering and daily-note backlink integration\n- **Capture section label** — The \"Capture\" section in the Common Actions config modal is now \"Fleeting Capture\" / \"收集闪念\"\n- **Weather cards refresh in place** — The periodic weather refresh now updates only weather cards instead of rebuilding the whole dashboard, removing the main source of periodic jank on mobile\n- **Lighter mobile blur** — Removed `backdrop-filter` blur from buttons/cards and capped modal blur to 6px on mobile, cutting GPU load when opening modals\n\n## Fixed\n- **Capture-to-file created a stray file** — When the capture target was a note path without a `.md` suffix (the natural Obsidian way to reference a note), capture failed to find the existing note and created an extensionless file instead of appending. It now resolves the `.md` fallback and normalizes the extension when creating."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-08-07T07:33:53Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n- **First-run guide for the Common Actions bar** — A centered welcome popup on startup walks you through the new toolbar and can turn it on in one click. Shows once per version\n- **Drag to reorder Quick Notes buttons** — Rearrange create/pinned buttons by dragging in the config modal; the toolbar layout is refined (Today leads the strip, action zone grouped)\n- **Daily Notes template fix** — `{{date}}` and other template variables are now substituted when the Today button creates a note, and the Daily Notes lookup is more resilient across Obsidian versions\n- **Weread shelf & key validation** — Shelf pagination and progress-bar rendering refined; the API key is validated upfront (must start with `wrk-`)\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.4.4...1.6.0"
+  },
+  {
+   "tag": "1.4.4",
+   "name": "1.4.4",
+   "publishedAt": "2026-07-03T16:12:14Z",
+   "prerelease": false,
+   "notes": "## Added\n\n- **TickTick timezone setting** — Configurable IANA timezone (default `Asia/Shanghai`) used to render TickTick dates. Fixes today's todos, the recently-completed window, and the habit checkin stamp being computed in the runtime's local timezone, which was wrong whenever the device timezone differed from the user's TickTick account. All wall-clock derivations — today filter, day-diff, time display, and the edit-modal date/time inputs plus save output — now go through the configured zone via `Intl.DateTimeFormat` (no new dependency). Invalid input falls back to `Asia/Shanghai` with a notice. Configure under Settings → TickTick → Timezone.\n- **Open notes directly in a tab** — New setting (defaults off) and a command-palette command `Toggle: open notes directly in a tab` that skips the in-dashboard note popover: clicking a document card opens the note in a tab immediately. The popover remains the default behavior.\n\n---\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.4.3...1.4.4\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.4.3...1.4.4"
+  },
+  {
+   "tag": "1.4.3",
+   "name": "1.4.3",
+   "publishedAt": "2026-07-02T14:51:17Z",
+   "prerelease": false,
+   "notes": "## Marketplace review compliance\n\nType-safety and code-quality fixes so the plugin passes the Obsidian community-plugin review.\n\n- Removed debug `console.log` calls (weread/ticktick/heatmap sections)\n- Replaced `any` with proper Electron interfaces in the TickTick browser login\n- Added safe string-coercion helpers in the parser/library sections\n- Bumped tsconfig `lib` to ESNext so ES2017+ APIs type-check under the marketplace linter\n- **Fixed:** section rendering now uses global `createDiv()`/`createEl()` for detached DOM nodes — fixes the regression where all sidebar sections disappeared\n\nNo user-facing feature changes.\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.4.2...1.4.3"
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2026-07-02T09:02:10Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.4.1...1.4.2"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2026-07-01T07:06:39Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### TickTick Lists View Redesign\nReplaced widget config with toggle buttons. Today view: three cards (tasks + completed + habits). Lists view: horizontal scroll + drag-to-resize + project filter.\n\n### Heatmap Polish\nStats moved to header button popup. Cell colors follow theme accent with brightness + saturate. Stats popup with flame/chart/check icons.\n\n### Other\n- Folder config: card property display settings\n- Library kanban: horizontal scroll (no pagination)\n- Performance: blur halved, transition:all replaced, countdown leak fixed\n- Fixed: todo nesting, section drag, heatmap layout/accent, card Date properties, view switch scroll jump\n- Removed: Ember theme\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.4.0...1.4.1"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-06-30T17:00:54Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Weread Section\nOfficial API, multi-widget (shelf/stats/notes), pagination, filters, highlight import.\n\n### TickTick Section\nV2 API, multi-widget (today/projects/completed/habits), full interactivity (complete/edit/reorder), popup login.\n\n### Heatmap Section\nGitHub-style year matrix, multi-instance, replaces sidebar heatmap.\n\n### Section Management\nReorder (drag grip), resize height (drag edge), add-section modal.\n\n### Other\nCard properties, folder kanban group-by, countdown multi-instance, bug fixes.\n\nFull changelog: see CHANGELOG.md"
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2026-06-27T10:30:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.3.0...1.3.1"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-06-27T04:16:01Z",
+   "prerelease": false,
+   "notes": "# 1.3.0\n\nCommunity-plugin submission — Obsidian review feedback addressed.\n\n## Compatibility & popout-window support\n- `minAppVersion` raised to **1.8.7** (plugin uses `App#loadLocalStorage` / `App#saveLocalStorage`).\n- All timers (`setTimeout` / `setInterval` / `clearTimeout` / `clearInterval`) and `requestAnimationFrame` now use the `window.*` form so they behave correctly inside popout windows.\n- Cross-window type checks use Obsidian's `instanceOf()` instead of `instanceof`.\n\n## Network & storage\n- Network requests switched from `fetch` to Obsidian's `requestUrl`.\n- Vault-scoped `App#loadLocalStorage` / `saveLocalStorage` instead of bare `localStorage`.\n\n## UI & code quality\n- Settings section headings now use `Setting().setHeading()` for consistent Obsidian styling.\n- Dropped unnecessary type assertions in favour of generic `querySelector<T>()`.\n- Settled floating / misused promises, sentence-cased UI strings, tidied regex literals.\n\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.2.9...1.3.0"
+  },
+  {
+   "tag": "1.2.9",
+   "name": "1.2.9",
+   "publishedAt": "2026-06-26T19:44:55Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.2.8...1.2.9"
+  },
+  {
+   "tag": "1.2.8",
+   "name": "1.2.8",
+   "publishedAt": "2026-06-26T09:40:31Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.2.7...1.2.8"
+  },
+  {
+   "tag": "1.2.7",
+   "name": "1.2.7",
+   "publishedAt": "2026-06-26T06:05:44Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.2.6...1.2.7"
+  },
+  {
+   "tag": "1.2.6",
+   "name": "1.2.6",
+   "publishedAt": "2026-06-26T04:32:10Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.2.5...1.2.6"
+  },
+  {
+   "tag": "1.2.5",
+   "name": "1.2.5",
+   "publishedAt": "2026-06-26T04:32:09Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.1.5...1.2.5"
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5 — Hover preview & in-place note editor",
+   "publishedAt": "2026-06-16T10:05:24Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n- **Hover preview for links** — Hold Ctrl/Cmd and hover over any document link or `[[wikilink]]` to see a native page-preview popover without leaving the dashboard. Works across project/note card doc lists, inline wikilinks in memos and todos, and the database (library) section.\n- **In-place note editor popup** — Click a link to open a centered popup that embeds a full Obsidian Markdown editor (Live Preview, plus a reading/source toggle that remembers your last choice). Read and edit the note right inside the dashboard instead of opening a new tab; an \"Open in tab\" button is available when you want the full editor.\n- **Database section support** — Library files in grid, list, table, and kanban views now support hover preview and the in-place edit popup, matching the project section experience.\n- **Mobile unchanged** — On mobile, links keep their original open-in-tab behavior.\n\n---\n\n### Install / Update\n\nDownload `main.js`, `manifest.json`, and `styles.css` from the assets below and place them in your vault's `.obsidian/plugins/apex-dashboard/` folder."
+  },
+  {
+   "tag": "1.1.4",
+   "name": "Apex Dashboard 1.1.4",
+   "publishedAt": "2026-06-15T10:12:28Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n- **Collapsible subtasks** — Tasks with subtasks can now be collapsed; the collapsed state persists across reloads. Only items with children show a toggle arrow, so leaf items carry no extra left padding and lists stay compact\n- **Nested document links (sub-documents) in project cards** — Document links in project cards now support nesting just like subtasks: drag one onto another to nest it (before / after / nest drop zones), and collapse a parent's sub-documents. Saved as indented Markdown nested lists so links stay valid in every Obsidian view (no code-block breakage from indentation)\n- **Nested tasks (subtasks)** — Tasks now support multi-level nesting, persisted as indented Markdown. Drag a task onto another to nest it (before / after / nest drop zones), reorder tasks, or move them across cards. On mobile, long-press to drag and swipe horizontally to nest/unnest. Checking a parent task checks all of its children\n- **Two new themes: Mono & Onyx** — Added Mono (pure black/white minimal, no glass or gradients, system-adaptive) and Onyx (pure black with a lemon accent, identical in light & dark). Removed the Spring (Prism) theme\n- **Heatmap widget enhancements** — The sidebar heatmap can now resolve daily journal files from a configurable folder, supports a custom display title, and offers two range modes: rolling (last N days) or period (current month / quarter / year)\n- **Quick action custom naming** — When adding a file or command quick action, you can now set a custom display name (and choose an icon) on the confirm step, instead of being stuck with the default name\n- **Sidebar calendar auto-refresh** — The sidebar week calendar now updates its \"today\" highlight and dates automatically after midnight, even when the dashboard view is pinned open\n- **Mobile drag afterimage fix** — Long-pressing a card to drag on mobile no longer leaves a permanent text afterimage when the touch is interrupted by the system\n- **Save memo as note** — Memo cards can be saved as standalone notes in your vault via a new \"Save as note\" button, with a configurable save folder\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.1.3...1.1.4"
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-06-03T19:04:34Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Mobile Widget Bar Redesign\n- **Collapsible strip** — Replaced the overlapping tab buttons with a thin interactive strip below the banner. Tap the strip to reveal bookmark tabs, then tap a tab to expand its widget panel\n- **Theme-aware tab colors** — Tab icons transition from gray (inactive) to the theme primary text color (active), adapting to both light and dark themes\n- **Wider tab buttons** — Tab buttons are now wider for easier tap targets\n- **Updated widget icons** — Pomodoro uses hourglass icon, Lunar uses moon icon\n\n### Other Improvements\n- Replaced native browser dialogs with Obsidian-styled custom modals\n- Cleaned up internal class naming conventions\n- Various visual polish and consistency fixes\n\n---\n\n## 更新内容\n\n### 移动端小组件栏重构\n- **可折叠横条** — 将覆盖在 Banner 上的标签按钮改为 Banner 下方的可折叠横条。点击横条展开书签标签，再点击标签展开小组件面板\n- **主题自适应标签颜色** — 标签图标从灰色（未激活）过渡到主题主文字颜色（激活），同时适配亮色和暗色主题\n- **更宽的标签按钮** — 标签按钮宽度增加，更易点击\n- **更新小组件图标** — 番茄钟使用沙漏图标，农历使用月亮图标\n\n### 其他改进\n- 用 Obsidian 风格的自定义弹窗替代原生浏览器对话框\n- 清理内部类命名约定\n- 多处视觉打磨和一致性修复"
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-05-30T18:50:12Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Remove placeholder text** — Removed \"(coming soon)\" from README installation section (plugin review feedback)\n- **Pin obsidian dependency** — Changed `obsidian` from `\"latest\"` to `\"1.10.3\"` for reproducible installs\n- **Remove all `:has()` CSS selectors** — Replaced 11 `:has()` selectors with explicit modifier classes for better performance and browser compatibility\n- **Add release workflow** — GitHub Actions workflow with artifact attestation for build provenance\n- **Countdown time support** — Add `countdown.targetTime` i18n key and fix datetime string parsing"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-05-28T18:44:10Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n- **i18n default dashboard** — Default dashboard content now respects the plugin language setting (English/Chinese). New cards guide users through key operations\n- **Library quick filter** — New persistent filter button in library section toolbar with multi-attribute filtering support:\n  - Date range picker for created/modified date filtering\n  - Tag, path, and frontmatter property filtering with clickable value chips\n  - Active filter tags displayed in toolbar with clear buttons\n  - Filters persist across sessions via dashboard.md\n- **Removed journal folder setting** — Simplified tracker configuration, defaults to vault root\n\n## Bug Fixes\n\n- **Library config persistence** — Fixed a critical bug where library section configurations were lost after restarting Obsidian\n- **Grid position persistence** — Fixed card grid position values never being saved to the dashboard file\n- **Write race condition** — Fixed a race condition where rapid successive updates could overwrite newer data\n- **Partition filter values** — Property values in partition settings now show all items with scrollbar instead of truncating at 20 with \"+xx more\"\n- **Filter popup styling** — Fixed popup backgrounds, text colors, and positioning for calendar and filter dialogs\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/v1.1.0...v1.1.1"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "v1.1.0",
+   "publishedAt": "2026-05-27T09:55:39Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Reading Tracker Widget\n- **Book cards** — Add books from Douban search or manual input, display cover images, title, author, and reading progress bar\n- **Reading timer** — Start, pause, stop timed reading sessions with real-time elapsed display\n- **Session recording** — Save sessions with start/end page numbers, mark books as finished\n- **Edit book info** — Change title, author, total pages, and cover image (supports web URLs and vault paths)\n- **Reading statistics** — Total reading time, today's reading, book count, streak days, book list by time range (week/month/year), and recent session records\n- **Delete support** — Remove individual session records or entire book histories from the stats page\n\n### Pomodoro Improvements\n- **Activity selector** — Activity picker moved to the timer title position with dropdown\n- **Donut chart stats** — Visual breakdown of today's focus sessions by activity\n\n### Other\n- Sidebar widget reorder support — reading widget added to the widget order\n- 11 i18n keys added for both English and Chinese\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/1.0.9...1.1.0"
+  },
+  {
+   "tag": "v1.0.9",
+   "name": "v1.0.9",
+   "publishedAt": "2026-05-26T12:56:04Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### New\n- **Activity Selector**: Click the activity area below the timer ring to choose what you're focusing on — type a custom name or pick from recent activities\n- **Donut Chart Stats**: Replaced the 7-day bar chart with a donut chart showing time distribution across activities\n- **Day/Week/Month Toggle**: Switch the donut chart view between daily, weekly, and monthly time ranges\n- **Activity Colors**: Each activity auto-gets a distinct color, shown as dots in chips, donut chart, and recent records\n\n### Improved\n- Pomodoro ring stroke width increased from 3px to 6px for better visibility\n- Pomodoro dots moved inside the ring, positioned below the time display\n- Stats hint (today count) moved to the top-left corner of the pomodoro widget\n- Reduced pomodoro widget gap from 6px to 4px for a more compact layout\n- All slider settings now show current value in the title\n- Weather API now has fallback: primary `api.open-meteo.com` with backup `archive-api.open-meteo.com`\n\n### Fixed\n- Stats hint now always visible (shows \"Today 0\" even when no sessions completed)\n- Title stays centered with stats hint on the left\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/v1.0.8...v1.0.9"
+  },
+  {
+   "tag": "v1.0.8",
+   "name": "v1.0.8 — Sidebar Widgets",
+   "publishedAt": "2026-05-24T18:00:43Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### 📋 Todo Card Templates\n- **Template button** in todo section header — click to pick a pre-built template and create a card instantly\n- **Full template management** — create, edit, and delete templates directly in the picker modal\n- Templates are stored in plugin settings and shared across all dashboard files\n- Each template has a name and a list of task items; the template name becomes the new card title\n- Task preview in picker: see the first 3 tasks at a glance before selecting\n\n### 📱 Mobile Touch Improvements\n- **Card action buttons** (edit, delete) now hidden by default on mobile — tap the card title bar to reveal them\n- **Task action buttons** (delete, reminder) now hidden by default on mobile — tap a task item to reveal them\n- Tapping another card/task auto-collapses the previous one for a clean experience\n- Eliminates visual clutter on small screens while keeping all actions accessible\n\n### 🌤️ Sidebar Widgets\n- **Weather Widget** — Real-time weather with current temperature, feels-like, humidity, wind speed, and a 5-day forecast (daily icons + high/low). Powered by Open-Meteo, no API key required\n- **Heatmap Widget** — GitHub-style contribution heatmap for tracking daily frontmatter data (mood, sleep, weight, etc.)\n- **Week Calendar** — Compact 7-day strip highlighting today's date\n\n### ⚡ Heatmap Summary\nConfigurable stats below the heatmap: streak days, completion rate, both, or off\n\n### 🎨 Banner Quote Color\n- Custom color picker in the banner edit modal to personalize quote and author text color\n- Reset button to return to default white\n\n### 📐 Layout\n- Removed bottom padding for more content space — no more white bar at the bottom\n\n### 🎨 Improvements\n- City search with geocoding autocomplete in settings\n- Dashboard weather cards enhanced with feels-like and humidity\n- All widget settings fully i18n (English / Chinese)\n- Default settings: weather widget enabled, Shanghai location\n- 5 new themes: Matcha, Lilac, Sakura, Eclipse, Moonlight\n\n### Installation\n1. Download `main.js`, `manifest.json`, and `styles.css`\n2. Place them in your vault's `.obsidian/plugins/apex-dashboard/` folder\n3. Enable the plugin in Obsidian Settings > Community Plugins"
+  },
+  {
+   "tag": "v1.0.7",
+   "name": "v1.0.7 Task Reminders",
+   "publishedAt": "2026-05-21T08:07:53Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Task Reminders\n- **Per-task reminders** — Set reminders on individual todo items via a bell icon button\n- **Calendar popup** — Visual month calendar with day selection, hour (0-23) and minute (0-59) dropdowns\n- **Overdue indicator** — Bell icon turns red with pulse animation for overdue tasks\n- **Obsidian Notice** — 60-second periodic checker triggers notification when tasks are due\n- **Inline storage** — Reminders stored as `⏰ YYYY-MM-DD HH:MM` in task text\n\n### Island Theme\n- New Animal Crossing-inspired pastel theme with forest green sections and ocean blue accents\n\n### UX Improvements\n- **Scroll to new card** — After adding a card, the view automatically scrolls to show it\n- **Delete feedback** — Obsidian Notice appears when a card is deleted\n- **Mobile add button fix** — Restored dashed long-strip border style in the mobile quick actions drawer\n\n### i18n\n- Reminder UI supports both English and Chinese\n\n### Layout\n- **Resizable section cards** — Drag to resize any card within a section, with min/max width constraints and persistent sizing\n- **Collapsible sidebar** — Left sidebar is now resizable; click the pin button to fix it in place\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/v1.0.6...v1.0.7"
+  },
+  {
+   "tag": "v1.0.6",
+   "name": "v1.0.6",
+   "publishedAt": "2026-05-19T03:00:07Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### 🎭 Multi-Quote Banner\nStore multiple quotes in the banner, each with its own author. Add, edit, and delete quotes in the edit modal. Quotes auto-rotate every 2 hours.\n\n### 🖼️ Banner Image Rotation\nAdd multiple background images that rotate every 2 hours with a smooth fade transition. Quote and image rotations are offset by 1 hour so they never swap at the same time.\n\n### ✏️ Double-Click Section Rename\nDouble-click any section title to rename it inline. Press Enter to save, Escape to cancel.\n\n### 🛡️ Section Type Preservation\nFixed Memo and Todo sections losing their type when renamed. New smart detection keeps sections as the correct type based on their card content.\n\n---\n\n### v1.0.6 更新内容\n\n- **多名言轮播** — Banner 支持存储多条名人名言，可在编辑弹窗中添加、编辑和删除，每 2 小时自动切换\n- **背景图轮播** — 支持添加多张背景图片，每 2 小时自动切换，带淡入淡出过渡效果\n- **双击重命名分区** — 双击任意分区标题即可内联编辑名称\n- **分区类型保护** — 修复 Memo 和 Todo 分区重命名后类型丢失的问题"
+  },
+  {
+   "tag": "v1.0.5",
+   "name": "v1.0.5",
+   "publishedAt": "2026-05-18T05:21:59Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Collapsible Sections\nClick the triangle indicator on section headers to collapse/expand sections. Each section type has its own color. Collapse state persists across sessions via localStorage.\n\n### Cross-card Drag & Drop\nDrag document links between project/note cards, and drag task items between todo cards. Empty cards can also receive items via drag-and-drop.\n\n### Card Reordering Fix\nFixed a bug where dragging cards in non-Memo sections (Todo, Projects, Notes) always placed the card at the first position. Cards now land exactly where you drop them. The drop index calculation now uses both X and Y coordinates with a row-based approach, correctly handling horizontal scroll layouts.\n\n### Bug Fixes\n- **Section type preservation** — Fixed a bug where renaming a section in the markdown file would reset its type to Projects\n- **Empty card interaction** — Cards with all items removed can now receive new items via drag-and-drop or the add input\n- **Mobile drawer background** — Quick actions and recent docs drawer uses solid background color for all themes\n\n### Mobile Improvements\n- Memo color picker button hidden on mobile (color input doesn't work on mobile browsers)\n- Mobile drawer uses solid `--db-bg` background instead of transparent sidebar color\n- Taller quick actions list in mobile drawer\n\n### UI\n- Distinct triangle colors per section type: Memo (amber), Todo (indigo), Projects (green), Notes (purple)\n- Larger click target for section collapse toggle"
+  },
+  {
+   "tag": "v1.0.4",
+   "name": "v1.0.4",
+   "publishedAt": "2026-05-17T11:34:44Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Quick Actions\n- **Quick Links → Quick Actions**: Sidebar now supports both file navigation and Obsidian command execution\n- **3 preset shortcuts**: New Journal, New Note, Search — always available\n- **Add Action modal**: Two tabs (File / Command) for adding custom actions\n- **Journal path setting**: Configure where new diary entries are saved\n\n### 4 Section Types\n- **Memo** — Writable textarea cards with `[[wikilink]]` support for cross-referencing notes\n- **Todo** — Interactive checklists with drag-and-drop reordering and progress tracking\n- **Projects** — Document cards with cover images, supporting Markdown, PDF, images, audio, and video\n- **Notes** — Compact list-style section, up to 5 cards per row without cover images\n\n### Multi-Format Document Support\n- Manage Markdown notes, PDFs, images (PNG, JPG, GIF, SVG, WebP), audio (MP3, M4A), and video (MP4, MOV) in project cards\n\n### Bidirectional Links\n- Memo and Todo cards render `[[wikilinks]]` as clickable links\n- Supports both wiki-style `[[link]]` and markdown `[text](url)` formats\n\n### Bug Fixes\n- Fixed wiki link clicks in memo cards (basename fallback)\n- Fixed quick link rename race condition\n- Properly cleanup rename event listener on plugin unload\n\n### UI Polish\n- Vertical scrollbars hidden on desktop\n- Horizontal scrollbar uses theme accent color, transparent by default\n- Notes section: no max-height constraint, flexible card layout\n\n### Backward Compatibility\n- Old `quickLinks` YAML auto-migrates to `quickActions` on first load"
+  },
+  {
+   "tag": "v1.0.3",
+   "name": "v1.0.3",
+   "publishedAt": "2026-05-15T19:08:01Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Features\n- **Wikilink support** — Memo and Todo cards now render `[[wikilinks]]` as clickable links\n- **Enhanced wikilinks** — Support `[[note#heading]]`, `[[note#^block]]`, `[[note|alias]]` syntax\n- **External links** — `[text](url)` markdown links rendered as clickable links\n- **Multi-stage file suggest** — Type `[[` to pick a file, then `#` for headings, `^` for text blocks, `|` for alias\n- **Cross-card task drag** — Drag todo items between different cards in Todo sections\n- **Real-time recent docs** — Sidebar updates automatically when files are created, edited, or renamed\n- **Section type selector** — Choose section type when creating new sections\n- **Mobile sidebar drawer** — Slide-in animation for mobile navigation\n- **Section creation UX** — Confirm button for mobile section creation, 'Add new section' command shortcut\n\n### Bug Fixes\n- Card drag restricted to header/cover area only\n- Fix mobile banner edit button and action buttons position\n- Fix mobile drawer alignment\n- Prevent form reset when clicking inside add-section form\n- Respect body section order instead of frontmatter order\n- Fix file suggest dropdown transparency with backdrop blur\n\n### Improvements\n- README and README_ZH updated with changelog and usage notes"
+  },
+  {
+   "tag": "v1.0.2",
+   "name": "v1.0.2",
+   "publishedAt": "2026-05-15T08:47:37Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- Removed thick divider line below document search box in Projects/Library sections\n- Added thin divider line above the search box, matching the Todo section card style\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/v1.0.1...v1.0.2"
+  },
+  {
+   "tag": "v1.0.1",
+   "name": "v1.0.1",
+   "publishedAt": "2026-05-14T16:59:30Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Mobile Layout Improvements\n- **Increased section height**: Non-Memo sections now use 50vh (up from 30vh), showing more content on mobile\n- **Memo sections unchanged**: Memo cards remain at 30vh as before\n\n### Card Scrolling (All Platforms)\n- **Internal card scrolling**: All cards (Projects, Notes, Links, etc.) now scroll their list content internally, keeping the card title fixed\n- **Consistent behavior**: Non-Todo cards now behave like Todo cards — title stays put, list scrolls inside\n- **Desktop section constraint**: Sections limited to 500px max height to prevent unlimited vertical growth\n\n**Full Changelog**: https://github.com/PandoraReads/apex-dashboard/compare/v1.0.0...v1.0.1"
+  },
+  {
+   "tag": "v1.0.0",
+   "name": "v1.0.0 — Initial Release",
+   "publishedAt": "2026-05-14T08:30:51Z",
+   "prerelease": false,
+   "notes": "## Apex Dashboard v1.0.0\n\nYour personal command center for Obsidian — memos, todos, projects, and quick links in one stunning glassmorphism dashboard.\n\n### Features\n- **Memo** — Built-in scratchpad for quick notes and reflections\n- **Todo** — Interactive checklists with drag reorder, inline editing, and progress bar\n- **Projects** — Organize vault documents into cards with drag reorderable doc lists\n- **Quick Links** — Pin favorite documents to the sidebar\n- **Banner** — Customizable quote banner with background image\n- **Drag & Drop** — Reorder cards across sections and items within cards\n- **Custom Sections** — Add your own sections to fit your workflow\n- **Recent Documents** — Jump back into recently edited files\n- **5 Handcrafted Themes** — Earth, Nordic, Cyan, Aurora, Spring\n- **Bilingual** — English and Chinese interface\n\n### Installation\n1. Download `main.js`, `manifest.json`, and `styles.css` below\n2. Place them in `<vault>/.obsidian/plugins/apex-dashboard/`\n3. Enable the plugin in Settings > Community Plugins"
+  }
+ ]
+}

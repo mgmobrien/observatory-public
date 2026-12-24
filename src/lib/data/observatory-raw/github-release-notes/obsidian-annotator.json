@@ -1,0 +1,337 @@
+{
+ "repo": "elias-sundqvist/obsidian-annotator",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1797620038000,
+ "releases": [
+  {
+   "tag": "neural-2",
+   "name": "Kitten: Annotator's multilingual voice",
+   "publishedAt": "2026-12-18T18:53:58Z",
+   "prerelease": false,
+   "notes": "The files for Annotator's multilingual voice, Kitten TTS 2 pico (release \"neural-2\")\n\nAnnotator fetches the engine once and each language's voice when the reader wants it, only after the reader agrees,\nand keeps a file only when its size and SHA-256 are the ones written in the plugin.\n\n  annotator-kitten-9999a82-1.wasm            5,362,593 bytes  The Kitten engine (audio.cpp with eSpeak NG)\n  kitten-tts-2-pico-en-q8.gguf              12,529,184 bytes  The Kitten voice for English\n  kitten-tts-2-pico-de-q8.gguf              12,529,152 bytes  The Kitten voice for German\n  kitten-tts-2-pico-es-q8.gguf              12,529,184 bytes  The Kitten voice for Spanish\n  kitten-tts-2-pico-it-q8.gguf              12,529,280 bytes  The Kitten voice for Italian\n  kitten-tts-2-pico-pt-q8.gguf              12,529,216 bytes  The Kitten voice for Portuguese\n  kitten-tts-2-pico-ru-q8.gguf              12,529,216 bytes  The Kitten voice for Russian\n  kitten-tts-2-pico-hi-q8.gguf              11,484,352 bytes  The Kitten voice for Hindi\n  kitten-tts-2-pico-fr-q8.gguf              12,529,184 bytes  The Kitten voice for French\n  annotator-kitten-ru-dict-1.52.0-1.bin      8,538,195 bytes  eSpeak NG’s Russian dictionary\n\nTHE MODELS (kitten-tts-2-pico-<language>-q8.gguf)\n\nKitten TTS 2 pico by KittenML, as published at https://huggingface.co/KittenML/kitten-tts-2-pico (revision\na5632deac7d92f6178db814d933eba746a97f2dc), under the Apache License 2.0 (KITTEN_TTS_2_LICENSE.txt, KittenML's licence from\nhttps://github.com/KittenML/KittenTTS at commit 5802f6b956844919ecf210f4e55f4750a6ad7c6f). Each file is one language's model with that\nlanguage's voices, converted from KittenML's float32 weights (kitten_tts_2_pico_<language>.safetensors and\nvoices_<language>.npz) by audio.cpp's tests/kitten_tts/convert_tts2_tiny.py and packed by audio.cpp's audiocpp_gguf with\nits matrices in 8 bits (Q8_0) and its convolution kernels in 16 bits; the tensors' values are otherwise KittenML's.\nkitten-wasm-models.sh made them (from the files in kitten-wasm-kittenml-files.sha256); it gives the same bytes on any\ncomputer.\n\nTHE ENGINE (annotator-kitten-9999a82-1.wasm) AND eSpeak NG's RUSSIAN DICTIONARY\n\naudio.cpp (https://github.com/0xShug0/audio.cpp, Apache License 2.0, AUDIO_CPP_LICENSE.txt) at commit 9999a82e267ebf7088971ac277af77b3dd654a84,\nwith kitten-wasm-audio-cpp-kitten-tts-2-tiny.patch (KittenTTS 2 nano and pico in its kitten_tts family), with only that\nfamily, built to WebAssembly for one thread with SIMD. In it are audio.cpp's framework and its kitten_tts family; ggml\n(MIT, GGML_LICENSE.txt); cJSON and libyaml as audio.cpp keeps them (MIT, CJSON_LIBYAML_LICENSE.txt); eSpeak NG\n1.52.0 (https://github.com/espeak-ng/espeak-ng, GNU General Public License, version 3 or later, with its\nucd-tools made from the Unicode Character Database under the Unicode licence: ESPEAK_NG_LICENSE.txt), with audio.cpp's\npatch of its build files (tools/cmake/espeak_patch.cmake), and its language data for English, German, Spanish,\nItalian, Portuguese, Hindi and French; and Emscripten 6.0.13's runtime and C library (MIT, musl) with LLVM's\nlibc++, libc++abi and libunwind (Apache License 2.0 with the LLVM exception), all in EMSCRIPTEN_LICENSE.txt. With\neSpeak NG linked in, the engine as a whole is under the GNU General Public License, version 3 or later.\nannotator-kitten-ru-dict-1.52.0-1.bin: eSpeak NG 1.52.0's Russian dictionary (ru_dict),\ncompiled from its source as the engine's data is, under the same licence; it is a file of its own so that only readers\nof Russian fetch it.\neSpeak NG's data is compiled by eSpeak NG itself, built to WebAssembly and run one job at a time, without its optional\nMandarin and Cantonese word lists. BUILD.txt and LINKED.txt are the build's own record of what it was built with,\nwhich libraries went in, and the checksum of every data file inside the engine.\n\nTHE COMPLETE CORRESPONDING SOURCE\n\n- audio.cpp-9999a82-kitten-tts-2-tiny.tar.gz: audio.cpp at commit 9999a82e267ebf7088971ac277af77b3dd654a84 with the patch applied, as built.\n- espeak-ng-1.52.0.tar.gz: eSpeak NG 1.52.0, GitHub's archive of its tag (the file audio.cpp's build pins, SHA-256\n  bb4338102ff3b49a81423da8a1a158b420124b055b60fa76cfb4b18677130a23).\n- kitten-wasm-build.sh, kitten-wasm-bridge.cpp, kitten-wasm-audio-cpp-kitten-tts-2-tiny.patch, kitten-wasm-models.sh,\n  kitten-wasm-kittenml-files.sha256, espeak-wasm-compile-data.js: the scripts that built the engine and the models,\n  the bridge built into the engine, the patch, and the helper that compiles eSpeak NG's data (tools/kitten-wasm and\n  tools/espeak-wasm/compile-data.js in https://github.com/elias-sundqvist/obsidian-annotator, commit f8c12421e1cd6d34249eec4dfbcdeb3c1a75dca6).\n  With the tools/kitten-wasm files in a folder kitten-wasm (without the \"kitten-wasm-\" in their names) and\n  compile-data.js in a folder espeak-wasm beside it,\n\n      sh build.sh <a work folder>\n\n  writes <a work folder>/out/annotator-kitten-9999a82-1.wasm, whose SHA-256 is the one in SHA256SUMS, with Emscripten\n  6.0.13 from https://github.com/emscripten-core/emsdk.\n\nSHA256SUMS lists the checksum of each file. The plugin carries the checksums of the engine, the models and the\ndictionary in its own code and refuses a file that differs."
+  },
+  {
+   "tag": "0.3.10",
+   "name": "0.3.10",
+   "publishedAt": "2026-12-16T23:19:52Z",
+   "prerelease": false,
+   "notes": "What changed is in CHANGELOG.md."
+  },
+  {
+   "tag": "0.3.9",
+   "name": "0.3.9",
+   "publishedAt": "2026-12-02T20:09:06Z",
+   "prerelease": false,
+   "notes": "What changed is in CHANGELOG.md."
+  },
+  {
+   "tag": "neural-1",
+   "name": "The files for Annotator's English voice, Tiny Voca (1)",
+   "publishedAt": "2026-11-25T20:47:53Z",
+   "prerelease": false,
+   "notes": "The files for Annotator's English voice, Tiny Voca (release \"neural-1\")\n\nannotator-tiny-voca-0.9.6-1.wasm  4262607 bytes  The Tiny Voca engine (audio.cpp)\ntiny-voca-orig.gguf  23568000 bytes  The Tiny Voca voice\n\ntiny-voca-orig.gguf: Tiny Voca, a text-to-speech model by Muhammed Nazeem (n4ze3m), as published at\nhttps://huggingface.co/n4ze3m/tiny-voca (gguf/tiny-voca-orig.gguf, revision 5fe06641d0afecb3c04bc9faca2cf64d9b2b1600), unchanged.\nIts weights and code are under the Apache License 2.0 (TINY_VOCA_LICENSE.txt). The pronouncing dictionary inside it\nis derived from the CMU Pronouncing Dictionary, Copyright (C) 1993-2015 Carnegie Mellon University, under the licence\nin CMUDICT_LICENSE.txt, and from Google's Wikipedia Homograph Data, under the Apache License 2.0\n(HOMOGRAPH_DATA_LICENSE.txt). These are the author's own files (LICENSE, phonemizer/LICENSE.cmudict and\nphonemizer/LICENSE.homograph-data at the same revision).\n\nannotator-tiny-voca-0.9.6-1.wasm: audio.cpp v0.9.6 (https://github.com/0xShug0/audio.cpp, Apache License 2.0,\nAUDIO_CPP_LICENSE.txt), with only its tiny_voca family, built to WebAssembly for one thread with SIMD. It says of\nitself: \"audio.cpp v0.9.6 (04a37f2e80ff2dbcdd84cc67848a970bd02a73e0), tiny_voca\". In it are audio.cpp's framework and its tiny_voca family, with the phonemizer dizione's C++ port\nand its rule tables (https://github.com/n4ze3m/dizione, Apache License 2.0), whose character tables are made from the\nUnicode Character Database (UNICODE_DATA_LICENSE.txt); ggml (MIT, GGML_LICENSE.txt); cJSON and libyaml as audio.cpp\nkeeps them (MIT, CJSON_LIBYAML_LICENSE.txt); and Emscripten 6.0.13's runtime and C library (MIT, musl) with\nLLVM's libc++, libc++abi and libunwind (Apache License 2.0 with the LLVM exception), all in EMSCRIPTEN_LICENSE.txt.\nThere is no eSpeak NG in it. BUILD.txt and LINKED.txt are the build's own record of what it was built with and which\nlibraries went in.\n\nIts source, exactly:\n\n- audio.cpp at tag v0.9.6, commit 04a37f2e80ff2dbcdd84cc67848a970bd02a73e0\n  (https://github.com/0xShug0/audio.cpp/tree/04a37f2e80ff2dbcdd84cc67848a970bd02a73e0), unchanged.\n- tiny-voca-wasm-build.sh and bridge.cpp: the script that built it, and the bridge it builds in\n  (tools/tiny-voca-wasm/build.sh and bridge.cpp in https://github.com/elias-sundqvist/obsidian-annotator,\n  commit 052baf55d8816646b413b373f6dfc25e6c505943).\n  It builds audio.cpp unchanged with Emscripten 6.0.13 from https://github.com/emscripten-core/emsdk. The\n  same script gives the same bytes on any computer: with the two files in one folder,\n\n      sh tiny-voca-wasm-build.sh <a work folder>\n\n  writes <a work folder>/out/annotator-tiny-voca-0.9.6-1.wasm, whose SHA-256 is the one in SHA256SUMS.\n\nSHA256SUMS lists the checksum of each file. The plugin carries the engine's and the model's checksums in its own code\nand refuses a file that differs."
+  },
+  {
+   "tag": "speech-1",
+   "name": "Files for recognising speech (1)",
+   "publishedAt": "2026-11-25T09:19:29Z",
+   "prerelease": false,
+   "notes": "Files for Annotator's speech recogniser (release \"speech-1\")\n\nannotator-whisper-1.wasm  1237799 bytes  The speech recogniser (whisper.cpp)\nggml-base-q8_0.bin  81768585 bytes  Whisper base, the speech model for computers\nggml-tiny-q8_0.bin  43537433 bytes  Whisper tiny, the speech model for phones\n\nWhere they come from:\n\n- annotator-whisper-1.wasm: whisper.cpp v1.9.6 (https://github.com/ggml-org/whisper.cpp, MIT licence) with ggml, built\n  to WebAssembly by tools/whisper-wasm/build.sh in Annotator's repository (Emscripten 6.0.13, single-threaded, SIMD).\n- ggml-base-q8_0.bin and ggml-tiny-q8_0.bin: the Whisper base and tiny models (OpenAI, MIT licence) in ggml's format,\n  quantised to 8 bits, as published at https://huggingface.co/ggerganov/whisper.cpp, unchanged.\n\nWHISPER_CPP_LICENSE.txt is whisper.cpp's MIT licence. SHA256SUMS lists the checksum of each file. The plugin carries the same checksums in its own code and refuses a file\nthat differs."
+  },
+  {
+   "tag": "0.3.8",
+   "name": "0.3.8",
+   "publishedAt": "2026-11-23T12:06:47Z",
+   "prerelease": false,
+   "notes": "What changed is in CHANGELOG.md."
+  },
+  {
+   "tag": "0.3.7",
+   "name": "0.3.7",
+   "publishedAt": "2026-11-20T09:31:57Z",
+   "prerelease": false,
+   "notes": "What changed is in CHANGELOG.md."
+  },
+  {
+   "tag": "0.3.6",
+   "name": "0.3.6",
+   "publishedAt": "2026-11-18T10:13:14Z",
+   "prerelease": false,
+   "notes": "What changed is in CHANGELOG.md."
+  },
+  {
+   "tag": "0.3.5",
+   "name": "0.3.5",
+   "publishedAt": "2026-11-18T08:22:51Z",
+   "prerelease": false,
+   "notes": "What changed is in CHANGELOG.md."
+  },
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2026-11-16T14:23:16Z",
+   "prerelease": false,
+   "notes": "What changed is in CHANGELOG.md."
+  },
+  {
+   "tag": "0.3.3",
+   "name": "0.3.3",
+   "publishedAt": "2026-11-16T12:12:58Z",
+   "prerelease": false,
+   "notes": "What changed is in CHANGELOG.md."
+  },
+  {
+   "tag": "recognition-1",
+   "name": "Files for text recognition (1)",
+   "publishedAt": "2026-11-15T22:17:40Z",
+   "prerelease": false,
+   "notes": "Files for Annotator's text recogniser (release \"recognition-1\")\n\ntesseract-core-0.11.0.wasm  1839004 bytes  The recogniser\neng-1.0.0.traineddata.gz  2952873 bytes  English\nfra-1.0.0.traineddata.gz  707406 bytes  French\ndeu-1.0.0.traineddata.gz  1333102 bytes  German\nspa-1.0.0.traineddata.gz  2100190 bytes  Spanish\nswe-1.0.0.traineddata.gz  2503095 bytes  Swedish\n\nWhere they come from, unchanged:\n\n- tesseract-core-0.11.0.wasm: \"dist/tesseract-core.wasm\" of the npm package tesseract-wasm 0.11.0\n  (https://github.com/robertknight/tesseract-wasm), BSD 2-Clause: see TESSERACT_WASM_LICENSE.txt.\n  It is a build of the Tesseract OCR engine (https://github.com/tesseract-ocr/tesseract), Apache License 2.0:\n  see APACHE_LICENSE_2.0.txt, and of Leptonica (http://www.leptonica.org), under its own BSD-style licence.\n- <language>-1.0.0.traineddata.gz: \"4.0.0_best_int/<language>.traineddata.gz\" of the npm packages\n  @tesseract.js-data/<language> 1.0.0 (https://github.com/naptha/tessdata), the trained data of the Tesseract\n  project (https://github.com/tesseract-ocr/tessdata), Apache License 2.0: see APACHE_LICENSE_2.0.txt.\n\nSHA256SUMS lists the checksum of each file. The plugin carries the same checksums in its own code and refuses a\nfile that differs."
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-11-15T22:16:42Z",
+   "prerelease": false,
+   "notes": "What changed is in CHANGELOG.md."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-11-13T21:37:24Z",
+   "prerelease": false,
+   "notes": "What changed is in CHANGELOG.md."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-11-13T18:03:32Z",
+   "prerelease": false,
+   "notes": "What changed is in CHANGELOG.md."
+  },
+  {
+   "tag": "0.2.11",
+   "name": "0.2.11",
+   "publishedAt": "2024-01-08T10:44:21Z",
+   "prerelease": false,
+   "notes": "### 0.2.11 (2024-01-06)\n* Fix issue with rendering annotator in Obsidian 1.5.3 and later (See issue #356)"
+  },
+  {
+   "tag": "0.2.8patched",
+   "name": "0.2.8patched",
+   "publishedAt": "2024-01-08T02:17:00Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.10",
+   "name": "0.2.10",
+   "publishedAt": "2023-01-09T04:17:39Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.9",
+   "name": "0.2.9",
+   "publishedAt": "2023-01-05T18:54:32Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.8",
+   "name": "0.2.8",
+   "publishedAt": "2022-11-27T19:27:05Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.7patched",
+   "name": "0.2.7patched",
+   "publishedAt": "2022-11-27T19:26:43Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.7",
+   "name": "0.2.7",
+   "publishedAt": "2022-10-30T21:19:19Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.6",
+   "name": "0.2.6",
+   "publishedAt": "2022-08-19T16:35:00Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2022-08-14T15:23:16Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2022-07-23T19:40:36Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2022-05-14T16:25:55Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2022-03-06T21:40:51Z",
+   "prerelease": false,
+   "notes": "### 0.2.1 (2022-03-06) **[BRAT](https://github.com/TfTHacker/obsidian42-brat) release** *Basic web and video annotation* \n* `annotation-target-type` can now take on the values `web` and `video`. \n  * With `web` the annotation target can (in theory) be any website. Some work better than others. Link navigation does not work. \n  * With `video`, only youtube links are supported. In order to use this feature, a link to a zip file with the annotator.tv resources must be provided in the plugin settings. It cannot be bundled with the plugin since that would most likely violate copyright. \n    * You can ask someone for a link, or generate it yourself by making an account at annotate.tv, signing in, going to https://annotate.tv/videos/620d5a42b9ab630009bf3e31#, and downloading the website using the [Save All Resources](https://chrome.google.com/webstore/detail/save-all-resources/abpdnfjocnmdomablahdcfnoggeeiedb?hl=en) chrome extension, uploading it to google drive, and [generating a direct link](https://sites.google.com/site/gdocs2direct/). \n  * Other improvements:\n    * Some behind-the-scenes changes have been made so that the hypothes.is version can be more easily upgraded in the future."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2022-01-26T22:52:03Z",
+   "prerelease": false,
+   "notes": "### 0.2.0 (2022-01-26) **[BRAT](https://github.com/TfTHacker/obsidian42-brat) release** *Improved markdown rendering, epub reader* \n* Markdown in the hypothesis sidebar should now fully support the regular obsidian syntax. (including links, embeds, custom codeblocks etc.)\n* Several Epub improvements, Thanks to @aladmit for these!\n  * New option added for font size scaling (See PR #127)\n  * New \"epub reader mode\" setting added. Infinite scrolling is now supported! (See PR #114)\n  * Reduced page padding so that maximum available space is used. (See PR #126)"
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2022-01-17T18:50:31Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2022-01-16T16:41:07Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2022-01-14T21:39:48Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2022-01-12T15:50:51Z",
+   "prerelease": false,
+   "notes": "### 0.1.6 (2022-01-12) **[BRAT](https://github.com/TfTHacker/obsidian42-brat) release** *Live Preview Drag and Drop fix + chinese character support* \n* Drag and drop should now work in live preview (See issue #103)\n* Upgraded pdf.js to a newer version.\n  * Improved character support. (Japanese and Chinese letters should now work), (See issue #53)\n* Removed sentry logging (See issue #97)"
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2021-12-19T19:32:58Z",
+   "prerelease": false,
+   "notes": "### 0.1.5 (2021-12-19) *Quick fix*\n* Apparently the previous update broke some of the old annotations for some people (See issue #95). This version hopefully fixes that."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2021-12-18T19:15:57Z",
+   "prerelease": false,
+   "notes": "### 0.1.4 (2021-12-18) *Fix Issue With Ipad + Windows/Android compatibility.*\n* See issue #70, Thanks to @jonasmerlin for the fix!"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2021-09-11T22:51:20Z",
+   "prerelease": false,
+   "notes": "### 0.1.3 (2021-09-12) *Basic CORS support for desktop*\n* Added a basic workaround for CORS issues. This should make more links possible to view. (See issue #15)\n  * Note that this workaround only works on the desktop version of obsidian."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2021-09-11T17:33:29Z",
+   "prerelease": false,
+   "notes": "### 0.1.2 (2021-09-11) *Quick Fix*\n* Fixed critical bug that prevented any annotations from being saved. (See issue #61)"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2021-09-10T19:56:40Z",
+   "prerelease": false,
+   "notes": "### 0.1.1 (2021-09-10) *Drag & Drop Fixes, Open links in new pane, Multi-Line Comments Fix*\n* Drag and drop has been improved. The drop handlers are now unloaded when the plugin is unloaded. The issues regarding interferrence with other Drag and Drop functionality are hopefully also resolved.  (See Issue #50)\n* Using an array format for the annotation target should now work. This improves compatibility with MetaEdit (See Issue #51)\n* Holding <kbd>ctrl</kbd> and clicking links (or clicking with the mouse-wheel) now opens annotations in a new pane. (See Issue #54)\n* Issue with multi-line comments should be resolved. (See Issue #47)\n* A new command (`Toggle Annotation/Markdown mode) has been added. This can be bound to a hotkey in obsidian, enabling more efficient switching between the two modes. (See issue #39)\n* Other things\n  * A basic unit-test for annotation loading has also been added. More tests will be added as issues arise. This will guarantee that the plugin becomes increasingly stable over time."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2021-09-04T15:13:07Z",
+   "prerelease": false,
+   "notes": "### 0.1.0 (2021-09-03) *Added annotation highlight drag and drop*\n* By holding the <kbd>shift</kbd> key you can now drag highlights from the epub/pdf into a separate Obsidian note, and a link to the highlight will be inserted. \n  ![highlight drag and drop](https://user-images.githubusercontent.com/9102856/132098957-e6850c9f-77a0-4fd5-91ac-e7095cfbea9d.gif)"
+  },
+  {
+   "tag": "0.0.9",
+   "name": "0.0.9",
+   "publishedAt": "2021-09-03T13:45:16Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.0.8",
+   "name": "0.0.8",
+   "publishedAt": "2021-09-03T13:27:27Z",
+   "prerelease": false,
+   "notes": "### 0.0.8 (2021-09-02) *Added Pre/Postfix setting toggles, Fixed scrolling issue, More size reductions.*\n* The plugin is now available in the community plugins list! \n* The Pre- and Postfix parts of the annotation markdown can now be disabled in the settings. (See #30)\n* Clicking a PDF annotation link now causes an immediate jump to the annotation. No more glitchy scrolling. (See #21)\n* Potential fix to the memory leak mentioned in #28 added.\n* Added core-js. Will hopefully mean that the plugin works with older versions of node (see #34)\n* Disabled global WebSocket override. Should resolve issues with Obsidian Sync (see #36)\n* Further size reductions of the plugin\n  * React is now built in 'production' mode.\n  * All the embedded resources now use the highest zip compression ratio."
+  },
+  {
+   "tag": "0.0.7",
+   "name": "0.0.7",
+   "publishedAt": "2021-09-01T16:00:43Z",
+   "prerelease": false,
+   "notes": "### 0.0.7 (2021-09-01) *Added Custom Default Path setting, Page notes fix, Slight JSON size reduction, etc.*\n* Added a new setting called `Custom Default Path`. See [this comment on #19](https://github.com/elias-sundqvist/obsidian-annotator/issues/19#issuecomment-909549603) for more info. \n* Top-level values in the annotation JSON will now be ommited if their values are \"unsurprising\". See #24\n* Fixed page notes breaking the loading of annotations.\n* Made the `Post to...` button always say `Post to Only Me` to reduce privacy confusion. \n* Further reduced plugin size\n  * Switched from base64 to full unicode encoding\n  * Added minimization of resources before zip generation\n  * Added minimization of final rollup output\n* Minor fixes\n  * Removed warning about websocket userid mismatch\n  * Added possible fix to #13"
+  },
+  {
+   "tag": "0.0.6",
+   "name": "0.0.6",
+   "publishedAt": "2021-08-30T13:42:01Z",
+   "prerelease": false,
+   "notes": "### 0.0.6 (2021-08-30) *`file:` protocol support, various url fixes, privacy improvements, minor fixes*\n* Fixed so that no initial http request is made to the hypothes.is servers. \n* Hypothes.is performance trackers removed. \n* No more error messages from the websocket api. \n* The stored annotations no longer reference the sample pdf url, since that confused some users. (See issue #7)\n* Initial support for `file:` protocol links added. (Has not been tested much yet.)\n* The placeholder staus bar text has been removed (See issue #17)"
+  },
+  {
+   "tag": "0.0.5",
+   "name": "0.0.5",
+   "publishedAt": "2021-08-28T20:14:04Z",
+   "prerelease": false,
+   "notes": "### 0.0.5 (2021-08-26) *Fixed EPUB bug, minor file restructuring*\n* The files necessary for the epub reader were `.gitignore`d, which prevented it from working in the previous releases.  (See issue #6)\n* The code files has been moved to the `src` directiory so that the repo looks a bit less messy."
+  },
+  {
+   "tag": "0.0.4",
+   "name": "0.0.4",
+   "publishedAt": "2021-08-26T11:51:23Z",
+   "prerelease": false,
+   "notes": "### 0.0.4 (2021-08-26) *Chinese File name support*\n* Added support for chinese file names. (See issue #4)"
+  },
+  {
+   "tag": "0.0.3",
+   "name": "0.0.3",
+   "publishedAt": "2021-08-26T10:18:43Z",
+   "prerelease": false,
+   "notes": "### 0.0.3 (2021-08-26) *Plugin Size Reduction*\n* Removed some unnecessary files to reduce plugin size."
+  },
+  {
+   "tag": "0.0.2",
+   "name": "0.0.2",
+   "publishedAt": "2021-08-26T09:18:35Z",
+   "prerelease": false,
+   "notes": "### 0.0.2 (2021-08-26) *Minor fixes*\n* Removed logging, \n* Simplified link handling\n* viewer height is now 100% instead of fixed to 1000px."
+  },
+  {
+   "tag": "0.0.1",
+   "name": "0.0.1",
+   "publishedAt": "2021-08-25T16:47:44Z",
+   "prerelease": false,
+   "notes": "### 0.0.1 (2021-08-25) *First Release*\n* Basic functionality of the plugin implemented"
+  }
+ ]
+}

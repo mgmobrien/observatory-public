@@ -1,0 +1,302 @@
+{
+ "repo": "reuseman/flashcards-obsidian",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1789547835000,
+ "releases": [
+  {
+   "tag": "2.2.0",
+   "name": "2.2.0",
+   "publishedAt": "2026-09-16T08:37:15Z",
+   "prerelease": false,
+   "notes": "# Flashcards 2.2.0\n\n## Choose which folders and notes sync\n\nThe new **Sync scope** settings let you include folders, exclude folders and\ntheir descendants, or exclude individual notes. The whole vault remains\neligible by default. Exclusions apply to vault updates, current-note updates,\nand the ribbon button.\n\n- Search and select multiple notes, then manage exclusions in collapsible,\n  alphabetically sorted folder groups.\n- Exclude a note directly from its context menu.\n- Get a specific explanation and access to the scope editor when trying to\n  update an excluded note.\n- Keep explicit rules through file and folder renames within a running\n  Obsidian session.\n\nExcluded notes are skipped before migration, note processing, and cached Anki\nchecks. Existing Anki cards remain intact. Vault summaries distinguish scope\nexclusions from unchanged notes.\n\nSee the [usage guide](https://github.com/reuseman/flashcards-obsidian/blob/2.2.0/docs/USAGE.md#choose-which-notes-sync) for rule precedence,\nexamples, and troubleshooting.\n\n## Fixes\n\n- Keep the scope editor up to date when settings are in another window.\n- Report settings-save failures after migration dialogs and release the sync\n  lock so another attempt can run.\n- Stop cloze answers from jumping to Extra when revealed. For existing Anki\n  models, run **Flashcards: Apply v2 Anki card style** after updating. This backs\n  up and replaces templates/CSS while keeping card IDs and review history.\n\n## Development\n\nAdded a repeatable Obsidian/Anki desktop test workflow, simplified sync command\ncoordination, and made Obsidian lint warnings fail checks."
+  },
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1",
+   "publishedAt": "2026-09-13T11:38:24Z",
+   "prerelease": false,
+   "notes": "# Flashcards 2.1.1\n\nA maintenance release: one card-content bug, documentation for two card types\nthat were shipped but never written up, and a pass over the plugin against\nObsidian's own review guidelines.\n\n## Card callouts no longer show their anchor\n\nA card written as a `> [!CARD]` callout ended up with its own identity anchor\nin the answer, so `^q-abcd` appeared on the back of the card in Anki. The\nanchor is written on the line below the callout, and Markdown pulls that line\ninto the callout's last paragraph — every other card type stripped it, the\ncallout did not. Existing callout cards correct themselves on the next sync.\n\n## Card callouts and atomic notes are documented\n\nBoth card types worked already but were missing from the manual. The usage\nguide now covers them, including the part that is easy to get wrong: with a\n`test:` key in the frontmatter, the answer is always the note's **first\nparagraph** and everything after it stays out of the card. Several items in\nthe `test:` list produce several cards that share one answer.\n\nThe visual guide at `docs/card-types.html` shows the multiple-question form,\nand the reference the AI skill reads has the same rules.\n\n## Logging moved to the console's verbose level\n\nObsidian asks plugins not to use `console.log`, so debug and info lines now\nuse `console.debug`. They no longer appear in the developer console unless\n**Verbose** is enabled in its level filter. Warnings and errors are unchanged,\nand the `sync.log` file still records everything at the configured level.\n\n## Themes can restyle the status bar\n\nThe status bar items and the masked `flashcards` property used inline styles\nand an `!important` rule, which no theme or CSS snippet could override. They\nnow use ordinary classes: `flashcards-status-hidden` and\n`flashcards-status-pending`.\n\n## Under the hood\n\nThe editor preview for clozes, separators, anchors and tags now builds its\nelements directly instead of assembling HTML strings, so note text can no\nlonger be interpreted as markup. Every dependency is pinned to an exact\nversion, the release is built with `npm ci` from a committed lockfile, and\nrelease assets now carry build provenance attestations.\n\nThe repository runs Obsidian's own `eslint-plugin-obsidianmd` as part of its\nchecks, so guideline regressions fail the build rather than showing up on the\ncommunity plugin page."
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2026-09-12T09:50:30Z",
+   "prerelease": false,
+   "notes": "# Flashcards 2.1.0\n\nThis release starts Anki for you when it isn't running, and fixes two bugs\nreported since 2.0.1.\n\n## Anki starts automatically\n\nA sync used to fail outright when Anki was closed, losing the whole run. Every\nAnki-touching command now checks the connection first, starts Anki when needed,\nand waits until AnkiConnect answers. The waiting notice can be cancelled with a\nclick, and a timeout aborts having changed nothing.\n\nAuto-launch is on by default and finds Anki in the usual install locations\n(macOS bundle, Windows per-user and per-machine installs, `anki` on `PATH` or\nthe flatpak export on Linux). Anything else — an AppImage, a custom prefix — is\na settings field with a Test button that reports whether the launch command or\nAnkiConnect is at fault.\n\n## Cards with remote images are no longer dropped\n\nA note containing `![](https://example.com/image.png)` lost that card entirely:\nthe URL was treated as a vault attachment, failed to resolve, and the card was\nremoved from the sync without an error. Remote `http(s)` targets are now left\nalone and reach Anki as plain `<img src=\"…\">`, which Anki displays while\nonline. The file is not copied into Anki's media folder, so remote images do\nnot show up during offline review. Reported in\n[#231](https://github.com/reuseman/flashcards-obsidian/issues/231).\n\n## Cloze highlights follow the theme\n\nThe highlight behind `{{c1::…}}` and `==…==` used a fixed pale yellow with no\ntext colour, which was unreadable in dark themes. It now uses the theme's own\nhighlight and text colours, and can still be overridden with a CSS snippet.\nReported in\n[#231](https://github.com/reuseman/flashcards-obsidian/issues/231).\n\n## `.opus` audio embeds\n\n`![[recording.opus]]` is now recognised as audio and sent to Anki, which plays\nit through mpv. Suggested in\n[#227](https://github.com/reuseman/flashcards-obsidian/pull/227)."
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2026-09-06T08:55:03Z",
+   "prerelease": false,
+   "notes": "# Flashcards 2.0.1\n\nThis patch fixes AnkiConnect connection failures caused by Obsidian's browser\nCORS restrictions.\n\nFlashcards now sends AnkiConnect requests through Obsidian's native request\nAPI. Users no longer need to add `app://obsidian.md` to AnkiConnect's\n`webCorsOriginList` setting."
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2026-09-04T14:36:03Z",
+   "prerelease": false,
+   "notes": "# Flashcards 2.0\n\nFlashcards v2 is a full rewrite focused on predictable card syntax, safe Anki\nupdates, and Obsidian as the authoring source of truth.\n\n## Highlights\n\n- Create basic, reversed, cloze, reminder, heading, callout, list, fenced, and\n  atomic-note cards.\n- Keep Anki scheduling and review history when linked notes are updated.\n- Open the exact Obsidian source from the answer side of an Anki card.\n- Sync images, audio, wikilinks, Markdown, math, code, and highlights.\n- Move linked cards between compatible note types and decks without creating\n  duplicates.\n- Skip unchanged card-free notes during vault updates with a disposable local\n  index.\n- Preview and back up compatible Anki models before applying the v2 card style.\n- Check old v1 syntax with a read-only migration report.\n\n## Important changes for v1 users\n\n- Obsidian 1.13.0 or newer is required.\n- Obsidian owns the content, card type, deck, and authored tags of linked cards.\n  Editing those values in Anki is not supported; the next update restores the\n  Obsidian version.\n- V2 uses one strict syntax. It does not keep parallel legacy parsing paths.\n- Replace `#card-spaced` or `#card/spaced` with `#card-reminder`.\n- The plugin writes `^q-xxxx` anchors and a managed `flashcards` frontmatter\n  property. Do not edit them by hand.\n\nBefore updating a large vault, back it up and run **Flashcards: Check vault for\nv2 syntax migration**. Test a representative note with **Flashcards: Update\nAnki from current note** before updating the complete vault.\n\nSee the [v2 README](https://github.com/reuseman/flashcards-obsidian/blob/main/README.md),\nthe [complete syntax guide](https://github.com/reuseman/flashcards-obsidian/blob/main/docs/wiki.md),\nand the [legacy v1 branch](https://github.com/reuseman/flashcards-obsidian/tree/v1)."
+  },
+  {
+   "tag": "1.6.5",
+   "name": "1.6.5",
+   "publishedAt": "2022-10-21T12:40:36Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.6.4",
+   "name": "1.6.4",
+   "publishedAt": "2022-10-16T10:25:37Z",
+   "prerelease": false,
+   "notes": "- Support for embedded blocks\n- Allow digits in global tags\n- Allow deep nested tags (e.g. recipe/breakfast/sweet)\n- Fix bug with folder based deck name\n- Fix bug with multiple links in Anki flashcards\n- Remove brackets around links in the Anki flashcards"
+  },
+  {
+   "tag": "1.6.3",
+   "name": "1.6.3",
+   "publishedAt": "2022-03-01T11:17:39Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.6.2",
+   "name": "1.6.2",
+   "publishedAt": "2022-02-08T14:36:45Z",
+   "prerelease": false,
+   "notes": "Add option to have the deck name based on the folders name.\ne.g. If the note is in the path \"food/italian/cavatelli.md\" then the deck in Anki will be \"food::italian\""
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2022-02-08T10:10:36Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2022-02-04T22:25:44Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.6",
+   "name": "1.5.6",
+   "publishedAt": "2022-02-04T13:30:50Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.5",
+   "name": "1.5.5",
+   "publishedAt": "2022-02-03T15:17:30Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.4",
+   "name": "1.5.4",
+   "publishedAt": "2022-02-03T13:54:39Z",
+   "prerelease": false,
+   "notes": "Support for custom inline separators. This enables data view compatibility"
+  },
+  {
+   "tag": "1.5.3",
+   "name": "1.5.3",
+   "publishedAt": "2021-12-16T09:05:59Z",
+   "prerelease": false,
+   "notes": "- Add support for Obsidian hierarchical tags both for normal tags and flashcard tags\n- Fix #54 \n- Clean code"
+  },
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2021-06-26T10:14:00Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2021-06-23T20:23:36Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2021-06-23T19:38:12Z",
+   "prerelease": false,
+   "notes": "* Adds option to append ID's inline\n* Images in cards can now be stored in any folder that Obsidian recognizes"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2021-06-23T18:54:19Z",
+   "prerelease": false,
+   "notes": "- Custom default tag\n- Parse correctly $$ blocks\n- Non ASCII letters in tags\n- ID on the last line is formatted correctly"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2021-04-19T10:19:03Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2021-04-19T09:25:48Z",
+   "prerelease": false,
+   "notes": "Add support for inline reversed style by using the following syntax:\n`Question ::: Answer`"
+  },
+  {
+   "tag": "1.1.9",
+   "name": "1.1.9",
+   "publishedAt": "2021-02-20T11:00:55Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.8",
+   "name": "1.1.8",
+   "publishedAt": "2021-02-14T20:22:47Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.7",
+   "name": "1.1.7",
+   "publishedAt": "2021-02-09T10:50:42Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6",
+   "publishedAt": "2021-02-04T11:29:02Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2021-02-04T10:46:16Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2021-01-27T09:10:59Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2021-01-19T20:44:23Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2021-01-19T20:38:52Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2021-01-19T19:26:23Z",
+   "prerelease": false,
+   "notes": "- Supports for different type of global tags in any line on the text `tags: tag1, #tag2, [[tag3]]`\n- Supports for change deck of the cards that have been already created"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2020-12-22T21:44:44Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2020-12-15T20:36:25Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2020-12-15T17:00:47Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2020-12-15T15:41:13Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2020-12-12T15:17:26Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2020-12-12T15:16:42Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2020-12-12T15:14:35Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2020-12-11T17:48:36Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2020-12-11T17:30:27Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2020-12-11T16:46:01Z",
+   "prerelease": false,
+   "notes": "- ✍️ Add Inline style with **Question::Answer**"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2020-12-10T19:17:57Z",
+   "prerelease": false,
+   "notes": "- 🔗 Add **Obsidian URI** support\n- 🏷️ Now when Global tags are changed, even the tags in Anki change"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2020-12-07T21:41:58Z",
+   "prerelease": false,
+   "notes": "Add the following features:\n- 🗃️ Simple flashcards with **#card**  \n- 🎴 Reversed flashcards with **#card-reverse**  \n- 🧠 **Context-aware** mode  \n- 🏷️ Global and local **tags**  \n- 🔢 Support for **LaTeX**  \n- 🖼️ Support for **images**"
+  }
+ ]
+}

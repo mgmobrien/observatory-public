@@ -1,0 +1,694 @@
+{
+ "repo": "zhaohongxuan/obsidian-weread-plugin",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1797733563000,
+ "releases": [
+  {
+   "tag": "3.8.1",
+   "name": "3.8.1",
+   "publishedAt": "2026-12-20T02:26:03Z",
+   "prerelease": false,
+   "notes": "# 3.8.1 · 恢复书架卡片视图，修复登录窗口失效 Cookie 问题\n\n## 新增\n\n- **卡片视图**：书架页恢复「卡片」视图，工具栏图标或插件设置可在「卡片 / 封面 / 拟物书架」之间切换。卡片在封面旁显示书名、作者、标签（同步状态、图书或公众号、已读或在读）、划线与想法数量和最近阅读日期；有本地笔记的书，点击书名直接打开笔记。\n  - **文件夹卡片**：左侧最多三张封面错位叠放，最新的一本在最上；右侧是文件夹图标、名称、本数和一行书名预览。\n  - 旧版本保存的「列表」视图会自动打开为卡片视图；新安装的默认视图仍是封面。\n  - 面板很窄时，视图图标只显示当前视图，点击轮换到下一种。\n- 未恢复「按年份分组」：该设置随列表视图一起移除，卡片视图按最近阅读或书名平铺。\n\n## 修复\n\n- 登录窗口带着失效 Cookie 时不再无声关闭：先落库再校验，校验通过才关窗，并提示登录成功。\n- 失效 Cookie 不会再被误判为有效：校验响应没有书籍数据时一律按失效处理（兼容 `errCode` / `errcode` 与 `-2010` / `-2012`），只有网络异常才保留当前状态。\n\n## 升级说明\n\n- 最低要求仍为 Obsidian **1.7.2**。更新插件后重载插件或重新打开 Obsidian 即可。\n- 手动安装时只替换 `main.js`、`manifest.json` 和 `style.css` 三个运行文件，保留 `data.json`、笔记缓存及收藏 Canvas。"
+  },
+  {
+   "tag": "3.8.0",
+   "name": "3.8.0 · 新增「书墙」与拟物书架视图，书架工具栏重新设计",
+   "publishedAt": "2026-12-19T11:05:37Z",
+   "prerelease": false,
+   "notes": "# 3.8.0 · 新增「书墙」与拟物书架视图，书架工具栏重新设计\n\n![拟物书架](https://raw.githubusercontent.com/zhaohongxuan/obsidian-weread-plugin/main/docs/screenshots/3.8.0/shelf.webp)\n\n## 新增\n\n![书墙 · 书架墙](https://raw.githubusercontent.com/zhaohongxuan/obsidian-weread-plugin/main/docs/screenshots/3.8.0/wall-calendar.webp)\n\n![书墙 · 年度十本导出图](https://raw.githubusercontent.com/zhaohongxuan/obsidian-weread-plugin/main/docs/screenshots/3.8.0/export-top10.webp)\n\n- **书墙标签页**：微信读书页面新增「书墙」，也可执行命令「打开微信读书书墙」。按读完时间展示每年读完的书，点击封面在页面内打开书籍详情。\n  - **书架墙**：12 个月份各一组悬浮书架，封面保持原图比例立在搁板上；支持正序 / 倒序（工具栏图标切换）。\n  - **年度十本**：阅读时长最长的十本书，第 1 名大封面，2–10 名三列排行，标题下显示署名。\n  - **全部年份**：年份下拉框可选「全部年份」，书架墙按年分组，年度十本变为「历年十本」。\n- **导出图片**：按面板当前的布局和列数导出（所见即所得），至少 1080px 宽、2 倍清晰度。可保存图片、复制图片或保存到笔记库。\n- **分享设置**：导出时可切换阅读时长、署名和 OBSIDIAN WEREAD 标识；背景可选云白、墨绿（默认）、酒红或自定义背景色与文字色。插件设置新增「分享设置」分组。\n\n- **拟物书架视图**：书架页可在「封面」与「拟物书架」两种视图间切换（工具栏图标或插件设置）。书立在带透视的悬浮隔板上，书单显示为立体收纳盒，整个页面使用统一的墙面色并跟随浅色 / 深色主题。\n\n## 书架变更\n\n![书架封面视图与单行工具栏](https://raw.githubusercontent.com/zhaohongxuan/obsidian-weread-plugin/main/docs/screenshots/3.8.0/cover.webp)\n\n- **单行工具栏**：统计（书籍数、笔记数、同步时间）在左，搜索、筛选、排序、视图、同步历史和同步图标在右。搜索为图标，点击或按 `/` 展开，Esc 收起。\n- **筛选面板**：四个下拉框合并为一个「筛选」按钮，面板按阅读状态、同步状态、类型、分类分组；启用后按钮显示数量，统计区显示「筛选出 N 本」。\n- **移除列表视图**及仅列表视图使用的「按年份分组」；已保存的列表视图会自动打开为封面视图。\n- 封面视图不再显示封面下方书名和书单名称，移除「封面视图显示书名」设置；名称保留在悬停提示中。\n\n## 改进\n\n- 书墙数据缓存 24 小时：书架和未读完书籍的进度在有效期内直接复用，读完的书一直沿用，手动刷新才重新读取。缓存位于插件目录 `reading-wall-cache/`，只含书籍元数据与时间，不含 API Key、Cookie 或笔记。\n- 同步黑名单（黑名单模式）中的书不会出现在书墙与导出图片中。\n- 微信读书接口返回 401 / 403 / 429 时显示中文提示（API Key 失效、请求过于频繁），并立即停止本批剩余请求，不再逐本重试。\n\n## 升级说明\n\n- 最低要求仍为 Obsidian **1.7.2**。更新插件后重载插件或重新打开 Obsidian 即可。\n- 手动安装时只替换 `main.js`、`manifest.json` 和 `style.css` 三个运行文件，保留 `data.json`、笔记缓存及收藏 Canvas。\n- 书墙只读取数据，不会修改已同步的笔记或收藏。"
+  },
+  {
+   "tag": "3.7.1",
+   "name": "3.7.1 · 适配微信读书 Skill 1.0.7，修复无有效 Cookie 时仍同步公众号",
+   "publishedAt": "2026-12-18T04:13:59Z",
+   "prerelease": false,
+   "notes": "# 3.7.1 · 适配微信读书 Skill 1.0.7，修复无有效 Cookie 时仍同步公众号\n\n## 修复\n\n- 微信读书 Agent Gateway 现要求 Skill 1.0.7，插件上报的 Skill 版本已更新，书架、笔记和阅读统计恢复正常。\n- 修复未扫码登录（只填 API Key，或 Cookie 已失效）时，设置页「同步公众号内容」显示为关闭，但同步仍会处理公众号的问题：没有有效 Cookie 时一律过滤公众号，书架列表和手动选书弹窗同步生效。已同步的公众号笔记不会被删除。\n\n## 新增\n\n- 新增 `scripts/syncWereadSkill.mjs` 和每日运行的 `weread-skill-watch` 工作流：发现官方 Skill 新版本时自动检查插件所用接口是否仍存在，兼容则提交升级 PR，不兼容则创建 issue。\n\n## 升级说明\n\n- 最低要求仍为 Obsidian **1.7.2**。更新插件后重载插件或重新打开 Obsidian 即可。\n- 手动安装时只替换 `main.js`、`manifest.json` 和 `style.css` 三个运行文件，保留 `data.json`、笔记缓存及收藏 Canvas。"
+  },
+  {
+   "tag": "3.7.0",
+   "name": "3.7.0",
+   "publishedAt": "2026-12-01T23:33:18Z",
+   "prerelease": false,
+   "notes": "## 分享卡片\n\n- 新增「素纸」模板：米白纸纹呈现书摘，适合打印书摘风格。\n- 四个模板均可独立勾选页眉、封面、署名、书名、作者、章节和日期；长内容自动延长卡片，不截断原文。\n- 新增字体选择：除内置宋体、黑体、楷体外，可导入本机 TTF / OTF / WOFF / WOFF2 字体文件，或在设备支持时浏览系统字体。\n  - 系统字体列表按家族保留常规字形，自动过滤等宽、粗体和斜体等变体。\n  - 最近使用的 8 款字体置顶显示，下次分享自动沿用上次选择的字体，导入的字体文件缓存在本机。\n- 新增「正文字号」调节：75%–150%（每档 5%），四种模板默认统一为 46 px；预览、保存和复制使用同一张图片。\n- 「保存图片」和「复制图片」按钮增加图标；移除「保存到笔记库」入口及其附件写入逻辑。\n\n## 阅读器\n\n- 打开网页阅读器时检测阅读器会话中的微信登录态。登录失效时提示可能在部分书籍（尤其是导入的书）看到「无法打开该书籍」，并引导重新扫码登录，避免静默退化为游客模式。\n- 新增命令「刷新微信读书登录状态」：把阅读器里扫码后的登录 Cookie 同步回插件。\n- 新增命令「重置微信读书阅读会话」：清空阅读器登录/游客缓存后重新加载。\n- 设置页新增「阅读器登录状态」分组，提供上述两个操作。\n- 打开原文失败时追加检查登录状态的提示。\n\n## 兼容性\n\n- 最低 Obsidian 版本保持 1.7.2。\n\n## 升级提示\n\n更新后请重新加载插件（或重启 Obsidian）。若阅读微信读书网页时提示登录失效，请在设置中重新扫码登录，或使用「刷新登录状态 / 重置阅读会话」。"
+  },
+  {
+   "tag": "3.6.0",
+   "name": "3.6.0 · 笔记缓存增量更新、失败原因可见与阅读器修复",
+   "publishedAt": "2026-11-23T12:12:38Z",
+   "prerelease": false,
+   "notes": "# 3.6.0 · 笔记缓存增量更新、失败原因可见与阅读器修复\n\n## 新功能\n\n- **今日阅读时长显示“上次耗时”**：笔记刷新完成后，状态栏展示本轮刷新耗时（毫秒 / 秒 / 分秒），便于了解刷新快慢。\n- **同步失败原因可查看**：状态栏在存在未完整同步的书籍时变为可点击，弹出「笔记未完整同步」列表，逐本显示书名与具体原因（划线/想法请求失败、接口错误码、分页未取完、数据缺失、数量不足），并提供「重新同步」按钮。\n- **今日时长小字提示**：阅读时长卡片下新增说明「微信统计有延迟，稍后会自动更新」。\n\n## 优化\n\n- **缓存改为增量更新**：是否重新拉取一本书的划线/想法，仅依据 **划线数 / 想法数 / 书签数** 判断，忽略「最后阅读时间」等字段。只读书、只是阅读进度变化不再触发整本书的全量重取，刷新更快、请求更少。\n- **今日阅读时长自动更新**：今日视图每分钟自动重新获取阅读时长，微信读书统计结算补齐后无需手动刷新即可更新。\n- **公众号过滤**：在仅配置 API Key、无有效 Cookie（V1 通道不可用）时，自动跳过公众号（`book.type === 3`）——不再每轮请求注定失败的接口、也不再计入失败列表；登录 Cookie 后自动恢复。\n- **刷新性能**：修复刷新时对每本书都全量重排/重渲染全部笔记导致的卡顿。数百本书的增量刷新由十几秒降至约 1 秒以内（进度节流 + 结束时一次性组装）。\n\n## 修复\n\n- **Web 阅读器白屏**：修复恢复视图时（`setState` 早于 `onOpen`）对尚未挂载/未 dom-ready 的 `<webview>` 调用 `executeJavaScript` 同步抛错导致的半个白屏。改为 webview 就绪后再执行，并对同步异常兜底。\n- **界面**：移除“今日划线/今日想法”下方的“部分书籍加载失败，当前为部分结果”提示。\n\n## 内部\n\n- 新增 `journalSourceFailureReason()` 统一给出失败原因，`journalSourceComplete()` 作为其布尔包装，二者判定口径一致。\n- 刷新诊断日志（`console.debug`）输出本次「复用 / 重取 / 跳过公众号 / 失败 / 耗时」及笔记本列表分页耗时，便于排查。\n\n## 升级说明\n\n- 最低要求仍为 Obsidian **1.1.9**（manifest `minAppVersion` 1.7.2 未变）。\n- 更新插件后重载插件或重新打开 Obsidian 即可。\n- 手动安装时只替换 `main.js`、`manifest.json` 和 `style.css` 三个运行文件，保留 `data.json`、笔记缓存及收藏 Canvas。使用 iCloud 同步的设备请等待插件文件同步完成后再重新打开 Obsidian。\n\n## 验证\n\n- 类型检查（`tsc --noEmit`）与构建（`npm run build`）通过；`npm run lint` 0 错误。\n- 完整 **362** 项自动化测试通过，0 项失败（含真实 Chrome UI 回归）。\n- Release 产物校验：`manifest.json` 版本 `3.6.0`；ZIP 内 `main.js`/`manifest.json`/`style.css` 与扁平下载逐字节一致（SHA-256 校验一致）。\n\n[完整变更](https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/3.5.3...3.6.0)"
+  },
+  {
+   "tag": "3.5.3",
+   "name": "3.5.3 · 修复商店审查报错并补齐官方 lint",
+   "publishedAt": "2026-11-18T13:34:19Z",
+   "prerelease": false,
+   "notes": "# 3.5.3 · 修复商店审查报错并补齐官方 lint\n\n## 修复\n\n- 移除 `manifest.json` 中的非法字段 `requestUrl`，修复社区插件审查提示「Manifest contains unknown fields — requestUrl」。该字段并非 manifest 合法字段（Obsidian 提供的是同名 API 函数，无需在 manifest 中声明）。\n- 模板编辑器左侧说明面板不再直接赋值 `innerHTML`，改用 `sanitizeHTMLToDom()` + `appendChild()` 渲染，修复审查提示「Unsafe assignment to innerHTML」（`src/components/templateEditorWindow.ts`）。\n- 修复若干 `no-misused-promises` 隐患：对 hydration / inflight / persistence / loading 等 Promise 使用显式 `!== undefined/null` 判断，异步事件与定时器回调改为 `void (async () => {})()` 包装。\n\n## 工具链\n\n- `eslint-plugin-obsidianmd` 升级至 **0.6.0**，`eslint.config.mjs` 改用官方 `recommended` 规则集。本地 `npm run lint` 即可检出 manifest 非法字段（`obsidianmd/validate-manifest`）与不安全 HTML 赋值（`no-unsanitized/property`、`@microsoft/sdl/no-inner-html`），与商店扫描口径对齐。\n- 补齐测试所需的 `yaml` 开发依赖（依赖树刷新后不再作为传递依赖存在）。\n\n## 升级说明\n\n- 最低要求仍为 Obsidian **1.1.9**。更新插件后重载插件或重新打开 Obsidian 即可。\n- 手动安装时只替换 `main.js`、`manifest.json` 和 `style.css` 三个运行文件，保留 `data.json`、笔记缓存及收藏 Canvas。使用 iCloud 同步的设备请等待插件文件同步完成后再重新打开 Obsidian。\n\n## 验证\n\n- 类型检查（`tsc --noEmit`）与构建通过；`npm run lint` 0 错误。\n- 完整 348 项自动化测试通过，0 项跳过（含真实 Chrome UI 回归）。\n- Release 产物校验：`manifest.json` 版本 `3.5.3`、无 `requestUrl`；ZIP 内 `main.js`/`manifest.json`/`style.css` 与扁平下载逐字节一致。\n\n[完整变更](https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/3.5.2...3.5.3)"
+  },
+  {
+   "tag": "3.5.1",
+   "name": "3.5.1 · 修复微信读书 Skill 版本校验",
+   "publishedAt": "2026-11-17T23:41:15Z",
+   "prerelease": false,
+   "notes": "# 3.5.1 · 修复微信读书 Skill 版本校验\n\n## 修复\n\n- 修复使用 API Key 同步书架时提示「微信读书接口要求 Skill 1.0.6，请更新微信读书插件后重试」的问题。插件向微信读书 Agent Gateway 上报的 Skill 版本已更新为 1.0.6。\n- 本地部署脚本只更新 `main.js`、`manifest.json` 和 `style.css`，避免清理插件目录中的配置与缓存。\n\n## 升级说明\n\n- 最低要求仍为 Obsidian **1.1.9**。更新插件后重载插件或重新打开 Obsidian，再尝试同步书架。\n- 手动安装时只替换三个运行文件，保留 `data.json`、笔记缓存及收藏 Canvas。使用 iCloud 同步的设备请等待插件文件同步完成后，再重新打开 Obsidian。\n\n## 验证\n\n- 类型检查和构建通过；完整 348 项自动化测试通过，0 项跳过。\n- 已通过本地部署验证两个安装目录的运行文件与构建产物一致。\n\n[修复 PR #517](https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/517)"
+  },
+  {
+   "tag": "3.5.0",
+   "name": "3.5.0 · 阅读分享卡片",
+   "publishedAt": "2026-11-11T11:53:44Z",
+   "prerelease": false,
+   "notes": "## 阅读分享卡片\n\n- 在今日、回顾、那年今日、旧句重逢、收藏及书籍详情中，通过分享图标生成阅读卡片，支持个人/热门划线、想法与个人/社区书评。\n- 提供「纸间 / 书封 / 夜读」三种模板，默认纸间；展示完整正文、图书封面和来源，长内容自动延长。\n- 新增「复制图片」，可将当前 PNG 预览直接粘贴到支持图片的应用；也可下载图片、保存到笔记库，或在支持的设备上调用系统分享。\n- 分享卡片左上角统一为「分享此刻」，右上角为 OBSIDIAN WEREAD；书名、作者、章节与日期采用更清晰的分层排版。\n\n## 全局署名与体验修复\n\n- 在「设置 → Weread → 书架设置 → 分享署名」配置全局署名，自动保存，重载后保留；弹窗修改后立即关闭也不会丢失最后输入。\n- 清空自定义署名后使用微信读书账号昵称，不修改原账号信息；保存失败时明确提示并支持重试。\n- 修复整理笔记进度更新时重复重建图标控件导致的闪烁，保留已显示的笔记卡片与操作状态。\n\n最低支持 Obsidian **1.1.9**，同时支持桌面端和移动端。\n\n安装包提供 `main.js`、`manifest.json`、`style.css` 与完整 ZIP。手动更新时仅替换运行文件，保留插件配置、缓存及收藏 Canvas。\n\n验证：完整 **348 项测试**通过；手机/平板 WebKit、原生分享入口与署名设置落盘/重载恢复均已验收。\n\n完整变更：[3.4.2 → 3.5.0](https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/3.4.2...3.5.0)。"
+  },
+  {
+   "tag": "3.4.2",
+   "name": "3.4.2 · 修复回顾笔记收藏",
+   "publishedAt": "2026-11-10T11:39:35Z",
+   "prerelease": false,
+   "notes": "# 3.4.2 · 修复回顾笔记收藏\n\n## 修复\n\n- 修复「那年今日」等入口点击收藏时提示「收藏数据包含不支持的字段」的问题，涵盖带书籍类型信息的图书和公众号划线。\n- 收藏快照排除仅用于回顾筛选的运行时分类字段，保留原笔记缓存中的分类信息；现有收藏格式保持兼容，无需迁移或重建收藏。\n- 继续严格拒绝未知字段，保留原生 Canvas 中手动编辑的内容、节点、连线及布局。\n\n## 验证\n\n- 新增真实笔记解析到收藏持久化的回归，覆盖收藏、重启读取、取消、恢复与未知字段保护；全量 333 项测试通过。\n- 已在原生 Obsidian 中使用真实「那年今日」缓存笔记与隔离存储验证修复，原收藏画布和配置保持不变。\n\n## 升级说明\n\n- 最低要求仍为 Obsidian **1.1.9**。\n- 升级后重载插件或重新打开 Obsidian。使用 iCloud 的设备请等待插件文件同步完成后，再完全退出并重新打开 Obsidian。\n- 原有收藏、手动布局、笔记缓存及配置保留。\n\n[完整变更](https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/3.4.1...3.4.2) · [修复 PR #510](https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/510)"
+  },
+  {
+   "tag": "3.4.1",
+   "name": "3.4.1 · 移动端阅读与回顾体验",
+   "publishedAt": "2026-11-08T13:48:50Z",
+   "prerelease": false,
+   "notes": "# 3.4.1 · 移动端阅读与回顾体验\n\n## 移动端阅读\n\n- iOS、iPadOS、Android 返回原文和详情阅读固定通过 deeplink 打开微信读书 App；保留有效的书籍、章节与划线定位。缺少有效位置时打开 App 中的对应书籍。\n- 设置页明确移动端固定 App 入口，并禁用网页选项；不会覆盖桌面端保存的阅读偏好。\n\n## iPad 图标按钮\n\n- 为刷新、复制、星标、排序、统计时段与图表切换、收藏工具栏和详情中的纯图标按钮补齐 Obsidian 标准按钮语义，避免原生平板内边距将 SVG 挤成零宽。\n- 已在真实 WebKit 与原生 Obsidian 平板样式下验证；若升级后仍不显示，应核对设备实际加载的插件版本与样式。\n\n## 书架与回顾\n\n- 原书架布局增加官方一级分类下拉筛选，保留同步与历史入口；设置统一放在顶部 Tab 栏最右侧。\n- 书架封面基准尺寸缩小 20%，保持比例并收紧横纵间距；列表、纯封面与文件夹预览同步收紧，不新增滑动条。\n- 旧句重逢支持快捷屏蔽整本书／公众号，可在设置恢复；增加是否包含公众号的持久开关，今日与回顾共用。\n- 「那年今日」按年份分组，保留排序、筛选、笔记操作与统一分页。\n\n## 升级说明\n\n- 最低要求仍为 Obsidian **1.1.9**；保留原有配置、笔记缓存和收藏画布。\n- iCloud 多设备使用时，等待插件文件同步完成后重载插件；设备仍运行旧代码时，磁盘文件更新不会自动替换已加载的插件实例。\n\n[完整变更](https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/3.4.0...3.4.1)"
+  },
+  {
+   "tag": "3.4.0",
+   "name": "3.4.0 · 阅读工作台与精准原文定位",
+   "publishedAt": "2026-11-07T13:49:13Z",
+   "prerelease": false,
+   "notes": "# 3.4.0 · 阅读工作台与精准原文定位\n\n本次更新统一原文阅读入口，改进收藏卡片、书籍详情与阅读统计，并更新 README 的原生界面截图。包含 3.3.1 已发布的同步可靠性、章节评论标题和兼容性修复。\n\n## 原文阅读与定位\n\n- 今日、回顾、收藏和书籍详情遵循「阅读入口」设置：网页版使用配置的标签页或独立窗口，App 使用 deeplink。\n- 修复章节较深处的划线只打开章节开头的问题。定位以实际阅读正文或 Canvas 已绘制文字为依据，不再把笔记侧栏或隐藏预排版里的文字误判为成功。\n- 支持横向翻页与纵向阅读，定位成功后自动收起笔记列表，让目标正文直接可见。\n- 同章切换划线会重新定位；新请求或关闭阅读器会取消旧查找。无法确认精确位置时明确提示，保留笔记列表供手动选择。\n\n## 更紧凑的阅读工作台\n\n- 收藏卡片采用瀑布流，长短摘录紧密衔接，窗口、字体或内容变化后自动重排。\n- 卡片渐变进一步变浅，加入分散的柔和色相；同一条收藏保持稳定配色，搜索或排序时不跳色。\n- 收藏搜索框加宽并自适应，图标计数展示收藏条数与去重书籍数，随搜索结果更新。\n- 书籍详情的划线与笔记数量移到封面下方；「去阅读」「本地笔记」「刷新」「同步笔记」使用图标加文字。\n- 统计热力图缩为紧凑小格，宽屏下阅读时长图表与时长榜并排，窄屏上下排列。\n- 主功能 Tab 使用图标与文字，今日/回顾头部和操作区更紧凑，笔记时间显示到时分，并支持按时间正反序浏览。\n\n## 收藏画布目录\n\n- 新增「收藏画布保存目录」，默认笔记库根目录，可配置笔记库内的相对目录。\n- 迁移前校验并保存原生草稿；目标已有收藏数据时停止，不覆盖。旧文件和迁移原件保留，支持校验后的安全重试。\n- 收藏继续独立于登录和笔记缓存，不会因退出登录、清理缓存或远端变化而自动删除。\n\n## 升级与安装\n\n- 最低要求仍为 **Obsidian 1.1.9**。\n- 升级前建议备份笔记库，特别是收藏画布、对应备份和迁移原件。切换收藏目录前，请先保存并关闭已打开的画布。\n- 使用发布 ZIP，或下载 `main.js`、`manifest.json`、`style.css` 放入插件目录；保留原有配置与缓存，不要将 `style.css` 改名。\n- 插件保持微信读书到 Obsidian 的单向同步，不会把本地笔记修改反向写回微信读书。\n\n## 验证\n\n- 合入主分支后，完整自动测试 **282/282 通过**，无失败、无跳过。\n- TypeScript 检查、生产构建、lint 和版本一致性检查通过。\n- 真实 Chrome 验证收藏瀑布流、缩放与响应式布局、稳定配色、详情操作及统计热力图；原生 Obsidian 验证深处划线定位、侧栏收起及收藏文件完整性。\n\n[完整变更](https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/3.3.1...3.4.0)"
+  },
+  {
+   "tag": "3.3.1",
+   "name": "3.3.1 · 同步可靠性与笔记修复",
+   "publishedAt": "2026-11-07T09:59:01Z",
+   "prerelease": false,
+   "notes": "本次为 **3.3.0 的修复更新**，合入两批已验证修复（#502、#503）。\n\n## 同步结果更准确\n\n- 只有笔记实际保存成功才计入更新数量；渲染、YAML 解析、创建或修改文件失败会明确计为失败。\n- 同步日志默认显示失败和取消的任务，并保留具体书名、bookId、失败阶段及原始原因，便于定位反复出现的异常书籍。\n- 单本同步不再吞掉异常，界面会进入错误处理流程。\n- 等待 Daily Notes 实际写入结束；日记处理期间收到取消信号时停止后续处理，保留已保存的书籍结果。\n\n## 笔记与兼容修复\n\n- 章节评论缺少标题时，使用已经获取的目录按章节 UID 补齐；保留已有标题，同章节后续的非空标题也可用于回填，无需新增接口请求。\n- API Key 校验请求失败或返回空结果时，不再误显示为有效。\n- 改善旧版 WebKit 兼容性：笔记标签转换不再使用旧引擎无法解析的正则后行断言，转换行为保持一致。\n\n## 升级说明\n\n- 最低要求仍为 **Obsidian 1.1.9**，延续 3.3.0 的 Canvas 收藏兼容要求。\n- 本次提高错误可见性，不会自动修补用户自定义模板中的无效 YAML；没有可匹配数据时也不会编造章节名。\n- HTTP 499 的具体网络/上游原因仍需对应环境核查；旧语法兼容性已由自动回归验证，尚无真实 iPadOS 16.0 设备验收结果。\n\n## 验证\n\n- 完整自动测试 **224/224 通过**，无失败、无跳过。\n- TypeScript 检查、生产构建和版本一致性检查通过，浏览器交互回归通过。\n\n[完整变更](https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/3.3.0...3.3.1)"
+  },
+  {
+   "tag": "3.3.0",
+   "name": "3.3.0 · 收藏画布：书籍封面与紧凑句子",
+   "publishedAt": "2026-11-07T06:14:36Z",
+   "prerelease": false,
+   "notes": "收藏画布现在按书籍组织句子：书籍展示封面和本地笔记入口，句子卡片更紧凑，减少重复信息与交叉连线。\n\n## 书籍封面卡片与本地笔记\n\n- 每本书使用一张封面卡片，集中展示封面、书名和作者，不直接嵌入本地文件预览。\n- 按微信读书 bookId 匹配已同步的本地笔记，仅在找到唯一匹配时显示「打开本地笔记」链接。\n- 没有本地笔记或匹配存在歧义时，不显示跳转链接。后续同步、重命名或删除笔记后，在下一次打开或保存画布时更新关联。\n- 链接支持中文、空格和特殊文件名，保留笔记库相对路径，不改写本地书籍 Markdown。\n\n## 更清晰、紧凑的画布\n\n- 只自动连接「书籍 → 句子」，不再把每本书连接到「我的收藏」说明节点；已有的插件根连线会清理，手工添加的连线保留。\n- 句子不再重复显示图书封面，保留正文和出处。\n- 新句子卡片默认宽 360px，高度按内容在 160–280px 之间调整。旧默认大卡片同步收紧，手动调整过的尺寸和位置保留。\n- 删除书籍卡片不会取消其句子收藏；删除句子卡片仍会同步取消对应星标。\n\n## 兼容迁移与数据保护\n\n- 兼容旧的平铺收藏画布，保留句子来源、正文修改、手动图片、颜色、布局和自定义内容。\n- 首次层级升级前，会额外保存一份 `favorites.before-book-graph.*.canvas` 原始画布归档；后续普通保存不会轮换这份原件。\n- 保留原生待保存草稿合并、外部修改检查、串行写入和读回验证。\n- 本次画布管理元数据升级为 schema 2。旧版插件遇到新格式会只读保护，请使用 3.3.0 或后续版本继续管理收藏。\n\n## 升级与验证\n\n- 需要 **Obsidian 1.1.9 或更新版本**，并启用内置 Canvas 插件。\n- 可通过插件市场更新，或下载下方安装包。升级前建议备份笔记库，包含 `WereadData/favorites`。\n- 完整自动测试 **172/172 通过**；TypeScript、生产构建，以及本机原生 Obsidian 的封面、链接点击、连线清理和紧凑尺寸验证均通过。\n\n[完整变更](https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/3.2.0...3.3.0)"
+  },
+  {
+   "tag": "3.2.0",
+   "name": "3.2.0",
+   "publishedAt": "2026-11-07T04:31:18Z",
+   "prerelease": false,
+   "notes": "回顾页现在可以在笔记区域内滚动，某一天笔记很多时，日历和搜索区域不会再被长列表一起撑高。\n\n## 回顾页局部滚动\n\n- 当日笔记与继续加载按钮位于独立滚动区域，高度随可视窗口调整，兼顾桌面和窄屏。\n- 日历、搜索与日期标题位于滚动区域外，便于切换和定位。\n- 刷新笔记、缓存更新、继续加载以及收藏状态变化时，保留笔记区域的滚动位置。\n- 切换日期、搜索条件或划线/想法类型后，列表回到顶部。\n- 支持键盘滚动与可访问区域标签；少量笔记和空列表保持自然高度。\n\n## 版本与升级\n\n- 本次按 minor 版本发布为 **3.2.0**，包含 3.1.0 的划线收藏、原生 Canvas、同页书籍详情和旧句排除设置。\n- 最低要求仍为 **Obsidian 1.1.9**；收藏画布需要启用内置 Canvas 插件。\n- 本次更新保留现有笔记、收藏和设置，不需要重新整理全部笔记缓存。\n\n验证：完整自动测试 142/142 通过，TypeScript、生产构建及桌面/窄屏浏览器交互回归通过。"
+  },
+  {
+   "tag": "3.1.0",
+   "name": "3.1.0",
+   "publishedAt": "2026-11-07T04:18:47Z",
+   "prerelease": false,
+   "notes": "# 3.1.0\n\n本次更新带来个人划线收藏、原生 Canvas 收藏画布、同页书籍详情，以及可配置的「旧句重逢」书籍排除规则。\n\n## 划线收藏与原生 Canvas\n\n- 在今日、回顾、那年今日、旧句重逢和书籍详情中，点击个人划线旁的星标即可收藏。\n- 新增「收藏」Tab，支持卡片/列表切换、正文与书籍信息搜索、按收藏或划线时间排序、分批浏览和取消后的限时撤销。\n- 收藏保存正文、书名、作者、章节与来源快照；清理笔记缓存、退出登录或原划线变化后仍保留。\n- 收藏直接存入笔记库 `WereadData/favorites/favorites.canvas`。可打开同一份原生画布查看封面、编辑正文、调整布局；原生卡片修改与删除会更新收藏列表和星标。\n- 保存时保留用户调整过的位置、尺寸、颜色、连线和自由节点；已有 JSON 收藏自动迁移，并保留原文件与备份。\n\n## 同页书籍详情\n\n- 从书架等入口进入详情时，在当前微信读书页面内打开，通过面包屑返回，保留原页面的筛选、滚动和焦点。\n- 延续 3.0 的页面风格，重新整理书籍信息、阅读进度、章节划线及四个内容 Tab。\n- 详情中的个人划线可直接收藏，和其他入口共享收藏状态；保留原文跳转、复制和明确的笔记同步操作。\n\n## 旧句重逢排除书籍\n\n在「设置 → Weread → 书架设置 → 旧句重逢排除书籍」选择不参与重逢的书籍。\n\n- 支持按书名或作者搜索、多选、清空选择与保存/取消。\n- 保存后立即应用到今日和回顾，首次选句、「换一句」「换一本」均遵守排除规则。\n- 普通笔记浏览、日历与收藏继续保留；取消勾选后可恢复参与。\n\n## 体验与数据保护\n\n- 今日划线和想法将数值与加载状态分开显示，统计中和部分失败使用独立的小字提示。\n- 收藏写入包含外部修改检查、原生待保存内容合并、读回验证与备份保护；不兼容的格式保持只读。\n- 修复收藏画布被删除或改名后，旧备份可能自动恢复并使已取消收藏重新出现的问题。主文件缺失时保护现有数据，仅在实际 JSON 语法损坏或截断时尝试备份恢复。\n- README 更新了功能介绍，并加入真实阅读数据的界面截图。\n\n## 升级说明\n\n- **需要 Obsidian 1.1.9 或更新版本，并启用内置 Canvas 插件。**\n- 升级前建议备份笔记库；收藏属于当前笔记库，手动备份时请包含 `WereadData/favorites`。\n- 插件保持从微信读书到 Obsidian 的单向同步。收藏不修改已同步的书籍 Markdown，也不向微信读书反向写回修改。\n- 多设备离线同时编辑同一份收藏画布仍可能产生同步冲突；检测到外部修改时会重新加载并提示重试。\n\n可通过插件市场更新，或下载下方安装包手动安装。"
+  },
+  {
+   "tag": "3.0.0",
+   "name": "3.0.0",
+   "publishedAt": "2026-11-06T14:26:59Z",
+   "prerelease": false,
+   "notes": "3.0.0 将「今日、书架、回顾、统计」整合到同一个微信读书页面，新增日常阅读与笔记回顾功能，并更新书架和统计的展示方式。\n\n## 统一阅读入口\n\n- 顶部固定提供 **今日 / 书架 / 回顾 / 统计** 四个 Tab，切换时复用当前页面。\n- 各面板首次打开时加载，切回来保留筛选、浏览和滚动状态。\n- 命令面板中的入口也会优先复用微信读书页面。\n\n## 新增「今日」与「回顾」\n\n- **今日数据**：查看当日阅读时长、划线和想法数量。\n- **今天翻开的书**：按书架中的最近阅读时间展示当天最近阅读的三本书，支持继续阅读。\n- **旧句重逢**：从往日划线中随机重读，支持「换一句」「换一本」。\n- **今天留下的痕迹**：用独立卡片整理当天的划线和想法。\n- **笔记回顾**：通过月历浏览笔记创建历史，查看「那年今日」，并按划线、想法及关键词筛选。\n- 笔记卡片的日期后新增 **原文跳转** 和 **复制正文** 图标；复制保留正文换行。\n\n回顾日历反映笔记的创建日期，不代表完整的阅读轨迹。\n\n## 真实书架与笔记本模式\n\n- 默认使用 **书架模式**，展示电子书和文件夹，包含尚无笔记的书籍。\n- 文件夹与独立书籍混排，共用标题或最近阅读排序；文件夹中的书不在根目录重复展示。\n- 调整封面间距，支持列表与纯封面视图。\n- 在 **设置 → Weread → 书架设置 → 书架展示模式** 中，可切换到 **笔记本模式**，查看有笔记的书籍和本地同步状态。\n\n## 阅读统计与书籍详情\n\n- 更新周、月、年及累计统计的概览、交互时长图和书籍排行。\n- 周、月视图新增阅读节奏：连续阅读天数、峰值日期和活跃天数。\n- 分类偏好改为时长与占比条形图；出版方和偏好作者在右栏排列。\n- 放大热力图格子，月份显示为 1–12；窄屏可在卡片内横向浏览。\n- 修复历史月份缓存不完整后无法继续补全的问题。\n- 增强书籍详情中的 App 跳转和网页版章节定位，支持从已同步笔记恢复本地划线与热门划线。\n- 修复本地回退遗漏多行划线、无法识别官方主题链接，以及仅有热门划线时仍显示错误页的问题。\n\n## 缓存与接口改进\n\n- 今日与回顾共享 JSON 笔记缓存，无需数据库。首次准备缓存时显示进度，之后复用已有内容。\n- 默认每天校验一次，可在设置中改为每天两次；划线和想法数量未变化时复用详情，也可通过「刷新笔记」立即校验。\n- 网络失败或部分书籍加载失败时保留已有笔记；切换账号时隔离缓存和过期请求。\n- 适配新版微信读书 Agent 接口，完善笔记本与想法分页及升级提示。\n- 配置 API Key 后，个人接口失败会明确报错，避免回退到其他 Cookie 账号的数据。\n\n## 升级说明\n\n- 沿用已有 API Key、同步目录和模板设置。新增浏览功能不会改写已同步的 Markdown 笔记。\n- 已有用户可在 Obsidian 的第三方插件页面检查更新。\n- 手动安装可下载 **obsidian-weread-plugin-3.0.0.zip**；也可下载 **main.js、manifest.json、style.css** 三个文件，替换插件目录中的对应文件，保留原有配置文件。\n- 网页阅读的窗口模式按章节打开；精确划线定位使用标签页模式，并取决于微信读书网页的支持情况。\n- 官方旧模板未记录部分共读划线的个人归属；离线回退时，这类无法确认归属的记录只展示在热门划线中。\n\n相关变更：[#497](https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/497)、[#494](https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/494)、[#495](https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/495)、[#486](https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/486)。"
+  },
+  {
+   "tag": "2.3.0",
+   "name": "2.3.0",
+   "publishedAt": "2026-09-06T02:44:33Z",
+   "prerelease": false,
+   "notes": "## 🎉 Minor Release - 书架纯封面视图\n\n**版本升级:** 2.2.0 → 2.3.0\n\n### ✨ 新增功能\n\n#### 1. 📚 书架「纯封面视图」\n- **封面平铺展示**：隐藏文字详情，仅以 3:4 竖版封面多列平铺，一屏可展示更多书\n- **不按年份分组**：封面视图下忽略年份分组，封面连续排列\n- **悬浮操作保留**：鼠标悬浮封面时，右上角仍显示原有的同步 / 删除 / 阅读等操作图标\n- **点击交互**：点击封面打开书籍详情\n\n#### 2. 🔄 视图一键切换\n- **工具栏新增切换按钮**：书架工具栏图标在「列表视图（封面+详情）⇄ 纯封面视图」间一键切换\n- **选择持久化**：视图模式保存为设置，重新打开书架保持上次选择\n\n#### 3. ⚙️ 新增书架设置项\n- **书架默认视图**：设置书架页默认以列表还是纯封面展示\n- **封面视图显示书名**：开关控制纯封面视图下是否在封面下方展示书名\n\n#### 4. 📱 移动端适配\n- 封面视图在窄屏下自适应收窄列数，封面圆角随尺寸收敛（`.is-mobile`）\n\n### 🔧 主要改动文件\n- `src/components/wereadBookshelf.ts` — 封面视图渲染 + 工具栏切换\n- `src/settings.ts` / `src/settingTab.ts` — 新增书架视图相关设置项\n- `style.css` — 封面网格 / 卡片 / 移动端样式"
+  },
+  {
+   "tag": "2.2.0",
+   "name": "2.2.0",
+   "publishedAt": "2026-07-18T14:03:05Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2026-06-12T14:26:40Z",
+   "prerelease": false,
+   "notes": "## 📋 微信读书 Obsidian 插件 v2.1.0\n\nv2.0.0 引入了 API Key 认证后，社区反馈了一些边界问题 — 公众号同步静默失败、Cookie 状态不可见、热门划线在某些场景下不完整。v2.1.0 针对性修复了这些问题，并做了主题架构清理。\n\n---\n\n### 🏷️ 公众号内容强制走 Cookie V1 接口\n\nV2 Agent API 不覆盖公众号类型内容（`bookType === 3`），之前仅配 API Key 的用户同步公众号时静默失败，错误提示也不明确。\n\n- `getNotebookHighlights` / `getNotebookReviews` / `getChapters` 新增 `isArticle` 参数\n- `bookType === 3` 时跳过 V2、直接走 Cookie V1 接口\n- 公众号数据获取失败时显示专门的错误提示，引导用户检查 Cookie\n\n### 🔐 Cookie 登录状态可见\n\n设置页之前看不出 Cookie 是否有效、有哪些功能依赖它。\n\n- API Key 输入框旁新增 🍪 **Cookie 状态图标**（绿色有效 / 红色失效）\n- Cookie 失效时显示 **扫码登录** 按钮，有效时显示 **注销** 按钮\n- **同步公众号内容** 开关在无 Cookie 时自动禁用并提示依赖原因\n- API Key 描述中补充手动填写限制说明，引导用户扫码登录\n\n### 🔥 热门划线主题简化\n\n移除内置的「分离式（含热门划线）」主题，热门划线统一通过现有主题的开关控制，减少维护两套模板的成本。\n\n- 删除 `separatedWithPopularTemplate.njk`\n- `syncNotebooks.ts` 统一合并模式，移除分离模式分支\n- ⚠️ **此前使用该主题的用户**：切换为 `notebook` 或 `separated` 主题，开启热门划线开关即可\n\n### 🐛 Bug 修复\n\n- **热门划线 bookmarkId 下划线替换缺失 & 用户划线重合时时间不展示** (#464)\n- 模板 `^{{ bookmarkId }}` 移到独立行，避免 Obsidian 复制按钮重复出现\n- 修复 `notebookTemplate.njk` / `separatedTemplate.njk` 中 deeplink 缺少末尾括号的问题\n\n### ✨ 模板预览增强\n\n- 示例数据替换为《中国哲学简史》真实数据，覆盖热门划线、笔记、书评场景\n- 预览顶部新增热门划线开关（仅展示用）\n- 新增 `trim` 过滤器，模板中可用 `| trim` 去除首尾空白\n- 空渲染结果时显示错误提示，便于定位模板问题\n\n### 📦 其他\n\n- `separatedTemplate.njk`：元数据区域改用 Callout 格式，展示完整书籍信息\n- `manifest.json`：版本 2.0.1 → 2.0.2（插件内版本）\n- 新增眼睛图标定位样式\n\n---\n\n**升级建议**：从 v2.0.0 或 v2.0.1 升级无破坏性影响；使用「分离式（含热门划线）」主题的用户请切换主题后重新开启热门划线开关。"
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2026-06-12T01:24:53Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2026-06-11T23:44:03Z",
+   "prerelease": false,
+   "notes": "## 🎉 微信读书 Obsidian 插件 v2.0.0\n\n这是插件的一次大版本更新，核心变化是**从 Cookie 登录迁移到 API Key 认证**，并新增了**书籍详情页**和**热门划线同步**。\n\n### 🚀 重磅更新：API Key 认证模式\n\n- **API Key 扫码获取**：设置页一键扫码获取 API Key，无需手动抓取 Cookie\n- **双模式路由**：有 API Key 优先走 V2 Agent API，失败时自动回退到 V1 Cookie API\n- **移除 Cookie 自动刷新**：告别 Cookie 过期失效的烦恼\n- **API Key 有效性校验**：设置页自动校验 Key 状态，图标提示是否有效\n- 书架页支持纯 API Key 访问，无需 Cookie 即可使用\n\n### 📖 新增书籍详情页\n\n- 以 Obsidian ItemView 形式展示，独立 Tab 打开不影响书架页\n- 四个标签页：**划线**（颜色区分）、**笔记**、**热门划线**、**书评**\n- 划线卡片按颜色边线分类，hover 有卡片效果\n- Header 包含封面、作者、评分、阅读进度、元数据等完整信息\n- 支持阅读按钮（Deeplink / PC 地址）和刷新按钮\n- 本地笔记悬浮按钮，可快速跳转到书籍笔记文件\n- 双向导航：笔记 ↔ 详情页互相跳转\n\n### 🔥 热门划线同步\n\n- 新增 /book/bestbookmarks API 对接，每本书最多同步 **20 条热门划线**\n- 设置页「同步热门划线」开关控制（默认关闭，仅 V2 API Key 模式支持）\n- 两种展示方式：\n  - **合并模式**：热门划线融入章节划线，按位置排序，重叠时去重并标注 🔥 + 共读人数\n  - **分离模式**：底部独立「热门划线」区块展示\n- 用户自己的划线且为热门时：📌🔥 双标记；纯热门：🔥 + 人数\n- 支持按章节批量并发查询（每批 5 个），本地缓存 7 天有效期\n\n### 🛠 其他改进\n\n- 修复 V2 API 章节格式不匹配导致划线内容为空的问题\n- 修复同步过滤设置（如关闭公众号同步）在日记同步中未生效的问题\n- 关闭公众号同步时，书架页自动隐藏公众号筛选并过滤公众号内容\n- 书籍详情页移动端响应式适配（768px / 480px 断点）\n- 设置页 UI 重构，API Key 在桌面端和移动端始终可见\n\n### ⚠️ 破坏性变更\n\n- 移除 Cookie 自动刷新功能及相关设置项\n- 建议所有用户迁移到 API Key 认证模式"
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-05-22T08:39:36Z",
+   "prerelease": false,
+   "notes": "## 🎉 v1.6.0 — 阅读统计面板全面升级\n\n### ✨ 新功能\n\n#### 阅读统计面板\n- 新增 `WereadReadingStatsView`，点击书架工具栏 📊 图标即可打开\n- **多维度 Tab**：本周 / 本月 / 本年 / 全部，Tab 选中状态使用强调色浅背景高亮\n- **用户信息卡片**：顶部展示圆形头像、用户名、个性签名，右侧提供导出图片按钮\n- **KPI 卡片**：阅读时长、阅读天数、日均时长（附环比徽章）、读过、读完、笔记数；数字字号放大，单位保持正常大小\n- **SVG 柱状图**：按天/月/年粒度展示阅读时长；月视图补全当月所有日期（含未来日期）\n- **年度热力图**：GitHub 风格，自适应宽度无横向滚动条，图例尺寸修复\n- **Top 书单**：封面、作者、标签、Mini 进度条、阅读时长排行\n- **偏好分析**：分类偏好条形图、偏好作者列表、24 小时阅读时段分布\n\n#### 导出图片\n- 点击导出按钮显示 Loading 提示，生成完成后弹出预览 Modal\n- 预览 Modal 提供三个操作：**保存到 Vault** / **保存到本地** / **复制到剪贴板**\n- 文件名附加时间戳（精确到分钟）\n\n### 🐛 Bug 修复\n\n- **缓存机制修复**：修复 `loadDailyCache()` 缓存永远未命中的 Bug（根因：隐藏目录 `.weread-cache/` 不在 Obsidian Vault 索引中，`getAbstractFileByPath` 始终返回 null）。改用 `vault.adapter.exists/read`，全部/年度 Tab 首次加载速度大幅提升\n- **截图偏移修复**：修复非分屏模式下导出图片只显示右半部分的问题\n- **导出闪烁修复**：修复点击导出时界面闪烁跳动的问题\n\n### ⚙️ 其他变更\n\n- 新增 WeRead Agent API：`callAgentGateway()` / `getReadingStats()` / `getUserInfo()`\n- 新增设置项：API Key 输入，Key可通过微信读书官方Skill页面获取：https://weread.qq.com/r/weread-skills\n- 移除废弃设置项：「阅读统计保存位置」和「同步阅读统计」"
+  },
+  {
+   "tag": "1.5.5",
+   "name": "1.5.5",
+   "publishedAt": "2026-05-17T13:32:51Z",
+   "prerelease": false,
+   "notes": "## 🆕 What's New in 1.5.5\n\n### ✨ Features\n\n#### 📖 划线一键跳转微信读书 (WeRead Deeplink)\n\n每条划线现在都会生成一个可点击的深链接，点击后可直接跳转到微信读书 App 中对应的划线位置，告别手动翻找。\n\n- 笔记模板（`notebookTemplate`、`separatedTemplate`）的划线文字现已包裹 `weread://bestbookmark` 深链接\n- 官方模板（`wereadOfficialTemplate`）同步支持划线深链接\n\n#### 🔗 书籍打开方式设置 (Book Open Mode)\n\n新增设置项 **Book Open Mode**，可自由切换书籍链接的打开方式：\n- **App**：直接在微信读书 App 中打开\n- **Web**：在浏览器网页端打开"
+  },
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2026-05-10T14:31:07Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-05-10T04:31:55Z",
+   "prerelease": false,
+   "notes": "# v1.5.1 发布说明\n\n## ✨ 新功能\n\n### 用户头像工具栏按钮及改进登录流程\n- **工具栏头像按钮**：在顶部右角添加圆形头像按钮\n  - 登录时显示用户头像\n  - 未登录时显示锁定图标\n  - 右键菜单快速登出\n- **改进的登录体验**：\n  - 直接弹出二维码模态框，无需跳转设置页面\n  - 登录流程更快更直观\n  - 多层登录检测机制，可靠性更高\n  - 登录成功后自动关闭窗口\n\n### 摘要卡片增强\n- **总笔记数统计**：摘要卡片新增显示所有筛选书籍的总笔记数\n- **界面更简洁**：移除摘要卡片的边框\n- **增强提示文本**：同步状态筛选选项添加详细的帮助文本\n\n## 🐛 Bug 修复\n\n- **修复元数据缓存同步问题**：在同步操作后添加延迟，确保 Obsidian 的元数据缓存能正确索引新创建的文件\n  - 解决已同步的书籍仍显示为仅在线状态的问题\n  - 适用于全局同步和单本书籍同步操作\n- **改进登出功能**：正确清除设置存储中的 cookies 和 Electron 会话 cookies，防止会话重复使用\n- **修复摘要卡片显示**：纠正布局和显示问题\n\n## 📝 版本摘要\n\n本次发布重点改进了用户体验，在工具栏中添加了更醒目的用户账户界面，优化了登录流程。同时修复了元数据缓存同步问题，并通过总笔记数统计让用户更清楚地了解阅读统计。\n\n---\n\n**v1.5.0 至 v1.5.1**\n- 合并 8 个提交\n- 主要聚焦：用户头像工具栏按钮和登录流程改进\n- 发布日期：2026 年 5 月 10 日"
+  },
+  {
+   "tag": "1.4.3",
+   "name": "1.4.3",
+   "publishedAt": "2026-05-09T19:32:35Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n### 🔄 同步体验全面优化\n\n#### 可取消同步\n- 同步进行中，同步按钮切换为停止图标，点击即可取消\n- 取消以「书」为粒度，当前书处理完后停止，不会强行中断 API 请求\n- 取消后 Notice 显示「已取消」汇总，告知已完成的书籍数量\n\n#### Alt/Opt 强制同步\n- 书架同步按钮支持按住 Alt（Windows）/ Opt（macOS）触发强制同步\n- 按住修饰键时，按钮图标、颜色、tooltip 实时联动切换，明确提示当前模式\n\n#### 进度 Notice 优化\n- 固定宽度，同步过程中 Notice 大小完全稳定，不再随内容抖动\n- 进度条改为 CSS 实现，带平滑动画\n- 书名超长时截断显示省略号，不换行\n- 进度与完成状态复用同一个 Notice，消除关闭/弹出时的闪烁\n- 完成后 5 秒自动关闭\n<img width=\"367\" height=\"187\" alt=\"image\" src=\"https://github.com/user-attachments/assets/5a25b2b3-3dbe-4bb2-8d2a-2cd4a61cfb1a\" />"
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2026-05-09T18:26:14Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n### 🎨 书架工具栏重设计\n- 同步、网页版、选项按钮改为纯图标圆形按钮，风格与书架操作按钮统一\n- 新增「同步日志」图标按钮（历史记录图标），工具栏顺序调整为：同步 | 网页版 | 同步日志 | 选项\n- 修复书架图标按钮鼠标悬浮时出现双重 tooltip 的问题\n\n### 📋 同步日志\n- 同步日志弹窗新增「显示空白记录」toggle，默认只展示有同步书籍的记录\n- 移除设置页面中的同步状态和同步日志入口（通过工具栏访问）\n\n### ✂️ 划线内容过滤\n- 修复 [#385](https://github.com/zhaohongxuan/obsidian-weread-plugin/issues/385)：新增「过滤内联图片占位符」设置项，可将划线中的 `[图片]`/`[插图]` 文字移除（默认关闭）\n\n### 🖊️ 主题编辑器\n- 修复自定义主题保存 bug：勾选「自动去空白」后保存，设置不生效的问题\n- 修复保存主题后需关闭 Modal 才能生效的问题\n- 内置主题预览时展示「自动去空白」开关（置灰禁用状态）\n- 三个内置模板按 Nunjucks 语法规范重新格式化，并默认开启 `trimBlocks`"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2026-05-08T22:43:39Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- **修复 Cookie 状态误报问题** (closes #441)：之前 `isCookieValid` 通过请求公开首页（`weread.qq.com`）的 HEAD 响应或检查 `wr_name` cookie 是否存在来判断，无法检测 `wr_skey` 过期（errcode `-2012`），导致界面显示\"Cookie 有效\"但实际已登录失效。现在统一通过请求已登录接口 `/api/user/notebook` 进行验证，作为 `isCookieValid` 的唯一来源。\n- **修复同步日志被定时同步开关隐藏的问题**：关闭定时同步后，\"同步状态\"和\"查看同步日志\"按钮不再随之消失，始终可见。"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-04-25T04:01:09Z",
+   "prerelease": false,
+   "notes": "## 主题管理功能上线\n\n微信读书插件 v1.4.0 正式发布，本次更新带来了全新的**主题管理功能**，让笔记模板更灵活可控。\n\n---\n\n### 新增功能\n\n**主题管理系统**\n- 内置三种主题模板：**合并式模板**（划线与想法 inline 展示）、**分离式模板**（划线与笔记分离）、**微信官方笔记主题**（详细元数据）\n- 支持创建自定义主题，复制内置主题后自由编辑\n- 支持**导入/导出**主题，可从本地文件或 URL 导入社区主题\n- 自动检测并迁移现有用户的自定义模板为「旧模板」主题\n\n**书架体验优化**\n- 新增「默认书架状态」设置，可预设初次打开书架时的筛选条件（全部/已同步/仅远程/仅本地）\n- 未登录用户打开书架时显示引导提示\n\n**桌面端功能增强**\n- 设置页面新增「Copy Cookie」按钮，一键复制当前 Cookie 便于调试\n\n---\n\n### 技术改动\n\n- `src/models.ts` — 新增 `Theme` 接口定义\n- `src/settings.ts` — 重构为多主题系统，含完整的迁移逻辑\n- `src/renderer.ts` — 渲染时使用当前激活的主题配置\n- `src/settingTab.ts` — 全新的主题管理 UI 入口\n- `src/components/themeManagerModal.ts` — 主题管理弹窗（预览/编辑/导入/导出）\n- `src/components/templateEditorWindow.ts` — 支持只读预览模式\n- `src/components/wereadBookshelf.ts` — 书架新增阅读按钮\n- 模板文件从 `src/assets/` 迁移至 `src/themes/` 目录\n- 新增 `docs/community-themes.md` 社区主题贡献指南\n\n---\n\n### 升级说明\n\n现有用户升级后，其自定义模板将自动迁移为「旧模板」主题，可在主题管理中查看和使用。内置主题有任何更新也会在首次启动时自动同步。"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-04-14T23:44:37Z",
+   "prerelease": false,
+   "notes": "## 新增功能\n\n### 同步日志\n- 每次同步后自动记录同步时间、书籍数、耗时、成功/失败状态\n- 在设置页的\"定时同步\"区域底部提供\"查看同步日志\"按钮\n- 同步日志 modal 支持点击跳转到对应笔记文件\n\n### 书架设置\n- 新增\"书架设置\"设置组（位于\"网页版打开方式\"下方）\n- 书架排序方式：时间排序 / 按标题排序\n- 按年份分组：时间排序时按阅读年份分组展示\n\n### 模板时间过滤器\n支持在模板中将时间戳（秒级）转换为可读字符串：\n\n| Filter | 说明 | 示例输出 |\n|--------|------|----------|\n| `formatDate` | 日期，默认 YYYY-MM-DD | 2020-01-29 |\n| `formatDateTime` | 日期时间，默认 YYYY-MM-DD HH:mm:ss | 2020-01-29 08:00:00 |\n| `formatTime` | 时间，默认 HH:mm:ss | 08:00:00 |\n\n使用示例：\n\\`\\`\\`nunjucks\n{{ metaData.readInfo.finishedDate | formatDate }}\n{{ metaData.readInfo.finishedDate | formatDateTime }}\n{{ metaData.readInfo.finishedDate | formatDate(\"YYYY年MM月DD日\") }}\n\\`\\`\\`\n\n## Bug 修复\n- 修复同步日志不显示笔记信息的问题\n- 修复书架排序和年份分组设置无法持久化的问题\n\n## 模板编辑器更新\n- 左侧帮助面板新增 Filter 使用说明\n- 补充 readInfo 各字段说明"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-04-09T14:58:28Z",
+   "prerelease": false,
+   "notes": "## Summary\n\nAdd scheduled sync feature for automatic periodic synchronization of WeChat Reading notes, along with settings page reorganization.\n\n## Features\n\n### Scheduled Sync\n- **定时同步开关**: Toggle to enable/disable scheduled sync\n- **定时同步间隔**: Set sync interval (minimum 1 minute)\n- **同步状态**: Display last sync time, book count, and recently synced books\n\n### Bookshelf View\n- **定时同步状态栏**: Shows \"定时同步已开启\" with interval, last sync time, and recently synced books\n\n### Settings Page Reorganization\n- **文件设置**: 文件名模板、去除括号、子文件夹分类\n- **日记设置**: DailyNotes 相关配置\n- **模板设置**: 转换标签、保存阅读元数据、展示空白章节标题 + 编辑模板按钮（带描述文字）\n\n### Backend\n- `setupScheduledSync()`: Sets up the periodic sync timer\n- `clearScheduledSyncTimer()`: Cleans up the timer on unload\n- `updateLastSyncInfo()`: Updates settings with sync results\n\n## Usage\n\n1. Go to plugin settings\n2. Enable \"定时同步\"\n3. Set desired interval (default 5 minutes, minimum 1 minute)\n4. Plugin will automatically sync at the specified interval\n5. View sync status in settings page or bookshelf view"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-04-08T03:01:48Z",
+   "prerelease": false,
+   "notes": "## 🐛 Bug Fix\n\n### 修复阅读状态（readingStatus）显示为空的问题\n\n**问题描述**：升级到 0.12.1 后，所有书籍的 `readingStatus` 元数据显示为\"没有值\"，即使微信读书中实际存在\"在读\"、\"已读\"等状态。\n\n**根本原因**：微信读书新版 API 不再返回 `markedStatus` 字段，导致插件无法获取阅读状态。\n\n**解决方案**：改用 `finishedDate` 判断阅读状态：\n- 如果 `finishedDate` 存在且大于 0 → 状态为「读完」\n- 否则 → 状态为「在读」\n\n**相关 Issue**: #371, #379\n**相关 PR**: #425"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-04-03T03:39:34Z",
+   "prerelease": false,
+   "notes": "#### ✨ 新增功能\n\n##### 1. 📚 微信读书书架视图 (WeRead Bookshelf View)\n- **完整的书架浏览界面**：展示用户所有书籍的列表和卡片视图\n- **书籍元数据显示**：显示书籍封面、标题、作者、划线数、想法数等\n- **最近阅读追踪**：显示每本书的最近阅读时间\n- **阅读状态标签**：根据本地文件的 `finishedDate` 元数据区分\"在读\"和\"已读\"\n![image|700](https://raw.githubusercontent.com/zhaohongxuan/picgo/master/assets/images/2026-04-03_10-17-53_yevs7.png)\n##### 2. 🔍 书架筛选和排序功能\n- **多维度筛选**：\n  - 📖 书籍类型筛选（全部/图书/公众号）\n  - 🔄 同步状态筛选（全部/仅远程/已同步/仅本地）\n  - 📕 **阅读状态筛选（在读+已读/在读/已读）** ✨ 新功能\n  - 🔎 实时搜索（书名和作者）\n  \n- **排序选项**：\n  - ⏰ 按最近阅读时间排序（支持按年份分组）\n  - 📝 按书名排序\n\n##### 3. 📖 书籍详情模态窗口 (Book Detail Modal)\n- **完整的书籍信息展示**：\n  - 书籍封面、标题、作者\n  - 同步状态徽章\n  - 阅读进度和完成状态\n  - 划线、想法、阅读时长等统计信息\n  - 出版社、出版时间、分类、字数等出版信息\n  - 书籍简介\n\n- **交互功能**：\n  - 点击本地文件按钮直接打开本地笔记\n  - 打开网页版详情的快捷链接（桌面版）\n  - 同步此书籍（仅远程书籍）\n  - 删除本地文件（仅本地书籍）\n\n##### 4. 🌐 网页版打开方式配置 ✨ 新功能\n- **新的设置选项**：网页版打开方式（新标签页/新窗口）\n- **应用场景**：\n  - 书架中的\"进入网页版\"按钮\n  - 书籍详情页中的\"打开网页版详情\"链接\n  - 支持根据用户偏好灵活选择\n\n- **实现方式**：\n  - TAB 模式：在 Obsidian 内的新标签页打开\n  - WINDOW 模式：使用 Electron 独立窗口打开（提高交互性）\n\n##### 5. 🛠️ Electron 浏览器窗口集成\n- **独立浏览器窗口**：解决 Obsidian popout leaf 中 webview 的交互问题\n- **Cookie 会话管理**：自动同步插件 Cookie 到窗口会话\n- **持久化分区**：使用 `persist:weread-plugin-browser` 分区保持登录状态\n\n##### 6. 🔐 同步模式升级 (Sync Mode System)\n- **黑名单模式** (默认)：排除不需要同步的书籍\n- **白名单模式** (新功能)：仅同步指定的书籍\n![image|700](https://raw.githubusercontent.com/zhaohongxuan/picgo/master/assets/images/2026-04-03_10-22-30_96rum.png)\n- **灵活的书籍选择器**：\n  - 搜索和筛选界面\n  - 预览已选/已排除的书籍\n  - 自动排除的书籍（公众号、划线不足）会单独展示\n  - 批量操作支持（选中当前结果、清空选择）\n\n##### 7. 📋 单本书籍同步功能\n- **快捷同步**：直接从书架同步单本书籍，无需全量同步\n- **用户体验改进**：仅远程书籍显示\"同步\"按钮\n- **性能优化**：异步加载书籍列表，不阻塞 UI\n\n##### 8. 🎯 改进的阅读状态识别\n- **本地缓存优先**：使用本地文件 frontmatter 中的 `finishedDate` 判断阅读状态\n- **性能优势**：避免频繁调用 `getProgress` 接口\n- **实时标签**：书架视图中直观展示\"在读\"和\"已读\"状态\n\n#### 🐛 Bug 修复\n- 修复 popout leaf 中 webview 的交互问题\n- 改进 Cookie 持久化在网页导航中的处理\n- 优化同步过滤逻辑的准确性\n- 修复设置面板自动滚动问题"
+  },
+  {
+   "tag": "0.17.1",
+   "name": "0.17.1",
+   "publishedAt": "2026-03-25T07:11:03Z",
+   "prerelease": false,
+   "notes": "## 🐛 Bug Fixes\n\n### Fix Issue #412: Support books with special characters in titles\n\n**Problem**: Books with colons in titles (e.g., \"GEO实战：AI时代的流量密码\") failed to sync because colon is an illegal character in folder names on macOS and Windows.\n\n**Solution**: Applied `sanitizeTitle()` function to folder names in `getSubFolderPath()` method to remove special characters (colons, quotes, pipes, hashes) from folder paths.\n\n**Changes**:\n- `src/fileManager.ts`: Use `sanitizeTitle()` when creating folder names with book titles\n\n**Files Changed**:\n- manifest.json (version bump to 0.17.1)\n- package.json (version bump to 0.17.1)\n- src/fileManager.ts (bug fix)\n\n**Merged PR**: #414\n\n---\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/v0.17.0...v0.17.1"
+  },
+  {
+   "tag": "0.17.0",
+   "name": "0.17.0",
+   "publishedAt": "2026-03-21T01:52:33Z",
+   "prerelease": false,
+   "notes": "# 版本升级摘要 - 0.17.0\n\n## 核心改进\n\n### 🚀 移动端支持增强\n\n- **解决 iOS Cookie 中文字符问题**：对中文字符进行 URL 编码处理，修复 iOS 端 401 错误导致的同步失败\n-  **完整的移动端 UI 适配**：优化登录/登出界面，移动端用户可以清晰查看用户信息和 Cookie 状态\n\n### ✨ 设置界面优化\n- **用户头像展示**：登出面板展示用户微信读书头像，提升视觉效果\n- **Cookie 状态管理**：\n  - 移动端登出面板新增 Cookie 状态显示（有效/失效/未登录）\n  - 显示上次 Cookie 刷新时间\n  - 扫码登录方式下，统一由登录/登出面板展示状态\n- **登录面板重构**：\n  - 整体卡片式设计，包含标题、说明和按钮\n  - 桌面端和移动端分别优化布局\n  - 提升用户体验\n\n<img width=\"1530\" height=\"796\" alt=\"image\" src=\"https://github.com/user-attachments/assets/1718b9a4-1b2c-4f81-9fcf-14d74c1d834a\" />\n\n### 🔄 注销流程自动化\n- **自动化登出**：点击注销按钮自动调用微信读书注销 API，无需手动操作\n- **简化用户流程**：移除复杂的手动操作步骤，一键完成登出\n\n### 🔧 API 和Cookie 管理改进\n- **Cookie 刷新机制优化**：\n  - `refreshCookie()` 新增 `showNotice` 参数，控制提示显示\n  - 自动刷新时不显示通知，手动刷新时显示\n  - 支持 CookieCloud 刷新后更新刷新时间\n\n- **Cookie 有效性验证增强**：\n  - 初始化时自动验证 Cookie 有效性\n  - 详细的错误日志和调试信息\n  - 区分桌面端和移动端的不同处理逻辑\n\n- **登录窗口 Cookie 同步**：\n  - 自动从登录窗口抓取 Cookie，优化登录体验\n  - 多个事件触发点，确保 Cookie 同步完整性"
+  },
+  {
+   "tag": "0.16.0",
+   "name": "0.16.0",
+   "publishedAt": "2026-03-15T01:21:42Z",
+   "prerelease": false,
+   "notes": "支持 Cookie 定时自动刷新，防止 Cookie 过期"
+  },
+  {
+   "tag": "0.15.1",
+   "name": "0.15.1",
+   "publishedAt": "2026-02-21T23:28:12Z",
+   "prerelease": false,
+   "notes": "修复设置页面目录选择的问题：https://github.com/zhaohongxuan/obsidian-weread-plugin/issues/39"
+  },
+  {
+   "tag": "0.15.0",
+   "name": "0.15.0",
+   "publishedAt": "2025-11-22T02:02:28Z",
+   "prerelease": false,
+   "notes": "## 📋 概述\n\nv0.15.0 版本主要实现了 **Nunjucks 模板的实时预览功能**，以及优化模板编辑体验。此版本使用新的模态窗口设计，提供三栏布局（说明 + 编辑器 + 预览），让用户能够在编辑模板时立即看到渲染效果。\n\n<img width=\"1548\" height=\"919\" alt=\"image\" src=\"https://github.com/user-attachments/assets/a5d60fb4-f404-43cf-9f24-7b8a728d343e\" />\n\n---\n\n## ✨ 新功能\n\n### 1. 模板编辑器实时预览\n- **实时渲染**：在模板编辑器中实时渲染预览（300ms 防抖）\n- **双模式预览**：\n  - **Markdown 渲染模式**：使用 Obsidian 的 Markdown 渲染器展示格式化内容\n  - **源码模式**：显示原始渲染文本，便于调试\n- **即时反馈**：模板语法错误时实时显示红色错误提示\n\n### 2. trimBlocks 自动去空白开关\n- 新增 **✂️ 自动去空白** 功能开关\n- 启用后自动移除 Nunjucks 模板标签（`{% %}`）前后的换行和空格\n- 生成更干净、缩进更清晰的 Markdown 代码\n- 设置项自动保存到插件配置\n\n### 3. 增强的模板编辑界面\n- **三栏布局**：\n  - 左侧：Nunjucks 模板语法说明（可滚动）\n  - 中间：代码编辑器（支持代码高亮、多行编辑）\n  - 右侧：实时预览面板\n- **改进的 UX**：\n  - 清晰的面板标题和功能说明\n  - 平滑的样式过渡和交互反馈\n  - 深色主题完全适配\n\n---\n\n## 🐛 Bug 修复\n\n- 修复设置页面中模板编辑 textarea 编辑体验不佳的问题\n- 修复 \"打开微信读书\" 命令的重复 ID 导致只有一个命令生效的问题\n\n---\n\n## 💡 使用说明\n\n### 编辑模板\n1. 打开 Obsidian 设置 → **Weread** 插件\n2. 找到 **\"笔记模板设置\"** 部分\n3. 点击 **\"编辑模板\"** 按钮打开新的模板编辑器\n4. 在中间面板编辑 Nunjucks 模板代码\n5. 在右侧实时预览渲染效果\n6. 点击 **\"保存\"** 按钮保存模板\n\n### 使用新功能\n- **✂️ 自动去空白**：勾选此选项后，模板标签前后的空格和换行会自动移除，生成更清晰的输出\n- **📝 Markdown 渲染**：勾选此选项后预览会显示格式化的 Markdown；取消勾选显示原始文本便于调试\n\n### 示例模板\n- 左侧面板提供完整的 Nunjucks 语法说明\n- 右侧预览使用《中国哲学简史》数据，包含实际的书籍元数据、高亮、书评等\n\n---\n\n## 📚 相关资源\n\n- **模板文档**：[Weread Template Usage](https://github.com/zhaohongxuan/obsidian-weread-plugin/wiki/Weread-obsidian-plugin-markdown-template-usage)\n- **模板编辑器详解**：`docs/template-editor-window.md`\n- **Nunjucks 官方文档**：[Mozilla Nunjucks](https://mozilla.github.io/nunjucks/)\n\n---\n\n如有问题或建议，欢迎在 [GitHub Issues](https://github.com/zhaohongxuan/obsidian-weread-plugin/issues) 中提出。"
+  },
+  {
+   "tag": "0.14.0",
+   "name": "0.14.0",
+   "publishedAt": "2025-10-04T03:16:18Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat:  add CookieCloud as login method by @chirizcc in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/384\n* feat: Distinguish open in tab and window command by @u2joy in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/386\n\n## New Contributors\n* @chirizcc made their first contribution in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/384\n* @u2joy made their first contribution in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/386\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.13.0...0.14.0"
+  },
+  {
+   "tag": "0.13.0",
+   "name": "0.13.0",
+   "publishedAt": "2025-08-15T09:54:14Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* 新增功能，移除微信图书里的书名里的括号以及括号内的内容，并支持白名单不移除括号，感谢 @Moyf \n* bugfix，画线颜色是数字导致replaceAll失败\n\n## New Contributors\n* @Moyf made their first contribution in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/381\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.12.1...0.13.0"
+  },
+  {
+   "tag": "0.12.1",
+   "name": "0.12.1",
+   "publishedAt": "2025-05-06T09:31:31Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Cookie 过期之后自动刷新 by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/370\n\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.12.0...0.12.1"
+  },
+  {
+   "tag": "0.12.0",
+   "name": "0.12.0",
+   "publishedAt": "2025-05-05T14:03:06Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* 适配新版微信读书API  by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/368\n\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.11.4...0.12.0"
+  },
+  {
+   "tag": "0.11.4",
+   "name": "0.11.4",
+   "publishedAt": "2025-03-28T00:33:36Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.11.3",
+   "name": "0.11.3",
+   "publishedAt": "2025-03-25T00:31:18Z",
+   "prerelease": false,
+   "notes": "- Nunjucks 默认的 replace 函数没导入，通过自定义 filter 的方法导入replace 函数\n- 书籍黑名单改为多行"
+  },
+  {
+   "tag": "0.11.2",
+   "name": "0.11.2",
+   "publishedAt": "2024-08-13T09:42:39Z",
+   "prerelease": false,
+   "notes": "修复公众号同步到Daily Notes失败 block not found的问题"
+  },
+  {
+   "tag": "0.11.1",
+   "name": "0.11.1",
+   "publishedAt": "2024-08-06T10:56:24Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.11.0",
+   "name": "0.11.0",
+   "publishedAt": "2024-07-28T06:50:41Z",
+   "prerelease": false,
+   "notes": "- 添加保存阅读元数据到frontmatter的开关\n- 为多段落highlight内容添加缩进"
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2024-03-05T06:03:08Z",
+   "prerelease": false,
+   "notes": "- 支持同步微信公众号文章"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2024-02-24T01:27:03Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.4",
+   "name": "0.8.4",
+   "publishedAt": "2024-01-27T07:31:13Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.3",
+   "name": "0.8.3",
+   "publishedAt": "2024-01-25T05:33:41Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: escape metadata author unexpected character by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/269\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.8.2...0.8.3"
+  },
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2024-01-11T09:49:26Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: ribbon menu right click event by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/259\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.8.1...0.8.2"
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2024-01-10T15:14:21Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2024-01-05T06:45:23Z",
+   "prerelease": false,
+   "notes": "- 支持Obsidian中中直接打开微信读书网页版， https://github.com/zhaohongxuan/obsidian-weread-plugin/issues/122\n- 在读书笔记中可以右键刷新当前笔记\n<img width=\"929\" alt=\"image\" src=\"https://github.com/zhaohongxuan/obsidian-weread-plugin/assets/8613196/b0abb132-1cc4-41a5-8643-a0e1cc868358\">\n- 左上角Ribbon Icon增加了右键菜单，可以选择同步，强制同步，以及在OB中打开微信读书官网。\n<img width=\"338\" alt=\"image\" src=\"https://github.com/zhaohongxuan/obsidian-weread-plugin/assets/8613196/4cfdb1fa-a2c7-4cf0-a0c9-29406cf610dd\">"
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2023-12-30T08:58:40Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2023-12-30T08:21:05Z",
+   "prerelease": false,
+   "notes": "本次主要更新了两个功能：\n\n1. 在顶部的frontmatter中，默认增加了**读书元数据**，可以更方便使用**dataview**来统计自己的阅读数据。\n\n    **readingStatus**: 阅读状态，有四种，未标记，在读，读过，读完。\n    **progress**：当前图书的阅读状态，注意，这里的进度和上面的状态可能冲突，比如状态是阅读完，但是进度可能不是100%\n    **readingTime**：当前图书的阅读时间，格式为XX小时XX分钟\n    **totalReadDay**: 当前图书的总阅读天数。\n    **readingDate**：当前图书开始阅读的时间。\n    **finishedDate**：当前图书完成阅读的时间，如果有的话。\n\n<img width=\"806\" alt=\"image\" src=\"https://github.com/zhaohongxuan/obsidian-weread-plugin/assets/8613196/d2728256-8fd5-4d63-a5b6-2b179382bf2e\">\n\n2. 增加chapter title的开关，如果一个章节下面没有划线，那么默认情况下将**不输出标题**，如果希望展示所有的标题，需要手动打开开关。\n<img width=\"845\" alt=\"image\" src=\"https://github.com/zhaohongxuan/obsidian-weread-plugin/assets/8613196/41aa728f-3835-4372-816d-12930353536c\">\n\n3. 修复 #243 和 #238 两个bug\n4. 优化了同步流程提示框，不影响功能"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2023-12-05T09:24:25Z",
+   "prerelease": false,
+   "notes": "- 支持完整的章节列表（即使没有划线和评论，也会打印空标题） https://github.com/zhaohongxuan/obsidian-weread-plugin/issues/106,  https://github.com/zhaohongxuan/obsidian-weread-plugin/issues/170,   https://github.com/zhaohongxuan/obsidian-weread-plugin/issues/233\n- 支持章节级别，可以按照章节级别设置标题类型，比如level=1章节，设置二级标题，level=2的章节设置三级标题，依次类推。如果自定义了模板，需要自行更改以使用新增的level字段，使用方法如下：\n```\n{% for chapter in chapterHighlights %}\n{% if chapter.level == 1 %}## {{chapter.chapterTitle}}{% elif chapter.level == 2 %}### {{chapter.chapterTitle}}{% elif chapter.level == 3 %}#### {{chapter.chapterTitle}}{% endif %}\n{% endfor %}\n```\n- 防止重复点击更新: https://github.com/zhaohongxuan/obsidian-weread-plugin/issues/235\n- 更新进度提示以及更新时间统计，对于大量笔记用户来说体验更好：\n<img width=\"337\" alt=\"image\" src=\"https://github.com/zhaohongxuan/obsidian-weread-plugin/assets/8613196/781720c4-f771-4164-a1f1-317d86fe1286\">\n<img width=\"323\" alt=\"image\" src=\"https://github.com/zhaohongxuan/obsidian-weread-plugin/assets/8613196/6e62086a-7bac-4d01-8d52-7f4b4463b62e\">\n- 一定的性能提升，减少http error 499出现的概率"
+  },
+  {
+   "tag": "0.5.8",
+   "name": "0.5.8",
+   "publishedAt": "2023-10-26T14:54:29Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.5.7",
+   "name": "0.5.7",
+   "publishedAt": "2023-10-26T08:14:41Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.5.6",
+   "name": "0.5.6",
+   "publishedAt": "2023-10-18T08:17:30Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix chapter index undefined by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/221\n\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.5.5...0.5.6"
+  },
+  {
+   "tag": "0.5.5",
+   "name": "0.5.5",
+   "publishedAt": "2023-10-09T10:15:07Z",
+   "prerelease": false,
+   "notes": "- [FIX] 修复笔记同步不完整的Bug。\n- [FIX] 章节按照章节Idx而非Uid进行排序。\n- [FEAT] 透出highlight中的新字段 colorStyle 用来表示高亮颜色。\n- [FEAT] 在metaData中增话一个微信读书网页端地址：pcUrl。"
+  },
+  {
+   "tag": "0.5.4",
+   "name": "0.5.4",
+   "publishedAt": "2023-09-15T06:28:52Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2023-08-23T00:17:38Z",
+   "prerelease": false,
+   "notes": "修复同步过程中的 replace undefined报错"
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2023-08-03T08:46:42Z",
+   "prerelease": false,
+   "notes": "- Metadata中增加了两个字段：`总字数：totalWords`和`评分：rating`\n- 修复了划线评论顺序颠倒的问题，默认按照range排序：https://github.com/zhaohongxuan/obsidian-weread-plugin/issues/131\n- 修复了默认模板同一个章节划线评论重复的问题，可能需要手动在Obsidian中修改模板： https://github.com/zhaohongxuan/obsidian-weread-plugin/issues/137"
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2023-06-25T09:13:34Z",
+   "prerelease": false,
+   "notes": "修复了 Daily Notes中使用非默认文件名模板引用不到的问题，比如`书名-作者名`，`书名-bookId`的情况。"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2023-06-15T15:13:03Z",
+   "prerelease": false,
+   "notes": "增加书籍黑名单，在设置里可以设置需要过滤掉的书籍"
+  },
+  {
+   "tag": "0.4.10",
+   "name": "0.4.10",
+   "publishedAt": "2023-01-21T00:49:27Z",
+   "prerelease": false,
+   "notes": "**划线支持波浪线，下划线和马克笔了**\n直接在模板中使用`{{highlight.style}}`就可以得到划线的类型，其中\nstyle：0表示直线\nstyle：1表示马克笔\nstyle：2表示波浪线"
+  },
+  {
+   "tag": "0.4.8",
+   "name": "0.4.8",
+   "publishedAt": "2022-10-27T05:57:27Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.4.7",
+   "name": "0.4.7",
+   "publishedAt": "2022-10-27T05:19:42Z",
+   "prerelease": false,
+   "notes": "登录超时，自动清理cookie"
+  },
+  {
+   "tag": "0.4.6",
+   "name": "0.4.6",
+   "publishedAt": "2022-08-26T00:15:18Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* 修复了在移动设备上显示同步成功，实际同步失败的Bug，移除了gray-matter的依赖 by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/91\n\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.4.4...0.4.6"
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4",
+   "publishedAt": "2022-08-25T14:56:02Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* 优化了Cookie过期后刷新的逻辑\n* 增加了一个展示当前Cookie的Button，方便用户检查自己Cookie是否正常。\n by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/90\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.4.3...0.4.4"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2022-08-19T05:49:41Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* ignore notebook without highlights by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/86\n\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.4.2...0.4.3"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2022-07-30T01:18:58Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix get note booke 401 expire error by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/83\n\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.4.0...0.4.2"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2022-07-18T04:07:48Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix nginx 499 error by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/73\n\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.4.0...0.4.1"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2022-07-17T05:31:54Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n* 支持了将当日笔记的Block Reference导入到Daily Notes的功能(需要核心插件Daily Notes开启，或者更高级的[Periodic Notes](https://github.com/liamcain/obsidian-periodic-notes)插件)，设置中默认是**关闭**的，打开之后，可以设置Daily Notes的目录和日期格式（默认是YYYY-MM-DD）\n<img width=\"1131\" alt=\"image\" src=\"https://user-images.githubusercontent.com/8613196/179385400-d556527f-8d73-4ca7-b348-62810df96fe2.png\">\n* 如果使用Periodic Notes可以使用更高级的格式，比如我使用的格式`YYYY/[W]ww/YYYY-MM-DD`，就会按照  年/周/日的维度在文件夹中寻找Daily Notes.\n\n## 注意📢：\nDaily Notes中 笔记的部分只是BLock引用，不包含文本信息，多次同步会**覆盖**设置的笔记区域。\n\n<img width=\"1244\" alt=\"image\" src=\"https://user-images.githubusercontent.com/8613196/179385391-9f5c128b-0273-4cbe-afc3-8a8a8da4bfa9.png\">\n\n\n* support daily notes by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/70\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.3.0...0.4.0"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2022-07-07T04:18:58Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* 增加移动端支持，可以在手机、ipad或者安卓平板上使用weread插件了🥳   by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/66\n\nTips: 使用时需要先在电脑端登录，登录完成之后就可以像电脑一样正常同步了。\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.2.7...0.3.0"
+  },
+  {
+   "tag": "0.2.7",
+   "name": "0.2.7",
+   "publishedAt": "2022-07-05T01:44:48Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n- 修复高亮划线快引用ID异常,by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/63\n- 增加强制同步Command，使用Command+P或者Ctrl+P打开快捷命令搜索weread关键字，选择Force Sync Weread Notes执行\n- 设置界面增加了一个Debug提示信息，方便小白用户打开控制台查看日志。\n![image](https://user-images.githubusercontent.com/8613196/177233545-512830d0-5304-481c-a61f-7408e92542ad.png)\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.2.6...0.2.7"
+  },
+  {
+   "tag": "0.2.6",
+   "name": "0.2.6",
+   "publishedAt": "2022-06-23T13:29:36Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* replace middler server with requestUrl by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/57\n\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.2.5...0.2.6"
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2022-06-15T12:20:09Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* 修复划线数量为0同步失败的case https://github.com/zhaohongxuan/obsidian-weread-plugin/issues/51\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.2.4...0.2.5"
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2022-06-15T01:49:50Z",
+   "prerelease": false,
+   "notes": "- 修复长时间未登录导致Cookie异常，登录界面依旧显示已登录的bug。\n- 通知中显示更新笔记数量\n ![](https://raw.githubusercontent.com/zhaohongxuan/picgo/master/20220615093942.png)"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2022-06-06T12:09:40Z",
+   "prerelease": false,
+   "notes": "## Features\n- 支持同步微信公众号\n- 按照公众号文章title分类\n<img width=\"1203\" alt=\"image\" src=\"https://user-images.githubusercontent.com/8613196/172157992-ba9f7331-5d80-4a29-98d0-047ad5510c85.png\">"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2022-05-29T06:09:32Z",
+   "prerelease": false,
+   "notes": "## New Feature \n增加了自定义`front matter yaml`文件的功能，可以在头文件中自己增加需要的字段，比如`阅读状态`，`标签` ，`阅读时间`等元数据，这些字段更新的时候不会被覆盖。\n\n[使用dataview+minimal card来管理自己的数据](https://github.com/zhaohongxuan/obsidian-weread-plugin/wiki/%E4%BD%BF%E7%94%A8Dataview%E8%BF%9B%E8%A1%8C%E4%B9%A6%E7%B1%8D%E7%AE%A1%E7%90%86)\n\n![](https://cdn.jsdelivr.net/gh/zhaohongxuan/picgo@master/20220529135016.png)"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2022-05-27T11:55:12Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n- 支持文件名选项，默认按照**书名**生成文件 @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/40\n- 书名重复的文件将在文件名后加上bookId以保证唯一性。"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "设置中增加了笔记文件夹的选项",
+   "publishedAt": "2022-05-22T13:41:22Z",
+   "prerelease": false,
+   "notes": "- 默认选项不分类，如果笔记较多的可以选择按照图书分类进行分类\n- 还可以按照图书名称创建文件夹，方便一些用户进行review"
+  },
+  {
+   "tag": "0.1.18",
+   "name": "0.1.18",
+   "publishedAt": "2022-05-20T13:26:02Z",
+   "prerelease": false,
+   "notes": "支持图书按照category分类"
+  },
+  {
+   "tag": "0.1.17",
+   "name": "0.1.17",
+   "publishedAt": "2022-05-20T11:29:27Z",
+   "prerelease": false,
+   "notes": "### 修复若干bug增加几个小功能\n- metaData增加了intro字段，增加书籍的简介\n- fix了获取书籍异常导致无法保存读书笔记的异常，这些书籍的metaData可能一部分为空，比如category、isbn、publisher等\n- fix了有多条书籍评论或者章节评论只保存一条的异常（更新新版本后，需更新模板，设置里的模板不会强制失效，除非卸载重装插件）\n- 增加了公众号的支持"
+  },
+  {
+   "tag": "0.1.16",
+   "name": "0.1.16",
+   "publishedAt": "2022-05-19T11:32:40Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n修复了获取书籍的错误，过滤公众号相关的书籍。\n* fix get book error #23 by @zhaohongxuan in https://github.com/zhaohongxuan/obsidian-weread-plugin/pull/24\n\n**Full Changelog**: https://github.com/zhaohongxuan/obsidian-weread-plugin/compare/0.1.15...0.1.16"
+  },
+  {
+   "tag": "0.1.15",
+   "name": "0.1.15",
+   "publishedAt": "2022-05-18T09:44:22Z",
+   "prerelease": false,
+   "notes": "修改内容\n- 默认模板升级，Block标识从之前的 `range`变成 `chapterUid+range`,这样更能保证唯一性 \n<img width=\"955\" alt=\"image\" src=\"https://user-images.githubusercontent.com/8613196/169013952-62c32c89-866a-49a8-9597-c85b32ac5769.png\">\n\n- 支持未划线的评论，以及章节的评论，还有书评\n\n从`0.1.14`升级的用户，可能需要重新设置模板，[默认模板地址](https://github.com/zhaohongxuan/obsidian-weread-plugin/wiki/markdown%E6%A8%A1%E6%9D%BF%E4%BD%BF%E7%94%A8)"
+  },
+  {
+   "tag": "0.1.14",
+   "name": "自定义markdown模板 & 划线数量",
+   "publishedAt": "2022-05-18T04:24:30Z",
+   "prerelease": true,
+   "notes": "- 可以自定义模板了，使用 [nunjucks](https://mozilla.github.io/nunjucks/)来渲染，可以根据自己的喜好选择字段\n- [模板中增加了Block标识，方便在其他笔记中引用该块，如何使用Block引用，参考Obsidian官方文档[https://help.obsidian.md/How+to/Link+to+blocks]( https://help.obsidian.md/How+to/Link+to+blocks)\n- 增加了划线数量设置，小于指定数量的书籍会跳过\n\n模板设置& 划线数量设置\n<img width=\"1278\" alt=\"image\" src=\"https://user-images.githubusercontent.com/8613196/168956974-9bb98ef6-26cd-4eff-a260-88a2269816b9.png\">\n\n块引用\n<img width=\"976\" alt=\"image\" src=\"https://user-images.githubusercontent.com/8613196/168957261-03073a70-00ea-4484-b7d1-fd4ff4c99c0d.png\">"
+  },
+  {
+   "tag": "0.1.13",
+   "name": "增加了扫码自动登录",
+   "publishedAt": "2022-05-17T03:33:14Z",
+   "prerelease": false,
+   "notes": "**再也不用在控制台copy cookie了 😎😘**"
+  },
+  {
+   "tag": "0.1.12",
+   "name": "0.1.12",
+   "publishedAt": "2022-05-16T01:25:12Z",
+   "prerelease": false,
+   "notes": "- 修复了在Obsidian外刷新网页版导致Cookie失效的问题\n- 增加了setting store来存储配置信息"
+  },
+  {
+   "tag": "0.1.11",
+   "name": "增加自动刷新Cookie的功能，不需要频繁设置Cookie了",
+   "publishedAt": "2022-05-15T07:34:39Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.10",
+   "name": "0.1.10",
+   "publishedAt": "2022-05-14T00:13:19Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2022-05-13T04:11:32Z",
+   "prerelease": false,
+   "notes": "1. 增加category,publisher,isbn到frontmatter方便用户根据元数据整理笔记"
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2022-05-12T06:39:27Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2022-05-12T06:34:39Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.1",
+   "name": "Fix: only update changed notebook",
+   "publishedAt": "2022-05-11T16:07:19Z",
+   "prerelease": false,
+   "notes": "- add prettier \n- notebook policy upgrade"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "First release of Obsidian weread plugin",
+   "publishedAt": "2022-05-11T11:43:26Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

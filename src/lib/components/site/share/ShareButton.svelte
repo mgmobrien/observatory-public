@@ -1,0 +1,217 @@
+<script lang="ts">
+	// Shares the page, or one chart on it when `chart` names one (src/lib/share.ts lists them). A link
+	// to a chart opens the page at this button's section. Nothing is loaded from the networks: they are
+	// plain links, and the picture is our own.
+	import { Check, Copy, Download, Link, Share2, X } from 'lucide-svelte';
+	import { onMount, tick } from 'svelte';
+	import { version } from '$app/environment';
+	import { page } from '$app/stores';
+	import { SITE, askedOf, chartPath, pagePath, picturePath, type ShareChoice } from '$lib/share';
+
+	export let chart: string | undefined = undefined;
+	/** What the reader picked on the chart, so that others see the same */
+	export let choice: ShareChoice = {};
+
+	let button: HTMLButtonElement;
+	let panel: HTMLElement;
+	let open = false;
+	let title = '';
+	let done: 'link' | 'picture' | null = null;
+	let problem = '';
+	let canShare = false;
+	let canCopyPictures = false;
+	let loaded = false;
+
+	$: path = pagePath($page.url.pathname);
+	$: address = SITE + (chart ? chartPath(path, chart, choice) : path === '/' ? '' : path);
+	$: picture = picturePath(path, chart, choice, version.slice(0, 8));
+	$: if (picture) loaded = false;
+	$: text = encodeURIComponent(title);
+	$: link = encodeURIComponent(address);
+	$: networks = [
+		{ name: 'X', href: `https://x.com/intent/post?text=${text}&url=${link}` },
+		{ name: 'Bluesky', href: `https://bsky.app/intent/compose?text=${text}%20${link}` },
+		{ name: 'Reddit', href: `https://www.reddit.com/submit?type=LINK&title=${text}&url=${link}` },
+		{ name: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${link}` },
+		{ name: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${link}` },
+		{ name: 'WhatsApp', href: `https://wa.me/?text=${text}%20${link}` },
+		{ name: 'Email', href: `mailto:?subject=${text}&body=${link}` }
+	];
+
+	/** The nearest part of the page that is about this chart. `data-chart` marks one inside a larger section. */
+	const section = () => button.closest<HTMLElement>('[data-chart], section, figure');
+
+	onMount(() => {
+		canShare = typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches;
+		canCopyPictures = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
+		if (chart && askedOf(chart)) return arrive();
+	});
+
+	/** Brings the chart that the link named into view, again when the page has fully loaded */
+	function arrive() {
+		const target = section();
+		if (!target) return;
+		let moved = false;
+		const stop = () => (moved = true);
+		const show = () => {
+			if (moved) return;
+			// Below the bar at the top
+			window.scrollTo({ top: target.getBoundingClientRect().top + scrollY - 88 });
+		};
+		const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+		for (const event of events) addEventListener(event, stop, { once: true, passive: true });
+		addEventListener('load', show, { once: true });
+		requestAnimationFrame(show);
+		const later = setTimeout(show, 600);
+		target.classList.add('shared-chart');
+		return () => {
+			clearTimeout(later);
+			removeEventListener('load', show);
+			for (const event of events) removeEventListener(event, stop);
+		};
+	}
+
+	async function toggle() {
+		if (open) return close();
+		title =
+			(chart ? section() : document.querySelector('main'))
+				?.querySelector('h1, h2, h3')
+				?.textContent?.replace(/\s+/g, ' ')
+				.trim() || document.title;
+		done = null;
+		problem = '';
+		open = true;
+		await tick();
+		panel.focus({ preventScroll: true });
+		// The lower half of a chart near the end of the screen
+		const { bottom } = panel.getBoundingClientRect();
+		if (bottom > innerHeight) scrollBy({ top: bottom - innerHeight + 16, behavior: 'smooth' });
+	}
+	function close(returnFocus = true) {
+		open = false;
+		if (returnFocus) button.focus({ preventScroll: true });
+	}
+
+	async function copyLink() {
+		try {
+			await navigator.clipboard.writeText(address);
+			done = 'link';
+			problem = '';
+		} catch {
+			problem = 'Your browser didn’t allow copying. The link is below.';
+		}
+	}
+	async function copyPicture() {
+		try {
+			// Handed over as a promise, because Safari only allows copying right after the click
+			const png = fetch(picture).then((response) => {
+				if (!response.ok) throw new Error(String(response.status));
+				return response.blob();
+			});
+			await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+			done = 'picture';
+			problem = '';
+		} catch {
+			problem = 'The picture couldn’t be copied. Download it instead.';
+		}
+	}
+	async function shareSheet() {
+		try {
+			await navigator.share({ title, url: address });
+			close();
+		} catch {
+			// Closed without sharing
+		}
+	}
+</script>
+
+<svelte:window
+	on:keydown={(event) => open && event.key === 'Escape' && close()}
+	on:click={(event) => {
+		const { target } = event;
+		if (open && target instanceof Node && target.isConnected && !panel?.contains(target) && !button.contains(target))
+			close(false);
+	}}
+/>
+
+<div class="relative shrink-0 text-base font-normal tracking-normal text-foreground" data-share={chart ?? 'page'}>
+	<button
+		bind:this={button}
+		type="button"
+		class="inline-flex h-9 items-center gap-1.5 rounded-lg border bg-card px-3 text-sm font-medium text-emerald-700 {chart ? 'max-sm:-my-0.5 max-sm:w-9 max-sm:justify-center max-sm:px-0' : ''} transition-colors hover:border-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40"
+		aria-expanded={open}
+		aria-label={chart ? 'Share this chart' : 'Share this page'}
+		on:click={toggle}><Share2 class="h-4 w-4" aria-hidden="true" /><span class={chart ? 'max-sm:hidden' : ''}>Share</span></button
+	>
+
+	{#if open}
+		<div
+			bind:this={panel}
+			tabindex="-1"
+			role="dialog"
+			aria-label={chart ? 'Share this chart' : 'Share this page'}
+			class="z-50 rounded-xl border bg-popover p-4 text-popover-foreground shadow-xl outline-none max-sm:fixed max-sm:inset-x-3 max-sm:bottom-3 sm:absolute sm:right-0 sm:top-11 sm:w-[25rem]"
+		>
+			<div class="mb-3 flex items-center justify-between gap-3">
+				<p class="text-sm text-muted-foreground">
+					{chart ? 'The link opens at this chart and shows this picture.' : 'The link shows this picture.'}
+				</p>
+				<button type="button" class="-m-2 p-2 text-muted-foreground hover:text-foreground" aria-label="Close" on:click={() => close()}
+					><X class="h-4 w-4" aria-hidden="true" /></button
+				>
+			</div>
+			<img
+				src={picture}
+				alt="Preview of the link"
+				width="1200"
+				height="630"
+				class="aspect-[1200/630] w-full rounded-lg bg-zinc-900 {loaded ? '' : 'animate-pulse'}"
+				on:load={() => (loaded = true)}
+				on:error={() => (loaded = true)}
+			/>
+			<div class="mt-3 flex gap-2">
+				{#if canShare}
+					<button type="button" class="link-button link-button-main flex-1 justify-center" on:click={shareSheet}
+						><Share2 class="h-4 w-4" aria-hidden="true" />Share</button
+					>
+				{/if}
+				<button
+					type="button"
+					class="link-button flex-1 justify-center {canShare ? '' : 'link-button-main'}"
+					on:click={copyLink}
+				>
+					{#if done === 'link'}<Check class="h-4 w-4" aria-hidden="true" />Copied{:else}<Link
+							class="h-4 w-4"
+							aria-hidden="true"
+						/>Copy link{/if}
+				</button>
+			</div>
+			<div class="mt-2 flex gap-2">
+				{#if canCopyPictures}
+					<button type="button" class="link-button flex-1 justify-center" on:click={copyPicture}>
+						{#if done === 'picture'}<Check class="h-4 w-4" aria-hidden="true" />Copied{:else}<Copy
+								class="h-4 w-4"
+								aria-hidden="true"
+							/>Copy picture{/if}
+					</button>
+				{/if}
+				<a
+					class="link-button flex-1 justify-center"
+					href={picture}
+					download="observatory-{path.split('/').filter(Boolean).pop() ?? 'home'}{chart ? `-${chart}` : ''}.png"
+					><Download class="h-4 w-4" aria-hidden="true" />Download</a
+				>
+			</div>
+			<p class="sr-only" aria-live="polite">{done ? 'Copied' : ''}</p>
+			{#if problem}
+				<p class="mt-2 text-sm" role="alert">{problem}</p>
+				<p class="mt-1 break-all text-sm text-muted-foreground">{address}</p>
+			{/if}
+			<ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+				{#each networks as { name, href } (name)}
+					<li><a class="text-link inline-block py-1" {href} target="_blank" rel="noopener noreferrer">{name}</a></li>
+				{/each}
+			</ul>
+		</div>
+	{/if}
+</div>

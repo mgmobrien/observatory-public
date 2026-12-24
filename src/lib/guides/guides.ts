@@ -1,0 +1,259 @@
+export interface Guide {
+	slug: string;
+	title: string;
+	/** One sentence with the answer, for the guide list and search results. */
+	answer: string;
+	/** The day every claim was last compared with its source. */
+	checked: string;
+	/** Ids of the plugins it is about, whose pages link to it */
+	plugins: string[];
+	/** Set when it explains the numbers on this site instead of comparing plugins */
+	explains?: true;
+}
+
+export const guides: Guide[] = [
+	{
+		slug: 'dataview-datacore-or-bases',
+		title: 'Should you use Dataview, Datacore or Bases?',
+		answer:
+			'Start with Bases for lists and tables of your notes, and build bigger things in Datacore, the successor to Dataview.',
+		checked: 'December 24, 2026',
+		plugins: ['dataview', 'datacore']
+	},
+	{
+		slug: 'ai-plugins',
+		title: 'Which AI plugin should you use in Obsidian?',
+		answer:
+			'Run the agent you already pay for on your vault folder, start with Copilot if you want AI inside Obsidian, and use Smart Connections to find related notes.',
+		checked: 'December 24, 2026',
+		plugins: [
+			'copilot',
+			'realclaudian',
+			'smart-connections',
+			'agent-client',
+			'gemini-scribe',
+			'chatgpt-md',
+			'obsidian-textgenerator-plugin',
+			'smart-composer'
+		]
+	},
+	{
+		slug: 'sync',
+		title: 'How should you sync Obsidian between your devices?',
+		answer:
+			'Pay for Obsidian Sync for the least effort, or go free with iCloud between Apple devices or Syncthing when you mix systems.',
+		checked: 'December 24, 2026',
+		plugins: [
+			'obsidian-git',
+			'obsidian-livesync',
+			'remotely-save',
+			'fast-note-sync',
+			'google-drive-sync',
+			'onedrive-sync'
+		]
+	},
+	{
+		slug: 'task-management',
+		title: 'How should you keep track of tasks in Obsidian?',
+		answer:
+			'Start with Tasks for to-dos that turn up in your notes, and use TaskNotes to plan them on a calendar or board.',
+		checked: 'December 24, 2026',
+		plugins: ['obsidian-tasks-plugin', 'tasknotes']
+	},
+	{
+		slug: 'working-together',
+		title: 'How can you work together in Obsidian?',
+		answer:
+			'Use Obsidian Sync to share a whole vault, a live plugin such as Relay or Peerdraft to type in the same note, or GitHub if your group already works there.',
+		checked: 'December 24, 2026',
+		plugins: ['system3-relay', 'peerdraft', 'nectenda', 'obsidian-git']
+	},
+	{
+		slug: 'templates',
+		title: 'Should you use Templater, QuickAdd or Obsidian’s own templates?',
+		answer:
+			'Start with Obsidian’s own templates, add Templater when a template has to work things out or fill new notes by folder, and use QuickAdd to capture and file notes from a hotkey.',
+		checked: 'December 24, 2026',
+		plugins: ['templater-obsidian', 'quickadd']
+	},
+	{
+		slug: 'drawing-and-canvas',
+		title: 'Should you draw in Excalidraw, Canvas or something else?',
+		answer:
+			'Lay notes out with Canvas, which is built in, draw diagrams and sketches with Excalidraw, and try Ink to handwrite between paragraphs.',
+		checked: 'December 24, 2026',
+		plugins: ['obsidian-excalidraw-plugin', 'advanced-canvas', 'ink', 'handwriting', 'tldraw', 'drawio-obsidian', 'drawio']
+	},
+	{
+		slug: 'publish-notes',
+		title: 'How should you publish your Obsidian notes as a website?',
+		answer:
+			'Pay for Obsidian Publish for the least setup, or go free with the Digital Garden plugin from inside Obsidian or with Quartz if you are happy in a terminal.',
+		checked: 'December 24, 2026',
+		plugins: ['digitalgarden', 'quartz-syncer', 'share-note', 'webpage-html-export']
+	},
+	{
+		slug: 'kanban',
+		title: 'Which kanban board should you use in Obsidian?',
+		answer:
+			'Use Obsidian’s own Kanban view when each card can be a note, keep the Kanban plugin for short cards you order by hand, and use TaskNotes when your cards are tasks with dates.',
+		checked: 'December 24, 2026',
+		plugins: ['obsidian-kanban', 'kanban-pro-boards', 'kanban-bases-view', 'task-list-kanban', 'kanban-to-bases']
+	},
+	{
+		slug: 'daily-notes',
+		title: 'Which plugins do you need for daily notes?',
+		answer:
+			'Obsidian’s own Daily notes is enough for daily entries, with Calendar for a month to click on. For weekly and monthly notes, we lean toward Journals if you are starting now.',
+		checked: 'December 24, 2026',
+		plugins: ['calendar', 'periodic-notes', 'journals', 'notebook-navigator']
+	},
+	{
+		slug: 'flashcards',
+		title: 'Should you study flashcards in Obsidian or Anki?',
+		answer:
+			'Review with the Spaced Repetition plugin if you want cards to live in your notes, and use Anki for long-term study, with cards sent from Obsidian if you like to write them there.',
+		checked: 'December 24, 2026',
+		plugins: ['obsidian-spaced-repetition', 'yanki', 'flashcards-obsidian', 'decks', 'flashcard-studio', 'learnkit', 'true-recall', 'weave']
+	},
+	{
+		slug: 'crm',
+		title: 'How do you run a CRM in Obsidian?',
+		answer:
+			'Make a note for each person, and let Obsidian’s own Bases list who to contact next and which deals are open. You don’t need a CRM plugin.',
+		checked: 'December 24, 2026',
+		plugins: ['personal-crm', 'cadence-planner', 'google-contacts']
+	},
+	{
+		slug: 'managing-projects',
+		title: 'How do you manage projects in Obsidian?',
+		answer:
+			'Give each project one note with a status and a next step, and let Obsidian’s own Bases list them all. Add dotpm when you want to drag dates and have later tasks move.',
+		checked: 'December 24, 2026',
+		plugins: ['project-manager', 'tasknotes', 'operon']
+	},
+	{
+		slug: 'school',
+		title: 'How do you use Obsidian for school?',
+		answer:
+			'Make one note for each course and each lecture, and let Obsidian’s own Bases list what is due and what to review first. Save the linking for after class.',
+		checked: 'December 24, 2026',
+		plugins: ['obsidian-latex-suite', 'pdf-plus', 'omnisearch']
+	},
+	{
+		slug: 'back-up-and-undo',
+		title: 'How do you back up your vault and undo mistakes?',
+		answer:
+			'Use Git to undo an AI agent’s or a teammate’s changes, or Local Backup with copies kept online if Git isn’t for you.',
+		checked: 'December 24, 2026',
+		plugins: ['obsidian-git', 'local-backup', 'drift', 'vault-time-machine']
+	},
+	{
+		slug: 'zotero',
+		title: 'How should you connect Zotero to Obsidian?',
+		answer:
+			'Start with ZotLit and set its template to save highlights as text, or stay with Zotero Integration if it works for you, and copy your own writing out of older notes before you import them again.',
+		checked: 'December 24, 2026',
+		plugins: ['zotlit', 'obsidian-zotero-desktop-connector', 'obsidian-citation-plugin', 'obsidian-pandoc-reference-list', 'zotflow', 'citation-suite', 'better-pandoc-reference-list']
+	},
+	{
+		slug: 'export',
+		title: 'How should you export Obsidian notes to PDF or Word?',
+		answer:
+			'Use Obsidian’s own Export to PDF for a note someone only reads, Better Export PDF for page numbers or an outline, and Pandoc for a Word file they will edit, then compare it with your note, because Pandoc can drop text.',
+		checked: 'December 24, 2026',
+		plugins: ['better-export-pdf', 'obsidian-pandoc', 'pandoc-gui', 'obsidian-enhancing-export', 'to-word', 'docx-exporter', 'docx-exporter-plus', 'docx-export-studio', 'copy-document-as-html']
+	},
+	{
+		slug: 'mind-maps',
+		title: 'Which mind map plugin should you use in Obsidian?',
+		answer:
+			'See a note as a map with Mind Map, try Outline Mindmap on a copy to rearrange a note by dragging its headings, and draw free maps with Mindmap Builder in Excalidraw.',
+		checked: 'December 24, 2026',
+		plugins: ['obsidian-mind-map', 'outline-mindmap', 'obsidian-excalidraw-plugin', 'canvas-mindmap', 'gogoga-mindmap', 'mapdown', 'mindelixir-mindmap', 'obsidian-markmind', 'simple-mind-map', 'obsidian-enhancing-mindmap', 'obsidian-mindmap-nextgen']
+	},
+	{
+		slug: 'comments',
+		title: 'How do you comment on and review a note together in Obsidian?',
+		answer:
+			'Use Track Changes for suggested edits or Document Comments for margin notes if you both use Obsidian, and put a copy in Google Docs if the other person doesn’t.',
+		checked: 'December 24, 2026',
+		plugins: ['track-changes', 'document-comments', 'sidemark', 'tandem-comments', 'review-comments', 'relay-comments', 'inkling-markup', 'diachronic', 'obelisk', 'redline', 'margin-comments']
+	},
+	{
+		slug: 'outside-obsidian',
+		title: 'How do you work on a note with someone who doesn’t use Obsidian?',
+		answer:
+			'Send a Share Note link if they only read, share a copy through Peerdraft if they will edit in a browser, and hand over a copy if they insist on Google Docs or Word.',
+		checked: 'December 24, 2026',
+		plugins: ['share-note', 'peerdraft', 'google-docs-sync', 'notecolab', 'jotbird', 'hedgesync']
+	},
+	{
+		slug: 'long-writing',
+		title: 'How do you write a book or thesis in Obsidian?',
+		answer:
+			'Write a novel as one note per scene in Longform, after changing its Compile settings, which can drop text. Write a thesis as one note per chapter, joined with Pandoc.',
+		checked: 'December 24, 2026',
+		plugins: ['longform', 'binders', 'storyline', 'inkswell', 'novel-word-count', 'writing-goals', 'feuillets']
+	},
+	{
+		slug: 'tabletop-games',
+		title: 'How do you run a D&D or other tabletop campaign in Obsidian?',
+		answer:
+			'Keep sessions, people and places in plain notes, add Dice Roller, Fantasy Statblocks and Initiative Tracker when you run fights, and add a map, calendar or player screen only when a session needs one.',
+		checked: 'December 24, 2026',
+		plugins: ['obsidian-5e-statblocks', 'initiative-tracker', 'obsidian-dice-roller', 'zoom-map', 'atlas-vtt', 'calendarium', 'chronos', 'obsidian-leaflet-plugin', 'ttrpg-tools-screen']
+	},
+	{
+		slug: 'research',
+		title: 'How do you use Obsidian for research or a PhD?',
+		answer:
+			'Keep one note for each paper you may cite, list them with Bases, and add a note for a question once a second paper bears on it. Leave PDFs and references in Zotero, and shared data and co-written manuscripts outside the vault.',
+		checked: 'December 24, 2026',
+		plugins: ['pdf-plus', 'obsidian-annotator', 'zotlit', 'obsidian-zotero-desktop-connector', 'dataview']
+	},
+	{
+		slug: 'lock-notes',
+		title: 'How do you lock or encrypt notes in Obsidian?',
+		answer:
+			'Encrypt your devices’ disks first, create sensitive notes encrypted from the start with Meld Encrypt, lock them before switching away, and keep passwords in a password manager.',
+		checked: 'December 24, 2026',
+		plugins: ['meld-encrypt', 'inline-encrypter', 'gpg-crypt', 'enclave', 'password-protection', 'obsidian-lock-screen-plugin', 'password-protect', 'protected-note']
+	},
+	{
+		slug: 'team-vault',
+		title: 'How do you run a shared team vault in Obsidian?',
+		answer:
+			'Use one team vault, apart from personal vaults, if everyone may see and change all of it, and shared folders beside private notes if access has to differ.',
+		checked: 'December 24, 2026',
+		plugins: ['system3-relay', 'obsidian-git']
+	},
+	{
+		slug: 'second-brain',
+		title: 'How do you build a second brain that AI can use?',
+		answer:
+			'Let an AI assistant read your notes, but write only in a folder of its own, and decide yourself what is worth keeping. Add a note with your rules and one with what is true now.',
+		checked: 'December 24, 2026',
+		plugins: []
+	},
+	{
+		slug: 'falling-downloads',
+		title: 'Are people downloading fewer Obsidian plugins?',
+		answer:
+			'Somewhat fewer, as is common near the end of the year, but about two thirds of the fall since October is automated requests that mostly stopped in early November.',
+		checked: 'December 24, 2026',
+		plugins: [],
+		explains: true
+	}
+];
+
+export function guideBySlug(slug: string): Guide {
+	const guide = guides.find((g) => g.slug === slug);
+	if (!guide) throw new Error(`No guide called ${slug}`);
+	return guide;
+}
+
+export interface SourceGroup {
+	name: string;
+	links: [label: string, url: string][];
+}

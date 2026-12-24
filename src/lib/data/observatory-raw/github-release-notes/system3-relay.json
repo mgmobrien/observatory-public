@@ -1,0 +1,631 @@
+{
+ "repo": "no-instructions/Relay",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1795658893000,
+ "releases": [
+  {
+   "tag": "0.8.13",
+   "name": "0.8.13",
+   "publishedAt": "2026-11-26T02:08:13Z",
+   "prerelease": false,
+   "notes": "Shared folders can now have Readers with read-only access, canvases are fully collaborative with live cursors and presence, and Relay's commands are available in the Obsidian CLI, so agents can work with your shared folders.\n\n### New features\n\n- Reader role: invite someone to a shared folder as a Reader. Changes are streamed in real-time, and edits are blocked. Existing edits are stashed for recovery.\n- Canvas collaboration: Live presence inside shared canvases\n- Relay commands in the Obsidian CLI: create and join shared folders, check sync status and resolve conflicts from the command line, so an agent can work with Relay and your shared folders\n- Draft mode: clicking on a note's relay icon toggles draft mode - your edits will be staged until you're ready to send them.\n- Mobile folder management: browse the folders on a Relay Server and download them, with download progress. Shared folders are grouped by Relay Server\n- Large attachments: Attachments download in chunks, and desktop uploads larger than 20 MB stream straight from the file instead of being loaded into memory\n- Attachment controls on mobile: attachments above the upload limit are held instead of uploaded. Tap the \"Too large\" pill or run the \"Upload settings\" command to change the limit. (Obsidian mobile loads the entire file into memory, which can crash Obsidian).\n- Service announcements: notices from Relay.md, such as maintenance or outages, now show in the sidebar as well as in settings\n\n### Fixes\n\n- Deletions and moves that were still pending when Obsidian closed are finished after the restart. This issue caused some deleted files to return.\n- Case insensitive filesystems: files whose names differ only in letter case are kept apart instead of overwriting each other between case-sensitive and case-insensitive file systems\n- Edits made directly on disk while a note is closed are merged after a restart or a server outage\n- Renames made by collaborators no longer prompt you about updating links\n- Connection recovery: dropped connections reconnect faster\n- Canvases keep syncing after a plugin reload or when a tab is closed and reopened\n- Characters stored as two code units, such as most emoji, are no longer split when an edit boundary falls inside them\n- Attachment downloads that fail on a network error are retried, and the error clears once the file syncs\n- On phones, Back steps through Relay's settings pages, and each page keeps its scroll position\n\n### Performance\n\n- The note status panel no longer redraws on every sync update\n- Faster startup with many shared folders: saved sync state is read once instead of once per folder\n- Obsidian stays responsive while shared folders are added or refreshed\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.8.12...0.8.13"
+  },
+  {
+   "tag": "0.8.12",
+   "name": "0.8.12",
+   "publishedAt": "2026-09-09T17:24:19Z",
+   "prerelease": false,
+   "notes": "The sync engine has been rewritten to improve the user experience when using external editors in your vault (e.g. agents). Disk edits are now ingested and merged automatically. Canvases sync is now enabled by default, and continuous background sync makes Bases stay in sync across devices.\n\n### New features\n\n- Rewritten sync engine: changes made directly to files on disk are picked up and merged, so external tools and agents can edit your vault safely\n- Continuous background sync\n\t- folders stay up to date without notes open, and recover on their own from server restarts and network blips\n- Canvases Sync is now enabled by default\n- Bases are now synced by default (requires storage)\n- Your display name and avatar can be customized at console.relay.md\n- Streamer mode hides your personal information (behind a feature flag)\n- Draft mode makes it easy to stage up your changes before sending them (behind a feature flag)\n- A new Plugin API so other developers can create collaborative experiences using Relay as a platform. See Relay Comments as an example.\n### Fixes\n\n- Undo history is local to each editor. Ctrl-Z no longer reverts a collaborator's edits.\n### Performance\n\n- Large vaults load faster and stay responsive\n\n\nSpecial thanks to @petergaultney for providing excellent feedback, bug reports, and several PRs as part of this release.\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.7.12...0.8.12"
+  },
+  {
+   "tag": "0.8.11",
+   "name": "0.8.11 (beta)",
+   "publishedAt": "2026-09-02T20:24:09Z",
+   "prerelease": true,
+   "notes": "Fixes shared canvas editing and improves UI performance.\n\n### Fixes\n\n- Duplicated text when collaborating on canvas cards\n- Missing or overwritten edits in canvas embeds\n- UI unresponsiveness during large folder syncs\n- Folder picker opened in the wrong window when settings was popped out\n- Editors could briefly disconnect on view refresh\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.8.10...0.8.11"
+  },
+  {
+   "tag": "0.8.10",
+   "name": "0.8.10 (beta)",
+   "publishedAt": "2026-08-23T17:45:35Z",
+   "prerelease": true,
+   "notes": "This release hardens folder sync around moves, deletes, and reconnects, and makes large vaults noticeably faster to load.\n\n### New features\n\n- Undo history is now local to each editor — undo no longer reverts a collaborator's edits.\n- Streamer mode (behind a feature flag) hides user info like names and avatar\n- User-specified display names and avatars are preferred over the identity provider when provided (you can set them on console.relay.md).\n\n### Fixes\n\n- Files another device deleted while you were offline no longer come back when you reconnect.\n- Files moved or deleted on the server are reconciled correctly even while you have them open, and a rename no longer leaves a duplicate at the old path.\n- Remote changes to frontmatter properties now reach the open editor instead of raising a false conflict.\n- A device that edited a frontmatter property while offline no longer reverts another device's newer value for it when it reconnects.\n- Fixed a reconnect loop caused by idle connections leaked after fork reconciliation.\n- Token refresh no longer keeps running for documents that have disconnected.\n- Typing in a footnote popover or other embedded editor no longer corrupts the note.\n- Large vaults load and stay responsive faster: snapshot comparison, background sync queueing, sync-status updates, teardown, and metadata scans now scale linearly.\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.8.9...0.8.10"
+  },
+  {
+   "tag": "0.8.9",
+   "name": "0.8.9 (beta)",
+   "publishedAt": "2026-08-12T21:43:57Z",
+   "prerelease": true,
+   "notes": "This release is primarily bug-fixes related to tables, and folder membership.\nWe've also added an internal API for other Obsidian plugin developers to build on Relay. \n\n### New features\n\n- An internal Plugin API for reading Relay state from other plugins.\n\t- Used by https://community.obsidian.md/plugins/relay-comments\n\n### Fixes\n\n- Tables are no longer broken\n- Fixed a case where edits made while offline could be lost on reconnect.\n- Fixed a case where a line deleted offline could come back after reconnecting.\n- Fixed a race where deleting a frontmatter property could be undone by another device.\n- Fixed a sync error that could permanently stall a note until it was reopened.\n- A note deleted by a collaborator now closes cleanly even if you have it open.\n- Sync status counters could read wrong after resolving a conflict.\n- Idle canvases no longer hold their sync connections open.\n- Files interrupted mid-transfer retry instead of stalling the sync queue.\n- Large documents no longer pay an unbounded cost in three-way merges.\n- Author attribution now displays instantly, instead of using the default chrome popover delay.\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.8.8...0.8.9"
+  },
+  {
+   "tag": "0.8.8",
+   "name": "0.8.8 (beta)",
+   "publishedAt": "2026-08-05T04:47:33Z",
+   "prerelease": true,
+   "notes": "This release fixes the \"resurrected files\" bug: a device that had been offline could re-publish files you deleted somewhere else. Devices now wait for their first completed sync before publishing anything they find locally, then reconcile against the server's view.\n\nIt also brings canvases under the merge engine.\n\n### New features\n  - Canvases are managed by the same merge engine as notes\n\n### Fixes\n  - Files deleted on another device no longer come back when a stale device reconnects\n  - Folder navigation refreshes incrementally in large shared folders\n  - A sync download can no longer overwrite a note that is holding a conflict\n  - Resolved conflicts stay resolved — resolving no longer left the note able to re-conflict against its own content\n  - Edits are no longer lost when a second pane opens the same note\n  - Presence avatars stay in place when switching between reading and editing modes\n  - Losing your network connection no longer shows up as a sync error\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.8.7...0.8.8"
+  },
+  {
+   "tag": "0.7.12",
+   "name": "0.7.12",
+   "publishedAt": "2026-08-04T04:25:35Z",
+   "prerelease": false,
+   "notes": "Additional linter fixes to satisfy the community plugin directory scanner.\n\n---\n\nSource: tag `0.7.12`, on the `backports/0.7.12` maintenance branch. Releases in the 0.7.x series are cut from `backports/*` branches; the `main` branch tracks ongoing development and is not the source of this artifact."
+  },
+  {
+   "tag": "0.7.11",
+   "name": "0.7.11",
+   "publishedAt": "2026-08-03T18:40:52Z",
+   "prerelease": false,
+   "notes": "This release resolves additional findings from the community directory's automated review that could be addressed without changing how the plugin behaves. The fetch and EventSource polyfills for old Electron builds are removed; every supported Obsidian installer ships a runtime with the upstream fix.\n\n---\n\nSource: tag `0.7.11`, on the `backports/0.7.11` maintenance branch. Releases in the 0.7.x series are cut from `backports/*` branches; the `main` branch tracks ongoing development and is not the source of this artifact."
+  },
+  {
+   "tag": "0.7.10",
+   "name": "0.7.10",
+   "publishedAt": "2026-08-03T07:27:47Z",
+   "prerelease": false,
+   "notes": "This release fixes build verification in environments without a git checkout: the build script derives its version stamp from the plugin manifest when git is unavailable. The compiled plugin is verified identical to 0.7.9.\n\n---\n\nSource: tag `0.7.10`, on the `backports/0.7.10` maintenance branch. Releases in the 0.7.x series are cut from `backports/*` branches; the `main` branch tracks ongoing development and is not the source of this artifact."
+  },
+  {
+   "tag": "0.7.9",
+   "name": "0.7.9",
+   "publishedAt": "2026-08-03T06:43:46Z",
+   "prerelease": false,
+   "notes": "This release contains no functional changes. It resolves a large set of findings raised by the Obsidian community directory's automated review; the compiled output is verified equivalent before and after.\n\n---\n\nSource: tag `0.7.9`, on the `backports/0.7.9` maintenance branch. Releases in the 0.7.x series are cut from `backports/*` branches; the `main` branch tracks ongoing development and is not the source of this artifact."
+  },
+  {
+   "tag": "0.7.8",
+   "name": "0.7.8",
+   "publishedAt": "2026-08-03T01:16:20Z",
+   "prerelease": false,
+   "notes": "This release resolves everything the community directory's automated scans flagged as security-related, and fixes a readability bug in the file-difference view.\n\n### Dependency advisories\n- Every dependency with a published security advisory has been upgraded or pinned past the flagged range, including moves to Svelte 5 and uuid 11. We reviewed each advisory and determined none of them affected Relay as shipped — but a clean scan makes that easy for everyone to verify. The directory's dependency check now passes.\n\n### Fixes\n- The file-difference view now follows your Obsidian theme. Dark themes previously showed unreadable light highlight colors whenever the operating system was set to light mode.\n\n### Under the hood\n- Timer calls are window-scoped for popout-window compatibility, and internal cleanup follows the community directory's automated review guidance.\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.7.7...0.7.8"
+  },
+  {
+   "tag": "0.7.7",
+   "name": "0.7.7",
+   "publishedAt": "2026-08-02T22:17:51Z",
+   "prerelease": false,
+   "notes": "This is a stability release for shared folder syncing, plus compatibility with Obsidian 1.13.\n\n### Sync reliability\n- Files added to a shared folder while you were offline or disconnected now upload when connectivity returns. Previously they could stay pending until the plugin was reloaded.\n- Empty notes in a newly shared folder now register and sync to your collaborators.\n- Edits made in the moment a note is still loading from local storage are now preserved instead of being lost.\n- Fixed a case where a file could be dropped from sync because its path was compared without normalization.\n\n### Obsidian 1.13 compatibility\n- Settings controls — gear icons, member editing, and links — now work when \"Open settings in new window\" is enabled. If Relay's settings looked unresponsive in the popout window, this release fixes it.\n\n*This release continues the stable 0.7 line while the new sync engine matures in beta. Thank you for the bug reports that led to these fixes.*\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.7.6...0.7.7"
+  },
+  {
+   "tag": "0.8.7",
+   "name": "0.8.7 (beta)",
+   "publishedAt": "2026-07-21T23:02:38Z",
+   "prerelease": true,
+   "notes": "## Changes\n\n- The folder-share picker now completes on mobile, and sharing dialogs guard against double-submission.\n- Sync connections retry indefinitely with jittered backoff — a server restart or network blip no longer strands a vault until the plugin is reloaded.\n- Corrupted local metadata now asks for a restart instead of attempting in-place repair.\n- Un-sharing a folder fully clears its local sync records; sharing it again re-uploads content fresh.\n- Renaming an untracked file into a shared folder now registers and uploads it.\n- A sync-state inspector for debugging is available behind a settings flag (off by default).\n\n## Sync reliability\n\n- Fixed a reconnect path that could silently discard another device's edits after a push failed while going offline.\n- The merge baseline now advances only when its disk write is confirmed, so an interrupted background save can no longer republish stale content.\n- Note text is normalized to LF at every ingestion point. Files carrying Windows-style line endings (git autocrlf checkouts, external editors) receive a one-time line-ending normalization on first touch after upgrading.\n- Notes holding unsent edits keep their connection through slow syncs instead of restarting it every few seconds, and a hung network request no longer permanently pins a note's sync resources.\n- Half-applied link repairs complete before editor teardown, and two devices applying the same link repair converge to a single repair.\n- Sync and download operations carry deadlines; stranded downloads are detected and re-driven.\n- Remote updates render in open kanban boards.\n- Offline notifications fire once per connectivity change, and the file-saving indicator stays accurate under concurrent writes.\n\n## Known issues\n\n- Text typed during the brief window while two devices apply the same automatic link repair can be lost; a redesign of repair convergence is planned.\n- A link repair interrupted by closing the note at the same instant a remote update arrives can leave the repaired link broken until it's next edited.\n- Closing a sync panel mid-update can briefly show stale status.\n- On iOS, reconnecting after a network change can take up to 30 seconds; toggling the folder's connection reconnects immediately.\n- Canvas sync reliability (especially initialization)"
+  },
+  {
+   "tag": "0.8.6",
+   "name": "0.8.6 (beta)",
+   "publishedAt": "2026-07-04T09:54:48Z",
+   "prerelease": true,
+   "notes": "## Highlights\n- **Metadata health repair**: Relay can detect and repair Obsidian's metadata database from a health notice, fixing stale-cache symptoms without a manual vault rebuild.\n- **Sync reliability overhaul**: folder readiness is latched from the provider sync handshake, background sync wakes when folders reconnect, and open documents reconnect together with their folder.\n- **Cleaner plugin lifecycle**: disabling or updating the plugin now releases editor-held references, so repeated updates with open panes no longer accumulate memory, and closed notes reliably release their connections.\n\n## Sync\n- Latch folder readiness from the provider sync handshake\n- Wake background sync on folder reconnect; skip background sync for disconnected folders\n- Push local-ahead idle documents on subdoc index sync; push sync files while a folder reconnects\n- Back off remote-head sync retries for documents that repeatedly fail to converge, instead of retrying on every index sync\n- Hydrate missing local CRDT before entering active tracking; recover missing local CRDT from remote\n- Cancel deferred provider disconnect when a document is reacquired; emit connection-close on intentional disconnect; closing a note now completes its deferred disconnect instead of leaving the connection open\n- Track syncfile server write mtimes; coalesce binary file sync\n- Retry S3 uploads with backoff; parse S3 storage errors; block 0-byte storage-backed uploads without quota; make empty-on-server downloads terminal after three attempts\n\n## Attachments\n- Renaming a synced attachment no longer breaks its upload and re-download cycle until plugin reload\n- Attachment edits in folders set to disconnected no longer attempt doomed uploads\n- Persist attachment hashes when pull writes local files\n- Re-verify cached vault handles in content-addressed file existence checks\n\n## Stability\n- Release editor-held Relay references when the plugin unloads, so open panes no longer retain documents across plugin updates\n- Reject canvas readiness waits after the canvas is destroyed, instead of resolving with a dead object\n- Many teardown fixes: HSM store, folder debouncers, shared folder settings races, token store, IndexedDB persistence bounds, rejecting waiters on destroy, HSM destroy is machine-terminal\n- Guard the metadata health sidebar notice against unload races at startup\n- Unblock IndexedDB migration waits; tolerate newer IndexedDB document stores\n- Make Postie delivery timer-independent; fix zero-delay scheduling; invert token refresh jitter\n\n## Editor & UI\n- Repair Obsidian's metadata database from the health notice\n- Refresh public folders when roles change\n- Escape minimark text; constrain settings back button width; ignore non-editor panes for document locks\n\n## Privacy\n- Fixed a bug where logs could be attached to a bug report even when log sharing was not opted into; bug reports now respect the opt-in setting\n\n## Dependencies\n- uuid 9 → 11; removed unused packages (gray-matter, obsidian-daily-notes-interface, svelte-step-wizard, y-leveldb, y-websocket)"
+  },
+  {
+   "tag": "0.8.5",
+   "name": "0.8.5",
+   "publishedAt": "2026-05-31T17:02:17Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.4",
+   "name": "0.8.4",
+   "publishedAt": "2026-05-30T09:40:24Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.7.6",
+   "name": "0.7.6",
+   "publishedAt": "2026-05-20T20:26:22Z",
+   "prerelease": false,
+   "notes": "This is a point release to follow best practices for the Obsidian community plugin directory.\n\n  ### Community plugin compliance\n  - Release attestation and immutable artifacts are now enabled\n  - The `Reload Relay` command has been removed\n  - You can no longer install beta versions from within the plugin. You will need to download them and move them to the plugin folder instead.\n\n  ### Fixes\n  - Improved sync cleanup so Relay is less likely to remove local folders or files that are still part of the shared remote tree.\n  - Fixed edge cases around folder moves, newly enabled file types, and Obsidian trash behavior.\n\n\n\n\n  *If you've been patiently waiting for the new sync engine: this release doesn't include it. We've been working on end-to-end testing frameworks and test coverage to make sure the release is stable. We appreciate your patience.*\n\n  **Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.7.4...0.7.6"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-05-18T17:48:36Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.7.4",
+   "name": "0.7.4",
+   "publishedAt": "2026-01-15T23:26:02Z",
+   "prerelease": false,
+   "notes": "This release includes a critical fix for a bug that caused \"blank notes\" on initial upload of a folder.\nUsers had to resolve a merge conflict with the file on disk (which had their content), and if the merge conflict was not resolved immediately (without closing the editor tab) then the content could be lost.\n\n### New features\n  - Clicking the \"stack\" icon now proactively opens the differ if there is a mismatch between the CRDT and the file on disk. Otherwise it will synchronize the editor to show the CRDT state.\n\n### Fixes\n  - \"blank note\" creation\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.7.3...0.7.4"
+  },
+  {
+   "tag": "0.7.3",
+   "name": "0.7.3",
+   "publishedAt": "2026-01-13T02:52:10Z",
+   "prerelease": false,
+   "notes": "This release includes minor improvements to the Relay UI to match the new Obsidian UI\n\n### New features\n  - Obsidian 1.11.0 UI compatibility\n\n### Fixes\n  - N/A\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.7.2...0.7.3"
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2026-01-12T23:43:14Z",
+   "prerelease": false,
+   "notes": "This release updates the Relay UI to match the new Obsidian UI\n\n### New features\n  - Obsidian 1.11.0 UI compatibility\n\n### Fixes\n  - Helpful message when no folders are available to add to vault\n  - Onboarding hint to download a Shared Folder\n  - User presence no longer steals focus from title edit on note creation\n  - Force logout when token is expired\n  - Race condition on file deletion\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.7.1...0.7.2"
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2025-12-10T17:47:39Z",
+   "prerelease": false,
+   "notes": "Fixes an issue with background sync getting stuck / failing to make progress.\n\n### New features\n - N/A\n\n### Fixes\n - Fixes stack overflow in processDownloadQueue\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.7.0...0.7.1"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2025-12-09T21:59:24Z",
+   "prerelease": false,
+   "notes": "This release introduces Kanban support and includes improvements to Canvas beta (behind a feature flag).\n\n### New features\n - Kanban support\n - Frontmatter visual editor\n - Support for embedded editors in Canvas\n - User presence in markdown documents\n - Toasts/popups for errors\n\n### Fixes\n - Fewer occurrences of the differ\n - Newline issues on Windows caused differ to not resolve\n - Return to correct document after differ closes (Obsidian regression)\n - Background sync concurrency\n - Getting kicked from a private folder immediately disconnects all documents\n - The `enableCanvasSync` feature flag gates the creation of collaborative canvas files, rather than collaboration\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.6.1...0.7.0"
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2025-11-03T17:23:48Z",
+   "prerelease": false,
+   "notes": "This release makes self-hosting \"self-service\":\n- Run the command `Relay: Register self-hosted Relay Server`\n- Enter in the *private* URL for your server (e.g. on your tailnet)\n- Press `Create Relay Server`\n\n### New features\n - Register a self-hosted Relay Server\n - Github login now enabled by default on first login\n\n### Fixes\n - Remote folder renames no longer cause freezes in the UI\n - Github login icon visible in dark mode\n - Fixed race condition that caused continuous token requests for attachments with mismatched ids\n\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.6.0...0.6.1"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2025-10-22T18:06:57Z",
+   "prerelease": false,
+   "notes": "This release introduces *Private Folders*. As part of this feature the settings menus have also been reworked.\n\n### New features\n - Private Folders\n - Ability to rename Shared Folders\n - Reworked settings menu\n - Error toasts UI (behind a feature flag)\n\n### Fixes\n- Memory leaks\n- Race condition in enterprise tenant validation\n\n### Breaking Changes\n- The use of private folders requires all users on the relay server to be using client version > 0.4.1\n\n \n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.5.13...0.6.0"
+  },
+  {
+   "tag": "0.5.13",
+   "name": "0.5.13",
+   "publishedAt": "2025-09-15T17:24:30Z",
+   "prerelease": false,
+   "notes": "This is a relatively minor release with bug-fixes and stability improvements.\n\n### New features\n - OIDC login provider (behind a flag)\n - GitHub login provider (behind a flag)\n - Ability to connect to an enterprise tenant\n\n### Fixes\n - Microsoft login on iOS\n - Empty folders are added on first sync\n\n \n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.5.12...0.5.13"
+  },
+  {
+   "tag": "0.5.12",
+   "name": "0.5.12",
+   "publishedAt": "2025-08-26T00:50:43Z",
+   "prerelease": false,
+   "notes": "Microsoft Login is now enabled by default\n\n### New features\n - Microsoft Login is now enabled by default\n\n### Fixes\n - N/A\n\n \n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.5.11...0.5.12"
+  },
+  {
+   "tag": "0.5.11",
+   "name": "0.5.11",
+   "publishedAt": "2025-08-19T16:43:51Z",
+   "prerelease": false,
+   "notes": "This is a relatively minor release with bug-fixes and stability improvements.\n\n### New features\n - Preview mode now receives live updates\n\n### Fixes\n - Using the visual properties editor no longer causes merge conflicts\n\n \n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.5.10...0.5.11"
+  },
+  {
+   "tag": "0.5.10",
+   "name": "0.5.10",
+   "publishedAt": "2025-08-13T18:21:50Z",
+   "prerelease": false,
+   "notes": "This is a relatively minor release with bug-fixes and canvas stability improvements.\n\n### New features\n - N/A\n\n### Fixes\n - Fixed race conditions that could result in a blank canvas when moving into a shared folder\n\n \n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.5.9...0.5.10"
+  },
+  {
+   "tag": "0.5.9",
+   "name": "0.5.9",
+   "publishedAt": "2025-08-07T21:31:35Z",
+   "prerelease": false,
+   "notes": "This is a relatively minor release with bug-fixes and stability improvements.\n\n### New features\n - Manage your subscriptions from the main settings page\n\n### Fixes\n - Resolved dataview race condition which resulted in stale data\n - Don't show stale Relay server information after switching accounts (e.g. google -> microsoft)\n - Help text popovers work again in Obsidian 1.9.x (regression)\n - Don't show a \"leave\" button if you're the only member of a Relay Server\n\n \n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.5.8...0.5.9"
+  },
+  {
+   "tag": "0.5.8",
+   "name": "0.5.8",
+   "publishedAt": "2025-08-04T17:59:41Z",
+   "prerelease": false,
+   "notes": "This is a relatively minor release with bug-fixes and stability improvements.\nWe're starting to improve access controls -- in this release owners of a Relay Server can manage membership roles on their Relay Server.\n\n### New features\n - You can now assign Roles to members of a Relay Server\n\n### Fixes\n - Clarify seat usage\n - Memory leak in websocket cleanup\n\n \n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.5.7...0.5.8"
+  },
+  {
+   "tag": "0.5.7",
+   "name": "0.5.7",
+   "publishedAt": "2025-07-31T19:41:10Z",
+   "prerelease": false,
+   "notes": "This is a relatively minor release with bug-fixes and stability improvements.\nUsers who are interested in Microsoft as a login provider can begin testing that as a login option.\n\n### New features\n - Microsoft Login (behind a feature flag)\n\n### Fixes\n - Handle cases where the differ can report equivalence when files are not exactly the same\n - Fix fetch pollyfill on old Obsidian Installer versions\n - Track document access token retry count\n \n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.5.6...0.5.7"
+  },
+  {
+   "tag": "0.5.6",
+   "name": "0.5.6",
+   "publishedAt": "2025-07-10T00:09:52Z",
+   "prerelease": false,
+   "notes": "This is a relatively minor release with some bug-fixes and stability improvements.\n\n### New features\n - Add Relay Settings entry to folder right-click menu\n - Add right-click menu entries to manually upload/download attachments\n - Share keys are now treated as secrets in the UI (***** by default)\n\n### Fixes\n - Fix syncing folder with periods in the name\n - Correctly sync files that were modified while Obsidian was closed instead of pulling server copy\n - Sync files on storage quota increase\n - Remove deleted files from pending upload queue\n - Fix stale attachment sync status pills\n - Queue attachment download/sync\n \n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.5.5...0.5.6"
+  },
+  {
+   "tag": "0.5.5",
+   "name": "0.5.5",
+   "publishedAt": "2025-05-28T19:45:47Z",
+   "prerelease": false,
+   "notes": "This is a relatively minor release with some bug-fixes and stability improvements.\n\n### New features\n - The Relay Server settings page now includes host information for users that are self-hosting their Relay Server\n\n### Fixes\n - Login no longer opens in the webview\n - Improvements to Share Key setting UI, especially on mobile\n - Canvas stability improvements (note: canvas collaboration is behind a feature flag)\n - \"Accept All From Disk\" option in the differ works again\n - You will no longer see a blank settings page after upgrading the plugin\n - File tag alignment in the navigation pane\n - No longer fetching release information about releases that have been deleted"
+  },
+  {
+   "tag": "0.5.4",
+   "name": "0.5.4",
+   "publishedAt": "2025-05-20T00:31:50Z",
+   "prerelease": false,
+   "notes": "Minor bugfix\n\n### New features\n - N/A\n\n### Fixes\n - Fixed spurious `NOT SYNCED` tag in folder navigation caused by a race condition with default values"
+  },
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2025-05-19T18:31:35Z",
+   "prerelease": false,
+   "notes": "This release includes improvements around share-key management.\n\n### New features\n - Enable/disable share keys\n - Share keys are hidden by default\n - Relay Server users list now contains user avatars\n - Improve Shared Folder settings user experience when a user has no storage available.\n\n### Fixes\n - N/A\n\n\n**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.5.2...0.5.3"
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2025-05-08T01:00:17Z",
+   "prerelease": false,
+   "notes": "This release enables Canvas collaboration (behind a feature flag).\n\n### New features\n - Canvas collaboration\n\n### Fixes\n - N/A"
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2025-04-16T01:05:22Z",
+   "prerelease": false,
+   "notes": "Universal File Sync enables syncing images, videos, audio, pdfs, and more.\nThis is a paid feature as it requires additional storage.\n\n### New Features\n - Server-side feature flag control for feature rollout/rollback\n - Attachment sync is now enabled\n\n### Fixes\n - Folder pill icon now expands again to show the \"Tracking changes\" icon."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2025-04-15T19:05:35Z",
+   "prerelease": false,
+   "notes": "This release enables image/audio/video/pdf sync for paid customers (behind a feature flag).\n\n### New features\n - Disk usage visualization with quota tracking and warning indicators\n\n### Fixes\n - Fixed shared folder settings update race condition\n - Improved file management with better upload status indicators\n - Fixed SyncFile token caching"
+  },
+  {
+   "tag": "0.4.10",
+   "name": "0.4.10",
+   "publishedAt": "2025-04-01T19:51:21Z",
+   "prerelease": false,
+   "notes": "This release contains code for Universal File Sync. The feature is currently in beta testing with paid customers.\nI've you're a paid customer and you would like to try it, find us in [Discord](https://discord.system3.md).\n\n### New features\n - File Sync (behind a feature flag)\n\n### Fixes\nN/A\n\n\n**Full changelog**: https://github.com/No-Instructions/Relay/compare/0.4.9...0.4.10"
+  },
+  {
+   "tag": "0.4.9",
+   "name": "0.4.9",
+   "publishedAt": "2025-03-24T17:43:24Z",
+   "prerelease": false,
+   "notes": "This release contains bug-fixes and code refactor for upcoming features.\n\n### New features\n - N/A\n\n### Fixes\n- Empty folders are now synced\n\n\n**Full changelog**: https://github.com/No-Instructions/Relay/compare/0.4.8...0.4.9"
+  },
+  {
+   "tag": "0.4.8",
+   "name": "0.4.8",
+   "publishedAt": "2025-03-18T00:34:46Z",
+   "prerelease": false,
+   "notes": "This release contains bug-fixes and some code refactor.\n\n### New features\n - N/A\n\n### Fixes\n- Fix memory leak during plugin tear down\n- Ensure background sync process starts on load\n\n\n**Full changelog**: https://github.com/No-Instructions/Relay/compare/0.4.7...0.4.8"
+  },
+  {
+   "tag": "0.4.7",
+   "name": "0.4.7",
+   "publishedAt": "2025-03-11T21:36:11Z",
+   "prerelease": false,
+   "notes": "This release contains bug-fixes and improvements to the plugin upgrade flow.\n\n### New features\n- Improved notification banner (this allows us to notify users of upgrades, outages, planned down-time, etc)\n- Improvements to upgrade flow\n- Testing: optional automatic updates (behind a feature flag)\n\n### Fixes\n- Fix: Reduce unnecessary network traffic at startup when polling for updates.\n\n\n**Full changelog**: https://github.com/No-Instructions/Relay/compare/0.4.6...0.4.7"
+  },
+  {
+   "tag": "0.4.5",
+   "name": "0.4.5",
+   "publishedAt": "2025-03-05T20:27:56Z",
+   "prerelease": false,
+   "notes": "Note: This release supersedes a previous buggy release of 0.4.5.\nIt is equivalent to 0.4.6."
+  },
+  {
+   "tag": "0.4.6",
+   "name": "0.4.6",
+   "publishedAt": "2025-03-05T20:24:14Z",
+   "prerelease": false,
+   "notes": "This release contains important bug-fixes and performance improvements.\n\n### New Features\nN/A\n\n### Fixes\n- Fix: Reduce unnecessary syncing on startup\n- Fix: Don't show 0% progress indicator\n- Fix: Don't crash on Android startup\n- Fix: Force logout if authentication token is out of date\n\n\n**Full changelog**: https://github.com/No-Instructions/Relay/compare/0.4.4...0.4.6"
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4",
+   "publishedAt": "2025-02-28T01:33:49Z",
+   "prerelease": false,
+   "notes": "This release introduces significant enhancements around the folder sharing experience. Relay now uploads entire folders when you share them, and downloads all notes when you add a Shared Folder to your vault.\n\nNote: Because of this change, all users on your Relay Server should upgrade to >0.4.4. If you are collaborating with users on older versions, please encourage them to upgrade! You may need to reload Relay to receive their files since the old versions do not automatically upload the CRDT / file contents.\n\n### Synchronization enhancements:\n- No more \"blank notes\" -- files are uploaded before they are added to the folder, and downloaded before we write anything to disk.\n  - This should improve compatibility with other sync tools like google drive / icloud / Obsidian Sync.\n- Added a download/synchronization queue in order to upload/download entire Shared Folders.\n- Added an indicator for tracking download/sync progress.\n\n### On-prem collaboration server (experimental):\n We've released the [Relay Server Template](https://github.com/No-Instructions/relay-server-template) for self-hosting a Relay Server. \n\nNote that this does not enable full self-hosting of Relay. Our Auth Server is still needed for login, and to coordinate sharing and document access. However, if you self host your document server on a private network (e.g. with Tailscale) then you will have full control of your content (and we would be completely unable to access it, even if we wanted to).\n \nSome setup and coordination with us is currently required to test self-hosting. If you are interested in self-hosting please [join our Discord](https://discord.system3.md).\n \nWe're looking for help from the community to make self-hosting as smooth as possible. Thanks to @zachmueller for working AWS self-hosting.\n\n### User interface:\n - Added a progress indicator to the folder icon that is visible when downloading/syncing a Shared Folder.\n - Added a NOT SYNCED tag to file types that are not currently synced with Relay.\n - Added a banner to the settings page for notifying you about service status/downtime, when you are on a bad/buggy version of Obsidian, or when there is an update to Relay available.\n - Improved compatibility with the merge banner when using the BlueTopaz theme.\n - Bypass the webviewer for auth login.\n - Folder connection intent is saved in settings. If you disconnect a folder, it will stay disconnected when you restart Obsidian / Relay.\n - Improve differ labels, and added Accept All options.\n - Added a file menu for managing Shared Folders.\n\n### Commands:\n - Added a `Relay: Reload Relay` command to quickly reload Relay.\n\n### Internal capabilities & debug improvements:\n - We've improved the settings storage driver in order to manage many more settings that are required as part of rolling out Universal File Sync.\n - Added a Relay: Enable Debugging command, which turns on comprehensive logging and adds several additional advanced commands.\n\n### Thank you\nThank you to our supporters and subscribers -- you made this release possible. (edited)\n\n\n\n**Full changelog**: https://github.com/No-Instructions/Relay/compare/0.4.1...0.4.4"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2025-02-25T23:39:06Z",
+   "prerelease": true,
+   "notes": "### Fixes\n\n- Fixed \"cursor jumps\" when typing at the same time in a collaborative session\n\n### Notes\n\n- This update fixes an issue found in the 0.4.2 beta.\n- Important: If you're testing folder synchronization, all users in your shared relay should be using beta version 0.4.3 or higher."
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2025-02-22T01:51:17Z",
+   "prerelease": true,
+   "notes": "### Features\n\n- Automatic folder sync - Relay now uploads entire folders when you share them, and downloads all notes when you add a Shared Folder to your vault\n- Progress indicator for folder synchronization\n- NOT SYNCED tag for unsupported file types\n- Status banner in settings for service notifications, compatibility warnings, and update alerts\n- New \"Reload Relay\" command\n- Self-hosted collaboration server (Experimental) - Control your content with a private server. Want to test this feature? Join our Discord.\n- Enhanced differ tool with Accept All options\n- File menu for managing Shared Folders\n- Improved debug tools with the \"Enable Debugging\" command\n\n### Fixes\n\n- No more \"blank notes\" - files are uploaded before they are added to the folder\n- Improved compatibility with other sync tools like Google Drive, iCloud, and Obsidian Sync\n- Better compatibility with BlueTopaz theme\n- Folder connection intent is saved in settings\n\n### Notes\n\n- Note: Superseded by 0.4.3 beta which includes an important cursor fix"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2024-11-27T01:36:15Z",
+   "prerelease": false,
+   "notes": "### Fixes\n- Fix connect on startup\n- Fixed a bug with subscription management\n- Improved memory usage\n- Fixed styling conflict with banner plugin\n\n**Full changelog**: https://github.com/No-Instructions/Relay/compare/0.4.0...0.4.1"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2024-11-20T23:12:03Z",
+   "prerelease": false,
+   "notes": "### Features\n - Mobile support - Relay is now available on iOS and Android\n - Enhanced settings page with user avatars and integrated help documentation\n\n### Fixes\n - Various UI improvements"
+  },
+  {
+   "tag": "0.3.5",
+   "name": "0.3.5",
+   "publishedAt": "2024-11-15T19:55:25Z",
+   "prerelease": false,
+   "notes": "Fixes Relay on Obsidian 1.7.5.\n\n### Features\n\n- Streamlined shared folder creation - quickly create new folders by typing a name and pressing Enter\n\n### Fixes\n\n- Fixed compatibility with Obsidian 1.7.5\n- Fixed settings page synchronization issues related to an upstream bug\n- Improved login stability - you'll now stay connected to Relay with regular use\n- Fixed subscription button when using Brave as default browser\n\n**Full changelog**: https://github.com/No-Instructions/Relay/compare/0.3.4...0.3.5"
+  },
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2024-10-15T23:21:26Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.3.3",
+   "name": "0.3.3",
+   "publishedAt": "2024-10-01T20:56:57Z",
+   "prerelease": false,
+   "notes": "The recent updates include several new features and improvements. Key additions are:\n\n### Features\n\n- A diff/merge interface for integrating changes made to the file on-disk\n- A folder-wide connection toggle in the file-explorer right-click menu\n- The Tracking Changes icon now lights up in your vault accent color when the CRDT-database and the file on-disk are in sync\n- A Relay ribbon icon to take you right to the Relay setting page\n\n### Fixes\n\n- Fixed a race condition that could cause blank notes when a note was missing a CRDT\n- Untitled relays now have the placeholder text '(Untitled Relay)'\n- Active connections are now prioritized by which files were opened recently\n- Various error handling and performance improvements\n\n### Coming up\n\n- Uploading files in the background when you add a folder to a relay\n- Downloading files in the background when you add a shared folder to your vault\n- A new link formatting option that uses the shortest possible link name, or else uses relative paths within shared folders\n\n\n**Full changelog**: https://github.com/No-Instructions/Relay/compare/0.3.2...0.3.3"
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2024-09-24T22:41:58Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2024-09-21T20:49:34Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2024-09-21T20:14:02Z",
+   "prerelease": false,
+   "notes": "### Bug fixes\n\n- No longer crashes when using Make.md\n- Fixed a login bug on certain catalyst versions of Relay using the Electron 30.x installer\n- Properly unloads the plugin when you upgrade, which should make upgrades smoother in the future\n- Avoids a race conditions that would sometimes cause users go get blank notes\n\n### Performance\n\n- Fixed some memory leaks to lower overall memory utilization\n- Faster startup on production builds\n\n**Full changelog**: https://github.com/No-Instructions/Relay/compare/0.2.13...0.3.0"
+  },
+  {
+   "tag": "0.2.16",
+   "name": "0.2.16",
+   "publishedAt": "2024-09-21T19:50:17Z",
+   "prerelease": true,
+   "notes": "### New features\n\n- Decorate links that point outside of a shared folder (behind feature flag)\n- Manually resolve edits from disk with new differ tool (behind feature flag)\n- Upload/Download the entire shared folder contents on first sync (behind feature flag)\n\n### Bug fixes\n\n- Properly unloads the plugin when you upgrade, which should make upgrades smoother in the future\n- Avoids a race conditions that would sometimes cause users go get blank notes\n\n### Performance\n\n- Fixed some memory leaks to lower overall memory utilization\n- Faster startup on production builds"
+  },
+  {
+   "tag": "0.2.15",
+   "name": "0.2.15",
+   "publishedAt": "2024-08-23T23:30:08Z",
+   "prerelease": true,
+   "notes": "### Features\n- No longer crashes when using Make.md\n- Fixed a login bug on certain catalyst versions of Relay using the Electron 30.x installer"
+  },
+  {
+   "tag": "0.2.14",
+   "name": "0.2.14",
+   "publishedAt": "2024-08-21T22:09:11Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.13",
+   "name": "0.2.13",
+   "publishedAt": "2024-08-19T16:50:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.2.12...0.2.13"
+  },
+  {
+   "tag": "0.2.12",
+   "name": "0.2.12",
+   "publishedAt": "2024-08-17T16:50:12Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.11",
+   "name": "0.2.11",
+   "publishedAt": "2024-08-16T02:36:09Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.10",
+   "name": "0.2.10",
+   "publishedAt": "2024-08-15T23:07:33Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.9",
+   "name": "0.2.9",
+   "publishedAt": "2024-08-15T05:10:33Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.8",
+   "name": "0.2.8",
+   "publishedAt": "2024-08-09T00:41:22Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.6",
+   "name": "0.2.6",
+   "publishedAt": "2024-08-09T00:08:31Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2024-08-07T21:41:07Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2024-07-29T21:56:05Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.2.3...0.2.4"
+  },
+  {
+   "tag": "0.2.4-beta",
+   "name": "0.2.4-beta",
+   "publishedAt": "2024-07-29T21:53:50Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.2.3...0.2.4-beta"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2024-07-25T23:09:17Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/No-Instructions/Relay/compare/0.2.2...0.2.3"
+  },
+  {
+   "tag": "0.2.3-beta",
+   "name": "0.2.3-beta",
+   "publishedAt": "2024-07-25T23:07:38Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2024-07-19T19:23:43Z",
+   "prerelease": false,
+   "notes": "**Full changelog**: https://github.com/No-Instructions/Relay/compare/0.2.1...0.2.2"
+  },
+  {
+   "tag": "0.2.2-beta",
+   "name": "0.2.2-beta",
+   "publishedAt": "2024-07-19T19:19:50Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.1-beta",
+   "name": "0.2.1-beta",
+   "publishedAt": "2024-07-18T18:24:01Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2024-07-18T18:20:43Z",
+   "prerelease": false,
+   "notes": "**Full changelog**: https://github.com/No-Instructions/Relay/compare/0.2.0...0.2.1"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2024-07-10T19:46:21Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2024-06-26T07:00:26Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2024-06-20T18:17:47Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2024-06-20T17:46:35Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2024-06-20T00:39:50Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2024-06-18T21:52:14Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2024-06-18T20:00:58Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2024-06-18T18:52:49Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2024-06-14T00:32:08Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2024-06-13T23:17:29Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.0.35",
+   "name": "0.0.35",
+   "publishedAt": "2024-06-06T18:05:45Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.0.34",
+   "name": "0.0.34",
+   "publishedAt": "2024-06-06T17:53:07Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.0.33",
+   "name": "0.0.33",
+   "publishedAt": "2024-06-05T21:44:14Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.0.32",
+   "name": "0.0.32",
+   "publishedAt": "2024-06-05T21:41:06Z",
+   "prerelease": true,
+   "notes": ""
+  }
+ ]
+}

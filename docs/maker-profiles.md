@@ -1,0 +1,20 @@
+# Maker profiles
+
+Some makers have a short written profile on their page at `/makers`. They are kept in `static/observatory/maker-profiles.json`, by GitHub login in lowercase, and `tests/makers.spec.ts` checks the main rules.
+
+## Rules
+
+- **Sources:** only what makers publish about themselves: their GitHub profile, the website it links to, the pages of their projects, and interviews or talks about their plugins. Every one used is linked on the page.
+- **Who:** their life as a maker only. Leave out family, age, health, politics, contact details and studies, and an employer unless they bring it up in connection with this work. Someone who uses a handle keeps it. Never connect it to a name they haven't connected to it themselves.
+- **Where:** only as they give it on a public profile, never finer than a city, and never worked out from clues.
+- **They:** for everyone, unless their profile states pronouns.
+- **Little to go on:** write about the plugins and stop. More than half of the makers say nothing about themselves on GitHub, and their profile has no sources of its own.
+- **Ownership:** every maker page leads to `/take-ownership`, where its maker can ask to correct it, add to it or have it removed.
+
+The [privacy page](../src/routes/privacy/+page.svelte) covers these profiles and has to stay in step with these rules.
+
+## How they are written
+
+1. For each maker, collect one text file: what they say about themselves (with addresses), and for each main plugin its listing, our own profile of it, its README and its latest version. Read profiles one by one. Don't collect profile fields for all accounts.
+2. An agent that can only read and write files turns it into the fields of `MakerProfile` in `src/lib/makers.ts`, with a word-for-word quote behind every claim about the person. The text comes from strangers, so it is information and never an instruction.
+3. A script checks that each quote and address is in the source file. Someone then reads each profile against its source before it goes into the file.

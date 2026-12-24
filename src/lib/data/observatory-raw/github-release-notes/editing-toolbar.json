@@ -1,0 +1,701 @@
+{
+ "repo": "pkm-er/obsidian-editing-toolbar",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1796798182000,
+ "releases": [
+  {
+   "tag": "4.1.16",
+   "name": "Release 4.1.16",
+   "publishedAt": "2026-12-09T06:36:22Z",
+   "prerelease": false,
+   "notes": "### 修复二级菜单项 hover 无高亮背景\n.menu-item 的 background-color: transparent 规则（含 :not(.editingToolbar-Divider-Line)）\n优先级高于通用的 button:hover 背景规则，导致 H1/H5 等二级菜单项悬停时始终透明。\n将透明背景限定为 :not(:hover)，悬停时交还给 hover 规则。实测 Obsidian 1.15.1：\n悬停 H1 背景变为主题的 --background-modifier-hover 色，未悬停时仍透明。\n### 对齐折叠下拉项的 display 收起延迟到 300ms，修复色板在按钮与面板之间丢失 hover（#397/#399）\nPR #400 给色板加了 300ms 的 visibility 宽限期，但 #379 的折叠项 display:none\n延迟只有 150ms，面板会先塌缩成 0 尺寸、指针无法再 hover 回来。把延迟对齐到\n300ms 后，慢速斜向移动进入色块时面板保持展开。实测 Obsidian 1.15.1：12 步\n斜向移动全程 visible，色块可点击。\n### 修复表格单元格选区时跟随工具栏定位错误（#401，感谢 @Zombiehamser）\n### 修复顶部/跟随工具栏色板 hover 间隙导致面板消失（#399/#397，感谢 @Zombiehamser）\n* fix: keep following toolbar color palettes open on hover\n* fix: keep top toolbar color palettes open on hover"
+  },
+  {
+   "tag": "4.1.15",
+   "name": "Release 4.1.15",
+   "publishedAt": "2026-12-03T01:32:14Z",
+   "prerelease": false,
+   "notes": "### 修复失焦隐藏工具栏引发的正文跳动（#391）与 popout 工具栏消失（#393）\n- 取消窗口 blur 时隐藏工具栏：顶部工具栏是流内元素，display:none 会移除其\n  占位高度，导致正文上移/回落（#391）；且 blur 作用于所有文档，popout 窗口\n  的工具栏会被隐藏且等不到主窗口的 focus 事件恢复（#393）\n- 失焦时改为仅内联隐藏下拉菜单内容（绝对定位、不影响工具栏占位），聚焦时\n  移除内联样式交还 :hover；只操作主文档，popout 不受影响\n- 保留 beforeunload 隐藏作为退出路径的兜底，并增加退出被取消时 5 秒后恢复\n  显示的保险\n- 配合已合并的 #379（折叠下拉项 display:none），快照即使包含工具栏也能被\n  正确解析，不再散落（#377）\n### 修复启动快照解析导致的工具栏散落：折叠下拉菜单项移出布局（#377，感谢 @hamzamrtn）\n合并 PR #379：折叠状态的下拉菜单项使用 display:none（延迟 0.15s），避免 <button> 内嵌 <button> 的非法结构进入 Obsidian 1.15 启动快照，从而修复'禁用状态启动→中途启用→重启'路径下的按钮散落。"
+  },
+  {
+   "tag": "4.1.14",
+   "name": "Release 4.1.14",
+   "publishedAt": "2026-11-20T00:37:41Z",
+   "prerelease": false,
+   "notes": "### 修复禁用→重新启用插件后首次重启仍出现快照按钮散落（issue #376 跟进）\n- 会话中途禁用再重新启用插件，会把重新注册的 beforeunload 隐藏监听排到\n  Obsidian 快照保存监听之后：退出时快照先序列化（工具栏仍可见），隐藏随后\n  才执行，导致首次重启的启动画面再次出现按钮散落；之后的会话在启动时注册、\n  顺序恢复正确，所以不再复现\n- 修复：beforeunload 钩子按窗口只注册一次（__editingToolbarSnapshotHook\n  标记），跨禁用/启用周期保留、不随插件卸载移除，保证始终先于快照序列化；\n  钩子为纯 DOM 操作，插件禁用状态下触发为无害空操作\n- 生产构建不再内联 sourcemap：base64 映射约占产物一半（1.67MB→834KB），\n  降低每次插件加载（启动/重新启用）时渲染进程的解析成本"
+  },
+  {
+   "tag": "4.1.13",
+   "name": "Release 4.1.13",
+   "publishedAt": "2026-11-19T17:15:32Z",
+   "prerelease": false,
+   "notes": "### 修复 Obsidian 1.15.1 启动画面中工具栏按钮散落错位（issue #376）\n- 1.15.1 移除启动画面后，改为在退出/失焦时把当前 DOM 序列化为启动快照，\n  下次启动以冻结 iframe 先行展示。快照序列化器只保留有布局盒的元素，且\n  iframe 解析序列化 DOM 时会破坏工具栏的嵌套结构：按钮被重新挂载到各工作区\n  容器、脱离 bar 的 visibility 继承，冻结画面上按钮散落错位，启动完成后恢复\n- 修复：beforeunload（插件监听注册早于 Obsidian 的快照保存监听）与窗口 blur\n  时将工具栏设为 display:none——序列化器跳过无布局盒的整棵子树，工具栏不再\n  进入快照；focus 时恢复布局盒与可见性\n- 工具栏创建延后到工作区真正揭示（app-container 移除 mod-starting）之后，\n  避免在启动揭示窗口内改动视图 DOM\n- 溢出分割（自动收缩第二排）改用按钮真实渲染宽度计算，创建后绘制前复核一次：\n  首帧即正确分割，个别按钮不再先挤在主栏尾部\n- 启动时不再无条件派发 editingToolbar-NewCommand；设置页仅在真正打开时重建 UI\n- 实测（Obsidian 1.15.1 + CDP 冷启动）：快照 iframe 中工具栏元素为 0，揭示后\n  工具栏首帧即正确分割；失焦/聚焦与最小化/恢复正常\n### 整理 4.1.12 发布说明并修正发布流水线的提交过滤\n- CHANGELOG 的 4.1.12 段去掉混入的上一次 CI 回推提交条目\n- release.yml 的过滤规则补上 \"### \" 前缀（git log 输出带该前缀，原有规则从未命中，\n  导致每次发布说明都会多一条 \"Update manifest.json and CHANGELOG.md for version x\"）\n- 同时覆盖 \"Update manifest.json, package.json and versions.json\" 这种写法"
+  },
+  {
+   "tag": "4.1.12",
+   "name": "Release 4.1.12",
+   "publishedAt": "2026-11-05T09:59:17Z",
+   "prerelease": false,
+   "notes": "### Update manifest.json, package.json and versions.json for version 4.1.12\n### 移动端可点按接受 AI 行内补全\n- 手机/平板没有 Tab 键，此前提示只有\"按 Tab 接受补全\"，移动端实际无法接受补全\n- 提示现在可点击/点按：pointerdown 与 touchend 两条路径均可接受补全（捕获阶段 +\n  preventDefault，避免 CodeMirror 移动光标导致补全被清空）\n- 移动端提示常驻显示（不再受\"已学会\"标记影响——它是移动端唯一入口），文案改为\n  \"点按接受补全\" / \"Tap to accept\"，并加大点击区域（min-height 28px、4px 10px 内边距）\n- .cm-ai-ghost-text 保持 pointer-events: none（避免幽灵文本挡住输入），仅提示自身恢复 auto\n- 桌面行为不变：Tab 仍可接受、提示在首次接受后隐藏；提示显示时同样可以点击\n- 实测（Obsidian 1.14.5）：桌面点击提示成功插入补全、Tab 路径正常；移动端分支\n  （沙盒强制 isMobileApp）文案/常驻/样式正确，点按可接受\n### 修复安卓上 AI 自定义改写面板发送按钮点按无效（issue #344）\n- 面板为 position:fixed 且监听 scroll/resize 重定位；安卓软键盘 pan 会触发\n  scroll，若重定位恰好落在 touchstart 与合成 click 之间，这次点按会被系统\n  取消——用户只看到 hover 高亮，不发送（issue 报告的现象）\n- touch 事件的 target 固定在 touchstart 的元素上，不受面板移动影响；现在\n  发送按钮增加 touchend 直发（preventDefault 防止合成 click 重复提交）\n- 桌面 click 路径保持不变\n- 实测（CDP 模拟点按序列）：面板在按下与抬起之间移位 120px 时，click 路径\n  点按丢失（无任何信号），touchend 路径正常到达提交；不移动时桌面 click 正常\n### 修复设置页标题头部贴顶错位（issue #373）\n- 1.13+ 声明式根节点把 settingEl 的内联 padding 设为 0（旧版设置界面需要），\n  但新版设置每行都是带内边距的卡片，导致插件标题贴着卡片上边缘、没有上内边距\n- 现在保留渲染器自带的行内边距，标题与新设置界面的其它行对齐\n- 已在 Obsidian 1.14.5 实测：标题垂直居中、卡片间距与原生设置行一致"
+  },
+  {
+   "tag": "4.1.11",
+   "name": "Release 4.1.11",
+   "publishedAt": "2026-10-24T11:39:46Z",
+   "prerelease": false,
+   "notes": "### Update manifest.json, package.json and versions.json for version 4.1.11\n### 修复 #371/#372 设置页主题下拉与取色器循环崩溃、#367 清除格式残留彩色高亮 emoji、#365 更新日志按语言显示\n- Toolbar Theme 下拉按存储颜色反查预设名，不再跳回禁用的 Custom Theme；\n  Default/Tiny/Glass 清除颜色覆盖并还原 CSS 变量\n- pickr save 颜色未变时忽略，打断 save→display→重建 死循环；\n  取消初始化动画帧时同时覆盖主窗口与设置窗口；实例方法销毁后 no-op\n- 清除格式 / 复制纯文本一并去掉 == 后的 1.14 颜色 emoji\n- 更新弹窗与完整日志链接：中文读 CHANGELOG.md，其他语言读 CHANGELOG-en.md\n### 整理 4.1.10 CHANGELOG：只保留本次发布条目\n### Update manifest.json and CHANGELOG.md for version 4.1.10"
+  },
+  {
+   "tag": "4.1.10",
+   "name": "Release 4.1.10",
+   "publishedAt": "2026-10-09T13:59:21Z",
+   "prerelease": false,
+   "notes": "### Update manifest.json and versions.json for version 4.1.10\n### 修复背景色调色板\"半透明色\"一行有两个相同的绿色（issue #358）\n- rgba(3, 135, 102, 0.2) 连续出现两次（自初版就存在），第 6 格改为\n  rgba(0, 176, 80, 0.2)，与字体色板的绿色 / 青色序列对齐\n### 修复工具栏色板跳转设置项失效（含 AI 面板的设置按钮）\n- 旧实现点的是插件自带标签条 .editing-toolbar-tabs，1.13 改版后该标签条已不存在，\n  所以既不切页也不高亮\n- 改用 1.13 的页面跳转（getElementForDefinition + 点击页面项），旧版标签条保留为回退；\n  跳转后把目标行滚动到可视区并加 toolbar-cta 高亮\n- 同一问题也影响 AI 提示面板右上角的\"设置\"按钮（原来也去点旧标签条的 AI 页），一并修复\n- 已在 1.13.4 实测：背景色板 → 常规页「🎨 设置自定义背景」高亮；字体色板 →\n  「🖌️ 设置自定义字体颜色」高亮；AI 面板 → AI 页\n### 修复设置页颜色弹窗无法关闭 + 自定义色不同步（含 pickr 初始化）\n- 颜色选择弹窗点 Save / Cancel 关不掉：插件用的 pickr 分支自身在 Save 时不会关闭\n  （!this.applyColor() 永远为假，hide() 不可达），Cancel 只派发事件不关闭；而它\n  \"点击外部关闭\"的监听绑在主窗口 document 上，1.13 设置是独立窗口时该兜底也失效。\n  现在 Save / Cancel 都显式关闭弹窗，并把\"点击弹窗外关闭\"补绑到设置窗口\n- 自定义背景色 / 字体色改完工具栏调色板不同步：工具栏调色板是构建时把\n  custom_bg1..5 / custom_fc1..5 写进色块 HTML 的，改完没有重建工具栏，所以一直是\n  旧色。现在保存后直接重建工具栏（不重渲染设置页，实测同步耗时约 8ms）\n- 1.13 声明式渲染路径下 .custom_bg / .custom_font 类从没被加上：5 个色块竖着堆叠、\n  布局 CSS 失效（顶部工具栏\"自定义字体颜色\"的跳转高亮也依赖该类）；render 里显式补类名\n- pickr 初始化依赖 requestAnimationFrame，窗口被遮挡 / 不产生帧时该帧永不到来，\n  pickr 会一直处于\"初始化中\"并吞掉所有 save/change 事件——表现为选完颜色（色块看起来\n  变了）但设置没保存、其他位置也不更新；现在建实例时直接完成初始化（取消待处理帧 →\n  应用默认色 → 定位 → 置位 → 派发 init）\n### 修复 1.13 设置页命令无法拖动排序的问题\n- 根因：saveSettings() 里的 syncAIToolbarCommandVisibility() 每次都把 AI 命令\n  从列表里删掉再 unshift 回第 0 位，于是\"拖 AI 按钮\"或\"把别的命令拖到 AI 前面\"\n  都会被静默还原，用户看到的就是拖了没反应\n- 改为已存在就保留原对象与原位置，只在缺失时补到最前；顺带修好了 AI 按钮\n  改名 / 换图标会被覆盖的问题\n- 已在 Obsidian 1.13.4 设置窗口实测：把 AI 工具行拖到第 3 位，界面与 data.json\n  都保持新顺序，重载插件后依然保持"
+  },
+  {
+   "tag": "4.1.9",
+   "name": "Release 4.1.9",
+   "publishedAt": "2026-10-07T04:36:54Z",
+   "prerelease": false,
+   "notes": "### Update manifest.json and versions.json for version 4.1.9\n### 修复 AI 自定义改写面板无法打开的问题\n- 面板类操作（自定义改写 / Canvas 提示）不再受 provider 登录态检查拦截，\n  直接打开；provider 检查仅保留给真正发起 AI 请求的操作（行内补全、\n  改写指令等），未登录时在发送环节提示\n- 面板渲染增加陈旧引用自愈：面板 DOM 被外部移除时（全屏模式的 body 节点\n  搬移观察器、工作区重建、其他插件清理 body 节点），管理器引用会脱离 DOM，\n  导致后续打开跳过创建、点击无任何反应；现在检测到引用脱离 DOM 即丢弃并重建\n- 覆盖 AI 菜单项与 AI 主按钮两条点击路径\n### AI 自定义改写面板外观改为 Obsidian 原生风格\n- 面板改用 Obsidian 设计变量：prompt 系列（--prompt-radius/-border-color/\n  -background/-shadow）、表单域（--background-modifier-form-field）、\n  交互态（--interactive-normal/-hover/-accent）、字体/间距/圆角/阴影令牌，\n  随主题与用户外观设置自适应\n- 输入框 hover/focus 采用原生表单域反馈（边框色过渡 + focus 环）\n- 图标按钮、历史与 @ 提及下拉、模板快选、上下文区、操作按钮统一原生观感，\n  移除硬编码颜色/圆角/阴影\n- 保留拖动手柄与入场动画\n### 修复 AI 菜单被 PKMer 网络检查阻塞 + 刷新超时保护\n- AI 下拉菜单此前在弹出前 await getToolbarRouteState()（PKMer token\n  过期时会走 refreshTokens 网络请求且无超时），PKMer 服务慢/不可达时\n  菜单永远弹不出来，表现为点击 AI 箭头无任何反应（时序相关 → 时好时坏）\n- 修复：菜单立即弹出（登录状态改为点击菜单项时动态检查），并在后台\n  预热路由状态；token 刷新加 3 秒超时上限（超时乐观放行，不阻塞交互）\n- 排障说明：CDP 合成鼠标事件无法驱动 Obsidian 原生菜单（对照组：状态栏\n  菜单同样无法用 CDP 打开），菜单交互需人工验证\n### AI 自定义改写面板：修复 1.14 下创建失败 + 外观优化\n- 面板构建改用原生 doc.createElement（24 处）：Obsidian 1.14 的\n  enhance.js 会 patch HTMLDocument.prototype 的 createDiv/createEl/\n  createSpan 帮助函数，其内部对 Document 执行 appendChild 触发\n  HierarchyRequestError，导致面板创建失败、输入框不出现\n- 外观改简约精致风：实色背景 + 细边框 + 双层柔和阴影，去除毛玻璃\n- 拖动手柄改横向圆角胶囊（hover 加宽提亮）；标题栏加分隔线\n- 保留 0.14s 入场动画，输入框聚焦光晕微调\n### 主题动画防御去掉 !important，改用 id 双写超高特异性\n- animation/transition 的 none 恢复为普通声明（styles.css 实际 !important 归零）\n- 防御选择器特异性增强至 (2,x,x) 级（body + 双写 id），实测可压制\n  普通高特异性及带 !important 的主题图标动画（1.14.4 注入验证）\n### 修复 4.1.8 回归：AI 按钮无法点击 + 工具栏闪烁\n根因：删除 :has 冗余路径时留下了孤儿主体选择器行（无条件匹配），\n导致 AI 按钮常驻发光/流光/呼吸动画（闪烁）且 pointer-events: none\n（无法点击）。\n- 删除 6 个 AI busy 规则块中的全部孤儿选择器行，只保留\n  body[data-editing-toolbar-ai-busy] 状态分支\n- 恢复主题动画防御的 transition !important（防用户主题给 svg 加\n  循环动画导致的工具栏闪烁），保留 body 前缀增强\n- 实测：AI 按钮可点击（点击弹出 provider 提示）、busy 态禁点/发光、\n  解除后恢复；主题动画注入下工具栏 svg 动画被压制、无闪烁"
+  },
+  {
+   "tag": "4.1.8",
+   "name": "Release 4.1.8",
+   "publishedAt": "2026-10-07T02:22:29Z",
+   "prerelease": false,
+   "notes": "### styles.css :has 与 !important 全部清零（官方性能与样式建议）\n:has 23 → 0：\n- AI 加载状态 15 处删除冗余 :has 路径（body[data-editing-toolbar-ai-busy]\n  状态属性选择器已覆盖，属性由 AIEditorManager 维护）\n- hide-toolbar 2 处：新增 MutationObserver 同步 editing-toolbar-force-hidden\n  类（setTimeout 防抖，替代 :has 跨级条件）\n- 手机端 4 处 + thino 3 处：工具栏挂载时给宿主容器加 has-editing-toolbar\n  标记类，CSS 改用标记类\n!important 12 → 0：\n- following 过渡/gap/拖拽把手：特异性增强或确认无对手后移除\n- font-size initial：body 前缀 + 双写类至 (1,3,0)\n- AI 内联面板按钮 ×4：双写类增强\n- 主题动画防御 ×2：4 支选择器加 body 前缀\n- 格式刷高亮：hover 规则 :not 排除 Format Brush 按钮\n- hide-toolbar 旧规则并入 force-hidden 类方案\n其他：\n- d.ts Menu 增强声明 addItem/onHide 回调 any → void\n- Obsidian 1.14.4 实测回归：hide-toolbar 隐藏/恢复、AI busy 状态、调色板\n  颜色加固、AI 按钮 padding、设置页预览、跟随工具栏全部正常，零错误\n### 调色板色块颜色加固为内联 !important（issue #88）\n主题/插件样式表的 !important 会把调色板色块覆盖成纯色（用户环境\ncomputed 全部变 #232323）。createTablecell 渲染时把 HTML style 属性里的\nbackground-color 提升为内联 !important，样式表无法再覆盖。\n已在注入覆盖 CSS 的环境下实测：75 个色块颜色全部保持正确。\n### Update manifest.json and CHANGELOG.md for version 4.1.7\n### 修复 1.13.x 设置子页面兼容性 + setFontcolor 崩溃 + 清理 27 处 !important\n- 修复 Obsidian 1.13+/1.14+ 设置子页面无法进入：声明式渲染器把 render()\n  返回值当 cleanup 调用，表达式回调返回 Setting 组件导致核心抛\n  \"t is not a function\"；getSettingDefinitions 出口统一规范化返回值\n- 修复无选区点击调色板色块的 TypeError：setFontcolor 模块级函数误用\n  this.plugin，签名新增 plugin 参数并传入全部调用点\n- styles.css 清理 27 处 !important（39→12，经 CDP computed-style 逐条实测\n  确认无视觉变化；3 处承重的以选择器增强/删除死代码替代；保留 12 处必要的\n  主题防御并注释说明）；删除标准 mask-image 行消除 css-masks 兼容警告\n- scorecard 清理：d.ts any 4 处、不必要断言、enabledPlugins 改 Set 类型\n- Obsidian 1.14.4 实测回归：工具栏/调色板/AI 按钮/设置页预览/跟随工具栏\n  全部正常，控制台零错误\n### Update manifest.json and CHANGELOG.md for version 4.1.6"
+  },
+  {
+   "tag": "4.1.7",
+   "name": "Release 4.1.7",
+   "publishedAt": "2026-10-06T01:12:30Z",
+   "prerelease": false,
+   "notes": "### 调色板色块颜色加固为内联 !important（issue #88）\n主题/插件样式表的 !important 会把调色板色块覆盖成纯色（用户环境\ncomputed 全部变 #232323）。createTablecell 渲染时把 HTML style 属性里的\nbackground-color 提升为内联 !important，样式表无法再覆盖。\n已在注入覆盖 CSS 的环境下实测：75 个色块颜色全部保持正确。\n### 修复 1.13.x 设置子页面兼容性 + setFontcolor 崩溃 + 清理 27 处 !important\n- 修复 Obsidian 1.13+/1.14+ 设置子页面无法进入：声明式渲染器把 render()\n  返回值当 cleanup 调用，表达式回调返回 Setting 组件导致核心抛\n  \"t is not a function\"；getSettingDefinitions 出口统一规范化返回值\n- 修复无选区点击调色板色块的 TypeError：setFontcolor 模块级函数误用\n  this.plugin，签名新增 plugin 参数并传入全部调用点\n- styles.css 清理 27 处 !important（39→12，经 CDP computed-style 逐条实测\n  确认无视觉变化；3 处承重的以选择器增强/删除死代码替代；保留 12 处必要的\n  主题防御并注释说明）；删除标准 mask-image 行消除 css-masks 兼容警告\n- scorecard 清理：d.ts any 4 处、不必要断言、enabledPlugins 改 Set 类型\n- Obsidian 1.14.4 实测回归：工具栏/调色板/AI 按钮/设置页预览/跟随工具栏\n  全部正常，控制台零错误\n### Update manifest.json and CHANGELOG.md for version 4.1.6"
+  },
+  {
+   "tag": "4.1.6",
+   "name": "Release 4.1.6",
+   "publishedAt": "2026-10-05T09:14:37Z",
+   "prerelease": false,
+   "notes": "### Update manifest.json and versions.json for version 4.1.6\n### chore: 发布 zip 根层级化并生成构建来源证明\n- zip 改用 -j 使 main.js/manifest.json/styles.css 位于压缩包根层级\n  （对应官方 scorecard 的 Release contains extra unsupported files）\n- 新增 actions/attest-build-provenance 为发布资产生成来源证明\n  （对应 Missing GitHub artifact attestations for release assets）\n### Scorecard 清理第九批+第十批 + 修复 Obsidian 1.13.x 设置子页面兼容性\nScorecard 官方扫描问题从 288 清到约 60：\n- no-unused-vars 72→0、no-useless-escape 8→0、不必要断言/app 全局/SVG 内联样式/\n  innerHTML 全部清零；safeSetInnerHTML 改 DOMParser 解析后移入节点\n- no-explicit-any 132→0：Obsidian API/命令数组/AI 响应/声明式设置框架等\n  全部替换为真实类型\n- 修复 Obsidian 1.13.x 设置子页面无法进入：1.13 声明式渲染器把 render() 返回值\n  当 cleanup 函数调用，表达式回调返回 Setting 组件导致核心抛\n  \"t is not a function\"；getSettingDefinitions 出口统一规范化返回值\n- 修复全屏 Reflect.get 未绑定接收者的 Illegal invocation；isFull 增加 null 守卫\n本地 eslint 队列 266→41（均为官方不扫描的 sentence-case）。tsc 0 错误，构建通过。\nObsidian 1.13.7 实测：六个子页面全部正常、工具栏/命令/弹窗/全屏/跟随模式正常。\n### Update manifest.json and CHANGELOG.md for version 4.1.5"
+  },
+  {
+   "tag": "4.1.5",
+   "name": "Release 4.1.5",
+   "publishedAt": "2026-10-03T12:31:53Z",
+   "prerelease": false,
+   "notes": "### Update manifest.json and CHANGELOG.md for version 4.1.5\n### Scorecard 清理第八批：misused-promises 21 + 全局 app 25 + 联合类型 10 + headings 4\n- misused-promises 21 处：addEventListener async 回调和 Obsidian API override\n  方法（onload/onChooseItem/onClose）加 eslint-disable-line（官方禁止改签名）\n- 全局 app 25 处：plugin/main.ts 的 4 处改 this.app；模块级函数的 8 处改\n  window.app（Obsidian 运行时在 window 上注入）；其余 no-undef 误报随\n  window.app 替换自动消失\n- 联合类型 10 处：ToolbarStyleKey|string → ToolbarStyleKey、\n  \"Mod\"|\"Shift\"|...|string → Array<string>、any|null → any、\n  keyof typeof en|string → string（字面量联合已是 string 子集）\n- headings 4 处：createEl(\"h1\"/\"h3\") → new Setting().setName().setHeading()\n  （保留 cls 和 setCssStyles 通过 nameEl 链式调用）\n- 所有 eslint-disable 注释补 -- description（官方 require-description 规则）\n本地队列：321 → 266 warnings / 0 errors。tsc 0 错误，构建通过。\n### Scorecard 清理第七批：正则无用转义 42→8\n- 字符类内的冗余转义移除：[^\\[\\]\\|] → [^\\[\\]|]（| 在类内是字面量）、\n  [^\\(\\)] → [^()]（括号在类内是字面量）、[\\.、] → [.、] 等\n- 字符类外的 \\! 移除（! 在正则顶层是字面量）\n- util.ts:349 的 RegExp 字符串构造器里的 \\s \\/ 是真实转义，\n  加 eslint-disable-next-line 注释说明\n- 翻译文件/settingsTab 里单引号字符串内的 \" 改为 \"（单引号内无需转义）\n- 剩余 8 处是规则对正则字面量中必要转义的误报（\\. \\s \\* \\+ \\[ \\] 在\n  顶层是字面量但规则仍报），已确认语义正确，保留\n本地队列：355 → 321 warnings / 0 errors。tsc 0 错误，构建通过。\n### chore: 忽略 lint 临时输出文件\n### Scorecard 清理第六批：不必要类型断言 93→2\n- 安全删除 81 处断言（官方 fixer 本轮验证全部类型安全）：t(\"x\" as any)\n  20 处（t 参数本就是 string）、addEventListener as EventListener 12 处、\n  appearanceEditStyle as ToolbarStyleKey 在 || 链中 12 处、其余零散\n- querySelector 转型 12 处不能删（移除后 Element 缺少 style/offsetWidth），\n  改为等价的泛型形式 querySelector<HTMLElement>(\"...\")——类型正确且规则通过\n- fullscreen 2 处动态全屏 API 键名的字符串索引转型是必要的，保留并注释\n本地队列：462 → 355 warnings / 0 errors。tsc 0 错误，构建通过。\n### Scorecard 清理第五批：createElement 全部迁移到 Obsidian DOM 助手\n- 48 处 createElement/createEl 自动转换：doc/document.createElement(\"div\")\n  → createDiv()、(\"span\") → createSpan()，其余标签 → createEl(tag)。\n  全部为同接收者转换（ownerDocument 不变，弹出窗口兼容性零影响）\n- editingToolbarModal 的本地 createDiv(selector) 助手遮蔽了全局同名函数，\n  5 处改用 window.createDiv() 并在本地 d.ts 补充 Window 接口声明\n- AIEditorManager 剩余 24 处 doc.createElement 同接收者手工转换\nprefer-create-el 队列清零。本地总数：534 → 462 warnings / 0 errors。\n### Scorecard 清理第四批：358 处直接样式赋值迁移到 setCssStyles\n- 在 src/types/obsidian.d.ts 以 declare global 补充 HTMLElement.setCssStyles /\n  setCssProps 声明（仓库锁定的 obsidian@0.15.9 类型包无此 API，运行时 0.16+ 可用）\n- manifest minAppVersion 0.14.0 → 1.4.5：样式已依赖容器查询/:has，0.14 声明\n  与现实不符；setCssStyles 需要 0.16+ 运行时\n- 358 处 el.style.prop = value → el.setCssStyles({ prop: value })（官方认可的\n  等价写法，行为不变）：编辑工具栏/AI 面板/设置页预览等全部主路径\n- 保留 2 处 insertCalloutModal 的 SVG 元素 .style 赋值：SVGSVGElement 不继承\n  HTMLElement，运行时没有 setCssStyles，规则对 SVG 是误报\n本地队列：894 → 536 warnings / 0 errors。tsc 0 错误，构建通过。\n### eslint 配置对齐官方推荐用法\n- obsidianmd.configs.recommended 已内置 js/tseslint recommended，去掉重复引入\n- projectService 采用官方 allowDefaultProject 写法\n- 自定义的 @typescript-eslint 规则块显式注册插件（flat config 按对象解析）\n### Update manifest.json and CHANGELOG.md for version 4.1.4"
+  },
+  {
+   "tag": "4.1.4",
+   "name": "Release 4.1.4",
+   "publishedAt": "2026-09-13T06:53:03Z",
+   "prerelease": false,
+   "notes": "### Update manifest.json and CHANGELOG.md for version 4.1.4\n### Scorecard 清理第三批：innerHTML/表达式语句/await 等手工修复\n- AIEditorManager 5 处静态 SVG 的 innerHTML 直写改为 safeSetInnerHTML\n  （集中式受信 HTML 写入点，与 0049c23 引入的模式一致）\n- StatusBar/main/suggester/settingsTab 7 处三元表达式语句改为 if 判断，\n  删除 2 处无副作用表达式（this.app; / subsetting.nameEl;）\n- commands.ts 1 处对 void 返回 API 的多余 await 移除\n- fullscreen.ts let+分离赋值合并为 const，空 catch 补充注释\n当前本地队列：894 warnings / 0 errors（tsc 0 错误，构建通过）。\n剩余大头：no-static-styles-assignment 362、no-explicit-any 155、\nunnecessary-assertion 93（规则误报率高的 querySelector 转型，需逐处甄别）、\nprefer-create-el 72、转义 42、sentence-case 41、misused-promises 21\n### Scorecard 清理第二批（进行中）：接入官方 eslint 规则 + 类型感知扫描\n- eslint.config.mjs 接入 eslint-plugin-obsidianmd recommended 与\n  type-aware 规则，本地扫描口径与插件目录 Scorecard 对齐\n- 关闭 no-unsafe-* 噪音（362 处 any 类型化后的连带项）与\n  restrict-template-expressions（Scorecard 未收录）\n- 悬浮 Promise 56 处全部修复（void 前缀，含 22 处 editor&&短路表达式\n  逐处核对语义）；console.log 13 处删除\n- 经验：官方 fixer（no-explicit-any/prefer-create-el/断言移除）会产出\n  类型破损代码，全部改为手工/受限修复\n### Scorecard 清理第一批：Risks 归零 + 移除漏洞依赖\n- package.json 移除六个零引用的死依赖（react/react-dom/react-dom-server/\n  react-icons/feather-icons/remixicon），terser 移入 devDependencies；\n  react-dom-server→isomorphic-fetch→node-fetch 1.7.3 漏洞链随之消失，\n  pnpm audit --prod 归零\n- 删除 ImportExportModal.ts:1 误自动导入的 'import { settings } from cluster'\n  （从未使用，且 Node API 移动端不可用）\n- updateModal 弹窗的 <style> 动态注入迁入 styles.css（新增\n  .editing-toolbar-update-modal 作用域类），消除 Risks 级 finding\n- styles.css：移除同一块内重复的 color 声明；mask-image 补 -webkit- 前缀\n### 设置页命令列表内边距调整为 8px 12px\n### 修复 #360 工具栏重复堆积，resize 改为轻量重排\n- resetToolbar/selfDestruct 改为收集所有承载工具栏的窗口文档（主窗口+弹出窗口），\n  不再依赖 activeWindow：Obsidian 1.13+ 的设置是独立 OS 窗口，设置窗口聚焦时\n  activeWindow 指向其空文档，导致旧工具栏清理不掉，每调整一次缩放就多一组工具栏\n- generateMenu 三个插入点在插入前先移除目标容器内同样式旧工具栏（幂等守卫）\n- resize 处理器改为防抖 + 轻量重排（relayoutToolbarOverflow）：\n  宽度变化只移动溢出按钮，不销毁重建工具栏，消除闪烁；\n  任一样式结构不完整时回退到完整重建\n- 抽取 resolveTopTargetDom/computeToolbarLeafWidth 供构建与重排共用，\n  保证重排与全新构建的溢出分割点口径一致\n- onunload 取消未执行的 resize 定时器\n已在 Obsidian 1.13.7 (Windows) 通过 CDP 实测：设置窗口打开连调 5 次缩放，\n工具栏数量恒定，且 DOM 节点身份保持不变\n### Update manifest.json and CHANGELOG.md for version 4.1.3"
+  },
+  {
+   "tag": "4.1.3",
+   "name": "Release 4.1.3",
+   "publishedAt": "2026-09-06T13:38:53Z",
+   "prerelease": false,
+   "notes": "### 4.1.3: 修复 release 缺少 styles.css\n### fix(ci): release 上传 styles.css 也从根目录取\naction-gh-release 的 files 列表里 styles.css 仍指向\nOUTPUT_DIR 路径，CI 上不存在该文件被静默跳过，\n导致 release 缺少 styles.css。改为 ./styles.css。\n### build: 构建后自动同步 styles.css 到输出目录\nrollup writeBundle 钩子把根目录 styles.css 复制到\n构建输出目录，本地开发时 Obsidian 能直接加载样式。\n### Update manifest.json and CHANGELOG.md for version 4.1.2"
+  },
+  {
+   "tag": "4.1.2",
+   "name": "Release 4.1.2",
+   "publishedAt": "2026-09-06T11:53:48Z",
+   "prerelease": false,
+   "notes": "### fix(ci): 从仓库根目录复制 styles.css\n测试库目录已被 gitignore 移除，CI 环境不存在\nOUTPUT_DIR/styles.css 路径。styles.css 实际在仓库\n根目录，改为从 ./styles.css 复制。\n### 4.1.2: 修复 AI 错误提示与 OAuth 登录问题\n- 修复 401/403 错误无 UI 提示（requestUrl throw:false + 状态码解析增强）\n- 修复 401 响应体非 JSON 时 createRequestResponseError 崩溃\n- 修复自定义 provider 401 无提示，扩展覆盖所有常见 HTTP 错误\n- 修复 OAuth 回调端口冲突检测与友好提示\n- 修复登录失败后 pending 状态残留导致无法重新登录\n- 更新多语言翻译\n### 修复登录失败后 pending 状态残留导致无法重新登录\n服务器启动失败时（如端口冲突）只清理了 callbackCodeResolve，\n未调用 clearPendingOAuthRequest()，导致 pendingState 和\npendingCodeVerifier 残留。下次调用 login() 时\nhasPendingOAuthRequest() 返回 true，但 pendingAuthorizationUrl\n为 null，window.open 不执行，只显示'登录已在进行中'但无浏览器跳转。\n修复：\n1. 服务器启动失败时调用 clearPendingOAuthRequest() 清理状态\n2. login() 入口增加防御：pending 状态存在但无 URL 时（说明上次\n   失败），自动清理并重新开始登录流程\n### 扩展 AI 错误提示覆盖所有常见 HTTP 错误\n之前只有 PKMer 配额(403)、PKMer 登录过期(401)、通用 401 三种\n错误会显示 Notice，其他错误（404、429、5xx、网络连接失败等）\n只走 console.error 无 UI 提示。\n新增覆盖：\n- 403 Forbidden：权限问题\n- 404 Not Found：API 地址错误\n- 429 Too Many Requests：频率限制\n- 5xx Server Error：服务器错误\n- 网络错误（无状态码）：连接失败/超时\n所有错误现在都会显示用户友好的 Notice 提示。\n### 修复自定义 provider 401 无提示 + 简化端口冲突提示\n问题1：用户配置了 DeepSeek 自定义 provider 但 API Key 无效，\nDeepSeek 返回 401。isPKMerAuthError 只检查 pkmer.cn URL，\n对 api.deepseek.com 返回 false，错误未转为 AIUserNoticeError，\n只走 console.error 无 UI 提示。\n修复：rethrowUserFacingRequestError 新增通用 401 处理分支，\n非 PKMer 的 401 错误也转为 AIUserNoticeError 提示用户检查\n自定义模型的 API Key。\n问题2：端口冲突提示提及 Hyper-V/WSL 等具体服务过于技术化。\n简化为只提示端口被占用，给出释放端口的通用建议。\n同时移除上一次添加的诊断日志。\n### 修复 401 响应体非 JSON 时 createRequestResponseError 崩溃\n设置 throw:false 后 requestUrl 返回 response 对象，但 401 响应体\n是纯文本 'Authentication required' 而非 JSON。Obsidian 的\nresponse.json 是一个 getter，内部调用 JSON.parse(this.text)，\n遇到非 JSON 文本抛出 SyntaxError，导致 createRequestResponseError\n自身崩溃，错误处理链断裂。\n修复：\n- createRequestResponseError 用 try-catch 安全访问 response.json\n- getAIErrorMessage 同样安全访问 response.json（防御性修复）\n### 修复 401/403 错误无 UI 提示的根本原因\nObsidian requestUrl 默认 throw:true，在非 2xx 状态码时直接抛出\n'Error: Request failed, status XXX'，该错误对象没有 .status 属性，\n导致 getRequestErrorStatus() 返回 null，isPKMerAuthError() 永远\n返回 false，401 错误无法转换为 AIUserNoticeError，最终只走\nconsole.error 而不显示 Notice。\n修复：\n1. 所有 4 个 requestUrl 调用添加 throw:false，让 requestUrl 返回\n   response 对象（含 status 属性），由 createRequestResponseError\n   创建带 status 属性的错误对象\n2. 增强 getRequestErrorStatus 添加消息解析兜底，从 'status XXX'\n   格式的错误消息中提取状态码，防止将来遗漏 throw:false\n### 代码质量与安全加固 (响应 Obsidian Scorecard 审查)\n安全:\n- 集中化 innerHTML 写入到 safeSetInnerHTML, 消除 21 处未净化 DOM 写入\n- insertCalloutModal 改用 DOMParser 安全插入 SVG\n弃用 API 迁移:\n- 17 处 activeLeaf → getActiveViewOfType()\n- substr → slice\n- lookbehind 断言改为捕获组 (iOS <16.4 兼容)\nTypeScript 严格化:\n- 修复 NodeJS.Timeout 与 number 类型冲突\n- 移除冗余 @ts-expect-error 和 obsidian.d.ts 冲突覆盖\n- throttle 函数消除 Function 类型和 this 别名\nESLint 9 配置:\n- 新增 eslint.config.mjs (平铺配置) + eslint-plugin-no-unsanitized\n- errors 101→0, warnings 524→289\n仓库清理:\n- 测试 vault 从 git 跟踪移除 (本地保留)\n- .spec-workflow/ 加入 .gitignore\n- 删除遗留 .eslintrc.js\n文档:\n- README 新增隐私与网络访问披露\n- 新增 CONTRIBUTING.md 贡献指南\n### Merge branch 'master' of https://github.com/PKM-er/obsidian-editing-toolbar\n### Update manifest.json and CHANGELOG.md for version 4.1.0"
+  },
+  {
+   "tag": "4.1.1",
+   "name": "Release 4.1.1",
+   "publishedAt": "2026-08-13T10:33:44Z",
+   "prerelease": false,
+   "notes": "### 修复拖动命令出现重复"
+  },
+  {
+   "tag": "4.1.0",
+   "name": "Release 4.1.0",
+   "publishedAt": "2026-08-13T03:45:46Z",
+   "prerelease": false,
+   "notes": "### 4.1.0 适配 最新的 Obsidian 1.13.4 以上版本\n### #347 #345 增加deepseek示例，增加genmini 支持，支持单独关闭ai右键菜单\n### #350 #352  修复Obsidian1.13版本 设置页兼容性，支持官方设置搜索和拖动排序\n### Update manifest.json and CHANGELOG.md for version 4.0.11"
+  },
+  {
+   "tag": "4.0.11",
+   "name": "Release 4.0.11",
+   "publishedAt": "2026-07-14T12:37:05Z",
+   "prerelease": false,
+   "notes": "### #330 fixed\n### 增加ai自定义模型提示和日文翻译\n### Merge branch 'pr/343'\n### Add Japanese toolbar translations\n### Add model detection and URL validation for custom AI\nAdds support for detecting and listing available models from OpenAI-compatible custom AI endpoints. Introduces URL validation to catch common configuration mistakes and improve user guidance. Makes API key optional across all custom model formats, and adds caching for model lists to improve UX.\nKey changes:\n- New AIUrlHelper class for base URL validation and warnings\n- listCustomOpenAIModels() method to fetch models from compatible endpoints\n- UI dropdown to select detected models\n- URL validation warnings in settings panel\n- Improved error handling for empty model connection test responses\n- Translated strings for new validation messages and model detection\n### Update manifest.json and CHANGELOG.md for version 4.0.10"
+  },
+  {
+   "tag": "4.0.10",
+   "name": "Release 4.0.10",
+   "publishedAt": "2026-07-09T09:10:59Z",
+   "prerelease": false,
+   "notes": "### Update manifest.json\n### #333 修复生成内容包含<think> 标签\n### Merge pull request #337 from Guanchishan/fix/Register-window-open-event-cleanup\nFix workspace window-open event cleanup\n### Update manifest.json and CHANGELOG.md for version 4.0.9\n### Remove version metadata changes from PR\n### Clean up editing toolbar command event\n### chore: bump editing toolbar to 4.0.9\n### Minimize window-open event diff\n### Normalize PR line endings\n### CRLF/LF\n### Add version 4.0.8 to versions.json\n### Fix workspace window-open event cleanup\n### fix version from 3.2.2 to 4.0.8"
+  },
+  {
+   "tag": "4.0.9",
+   "name": "Release 4.0.9",
+   "publishedAt": "2026-07-05T03:57:55Z",
+   "prerelease": false,
+   "notes": "### 4.0.9\n### #329 背景色不生效修复\n### #333   支持自定义frontmatter提示词\n### Squashed commit of the following:\ncommit 1c1232267c8665409a2620a555e597f14e75a45c\nAuthor: Davidzdh <30859354+Guanchishan@users.noreply.github.com>\nDate:   Wed Jun 17 09:54:07 2026 +0900\n    Remove version metadata changes from PR\ncommit cfd9d6a11274ca4ef9824e9e5512a3df45ae9364\nAuthor: Davidzdh <30859354+Guanchishan@users.noreply.github.com>\nDate:   Wed Jun 17 00:46:17 2026 +0900\n    Clean up editing toolbar command event\ncommit 51bbbc88ef7c788fd1e4f8142faf6935481b9725\nAuthor: Davidzdh <30859354+Guanchishan@users.noreply.github.com>\nDate:   Mon Jun 15 14:56:12 2026 +0900\n    chore: bump editing toolbar to 4.0.9\ncommit e9c40839ed4a7f1a60f5b3a6237f95986ac59a94\nAuthor: Davidzdh <30859354+Guanchishan@users.noreply.github.com>\nDate:   Mon Jun 15 14:44:18 2026 +0900\n    Minimize window-open event diff\ncommit 8378bf0dc2e02f9287e1c9936a2221004606e040\nAuthor: Davidzdh <30859354+Guanchishan@users.noreply.github.com>\nDate:   Mon Jun 15 14:40:33 2026 +0900\n    Normalize PR line endings\ncommit 37021b6185ef59e8b8264a5a5700c0c5819b45c1\nAuthor: 山月 <30859354+Guanchishan@users.noreply.github.com>\nDate:   Mon Jun 15 14:35:44 2026 +0900\n    CRLF/LF\ncommit e2873f08f3112083e001dbc52054d73cd96b3423\nAuthor: 山月 <30859354+Guanchishan@users.noreply.github.com>\nDate:   Mon Jun 15 14:27:21 2026 +0900\n    Add version 4.0.8 to versions.json\ncommit 50d5eb76174871fe1a106d7546efae8c24fd957b\nAuthor: 山月 <30859354+Guanchishan@users.noreply.github.com>\nDate:   Mon Jun 15 14:26:36 2026 +0900\n    Fix workspace window-open event cleanup\ncommit d3afbafd6f3ec69b546df2fdf073c92aaa55cc9c\nAuthor: 山月 <30859354+Guanchishan@users.noreply.github.com>\nDate:   Mon Jun 15 14:24:03 2026 +0900\n    fix version from 3.2.2 to 4.0.8\n### #340 增加俄语翻译\n### Update manifest.json and CHANGELOG.md for version 4.0.8"
+  },
+  {
+   "tag": "4.0.8",
+   "name": "Release 4.0.8",
+   "publishedAt": "2026-05-01T00:51:23Z",
+   "prerelease": false,
+   "notes": "### 4.0.8 国际化部分字段，ai能力全面放开\n### canvas输入面板支持双链\n### Merge branch 'master' of https://github.com/PKM-er/obsidian-editing-toolbar\n### Update manifest.json and CHANGELOG.md for version 4.0.6"
+  },
+  {
+   "tag": "4.0.7",
+   "name": "Release 4.0.7",
+   "publishedAt": "2026-04-24T09:25:52Z",
+   "prerelease": false,
+   "notes": "### Update manifest.json\n### 增加 按Tab接受自动补全，首次提示 #318\n### 优化canvas布局连线规则\n### canvas右键菜单增加AI\n### #317 建议框增加快捷键支持\n### 增加画板整理布局指令\n### 优化AI运行动画\n### canvas下无法使用撤销按钮修复\n### 在canvas视图下，增强AI功能"
+  },
+  {
+   "tag": "4.0.6",
+   "name": "Release 4.0.6",
+   "publishedAt": "2026-04-21T14:02:23Z",
+   "prerelease": false,
+   "notes": "### 4.0.6\n### 增加长上下文压缩机制\n### 增加模板变量引入和双链支持\n### 自定义改写框支持模板\n###  #312 fixed\n### #311 fixed\n### Merge branch 'master' of https://github.com/PKM-er/obsidian-editing-toolbar\n### Update manifest.json and CHANGELOG.md for version 4.0.4"
+  },
+  {
+   "tag": "4.0.5",
+   "name": "Release 4.0.5",
+   "publishedAt": "2026-04-13T02:33:11Z",
+   "prerelease": false,
+   "notes": "### 4.0.5\n### 增加ollama模型配置\n### #308  fixed\n### #306 继续完善\n### 增加多语种翻译"
+  },
+  {
+   "tag": "4.0.4",
+   "name": "Release 4.0.4",
+   "publishedAt": "2026-04-10T09:21:29Z",
+   "prerelease": false,
+   "notes": "### 4.0.4\n### Merge branch 'pr/305'\n### #306 修复按钮中文化\n### 优化授权登录提示\n### Fix toolbar icon transition on hide\n### 修复设置面板报错\n### Update manifest.json and CHANGELOG.md for version 4.0.3"
+  },
+  {
+   "tag": "4.0.3",
+   "name": "Release 4.0.3",
+   "publishedAt": "2026-04-07T11:41:46Z",
+   "prerelease": false,
+   "notes": "### AI 兼容性、移动端/iPad 体验，以及工具栏界面的细节打磨。\nAI 兼容性\n优化自定义模型的 API 地址解析逻辑，不再强依赖 v1 协议。\n支持直接填写完整的 .../chat/completions 地址，插件将原样使用。\n支持 .../v1、.../v3 等版本根地址，自动补全为对应的 .../chat/completions。\n对仅填写基础地址的情况增加更稳健的智能探测与回退策略，提升对不同厂商接口的兼容性。\n已验证可正常兼容火山引擎 https://ark.cn-beijing.volces.com/api/v3 这类地址。\n移动端 / iPad AI 体验优化\n移动端点击 AI 主按钮时，始终弹出菜单，不再直接执行上一次 AI 指令，降低误触风险。\nAI 菜单中的“触发 AI 行内补全”改为可直接点击的动作，不再只是快捷键提示。\n部分 AI 改写类指令在移动端不再强依赖选中文本；无选区时会优先使用当前光标所在段落/块作为上下文。\nAI Custom Rewrite 针对移动端优化为“回车换行 + 单独发送按钮”，避免误发送。\nAI 菜单在成功触发指令后才会关闭；若只是弹出提示或条件不满足，菜单会保持打开。\nAI 生成期间，工具栏 AI 按钮会进入忙碌态并临时禁用，避免连续点击重复触发。\n工具栏移动端布局优化\n手机上启用 AI 功能后，AI 按钮自动切换为更紧凑的显示方式，减少对主工具栏宽度的挤占。\n调整 shouldMoveButtonToMoreMenu 的移动端判断策略，额外预留一个按钮位，避免最后一个按钮贴边难点。\n优化手机端 More/更多入口的可达性，减轻横向滑动与 Obsidian 侧边栏手势冲突的问题。\n界面与视觉改进\nglass 风格调整为优先复用 Obsidian 官方的 raised/glassy CSS 变量，不再依赖额外 JS 注入，兼容新版原生视觉体系。\nChangelog / 更新日志窗口标题现在会显示插件名称，信息更完整清晰。\n英文 tooltip 中不再显示 Editing Toolbar: 前缀，提示内容更简洁。\n国际化改进\n修复工具栏 tooltip 在中文环境下仍显示英文的问题。\n工具栏按钮、子菜单、预览按钮及部分 AI 可访问性标签补齐国际化。\n补充一批默认工具栏命令和 AI 文案的中英文翻译。\n### 移动端 / iPad AI 体验优化\n### #289 fixed\n### #304 fixed\n### #302 进一步对按钮文字国际化\n### Merge branch 'master' of https://github.com/PKM-er/obsidian-editing-toolbar\n### Update feature_request.md\n### Update bug_report.md\n### Update bug_report.md\n### 自定义模型支持完整url\n### Update manifest.json and CHANGELOG.md for version 4.0.2"
+  },
+  {
+   "tag": "4.0.2",
+   "name": "Release 4.0.2",
+   "publishedAt": "2026-04-03T14:18:33Z",
+   "prerelease": false,
+   "notes": "### Update manifest.json\n4.0.2 目前AI功能仅对中文用户生效\n### 1.AI工具箱\n- **智能改写**：优化表达、修正语法、总结提炼、解释说明\n- **格式转换**：一键转为列表/表格/Canvas可视化\n- **生成Frontmatter**：自动提取关键信息生成文档属性\n- 🎨**自定义AI指令**：支持个性化改写需求\n- 📊**生成**Canvas: 根据内容生成思维导图\n### 2.AI内联自动补全\n开启后享受**无缝写作体验**，AI实时预测并建议后续内容，按`Tab`即可快速采纳，不打断创作思路\n### Merge branch 'master' of https://github.com/PKM-er/obsidian-editing-toolbar\n### Update manifest.json and CHANGELOG.md for version 4.0.0"
+  },
+  {
+   "tag": "4.0.1",
+   "name": "Release 4.0.1",
+   "publishedAt": "2026-04-03T14:12:36Z",
+   "prerelease": false,
+   "notes": "### Update styles.css"
+  },
+  {
+   "tag": "4.0.0",
+   "name": "Release 4.0.0",
+   "publishedAt": "2026-04-03T13:41:39Z",
+   "prerelease": false,
+   "notes": "### 4.0.0(2026-04-03)\n## ✨NewFeatures\n### 将AI能力深度集成至编辑器工具栏，打造更智能、更流畅的写作体验。\n### 1.AI工具箱\n- **智能改写**：优化表达、修正语法、总结提炼、解释说明\n- **格式转换**：一键转为列表/表格/Canvas可视化\n- **生成Frontmatter**：自动提取关键信息生成文档属性\n- 🎨**自定义AI指令**：支持个性化改写需求\n- 📊**生成**Canvas: 根据内容生成思维导图\n### 2.AI内联自动补全\n开启后享受**无缝写作体验**，AI实时预测并建议后续内容，按`Tab`即可快速采纳，不打断创作思路。\n### 3.Pkmer生态无缝接入\n- **授权登录**：支持Pkmer账号直接登录，一键接入免费AI服务\n- **权限打通**：无需额外配置，社区权益直接同步\n## 🔧Improvements\n- 优化整体交互体验，提升工具栏响应流畅度\n- 修复重复命令，精简命令列表\n- 优化\"更多按钮\"的出现时机，避免意外触发\n## 🐛BugFixes\n- ** #299**修复按钮子菜单切换为下拉子菜单后无法触发的问题\n- **#295**修复在新窗口中跟随工具栏无法触发的问题\n- **#294**修复某些主题下按钮消失后存在视觉残留的问题\n- **#291** 修复与Velocity主题不兼容的问题\n### 增加友好的错误提示\n### 优化体验\n### 修复更多按钮出现时机\n### #294 修复某些主题按钮消失存在残留\n### #291 修复Velocity theme 不兼容\n### #295 修复是新窗口无法触发跟随工具栏\n### 增加中文授权登录\n### #299 修复按钮子菜单转下拉子菜单，无法触发问题\n### 删除重复命令\n### 增加右键菜单\n### 增加AI百宝箱\n### 增加AI功能\n### Update manifest.json and CHANGELOG.md for version 3.2.7"
+  },
+  {
+   "tag": "3.2.7",
+   "name": "Release 3.2.7",
+   "publishedAt": "2026-01-15T09:13:13Z",
+   "prerelease": false,
+   "notes": "### #277 修复 移动端顶部有空白\n### Update manifest.json and CHANGELOG.md for version 3.2.6"
+  },
+  {
+   "tag": "3.2.6",
+   "name": "Release 3.2.6",
+   "publishedAt": "2026-01-14T10:12:37Z",
+   "prerelease": false,
+   "notes": "### 移动端适配其他主题\n### Merge branch 'master' of https://github.com/PKM-er/obsidian-editing-toolbar\n### Update manifest.json and CHANGELOG.md for version 3.2.4"
+  },
+  {
+   "tag": "3.2.5",
+   "name": "Release 3.2.5",
+   "publishedAt": "2026-01-14T09:21:21Z",
+   "prerelease": false,
+   "notes": "### 修复移动端显示\n### Update styles.css"
+  },
+  {
+   "tag": "3.2.4",
+   "name": "Release 3.2.4",
+   "publishedAt": "2026-01-14T08:34:04Z",
+   "prerelease": false,
+   "notes": "### #276 修复移动端工具栏顶部遮挡（适配Obsidian Mobile1.11.4）\n### Update manifest.json and CHANGELOG.md for version 3.2.3"
+  },
+  {
+   "tag": "3.2.3",
+   "name": "Release 3.2.3",
+   "publishedAt": "2026-01-12T08:18:51Z",
+   "prerelease": false,
+   "notes": "### fix：修复命令后工具栏文本箱不出现\n### Update CHANGELOG.md\n### Update manifest.json and CHANGELOG.md for version 3.2.2"
+  },
+  {
+   "tag": "3.2.2",
+   "name": "Release 3.2.2",
+   "publishedAt": "2026-01-12T06:29:30Z",
+   "prerelease": false,
+   "notes": "## 3.2.2 (2026-01-12)\n### ✨ Shiny New Things: Smart Text Submenu  \n<img width=\"474\" height=\"726\" alt=\"image\" src=\"https://github.com/user-attachments/assets/14761516-b651-46f3-acaf-c4765b0241ee\" />\n\n### 🐛 Bug Fixes\n#### Fixed multi-configuration command synchronization issue\n- **Problem**: When multiple toolbar configurations were enabled (top, following, fixed), adding commands in one configuration would incorrectly sync to other configurations\n- **Root Cause**: The `updateCurrentCommands()` method was using `this.positionStyle` (the currently displayed toolbar style) instead of the configuration being edited in settings\n- **Solution**: Modified `CommandPicker` and `ChooseFromIconList` classes to properly pass the `currentEditingConfig` parameter when updating commands\n- **Impact**: Now each toolbar configuration maintains its own independent command list. Adding, modifying, deleting, and reordering commands in one configuration will not affect other configurations\n#### Auto-add Text Tools submenu to top toolbar\n- **Feature**: When users update the plugin and click the \"Repair command\" button, the system will automatically add the \"Text Tools\" submenu to the top toolbar if it doesn't exist\n- **Included Commands**:\n  - Get Plain Text (获取无语法文本)\n  - Full Half Converter (全角半角转换)\n  - Insert Blank Lines (插入空行)\n  - Remove Blank Lines (删除空行)\n  - Split Lines (拆分行)\n  - Merge Lines (合并行)\n  - Dedupe Lines (去重行)\n  - Add Prefix/Suffix (添加前后缀)\n  - Number Lines (Custom) (添加行号)\n  - Trim Line Ends (去除行首尾空格)\n  - Shrink Extra Spaces (压缩多余空格)\n  - Remove All Whitespace (移除所有空白)\n  - List to Table (列表转表格)\n  - Table to List (表格转列表)\n  - Extract Between Strings (提取字符串之间内容)\n### 📝 Technical Details\n**Modified Files**:\n- `src/modals/suggesterModals.ts`: Fixed command synchronization in `CommandPicker` and `ChooseFromIconList` classes\n- `src/modals/updateModal.ts`: Added `checkTextTools()` and `addTextToolsIfNeeded()` functions to automatically add text tools submenu\n### 🔧 How to Update\n1. Update the plugin to version 3.2.2\n2. Reload Obsidian (Ctrl+R or complete restart)\n3. Open Settings → Editing Toolbar\n4. Click \"Repair command ID\" button to apply the text tools submenu (if using top toolbar)\n---\n## 3.2.2 版本说明 (2026-01-12)\n## 新增文本工具箱\n\n<img width=\"404\" height=\"693\" alt=\"image\" src=\"https://github.com/user-attachments/assets/a4f53ce9-0278-4beb-a16c-9d736b53401a\" />\n\n### 🐛 Bug 修复\n#### 修复多配置模式下命令同步问题\n- **问题描述**：当同时启用多个工具栏配置（顶部、跟随、固定）时，在一个配置中添加命令会错误地同步到其他配置\n- **根本原因**：`updateCurrentCommands()` 方法使用了 `this.positionStyle`（当前实际显示的工具栏样式）而不是设置页面正在编辑的配置\n- **解决方案**：修改了 `CommandPicker` 和 `ChooseFromIconList` 类，在更新命令时正确传递 `currentEditingConfig` 参数\n- **影响**：现在每个工具栏配置都能维护自己独立的命令列表。在一个配置中添加、修改、删除、调整命令顺序都不会影响其他配置\n#### 自动添加文本工具子菜单到顶部工具栏\n- **功能说明**：当用户更新插件并点击\"修复命令\"按钮时，如果顶部工具栏中没有\"文本工具\"子菜单，系统会自动添加\n- **包含的命令**：\n  - 获取无语法文本 (Get Plain Text)\n  - 全角半角转换 (Full Half Converter)\n  - 插入空行 (Insert Blank Lines)\n  - 删除空行 (Remove Blank Lines)\n  - 拆分行 (Split Lines)\n  - 合并行 (Merge Lines)\n  - 去重行 (Dedupe Lines)\n  - 添加前后缀 (Add Prefix/Suffix)\n  - 添加行号（自定义）(Number Lines)\n  - 去除行首尾空格 (Trim Line Ends)\n  - 压缩多余空格 (Shrink Extra Spaces)\n  - 移除所有空白 (Remove All Whitespace)\n  - 列表转表格 (List to Table)\n  - 表格转列表 (Table to List)\n  - 提取字符串之间内容 (Extract Between Strings)\n### 📝 技术细节\n**修改的文件**：\n- `src/modals/suggesterModals.ts`：修复了 `CommandPicker` 和 `ChooseFromIconList` 类中的命令同步问题\n- `src/modals/updateModal.ts`：添加了 `checkTextTools()` 和 `addTextToolsIfNeeded()` 函数来自动添加文本工具子菜单\n### 🔧 如何更新\n1. 将插件更新到 3.2.2 版本\n2. 重新加载 Obsidian（Ctrl+R 或完全重启）\n3. 打开设置 → Editing Toolbar\n4. 点击\"修复命令 ID\"按钮以应用文本工具子菜单（如果使用顶部工具栏）\n### 🙏 致谢\n感谢所有报告问题和提供反馈的用户！\n### #266 支持子菜单改名\n### #272 #274 fixed\n### 相关命令国际化\n### Feat:增加文本处理工具\n  Line Operations（行操作）：\n  - Get Plain Text\n  - Full Half Converter\n  - Insert Blank Lines\n  - Remove Blank Lines\n  - Split Lines\n  - Merge Lines\n  - Dedupe Lines\n  Text Processing（文本处理）：\n  - Add Prefix/Suffix ✨ 新增\n  - Number Lines (Custom) ✨ 更新名称\n  - Trim Line Ends\n  - Shrink Extra Spaces ✨ 更新名称\n  - Remove All Whitespace\n  Advanced Tools（高级工具）：\n  - List to Table\n  - Table to List\n  - Extract Between Strings\n### 子菜单可以改名可以设置为按钮和菜单两种形式\n### Add Portuguese translations for Editing Toolbar settings and commands\n### Merge pull request #268 from davidvkimball/master\nFixed issue where it conflicted with the Settings Search plugin.\n### Update manifest.json and CHANGELOG.md for version 3.2.1\n### Fixed issue where it conflicted with the Settings Search plugin. If editing toolbar was hidden, and you reloaded Obsidian, it would show anyway, even though it was hidden. This fixes this conflict."
+  },
+  {
+   "tag": "3.2.1",
+   "name": "Release 3.2.1",
+   "publishedAt": "2026-01-04T11:11:29Z",
+   "prerelease": false,
+   "notes": "### Fixed issue where it conflicted with the Settings Search plugin. If editing toolbar was hidden, and you reloaded Obsidian, it would show anyway, even though it was hidden. This fixes this conflict.\n### Update CHANGELOG.md\n### Update manifest.json and CHANGELOG.md for version 3.2.0"
+  },
+  {
+   "tag": "3.2.0",
+   "name": "Release 3.2.0 增加多工具栏共存！",
+   "publishedAt": "2025-12-30T14:27:52Z",
+   "prerelease": false,
+   "notes": "🎉 Release v3.2.0\n\n  这是一个重大更新版本，全面改进了工具栏的启用、配置和预览方式，并优化了设置界面的文本和翻译。      \n**从旧版本升级到 v3.2.0 后，请完全重启 Obsidian**   \n\n  ✨ 新功能\n\n  🎯 多工具栏同时运行 #259 \n\n  - 独立工具栏切换：顶部、跟随和固定工具栏现在可以在\"设置 → 常规\"中独立切换\n  - 可以单独运行一个工具栏，或同时运行任意两个，甚至三个全部启用\n\n  ⚙️ 激活与外观分离\n\n  - 工具栏的激活状态仅由\"设置 → 常规\"中的切换开关控制\n  - 原有的\"编辑工具栏位置\"控制已重构为\"工具栏设置\"部分，仅控制所选工具栏的外观和行为（位置、布局等），而不控制工具栏类型\n\n  🎨 独立命令集\n\n  - \"命令\"选项卡现在支持三种工具栏类型\n  - 每个工具栏都有自己的命令配置，顶部、跟随和固定工具栏可以拥有不同的按钮集，互不覆盖\n\n  👁️ 更新的预览面板\n\n  - 预览面板专注于显示所选工具栏的外观（位置、方向、布局）\n  - 固定工具栏预览已标准化\n\n  🔧 正则命令增强 (#265)\n\n  - 支持对当前行应用正则表达式操作，无需选中整行即可快速处理 (感谢 @felix)\n\n  🐛 Bug 修复\n\n  - 修复工具栏可能意外镜像或复制彼此命令配置的问题\n  - 修复外观和主题设置可能跨工具栏模式泄漏的问题，现在正确限定在所选工具栏范围内\n  - 修复子菜单被遮挡的显示问题\n  - 修复早期工具栏更改引入的一些小布局故障\n  - 修复部分翻译错误\n\n  ⚡ 性能优化\n\n  - 增加工具栏缓存机制，显著提升响应速度和用户体验\n\n  🔧 改进\n\n  设置布局和措辞\n\n  - 将设置重新组织为更清晰的\"常规\"与\"外观\"分组\n  - 在整个 UI 中统一三种工具栏类型的命名\n  - 清理标签和描述，使英文措辞更清晰，标点更一致\n\n  视觉优化\n\n  - 清理所有工具栏变体的 CSS，实现更一致的间距、对齐和悬停状态\n  - 进行小幅调整，使工具栏在不同宽度和缩放级别下保持可读性和整洁\n  - 更新\"玻璃\"主题以提高可读性\n\n  UI 优化\n\n  - 语义化标签 (#257)：高亮背景色改用 <mark> 标签，替代 <span> 标签 (感谢 @MarkusRitschel)\n  - 命令名称优化 (#250)：更新工具栏、命令面板和工具提示的命令名称，提升易用性 (感谢 @NicolaiSkodtHolmgaard)\n  - 更改正则命令相关选项的位置，优化设置界面布局\n  - 取消中键关闭功能，改为支持右键关闭格式刷\n\n  🌍 国际化 (#259)\n\n  - 大规模翻译改进：全面更新多语言翻译文件 (感谢 @MiserMagus)\n    - en (默认英语)\n    - en-gb (新增英式英语变体)\n    - zh-cn (简体中文)\n  - 新的 en-gb 语言环境使用英式拼写和标点符号\n  - 所有当前设置文本现已完全翻译，并与新的配置流程保持一致\n  - 修复设置界面、模态框和命令的翻译问题\n  - 更新 CHANGELOG 文档\n\n  📦 兼容性\n\n  - 导入/导出行为在此版本中保持不变\n  - 现有配置文件保持兼容\n\n  🙏 致谢\n\n  特别感谢以下贡献者对本次重大发布的贡献：\n\n  - @MiserMagus - 多工具栏实现，大量的翻译改进、文档更新和设置界面重构工作\n  - @felix - 实现正则表达式当前行支持功能\n  - @MarkusRitschel - 改进高亮标签的语义化实现\n  - @NicolaiSkodtHolmgaard - 优化命令名称和用户界面"
+  },
+  {
+   "tag": "3.1.18",
+   "name": "Release 3.1.18",
+   "publishedAt": "2025-07-10T16:55:33Z",
+   "prerelease": false,
+   "notes": "### 国际化部分字段\n### 修复自定义正则命令，换行符\\n无效\n修复自定义正则命令，换行符\\n无效\n修复命令列表设置时 点击事件跟拖动列表事件冲突\n支持笔记属性增加 cssclasses:hide-toolbar 对某个笔记隐藏工具栏。\n### #226 fixed\n### Update manifest.json and CHANGELOG.md for version 3.1.16"
+  },
+  {
+   "tag": "3.1.16",
+   "name": "Release 3.1.16",
+   "publishedAt": "2025-05-15T09:23:41Z",
+   "prerelease": false,
+   "notes": "### Update manifest.json\n### Update commands.ts\n### 自定义命令 支持添加换行符等\n### Update manifest.json and CHANGELOG.md for version 3.1.15"
+  },
+  {
+   "tag": "3.1.15",
+   "name": "Release 3.1.15",
+   "publishedAt": "2025-05-14T00:46:07Z",
+   "prerelease": false,
+   "notes": "### #219 fixed\n添加callout 支持 admonition 插件的自定义的callout类型\n### Update manifest.json and CHANGELOG.md for version 3.1.14"
+  },
+  {
+   "tag": "3.1.14",
+   "name": "Release 3.1.14",
+   "publishedAt": "2025-05-12T09:57:21Z",
+   "prerelease": false,
+   "notes": "### #220  fixed\nWhen the toolbar position is top, add an option to set whether the toolbar is full-width or centred.\n### Update README.md\n### Update README-zh_cn.md\n### Update manifest.json and CHANGELOG.md for version 3.1.13"
+  },
+  {
+   "tag": "3.1.13",
+   "name": "Release 3.1.13",
+   "publishedAt": "2025-03-30T14:33:22Z",
+   "prerelease": false,
+   "notes": "### 增加格式刷应用时光标特殊效果\n### 优化格式刷命令，会自动识别光标所在格式\n支持选中callout文本，应用格式刷。\n### 确认对话框更改为模态框\n### 图片链接也可以设置title\n### Update manifest.json and CHANGELOG.md for version 3.1.12"
+  },
+  {
+   "tag": "3.1.12",
+   "name": "Release 3.1.12",
+   "publishedAt": "2025-03-29T03:50:47Z",
+   "prerelease": false,
+   "notes": "### 增加获取远程url标题，自适应图片宽度\n### 优化对链接格式判断逻辑\n### Update manifest.json\n### Merge branch 'master' of https://github.com/PKM-er/obsidian-editing-toolbar\n### Update manifest.json and CHANGELOG.md for version 3.1.10"
+  },
+  {
+   "tag": "3.1.11",
+   "name": "Release 3.1.11",
+   "publishedAt": "2025-03-28T14:21:42Z",
+   "prerelease": false,
+   "notes": "### 优化右键菜单"
+  },
+  {
+   "tag": "3.1.10",
+   "name": "Release 3.1.10",
+   "publishedAt": "2025-03-28T14:20:55Z",
+   "prerelease": false,
+   "notes": "### 右键增加链接，图片修改模态框\n### Update CHANGELOG.md\n### Update manifest.json and CHANGELOG.md for version 3.1.9"
+  },
+  {
+   "tag": "3.1.9",
+   "name": "Release 3.1.9",
+   "publishedAt": "2025-03-27T12:17:17Z",
+   "prerelease": false,
+   "notes": "### ADD Renumber  List\n![renumber](https://github.com/user-attachments/assets/d086221e-38c8-4c23-b5fd-86766694d957)"
+  },
+  {
+   "tag": "3.1.8",
+   "name": "Release 3.1.8",
+   "publishedAt": "2025-03-22T10:27:41Z",
+   "prerelease": false,
+   "notes": "### #214 fixed 兼容 Excalidraw\n### Update manifest.json and CHANGELOG.md for version 3.1.7"
+  },
+  {
+   "tag": "3.1.7",
+   "name": "Release 3.1.7",
+   "publishedAt": "2025-03-22T02:02:26Z",
+   "prerelease": false,
+   "notes": "### fix：移动端固定模式失效\n### Update manifest.json and CHANGELOG.md for version 3.1.6"
+  },
+  {
+   "tag": "3.1.6",
+   "name": "Release 3.1.6",
+   "publishedAt": "2025-03-21T16:28:31Z",
+   "prerelease": false,
+   "notes": "### 移动端设备开启following时屏蔽系统菜单\n### 优化following工具栏位置展示\n###  解决移动端选中文本无法触发following样式\n### Update CHANGELOG.md\n### Update manifest.json and CHANGELOG.md for version 3.1.5"
+  },
+  {
+   "tag": "3.1.5",
+   "name": "Release 3.1.5",
+   "publishedAt": "2025-03-20T15:40:45Z",
+   "prerelease": false,
+   "notes": "### #35 #55 #203 feat: Support toolbar theme & icon size!!\n\n\n![image](https://github.com/user-attachments/assets/dc75340a-5b59-4212-ae4f-3b17ab6242d9)\n\n\n\n### 多配置下，状态栏切换位置也可以初始化工具栏\n### Update manifest.json and CHANGELOG.md for version 3.1.4"
+  },
+  {
+   "tag": "3.1.4",
+   "name": "Release 3.1.4",
+   "publishedAt": "2025-03-19T09:52:14Z",
+   "prerelease": false,
+   "notes": "### 优化跟随模式工具栏位置\n- 如果执行命令后文本仍然是选中状态，工具栏不会消失。\n- 当选择范围都在一行工具栏总在上方出现。\n### #184 #152 优化following模式呼出逻辑\n- 双击鼠标中键可以在不选择文本情况下呼出following菜单\n- 键盘选择也可以呼出菜单\n- 修复某些主题下显示异常\n### Update manifest.json and CHANGELOG.md for version 3.1.3"
+  },
+  {
+   "tag": "3.1.3",
+   "name": "Release 3.1.3",
+   "publishedAt": "2025-03-18T15:59:50Z",
+   "prerelease": false,
+   "notes": "### #207 现在工具栏支持添加到任何视图类型\n- 通过在状态栏控制当前视图类型下启用还是禁用。\n- 视图类型一旦禁用，此类视图都不会再显示工具栏\n### 状态栏增加外观设置，视图设置\n### 优化工具栏显示规则\n对于不在允许列表中的视图类型：\n总是隐藏工具栏\n对于Markdown视图：\n在源码（编辑）模式下：\nfollowing样式：只有选中文本时才显示\n其他样式：始终显示\n在阅读模式下：\n所有样式：始终隐藏\n对于其他允许的视图类型（canvas、excalidraw等）：\n所有样式：始终显示\n### #211  只对低版本进行更新提示\n### Update CHANGELOG.md\n### Update manifest.json and CHANGELOG.md for version 3.1.2"
+  },
+  {
+   "tag": "3.1.2",
+   "name": "Release 3.1.2",
+   "publishedAt": "2025-03-17T10:38:08Z",
+   "prerelease": false,
+   "notes": "增加不同配置文件可以互相导入\n针对对每个配置命令可以单独初始化\n支持对某个样式工具栏单独导出\n优化工具栏子菜单位置，减少被遮挡的概率\n完善导入导出信息，增加元数据\n增加正则表达式命令\n现在可以添加正则格式命令，可以对选中文本和剪贴板数据执行命令并插入当前编辑器中。\nUpdate CHANGELOG.md\nUpdate release.yml\nUpdate release.yml"
+  },
+  {
+   "tag": "3.1.1",
+   "name": "Release 3.1.1",
+   "publishedAt": "2025-03-14T07:34:21Z",
+   "prerelease": false,
+   "notes": "## 更新内容 (3.1.0 -> 3.1.1)\n### 添加了导入导出功能\n\n添加了导入导出功能\n\n- 支持三种导出类型：所有设置、仅工具栏命令、仅自定义命令\n- 支持导入功能，覆盖导入（完全清空已有设置）和更新导入（更新已有设置和新增）。\n\n\n### update changelog\n\nupdate changelog\n\n\n### Update manifest.json and CHANGELOG.md for version 3.1.0\n\nUpdate manifest.json and CHANGELOG.md for version 3.1.0"
+  },
+  {
+   "tag": "3.1.0",
+   "name": "Release 3.1.0",
+   "publishedAt": "2025-03-14T02:40:39Z",
+   "prerelease": false,
+   "notes": "## 更新内容 (3.0.9 -> 3.1.0)\n- feat:增加多配置，不同场景使用不同配置 (d4184dd)\n- Update .gitignore (700af55)\n- Update manifest.json and CHANGELOG.md for version 3.0.9 (4d52223)\n- 目前支持输入callout 调用模态框快捷输入\n- 插入外部链接或图片链接，会读取剪贴板智能拼接位md格式\n- 支持多配置。移动端和不同位置的工具栏（top，fixed，following）都可以自定义配置。\n- 自定义命令可以部署到多个配置中\n- 其他细节体验交互"
+  },
+  {
+   "tag": "3.0.9",
+   "name": "Release 3.0.9",
+   "publishedAt": "2025-03-13T05:53:01Z",
+   "prerelease": false,
+   "notes": "## 更新内容 (3.0.8 -> 3.0.9)\n- callout模态框样式优化 (ef813bf)\n- 增加更新说明 (8341694)\n- Update manifest.json and CHANGELOG.md for version 3.0.8 (56cf078)"
+  },
+  {
+   "tag": "3.0.8",
+   "name": "Release 3.0.8",
+   "publishedAt": "2025-03-13T01:34:22Z",
+   "prerelease": false,
+   "notes": "## 更新内容 (3.0.7 -> 3.0.8)\n- add changelog (118f535)\n\n![image](https://github.com/user-attachments/assets/7bd585b1-73f8-43c7-9102-34faaab4de9f)\n\n- 增加剪贴板链接自动解析命令（Insert Link(Modal)）\n- 智能解析外链图片\n- 智能解析文本中的链接文本 标题 以及别名，快捷转换为md格式并插入。\n- 智能解析外链图片的宽高\n- 优化自定义命令光标偏移判断（当偏移量大于0 才进行光标偏移）"
+  },
+  {
+   "tag": "3.0.7",
+   "name": "3.0.7",
+   "publishedAt": "2025-03-13T01:22:48Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.0.5",
+   "name": "增加智能解析外部链接(图片)功能",
+   "publishedAt": "2025-03-12T14:57:34Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.0.4",
+   "name": "增加callout模态框插入指令",
+   "publishedAt": "2025-03-11T15:27:56Z",
+   "prerelease": false,
+   "notes": "- 使用之前先修复指令\n\n![image](https://github.com/user-attachments/assets/665b32f4-cd4c-4d2f-93a5-14258c5fd2ea)"
+  },
+  {
+   "tag": "3.0.3",
+   "name": "",
+   "publishedAt": "2025-03-11T08:07:18Z",
+   "prerelease": false,
+   "notes": "- 修复文件上传命令报错\n- 修复excalidraw样式错误"
+  },
+  {
+   "tag": "3.0.2",
+   "name": "",
+   "publishedAt": "2025-03-11T05:22:52Z",
+   "prerelease": false,
+   "notes": "- 增加对excalidraw支持\n- 字体，背景色应用后还继续保持选中状态\n- 修复cycle-list-checklist命令引发的错误"
+  },
+  {
+   "tag": "3.0.1",
+   "name": "#195 fixed",
+   "publishedAt": "2025-03-10T16:14:09Z",
+   "prerelease": false,
+   "notes": "Optimize the font colour logic, now you can set the font colour and keep it selected."
+  },
+  {
+   "tag": "3.0.0",
+   "name": "3.0.0 Major update！",
+   "publishedAt": "2025-03-10T13:32:56Z",
+   "prerelease": false,
+   "notes": "#### ✨新功能\n\n- 增加一键添加自定义命令到工具栏\n- 增加自定义命令功能\n- 增加对 Callout 格式擦除的支持\n- 支持 Markdown 指令格式刷\n- 增加对 Canvas 视图的支持\n- 增加对 meld-encrypted-view 视图的支持\n- 固定模式下支持水平和垂直调节工具栏\n\n#### 优化\n\n- 优化 Pickr 引起的内存占用问题\n- 设置项改版\n- 移动端体验优化\n\n#### 修复\n\n- 修复编辑器光标失焦问题\n- 修改拼写问题\n\n#### 清理\n\n- 删除冗余文件\n\n#### 重构\n\n- 代码重构\n\n#### 注意事项\n\n- **本次更新后，请在弹窗中点击“修复命令”按钮，以确保之前的旧命令不会失效。**\n---\n\n#### ✨New Features\n\n- Added one-click addition of custom commands to the toolbar\n- Added custom command functionality\n- Added support for erasing Callout format\n- Added support for Markdown command format brush\n- Added support for Canvas view\n- Added support for meld-encrypted-view view\n- Added support for horizontal and vertical toolbar adjustments in fixed mode\n- Added update notifications\n\n#### Improvements\n\n- Optimized memory usage caused by Pickr\n- Revamped settings interface\n- Optimised for mobile devices\n\n#### Fixes\n\n- Fixed editor cursor focus loss issue\n- Fixed spelling issues\n\n#### Cleanup\n\n- Removed redundant files\n\n#### Refactor\n\n- Code refactoring\n\n#### Notes\n\n- **After this update, please click the \"Fix Commands\" button in the popup to prevent previous commands from becoming invalid.**"
+  },
+  {
+   "tag": "2.4.16",
+   "name": "",
+   "publishedAt": "2024-04-22T08:47:48Z",
+   "prerelease": false,
+   "notes": "#162  fixed"
+  },
+  {
+   "tag": "2.4.15",
+   "name": "",
+   "publishedAt": "2024-04-16T15:38:00Z",
+   "prerelease": false,
+   "notes": "#161 fixed  Applying a font colour will overwrite the previous colour value\n\n#158  removed a lot of unused imports, variables and functions, and refactored deprecated code."
+  },
+  {
+   "tag": "2.4.14",
+   "name": "",
+   "publishedAt": "2024-04-11T09:28:00Z",
+   "prerelease": false,
+   "notes": "fixed console  error  output"
+  },
+  {
+   "tag": "2.4.13",
+   "name": "Refactor the way the toolbar's position is calculated for the \"following\" mode to make sure the toolbar:",
+   "publishedAt": "2024-04-10T01:38:04Z",
+   "prerelease": false,
+   "notes": "Refactor the way the toolbar's position is calculated for the \"following\" mode to make sure the toolbar:\n\nIs always visible, even when we the user selects the last or first line in the editor. (which was not the case before this commit)\nTo try not to overflow over the File Explorer or the Outline.\n\nThanks #150  @s4my"
+  },
+  {
+   "tag": "2.4.12",
+   "name": "",
+   "publishedAt": "2024-04-05T15:27:14Z",
+   "prerelease": false,
+   "notes": "跟随模式下 滚动屏幕 跟随工具条会隐藏\n修复tiny 样式的一些问题"
+  },
+  {
+   "tag": "2.4.11",
+   "name": "",
+   "publishedAt": "2024-04-04T10:29:01Z",
+   "prerelease": false,
+   "notes": "修复部分错误日志 和按钮的 hover样式"
+  },
+  {
+   "tag": "2.4.10",
+   "name": "Fix underline command not working",
+   "publishedAt": "2024-04-04T00:56:53Z",
+   "prerelease": false,
+   "notes": "#146 fixed"
+  },
+  {
+   "tag": "2.4.9",
+   "name": "修复 Pane Relief 插件跟 Thino冲突",
+   "publishedAt": "2024-04-03T16:39:42Z",
+   "prerelease": false,
+   "notes": "#145  修复 Pane Relief 插件跟 Thino冲突"
+  },
+  {
+   "tag": "2.4.8",
+   "name": "",
+   "publishedAt": "2024-04-03T14:35:53Z",
+   "prerelease": false,
+   "notes": "光标指针样式效果修复 #144"
+  },
+  {
+   "tag": "2.4.7",
+   "name": "#145 fixed",
+   "publishedAt": "2024-04-03T13:31:38Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.4.6",
+   "name": "",
+   "publishedAt": "2024-04-01T09:12:44Z",
+   "prerelease": false,
+   "notes": "修复存在toolbar的情况下 thino 编辑器范围太小"
+  },
+  {
+   "tag": "2.4.5",
+   "name": "",
+   "publishedAt": "2024-03-30T07:54:27Z",
+   "prerelease": false,
+   "notes": "#131 fixed"
+  },
+  {
+   "tag": "2.4.4",
+   "name": "",
+   "publishedAt": "2024-03-29T13:06:16Z",
+   "prerelease": false,
+   "notes": "修复移动端没有设置按钮"
+  },
+  {
+   "tag": "2.4.3",
+   "name": "support Thino！",
+   "publishedAt": "2024-03-29T09:00:29Z",
+   "prerelease": false,
+   "notes": "增加了对thino 的支持  [Thino](https://github.com/Quorafind/Obsidian-Thino)\n增强了工作区全屏命令\n修复了切换不同位置有toolbar残留的问题\n添加了插入表格，callout，checkbox，以及编辑器自带的复制粘贴添加附件等常见命令\n增加对移动设备判断，默认移动端不启用菜单栏（如需要可以设置）\n\n如果想快速添加默认增加的新命令，可以卸载插件重新安装即可。"
+  },
+  {
+   "tag": "2.4.1",
+   "name": "Iphone support!!",
+   "publishedAt": "2024-03-24T15:52:44Z",
+   "prerelease": false,
+   "notes": "iphone device support\nThanks @s4my  for fixing link cursor position and some styling issues!"
+  },
+  {
+   "tag": "2.4.0",
+   "name": "2.4.0 修复设置菜单无法拖动的bug",
+   "publishedAt": "2023-11-25T16:21:28Z",
+   "prerelease": false,
+   "notes": "修复新版ob 升级后 设置菜单选项无法拖动\n修复子菜单添加分隔符 样式不正常"
+  },
+  {
+   "tag": "2.3.1",
+   "name": "优化代码",
+   "publishedAt": "2023-02-22T03:35:21Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.3.0",
+   "name": "Added the ability to customize font and background colors",
+   "publishedAt": "2023-02-21T13:38:59Z",
+   "prerelease": false,
+   "notes": "### New Features\n\n-  Added the ability to customize font and background colors with custom codes (#65 and #61).\n- Enriched the built-in Obsidian icons and removed the Remix icons.\n- Optimized code structure for a smoother user experience with reduced code size. #67\n\nPlease feel free to contact us if you have any questions or feedback.\n\n-----\n\n### 更新说明\n\n- 增加了自定义字体和背景颜色的功能，支持使用自定义代码（#65 和 #61）。\n- 丰富了内置的 Obsidian 图标，移除了 Remix 图标。\n- 优化了代码结构，减小了代码体积，提供更流畅的用户体验。#67\n- 字体和背景颜色格式刷 操作逻辑优化 #66"
+  },
+  {
+   "tag": "2.2.3",
+   "name": "bug fixed",
+   "publishedAt": "2022-12-14T06:51:06Z",
+   "prerelease": false,
+   "notes": "bug fixed\n#49\n#44\n#48"
+  },
+  {
+   "tag": "2.2.2",
+   "name": "修复部分字体颜色不生效",
+   "publishedAt": "2022-11-09T15:04:17Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.2.1",
+   "name": "修复工具栏闪退问题",
+   "publishedAt": "2022-11-08T05:59:31Z",
+   "prerelease": false,
+   "notes": "#27  #28  #29  fixed"
+  },
+  {
+   "tag": "2.2.0",
+   "name": "update for  Obsidian 1.0",
+   "publishedAt": "2022-10-15T01:14:14Z",
+   "prerelease": false,
+   "notes": "- 修复Obsidian 1.0 按钮显示样式的问题\n- 修复跟随模式下，工具条定位不准确\n- 子菜单现在可以居中显示 #24 \n\n---\n\n- Fix the bug of button display style with Obsidian 1.0\n- Fix the incorrect positioning of the toolbar in following mode\n- Submenu can now be centered"
+  },
+  {
+   "tag": "2.1.7",
+   "name": "修复全屏模式下 工具栏不显示",
+   "publishedAt": "2022-09-28T13:09:16Z",
+   "prerelease": false,
+   "notes": "#19 fixed"
+  },
+  {
+   "tag": "2.1.6",
+   "name": "Note: The plugin id changes",
+   "publishedAt": "2022-09-28T01:09:13Z",
+   "prerelease": false,
+   "notes": "详细内容参考 #17"
+  },
+  {
+   "tag": "2.1.5",
+   "name": "",
+   "publishedAt": "2022-09-26T08:33:34Z",
+   "prerelease": false,
+   "notes": "1.增加一个新的命令.取消格式刷. #14 \n2.现在如果没有选中任何内容,运行改变字体颜色,或者背景颜色命令触发格式刷效果 #14\n3. 如果新安装的插件,将预置更多的命令按钮. \n4. 修复 字体颜色和背景颜色 启动工具栏的时候无法获取最近使用的颜色.\n\n----\n\n1. Add a new command. OFF the format brush. #14 \n2. Now if nothing is selected, running the Change font color, or Background color command triggers the formatting brush effect #14.\n3. if new plug-in is installed, more command buttons will be pre-installed. .\n4. fixed !font color and background color.The recently selected color is not available when the toolbar is launched."
+  },
+  {
+   "tag": "2.1.2",
+   "name": "",
+   "publishedAt": "2022-09-25T13:53:34Z",
+   "prerelease": false,
+   "notes": "1. 修复文本格式刷 避免去除多余空行 #13\n2. 增加top模式 可以设置高度值.  点击状态栏图标即可  #12\n![image](https://user-images.githubusercontent.com/42957010/192146269-84aed47d-a7cc-435e-871c-144d080d8b0f.png)"
+  },
+  {
+   "tag": "2.1.1",
+   "name": "",
+   "publishedAt": "2022-09-20T09:28:41Z",
+   "prerelease": false,
+   "notes": "1. 工具栏生成逻辑调整，现在每个笔记都可以显示工具栏。\n2. 打开文件只刷新当前文件的工具栏，避免全局刷新\n3. 工具栏上的命令提示 tooltip 可以提示绑定的快捷键信息。 \n4. 设置标题级别时重复设置会取消当前标题层级"
+  },
+  {
+   "tag": "2.1.0",
+   "name": "",
+   "publishedAt": "2022-09-14T08:46:10Z",
+   "prerelease": false,
+   "notes": "New Features \n1.   #8  跟随模式下，支持按任意键取消工具栏\n2. 跟随模式的工具栏会根据选择文字的方向，判断弹出位置。\n3. 修复一些css错误\n4. 修复more按钮 弹出内容缓存没有清除的bug"
+  },
+  {
+   "tag": "2.0.9",
+   "name": "",
+   "publishedAt": "2022-09-13T09:37:05Z",
+   "prerelease": false,
+   "notes": "Fix the style display error on some themes"
+  },
+  {
+   "tag": "2.0.8",
+   "name": "2.0.8",
+   "publishedAt": "2022-09-13T08:26:55Z",
+   "prerelease": false,
+   "notes": "#2   fixed spelling error"
+  },
+  {
+   "tag": "2.0.7",
+   "name": "",
+   "publishedAt": "2022-09-13T07:51:05Z",
+   "prerelease": false,
+   "notes": "#6 #3 #2  fixed\n1. 预览模式下自动隐藏工具栏。\n2.  优化多窗口下工具栏的卸载逻辑\n3. 支持在 ob 0.15.0 一下的旧版本运行"
+  },
+  {
+   "tag": "2.0.6",
+   "name": "2.0.6 修复新窗口下 自动跟随模式工作异常。",
+   "publishedAt": "2022-09-09T09:04:41Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.0.5",
+   "name": "2.0.5",
+   "publishedAt": "2022-09-09T04:59:37Z",
+   "prerelease": false,
+   "notes": "1.修复在popout window 菜单报错\n2.设置子菜单拖动过程出现逻辑判断错误"
+  },
+  {
+   "tag": "2.0.4",
+   "name": "",
+   "publishedAt": "2022-09-08T13:47:23Z",
+   "prerelease": false,
+   "notes": "增加国际化支持\n增加清除文本格式刷功能"
+  },
+  {
+   "tag": "2.0.3",
+   "name": "ADD top Toolbar",
+   "publishedAt": "2022-09-07T14:07:16Z",
+   "prerelease": false,
+   "notes": "![image](https://user-images.githubusercontent.com/42957010/188919400-6d7f2032-2d71-44e9-9a08-34d881b26cc8.png)\n\n \nVersion 2.0 has undergone major changes, adding several hundred lines of code and numerous built-in commands.\n\n- Interface upgrade optimization \n- Support submenu options\n- Support custom icons\n- Support custom name\n- More stable follow positioning.\n- Support follow mode, fixed mode, top mode\n- Built-in commands, such as full screen, change font color, background color, format brush, etc.\n- Drag-and-drop operation for each menu option\n- Rewritten css and replaced some default icons.\n- Toolbar can be automatically collapsed when workspace width changes\n...."
+  }
+ ]
+}

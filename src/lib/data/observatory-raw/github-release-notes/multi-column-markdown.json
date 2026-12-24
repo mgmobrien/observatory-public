@@ -1,0 +1,197 @@
+{
+ "repo": "ckrobinson/multi-column-markdown",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1705297017000,
+ "releases": [
+  {
+   "tag": "0.9.1",
+   "name": "0.9.1",
+   "publishedAt": "2024-01-15T05:36:57Z",
+   "prerelease": false,
+   "notes": "### **0.9.1**\n##### **Bug Fixes**\n- Fixed false positive warning on column break syntax."
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2024-01-14T23:25:20Z",
+   "prerelease": false,
+   "notes": "#### **Major Changes**\n**Code-Block start regions have been deprecated**\nDue to a combination of issues, this syntax form has had to be entirely deprecated. To make the transition away from that syntax as smooth as possible a command has been added to the Command Pallete \"Fix Multi-Column Syntax in Current File\" which will update the opened file to the current syntax. A global syntax update command has also been added to the settings panel. Please make sure to create backups of your vault before using the global updater. \n\n#### **Additions**\n- Added settings page.\n    - Add checkbox setting for enable/disabling mobile rendering (only visible when on the mobile application).\n    - Setting how many auto layout iterations to perform per render loop. \n- Added action to settings page that modifies all relevant notes to update deprecated syntax to the currently supported syntax.\n- Added command to Command Pallete to modify the current note and update deprecated syntax to the currently supported syntax. Use \"Fix Multi-Column Syntax in Current File\"\n- Added action to settings page that modifies all relevant notes to fix missing column IDs by appending a randomized ID.\n- Added error system to inform user of issues in their column regions.\n- Added option to align tables to column text alignment.\n    - Can set default alignment behavior in the settings pane.\n    - Columns will override plugin setting by defining: \"Align Tables to Text Alignment: true/false\"\n\n##### **Improvements**\n- Updated Live Preview rendering to be more cross compatible with other plugins.\n- Added rendering cache to live preview regions to improve performance when editing documents.\n    - **This feature is currently experimental only.**\n    - This feature intermittently caused notes to erase column content during development. A fix has been implemented but due to the **potential data loss** you must **opt-in** to using this feature within the **plugin settings**.\n    - If column content is erased you can use **undo** to restore the file data until the file is closed.\n    - **Please make backups of your vault** and disable this feature if you experience any data loss, I can not be held responsible for any data loss.\n\n##### **Bug Fixes**\n- Fixed issue with document viewport jumping around when moving cursor, this requires a syntax update to all affected files.\n- Fixed cross compatibility of clicking check boxes when using the Dataview and Tasks plugins in reading mode.\n- Updated list CSS to better match reading mode.\n\n##### **Known Issues**\n- PDF Embeds are currently unsupported due to the update to Obsidian's PDF renderer."
+  },
+  {
+   "tag": "0.8.3",
+   "name": "0.8.3",
+   "publishedAt": "2023-06-26T22:33:11Z",
+   "prerelease": false,
+   "notes": "Fixed issue when button plugin directly embedded into column region, causing button to not render."
+  },
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2023-06-24T21:09:23Z",
+   "prerelease": false,
+   "notes": "Fixed issue with button plugin cross compatibility, causing buttons to sometimes not render and be un-interactable."
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2023-06-22T00:16:55Z",
+   "prerelease": false,
+   "notes": "- Updated viewport re-focusing to fix scrolling to end of document when selecting text.\n- Updated viewport re-focus to reduce unnecessary updates.\n- Updated image rendering to hopefully solve images not rendering in Reading Mode.\n- Updated to include webp images in live preview rendering.\n- Overhauled portion of element rendering in preparation for larger rework."
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2023-05-16T22:12:59Z",
+   "prerelease": false,
+   "notes": "# 0.8.0\n- **Unlimited Columns**\n    - You can now define an unlimited number of columns within your settings blocks. All columns that extend beyond the viewport will be visible when scrolling the column region.\n    - Use the column size settings flag and the new settings array syntax to define custom column widths.<br>(EG: \"Column size: [20%, 30%, 50%, 100%]\")\n    - Implemented for FR #45, #46, #47\n- **Multiple setting values per column**\n    - You can now define certain settings to be different for each column. \n    - Use the syntax: \"Alignment: [Left, Center, Right]\" \n    - The following settings can be defined in this way:\n        - Column Size\n        - Column Border\n        - Column Spacing\n        - Column Overflow\n        - Text Alignment\n- **Live preview scroll \"fix\"**\n    - Added new CM6 module that attempts to alleviate the viewport scroll issue in live preview.\n    - The module attempts to keep the viewport centered on the cursor by moving the view after Obsidian re-renders the document.\n    - **Known issues:**\n        - The viewport will appear to flash as it jumps to the new cursor location. This appears to be more or less noticable depending on the machine.\n        - Swapping out and back into Obsidian causes the document to jump to the bottom of the document.\n        - Clicking back into an editor view without moving the cursor can cause the viewport to jump to the bottom of the document.\n- **Pandoc Multi-Column Syntax**\n    - Added support for the fenced dives syntax used with Pandoc per FR #71.\n    - Not all of the fenced divs syntax is currently supported.\n    - If you use multiple regions on the same document you must also include an ID within the attributes: ::: {columns id=A_unique_region_ID_4}\n    - **What is supported:**\n        - Basic fenced divs column definition: ::: columns or ::: {.columns}\n        - Specifying the number of columns through english up to ten: ::: twocolumns, ::: {.three-columns}, etc.\n        - Specifying the number of columns through attributes: ::: {.columns col-count=3}\n        - Specifying column gap through attributes: ::: {.columns columngap=3em}\n        - Specifying column breaks through column break div: :::: columnbreak\\n::::\n    - **What is not supported:**\n        - Recusive Column Regions. Recusive regions are currently not supported in Core MCM so will not render the same as an exported Pandoc PDF.\n        - Spanning element. Elements that break up a column region to span across the view are not supported. You must manually end the region and start a new one.\n        - Specifying column rule, as there is currently no way to define this with other syntax. Will hopefully be added in the future.\n        - Justified or ragged column mode.\n        - \"Fluid Columns\" by default. The fluid columns default of Pandoc's syntax is equivalent to MCM's Auto Layout. However auto layout has significant perforamce overhead in Live preview and due to this Pandoc syntax will not automatically flag regions to auto layout. You can however manually flag them by adding the setting to the attributes: ::: {.three-columns fluid-columns=true} or ::: {.three-columns auto-layout=true}\n    - **Known Issues:**\n        - Exporting a document with pandoc columns that contains other embedded fenced divs will not export properly.\n- **Full Document Multi-Column Reflow**\n    - Documents can now be set to fully reflow into multiple columns. Per FR #70\n    - The multi-column reflow is only visible while in Reading mode.\n    - **Features:**\n        - Use core Obsidian yaml frontmatter to define what documents should reflow.\n        - Reflow automatically detects your document view size and sets the column heights to match, reducing the number of times you need to scroll through the document.\n            - Auto column height is overridable by defining the col-height in frontmatter settings using standard MCM syntax.\n            - Changes to the view size currently require a document reload to update layout.\n        - User definable render settings from within the frontmatter. (See example below.)\n            - You must use valid Obsidian frontmatter syntax to define the settings or they will not be applied.\n        - User definable column breaks using default Multi-Column Markdown column break syntax.\n        - 'Setup Multi-Column Reflow' command will assist in setting proper yaml syntax to Obsidian frontmatter.\n    - **Additional Notes:**\n        - Just as with core MCM, the default Obsidian theme, all basic markdown syntax and rendered elements should be fully supported. However cross compatibility with other plugins, embeds, and themes are not guarenteed.\n        - All manually set multi-column regions are overridden by the full document reflow.\n    - **Known Issues:**\n        - Changes to the document may require a file reload to properly update.\n        - Export to PDF is currently not supported.\n        - Long paragraphs of text will not be split across columns, as they are rendered as a single chunks of content by Obsidian.\n\n**Syntax Example:**\n```\n---\nMulti-Column Markdown:\n  - Number of columns: 3\n  - Alignment: [Left, Center, Left]\n  - Border: off\n---\n```\n[Full Example Here](documentation/FullExamples.md#multi-column-reflow)\n- **Minor Changes**\n    - Updated column break flag to trigger properly when attached to the end of lists.\n    - Added new check for custom frame plugins that fixes rendering in view mode.\n    - Fixed a bug that caused theme CSS to not apply to tables when rendered in live preview.\n    - Updated live preview to properly render PDFs.\n    - Attempted to fix cross compatibilty with \"Buttons\" plugin in Reading mode. #72\n    - Added error message when user embeds a file within a live preview region."
+  },
+  {
+   "tag": "0.7.7",
+   "name": "0.7.7",
+   "publishedAt": "2023-01-18T03:48:20Z",
+   "prerelease": false,
+   "notes": "- Fixed bug where error message was not displayed when attempting to export to PDF from live preview.\n- Fixed bug with DataviewJS rendering within columns.\n- Fixed bug where dataview inline elements were not being rendered properly.\n- Fixed bug where checkboxes were double rendering the button and not properly triggering on click.\n- Fixed bug in live preview in which certain kinds of content would cause Obsidian to hang on any file interaction.\n- Fixed bug where additional image embed syntax was not rendering properly.\n- Updated element reload timings to attempt to reduce initial delay when loading elements on initial file load.\n- Updated single column and auto layout to properly use content alignment and content overflow.\n- Updated column break flag to properly trigger when appended to a paragraph block."
+  },
+  {
+   "tag": "0.7.6",
+   "name": "0.7.6",
+   "publishedAt": "2022-12-06T06:38:18Z",
+   "prerelease": false,
+   "notes": "Fixed backwards logic on live preview check introduced in 0.7.5."
+  },
+  {
+   "tag": "0.7.5",
+   "name": "0.7.5",
+   "publishedAt": "2022-12-06T02:30:34Z",
+   "prerelease": false,
+   "notes": "Fixed bug that caused Obsidian 1.1.0 to hang on start up."
+  },
+  {
+   "tag": "0.7.4",
+   "name": "0.7.4",
+   "publishedAt": "2022-11-12T00:34:34Z",
+   "prerelease": false,
+   "notes": "- Added option to change text alignment within columns.\n    - Merged from PR by lucabello\n- Fixed bug in pdf export caused by using both kinds of codeblock start regions.\n- Fixed bug in Fix Missing ID command when appending new IDs to codeblock start regions.\n- Fixed bug where having multiple tabs of the same document open could cause regions to not render properly.\n    - This fix may cause issues in other areas, will be watching this closely. \n- Fixed bug where images with custom width were not being rendered in live-preview\n    - This only applies to images using the core obsidian \\[\\[Image|width]] syntax, any other syntax may not render properly.\n- Added option to toggle columns rendering on mobile devices (per feature request). \n    - Use the new command \"Toggle Mobile Rendering - Multi-Column Markdown\" to toggle between rendered and un-rendered modes.\n    - Command is available and will toggle setting on desktop but only effects mobile rendering.\n- Fixed a bug that caused internal and external links to not properly open within live preview.\n- Made an adjustment to interal embeds which should reduce flickering when placed within column region."
+  },
+  {
+   "tag": "0.7.3",
+   "name": "0.7.3",
+   "publishedAt": "2022-09-29T21:52:55Z",
+   "prerelease": false,
+   "notes": "- Added option to create full width single column regions. Use \"column size: full\" to enable.\n- Fixed bug that caused images to not render in live preview.\n- Fixed bug caused by live preview regions ignoring end tags, when multiple columns in the same document.\n- Fixed bug when rendering multiple regions with different start tags in live preview.\n- Fixed bug caused by an mistakenly adding an end tag before the start tag.\n- Fixed bug in live-preview rendering when selecting text.\n- Fixed bug with Obsidian live preview toggle and Multi-Column regions. \n- Fixed bug when exporting file to pdf.\n- Fixed a bug where items after a horizontal line, or other special elements, were not being properly anchored in the DOM.\n- Fixed a bug where dataview and other special content was constantly re-rendering and flashing on the screen."
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2022-08-19T22:31:04Z",
+   "prerelease": false,
+   "notes": "Finalized 0.7.1 fix to pdf export bug."
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2022-08-19T20:53:18Z",
+   "prerelease": false,
+   "notes": "Fixed render bug when exporting columns with new codeblock start syntax to PDF."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2022-08-19T00:04:42Z",
+   "prerelease": false,
+   "notes": "### **Live Preview Support**\n- The much requested and long awaited live preview support is here! \n- **Things to note:**\n    - Updating to 0.7.0 to enable this feature may require a restart of Obsidian.\n    - The styling of the Live Preview columns is **very** theme dependent as Multi-Column Markdown mostly only handles visual the layout.\n    - All standard markdown syntax is fully supported, however cross compatibility with other plugins may or may not be supported.\n        - Due to how custom live preview plugins are implemented within CodeMirror6 and hook into Obsidian I can not guarentee all plugins will render properly within live preview at this point.\n        - *Most* plugins retain their cross compatibility when viewing columns in Reading mode.\n### **New start region syntax**\n- You can now define the start of a multi-column region and it's settings as a single codeblock.\n- The old start tag syntax will begin to be slowly depreciated by this new codeblock syntax.\n### **Other Changes and Bug Fixes**\n- Added option to define the spacing between the columns in a new setting option (per feature request.)\n- Added option to define if columns should cut off any overflowing content, set default to make overflow auto scroll.\n- Fixed issue of window jumping when scrolling a document with a column region.\n    - This is fixed for all column regions, but appears to perform better when using the new all in one codeblock start and settings regions. \n    - Fixed Single column layout issues and PDF export issues.\n    - Fixed issue with settings not being parsed due to extra leading or trailing white-space.\n    - Fixed bug where some theme stylings were being drawn but not usable or interactable.\n    - Updated layout of columns to be more clean and uniform."
+  },
+  {
+   "tag": "0.6.3",
+   "name": "0.6.3",
+   "publishedAt": "2022-07-21T04:00:31Z",
+   "prerelease": false,
+   "notes": "Fixed compatibility issue with Charts plugin using dataviewJS codeblocks."
+  },
+  {
+   "tag": "0.6.2",
+   "name": "0.6.2",
+   "publishedAt": "2022-07-17T19:18:32Z",
+   "prerelease": false,
+   "notes": "Fixed compatibility issue with Tasks caused by update to renderer in 0.6.0."
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2022-07-16T21:54:36Z",
+   "prerelease": false,
+   "notes": "Fixed compatibility issue with Dataview caused by update to renderer in 0.6.0."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2022-07-05T23:16:19Z",
+   "prerelease": false,
+   "notes": "- ### Auto Layout\n    - New render option added.\n    - An auto layout region does not use defined column breaks but will attempt to keep all content evenly balanced between the columns.\n    - Headings are kept tied to the content below it, meaning a heading shouldn't ever end a column they will instead be moved to the top of the next column.\n        - Allowing this to be turned off is coming.\n    - Set \"Auto Layout: true\" to use\n\n- ### Single columns\n    - Single column option added as per feature request.\n    - Setting the number of columns to 1 will enable.\n    - You can currently set the column to 3 sizes, small, medium, and large, which are rendered as 25%, 50% and 75% of the window size respectively.\n        - Setting \"Column Size: medium\"\n    - You can also set a left, right or centered location\n        - Setting \"Column Position: center\"\n\n- ### Other Changes\n    - Major refactor of rendering process to make extension more simple. \n    - Updated the refresh loop to keep things from being redrawn too frequently. \n        - This change should help fix some of the flashing issues seen on iframe and other elements."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "",
+   "publishedAt": "2022-04-21T20:54:07Z",
+   "prerelease": false,
+   "notes": "This release fixes the export to PDF functionality that was missing as well as fixing some other input and render bugs that had slipped by testing.\n- Native Obsidian PDF export now working. To render a multi-column region to a PDF you must export from the preview view and not edit view.\n- Fixed a bug where task list checkboxes were sending their on-click event to the wrong item.\n    - This has been tested with native checkboxes as well as the tasks plugin and seems to work fine as far as I could tell. There may be compatibility issues in other locations.\n- Fixed bug where iFrames within a multi-column region would constantly reload itself causing it to flash."
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2022-02-18T21:35:53Z",
+   "prerelease": false,
+   "notes": "Updated render engine to keep track of and properly render special kinds of content. This change fixes some compatibility issues with other plugins where buttons were not properly triggering on click. It also fixes some preview issues causing some content to become out of date, for example an update to a query result in a dataview codeblock.\n- Rendered preview windows are now periodically refreshed. Currently the document is refreshed every 2 seconds but will keep an eye on performance and usability with this timing."
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2022-02-09T18:53:29Z",
+   "prerelease": false,
+   "notes": "Now allow a single empty ID per document."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2022-02-08T21:37:26Z",
+   "prerelease": false,
+   "notes": "Added additional check in attempt to reduce parsing time on documents without multi-column regions."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2022-02-08T18:30:22Z",
+   "prerelease": false,
+   "notes": "Additional parsing and render engine improvements. New changes should make larger files quicker to load as well as vastly reduce the additional overhead when loading files without multi-column regions.\n- Cleaned up parsing and render engine.\n- Added error message to multi-column regions that are missing region IDs.\n- Added additional command to command palette to insert missing region IDs."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2022-02-06T16:43:35Z",
+   "prerelease": false,
+   "notes": "Loosed spacing requirements on tags causing what should be considered false negatives when parsing."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2022-02-02T21:01:09Z",
+   "prerelease": false,
+   "notes": "Entire overhaul of the parsing and render engine. This rework fixes many of the issues in the previous version including the double rendering and data still being rendered after removing an entire line. It also fixes compatibility issues where items such as Dataview code blocks as well as images were not being rendered properly within a region.\n- New cleaner back-end for parsing and rendering multi-column regions.\n- Improved comparability with other plugins.\n- Additional setting to allow the removal of the region shadow."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2022-01-24T01:30:44Z",
+   "prerelease": false,
+   "notes": "Added additional setting to the multi-column regions. Users can now disable the borders around the regions if desired by setting \"border: disabled\" within the settings block."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2022-01-23T05:33:13Z",
+   "prerelease": false,
+   "notes": "### Initial Release.\n\n- Obsidian properly parses the syntax used by this plugin.\n- Documents with multi-column regions are rendered properly in the document preview. \n- Includes custom command to quickly add a multi-column region to a document."
+  }
+ ]
+}

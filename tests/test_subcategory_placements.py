@@ -1,0 +1,92 @@
+"""Run with: python -m unittest discover tests"""
+
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).parents[1]
+sys.path.insert(0, str(ROOT / 'src/lib/utils/observatory-data-processing/processing'))
+
+from plugin_listing import BLOCKED  # noqa: E402
+from classify_new_plugins import (  # noqa: E402
+    MAX_SUBCATEGORIES_PER_PLUGIN,
+    apply_placements,
+    categories_of,
+    create_prompt,
+    validate_classification,
+)
+
+CATEGORIES_DIR = ROOT / 'src/lib/data/observatory-derived/categories'
+CATEGORIES = json.loads((CATEGORIES_DIR / 'categories.json').read_text())['categories']
+SUBCATEGORIES = json.loads((CATEGORIES_DIR / 'subcategories.json').read_text())
+PLACEMENTS = json.loads((CATEGORIES_DIR / 'placements.json').read_text())
+
+
+class SubcategoryPlacementsTest(unittest.TestCase):
+    def test_every_category_has_subcategories_and_ids_are_unique(self):
+        self.assertEqual({s['category'] for s in SUBCATEGORIES}, {c['id'] for c in CATEGORIES})
+        ids = [s['id'] for s in SUBCATEGORIES]
+        self.assertEqual(len(ids), len(set(ids)))
+        # Addresses under a category that already lead somewhere else
+        self.assertFalse({'all', 'downloads', 'plugins.json'} & set(ids))
+
+    def test_placements_name_real_subcategories_once(self):
+        ids = {s['id'] for s in SUBCATEGORIES}
+        for plugin_id, chosen in PLACEMENTS.items():
+            self.assertLessEqual(set(chosen), ids, plugin_id)
+            self.assertEqual(len(chosen), len(set(chosen)), plugin_id)
+            self.assertLessEqual(len(chosen), MAX_SUBCATEGORIES_PER_PLUGIN, plugin_id)
+
+    def test_blocked_plugins_have_no_placement(self):
+        self.assertFalse(set(BLOCKED['plugins']) & set(PLACEMENTS))
+
+    def test_categories_follow_from_subcategories(self):
+        self.assertEqual(
+            categories_of(['own-server-sync', 'backup-versions', 'live-editing'], SUBCATEGORIES),
+            {'category': 'backup-sync', 'alsoIn': ['collaboration-teamwork']},
+        )
+
+    def test_a_placement_wins_and_other_plugins_are_left_alone(self):
+        classifications = {
+            'system3-relay': {'category': 'backup-sync', 'name': 'Relay'},
+            'discord-rpc': {'category': 'import-external-services', 'alsoIn': []},
+            'not-placed-yet': {'category': 'data-analytics'},
+        }
+        apply_placements(classifications)
+        relay = classifications['system3-relay']
+        self.assertEqual(relay['subcategories'], PLACEMENTS['system3-relay'])
+        self.assertEqual(relay['category'], 'collaboration-teamwork')
+        self.assertEqual(relay['name'], 'Relay')
+        # Nothing fits it, so it keeps its category
+        self.assertEqual(
+            classifications['discord-rpc'],
+            {'category': 'import-external-services', 'alsoIn': [], 'subcategories': []},
+        )
+        self.assertEqual(classifications['not-placed-yet'], {'category': 'data-analytics'})
+
+    def test_model_answers_are_cleaned(self):
+        answer = {
+            'x': {
+                'subcategories': ['tables', 'nonsense', 'tables', 'task-lists', 'folders', 'tabs-workspaces'],
+                'tags': [],
+            },
+        }
+        validate_classification(answer, ['x'], SUBCATEGORIES, {'tags': {}})
+        self.assertEqual(answer['x']['subcategories'], ['tables', 'task-lists', 'folders'])
+        self.assertEqual(answer['x']['category'], 'text-editing')
+        self.assertEqual(answer['x']['alsoIn'], ['task-management', 'vault-organization'])
+        for wrong in ([], ['nonsense'], None):
+            with self.assertRaises(ValueError):
+                validate_classification(
+                    {'x': {'subcategories': wrong, 'tags': []}}, ['x'], SUBCATEGORIES, {'tags': {}}
+                )
+
+    def test_the_prompt_offers_every_subcategory(self):
+        prompt = create_prompt({'x': {'name': 'X'}}, SUBCATEGORIES, {'tags': {}})
+        for subcategory in SUBCATEGORIES:
+            self.assertIn(f'"{subcategory["id"]}":', prompt)
+
+
+if __name__ == '__main__':
+    unittest.main()
