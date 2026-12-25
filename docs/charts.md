@@ -55,6 +55,7 @@ Don't write new pointer code. `src/lib/downloads/pointing.ts` handles the mouse,
 - When the marks don't stand in a row, as in the sky at the top of `/plugins`, give the `pointing` action a `find` that says which one is at a point.
 - The sky is drawn on a canvas, because 12,000 elements would make the page slow. The page holds only the heights (24 KB), and the names (195 KB compressed) are fetched the first time someone points at it.
 - **With a mouse, the box is only information.** The mark itself is the link, and nothing in the box looks like one, because it is gone before a mouse gets there. After a tap on the sky at the top of `/plugins`, the whole box is the link, since a finger can't hit the same small dot twice. Set `href` in the text of the tip for that.
+- **In a picture full of marks, the box keeps out of the way.** In the sky, it closes while the mouse hurries, opens once the mouse slows down, and stands on the side that the mouse comes from. Give `placeTip` a `side` for that. The ring around the plugin follows at once.
 - On a phone, the first tap shows the value and the second one follows the link. Marks that already show their name and number, such as the bars of a short list, follow the link on the first tap.
 - `#downloads-2026-08-18` at the end of a plugin page's address marks that week in its main chart. Make it with `weekLink`.
 - Charts that repeat in a long list are `listed`: the keyboard skips them, since a stop at each of 50 lines would be in the way. The name beside them has to lead to a page with the same numbers.

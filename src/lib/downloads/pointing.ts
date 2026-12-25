@@ -35,9 +35,16 @@ export interface TipText {
 
 /** Below when the words above a chart matter more, and beside the value on a tall chart */
 export type TipPlace = 'above' | 'below' | 'beside';
+/** For marks all over a picture: the corner of the mark that a mouse is not heading to */
+export interface TipSide {
+	right: boolean;
+	below: boolean;
+}
 
 export interface Tip extends TipText {
 	place: TipPlace;
+	/** Stands at this corner of the mark instead, as far as there is room */
+	side?: TipSide;
 	/** In pixels of the page: the middle of the mark, and the top and bottom of the chart */
 	x: number;
 	top: number;
@@ -60,13 +67,15 @@ export function placeTip(
 	node: Element,
 	share: number,
 	text: TipText,
-	place: TipPlace = 'above'
+	place: TipPlace = 'above',
+	side?: TipSide
 ) {
 	const { left, width, top, bottom } = node.getBoundingClientRect();
 	tip.set({
 		...text,
 		// A finger would cover a tip below
 		place: place === 'below' && matchMedia('(hover: none)').matches ? 'above' : place,
+		side,
 		x: left + share * width + window.scrollX,
 		top: top + window.scrollY,
 		bottom: bottom + window.scrollY
