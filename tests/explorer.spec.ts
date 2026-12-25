@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ALL, HOME_RANGE, START_DAYS, biggestStarts, buildExplorer, growthOf, growthSinceStart, type ExplorerCategory, type ExplorerData } from '../src/lib/downloads/explorer';
+import { ALL, HOME_RANGE, START_DAYS, biggestStarts, buildExplorer, growthOf, growthSinceStart, offScale, type ExplorerCategory, type ExplorerData } from '../src/lib/downloads/explorer';
 import { buildSeries, toDate, toDay } from '../src/lib/downloads/series';
 
 const START = '2026-01-01';
@@ -84,8 +84,8 @@ test.describe('All time', () => {
 			plugin('one day', jump),
 			plugin('young', days(30, 200))
 		];
-		const { count, lines } = biggestStarts(plugins, '2025-12-31', toDate(toDay(START) + 291));
-		expect(count).toBe(4);
+		const { count, compared, lines } = biggestStarts(plugins, '2025-12-31', toDate(toDay(START) + 291));
+		expect([count, compared]).toEqual([4, 3]);
 		expect(lines.map(({ id, value }) => [id, value])).toEqual([
 			['big start', 9100],
 			['young', 6000],
@@ -145,6 +145,25 @@ test('Picking a category, a view and a period changes the chart in place, and th
 		'href',
 		'/categories/backup-sync'
 	);
+});
+
+test('One line that towers over the others leaves the scale to them', async ({ page, request }) => {
+	expect(offScale([{ values: [0, 50, 1000] }, { values: [0, 40, 100] }])).toMatchObject({ top: 105, at: 2, reaches: 1000 });
+	expect(offScale([{ values: [0, 250] }, { values: [0, 100] }])).toBeNull();
+	expect(offScale([{ values: [0, 250] }])).toBeNull();
+
+	const { periods, plugins } = await (await request.get('/observatory/page-data/explorer/all.json')).json();
+	const lines = periods.all.new.lines.map(({ id, running }: { id: string; running: number[] }) => ({ id, values: running }));
+	const beyond = offScale<{ id: string; values: number[] }>(lines);
+	await page.goto('/#view=new&period=all&category=all', { waitUntil: 'networkidle' });
+	await expect(page.locator('#explorer-title')).toHaveText('Plugins with the biggest starts');
+	const label = page.getByTestId('off-scale');
+	await expect(label).toHaveCount(beyond ? 1 : 0);
+	if (!beyond) return;
+	const { name } = plugins[beyond.line.id];
+	await expect(label).toContainText(name);
+	await page.locator('section[aria-labelledby=explorer-title]').getByRole('button', { name, exact: true }).click();
+	await expect(label.filter({ hasText: name })).toHaveCount(0);
 });
 
 test('Every view has all time, and the address and the share link keep it', async ({ page }) => {

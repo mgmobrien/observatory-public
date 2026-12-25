@@ -85,7 +85,8 @@ export interface ExplorerPeriodData {
 		 */
 		together?: Values;
 	};
-	new: { count: number; lines: NewLine[] };
+	/** `compared` is for all time: `count` without the plugins whose start was a jump in the counts */
+	new: { count: number; compared?: number; lines: NewLine[] };
 }
 
 /** page-data/explorer/<category>.json, and `all` for every plugin */
@@ -135,6 +136,8 @@ export function growthDays(range: ExplorerRange, end: string, length: number): s
 export const START_DAYS = RANGE_DAYS.quarter;
 /** The largest part of a start that one day may hold */
 const MOST_ON_ONE_DAY = 0.25;
+/** Fewer downloads in a day are never a jump, or a plugin with three downloads would have one */
+const LEAST_JUMP = 1000;
 const START_WEEKS = START_DAYS / 7;
 export const startDay = (day: number) => `${day} ${day === 1 ? 'day' : 'days'} after arriving`;
 /** Days since each plugin arrived, written as dates because the date axes take those */
@@ -337,11 +340,13 @@ export function biggestStarts(plugins: ExplorerPlugin[], began: string, end: str
 			}
 			return { id, color: 0, value: running[until]!, running, busiest };
 		})
-		.filter(({ value, busiest }) => value > 0 && busiest <= MOST_ON_ONE_DAY * value)
+		.filter(({ value, busiest }) => busiest < LEAST_JUMP || busiest <= MOST_ON_ONE_DAY * value)
 		.sort((a, b) => b.value - a.value);
 	return {
 		count: plugins.filter(({ series }) => series.start > began).length,
+		compared: started.length,
 		lines: started
+			.filter(({ value }) => value > 0)
 			.slice(0, EXPLORER_LINES)
 			.map(({ id, color, value, running }) => ({
 				id,
@@ -350,6 +355,22 @@ export function biggestStarts(plugins: ExplorerPlugin[], began: string, end: str
 				running: [...running, ...new Array(START_DAYS + 1 - running.length).fill(null)]
 			}))
 	};
+}
+
+/** A leader this many times above the next line would press all the others flat */
+const OFF_SCALE = 3;
+
+/**
+ * When one line towers over the rest, the scale fits the rest and that line leaves the chart at the
+ * top, at the point `at`. The caller says there how far it goes.
+ */
+export function offScale<T extends { values: Values }>(lines: T[]): { line: T; top: number; at: number; reaches: number } | null {
+	const [first, second] = lines
+		.map((line) => ({ line, reaches: Math.max(0, ...line.values.map((value) => value ?? 0)) }))
+		.sort((a, b) => b.reaches - a.reaches);
+	if (!second?.reaches || first.reaches < OFF_SCALE * second.reaches) return null;
+	const top = second.reaches * 1.05;
+	return { ...first, top, at: first.line.values.findIndex((value) => value !== null && value > top) };
 }
 
 function mostDownloaded(plugins: ExplorerPlugin[], range: ExplorerRange, end: string): DownloadLine[] {

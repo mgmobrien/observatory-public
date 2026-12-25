@@ -73,7 +73,8 @@ The homepage's "Fastest growing" compares a typical week in the period, the medi
 All time has no period before it, and over all time every plugin was new once. So the two views ask something slightly different there.
 
 - **Fastest growing** compares a typical week in a plugin's first three months in our records with one in the last three. The rise has to last, by the same rule as above. A plugin needs 100 downloads a week at the start, also among all plugins, because Obsidian was small when the oldest ones began. Points are averages of four weeks, since single weeks jump with every new version. There is no gray line: all plugins together mostly grew because there are more of them.
-- **New plugins** compares how plugins started: downloads in the first three months, each line from the plugin's own first day. The most downloaded of all plugins that were ever new would only repeat "Most downloaded". A plugin that got more than a quarter of those downloads on one day is left out, because that is a jump in the counts.
+- **New plugins** compares how plugins started: downloads in the first three months, each line from the plugin's own first day. The most downloaded of all plugins that were ever new would only repeat "Most downloaded". A plugin that got more than a quarter of those downloads, and at least 1,000, on one day is left out, because that is a jump in the counts.
+- When one new plugin has more than three times the downloads of the next, in any period, the scale fits the others. Its line leaves the chart at the top, and a label there says how far it goes (`offScale`). Otherwise the other lines lie flat along the bottom.
 - The list of categories shows total downloads beside "Fastest growing", because categories grew mostly by getting more plugins.
 
 ## Where a plugin page leads

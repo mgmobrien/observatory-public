@@ -20,6 +20,7 @@ import {
 	START_SPAN,
 	explorerDays,
 	growthDays,
+	offScale,
 	type ExplorerData
 } from '$lib/downloads/explorer';
 import {
@@ -841,17 +842,23 @@ const explorer: Maker = async ({ fetch, choice }) => {
 	}
 	if (view === 'new' && added.lines.length) {
 		const [first] = added.lines;
+		const beyond = offScale(added.lines.slice(0, 6).map(({ id, running }) => ({ id, values: running })));
 		return {
 			title: isAll ? `The biggest starts of ${where}` : `The biggest new ${where} ${during}`,
 			line: isAll
 				? `${nameOf(first.id)} had ${formatCount(first.value)} downloads ${first.running.at(-1) === null ? 'since it arrived' : 'in its first three months'}`
 				: `${nameOf(first.id)} leads the newcomers with ${formatCount(first.value)} downloads`,
-			stat: { value: formatCount(added.count), label: isAll ? 'plugins compared' : 'new plugins' },
+			stat: { value: formatCount(added.compared ?? added.count), label: isAll ? 'plugins compared' : 'new plugins' },
 			corner: `Downloads ${isAll ? 'since arriving' : 'so far'}, ${through(data.end)}`,
 			glow: colorOf(first.color),
 			chart: lines(
-				draw(added.lines, ({ running }) => running),
-				isAll ? START_SPAN : span(first.running.length)
+				draw(
+					added.lines,
+					({ running }) => running,
+					({ id }) => (beyond?.line.id === id ? `to ${formatCompact(beyond.reaches)}` : '')
+				),
+				isAll ? START_SPAN : span(first.running.length),
+				{ max: beyond?.top }
 			)
 		};
 	}

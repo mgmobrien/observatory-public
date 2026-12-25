@@ -5,7 +5,7 @@
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import { onMount } from 'svelte';
 	import { replaceState } from '$app/navigation';
-	import { dateTicks, formatCount, formatRounded, formatDate, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
+	import { dateTicks, formatCompact, formatCount, formatRounded, formatDate, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
 	import { changeOf, compareText, percentText } from '$lib/downloads/change';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import ChartKey from '$lib/downloads/ChartKey.svelte';
@@ -21,6 +21,7 @@
 		VIEWS,
 		explorerDays,
 		growthDays,
+		offScale,
 		type ExplorerCategory,
 		type ExplorerData,
 		type ExplorerRange,
@@ -185,7 +186,10 @@
 	$: count = Math.max(1, ...lines.map(({ values }) => values.length));
 	$: days = (view === 'growing' ? growthDays : explorerDays)(range, data.end, count);
 	$: smallest = view === 'growing' ? 0.5 : 1;
+	/** The line that leaves the chart at the top, so that the others can be read */
+	$: beyond = view === 'new' ? offScale(drawn) : null;
 	$: max =
+		beyond?.top ??
 		Math.max(
 			view === 'growing' ? 1.5 : 1,
 			...drawn.flatMap(({ values, cut }) => values.map((value, i) => (cut.includes(i) ? 0 : (value ?? 0))))
@@ -212,7 +216,7 @@
 		...(view === 'growing' && range === 'all'
 			? [`Our records begin on ${longDate(data.began)}. Plugins that are older than that start there.`]
 			: []),
-		...(isStarts ? ['Plugins that got more than a quarter of these downloads on a single day are left out.'] : []),
+		...(isStarts ? ['Plugins that got more than a quarter of these downloads, and at least 1,000, on a single day are left out, because that is a jump in the counts.'] : []),
 		...(isStarts && lines.some(({ values }) => values[START_DAYS] === null)
 			? ['A line that stops early is a plugin that arrived less than three months ago.']
 			: []),
@@ -248,7 +252,7 @@
 	const formatValue = (value: number | null, view: View) =>
 		value === null ? 'No count' : view === 'growing' ? times(value) : formatCount(value);
 	const dayOf = (date: string, range: ExplorerRange) =>
-		range === 'year' || range === 'all' ? shortDate(date) : formatDate(date, { month: 'short', day: 'numeric' });
+		range === 'all' ? monthYear(date) : range === 'year' ? shortDate(date) : formatDate(date, { month: 'short', day: 'numeric' });
 	const monthYear = (date: string) => formatDate(date, { month: 'short', year: 'numeric' });
 
 	$: title = `${{ downloads: 'Most downloaded plugins', growing: 'Fastest growing plugins', new: isStarts ? 'Plugins with the biggest starts' : 'Most downloaded new plugins' }[view]}${isAll ? '' : ` in ${category.name}`}`;
@@ -268,7 +272,7 @@
 			if (range === 'all') {
 				const days = first.running.findLastIndex((value) => value !== null);
 				const start = days < START_DAYS ? `${days} days` : 'three months';
-				return `${data.plugins[first.id].name} was downloaded ${formatCount(first.value)} times in its first ${start}. That is the biggest start among the ${formatCount(added.count)} plugins that ${isAll ? "joined Obsidian's list" : 'arrived here'} since ${formatDate(data.began, { month: 'long', year: 'numeric' })}.`;
+				return `${data.plugins[first.id].name} was downloaded ${formatCount(first.value)} times in its first ${start}. That is the biggest start among the ${formatCount(added.compared!)} plugins compared here, which arrived since ${formatDate(data.began, { month: 'long', year: 'numeric' })}.`;
 			}
 			return `${formatCount(added.count)} ${added.count === 1 ? 'plugin' : 'plugins'} arrived ${during}. ${data.plugins[first.id].name} leads them with ${formatCount(first.value)} downloads so far.`;
 		}
@@ -458,6 +462,22 @@
 					{#if hovered !== null}
 						<line x1={hovered + 0.5} x2={hovered + 0.5} y1="0" y2={max} vector-effect="non-scaling-stroke" class="stroke-foreground/40" />
 					{/if}
+					<svelte:fragment slot="over">
+						{#if beyond && hovered === null}
+							{@const { line, reaches, at } = beyond}
+							<p
+								class="pointer-events-none absolute top-1 flex max-w-[48%] items-center gap-1.5 whitespace-nowrap text-xs font-medium"
+								style={at < count / 2
+									? `left: calc(${((at + 0.5) / count) * 100}% + 10px)`
+									: `right: calc(${100 - ((at - 0.5) / count) * 100}% + 10px)`}
+								data-testid="off-scale"
+							>
+								<span class="h-2 w-2 shrink-0 rounded-full {line.fill}" aria-hidden="true"></span>
+								<span class="truncate">{line.name}</span>
+								<span>to {formatCompact(reaches)} ↑</span>
+							</p>
+						{/if}
+					</svelte:fragment>
 					<svelte:fragment slot="tooltip" let:index>
 						<p>{tipTitle(index)}</p>
 						<LineRows
@@ -507,7 +527,7 @@
 									>{description}</td
 								>
 								<td class="whitespace-nowrap pr-4 text-right tabular-nums">{value}</td>
-								<td class="text-right text-xs tabular-nums text-muted-foreground sm:whitespace-nowrap">{detail}</td>
+								<td class="text-right text-xs tabular-nums text-muted-foreground {isStarts ? 'whitespace-nowrap' : 'sm:whitespace-nowrap'}">{detail}</td>
 							</tr>
 						{/each}
 					</tbody>

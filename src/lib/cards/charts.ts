@@ -98,11 +98,13 @@ const baseline = (plot: Box) =>
 	`<path d="M0 ${n(plot.y + plot.height)}H${drawing.width}" stroke="#fff" stroke-opacity="0.28" stroke-width="2"/>`;
 
 /** Unbroken stretches of a line, as points */
-function stretches(values: Values, plot: Box, max: number, scale = (value: number) => value) {
+function stretches(values: Values, plot: Box, max: number, scale = (value: number) => value, leaves = false) {
 	const found: Array<Array<[number, number]>> = [];
 	let open: Array<[number, number]> | null = null;
 	values.forEach((value, i) => {
-		if (value === null) {
+		const isAbove = (at: number) => values[at] == null || scale(values[at]!) > max;
+		// A line that leaves the chart at the top stops there, and doesn't run along its edge
+		if (value === null || (leaves && isAbove(i) && isAbove(i - 1) && isAbove(i + 1))) {
 			open = null;
 			return;
 		}
@@ -247,7 +249,7 @@ export function lines(
 			.sort((a, b) => Number(!!a.main) - Number(!!b.main))
 			.map((line) =>
 				fade(
-					stretches(line.values, plot, max, scale)
+					stretches(line.values, plot, max, scale, top !== undefined)
 						.map((points) => stroke(`M${join(points)}`, line.color, line.main && drawing.focus ? 3.6 : drawing.focus ? 1.8 : 2.8))
 						.join(''),
 					faded(line) && !drawing.focus
@@ -313,7 +315,7 @@ export function lines(
 		);
 		const drawn = order
 			.map((line) => {
-				const paths = stretches(line.values, plot, max, scale)
+				const paths = stretches(line.values, plot, max, scale, top !== undefined)
 					.map((points) => stroke(`M${join(points)}`, line.color, strong(line) ? 7 : 4.5))
 					.join('');
 				return fade(paths, faded(line));
@@ -325,7 +327,9 @@ export function lines(
 		const ends = shown
 			.map((line) => {
 				const last = line.values.findLast((value) => value !== null)!;
-				const at = line.values.lastIndexOf(last) / Math.max(1, line.values.length - 1);
+				// Where the line leaves the chart at the top, if it does
+				const above = scale(last) > max ? line.values.findIndex((value) => value !== null && scale(value) > max) : -1;
+				const at = (above < 0 ? line.values.lastIndexOf(last) : above) / Math.max(1, line.values.length - 1);
 				return {
 					line,
 					at: plot.x + at * plot.width,
