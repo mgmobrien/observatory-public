@@ -65,6 +65,7 @@
 			<PluginScatter
 				label="Plugins outside the store by stars on GitHub and the day of their latest release"
 				{dots}
+				clear
 				colors={{ orange: 'Described as a beta', blue: 'Others' }}
 				wide={{ width: 1200, height: 430, letter: 7.2, count: 24 }}
 			>

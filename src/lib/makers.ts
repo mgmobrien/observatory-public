@@ -339,7 +339,11 @@ export function withoutRemoved(
 
 /** Whether a plugin that isn't listed is meant for others: it is explained and can be installed */
 export const isPresentable = ({ archived, manifest, readmeLength, releases, mentionsBrat }: UnlistedRepo) =>
-	!archived && !!manifest.description && readmeLength >= 300 && (releases > 0 || mentionsBrat);
+	!archived &&
+	!!manifest.description &&
+	// Left from a template, by a library that plugins share
+	manifest.name !== 'PLACEHOLDER' &&
+	readmeLength >= 300 && (releases > 0 || mentionsBrat);
 
 /**
  * Who gets a page: makers of several plugins, and makers of one who also have an unlisted plugin,

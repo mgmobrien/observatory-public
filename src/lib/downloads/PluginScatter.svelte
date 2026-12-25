@@ -31,6 +31,8 @@
 	export let listed = false;
 	/** The plugin that the page is about, in green, larger and always named */
 	export let self: string | undefined = undefined;
+	/** Leaves out names that would lie on another dot. Always so on a page about one plugin. */
+	export let clear = false;
 
 	const LINES = [1, 3, 10, 30, 100, 300, 1000, 3000, 10000, 30000, 100000, 300000];
 	const NARROW = { width: 310, height: 380, letter: 7.2, count: 7 };
@@ -94,7 +96,7 @@
 					across < right + 4
 				);
 			};
-			if (self && id !== self && placed.some(covers)) continue;
+			if ((self || clear) && id !== self && placed.some(covers)) continue;
 			if (left < -8 || right > size.width + 8 || !free) continue;
 			boxes.push({ left, right, y: top });
 			chosen.add(id);
