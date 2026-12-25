@@ -2,7 +2,12 @@
 	// Every listed plugin as a dot in a night sky. It is drawn on a canvas, since 12,000 elements
 	// would make the page slow. See src/lib/downloads/sky.ts for what the page holds, and
 	// sky-arrange.ts for the ways to arrange the dots.
+	import ChevronLeft from 'lucide-svelte/icons/chevron-left';
+	import ChevronRight from 'lucide-svelte/icons/chevron-right';
+	import Minus from 'lucide-svelte/icons/minus';
+	import Plus from 'lucide-svelte/icons/plus';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
+	import { mode } from 'mode-watcher';
 	import { onDestroy, onMount, tick as afterUpdate } from 'svelte';
 	import { AUTOMATIC_REVIEW_DATE } from '$lib/departed-plugins';
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
@@ -20,11 +25,15 @@
 	} from '$lib/downloads/sky';
 	import {
 		across,
-		arrivalSpans,
+		arrivalLevels,
+		around,
+		between,
 		clusters as clusterUp,
 		FULL,
 		isFull,
 		joinYears,
+		levelIn,
+		slid,
 		valueSpans,
 		zoomed,
 		type Arrangement,
@@ -48,16 +57,22 @@
 	/** Set when only one category is listed */
 	export let category: string | undefined = undefined;
 
-	const OLD = '199, 210, 254';
-	const NEW = '52, 211, 153';
-	const OLD_FILL = `rgb(${OLD})`;
-	const NEW_FILL = `rgb(${NEW})`;
+	/** Light dots on the night sky, and dark ones on the sky of the light mode */
+	const COLORS = {
+		dark: { old: '199, 210, 254', young: '52, 211, 153', glow: 0.55 },
+		light: { old: '67, 56, 202', young: '4, 120, 87', glow: 0.28 }
+	};
+	$: colors = COLORS[$mode ?? 'dark'];
 	/** Dots below this radius are drawn as squares while they move */
 	const SMALL = 1.3;
 	/** How far from a dot, in pixels, it still answers */
 	const REACH = 28;
 	const LETTER = 7;
 	const MOVE_MS = 900;
+	/** How long it takes to get to another view of the same arrangement */
+	const FLY_MS = 700;
+	/** How much closer the plus button goes */
+	const CLOSER = 2.5;
 	/** The last dot leaves this much later than the first */
 	const SPREAD_MS = 350;
 
@@ -78,14 +93,13 @@
 	let loading: Promise<void> | undefined;
 	let loadingMore: Promise<void> | undefined;
 
+	/** The part of the arrangement that was asked for */
 	let view: View = FULL;
-	/** The views to go back to, and what each one was a part of */
-	interface Step {
-		view: View;
-		/** The chosen part and its neighbors, unless someone zoomed freely */
-		parts: Part[] | null;
-		at: number;
+	/** What is on the screen, which can still be on its way there. `roof` is where the picture begins. */
+	interface Camera extends View {
+		roof: number;
 	}
+	let seen: Camera = { ...FULL, roof: 0 };
 	/** A cluster, or what stands between two places from left to right */
 	interface Part {
 		x0: number;
@@ -95,9 +109,10 @@
 		label: string;
 		cluster?: Cluster;
 	}
-	let steps: Step[] = [];
-	$: step = steps[steps.length - 1] as Step | undefined;
-	$: part = step?.parts?.[step.at];
+	/** The part that is shown, among the ones beside it, unless someone moved or zoomed freely */
+	let spot: { parts: Part[]; at: number } | null = null;
+	$: part = spot?.parts[spot.at];
+	$: closer = !isFull(view);
 
 	let sky: HTMLElement;
 	let heading: HTMLElement;
@@ -109,6 +124,8 @@
 	let frame = 0;
 	let started = false;
 	let moving = false;
+	/** Set while every dot goes its own way, to another arrangement, and not just the view */
+	let gliding = false;
 	/** Where the pointer was while the names were still loading */
 	let waiting: { x: number; y: number } | null = null;
 
@@ -145,9 +162,9 @@
 	$: phone = width < 600;
 	$: padding = width < 640 ? 10 : 20;
 	/** The large title stands in the empty corner of the first picture, and a small one above the others */
-	$: opening = laid === 'arrival' && !step;
+	$: opening = laid === 'arrival' && !closer;
 	$: ceiling = phone
-		? laid === 'category' && !step
+		? laid === 'category' && !closer
 			? 14
 			: 24
 		: opening
@@ -157,12 +174,12 @@
 
 	const toX = (x: number, view: View) =>
 		padding + ((x - view.x0) / (view.x1 - view.x0)) * (width - 2 * padding);
-	const toY = (y: number, view: View) =>
-		ceiling + (1 - (y - view.y0) / (view.y1 - view.y0)) * (height - ceiling - 14);
+	const toY = (y: number, { y0, y1, roof }: Camera) =>
+		roof + (1 - (y - y0) / (y1 - y0)) * (height - roof - 14);
 	/** The same, named with everything it depends on, so that the page follows each of them */
-	const lineAt = (y: number, view: View, _height: number, _ceiling: number) => toY(y, view);
+	const lineAt = (y: number, seen: Camera, _height: number) => toY(y, seen);
 	const fromX = (x: number) => (x - padding) / (width - 2 * padding);
-	const fromY = (y: number) => 1 - (y - ceiling) / (height - ceiling - 14);
+	const fromY = (y: number) => 1 - (y - seen.roof) / (height - seen.roof - 14);
 
 	/** Lays out every plugin for an arrangement, without moving anything yet */
 	function layOut() {
@@ -176,7 +193,8 @@
 		}
 	}
 
-	function target(): Dots {
+	function target(camera: Camera): Dots {
+		const wide = camera.x1 - camera.x0;
 		const to: Dots = {
 			x: new Float32Array(count),
 			y: new Float32Array(count),
@@ -184,10 +202,10 @@
 			light: new Float32Array(count)
 		};
 		// Dots grow a little in a closer view, where they have more room
-		const closer = Math.min(2.4, (1 / Math.max(view.x1 - view.x0, 0.001)) ** 0.3);
-		const small = (width < 640 ? 0.5 : 0.7) * closer;
-		const crowded = laid === 'category' && !step ? 0.75 : 1;
-		const large = (width < 640 ? 3 : 4.6) * Math.min(1.6, closer) * crowded;
+		const larger = Math.min(2.4, (1 / Math.max(wide, 0.001)) ** 0.3);
+		const small = (width < 640 ? 0.5 : 0.7) * larger;
+		const crowded = laid === 'category' ? Math.min(1, 0.75 + 0.5 * (1 - wide)) : 1;
+		const large = (width < 640 ? 3 : 4.6) * Math.min(1.6, larger) * crowded;
 		for (let at = 0; at < count; at++) {
 			const share = heights[at];
 			const lit = !isShown || isShown[at];
@@ -199,24 +217,24 @@
 				continue;
 			}
 			to.light[at] = lit ? 0.5 + 0.5 * share : 0.13;
-			to.x[at] = toX(placeX[at], view);
-			to.y[at] = toY(placeY[at], view);
+			to.x[at] = toX(placeX[at], camera);
+			to.y[at] = toY(placeY[at], camera);
 			// In a closer view, plugins above the picture would shine through the words there
-			if (step && !phone && to.y[at] < ceiling - 14) to.light[at] = 0;
+			if (closer && !phone && to.y[at] < camera.roof - 14) to.light[at] = 0;
 		}
 		return to;
 	}
 
 	const glows = new Map<string, HTMLCanvasElement>();
 	/** A soft light, drawn once for each color and then copied */
-	function glowOf(color: string) {
+	function glowOf(color: string, strength: number) {
 		const known = glows.get(color);
 		if (known) return known;
 		const glow = document.createElement('canvas');
 		glow.width = glow.height = 64;
 		const context = glow.getContext('2d')!;
 		const light = context.createRadialGradient(32, 32, 0, 32, 32, 32);
-		light.addColorStop(0, `rgba(${color}, 0.55)`);
+		light.addColorStop(0, `rgba(${color}, ${strength})`);
 		light.addColorStop(1, `rgba(${color}, 0)`);
 		context.fillStyle = light;
 		context.fillRect(0, 0, 64, 64);
@@ -240,9 +258,9 @@
 		const [wide, tall] = [canvas.width, canvas.height];
 		if (pixels?.width !== wide || pixels.height !== tall) pixels = context.createImageData(wide, tall);
 		// Red is in the lowest byte, as on every device that runs a browser today
-		const colors = new Uint32Array(pixels.data.buffer);
-		colors.fill(0);
-		const [old, young] = [OLD, NEW].map((color) => {
+		const packed = new Uint32Array(pixels.data.buffer);
+		packed.fill(0);
+		const [old, young] = [colors.old, colors.young].map((color) => {
 			const [red, green, blue] = color.split(',').map(Number);
 			return (blue << 16) | (green << 8) | red;
 		});
@@ -255,7 +273,7 @@
 			if (left < 0 || down < 0 || left + side > wide || down + side > tall) continue;
 			const color = (Math.round(Math.min(1, light[at]) * 255) << 24) | (at < reviewed ? old : young);
 			for (let row = down; row < down + side; row++) {
-				for (let place = row * wide + left; place < row * wide + left + side; place++) colors[place] = color;
+				for (let place = row * wide + left; place < row * wide + left + side; place++) packed[place] = color;
 			}
 		}
 		context.putImageData(pixels, 0, 0);
@@ -272,15 +290,17 @@
 		context.setTransform(scale, 0, 0, scale, 0, 0);
 		if (moving) drawSmall(context, scale, x, y, size, light);
 		else context.clearRect(0, 0, width, height);
+		const { old, young, glow } = colors;
 		for (let at = 0; at < count; at++) {
 			if (moving && size[at] < SMALL) continue;
-			context.fillStyle = at < reviewed ? OLD_FILL : NEW_FILL;
+			const color = at < reviewed ? old : young;
+			context.fillStyle = `rgb(${color})`;
 			const [left, down, radius] = [x[at], y[at], size[at]];
 			if (light[at] < 0.01 || left < -40 || left > width + 40 || down < -40 || down > height + 40) continue;
 			if (light[at] > 0.86 && heights[at] > 0.72) {
 				const reach = radius * 5;
 				context.globalAlpha = 1;
-				context.drawImage(glowOf(at < reviewed ? OLD : NEW), left - reach, down - reach, 2 * reach, 2 * reach);
+				context.drawImage(glowOf(color, glow), left - reach, down - reach, 2 * reach, 2 * reach);
 			}
 			context.globalAlpha = light[at];
 			context.beginPath();
@@ -325,9 +345,9 @@
 	function nameStars(to: Dots): Name[] {
 		const chosen: Name[] = [];
 		// On a phone, the names of the categories leave no room for any plugin's
-		if (phone && laid === 'category' && !step) return chosen;
+		if (phone && laid === 'category' && !closer) return chosen;
 		const limit = phone ? 8 : 26;
-		const labels = namedClusters(clusters, view, part, width, ceiling).map(({ place }) => place);
+		const labels = namedClusters(clusters, { ...view, roof: ceiling }, part, width).map(({ place }) => place);
 		for (const star of candidates(to)) {
 			// The one that is always named takes no other plugin's turn
 			const always = star.at === picture.alwaysNamed;
@@ -349,10 +369,10 @@
 	}
 
 	/** The name of a category stands above its cluster, on several lines on a phone */
-	function labelOf(cluster: Cluster, view: View) {
+	function labelOf(cluster: Cluster, camera: Camera) {
 		const half = phone ? 36 : (cluster.name.length * 7) / 2;
-		const x = Math.min(width - half - 2, Math.max(half + 2, toX(cluster.x, view)));
-		const y = toY(cluster.y + cluster.ry, view) - (phone ? 0 : 6);
+		const x = Math.min(width - half - 2, Math.max(half + 2, toX(cluster.x, camera)));
+		const y = toY(cluster.y + cluster.ry, camera) - (phone ? 0 : 6);
 		return { x, y, left: x - half, right: x + half };
 	}
 	/** Whether a chosen category has any plugins in this cluster */
@@ -361,20 +381,19 @@
 	/** The clusters that get a name: all of them, or in a closer view the neighbors */
 	function namedClusters(
 		clusters: Cluster[],
-		view: View,
+		camera: Camera,
 		part: Part | undefined,
-		width: number,
-		ceiling: number
+		width: number
 	) {
 		return clusters
 			.filter((cluster) => cluster.id !== part?.cluster?.id && isUsed(cluster))
-			.map((cluster) => ({ cluster, place: labelOf(cluster, view) }))
+			.map((cluster) => ({ cluster, place: labelOf(cluster, camera) }))
 			.filter(({ cluster, place }) => {
-				const middle = toX(cluster.x, view);
-				return middle > 30 && middle < width - 30 && place.y > ceiling - 30 && place.y < height - 10;
+				const middle = toX(cluster.x, camera);
+				return middle > 30 && middle < width - 30 && place.y > camera.roof - 30 && place.y < height - 10;
 			});
 	}
-	$: clusterNames = namedClusters(clusters, view, part, width, ceiling);
+	$: clusterNames = namedClusters(clusters, seen, part, width);
 
 	/** What the pointer and the arrow keys can reach */
 	function settle(to: Dots) {
@@ -393,19 +412,69 @@
 		names = nameStars(to);
 	}
 
-	/** Shows the arrangement and view as they are now, at once or with every dot gliding to its place */
-	function show(glide: boolean) {
+	const calmly = (share: number) => (share < 0.5 ? 4 * share ** 3 : 1 - (2 - 2 * share) ** 3 / 2);
+	/** Starts at full speed, as when something is let go */
+	const slowing = (share: number) => 1 - (1 - share) ** 3;
+
+	/** Moves the picture as a whole, together with the labels below it */
+	function fly(to: Dots, camera: Camera, ms: number, eased: (share: number) => number) {
+		moving = true;
+		const from = seen;
+		const landing = names;
+		const start = performance.now();
+		const advance = (time: number) => {
+			const share = Math.min(1, Math.max(0, (time - start) / ms));
+			if (share === 1) {
+				moving = false;
+				seen = camera;
+				dots = to;
+				// Again, because the names can have loaded on the way
+				settle(to);
+				draw(to);
+				keepFocus();
+				return;
+			}
+			const done = eased(share);
+			seen = { ...between(from, camera, done), roof: from.roof + (camera.roof - from.roof) * done };
+			const now = target(seen);
+			dots = now;
+			draw(now);
+			names = landing.map((name) => ({
+				...name,
+				x: now.x[name.at],
+				y: now.y[name.at],
+				left: now.x[name.at] + name.offset
+			}));
+			frame = requestAnimationFrame(advance);
+		};
+		advance(start);
+	}
+
+	/**
+	 * Shows the arrangement and view as they are now: at once, with the picture moving there, or
+	 * with every dot gliding to its place
+	 */
+	function show(how: 'at once' | 'moving' | 'gliding', ms = FLY_MS, eased = calmly) {
 		if (!width || !canvas) return;
 		cancelAnimationFrame(frame);
-		const to = target();
+		const camera = { ...view, roof: ceiling };
+		const to = target(camera);
 		const from = dots;
 		settle(to);
-		if (!glide || !from || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			moving = false;
+		if (how === 'at once' || !from || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			moving = gliding = false;
+			seen = camera;
 			dots = to;
 			draw(to);
 			return;
 		}
+		if (how === 'moving' && !gliding) {
+			tip.set(null);
+			index = null;
+			return fly(to, camera, ms, eased);
+		}
+		gliding = true;
+		seen = camera;
 		moving = true;
 		tip.set(null);
 		index = null;
@@ -435,16 +504,17 @@
 			for (let at = 0; at < count; at++) {
 				// They leave one after the other, in the order they arrived
 				const share = Math.min(1, Math.max(0, (passed - (at / count) * SPREAD_MS) / MOVE_MS));
-				const eased = share < 0.5 ? 4 * share ** 3 : 1 - (2 - 2 * share) ** 3 / 2;
+				const eased = calmly(share);
 				now.x[at] = origin.x[at] + (to.x[at] - origin.x[at]) * eased;
 				now.y[at] = origin.y[at] + (to.y[at] - origin.y[at]) * eased;
 				now.size[at] = origin.size[at] + (to.size[at] - origin.size[at]) * eased;
 				now.light[at] = origin.light[at] + (to.light[at] - origin.light[at]) * eased;
 			}
 			if (passed >= MOVE_MS + SPREAD_MS) {
-				moving = false;
+				moving = gliding = false;
 				dots = to;
-				names = landing;
+				// Again, because the names can have loaded on the way
+				settle(to);
 				draw(to);
 				return;
 			}
@@ -500,7 +570,7 @@
 
 	/** The nearest plugin, where a name also counts as its plugin */
 	function find(x: number, y: number): number | null {
-		if (moving || drag || pinch) return null;
+		if (moving || box || slide || pinch) return null;
 		if (!details) {
 			waiting = { x, y };
 			load();
@@ -513,7 +583,8 @@
 		let closest = REACH;
 		for (const at of order) {
 			if (!dots.light[at]) continue;
-			const distance = Math.hypot(dots.x[at] - x, dots.y[at] - y) - dots.size[at];
+			// The one being read stays until another one is clearly closer
+			const distance = Math.hypot(dots.x[at] - x, dots.y[at] - y) - dots.size[at] - (at === active ? 4 : 0);
 			if (distance < closest) {
 				closest = distance;
 				best = at;
@@ -586,7 +657,10 @@
 			} this week. Arrived ${shortDate(details.arrived[at])}.${extra(at)}${
 				others ? ` The line leads to ${others === 1 ? 'another plugin' : `${others} more`} by the same maker.` : ''
 			}`,
-			hint: 'Open its page'
+			// The dots are too close together for a finger, so there the whole box opens the page
+			...(byKey || matchMedia('(hover: hover)').matches
+				? { hint: 'Click to open' }
+				: { hint: 'Tap here to open its page', href: `/plugins/${details.ids[at]}` })
 		};
 		placeTip(marker, 0.5, text);
 		if (byKey) speak(text);
@@ -601,6 +675,12 @@
 	function follow(event: MouseEvent) {
 		if (index === null || dragged) event.preventDefault();
 		dragged = false;
+	}
+
+	/** A double click between the dots goes closer to that place, as on a map */
+	function dive(event: MouseEvent) {
+		const { x, y } = placeOf(event);
+		if (index === null && !gliding) zoomIn(fromX(x), fromY(y));
 	}
 
 	/** Shows the chosen arrangement and measure, once their data is here */
@@ -629,14 +709,15 @@
 		}
 		if (laid !== wanted) {
 			laid = wanted;
-			steps = [];
+			spot = null;
 			view = FULL;
+			seen = { ...seen, ...FULL };
 		}
 		// The title above the picture changes first, because the dots make room for it
 		await afterUpdate();
 		layOut();
 		refit();
-		show(true);
+		show('gliding');
 	}
 
 	/** From the lowest to the highest plugin between two places, with some room around them */
@@ -652,23 +733,33 @@
 		return { x0, x1, y0: Math.max(0, low - room), y1: Math.min(1.02, high + room) };
 	}
 
-	async function goTo(next: Step[], glide = true) {
+	/** Shows another view, of one of these parts or of none */
+	async function goTo(next: View, of: typeof spot = null, ms = FLY_MS, eased = calmly) {
 		const before = view;
-		steps = next;
-		view = next[next.length - 1]?.view ?? FULL;
-		if (before === view) return;
+		view = isFull(next) ? FULL : next;
+		spot = view === FULL ? null : of;
+		if ((['x0', 'x1', 'y0', 'y1'] as const).every((side) => before[side] === view[side])) return;
 		load();
-		const focused = document.activeElement;
+		if (document.activeElement !== document.body) focused = document.activeElement;
 		await afterUpdate();
-		show(glide);
+		// The room for the title changes with the first step closer, and that is never at once
+		if (ms || seen.roof !== ceiling) show('moving', ms || 250, ms ? eased : slowing);
+		else show('at once');
+		if (!moving) keepFocus();
+	}
+	let focused: Element | null = null;
+	/** The label or button that was pressed can be gone once the picture stands still */
+	async function keepFocus() {
 		await afterUpdate();
-		// The label or button that was pressed can be gone now
-		if (focused && focused !== document.body && !focused.isConnected) heading.focus({ preventScroll: true });
+		if (focused && !focused.isConnected && document.activeElement === document.body) heading.focus({ preventScroll: true });
+		focused = null;
 	}
 
 	/** The view of a part, worked out again whenever the plugins are laid out in another way */
 	function viewOf({ x0, x1, cluster }: Part): View {
 		const now = cluster && clusters.find(({ id }) => id === cluster.id);
+		// The years, months and days share one scale of downloads, so that sliding only goes sideways
+		if (laid === 'arrival') return { x0, x1, y0: 0, y1: 1 };
 		if (!now) return fitted(x0, x1);
 		// The same share of the width and the height keeps it round
 		const half = Math.max(now.r, now.ry) * 1.06;
@@ -676,20 +767,19 @@
 	}
 	/** Keeps showing the same part after the downloads or the size of the picture have changed */
 	function refit() {
-		const free = steps.findIndex(({ parts }) => !parts);
-		// A box drawn around moving clusters would now hold others
-		if (laid === 'category' && free >= 0) steps = steps.slice(0, free);
-		steps = steps.map((step) => (step.parts ? { ...step, view: viewOf(step.parts[step.at]) } : step));
-		view = steps[steps.length - 1]?.view ?? FULL;
+		if (part) view = viewOf(part);
+		// A view of moving clusters would now hold others
+		else if (laid === 'category') view = FULL;
 	}
 
+	function openPart(parts: Part[], at: number) {
+		goTo(viewOf(parts[at]), { parts, at });
+	}
 	function openSpan(span: Span) {
+		if (dragged) return;
 		// Years are opened as they are labeled, with those that had no room for a label of their own
-		const parts = (laid === 'arrival' && labels.some(({ year }) => year) ? labels : spans).filter(
-			({ plain }) => !plain
-		);
-		const at = parts.findIndex(({ x0 }) => x0 === span.x0);
-		goTo([...steps, { view: viewOf(parts[at]), parts, at }]);
+		const parts = (spans.some(({ year }) => year) ? labels : spans).filter(({ plain }) => !plain);
+		openPart(parts, parts.findIndex(({ x0 }) => x0 === span.x0));
 	}
 	function openCluster(id: string) {
 		const parts = clusters
@@ -703,23 +793,34 @@
 				cluster
 			}));
 		const at = parts.findIndex(({ cluster }) => cluster!.id === id);
-		goTo([{ view: viewOf(parts[at]), parts, at }]);
-	}
-	function sideways(by: number) {
-		if (!step?.parts) return;
-		const at = step.at + by;
-		goTo([...steps.slice(0, -1), { ...step, view: viewOf(step.parts[at]), at }]);
-	}
-	/** Zooming by hand changes one step, so that one click leads back from it */
-	function zoomFreely(next: View) {
-		if (isFull(next)) return goTo([], false);
-		const free: Step = { view: next, parts: null, at: 0 };
-		goTo(step && !step.parts ? [...steps.slice(0, -1), free] : [...steps, free], false);
+		openPart(parts, at);
 	}
 
-	// A mouse can draw a box around the part to look at
-	let drag: { fromX: number; fromY: number; x: number; y: number } | null = null;
-	let pressed: { x: number; y: number } | null = null;
+	/** To the part beside this one, or most of a picture further */
+	function sideways(by: 1 | -1) {
+		if (spot?.parts[spot.at + by]) openPart(spot.parts, spot.at + by);
+		else goTo(slid(view, by * 0.75 * (view.x1 - view.x0), 0));
+	}
+	/** One plugin is the least that the order of arrival can show */
+	$: least = laid === 'arrival' ? 1 / count : 0.004;
+	const kept = (next: View) => (laid === 'arrival' ? { ...next, y0: 0, y1: 1 } : next);
+	const zoomIn = (x = 0.5, y = 0.5) => goTo(kept(zoomed(view, 1 / CLOSER, x, y, least)), null, 450);
+	/** From a day to its month, then to its year, and otherwise by the same factor as zooming in */
+	function zoomOut() {
+		if (part?.cluster) return goTo(FULL);
+		const wider = laid === 'arrival' ? around(levels, view) : null;
+		if (wider) return openPart(wider.parts, wider.at);
+		// Nothing but the whole picture is above a year
+		if (part && laid === 'arrival') return goTo(FULL);
+		const next = kept(zoomed(view, CLOSER, 0.5, 0.5));
+		goTo(next.x1 - next.x0 > 0.8 ? FULL : next, null, 450);
+	}
+
+	// A closer view follows the pointer. A mouse can also draw a box around the part to look at: in
+	// the whole picture, where there is nowhere to move, and with the Shift key.
+	let box: { fromX: number; fromY: number; x: number; y: number } | null = null;
+	let slide: { from: View; path: Array<{ x: number; y: number; time: number }> } | null = null;
+	let pressed: { x: number; y: number; touch: boolean } | null = null;
 	let dragged = false;
 	const placeOf = (event: { clientX: number; clientY: number }) => {
 		const box = sky.getBoundingClientRect();
@@ -727,25 +828,56 @@
 	};
 	function press(event: PointerEvent) {
 		dragged = false;
-		if (event.pointerType === 'mouse' && event.button === 0 && !moving) pressed = placeOf(event);
+		const touch = event.pointerType === 'touch';
+		if (event.button !== 0 || !event.isPrimary || gliding || (touch && !closer)) return;
+		pressed = { ...placeOf(event), touch };
 	}
 	function pull(event: PointerEvent) {
-		if (!pressed) return;
+		if (!pressed || !event.isPrimary) return;
 		const { x, y } = placeOf(event);
-		if (!drag && Math.hypot(x - pressed.x, y - pressed.y) < 8) return;
-		if (index !== null) read(null, false);
+		if (!box && !slide) {
+			if (Math.hypot(x - pressed.x, y - pressed.y) < 6) return;
+			if (index !== null) read(null, false);
+			// From where the picture is now, because it can still be on its way
+			if (closer && !event.shiftKey) slide = { from: { ...view, ...(moving ? kept(seen) : {}) }, path: [] };
+		}
+		if (slide) {
+			slide.path = [...slide.path.filter(({ time }) => event.timeStamp - time < 80), { x, y, time: event.timeStamp }];
+			goTo(moved(slide.from, x - pressed.x, pressed.touch ? 0 : y - pressed.y), null, 0);
+			return;
+		}
 		const within = (value: number, end: number) => Math.min(end, Math.max(0, value));
-		drag = { fromX: pressed.x, fromY: pressed.y, x: within(x, width), y: within(y, height) };
+		box = { fromX: pressed.x, fromY: pressed.y, x: within(x, width), y: within(y, height) };
+		// Only the sideways part counts in the order of arrival
+		if (laid === 'arrival') box = { ...box, fromY: 0, y: height };
 	}
-	function release() {
-		const box = drag;
-		pressed = drag = null;
-		if (!box) return;
+	/** A view after the picture was pulled by so many pixels */
+	const moved = (from: View, right: number, down: number) =>
+		slid(
+			from,
+			(-right / (width - 2 * padding)) * (from.x1 - from.x0),
+			laid === 'arrival' ? 0 : (down / (height - seen.roof - 14)) * (from.y1 - from.y0)
+		);
+	function release(event: PointerEvent) {
+		if (!event.isPrimary) return;
+		const [drawn, slidden, touch] = [box, slide, pressed?.touch];
+		pressed = box = slide = null;
+		if (!drawn && !slidden) return;
 		// The click that follows must not open a plugin
 		dragged = true;
 		setTimeout(() => (dragged = false));
-		const [left, right] = [Math.min(box.fromX, box.x), Math.max(box.fromX, box.x)];
-		const [high, low] = [Math.min(box.fromY, box.y), Math.max(box.fromY, box.y)];
+		if (slidden) {
+			// It slides on for a moment, as far as it was fast
+			const [first, last] = [slidden.path[0], slidden.path[slidden.path.length - 1]];
+			const time = last.time - first.time;
+			if (time < 10 || event.timeStamp - last.time > 60) return;
+			const on = 220 / time;
+			goTo(moved(view, (last.x - first.x) * on, touch ? 0 : (last.y - first.y) * on), null, 600, slowing);
+			return;
+		}
+		const { fromX: startX, fromY: startY, x, y } = drawn!;
+		const [left, right] = [Math.min(startX, x), Math.max(startX, x)];
+		const [high, low] = [Math.min(startY, y), Math.max(startY, y)];
 		if (right - left < 12) return;
 		const at = (share: number, from: number, to: number) => from + share * (to - from);
 		let next: View = {
@@ -759,28 +891,26 @@
 			const [x, y] = [(next.x0 + next.x1) / 2, (next.y0 + next.y1) / 2];
 			next = { x0: x - half, x1: x + half, y0: y - half, y1: y + half };
 		} else if (low - high < 24) next = fitted(next.x0, next.x1);
-		goTo([...steps, { view: next, parts: null, at: 0 }]);
+		goTo(kept(next));
+	}
+	function cancel() {
+		pressed = box = slide = null;
 	}
 
 	/** Two fingers on a trackpad: apart to zoom, and sideways to move along */
 	function wheel(event: WheelEvent) {
-		if (moving) {
+		if (gliding) {
 			if (event.ctrlKey) event.preventDefault();
 			return;
 		}
 		const { x, y } = placeOf(event);
 		if (event.ctrlKey) {
 			event.preventDefault();
-			zoomFreely(zoomed(view, Math.exp(event.deltaY * 0.01), fromX(x), fromY(y)));
-		} else if (step && Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+			goTo(kept(zoomed(view, Math.exp(event.deltaY * 0.01), fromX(x), fromY(y), least)), null, 0);
+		} else if (closer && Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
 			event.preventDefault();
-			moveBy((event.deltaX / width) * (view.x1 - view.x0), 0);
+			goTo(moved(view, -event.deltaX, 0), null, 0);
 		}
-	}
-	function moveBy(right: number, up: number) {
-		const x = Math.min(Math.max(right, Math.min(0, -view.x0)), Math.max(0, 1 - view.x1));
-		const y = Math.min(Math.max(up, Math.min(0, -view.y0)), Math.max(0, 1 - view.y1));
-		if (x || y) zoomFreely({ x0: view.x0 + x, x1: view.x1 + x, y0: view.y0 + y, y1: view.y1 + y });
 	}
 
 	/** Two fingers on a phone */
@@ -795,15 +925,12 @@
 			return;
 		}
 		event.preventDefault();
-		if (moving) return;
+		cancel();
+		if (gliding) return;
 		const now = fingers(event);
 		if (pinch) {
-			const next = zoomed(view, pinch.apart / now.apart, fromX(pinch.x), fromY(pinch.y));
-			const right = ((pinch.x - now.x) / (width - 2 * padding)) * (next.x1 - next.x0);
-			const up = ((now.y - pinch.y) / (height - ceiling - 14)) * (next.y1 - next.y0);
-			const x = Math.min(1 - next.x1, Math.max(-next.x0, right));
-			const y = Math.min(1 - next.y1, Math.max(-next.y0, up));
-			zoomFreely({ x0: next.x0 + x, x1: next.x1 + x, y0: next.y0 + y, y1: next.y1 + y });
+			const next = zoomed(view, pinch.apart / now.apart, fromX(pinch.x), fromY(pinch.y), least);
+			goTo(kept(moved(next, now.x - pinch.x, now.y - pinch.y)), null, 0);
 		} else if (index !== null) read(null, false);
 		pinch = now;
 	}
@@ -815,47 +942,91 @@
 			node.addEventListener(name, touch, options);
 	}
 
-	$: allSpans =
+	/** The places of the plugins that are listed, from left to right */
+	$: taken = placeX.filter((x, at) => !Number.isNaN(x) && (!isShown || isShown[at])).sort();
+	/** Without the parts that hold no plugin, as can happen when only one category is listed */
+	const withPlugins = (spans: Span[], taken: Float32Array) =>
+		spans.filter(({ x0, x1 }) => {
+			let [low, high] = [0, taken.length];
+			while (low < high) {
+				const middle = (low + high) >> 1;
+				if (taken[middle] < x0) low = middle + 1;
+				else high = middle;
+			}
+			return taken[low] < x1;
+		});
+	$: levels =
 		laid === 'arrival'
-			? arrivalSpans(
-					{ count, reviewed, reviewDate: AUTOMATIC_REVIEW_DATE, years, arrived: details?.arrived ?? null },
-					view
-				)
+			? arrivalLevels({
+					count,
+					reviewed,
+					reviewDate: AUTOMATIC_REVIEW_DATE,
+					years,
+					arrived: details?.arrived ?? null
+				}).map((spans) => withPlugins(spans, taken))
+			: [];
+	$: spans =
+		laid === 'arrival'
+			? levelIn(levels, seen, width / 46)
 			: laid === 'category' || !more
 				? []
-				: valueSpans(laid, more, view);
+				: withPlugins(valueSpans(laid, more, seen), taken);
 
-	/** Without the ones that hold no plugin, as can happen when only one category is listed */
-	const withPlugins = (spans: Span[], placeX: Float32Array) =>
-		spans.filter(({ x0, x1 }) => placeX.some((x, at) => x >= x0 && x < x1 && (!isShown || isShown[at])));
-	$: spans = withPlugins(allSpans, placeX);
-
-	/** Leaves out labels that would run into another one or out of the picture */
+	/**
+	 * Leaves out labels that would run into another one or out of the picture. The largest parts are
+	 * placed first, so that the same ones stay while the picture slides.
+	 */
 	const widthOf = (label: string) => label.length * 6.6 + 8;
 	function placeSpans(spans: Span[], view: View, width: number, _padding: number) {
 		const chosen: Array<Span & { left: number; right: number }> = [];
-		if (spans.some(({ year }) => year)) {
-			const inView = spans.filter(({ x0, x1 }) => x1 > view.x0 + 1e-6 && x0 < view.x1 - 1e-6);
-			spans = joinYears(inView, (x) => Math.max(padding, toX(x, view)), widthOf);
-		}
-		// The green label is the most important one, so it is placed first
-		for (const span of [...spans].sort((a, b) => Number(b.green ?? 0) - Number(a.green ?? 0))) {
-			if (span.x1 <= view.x0 || span.x0 >= view.x1) continue;
+		let inView = spans.filter(({ x0, x1 }) => x1 > view.x0 + 1e-6 && x0 < view.x1 - 1e-6);
+		if (inView.some(({ year }) => year))
+			inView = joinYears(inView, (x) => Math.max(padding, toX(x, view)), widthOf);
+		const size = view.x1 - view.x0;
+		// The one that began before the picture does stands at its edge, until the next one pushes it out
+		const weight = ({ x, x0, x1, green }: Span) => (green ? 2 : x < view.x0 - 0.01 * size ? -1 : x1 - x0);
+		for (const span of inView.sort((a, b) => weight(b) - weight(a) || a.x - b.x)) {
 			const left = Math.max(padding, toX(span.x, view));
-			const right = left + widthOf(span.label);
-			if (right > width || chosen.some((other) => left < other.right + 2 && right + 2 > other.left)) continue;
-			chosen.push({ ...span, left, right });
+			const label = [span.label, span.short].find((label) => {
+				const right = left + widthOf(label ?? '');
+				return label && right <= width && !chosen.some((other) => left < other.right + 2 && right + 2 > other.left);
+			});
+			if (!label) continue;
+			// Nothing happens on a click on the part that is already shown
+			const whole = Math.abs(span.x0 - view.x0) + Math.abs(span.x1 - view.x1) < 0.02 * size;
+			chosen.push({ ...span, label, left, right: left + widthOf(label), plain: span.plain || whole });
 		}
 		return chosen.sort((a, b) => a.left - b.left);
 	}
-	$: labels = placeSpans(spans, view, width, padding);
+	$: labels = placeSpans(spans, seen, width, padding);
 
 	/** Lines of downloads: each a hundred times the one below, or ten times in a closer view */
 	$: lines = [1, 10, 100, 1000, 10_000, 100_000, 1_000_000, 10_000_000].filter((line) => {
 		const at = skyHeight(line, top, floor);
-		const every = view.y1 - view.y0 > 0.7 ? [100, 10_000, 1_000_000].includes(line) : line > floor;
-		return every && line < top && at > view.y0 && at < view.y1;
+		const every = seen.y1 - seen.y0 > 0.7 ? [100, 10_000, 1_000_000].includes(line) : line > floor;
+		return every && line < top && at > seen.y0 && at < seen.y1;
 	});
+
+	/** The days between which the plugins in a freely chosen part arrived */
+	function stretch(view: View, arrived: string[] | undefined): Part | undefined {
+		if (!arrived) return;
+		let first = Math.max(0, Math.ceil(view.x0 * (count - 1)));
+		let last = Math.min(count - 1, Math.floor(view.x1 * (count - 1)));
+		while (isShown && first < last && !isShown[first]) first++;
+		while (isShown && last > first && !isShown[last]) last--;
+		if (first > last) return;
+		const [from, to] = [arrived[first], arrived[last]];
+		return {
+			x0: view.x0,
+			x1: view.x1,
+			label: '',
+			what:
+				from === to
+					? `arrived on ${longDate(from)}`
+					: `arrived from ${from.slice(0, 4) === to.slice(0, 4) ? formatDate(from, { month: 'long', day: 'numeric' }) : longDate(from)} to ${longDate(to)}`
+		};
+	}
+	$: here = part ?? (laid === 'arrival' && closer ? stretch(view, details?.arrived) : undefined);
 
 	/** How many plugins are in the part that is shown, and which of them are downloaded most */
 	function lookAt(
@@ -882,7 +1053,7 @@
 		const best = details ? inside.slice(-3).reverse() : [];
 		return { count: inside.length, best: best.map((at) => ({ id: details!.ids[at], name: details!.names[at] })) };
 	}
-	$: look = lookAt(order, details, part, placeX, heights);
+	$: look = lookAt(order, details, here, placeX, heights);
 	/** "1 plugin has" and "2 plugins have" */
 	const howMany = (count: number, what: string) =>
 		`${formatCount(count)} ${count === 1 ? ofThese.slice(0, -1) : ofThese} ${count === 1 ? what.replace(/^have /, 'has ') : what}`;
@@ -924,8 +1095,8 @@
 		? `${Math.round((picture.shownReviewed / picture.shown) * 100)}% of the ${
 				category ? `${category} plugins` : 'plugins'
 			} in Obsidian's list arrived since May 2026`
-		: step
-			? howMany(look.count, part?.what ?? 'in this part of the sky')
+		: closer
+			? howMany(look.count, here?.what ?? 'in this part of the sky')
 			: finding(laid, order, details, floor === 1);
 	$: starred = more ? more.stars.filter((value) => value !== null).length : 0;
 
@@ -939,9 +1110,13 @@
 		if (!started || width <= 2 * padding || !height) return;
 		layOut();
 		refit();
-		show(false);
+		show('at once');
 	}
 	$: resize(width, height);
+	function repaint(_colors: typeof colors) {
+		if (dots && !moving) draw(dots);
+	}
+	$: repaint(colors);
 	onDestroy(() => {
 		if (!started) return;
 		cancelAnimationFrame(frame);
@@ -949,10 +1124,10 @@
 	});
 </script>
 
-<svelte:window on:pointerup={release} on:pointercancel={() => (pressed = drag = null)} on:pointermove={pull} />
+<svelte:window on:pointerup={release} on:pointercancel={cancel} on:pointermove={pull} />
 
-<section aria-labelledby="sky-title" class="mb-8 mt-4 text-zinc-50">
-	<div class="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-foreground">
+<section aria-labelledby="sky-title" class="mb-8 mt-4 text-foreground">
+	<div class="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
 		<SegmentedControl
 			label="Arrange the plugins by"
 			options={[
@@ -973,7 +1148,7 @@
 			bind:value={measure}
 		/>
 	</div>
-	<div class="overflow-hidden rounded-xl bg-zinc-950 dark:bg-transparent">
+	<div class="overflow-hidden">
 		<div class="relative">
 			<div
 				bind:clientHeight={titleHeight}
@@ -986,58 +1161,32 @@
 						bind:this={heading}
 						id="sky-title"
 						tabindex="-1"
-						aria-live="polite"
+						aria-live={slide || pinch ? 'off' : 'polite'}
 						class="text-balance outline-none font-semibold tracking-tight {opening
 							? 'text-2xl leading-[1.08] sm:text-3xl lg:text-4xl xl:text-[2.75rem]'
 							: 'flex-1 basis-60 text-xl leading-tight sm:text-2xl'}"
 					>
 						{title}
 					</h2>
-					{#if step}
-						<div class="pointer-events-auto flex gap-1.5 text-sm">
-							{#if step.parts}
-								{@const { parts, at } = step}
-								<button
-									type="button"
-									class="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 hover:bg-zinc-800 disabled:opacity-40"
-									disabled={at === 0}
-									aria-label={at ? `Go to ${parts[at - 1].label}` : 'Nothing before this'}
-									on:click={() => sideways(-1)}>←</button
-								>
-								<button
-									type="button"
-									class="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 hover:bg-zinc-800 disabled:opacity-40"
-									disabled={at === parts.length - 1}
-									aria-label={at < parts.length - 1 ? `Go to ${parts[at + 1].label}` : 'Nothing after this'}
-									on:click={() => sideways(1)}>→</button
-								>
-							{/if}
-							<button
-								type="button"
-								class="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 hover:bg-zinc-800"
-								on:click={() => goTo(steps.slice(0, -1))}>Zoom out</button
-							>
-						</div>
-					{/if}
 				</div>
-				<p class="mt-2 text-sm text-zinc-300">
-					{#if step}
+				<p class="mt-2 text-sm text-muted-foreground">
+					{#if closer}
 						{#if look.best.length}
 							Most downloaded here{floor === 1 ? ' this week' : ''}:
 							{#each look.best as { id, name }, i (id)}{i ? (i === look.best.length - 1 ? ' and ' : ', ') : ''}<a
-									class="pointer-events-auto text-emerald-300 hover:underline"
+									class="pointer-events-auto text-link"
 									href="/plugins/{id}">{name}</a
 								>{/each}.
 						{/if}
 						{#if part?.cluster}
-							<a class="pointer-events-auto text-emerald-300 hover:underline" href="/categories/{part.cluster.id}"
+							<a class="pointer-events-auto text-link" href="/categories/{part.cluster.id}"
 								>Open the category</a
 							>
 						{/if}
 					{:else if laid === 'arrival'}
 						Each dot is a plugin, in the order they arrived. {category
-							? `The bright ones are in ${category}, and higher`
-							: 'Higher and brighter'} means more downloads.
+							? `The stronger ones are in ${category}, and higher`
+							: 'Higher and larger'} means more downloads.
 					{:else if laid === 'category'}
 						Each plugin is in the cluster of its main category, with the most downloaded in the middle.
 						Click a category to look closer.
@@ -1052,10 +1201,10 @@
 						Further right means more versions released on GitHub, and higher means more downloads. The
 						ones at the lower right have had many versions and few downloads.
 					{/if}
-					{#if reviewed < count}
+					{#if reviewed < count && (laid !== 'arrival' || view.x1 * (count - 1) >= reviewed)}
 						<span class={opening ? 'mt-1 block' : 'whitespace-nowrap'}>
 							<span
-								class="mr-1 inline-block h-2.5 w-2.5 translate-y-px rounded-full bg-emerald-400"
+								class="mr-1 inline-block h-2.5 w-2.5 translate-y-px rounded-full bg-emerald-700 dark:bg-emerald-400"
 								aria-hidden="true"
 							></span>
 							{opening
@@ -1070,25 +1219,25 @@
 				{#if height && laid !== 'category'}
 					{#each lines as line (line)}
 						<span
-							class="pointer-events-none absolute right-2 -translate-y-1/2 text-[11px] tabular-nums text-zinc-300"
-							style="top:{lineAt(skyHeight(line, top, floor), view, height, ceiling)}px;text-shadow:0 0 4px #09090b,0 0 4px #09090b,0 0 4px #09090b"
+							class="halo pointer-events-none absolute right-2 -translate-y-1/2 text-[11px] tabular-nums text-muted-foreground"
+							style="top:{lineAt(skyHeight(line, top, floor), seen, height)}px"
 							aria-hidden="true">{formatCompact(line)}</span
 						>
 					{/each}
 				{/if}
 				{#each names as { at, name, left, y } (at)}
 					<span
-						class="sky-name pointer-events-none absolute left-0 top-0 whitespace-nowrap text-xs text-zinc-200"
-						style="transform:translate({left}px,{y}px) translateY(-50%);text-shadow:0 0 4px #09090b,0 0 4px #09090b"
+						class="sky-name halo pointer-events-none absolute left-0 top-0 whitespace-nowrap text-xs text-foreground/90"
+						style="transform:translate({left}px,{y}px) translateY(-50%)"
 						aria-hidden="true">{name}</span
 					>
 				{/each}
-				{#if drag}
+				{#if box}
 					<span
-						class="pointer-events-none absolute rounded-sm border border-emerald-300"
-						style="left:{Math.min(drag.fromX, drag.x)}px;top:{Math.min(drag.fromY, drag.y)}px;width:{Math.abs(
-							drag.x - drag.fromX
-						)}px;height:{Math.abs(drag.y - drag.fromY)}px"
+						class="pointer-events-none absolute rounded-sm border border-emerald-700 dark:border-emerald-300"
+						style="left:{Math.min(box.fromX, box.x)}px;top:{Math.min(box.fromY, box.y)}px;width:{Math.abs(
+							box.x - box.fromX
+						)}px;height:{Math.abs(box.y - box.fromY)}px"
 					></span>
 				{/if}
 				{#if active !== null && dots}
@@ -1100,29 +1249,32 @@
 									d={constellation(active, relatives)}
 									pathLength="1"
 									fill="none"
-									stroke="white"
+									stroke="currentColor"
 									stroke-opacity="0.6"
 									stroke-width="1"
 								/>
 							{/key}
 							{#each relatives as at (at)}
-								<circle cx={dots.x[at]} cy={dots.y[at]} r={dots.size[at] + 3} fill="none" stroke="white" stroke-opacity="0.75" />
+								<circle cx={dots.x[at]} cy={dots.y[at]} r={dots.size[at] + 3} fill="none" stroke="currentColor" stroke-opacity="0.75" />
 							{/each}
 						</svg>
 					{/if}
 					<span
 						bind:this={marker}
-						class="pointer-events-none absolute h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white"
+						class="pointer-events-none absolute h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-foreground"
 						style="left:{dots.x[active]}px;top:{dots.y[active]}px"
 					></span>
 				{/if}
 				<a
 					bind:this={sky}
 					href={details && active !== null ? `/plugins/${details.ids[active]}` : '/plugins'}
-					class="absolute inset-0 touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 {active ===
-					null
-						? 'cursor-crosshair'
-						: ''}"
+					class="absolute inset-0 touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400 {slide
+						? 'cursor-grabbing'
+						: active !== null
+							? ''
+							: closer
+								? 'cursor-grab'
+								: 'cursor-crosshair'}"
 					aria-label="Every plugin as a dot. Use the arrow keys to go from the most downloaded in view to the next, and Enter to open one."
 					draggable="false"
 					data-testid="sky"
@@ -1137,44 +1289,88 @@
 					on:pointerdown={press}
 					on:pointerleave={leave}
 					on:click={follow}
+					on:dblclick={dive}
 				></a>
 				{#if laid === 'category' && !moving}
 					{#each clusterNames as { cluster, place: { x, y } } (cluster.id)}
 						<button
 							type="button"
-							class="sky-name absolute -translate-x-1/2 -translate-y-1/2 rounded px-1 py-0.5 max-w-[4.75rem] text-center text-[10px] font-medium leading-[1.05] text-white underline decoration-dotted underline-offset-2 hover:bg-zinc-800 hover:decoration-solid sm:max-w-none sm:whitespace-nowrap sm:text-xs"
-							style="left:{x}px;top:{y}px;text-shadow:0 0 4px #09090b,0 0 4px #09090b,0 0 4px #09090b"
+							class="sky-name halo absolute -translate-x-1/2 -translate-y-1/2 rounded px-1 py-0.5 max-w-[4.75rem] text-center text-[10px] font-medium leading-[1.05] text-foreground underline decoration-dotted underline-offset-2 hover:bg-foreground/10 hover:decoration-solid sm:max-w-none sm:whitespace-nowrap sm:text-xs"
+							style="left:{x}px;top:{y}px"
 							on:click={() => openCluster(cluster.id)}>{cluster.name}</button
 						>
 					{/each}
 				{/if}
 			</div>
 		</div>
-		<div class="relative h-9 text-xs text-zinc-300">
-			<span class="absolute inset-x-[10px] top-0 border-t border-zinc-700 sm:inset-x-5" aria-hidden="true"></span>
+		<!-- The picture can be pulled by its labels too. The buttons below do the same for everyone else. -->
+		<!-- svelte-ignore a11y-no-static-element-interactions -->
+		<div
+			class="relative h-9 touch-pan-y select-none overflow-hidden text-xs text-muted-foreground {slide
+				? 'cursor-grabbing'
+				: closer
+					? 'cursor-grab'
+					: ''}"
+			use:gestures
+			on:pointerdown={press}
+		>
+			<span class="absolute inset-x-[10px] top-0 border-t border-foreground/25 sm:inset-x-5" aria-hidden="true"></span>
 			{#each labels as span (span.label + span.x0)}
 				<svelte:element
 					this={span.plain ? 'span' : 'button'}
 					type={span.plain ? undefined : 'button'}
 					role={span.plain ? undefined : 'button'}
-					class="absolute top-0 h-9 whitespace-nowrap border-l pl-1.5 pr-1 {span.green
-						? 'border-emerald-400 text-emerald-300'
-						: 'border-zinc-600'} {span.plain ? 'pt-2.5' : 'underline decoration-dotted underline-offset-4 hover:bg-zinc-800 hover:text-white hover:decoration-solid'}"
-					style="left:{span.left}px"
+					class="sky-name absolute left-0 top-0 h-9 whitespace-nowrap border-l pl-1.5 pr-1 {span.green
+						? 'border-emerald-700 text-emerald-700 dark:border-emerald-400 dark:text-emerald-300'
+						: 'border-foreground/30'} {span.plain ? 'pt-2.5' : 'underline decoration-dotted underline-offset-4 hover:bg-foreground/10 hover:text-foreground hover:decoration-solid'}"
+					style="transform:translateX({span.left}px)"
 					aria-label={span.plain ? undefined : `Zoom in on ${span.label}`}
 					on:click={() => span.plain || openSpan(span)}>{span.label}</svelte:element
 				>
 			{/each}
 		</div>
+		<div class="flex items-center justify-end gap-1.5 px-2.5 pb-2.5 pt-1 text-sm sm:px-5">
+			{#if closer}
+				<button type="button" class="mr-auto h-9 px-1 text-link" on:click={() => goTo(FULL)}
+					>Show all</button
+				>
+				{@const before = spot?.parts[spot.at - 1]}
+				{@const after = spot?.parts[spot.at + 1]}
+				<button
+					type="button"
+					class="sky-button"
+					disabled={!before && view.x0 <= 1e-6}
+					aria-label={before ? `Go to ${before.label}` : 'Move to the left'}
+					on:click={() => sideways(-1)}><ChevronLeft class="h-4 w-4" aria-hidden="true" /></button
+				>
+				<button
+					type="button"
+					class="sky-button mr-3"
+					disabled={!after && view.x1 >= 1 - 1e-6}
+					aria-label={after ? `Go to ${after.label}` : 'Move to the right'}
+					on:click={() => sideways(1)}><ChevronRight class="h-4 w-4" aria-hidden="true" /></button
+				>
+			{/if}
+			<button type="button" class="sky-button" disabled={!closer} aria-label="Zoom out" on:click={zoomOut}
+				><Minus class="h-4 w-4" aria-hidden="true" /></button
+			>
+			<button
+				type="button"
+				class="sky-button"
+				disabled={view.x1 - view.x0 <= least * 1.01}
+				aria-label="Zoom in"
+				on:click={() => zoomIn()}><Plus class="h-4 w-4" aria-hidden="true" /></button
+			>
+		</div>
 	</div>
-	<div class="mt-3 flex flex-wrap items-start justify-between gap-x-10 gap-y-3 text-foreground">
+	<div class="mt-3 flex flex-wrap items-start justify-between gap-x-10 gap-y-3">
 		<p class="max-w-3xl flex-[1_1_20rem] text-sm text-muted-foreground">
 			{laid === 'category'
 				? 'Click a category to zoom in'
 				: laid === 'arrival'
-					? 'Click a year to zoom in'
-					: 'Click a label below the picture to zoom in'}<span class="hidden sm:inline">, draw a box with the mouse</span>,
-			or pinch with two fingers. When you point at a plugin, a line leads to the others by its maker. Downloads include
+					? 'Click a date to zoom in, down to a single day'
+					: 'Click a label below the picture to zoom in'}, or pinch with two fingers. Once you are closer, drag
+			to move<span class="hidden sm:inline">, or hold Shift to draw a box around a part</span>. When you point at a plugin, a line leads to the others by its maker. Downloads include
 			updates{laid === 'stars' || laid === 'versions'
 				? ', and a plugin that moved to another place on GitHub starts from zero there'
 				: ''}.
@@ -1193,6 +1389,13 @@
 </section>
 
 <style>
+	/* Keeps words readable where they stand on dots */
+	.halo {
+		text-shadow:
+			0 0 4px hsl(var(--background)),
+			0 0 4px hsl(var(--background)),
+			0 0 4px hsl(var(--background));
+	}
 	@keyframes appear {
 		from {
 			opacity: 0;
@@ -1208,6 +1411,9 @@
 	}
 	.sky-name {
 		animation: appear 0.4s ease-out;
+	}
+	.sky-button {
+		@apply flex h-9 w-9 items-center justify-center rounded-md border border-foreground/25 text-foreground hover:bg-foreground/10 disabled:pointer-events-none disabled:opacity-40;
 	}
 	.constellation {
 		stroke-dasharray: 1;
