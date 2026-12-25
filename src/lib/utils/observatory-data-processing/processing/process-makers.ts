@@ -32,20 +32,23 @@ const listed = readJson<Array<{ id: string; repo: string }>>(
 const saved = fs.existsSync(ACCOUNTS_FILE)
 	? readJson<MakersFile['accounts']>(ACCOUNTS_FILE)
 	: {};
-// Blocked plugins stay out here too, whether they are listed, unlisted or an ordinary repository
-for (const [owner, account] of Object.entries(saved)) {
-	const allowed = ({ name }: { name: string }) => !isBlockedRepo(`${owner}/${name}`);
-	account.repos = account.repos?.filter(allowed);
-	account.unlisted = account.unlisted?.filter(
-		(repo) => allowed(repo) && !isBlocked({ id: repo.manifest.id })
-	);
-}
 const departed = readJson<{ plugins: Record<string, { repo?: string }> }>(DEPARTED_FILE).plugins;
 
 const allRepos = new Map(
 	Object.entries(departed).flatMap(([id, { repo }]) => (repo ? [[id, repo] as const] : []))
 );
 for (const { id, repo } of listed) if (repo?.includes('/')) allRepos.set(id, repo);
+
+// Blocked plugins stay out here too, whether they are listed, unlisted or an ordinary repository.
+// An unlisted plugin can also have joined the list since GitHub was asked.
+const known = new Set([...listed.map(({ id }) => id), ...Object.keys(departed)]);
+for (const [owner, account] of Object.entries(saved)) {
+	const allowed = ({ name }: { name: string }) => !isBlockedRepo(`${owner}/${name}`);
+	account.repos = account.repos?.filter(allowed);
+	account.unlisted = account.unlisted?.filter(
+		(repo) => allowed(repo) && !isBlocked({ id: repo.manifest.id }) && !known.has(repo.manifest.id)
+	);
+}
 
 // Commits by others on a plugin, and the public members of organizations
 const links = fs.existsSync(LINKS_FILE) ? readJson<Links>(LINKS_FILE) : {};

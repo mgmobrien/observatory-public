@@ -50,6 +50,7 @@ export interface MakerAccount {
 
 /** A plugin that Obsidian's list has never held, as its repository describes it */
 export interface UnlistedRepo extends MakerRepo {
+	/** Show `description` of the repository instead: `buildMakers` puts the better of the two there */
 	manifest: { id: string; name: string; version: string; description: string };
 	releases: number;
 	latestRelease: string | null;
@@ -337,9 +338,21 @@ export function withoutRemoved(
 	};
 }
 
+/** What Obsidian's sample plugin says about itself. Many makers never replace it. */
+const SAMPLE_TEXT = /\bsample plugin for obsidian\b|\bdemonstrates some of the capabilities of the obsidian api\b/i;
+
+/** An unlisted plugin's own words, or else what its repository says. Empty when neither describes it. */
+export const unlistedDescription = ({ manifest, description }: UnlistedRepo) =>
+	[manifest.description, description ?? ''].find((text) => text.trim() && !SAMPLE_TEXT.test(text)) ?? '';
+
 /** Whether a plugin that isn't listed is meant for others: it is explained and can be installed */
 export const isPresentable = ({ archived, manifest, readmeLength, releases, mentionsBrat }: UnlistedRepo) =>
-	!archived && !!manifest.description && readmeLength >= 300 && (releases > 0 || mentionsBrat);
+	!archived &&
+	!!manifest.description &&
+	// Left from a template, by a library that plugins share
+	manifest.name !== 'PLACEHOLDER' &&
+	!/\bnot a real plugin\b/i.test(manifest.description) &&
+	readmeLength >= 300 && (releases > 0 || mentionsBrat);
 
 /**
  * Who gets a page: makers of several plugins, and makers of one who also have an unlisted plugin,
@@ -507,7 +520,9 @@ export function buildMakers(
 			(a, b) => (b.week ?? -1) - (a.week ?? -1) || (b.total ?? 0) - (a.total ?? 0) || a.name.localeCompare(b.name)
 		);
 
-		const unlisted = (account?.unlisted ?? []).filter(isPresentable);
+		const unlisted = (account?.unlisted ?? [])
+			.filter(isPresentable)
+			.map((repo) => ({ ...repo, description: unlistedDescription(repo) || null }));
 		const pluginRepos = new Set(
 			[...owned.map(({ repo }) => repo.split('/')[1]), ...unlisted.map(({ name }) => name)].map((name) =>
 				name.toLowerCase()
@@ -745,8 +760,8 @@ export function makerMarkdown(maker: MakerPageData): string {
 			"## Plugins that are not in Obsidian's list",
 			maker.unlisted
 				.map(
-					({ name, manifest, latestRelease, beta }) =>
-						`- [${cell(manifest.name)}](https://github.com/${login}/${name}): ${cell(manifest.description)} (${latestRelease ? `latest release ${cell(latestRelease)}` : 'no releases'}${beta ? ', described as a beta' : ''})`
+					({ name, manifest, description, latestRelease, beta }) =>
+						`- [${cell(manifest.name)}](https://github.com/${login}/${name}): ${description ? `${cell(description)} ` : ''}(${latestRelease ? `latest release ${cell(latestRelease)}` : 'no releases'}${beta ? ', described as a beta' : ''})`
 				)
 				.join('\n')
 		);

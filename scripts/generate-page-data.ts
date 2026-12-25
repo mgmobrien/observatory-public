@@ -48,6 +48,7 @@ import {
 	type MakersIndex,
 	type PluginSource
 } from '../src/lib/makers';
+import { buildUnlisted } from '../src/lib/unlisted';
 import { prepareBoom } from '../src/lib/plugin-boom';
 import { IN_CHART, prepareThemePages, prepareThemes } from '../src/lib/themes';
 import { packLine } from '../src/lib/downloads/packed-line';
@@ -1090,6 +1091,14 @@ async function main() {
 				'full'
 			)
 		}))
+	);
+	const accounts: MakersFile['accounts'] = JSON.parse(fs.readFileSync(MAKERS_RAW_FILE, 'utf-8'));
+	write(
+		'unlisted',
+		buildUnlisted(makers, {
+			makers: Object.values(accounts).filter(({ unlisted }) => unlisted).length,
+			of: Object.keys(accounts).length
+		})
 	);
 	write('maker-names', buildMakerNames(makers));
 	// Accounts whose plugins moved to another one: to its page, or else to the plugin's
