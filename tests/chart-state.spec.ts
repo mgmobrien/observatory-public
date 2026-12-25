@@ -128,3 +128,34 @@ test('Words from a link that no chart knows change nothing', async ({ request })
 		expect(await title(with_), path).toBe(await title(without));
 	}
 });
+
+test('A changed chart still counts as a visit to its page', async ({ page }) => {
+	const sent: { n: string; u: string }[] = [];
+	// Plausible ignores localhost and automated browsers unless told otherwise
+	await page.addInitScript(() => {
+		Object.assign(window, { __plausible: true });
+	});
+	await page.route('https://plausible.io/api/event', (route) => {
+		sent.push(JSON.parse(route.request().postData()!));
+		return route.fulfill({ status: 202 });
+	});
+	await page.route(/\/plugins\/dataview(\/chart\/downloads)?$/, async (route) => {
+		const response = await route.fetch();
+		const body = (await response.text()).replace('plausible.init({', 'plausible.init({ captureOnLocalhost: true,');
+		await route.fulfill({ response, body });
+	});
+	const report = async (name: string) => {
+		await page.evaluate((name) => (window as unknown as { plausible: (name: string) => void }).plausible(name), name);
+		await expect.poll(() => sent.some(({ n }) => n === name)).toBe(true);
+		return new URL(sent.find(({ n }) => n === name)!.u).pathname;
+	};
+	await page.goto('/plugins/dataview', { waitUntil: 'networkidle' });
+	const chart = page.locator('section, figure, [data-chart]').filter({ has: page.locator('[data-share="downloads"]') }).last();
+	await chart.getByRole('button', { name: 'Month', exact: true }).click();
+	await expect(page).toHaveURL('/plugins/dataview/chart/downloads?period=month');
+	expect(await report('Changed')).toBe('/plugins/dataview');
+	expect(sent.filter(({ n }) => n === 'pageview')).toHaveLength(1);
+
+	await page.goto('/plugins/dataview/chart/downloads', { waitUntil: 'networkidle' });
+	expect(await report('Straight there')).toBe('/plugins/dataview/chart/downloads');
+});
