@@ -805,8 +805,8 @@
 		if (spot?.parts[spot.at + by]) openPart(spot.parts, spot.at + by);
 		else goTo(slid(view, by * 0.75 * (view.x1 - view.x0), 0));
 	}
-	/** One plugin is the least that the order of arrival can show */
-	$: least = laid === 'arrival' ? 1 / count : 0.004;
+	/** One plugin is the least that the order of arrival can show, so this is a little more than the step between two */
+	$: least = laid === 'arrival' ? 1.01 / Math.max(1, count - 1) : 0.004;
 	const kept = (next: View) => (laid === 'arrival' ? { ...next, y0: 0, y1: 1 } : next);
 	const zoomIn = (x = 0.5, y = 0.5) => goTo(kept(zoomed(view, 1 / CLOSER, x, y, least)), null, 450);
 	/** From a day to its month, then to its year, and otherwise by the same factor as zooming in */
