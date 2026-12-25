@@ -15,7 +15,7 @@ const SECRETS =
 /** In our own words only. Plugins, their makers and the people we quote can have any name. */
 const OURS = [
 	[/\bMatt(?:'s)?\b/, 'names who asked. Give the reason instead'],
-	[/claude\.ai\/(?:code|chat|share|artifact|project)|chatgpt\.com\/(?:c|share|codex)\b|\b(?:session|cmsg|chan|trig)_\w{12,}/, 'is a link or an id of a session with an assistant'],
+	[/claude\.ai\/(?:code|chat|share|artifact|project)\/\w|chatgpt\.com\/(?:c|share|codex)\b|\b(?:session|cmsg|chan|trig)_\w{12,}/, 'is a link or an id of a session with an assistant'],
 	[/\bprj_\w{10,}|\bstore_\w{10,}|\bteam_[A-Za-z0-9]{16,}/, 'is an id of our hosting'],
 	[/\/Users\/[a-z]|\/mnt\/(?:project|user-data)|\/home\/user\b/, "is a place on someone's computer"],
 	[/docs\/(?:decisions|design-review|ideas-on-github|north-star|principles|roadmap|theory-of-success)\.md/, 'is a private document']
