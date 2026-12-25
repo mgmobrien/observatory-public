@@ -82,7 +82,9 @@ for (const start of PAGES) {
 		};
 		expect(await embedded(search)).not.toBe(await embedded(''));
 		const og = (query: string) => `/og${pathname.startsWith('/chart/') ? '/home' : ''}${pathname}.png${query}`;
-		const [picture, usual] = await Promise.all([search, ''].map((query) => request.get(og(query))));
+		// One after the other: the server can hang up on a waiting request while it draws
+		const picture = await request.get(og(search));
+		const usual = await request.get(og(''));
 		expect(picture.status()).toBe(200);
 		expect((await picture.body()).equals(await usual.body())).toBe(false);
 		expect(errors).toEqual([]);
@@ -122,7 +124,8 @@ test('A closer view of the star chart comes back, and is named in the embed', as
 test('Words from a link that no chart knows change nothing', async ({ request }) => {
 	for (const path of ['/leaders/chart/trends', '/plugins/chart/sky', '/plugins/dataview/chart/versions', '/leaders/chart/replay']) {
 		const odd = '?view=nonsense&measure=nonsense&hide=nonsense&at=nonsense&period=nonsense';
-		const [with_, without] = await Promise.all([odd, ''].map(async (query) => request.get(`/embed${path}${query}`)));
+		const with_ = await request.get(`/embed${path}${odd}`);
+		const without = await request.get(`/embed${path}`);
 		expect(with_.status(), path).toBe(200);
 		const title = async (response: typeof with_) => (await response.text()).match(/<title>([^<]*)/)?.[1];
 		expect(await title(with_), path).toBe(await title(without));
