@@ -83,7 +83,7 @@ import { guides } from '$lib/guides/guides';
 import fallingNumbers from '../../routes/guides/falling-downloads/numbers.json';
 import { people } from '$lib/loadouts/people';
 import { navGroups } from '$lib/navigation';
-import type { CategoriesPageData, CategoryPageData, LongerPeriods, PeriodTile, PeriodTiles } from '$lib/page-data';
+import type { CategoriesPageData, CategoryPageData, LongerPeriods, PeriodTile, PeriodTiles, Tiled } from '$lib/page-data';
 import { PAGE_DATA_PATH } from '$lib/page-data';
 import { boomHeadline, times, yearlyGrowth } from '$lib/plugin-boom';
 import { families, modesText, placeDots, unpack } from '$lib/themes';
@@ -1694,6 +1694,27 @@ const KIND_TONES = [
 	'#92400e',
 	'#4338ca'
 ];
+/** Categories by how many plugins each has, in the colors of the page */
+const kindTiles = (categories: Array<{ id: string; name: string; value: number } & Tiled>) =>
+	onPage(
+		pageTiles(
+			categories.map((tile) => ({ ...tile, note: formatCount(tile.value), change: null })),
+			'flat',
+			{ tones: KIND_TONES }
+		),
+		treemap(
+			categories.map(({ id, name, value }) => ({
+				id,
+				name,
+				value,
+				note: formatCount(value),
+				change: null
+			})),
+			{
+				tones: ['#1d5fb0', '#9a4a1c', '#0b7a64', '#8a6410', '#94406a', '#1c7c31', '#6152b8', '#9c3f41']
+			}
+		)
+	);
 const kinds: Maker = async (asked) => {
 	const { categories, added, dataDate } = await openNew(asked);
 	return {
@@ -1705,25 +1726,7 @@ const kinds: Maker = async (asked) => {
 			told: `${plural(added, 'new plugin')}, sized by how many each category got`
 		},
 		corner: through(dataDate),
-		chart: onPage(
-			pageTiles(
-				categories.map((tile) => ({ ...tile, note: formatCount(tile.value), change: null })),
-				'flat',
-				{ tones: KIND_TONES }
-			),
-			treemap(
-				categories.map(({ id, name, value }) => ({
-					id,
-					name,
-					value,
-					note: formatCount(value),
-					change: null
-				})),
-				{
-					tones: ['#1d5fb0', '#9a4a1c', '#0b7a64', '#8a6410', '#94406a', '#1c7c31', '#6152b8', '#9c3f41']
-				}
-			)
-		)
+		chart: kindTiles(categories)
 	};
 };
 const arrivals: Maker = async (asked) => {
@@ -2340,6 +2343,21 @@ const unlistedPage: Maker = async ({ fetch }) => {
 	};
 };
 
+const unlistedKinds: Maker = async ({ fetch }) => {
+	const { categories, plugins, checkedAt } = await loadUnlisted(fetch);
+	return {
+		title: `What the plugins outside Obsidian's store are for`,
+		line: `Sized by the number of plugins in each category`,
+		stat: {
+			value: formatCount(plugins.length),
+			label: 'plugins',
+			told: `${plural(plugins.length, 'plugin')}, sized by how many each category has`
+		},
+		corner: through(checkedAt),
+		chart: kindTiles(categories)
+	};
+};
+
 /* Themes by color */
 
 const themesPage: Maker = async ({ fetch, ids: [color] }) => {
@@ -2721,7 +2739,7 @@ const PAGES: Array<[page: RegExp, own: Maker, charts?: Record<string, Maker>]> =
 	[/^\/plugins$/, skyPage, { sky: skyPage }],
 	[/^\/categories$/, categoriesPage, { map: categoriesPage, growth: categoryGrowth }],
 	[/^\/makers$/, makersPage, { map: makersPage }],
-	[/^\/unlisted$/, unlistedPage, { stars: unlistedPage }],
+	[/^\/unlisted$/, unlistedPage, { kinds: unlistedKinds, stars: unlistedPage }],
 	[/^\/new$/, newPage, { newcomers, spread, kinds, weeks: arrivals }],
 	[/^\/updates$/, updatesPage, { waves: wavesCard }],
 	[/^\/departed$/, departedPage, { months: departedPage }],
