@@ -2,7 +2,7 @@
 import { AUTOMATIC_REVIEW_DATE } from '$lib/departed-plugins';
 import { formatCompact, formatCount } from '$lib/downloads/axis';
 import { skyHeight, type SkyData } from '$lib/downloads/sky';
-import { FULL, arrivalSpans, joinYears } from '$lib/downloads/sky-arrange';
+import { arrivalLevels, joinYears } from '$lib/downloads/sky-arrange';
 import { families, placeDots, type Family, type Theme } from '$lib/themes';
 import { px, type } from './charts';
 import { FAINT, INK, readable, text, textWidth, type Box } from './draw';
@@ -10,17 +10,13 @@ import { drawing, isChosen } from './drawing';
 
 const n = (value: number) => +value.toFixed(1);
 
-/** Colors that stay as they are in light mode, where the page keeps the night around the stars */
-const SKY = {
-	behind: '#09090c',
-	old: '#c7d2ff',
-	young: '#34d39a',
-	words: '#e4e4e8',
-	quiet: '#d4d4d9',
-	line: '#3f3f47'
-};
+/** Pale on the night sky and dark on the light one, as in PluginSky.svelte */
+const [OLD, YOUNG] = ['#c7d2ff', '#34d39a'];
 
-/** PluginSky.svelte, as it opens */
+/**
+ * PluginSky.svelte, as it opens. The page also names Relay and says below that this is because we make
+ * it. An embed has no room to say so, and names plugins only by their downloads.
+ */
 export function pageSky({
 	heights,
 	count,
@@ -51,7 +47,7 @@ export function pageSky({
 		const large: string[] = [];
 		const glows: string[] = [];
 		for (const at of [...ranked].reverse()) {
-			const [r, color] = [size(at), at >= reviewed ? SKY.young : drawing.focus ? SKY.quiet : SKY.old];
+			const [r, color] = [size(at), at >= reviewed ? YOUNG : drawing.focus ? FAINT : OLD];
 			const light = 0.5 + 0.5 * heights[at];
 			if (heights[at] > 0.72)
 				glows.push(
@@ -80,7 +76,7 @@ export function pageSky({
 		const [old, young] = [ranked.filter((at) => at < reviewed), ranked.filter((at) => at >= reviewed)];
 		const chosen = ranked.filter((at) => isChosen(names[at] ?? '', ids[at]));
 		const turns = old.slice(0, 60).flatMap((at, i) => [at, ...young.slice(i, i + 1)]);
-		const bright = ranked.filter((at) => size(at) > px(1.4));
+		const bright = ranked.filter((at) => size(at) > px(2.4));
 		const taken: Array<{ from: number; to: number; y: number }> = [];
 		const words: string[] = [];
 		for (const at of new Set([...chosen, ...turns])) {
@@ -111,7 +107,7 @@ export function pageSky({
 			words.push(
 				text(from, y(at) + small * 0.35, name, {
 					size: small,
-					fill: chosen.includes(at) ? '#fffffe' : SKY.words,
+					fill: chosen.includes(at) ? INK : INK,
 					weight: chosen.includes(at) ? 'Bold' : 'Medium'
 				})
 			);
@@ -135,7 +131,7 @@ export function pageSky({
 			.map((line) =>
 				text(left + width - 8, plot.y + (1 - skyHeight(line, top)) * plot.height + small * 0.35, formatCompact(line), {
 					size: small,
-					fill: SKY.quiet,
+					fill: FAINT,
 					anchor: 'end'
 				})
 			);
@@ -143,7 +139,7 @@ export function pageSky({
 		const widthOf = (label: string) => textWidth(label, small) + px(12);
 		const at = (share: number) => plot.x + share * plot.width;
 		const spans = joinYears(
-			arrivalSpans({ count, reviewed, reviewDate: AUTOMATIC_REVIEW_DATE, years, arrived: null }, FULL),
+			arrivalLevels({ count, reviewed, reviewDate: AUTOMATIC_REVIEW_DATE, years, arrived: null })[0],
 			at,
 			widthOf
 		);
@@ -153,18 +149,17 @@ export function pageSky({
 			if (start + widthOf(span.label) > edge) return '';
 			edge = start;
 			return (
-				`<path d="M${n(start)} ${n(floor)}v${n(foot)}" stroke="${span.green ? SKY.young : SKY.line}" stroke-width="1.4"/>` +
-				text(start + px(6), floor + foot * 0.66, span.label, { size: small, fill: span.green ? SKY.young : SKY.quiet })
+				`<path d="M${n(start)} ${n(floor)}v${n(foot)}" stroke="${span.green ? YOUNG : INK}" stroke-opacity="${span.green ? 1 : 0.3}" stroke-width="1.4"/>` +
+				text(start + px(6), floor + foot * 0.66, span.label, { size: small, fill: span.green ? YOUNG : FAINT })
 			);
 		});
 		return (
-			`<rect x="${left}" y="${n(box.y)}" width="${width}" height="${n(box.height)}" rx="${n(px(12))}" fill="${SKY.behind}"/>` +
 			paths.join('') +
 			glows.join('') +
 			large.join('') +
 			scale.join('') +
 			words.join('') +
-			`<path d="M${left} ${n(floor)}h${width}" stroke="${SKY.line}" stroke-width="1.4"/>` +
+			`<path d="M${left} ${n(floor)}h${width}" stroke="${INK}" stroke-opacity="0.25" stroke-width="1.4"/>` +
 			labels.join('')
 		);
 	};

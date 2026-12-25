@@ -24,11 +24,13 @@ export interface Span {
 	/** Where the label stands */
 	x: number;
 	label: string;
+	/** Stands in for the label where that has no room */
+	short?: string;
 	x0: number;
 	x1: number;
 	/** What the plugins in it have in common, after "plugins" */
 	what: string;
-	/** Set for a part too small to open any further */
+	/** Set for a part that can't be opened, because there is nothing smaller in it */
 	plain?: boolean;
 	green?: boolean;
 	/** The first and last year in it, for the parts that are years */
@@ -165,7 +167,7 @@ interface Arrivals {
 	arrived: string[] | null;
 }
 
-function cut(count: number, starts: Array<Pick<Span, 'label' | 'what' | 'plain' | 'green' | 'year'> & { at: number }>): Span[] {
+function cut(count: number, starts: Array<Pick<Span, 'label' | 'short' | 'what' | 'plain' | 'green' | 'year'> & { at: number }>): Span[] {
 	return starts.map(({ at, ...rest }, i) => ({
 		...rest,
 		x: arrivalX(at, count),
@@ -174,8 +176,8 @@ function cut(count: number, starts: Array<Pick<Span, 'label' | 'what' | 'plain' 
 	}));
 }
 
-/** The years, and in a closer view the months or days, in which plugins arrived */
-export function arrivalSpans({ count, reviewed, reviewDate, years, arrived }: Arrivals, view: View): Span[] {
+/** The years in which plugins arrived, then the months, and last the days */
+export function arrivalLevels({ count, reviewed, reviewDate, years, arrived }: Arrivals): Span[][] {
 	const wide = cut(
 		count,
 		[
@@ -200,28 +202,53 @@ export function arrivalSpans({ count, reviewed, reviewDate, years, arrived }: Ar
 				: [])
 		].sort((a, b) => a.at - b.at)
 	);
-	const inside = (span: Span) => span.x1 > view.x0 + 1e-6 && span.x0 < view.x1 - 1e-6;
-	if (!arrived || wide.filter(inside).length > 1) return wide;
+	if (!arrived) return [wide];
 	const starts = (length: number) =>
 		arrived.flatMap((day, at) => (at === 0 || day.slice(0, length) !== arrived[at - 1].slice(0, length) ? [at] : []));
-	const months = cut(
-		count,
-		starts(7).map((at) => ({
-			at,
-			label: formatDate(arrived[at], { month: 'short' }),
-			what: `arrived in ${formatDate(arrived[at], { month: 'long', year: 'numeric' })}`
-		}))
-	);
-	if (months.filter(inside).length > 1) return months;
-	return cut(
-		count,
-		starts(10).map((at) => ({
-			at,
-			label: formatDate(arrived[at], { month: 'short', day: 'numeric' }),
-			what: `arrived on ${longDate(arrived[at])}`,
-			plain: true
-		}))
-	);
+	const months = starts(7).map((at, i, all) => ({
+		at,
+		// The first month of a year says which year it is, because the picture can slide from one to the next
+		label: formatDate(
+			arrived[at],
+			i && arrived[all[i - 1]].slice(0, 4) === arrived[at].slice(0, 4)
+				? { month: 'short' }
+				: { month: 'short', year: 'numeric' }
+		),
+		short: formatDate(arrived[at], { month: 'short' }),
+		what: `arrived in ${formatDate(arrived[at], { month: 'long', year: 'numeric' })}`
+	}));
+	const days = starts(10).map((at) => ({
+		at,
+		label: formatDate(arrived[at], { month: 'short', day: 'numeric' }),
+		what: `arrived on ${longDate(arrived[at])}`
+	}));
+	return [wide, cut(count, months), cut(count, days)];
+}
+
+const isIn = (span: Span, view: View) => span.x1 > view.x0 + 1e-6 && span.x0 < view.x1 - 1e-6;
+
+/**
+ * The smallest parts that a view has room for, `most` of them, or else ones that at least divide
+ * it, so that there is always a smaller part to open
+ */
+export function levelIn(levels: Span[][], view: View, most: number): Span[] {
+	if (isFull(view)) return levels[0];
+	const inside = levels.map((spans) => spans.filter((span) => isIn(span, view)).length);
+	for (let level = levels.length - 1; level > 0; level--)
+		if (inside[level] > 1 && inside[level] <= most) return levels[level];
+	return levels[inside.findIndex((number) => number > 1)] ?? levels[levels.length - 1];
+}
+
+/** The smallest part that holds a view and is clearly larger, to zoom out to */
+export function around(levels: Span[][], view: View): { parts: Span[]; at: number } | null {
+	const size = view.x1 - view.x0;
+	for (const parts of [...levels].reverse()) {
+		const at = parts.findIndex(
+			({ x0, x1 }) => x0 <= view.x0 + 0.02 * size && x1 >= view.x1 - 0.02 * size && x1 - x0 > 1.4 * size
+		);
+		if (at >= 0) return { parts, at };
+	}
+	return null;
 }
 
 /**
@@ -319,20 +346,39 @@ export function valueSpans(arrangement: 'updated' | 'stars' | 'versions', more: 
 					: next - 1 === value
 						? `have ${counted(value, unit)}`
 						: `have ${formatCount(value)} to ${formatCount(next - 1)} ${unit}s`,
-			plain: near
+			plain: near && next !== undefined && next - 1 === value
 		};
 	});
 }
 
-/** A view of the given width around a point, kept inside the picture */
-export function zoomed(view: View, factor: number, x: number, y: number): View {
+/** A closer or wider view that keeps a point where it is, inside the picture. `least` is the closest. */
+export function zoomed(view: View, factor: number, x: number, y: number, least = 0.004): View {
 	const scale = (from: number, to: number, share: number) => {
-		const size = Math.min(1, Math.max(0.004, (to - from) * factor));
+		const size = Math.min(1, Math.max(least, (to - from) * factor));
 		const start = Math.min(1 - size, Math.max(0, from + share * (to - from) - share * size));
 		return [start, start + size];
 	};
 	const [x0, x1] = scale(view.x0, view.x1, x);
 	const [y0, y1] = scale(view.y0, view.y1, y);
+	return { x0, x1, y0, y1 };
+}
+
+/** The same view moved along, but not past the end of the picture */
+export function slid(view: View, right: number, up: number): View {
+	const x = Math.min(Math.max(right, Math.min(0, -view.x0)), Math.max(0, 1 - view.x1));
+	const y = Math.min(Math.max(up, Math.min(0, -view.y0)), Math.max(0, 1 - view.y1));
+	return { x0: view.x0 + x, x1: view.x1 + x, y0: view.y0 + y, y1: view.y1 + y };
+}
+
+/** On the way from one view to another, where every moment zooms by the same factor */
+export function between(from: View, to: View, share: number): View {
+	const way = (a0: number, a1: number, b0: number, b1: number) => {
+		const [a, b] = [a1 - a0, b1 - b0];
+		const done = Math.abs(b / a - 1) < 1e-3 ? share : (a * (b / a) ** share - a) / (b - a);
+		return [a0 + (b0 - a0) * done, a1 + (b1 - a1) * done];
+	};
+	const [x0, x1] = way(from.x0, from.x1, to.x0, to.x1);
+	const [y0, y1] = way(from.y0, from.y1, to.y0, to.y1);
 	return { x0, x1, y0, y1 };
 }
 

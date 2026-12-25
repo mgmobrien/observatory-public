@@ -54,6 +54,7 @@ Don't write new pointer code. `src/lib/downloads/pointing.ts` handles the mouse,
 - Fade marks with `transition-[fill-opacity,stroke-opacity]`, never `transition-opacity`. The charts are stretched to fit, and while a mark's whole opacity changes, browsers draw it as a blurred block without its line.
 - When the marks don't stand in a row, as in the sky at the top of `/plugins`, give the `pointing` action a `find` that says which one is at a point.
 - The sky is drawn on a canvas, because 12,000 elements would make the page slow. The page holds only the heights (24 KB), and the names (195 KB compressed) are fetched the first time someone points at it.
+- **With a mouse, the box is only information.** The mark itself is the link, and nothing in the box looks like one, because it is gone before a mouse gets there. After a tap on the sky at the top of `/plugins`, the whole box is the link, since a finger can't hit the same small dot twice. Set `href` in the text of the tip for that.
 - On a phone, the first tap shows the value and the second one follows the link. Marks that already show their name and number, such as the bars of a short list, follow the link on the first tap.
 - `#downloads-2026-08-18` at the end of a plugin page's address marks that week in its main chart. Make it with `weekLink`.
 - Charts that repeat in a long list are `listed`: the keyboard skips them, since a stop at each of 50 lines would be in the way. The name beside them has to lead to a page with the same numbers.
@@ -67,6 +68,15 @@ The homepage's "Fastest growing" compares a typical week in the period, the medi
 - The rise has to last: the typical week and the newest one are both at least 5% above the period before. An average would let one short spike lead the list, and one jump or a wave that is over doesn't count.
 - Days without a count are left out of both periods, as everywhere. A correction by Obsidian is one jump, so it hardly moves the median.
 - The gray line shows all plugins of the category together, so that a rise can be told apart from one that everybody had.
+
+### Growth and new plugins over all time
+
+All time has no period before it, and over all time every plugin was new once. So the two views ask something slightly different there.
+
+- **Fastest growing** compares a typical week in a plugin's first three months in our records with one in the last three. The rise has to last, by the same rule as above. A plugin needs 100 downloads a week at the start, also among all plugins, because Obsidian was small when the oldest ones began. Points are averages of four weeks, since single weeks jump with every new version. There is no gray line: all plugins together mostly grew because there are more of them.
+- **New plugins** compares how plugins started: downloads in the first three months, each line from the plugin's own first day. The most downloaded of all plugins that were ever new would only repeat "Most downloaded". A plugin that got more than a quarter of those downloads, and at least 1,000, on one day is left out, because that is a jump in the counts.
+- When one new plugin has more than three times the downloads of the next, in any period, the scale fits the others. Its line leaves the chart at the top, and a label there says how far it goes (`offScale`). Otherwise the other lines lie flat along the bottom.
+- The list of categories shows total downloads beside "Fastest growing", because categories grew mostly by getting more plugins.
 
 ## Where a plugin page leads
 
@@ -112,7 +122,10 @@ The sky on `/plugins` shows the same dots in five arrangements, and they glide f
 - **Tried and left out:** arrival against the latest version, where most dots lie on one line, and the hour and weekday of releases, which mostly shows the time zones of makers. Open issues, forks and contributors mostly repeat downloads or are nearly always 0 or 1.
 - **Stars are not known for every plugin yet.** The nightly update asks GitHub about more each night. Until then the page says how many it knows, and leaves the others out of that arrangement.
 - **A plugin that moved to another repository** has the stars and versions of the new one only.
-- **Zooming** works by a click on a label, a box drawn with the mouse, and a pinch. A plain scroll always moves the page.
+- **Moving works as on a map.** Plus and minus, a pinch, a double click or a click on a date zoom in, down to a single day. Once closer, dragging moves the picture. In the whole picture, where there is nowhere to move to, the same drag draws a box to zoom to, and with Shift it does so everywhere. A plain scroll always moves the page, and so does a finger going up or down.
+- **The dates belong to the picture.** They slide and spread with the dots, and each one zooms to its year, month or day. Zooming out goes back the same way.
+- **The scale of downloads stays the same in Arrival** however close the view is, so a plugin keeps its height while the picture moves sideways.
+- **It has a light and a dark version.** On light, dots get stronger where they would glow brighter on dark, so the text says "larger", never "brighter".
 - **While dots move,** the small ones are set as single pixels, because 12,000 circles for each frame are too much for a phone.
 - **Relay has its name in every view of the sky that names plugins.** By its downloads it would rarely get one. The text below the picture says that it is there because we make it. The name itself carries no mark. It takes no other plugin's turn, though a name right beside it can give way. The other plugins get names by the same rule for all.
 - `page-data/sky-more.json` (66 KB compressed) is fetched with the names, never with the page.

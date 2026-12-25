@@ -23,6 +23,8 @@ export const LIGHT: Palette = {
 		'#71717b': '#71717a',
 		'#71717c': '#71717a',
 		'#71717d': '#a1a1aa',
+		'#c7d2ff': '#4338ca',
+		'#34d39a': '#047857',
 		'#08090e': '#ffffff',
 		'#fffffe': '#ffffff',
 		// Tiles by their change, and the words on them

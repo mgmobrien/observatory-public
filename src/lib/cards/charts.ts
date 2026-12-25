@@ -1,6 +1,6 @@
 /** The charts of link pictures. They show the same numbers as the ones on the pages, with fewer words. */
 import { bridge, outline, placeLabel, stack, type Band, type Layer } from '$lib/bands';
-import { dateTicks, formatCompact, formatCount, formatDate, valueTicks } from '$lib/downloads/axis';
+import { dateTicks, formatCompact, formatCount, formatDate, valueTicks, type DateTick } from '$lib/downloads/axis';
 import { toDate, toDay } from '$lib/downloads/series';
 import type { TilePlace } from '$lib/page-data';
 import { FADED, drawing, fading, isChosen, tint } from './drawing';
@@ -55,13 +55,16 @@ export const DATES = 50;
 export interface DateSpan {
 	from: string;
 	to: string;
+	/** For an axis that counts something other than dates: its marks, and what to call a point */
+	ticks?: DateTick[];
+	name?: (date: string) => string;
 }
 
 /** Dates along the bottom, spread so that none touch */
-function dateAxis({ from, to }: DateSpan, plot: Box): string {
+function dateAxis({ from, to, ticks = dateTicks(from, to) }: DateSpan, plot: Box): string {
 	const span = Math.max(1, toDay(to) - toDay(from));
 	let edge = -Infinity;
-	return dateTicks(from, to)
+	return ticks
 		.map(({ date, label }) => {
 			const width = textWidth(label, type(23));
 			const x = plot.x + ((toDay(date) - toDay(from)) / span) * plot.width;
@@ -135,7 +138,7 @@ export interface Frame {
 export function frameOf(
 	plot: Box,
 	count: number,
-	{ from, to }: DateSpan,
+	{ from, to, ticks: marks = dateTicks(from, to) }: DateSpan,
 	{
 		split = false,
 		edges = false,
@@ -151,7 +154,7 @@ export function frameOf(
 				label,
 				x: middle.x + (index / Math.max(1, count - 1)) * middle.width
 			}))
-		: dateTicks(from, to).map(({ date, label }) => ({
+		: marks.map(({ date, label }) => ({
 				date,
 				label,
 				x: middle.x + ((toDay(date) - toDay(from)) / span) * middle.width
@@ -182,11 +185,13 @@ export function frameOf(
 }
 
 /** Unbroken stretches of a line, as points */
-export function stretches(values: Values, plot: Box, max: number, scale = (value: number) => value) {
+export function stretches(values: Values, plot: Box, max: number, scale = (value: number) => value, leaves = false) {
 	const found: Array<Array<[number, number]>> = [];
 	let open: Array<[number, number]> | null = null;
 	values.forEach((value, i) => {
-		if (value === null) {
+		const isAbove = (at: number) => values[at] == null || scale(values[at]!) > max;
+		// A line that leaves the chart at the top stops there, and doesn't run along its edge
+		if (value === null || (leaves && isAbove(i) && isAbove(i - 1) && isAbove(i + 1))) {
 			open = null;
 			return;
 		}
@@ -260,7 +265,7 @@ export const fade = (drawn: string, faded: boolean, to = FADED) =>
 /** Notes where every value stands, for a page that answers when someone points at it */
 export function track(
 	plot: Box,
-	{ from, to }: DateSpan,
+	{ from, to, name }: DateSpan,
 	all: Array<{ name: string; color: string; values: Values; format: (value: number) => string }>,
 	share: (value: number) => number,
 	headOf?: (index: number) => string
@@ -277,6 +282,7 @@ export function track(
 		heads: Array.from({ length: count }, (_, i) => {
 			if (headOf) return headOf(i);
 			const date = toDate(Math.round(toDay(from) + i * step));
+			if (name) return name(date);
 			return step > 25
 				? formatDate(date, { month: 'long', year: 'numeric' })
 				: `${step > 5 && step < 9 ? 'Week to ' : ''}${formatDate(date, { month: 'short', day: 'numeric', year: 'numeric' })}`;
@@ -320,12 +326,14 @@ export function lines(
 			round?: boolean;
 			/** What stands above the values of one step, in place of its date */
 			heads?: (index: number) => string;
+			/** The line that goes on above the chart, from which point, and how far */
+			leaves?: { id: string; at: number; reaches: number };
 		}
 	} = {}
 ) {
 	/** Thin lines with a key above them, or with names at their ends where only one line has a color */
 	const calmLines = (shown: NamedLine[], box: Box): string => {
-		const { headroom = 1.05, split, quiet, dashed, marked, edges, labels, round, heads } = page;
+		const { headroom = 1.05, split, quiet, dashed, marked, edges, labels, round, heads, leaves } = page;
 		const faded = fading(shown);
 		const highest = Math.max(
 			step,
@@ -384,7 +392,7 @@ export function lines(
 			.sort((a, b) => Number(!!a.main) - Number(!!b.main))
 			.map((line) =>
 				fade(
-					stretches(line.values, middle, max, scale)
+					stretches(line.values, middle, max, scale, top !== undefined)
 						.map((points) =>
 							stroke(`M${join(points)}`, line.color, drawing.focus ? (line.main ? 3.6 : 1.8) : px(line.width ?? 2))
 						)
@@ -411,6 +419,19 @@ export function lines(
 						});
 					})
 					.join('');
+		const leaver = leaves && shown.find(({ id }) => id === leaves.id);
+		const beyond = () => {
+			const x = middle.x + (leaves!.at / Math.max(1, count - 1)) * middle.width;
+			const right = leaves!.at < count / 2;
+			const small = type(22);
+			const far = ` to ${formatCompact(leaves!.reaches)} ↑`;
+			const words = `${shorten(leaver!.name, plot.width * 0.45 - textWidth(far, small), small)}${far}`;
+			const from = right ? x + px(10) : x - px(24) - textWidth(words, small);
+			return (
+				`<circle cx="${n(from + px(4))}" cy="${n(plot.y + small * 0.75)}" r="${n(px(4))}" fill="${leaver!.color}"/>` +
+				text(from + px(14), plot.y + small * 1.1, words, { size: small })
+			);
+		};
 		const halves = (split ?? [])
 			.map((words, i) =>
 				text(plot.x + (i * plot.width) / 2 + (i ? 12 : 0), plot.y - 12, words, {
@@ -419,7 +440,7 @@ export function lines(
 				})
 			)
 			.join('');
-		return `${key ? placeKey(keyed, box, '', round) : ''}${halves}${under}${scaleLines(marks, max, plot)}${guides}${gray}${drawn}${over}${words}`;
+		return `${key ? placeKey(keyed, box, '', round) : ''}${halves}${under}${scaleLines(marks, max, plot)}${guides}${gray}${drawn}${over}${words}${leaver ? beyond() : ''}`;
 	};
 	return (box: Box): string => {
 		const shown = focused(all.filter(({ values }) => values.some((value) => value !== null))).map((line, i) => ({
@@ -462,7 +483,7 @@ export function lines(
 		);
 		const drawn = order
 			.map((line) => {
-				const paths = stretches(line.values, plot, max, scale)
+				const paths = stretches(line.values, plot, max, scale, top !== undefined)
 					.map((points) => stroke(`M${join(points)}`, line.color, strong(line) ? 7 : 4.5))
 					.join('');
 				return fade(paths, faded(line));
@@ -474,7 +495,9 @@ export function lines(
 		const ends = shown
 			.map((line) => {
 				const last = line.values.findLast((value) => value !== null)!;
-				const at = line.values.lastIndexOf(last) / Math.max(1, line.values.length - 1);
+				// Where the line leaves the chart at the top, if it does
+				const above = scale(last) > max ? line.values.findIndex((value) => value !== null && scale(value) > max) : -1;
+				const at = (above < 0 ? line.values.lastIndexOf(last) : above) / Math.max(1, line.values.length - 1);
 				return {
 					line,
 					at: plot.x + at * plot.width,

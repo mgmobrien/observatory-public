@@ -120,25 +120,58 @@ test('a badge is only for the winner', async ({ request }) => {
 	expect((await request.get(`/badge/${winner.id}/nonsense.svg`)).status()).toBe(404);
 });
 
-test('a badge is copied with a link to its award', async ({ page }) => {
+test('a badge is copied with a link to its award', async ({ page, context }) => {
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 	await page.goto(`/awards/${saved.month}/${award.id}`, { waitUntil: 'networkidle' });
-	const code = page.getByLabel('the badge for your README', { exact: true });
-	await expect(code).toHaveText(/^<p align="center"><a .*<picture>.*look=laurel.*<\/p>$/);
+	const copy = page.getByRole('button', { name: 'Copy code' });
+	// People who come to see the award see no choices, and nothing else on the page to share
+	await expect(copy).toBeHidden();
+	await expect(page.getByRole('button', { name: /share/i })).toHaveCount(1);
+	await page.getByRole('button', { name: 'Share badge' }).click();
+	const copied = async () => {
+		await copy.click();
+		await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+		return page.evaluate(() => navigator.clipboard.readText());
+	};
+	expect(await copied()).toMatch(/^<p align="center"><a .*<picture>.*look=laurel.*<\/p>$/);
 	await page.getByRole('button', { name: 'Black', exact: true }).click();
 	await page.getByRole('button', { name: 'Small', exact: true }).click();
-	await expect(code).toHaveText(
-		`<a href="https://observatory.md/awards/${saved.month}/${award.id}"><img alt="${winnerTitle(award, saved.month)}" src="https://observatory.md/badge/${winner.id}/${saved.month}-${award.id}.svg?look=slim&theme=light"></a>`
-	);
+	const small = (choice: string) =>
+		`<a href="https://observatory.md/awards/${saved.month}/${award.id}"><img alt="${winnerTitle(award, saved.month)}" src="https://observatory.md/badge/${winner.id}/${saved.month}-${award.id}.svg?look=slim&${choice}"></a>`;
+	expect(await copied()).toBe(small('theme=light'));
+	await page.getByLabel('Any color').fill('#c2410c');
 	const shown = page.getByTestId('badge').getByRole('img');
+	await expect(shown).toHaveAttribute('src', /color=c2410c$/);
+	expect(await copied()).toBe(small('color=c2410c'));
 	await expect(shown).toHaveJSProperty('complete', true);
 	expect(await shown.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(100);
 });
 
-test('a badge can be downloaded as a transparent picture', async ({ page }) => {
+test('a badge comes in any color, and a wrong one gives the usual badge', async ({ request }) => {
+	const badge = async (query: string) =>
+		(await request.get(`/badge/${winner.id}/${saved.month}-${award.id}.svg?${query}`)).text();
+	for (const look of ['laurel', 'slim']) {
+		const colored = await badge(`look=${look}&color=C2410C`);
+		expect(colored).toContain('#c2410c');
+		expect(colored).not.toMatch(/#(000000|ffffff)/);
+		const usual = await badge(`look=${look}&theme=light`);
+		for (const wrong of ['red', '%22%3E%3Cscript%3E', 'c2410', ''])
+			expect(await badge(`look=${look}&theme=light&color=${wrong}`)).toBe(usual);
+	}
+});
+
+test('a link to the badge opens its choices', async ({ page }) => {
+	await page.goto(`/awards/${saved.month}/${award.id}#badge`);
+	await expect(page.getByRole('button', { name: 'Copy code' })).toBeVisible();
+});
+
+test('a badge can be saved as a transparent picture', async ({ page }) => {
 	await page.goto(`/awards/${saved.month}/${award.id}`, { waitUntil: 'networkidle' });
+	await page.getByRole('button', { name: 'Share badge' }).click();
+	await page.getByRole('button', { name: 'White', exact: true }).click();
 	const [file] = await Promise.all([
 		page.waitForEvent('download'),
-		page.getByRole('button', { name: 'White PNG' }).click()
+		page.getByRole('button', { name: 'Save picture' }).click()
 	]);
 	expect(file.suggestedFilename()).toBe(`${winner.id}-${saved.month}-${award.id}-laurel-white.png`);
 	const png = fs.readFileSync(await file.path());
@@ -171,7 +204,7 @@ test('the page ranks the plugins and names the winner in the badge', async ({ pa
 	const rows = page.getByRole('region', { name: /most downloaded in/ }).getByRole('listitem');
 	await expect(rows).toHaveCount(award.places.length);
 	await expect(rows.first()).toContainText(winner.name);
-	await expect(page.getByTestId('badge').locator(`img[alt^="${winner.name}: "]`)).toHaveCount(1);
+	await expect(page.getByTestId('badge').getByRole('img', { name: `${winner.name}: ` })).toHaveCount(1);
 });
 
 test('a field without an award leads to its month', async ({ page }) => {
