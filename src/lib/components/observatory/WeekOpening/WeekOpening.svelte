@@ -180,7 +180,7 @@
 	<h2 id="changes" class="text-2xl font-semibold tracking-tight">What changed this week</h2>
 	<p class="mt-1 text-muted-foreground">
 		<time datetime={week.start}>{monthDay(week.start)}</time> to
-		<time datetime={week.end}>{monthDay(week.end)}</time>. Downloads include updates.
+		<time datetime={week.end}>{monthDay(week.end)}</time>, with updates included in the downloads
 	</p>
 	<div class="mt-5 grid gap-x-10 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
 		{#each lists as { title, href, more, rows } (title)}

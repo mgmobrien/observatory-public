@@ -33,7 +33,7 @@
 			body: JSON.stringify(body ?? {})
 		}).catch(() => null);
 		if (response?.ok) return true;
-		view.say((await response?.json().catch(() => null))?.message ?? "That didn't work. Please try again");
+		view.say((await response?.json().catch(() => null))?.message ?? "That didn't work, so please try again");
 		return false;
 	}
 

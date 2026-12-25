@@ -336,7 +336,7 @@
 	<p class="mt-6 max-w-3xl text-sm text-muted-foreground">
 		This page covers the plugins whose code belongs to the GitHub account {login}, so work under another
 		account is missing. Download counts run to {longDate(maker.dataDate)}{#if maker.checkedAt}, and GitHub was
-			checked on {longDate(maker.checkedAt)}{/if}. Something wrong?
-		<a class="text-link" href="https://system3.md/contact">Tell us</a>.
+			checked on {longDate(maker.checkedAt)}{/if}. Please
+		<a class="text-link" href="https://system3.md/contact">tell us</a> if something is wrong.
 	</p>
 </div>

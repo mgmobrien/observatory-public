@@ -311,7 +311,7 @@
 	</div>
 	{#if failed}
 		<p role="alert" class="mt-3 text-sm text-destructive">
-			That didn't load. Pick it again to retry.
+			That didn't load, so please pick it again.
 		</p>
 	{/if}
 

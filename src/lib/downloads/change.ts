@@ -104,15 +104,15 @@ export function typicalChange(weeks: Array<Comparison | null>): TypicalChange | 
 	};
 }
 
-/** "Most plugins are down this week. The typical one fell 5%." */
+/** "Most plugins are down this week, and the typical one fell 5%." */
 export function typicalText({ change, up, down, plugins }: TypicalChange, when = 'this week'): string {
 	const most = Math.max(up, down) > 0.55 * plugins;
 	const direction = !most
-		? `About as many plugins are up as down ${when}.`
-		: `Most plugins are ${up > down ? 'up' : 'down'} ${when}.`;
+		? `About as many plugins are up as down ${when}`
+		: `Most plugins are ${up > down ? 'up' : 'down'} ${when}`;
 	const percent = Math.round(change * 100);
 	const typical = !percent
-		? 'The typical one barely changed.'
-		: `The typical one ${percent > 0 ? 'rose' : 'fell'} ${Math.abs(percent)}%.`;
-	return `${direction} ${typical}`;
+		? 'and the typical one barely changed.'
+		: `and the typical one ${percent > 0 ? 'rose' : 'fell'} ${Math.abs(percent)}%.`;
+	return `${direction}, ${typical}`;
 }

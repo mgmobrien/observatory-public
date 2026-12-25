@@ -29,7 +29,7 @@ test('a subcategory is titled with those words and links to its guide', async ({
 test('the description of a plugin opens with what it does', async ({ page }) => {
 	await page.goto('/plugins/dataview');
 	const description = page.locator('meta[name="description"]');
-	await expect(description).toHaveAttribute('content', /^Treats your vault .* downloads\. See its history/);
+	await expect(description).toHaveAttribute('content', /^Treats your vault .* See its history of [\d,]+ downloads/);
 	await page.goto('/plugins/rss-dashboard');
 	await expect(description).toHaveAttribute('content', /^Collects RSS feeds/);
 });

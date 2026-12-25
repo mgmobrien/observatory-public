@@ -141,8 +141,8 @@ function explorerLines({ plugins, periods }: ExplorerData): string[] {
 			const list = arrived.lines.map(({ id, value }) => `${named(id)} ${count(value)}`);
 			lines.push(
 				isAll
-					? `Biggest starts among ${count(arrived.compared!)} plugins that arrived since our records began, by downloads in their first three months: ${list.join('; ')}. Plugins whose count jumped on a single day are left out.`
-					: `${count(arrived.count)} new plugins in ${PERIODS[range]}. The most downloaded of them: ${list.join('; ')}.`
+					? `The biggest starts among the ${count(arrived.compared!)} plugins that arrived since our records began, by downloads in their first three months and leaving out plugins whose count jumped on a single day, are ${list.join('; ')}.`
+					: `${count(arrived.count)} new plugins in ${PERIODS[range]}, the most downloaded of them being ${list.join('; ')}.`
 			);
 		}
 	}

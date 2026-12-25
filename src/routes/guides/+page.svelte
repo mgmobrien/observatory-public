@@ -18,8 +18,8 @@
 	<h1 class="text-3xl font-bold tracking-tight">Guides</h1>
 	<p class="mt-2 max-w-2xl text-muted-foreground">
 		Most guides compare the ways to do one job in Obsidian, say which we would start with and how
-		sure we are, and link to their sources. We haven't tested the plugins ourselves.
-		<a class="text-link" href="/how-we-make-this">How we make this</a>
+		sure we are, and link to their sources. We haven't tested the plugins ourselves, and we explain
+		<a class="text-link" href="/how-we-make-this">how we make this</a>.
 	</p>
 
 	{#each groups as group}

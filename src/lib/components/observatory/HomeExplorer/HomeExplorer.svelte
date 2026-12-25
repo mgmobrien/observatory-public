@@ -214,7 +214,7 @@
 		...(isAutomated ? [AUTOMATED_NOTE] : []),
 		...(range === 'all' || view === 'new' || days[0] > DIP.to ? [] : [DIP_NOTE]),
 		...(view === 'growing' && range === 'all'
-			? [`Our records begin on ${longDate(data.began)}. Plugins that are older than that start there.`]
+			? [`Our records begin on ${longDate(data.began)}, so plugins that are older than that start there.`]
 			: []),
 		...(isStarts ? ['Plugins that got more than a quarter of these downloads, and at least 1,000, on a single day are left out, because that is a jump in the counts.'] : []),
 		...(isStarts && lines.some(({ values }) => values[START_DAYS] === null)
@@ -262,7 +262,7 @@
 			const [first] = downloads;
 			if (!first) return 'Nothing here has been counted yet.';
 			const { name, since } = data.plugins[first.id];
-			if (range === 'all') return `${name} leads with ${formatCount(first.value)} downloads. We have counted it since ${monthYear(since)}.`;
+			if (range === 'all') return `${name} leads with ${formatCount(first.value)} downloads since we began counting it in ${monthYear(since)}.`;
 			const change = compareText(first.compared, false);
 			return `${name} leads with ${formatCount(first.value)} downloads ${during}${change ? `, ${change} ${change.includes('from') ? 'in' : change.startsWith('about') ? 'as' : 'on'} the ${length} before` : ''}.`;
 		}
@@ -272,12 +272,12 @@
 			if (range === 'all') {
 				const days = first.running.findLastIndex((value) => value !== null);
 				const start = days < START_DAYS ? `${days} days` : 'three months';
-				return `${data.plugins[first.id].name} was downloaded ${formatCount(first.value)} times in its first ${start}. That is the biggest start among the ${formatCount(added.compared!)} plugins compared here, which arrived since ${formatDate(data.began, { month: 'long', year: 'numeric' })}.`;
+				return `${data.plugins[first.id].name} was downloaded ${formatCount(first.value)} times in its first ${start}, the biggest start among the ${formatCount(added.compared!)} plugins compared here, which arrived since ${formatDate(data.began, { month: 'long', year: 'numeric' })}.`;
 			}
-			return `${formatCount(added.count)} ${added.count === 1 ? 'plugin' : 'plugins'} arrived ${during}. ${data.plugins[first.id].name} leads them with ${formatCount(first.value)} downloads so far.`;
+			return `${formatCount(added.count)} ${added.count === 1 ? 'plugin' : 'plugins'} arrived ${during}, and ${data.plugins[first.id].name} leads them with ${formatCount(first.value)} downloads so far.`;
 		}
 		const { floor, lines } = growing;
-		if (!lines.length) return `No plugin with at least ${floor} downloads a week kept growing here${during && ` ${during}`}. Try another period.`;
+		if (!lines.length) return `No plugin with at least ${floor} downloads a week kept growing here${during && ` ${during}`}, but another period may show some.`;
 		const [first] = lines;
 		if (range === 'all') {
 			return `${data.plugins[first.id].name} went from ${formatCount(first.before)} downloads in a typical week of its first three months to ${formatCount(first.now)} in the last three. This compares plugins that began with at least ${floor} a week, and leaves out rises that didn't last.`;
@@ -429,7 +429,7 @@
 					{/if}
 				</div>
 				<ChartFrame
-					label="Line chart: {title} {during}. The table below lists the same plugins."
+					label="Line chart: {title} {during}, with the same plugins in the table below"
 					{count}
 					{max}
 					valueLines={valueTicks(max, smallest)}

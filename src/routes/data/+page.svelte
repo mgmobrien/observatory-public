@@ -17,7 +17,7 @@
 			path: '/observatory/plugins/{id}.json',
 			example: '/observatory/plugins/dataview.json',
 			size: 'under 10 KB',
-			contents: 'Everything about one plugin. The fields are listed below.'
+			contents: 'Everything about one plugin, with the fields listed below.'
 		},
 		{
 			path: '/plugins/{id}.md',
@@ -117,7 +117,7 @@
 	const fields = [
 		[
 			'dataDate',
-			'The last day the file covers. Quote it with any number. For a departed plugin, it is the last day Obsidian counted it.'
+			'The last day the file covers, to quote with any number. For a departed plugin, it is the last day Obsidian counted it.'
 		],
 		[
 			'subcategories',
@@ -157,7 +157,7 @@
 			'daily',
 			'The last 30 days. total is cumulative and new is the change from the day before. Either is null when unknown, and new is also null on a day when Obsidian lowered the total.'
 		],
-		['monthly', 'The last total recorded in each month. The current month runs to dataDate. A month with no record is left out.']
+		['monthly', 'The last total recorded in each month, and up to dataDate in the current one. A month with no record is left out.']
 	];
 
 	// Google Dataset Search finds the data through this

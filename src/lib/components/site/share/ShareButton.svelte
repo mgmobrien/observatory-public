@@ -107,7 +107,7 @@
 			done = 'link';
 			problem = '';
 		} catch {
-			problem = 'Your browser didn’t allow copying. The link is below.';
+			problem = 'Your browser didn’t allow copying, so here is the link.';
 		}
 	}
 	async function copyPicture() {
@@ -121,7 +121,7 @@
 			done = 'picture';
 			problem = '';
 		} catch {
-			problem = 'The picture couldn’t be copied. Download it instead.';
+			problem = 'The picture couldn’t be copied, but you can download it.';
 		}
 	}
 	async function embed() {
@@ -130,7 +130,7 @@
 			close(false);
 			embedding = true;
 		} catch {
-			problem = 'That didn’t load. Check your connection and try again.';
+			problem = 'That didn’t load, so please check your connection and try again.';
 		}
 	}
 	async function shareSheet() {

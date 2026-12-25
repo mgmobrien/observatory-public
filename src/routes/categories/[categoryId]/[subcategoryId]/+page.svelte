@@ -12,12 +12,16 @@
 	import Words from '$lib/components/observatory/Subcategory/Words.svelte';
 	import SearchOrAsk from '$lib/components/observatory/SearchOrAsk/SearchOrAsk.svelte';
 	import { formatCount, formatDate, longDate } from '$lib/downloads/axis';
-	import { percentText } from '$lib/downloads/change';
 
 	export let data;
 
 	/** Few enough to put side by side in place of a list */
 	const FEW = 6;
+
+	const moreOrFewer = (change: number) => {
+		const percent = Math.round(change * 100);
+		return percent ? `${formatCount(Math.abs(percent))}% ${percent > 0 ? 'more' : 'fewer'}` : 'about as many';
+	};
 
 	$: ({ category, subcategory, dataDate, plugins, siblings } = data);
 	/** Plugins from the company behind this site, which the page says */
@@ -62,15 +66,19 @@
 			<p class="mt-2 text-pretty text-lg text-muted-foreground">{subcategory.description}</p>
 			<p class="mt-3 max-w-3xl text-pretty text-lg"><Words text={data.opening} /></p>
 			<p class="mt-1 text-sm text-muted-foreground">
-				{formatCount(data.count)} plugin{data.count === 1 ? '' : 's'}, part of
-				<a class="text-link" href="/categories/{category.id}">{category.name}</a>. Week to
+				{formatCount(data.count)} plugin{data.count === 1 ? '' : 's'} in
+				<a class="text-link" href="/categories/{category.id}">{category.name}</a>{data.change === null
+					? ', counted through'
+					: `, with ${moreOrFewer(data.change)} downloads in the week to`}
 				<time datetime={dataDate}>{longDate(dataDate)}</time>{data.change === null
 					? ''
-					: `, ${percentText(data.change)} on the week before`}
+					: Math.round(data.change * 100)
+						? ' than in the week before'
+						: ' as in the week before'}
 			</p>
 			{#if guide}
 				<p class="mt-3">
-					Not sure which to pick? Read our guide:
+					Our guide helps you choose:
 					<a class="text-link font-semibold" href="/guides/{guide.slug}">{guide.title}</a>
 				</p>
 			{/if}

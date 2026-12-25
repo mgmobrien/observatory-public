@@ -171,7 +171,7 @@ test('A year opens, leads to the next one and back', async ({ page }) => {
 	// Only what is in view can be read
 	await page.getByTestId('sky').focus();
 	await page.keyboard.press('End');
-	await expect(page.getByTestId('chart-tip')).toContainText(/Arrived [A-Z][a-z]+ \d+, 2024/);
+	await expect(page.getByTestId('chart-tip')).toContainText(/on the list since [A-Z][a-z]+ \d+, 2024/);
 	await section.getByRole('button', { name: 'Zoom out', exact: true }).click();
 	await expect(title).toContainText("in Obsidian's list arrived since May 2026");
 });
@@ -185,10 +185,10 @@ test('The plugins can be arranged in other ways', async ({ page }) => {
 	const arrange = section.getByRole('group', { name: 'Arrange the plugins by' });
 	const sky = page.getByTestId('sky');
 	for (const [name, finding, note] of [
-		['Latest version', /most downloaded plugins had no new version/, /Latest version [A-Z]/],
+		['Latest version', /most downloaded plugins had no new version/, /latest version on [A-Z]/],
 		['GitHub stars', /most stars on GitHub/, /[\d,]+ stars? on GitHub/],
 		['Number of versions', /versions or fewer/, /[\d,]+ versions? on GitHub/],
-		['Category', /is the largest cluster/, /Arrived .+\. [A-Z]/]
+		['Category', /is the largest cluster/, /on the list since .+, in [A-Z]/]
 	] as const) {
 		await arrange.getByRole('button', { name }).click();
 		await expect(title).toHaveText(finding);

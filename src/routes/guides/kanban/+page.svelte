@@ -338,7 +338,7 @@ kanban-plugin: board
 		</div>
 	</div>
 
-	<h2>Missing card order or swimlanes? Add one plugin to Bases</h2>
+	<h2>Add one plugin to Bases for card order and swimlanes</h2>
 	<p>
 		<a href="/plugins/kanban-bases-view">Kanban Bases View</a> is a separate board layout for Bases
 		with <a href={link.kbv}>swimlanes, column colours and manual card order</a>. Your cards remain

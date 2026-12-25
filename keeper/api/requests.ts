@@ -27,7 +27,7 @@ export async function POST(request: Request) {
 	} catch (err) {
 		// The message itself must not reach the log
 		console.error('Could not save a request:', err instanceof Error ? err.name : 'unknown error');
-		return refuse(503, 'The message could not be saved. Please try again later.');
+		return refuse(503, 'The message could not be saved, so please try again later.');
 	}
 	return json({ saved: true }, { status: 201, headers: { 'Cache-Control': 'no-store' } });
 }

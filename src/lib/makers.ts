@@ -699,7 +699,7 @@ export function makerMarkdown(maker: MakerPageData): string {
 			...(rank
 				? [`- Rank by downloads this week: ${rank.rank} of ${formatCount(rank.of)} makers of several plugins`]
 				: []),
-			`- Download counts through ${dataDate}. Downloads include updates, so they are not users.`
+			`- Download counts through ${dataDate}, which include updates, so they are not users.`
 		].join('\n')
 	];
 	const { profile } = maker;

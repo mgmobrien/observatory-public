@@ -239,7 +239,7 @@ Ben (…): QA needs a day.
 			<div class="panel">
 				<p class="heading">Document Comments: comments only</p>
 				<pre class="green">{documentSample}</pre>
-				<p>Inside the note, as HTML that Markdown readers hide. No suggested edits.</p>
+				<p>Inside the note, as HTML that Markdown readers hide, without suggested edits.</p>
 			</div>
 			<div class="panel">
 				<p class="heading">Track Changes: suggestions</p>

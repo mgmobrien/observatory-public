@@ -286,7 +286,7 @@
 		on:auxclick={(event) => recorder.pressed(event)}
 	>
 		{#if failed}
-			<p class="p-4 text-sm" role="status">Search isn't working right now. Please try again.</p>
+			<p class="p-4 text-sm" role="status">Search isn't working right now, so please try again.</p>
 		{:else if results}
 			{#if isAsked}
 				<AgentAnswer state={$asker} hasResults={items.length > 0} bind:isWritten on:retry={ask} />

@@ -45,8 +45,8 @@ export interface SearchResponse {
 /** Said above results that are not simply what was asked for */
 export const MATCH_NOTES: Partial<Record<MatchKind, string>> = {
 	spelling: 'These include plugins that match a similar spelling.',
-	some: 'No listed plugin matches every word. These match most of them.',
-	weak: 'Nothing really matches that. These plugins only share parts of words with it.'
+	some: 'No listed plugin matches every word, but these match most of them.',
+	weak: 'Nothing really matches that, and these plugins only share parts of words with it.'
 };
 
 /** Whether nothing found surely fits, so that asking is a better next step than any result */

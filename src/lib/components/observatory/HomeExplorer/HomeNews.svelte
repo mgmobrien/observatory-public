@@ -48,7 +48,7 @@
 	<section aria-labelledby="new-plugins" class="min-w-0">
 		<h2 id="new-plugins" class="text-xl font-semibold tracking-tight sm:text-2xl">New plugins</h2>
 		<p class="mb-3 mt-1 text-muted-foreground">
-			<a class="text-link font-medium" href="/new">{formatCount(added)} plugins</a> arrived this week. These
+			<a class="text-link font-medium" href="/new">{formatCount(added)} plugins</a> arrived this week, and these
 			have the most downloads.
 		</p>
 		<ul>

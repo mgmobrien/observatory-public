@@ -211,7 +211,7 @@ function headlineOf(
   if (use && listed)
     return use === 1
       ? `${using}, and also had a problem or a complaint.`
-      : `${using}. ${also}`;
+      : `${using}, and ${also.charAt(0).toLowerCase()}${also.slice(1)}`;
   if (use) return `${using}, and we found nobody who moved away.`;
   if (left) {
     const leaving = `${capital(persons(left))} moved away from ${name}`;

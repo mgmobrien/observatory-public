@@ -79,7 +79,7 @@ test.describe("Who uses it", () => {
     expect(
       who(2, { praise, knownProblems: [voice("Slow", ["b"])] })?.headline,
     ).toBe(
-      "Two people use Made Up or speak well of it. One of them also had a problem or a complaint.",
+      "Two people use Made Up or speak well of it, and one of them also had a problem or a complaint.",
     );
     const result = who(3, {
       praise,

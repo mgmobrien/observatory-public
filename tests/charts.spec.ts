@@ -342,10 +342,10 @@ test('Colors follow the size of a change, and the line beside them says what was
 	const weeks = (changes: number[]) =>
 		changes.map((change) => ({ value: 1000 * (1 + change), previous: 1000, skipped: 0 }));
 	const falling = typicalChange(weeks([...steady(40, -0.05), ...steady(20, 0.5)]))!;
-	expect(typicalText(falling)).toBe('Most plugins are down this week. The typical one fell 5%.');
+	expect(typicalText(falling)).toBe('Most plugins are down this week, and the typical one fell 5%.');
 	const even = typicalChange(weeks([...steady(30, -0.05), ...steady(30, 0.05)]))!;
 	expect(typicalText(even)).toBe(
-		'About as many plugins are up as down this week. The typical one barely changed.'
+		'About as many plugins are up as down this week, and the typical one barely changed.'
 	);
 	// Small plugins don't count, and a handful can't say what is typical
 	expect(typicalChange([...weeks(steady(49, 0.1)), { value: 90, previous: 10, skipped: 0 }])).toBeNull();
