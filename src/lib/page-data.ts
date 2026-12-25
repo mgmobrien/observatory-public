@@ -11,6 +11,7 @@
  *   static/observatory/page-data/directory.json           DirectoryPageData
  *   static/observatory/page-data/directory-opening.json   DirectoryPage (src/lib/directory-page.ts), /plugins as it opens
  *   static/observatory/page-data/category-leaders.json    Record<string, CategoryLeaders>, by category id
+ *   static/observatory/page-data/little-known.json        LittleKnown[] (src/lib/little-known.ts), for the moon
  *   static/observatory/page-data/leaders.json             LeadersPageData, the most downloaded of all plugins
  *   static/observatory/page-data/periods/{chart}.json     LongerPeriods, fetched when someone picks a longer period
  *   static/observatory/page-data/periods/category-lines.json  CategoryLines, fetched the same way

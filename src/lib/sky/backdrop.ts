@@ -15,6 +15,7 @@
  */
 
 import { daylight, placeOf } from './daylight';
+import type { MoonSpot } from './moon';
 import { along, dot, facing, MILKY_WAY_CENTER, MILKY_WAY_POLE, moonAt, overhead, readStars, satelliteAt, type Moon, type Path, type Stars, type Vector } from './heavens';
 
 /** Milliseconds between drawings. Nothing moves a visible distance in that time. */
@@ -31,6 +32,8 @@ const HIGH = 1.4;
 const MOON_RADIUS = 26;
 const PAGE_WIDTH = 1208;
 const MOON_MARGIN = 96;
+/** Milliseconds in which the moon turns once around after a click */
+const TURN = 1700;
 /** Square pixels of screen for each star, on a visit with the fewest */
 const ROOM_PER_STAR = 6500;
 /**
@@ -166,7 +169,8 @@ function startGlow(canvas: HTMLCanvasElement) {
 /**
  * Draws the sky into `root`, which is as high as the page and holds two canvases. Every visit starts from another sky.
  * `clock` gives milliseconds, `now` the visitor's date and time, `thin` the amount of cloud, and `read` a file
- * of static/sky, so that a preview can change them.
+ * of static/sky, so that a preview can change them. `placeMoon` and `lagged` hear where the moon stands and how far the
+ * sky lags behind the page, for the button on the moon.
  */
 export function startBackdrop(
 	root: HTMLElement,
@@ -174,7 +178,9 @@ export function startBackdrop(
 		clock = () => performance.now(),
 		now = () => new Date(),
 		thin = undefined as (() => number) | undefined,
-		read = (file: string) => fetch(`/sky/${file}`)
+		read = (file: string) => fetch(`/sky/${file}`),
+		placeMoon = (_spot: MoonSpot | null) => {},
+		lagged = (_pixels: number) => {}
 	} = {}
 ): Backdrop {
 	const [glowCanvas, starCanvas] = root.querySelectorAll('canvas');
@@ -199,6 +205,12 @@ export function startBackdrop(
 	let faceAsked = false;
 	/** The minute of the last picture of the moon */
 	let moonDrawn = 0;
+	/** All of the moon, for when it turns */
+	let map: Promise<ImageData | null> | undefined;
+	let surface: ImageData | null = null;
+	/** How far the moon has turned, in radians, while someone's click turns it */
+	let turned = 0;
+	let turning = 0;
 	/** Pixels of the star canvas in one of the page */
 	let scale = 1;
 	const station = root.appendChild(document.createElement('span'));
@@ -246,6 +258,44 @@ export function startBackdrop(
 			// Then the sky has no moon
 		}
 		starsDrawn = 0;
+		// With reduced motion no other drawing would follow
+		draw();
+	}
+
+	const fetchMap = () =>
+		(map ??= (async () => {
+			try {
+				const file = await read('moon-map.webp');
+				if (!file.ok) return null;
+				const picture = await createImageBitmap(await file.blob());
+				const flat = new OffscreenCanvas(picture.width, picture.height).getContext('2d')!;
+				flat.drawImage(picture, 0, 0);
+				return (surface = flat.getImageData(0, 0, picture.width, picture.height));
+			} catch {
+				return null;
+			}
+		})());
+
+	/** Its light and shadow stay where they are, and only the ground turns, as on the real moon */
+	async function turnMoon() {
+		if (still.matches || turning || !starlight || !(await fetchMap())) return;
+		const begun = performance.now();
+		await new Promise<void>((halfway) => {
+			const go = () => {
+				const share = min(1, (performance.now() - begun) / TURN);
+				turned = 2 * PI * share * share * (3 - 2 * share);
+				if (share >= 0.5) halfway();
+				if (share === 1 || !page.classList.contains('dark')) return end();
+				drawMoon(starlight);
+				turning = requestAnimationFrame(go);
+			};
+			const end = () => {
+				turned = turning = moonDrawn = starsDrawn = 0;
+				halfway();
+				draw();
+			};
+			turning = requestAnimationFrame(go);
+		});
 	}
 
 	/**
@@ -347,16 +397,16 @@ export function startBackdrop(
 	}
 
 	/** Beside the page, on the first screen */
-	function drawMoon(light: CanvasRenderingContext2D) {
+	function drawMoon(light: CanvasRenderingContext2D): MoonSpot | null {
 		const margin = (width - PAGE_WIDTH) / 2;
-		if (margin < MOON_MARGIN || !moonlight) return;
+		if (margin < MOON_MARGIN || !moonlight) return null;
 		const moon = moonAt(moment(), place);
 		const risen = min(1, moon.height / 4);
-		if (risen <= 0) return;
+		if (risen <= 0) return null;
 		if (!faceAsked) fetchFace();
-		if (!face) return;
+		if (!face) return null;
 		const minute = floor(+moment() / 60000);
-		if (minute !== moonDrawn) paintMoon(moonlight, face, moon, round(2 * MOON_RADIUS * scale));
+		if (minute !== moonDrawn || turned) paintMoon(moonlight, face, moon, round(2 * MOON_RADIUS * scale), surface, turned);
 		moonDrawn = minute;
 		// It rises on the left and sets on the right for someone who faces south to see it, and the
 		// other way round south of the equator. Its height on the screen follows its real height.
@@ -368,6 +418,7 @@ export function startBackdrop(
 		const size = moonlight.canvas.width / scale;
 		// No star shines through its dark side
 		light.globalCompositeOperation = 'destination-out';
+		light.fillStyle = '#000';
 		light.beginPath();
 		light.arc(left + size / 2, top + size / 2, size / 2, 0, 2 * PI);
 		light.fill();
@@ -375,6 +426,7 @@ export function startBackdrop(
 		light.globalAlpha = risen * 0.9;
 		light.drawImage(moonlight.canvas, left, top, size, size);
 		light.globalAlpha = 1;
+		return { left, top: top + first * step, size, prepare: fetchMap, turn: turnMoon };
 	}
 
 	function measure() {
@@ -410,6 +462,7 @@ export function startBackdrop(
 		glowCanvas.style.transform = starCanvas.style.transform = `translate3d(0, ${lag().toFixed(1)}px, 0)`;
 		// Apart from its own movement, which takes a second
 		station.style.translate = `0 ${lag().toFixed(1)}px`;
+		lagged(lag());
 	}
 
 	function draw() {
@@ -465,10 +518,10 @@ export function startBackdrop(
 		if (!light && starsDrawn && clock() - starsDrawn < STAR_PAUSE && before === [first, deep].join()) return;
 		starsDrawn = light || !stars ? 0 : clock();
 		starlight.clearRect(0, 0, width, STEPS * step);
-		if (light) return;
+		if (light) return placeMoon(null);
 		drawStars(starlight, seconds, sides);
 		// Only at night: on the pale daytime sky a white moon can hardly be made out
-		drawMoon(starlight);
+		placeMoon(drawMoon(starlight));
 	}
 
 	function run() {
@@ -502,6 +555,8 @@ export function startBackdrop(
 		stop() {
 			clearTimeout(timer);
 			cancelAnimationFrame(frame);
+			cancelAnimationFrame(turning);
+			placeMoon(null);
 			station.remove();
 			theme.disconnect();
 			resize.disconnect();
@@ -512,9 +567,19 @@ export function startBackdrop(
 	};
 }
 
-/** Draws the moon `size` pixels wide: its real face, turned and lit by the sun as it is now */
-function paintMoon(light: CanvasRenderingContext2D, face: ImageBitmap, { lit, tilt, north }: Moon, size: number) {
-	const { sin, cos, sqrt, min, max, hypot } = Math;
+/**
+ * Draws the moon `size` pixels wide: its real face, turned and lit by the sun as it is now. When it has
+ * `turned` around its axis, by radians, its ground comes from the `surface`, a map of all of it.
+ */
+function paintMoon(
+	light: CanvasRenderingContext2D,
+	face: ImageBitmap,
+	{ lit, tilt, north }: Moon,
+	size: number,
+	surface: ImageData | null,
+	turned: number
+) {
+	const { sin, cos, sqrt, min, max, hypot, asin, atan2, PI, floor } = Math;
 	light.canvas.width = light.canvas.height = size;
 	light.translate(size / 2, size / 2);
 	light.rotate(north);
@@ -526,10 +591,25 @@ function paintMoon(light: CanvasRenderingContext2D, face: ImageBitmap, { lit, ti
 	const aside = sqrt(1 - toward * toward);
 	for (let i = 0; i < size * size; i++) {
 		const right = ((i % size) + 0.5) / (size / 2) - 1;
-		const up = 1 - (Math.floor(i / size) + 0.5) / (size / 2);
+		const up = 1 - (floor(i / size) + 0.5) / (size / 2);
 		const out = hypot(right, up);
 		const near = sqrt(max(0, 1 - out * out));
 		const high = aside * (right * sin(tilt) + up * cos(tilt)) + toward * near;
+		if (surface && turned) {
+			const { data, width, height } = surface;
+			// The place on the map, between its pixels
+			const eastward = atan2(right * cos(north) - up * sin(north), near) - turned;
+			const northward = asin(max(-1, min(1, right * sin(north) + up * cos(north))));
+			const x = (eastward / (2 * PI) + 2.5) * width - 0.5;
+			const y = min(height - 1.001, max(0, (0.5 - northward / PI) * height - 0.5));
+			const [column, row] = [floor(x), floor(y)];
+			for (let color = 0; color < 3; color++) {
+				const at = (across: number, down: number) => data[((row + down) * width + ((column + across) % width)) * 4 + color];
+				const upper = at(0, 0) + (at(1, 0) - at(0, 0)) * (x - column);
+				const lower = at(0, 1) + (at(1, 1) - at(0, 1)) * (x - column);
+				picture.data[i * 4 + color] = upper + (lower - upper) * (y - row);
+			}
+		}
 		// It looks flat and evenly bright up to its edge, and dark only close to the shadow
 		const rise = min(1, max(0, (high + 0.02) / 0.18));
 		const day = rise * rise * (3 - 2 * rise);
