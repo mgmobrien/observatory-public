@@ -38,7 +38,7 @@
 	const NARROW = { width: 310, height: 380, letter: 7.2, count: 7 };
 
 	/** The groups that the reader switched off in the key */
-	let hidden = new Set<string>();
+	export let hidden = new Set<string>();
 	const groupOf = ({ id, highlight }: Dot) => (id === self ? 'self' : highlight ? 'orange' : 'blue');
 	$: own = dots.find(({ id }) => id === self);
 	$: key = [

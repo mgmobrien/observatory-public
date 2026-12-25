@@ -209,6 +209,12 @@ export function buildReplay(candidates: TrendPlugin[], end: string): Replay {
 export const stepEnd = (end: string, measure: ReplayMeasure, range: ReplayRange, stepsBefore: number) =>
 	toDate(toDay(end) - 7 * stepWeeks(measure, range) * stepsBefore);
 
+/** The step that holds a day, or the first or last one */
+export const stepAt = (day: string, end: string, measure: ReplayMeasure, range: ReplayRange, steps: number): number => {
+	const before = Math.floor((toDay(end) - toDay(day)) / (7 * stepWeeks(measure, range)));
+	return Number.isNaN(before) ? steps - 1 : Math.min(steps - 1, Math.max(0, steps - 1 - before));
+};
+
 const PERIODS: Record<ReplayRange, string> = {
 	half: 'in the last 6 months',
 	year: 'in the last 12 months',

@@ -12,6 +12,7 @@
 	export let map: MapDot[];
 	export let categoryName: string;
 	export let dataDate: string;
+	export let hidden = new Set<string>();
 
 	const MARKS: Array<[number, string]> = [
 		[0, 'Today'],
@@ -42,6 +43,7 @@
 	label="Plugins in {categoryName} by downloads this week and the age of their latest version"
 	{dots}
 	self={id}
+	bind:hidden
 	colors={{ orange: 'Similar plugins', blue: `Others in ${categoryName}` }}
 	wide={{ width: 1000, height: 420, letter: 7.2, count: 22 }}
 >

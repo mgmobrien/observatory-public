@@ -7,6 +7,7 @@
 	import { LINE_COLORS } from '$lib/downloads/colors';
 	import RangePicker from '$lib/downloads/RangePicker.svelte';
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
+	import { askedOf, pickFrom, type ShareChoice } from '$lib/share';
 	import { RANGE_DAYS, type Range, type TotalStep } from '$lib/downloads/series';
 	import {
 		bestDetail,
@@ -14,6 +15,8 @@
 		dayOf,
 		downloadsIn,
 		falls,
+		findGroup,
+		groupsOf,
 		readTotals,
 		weeklyRate,
 		type Stretch,
@@ -40,6 +43,21 @@
 	let zoomed: Stretch | null = null;
 	/** What the reader picked. Otherwise the period decides. */
 	let wanted: 'each' | 'groups' | null = null;
+	/** What a link to this chart carries */
+	export let choice: ShareChoice = {};
+	$: choice = {
+		view: zoomed ? undefined : (wanted ?? undefined),
+		measure: measure === 'total' ? undefined : measure,
+		period: zoomed || period === 'all' ? undefined : period,
+		at: zoomed?.name
+	};
+	onMount(() => {
+		const asked = askedOf('versions');
+		measure = pickFrom(['total', 'weekly'], asked?.measure) ?? measure;
+		period = pickFrom(periods, asked?.period) ?? period;
+		wanted = pickFrom(['each', 'groups'] as const, asked?.view) ?? wanted;
+		zoomed = findGroup(line.versions, last, asked?.at);
+	});
 	let hovered: number | null = null;
 	let picked: Stretch | null = null;
 	let key: HTMLElement;
@@ -56,7 +74,7 @@
 	$: count = to - from + 1;
 
 	$: best = bestDetail(line.versions, from, last);
-	$: groups = cutLine(line.versions, 'minor', last).length <= 24 ? ('minor' as const) : ('major' as const);
+	$: groups = groupsOf(line.versions, last);
 	$: detail = zoomed || wanted === 'each' ? 'each' : wanted === 'groups' ? groups : best;
 	$: inView = (stretch: Stretch) => (stretch.to > from || stretch.to === last) && stretch.from < to + Number(to === last);
 	$: every = cutLine(line.versions, 'each', last).filter(inView);

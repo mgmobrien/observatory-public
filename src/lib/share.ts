@@ -30,9 +30,15 @@ const CHARTS: Array<[page: RegExp, charts: string[]]> = [
 	[/^\/categories\/[^/]+\/[^/]+$/, ['bands', 'apart']]
 ];
 
-/** What the reader chose on the chart, which the link and its picture keep */
-export type ShareChoice = Partial<Record<'period' | 'view' | 'category' | 'with', string>>;
-const CHOICES = ['view', 'period', 'category', 'with'] as const;
+/**
+ * What the reader chose on the chart, which the address of the page, a link, its picture and an
+ * embed all keep. `with` lists what was put on the chart and `hide` what was switched off in its key.
+ * `at` is a place in the chart: a date, a version or the part that is shown larger.
+ */
+const CHOICES = ['view', 'measure', 'period', 'category', 'with', 'hide', 'at'] as const;
+export type ShareChoice = Partial<Record<(typeof CHOICES)[number], string>>;
+/** These can hold ids and versions, and several of them */
+const LISTS: readonly string[] = ['with', 'hide', 'at'];
 
 export const chartsOn = (page: string): string[] => CHARTS.find(([pattern]) => pattern.test(page))?.[1] ?? [];
 
@@ -41,7 +47,7 @@ export function readChoice(params: URLSearchParams): ShareChoice {
 	return Object.fromEntries(
 		CHOICES.flatMap((name) => {
 			const value = params.get(name);
-			return value && (name === 'with' ? /^[\w.,-]{1,300}$/ : /^[a-z0-9-]{1,60}$/).test(value) ? [[name, value]] : [];
+			return value && (LISTS.includes(name) ? /^[\w.,-]{1,300}$/ : /^[a-z0-9-]{1,60}$/).test(value) ? [[name, value]] : [];
 		})
 	);
 }
@@ -79,6 +85,17 @@ export const picturePath = (page: string, chart?: string, choice: ShareChoice = 
  */
 export function askedOf(chart: string): ShareChoice | null {
 	return readChartPath(location.pathname)?.chart === chart ? readChoice(new URLSearchParams(location.search)) : null;
+}
+
+/** What was switched off in a key, as an address says it and back */
+export const listHidden = (hidden: Iterable<string>): string | undefined => [...hidden].join(',') || undefined;
+export const readHidden = (choice: ShareChoice | null | undefined): Set<string> =>
+	new Set(choice?.hide?.split(',').filter(Boolean));
+
+/** The plugins put on a comparison, by the place that gives each its color. An empty place stays empty. */
+export function readPlaces(asked: string, own: string, most: number): string[] {
+	const ids = asked.split(',').filter((id) => id !== own);
+	return ids.map((id, i) => (ids.indexOf(id) === i ? id : '')).slice(0, most);
 }
 
 /** The value a link asked for, if the chart has it */

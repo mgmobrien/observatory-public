@@ -36,7 +36,7 @@
 	import { AUTOMATED_REQUESTS, toDate, toDay } from '$lib/downloads/series';
 	import { PAGE_DATA_PATH } from '$lib/page-data';
 	import { ordinal } from '$lib/plugin-opening';
-	import { askedOf, pickFrom } from '$lib/share';
+	import { askedOf, listHidden, pickFrom, readHidden } from '$lib/share';
 
 	export let growth: CategoryGrowth;
 
@@ -92,6 +92,7 @@
 		range = pickFrom(GROWTH_RANGES, asked?.period) ?? range;
 		const ids = (asked?.with?.split(',') ?? []).filter((id) => byId.has(id));
 		if (ids.length) colored = [...new Set([...ids, ...colored])].slice(0, colored.length);
+		hidden = new Set([...readHidden(asked)].filter((id) => id === OTHERS || colored.includes(id)));
 	});
 
 	$: load(range, view);
@@ -273,7 +274,8 @@
 	$: choice = {
 		view,
 		period: range,
-		...(colored.some((id, i) => id !== openingCategories(growth)[i]) && { with: colored.join(',') })
+		...(colored.some((id, i) => id !== openingCategories(growth)[i]) && { with: colored.join(',') }),
+		hide: listHidden(hidden)
 	};
 </script>
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Leads with what brings people back: how a plugin is doing, and what is new
 	import { onMount } from 'svelte';
-	import { askedOf } from '$lib/share';
+	import { askedOf, listHidden, readHidden } from '$lib/share';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
 	import PeriodTreemap from '$lib/downloads/PeriodTreemap.svelte';
@@ -28,12 +28,18 @@
 	$: stories = prepareStories({ ...changes, movers: moved.tiles as MoverTile[] }, week, moverPeriod);
 	let shown = String(storyOfTheDay(prepareStories(changes, week), week.end));
 
+	/** What the reader switched off in two of the charts */
+	let placesHidden = new Set<string>();
+	let newestHidden = new Set<string>();
+
 	onMount(() => {
 		// A link to one of these charts opens its story
 		const kinds = { movers: 'movers', places: 'leaders', newest: 'newest' };
 		const chart = Object.keys(kinds).find((name) => askedOf(name)) as keyof typeof kinds | undefined;
 		const at = stories.findIndex(({ kind }) => chart && kind === kinds[chart]);
 		if (at >= 0) shown = String(at);
+		placesHidden = readHidden(askedOf('places'));
+		newestHidden = readHidden(askedOf('newest'));
 	});
 
 	const describeMover = ({ id, value, change }: PeriodTile, { before }: PeriodWords) => {
@@ -163,11 +169,11 @@
 								share="movers"
 							/>
 						{:else if kind === 'leaders'}
-							<div class="mb-2 flex justify-end"><ShareButton chart="places" /></div>
-							<LeadersChart places={changes.places} end={week.end} />
+							<div class="mb-2 flex justify-end"><ShareButton chart="places" choice={{ hide: listHidden(placesHidden) }} /></div>
+							<LeadersChart places={changes.places} end={week.end} bind:hidden={placesHidden} />
 						{:else}
-							<div class="mb-2 flex justify-end"><ShareButton chart="newest" /></div>
-							<ArrivalScatter plugins={changes.newest} start={week.start} end={week.end} />
+							<div class="mb-2 flex justify-end"><ShareButton chart="newest" choice={{ hide: listHidden(newestHidden) }} /></div>
+							<ArrivalScatter plugins={changes.newest} start={week.start} end={week.end} bind:hidden={newestHidden} />
 						{/if}
 					</div>
 				</div>

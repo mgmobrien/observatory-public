@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { askedOf, listHidden, pickFrom, readHidden } from '$lib/share';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { AUTOMATIC_REVIEW_DATE } from '$lib/departed-plugins';
@@ -11,6 +13,15 @@
 	export let data;
 
 	let measure: 'growth' | 'projects' = 'growth';
+	/** What the reader switched off in the two charts that have a key */
+	let projectsHidden = new Set<string>();
+	let queueHidden = new Set<string>();
+	onMount(() => {
+		const asked = askedOf('projects');
+		measure = pickFrom(['growth', 'projects'], asked?.measure) ?? measure;
+		projectsHidden = readHidden(asked);
+		queueHidden = readHidden(askedOf('queue'));
+	});
 
 	$: ({ boom } = data);
 	$: ({ months } = boom);
@@ -100,11 +111,15 @@
 				]}
 				bind:value={measure}
 			/>
-			<ShareButton chart="projects" />
+			<ShareButton
+				chart="projects"
+				choice={{ measure: measure === 'growth' ? undefined : measure, hide: listHidden(projectsHidden) }}
+			/>
 		</div>
 		<MonthLines
 			{months}
 			lines={projectLines}
+			bind:hidden={projectsHidden}
 			label="New projects for {list.format(
 				boom.projects.map(({ name }) => name)
 			)} in each month. The key above gives each one's growth in a year. Use the arrow keys to read single months."
@@ -158,7 +173,7 @@
 				<h2 id="queue" class="text-2xl font-semibold tracking-tight">
 					Obsidian's list makes the boom look bigger
 				</h2>
-				<ShareButton chart="queue" />
+				<ShareButton chart="queue" choice={{ hide: listHidden(queueHidden) }} />
 			</div>
 			<p class="mb-5 mt-1 text-sm text-muted-foreground">
 				Obsidian added <a class="text-link" href="/new">{formatCount(listedNow)} plugins</a> from {period}, up
@@ -177,6 +192,7 @@
 				label="Plugins added to Obsidian's list and new Obsidian plugin projects on GitHub, by month. Use the arrow keys to read single months."
 				unit="Plugins or projects a month"
 				format={formatCompact}
+				bind:hidden={queueHidden}
 				mark={{ month: AUTOMATIC_REVIEW_DATE.slice(0, 7), text: 'Automatic reviews began and the queue was cleared' }}
 			/>
 		</section>

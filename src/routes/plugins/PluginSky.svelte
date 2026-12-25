@@ -29,12 +29,17 @@
 		around,
 		between,
 		clusters as clusterUp,
+		daysIn,
 		FULL,
 		isFull,
 		joinYears,
 		levelIn,
+		nameView,
+		readDays,
+		readView,
 		slid,
 		valueSpans,
+		viewOfCluster,
 		zoomed,
 		type Arrangement,
 		type Cluster,
@@ -42,6 +47,7 @@
 		type View
 	} from '$lib/downloads/sky-arrange';
 	import { PAGE_DATA_PATH } from '$lib/page-data';
+	import { askedOf, pickFrom, type ShareChoice } from '$lib/share';
 
 	export let picture: SkyData & {
 		/** Plugins that belong to what is being listed, and how many of them are green */
@@ -686,7 +692,7 @@
 	async function change(wanted: Arrangement, by: 'total' | 'week') {
 		tip.set(null);
 		index = null;
-		if (by === 'week' || wanted !== 'arrival') await Promise.all([load(), loadMore()]);
+		if (by === 'week' || wanted !== 'arrival' || askedPart) await Promise.all([load(), loadMore()]);
 		// Someone can choose again while a file loads
 		if (measure !== by || arrangement !== wanted) return;
 		if (by === 'week' && !details) {
@@ -715,9 +721,66 @@
 		// The title above the picture changes first, because the dots make room for it
 		await afterUpdate();
 		layOut();
+		if (askedPart) {
+			// The parts follow from the places that were just worked out
+			await afterUpdate();
+			findPart(askedPart);
+			askedPart = undefined;
+			await afterUpdate();
+			return show('at once');
+		}
 		refit();
 		show('gliding');
 	}
+
+	/** The part that a link to this chart named, until it is shown */
+	let askedPart: string | undefined;
+	/** Shows that part, as if someone had gone there */
+	function findPart(asked: string) {
+		if (laid === 'category') {
+			const parts = clusterParts();
+			const at = parts.findIndex(({ cluster }) => cluster!.id === asked);
+			if (at >= 0) [spot, view] = [{ parts, at }, viewOf(parts[at])];
+			return;
+		}
+		const days = laid === 'arrival' && details && readDays(asked, details.arrived);
+		const wanted = days ? { ...days, y0: 0, y1: 1 } : laid === 'arrival' ? null : readView(asked);
+		if (!wanted) return;
+		const sets = laid === 'arrival' ? levels : [FULL, wanted].map((view) => withPlugins(valueSpans(laid as 'stars', more!, view), taken));
+		const near = laid === 'arrival' ? 1e-6 : 0.003;
+		for (const set of sets) {
+			const parts = set.filter(({ plain }) => !plain);
+			const at = parts.findIndex(({ x0, x1 }) => Math.abs(x0 - wanted.x0) < near && Math.abs(x1 - wanted.x1) < near);
+			if (at < 0) continue;
+			const found = viewOf(parts[at]);
+			if (Math.abs(found.y0 - wanted.y0) > 0.03 || Math.abs(found.y1 - wanted.y1) > 0.03) continue;
+			[spot, view] = [{ parts, at }, found];
+			return;
+		}
+		view = wanted;
+	}
+
+	/** Clusters stand elsewhere in a picture of another shape, so a link names the one in the middle */
+	const nearest = ({ x0, x1, y0, y1 }: View) =>
+		[...clusters.filter(isUsed)].sort(
+			(a, b) =>
+				Math.hypot(a.x - (x0 + x1) / 2, a.y - (y0 + y1) / 2) - Math.hypot(b.x - (x0 + x1) / 2, b.y - (y0 + y1) / 2)
+		)[0]?.id;
+	/** What a link to this chart carries */
+	let choice: ShareChoice = {};
+	$: choice = {
+		view: laid === 'arrival' ? undefined : laid,
+		measure: measure === 'total' ? undefined : measure,
+		at: !closer
+			? undefined
+			: laid === 'category'
+				? (part?.cluster?.id ?? nearest(view))
+				: laid === 'arrival'
+					? details
+						? daysIn(view, details.arrived)
+						: undefined
+					: nameView(view)
+	};
 
 	/** From the lowest to the highest plugin between two places, with some room around them */
 	function fitted(x0: number, x1: number): View {
@@ -759,10 +822,7 @@
 		const now = cluster && clusters.find(({ id }) => id === cluster.id);
 		// The years, months and days share one scale of downloads, so that sliding only goes sideways
 		if (laid === 'arrival') return { x0, x1, y0: 0, y1: 1 };
-		if (!now) return fitted(x0, x1);
-		// The same share of the width and the height keeps it round
-		const half = Math.max(now.r, now.ry) * 1.06;
-		return { x0: now.x - half, x1: now.x + half, y0: now.y - half, y1: now.y + half };
+		return now ? viewOfCluster(now) : fitted(x0, x1);
 	}
 	/** Keeps showing the same part after the downloads or the size of the picture have changed */
 	function refit() {
@@ -781,7 +841,11 @@
 		openPart(parts, parts.findIndex(({ x0 }) => x0 === span.x0));
 	}
 	function openCluster(id: string) {
-		const parts = clusters
+		const parts = clusterParts();
+		openPart(parts, parts.findIndex(({ cluster }) => cluster!.id === id));
+	}
+	const clusterParts = () =>
+		clusters
 			.filter(isUsed)
 			.sort((a, b) => a.name.localeCompare(b.name))
 			.map((cluster): Part => ({
@@ -791,9 +855,6 @@
 				label: cluster.name,
 				cluster
 			}));
-		const at = parts.findIndex(({ cluster }) => cluster!.id === id);
-		openPart(parts, at);
-	}
 
 	// The buttons stay in reach of the keyboard at the end of their way, where `disabled` would drop the focus
 	$: atStart = !spot?.parts[spot.at - 1] && view.x0 <= 1e-6;
@@ -1107,7 +1168,12 @@
 			: finding(laid, order, details, floor === 1);
 	$: starred = more ? more.stars.filter((value) => value !== null).length : 0;
 
+	const ARRANGEMENTS = ['arrival', 'category', 'updated', 'stars', 'versions'] as const;
 	onMount(() => {
+		const asked = category ? null : askedOf('sky');
+		arrangement = pickFrom(ARRANGEMENTS, asked?.view) ?? arrangement;
+		measure = pickFrom(['total', 'week'], asked?.measure) ?? measure;
+		askedPart = asked?.at;
 		started = true;
 	});
 	$: if (started) change(arrangement, measure);
@@ -1386,7 +1452,7 @@
 				<a class="text-link" href="/how-we-make-this">we make it</a>{/if}. You can also
 			<a class="text-link font-medium" href="/leaders">compare the most downloaded plugins over time</a>.
 		</p>
-		{#if !category}<ShareButton chart="sky" />{/if}
+		{#if !category}<ShareButton chart="sky" {choice} />{/if}
 	</div>
 	{#if failed}
 		<p role="alert" class="mt-2 text-sm text-destructive">

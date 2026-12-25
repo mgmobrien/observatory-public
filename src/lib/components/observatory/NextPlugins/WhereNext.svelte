@@ -1,6 +1,8 @@
 <script lang="ts">
 	// The end of a plugin's page: other plugins to look at, and why
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
+	import { onMount } from 'svelte';
+	import { askedOf, listHidden, readHidden } from '$lib/share';
 	import { formatCount, shortDate } from '$lib/downloads/axis';
 	import { changeTone, percentText } from '$lib/downloads/change';
 	import { guides } from '$lib/guides/guides';
@@ -38,6 +40,14 @@
 		};
 	});
 
+	/** What the reader switched off in the two charts that have a key */
+	let togetherHidden = new Set<string>();
+	let mapHidden = new Set<string>();
+	onMount(() => {
+		togetherHidden = readHidden(askedOf('together'));
+		mapHidden = readHidden(askedOf('map'));
+	});
+
 	const perWeek = ({ week }: NextPlugin) =>
 		week === null ? 'Not counted this week' : `${formatCount(week)} downloads this week`;
 </script>
@@ -46,10 +56,10 @@
 	<section class="mt-16" aria-labelledby="goes-with-title">
 		<div class="flex items-start justify-between gap-4">
 			<h2 id="goes-with-title" class="text-2xl font-semibold tracking-tight">Goes with {name}</h2>
-			{#if together}<ShareButton chart="together" />{/if}
+			{#if together}<ShareButton chart="together" choice={{ hide: listHidden(togetherHidden) }} />{/if}
 		</div>
 		{#if together}
-			<div class="mt-4"><FoundTogether {name} {together} /></div>
+			<div class="mt-4"><FoundTogether {name} {together} bind:hidden={togetherHidden} /></div>
 		{/if}
 		{#if names.length}
 			<h3 class="mt-8 text-lg font-semibold">
@@ -80,7 +90,7 @@
 			<h2 id="map-title" class="text-2xl font-semibold tracking-tight">
 				Where {name} stands {twoByTwo.among ? `among ${twoByTwo.among}` : `in ${categoryName}`}
 			</h2>
-			<ShareButton chart="map" />
+			<ShareButton chart="map" choice={{ hide: listHidden(mapHidden) }} />
 		</div>
 		<p class="mt-2 max-w-3xl">{name} {twoByTwo.stands}</p>
 		<p class="mb-5 mt-2 max-w-3xl text-sm text-muted-foreground">
@@ -92,6 +102,7 @@
 			<TwoByTwoChart
 				chart={twoByTwo}
 				self={id}
+				bind:hidden={mapHidden}
 				label="{name} and other plugins, each with two scores from 1 to 10"
 			/>
 		{/key}
@@ -107,7 +118,7 @@
 			<h2 id="map-title" class="text-2xl font-semibold tracking-tight">
 				Where {name} stands in {categoryName}
 			</h2>
-			<ShareButton chart="map" />
+			<ShareButton chart="map" choice={{ hide: listHidden(mapHidden) }} />
 		</div>
 		<p class="mb-5 mt-1 max-w-3xl text-muted-foreground">
 			Higher means more downloads this week, on a scale where each step multiplies, and further right
@@ -115,7 +126,7 @@
 			there are some of every size. Each dot opens its plugin.
 		</p>
 		<div class="h-[30rem]">
-			<CategoryMap {id} similar={similar.map(({ id }) => id)} {map} {categoryName} {dataDate} />
+			<CategoryMap {id} similar={similar.map(({ id }) => id)} {map} {categoryName} {dataDate} bind:hidden={mapHidden} />
 		</div>
 	</section>
 {/if}

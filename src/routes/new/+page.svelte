@@ -1,5 +1,7 @@
 <script lang="ts">
 	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
+	import { onMount } from 'svelte';
+	import { askedOf, listHidden, readHidden, type ShareChoice } from '$lib/share';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { formatCount, formatDate } from '$lib/downloads/axis';
@@ -13,6 +15,11 @@
 	import WeeklyArrivals from './WeeklyArrivals.svelte';
 
 	export let data;
+
+	/** What the reader changed on the charts */
+	let leadersHidden = new Set<string>();
+	let weeksChoice: ShareChoice = {};
+	onMount(() => (leadersHidden = readHidden(askedOf('newcomers'))));
 
 	const day = (date: string) => formatDate(date, { weekday: 'long', month: 'long', day: 'numeric' });
 	const shortDay = (date: string) => formatDate(date, { month: 'long', day: 'numeric' });
@@ -88,12 +95,12 @@
 					<h2 id="leaders" class="text-2xl font-semibold tracking-tight">
 						<a class="text-link" href="/plugins/{leaders[0].id}">{leaders[0].name}</a> leads the newcomers
 					</h2>
-					<ShareButton chart="newcomers" />
+					<ShareButton chart="newcomers" choice={{ hide: listHidden(leadersHidden) }} />
 				</div>
 				<p class="mb-5 mt-1 text-sm text-muted-foreground">
 					Downloads since the first count, for the {leaders.length} most downloaded
 				</p>
-				<NewcomerLines plugins={leaders} />
+				<NewcomerLines plugins={leaders} bind:hidden={leadersHidden} />
 			</section>
 		{/if}
 		{#if counted.length}
@@ -185,9 +192,9 @@
 	<section class="mt-14" aria-labelledby="weeks">
 		<div class="mb-4 flex items-start justify-between gap-4">
 			<h2 id="weeks" class="text-2xl font-semibold tracking-tight">New plugins week by week</h2>
-			<ShareButton chart="weeks" />
+			<ShareButton chart="weeks" choice={weeksChoice} />
 		</div>
-		<WeeklyArrivals {week} />
+		<WeeklyArrivals {week} bind:choice={weeksChoice} />
 	</section>
 
 	<p class="mt-10">

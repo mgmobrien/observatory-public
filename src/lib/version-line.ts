@@ -108,6 +108,18 @@ export function cutLine(versions: VersionLine['versions'], detail: Detail, last:
 	return stretches;
 }
 
+/** The groups that a line of versions is best cut into */
+export const groupsOf = (versions: VersionLine['versions'], last: number): Exclude<Detail, 'each'> =>
+	cutLine(versions, 'minor', last).length <= MOST_STRETCHES ? 'minor' : 'major';
+
+/** A group that someone looked at closely, by its name */
+export const findGroup = (versions: VersionLine['versions'], last: number, name: string | undefined): Stretch | null =>
+	(name &&
+		(['minor', 'major'] as const)
+			.flatMap((detail) => cutLine(versions, detail, last))
+			.find((stretch) => stretch.name === name && stretch.versions.length > 1)) ||
+	null;
+
 /** Recorded totals by day, with missing days filled in evenly */
 export function readTotals({ counts }: Pick<VersionLine, 'counts'>): number[] {
 	const totals: number[] = [];

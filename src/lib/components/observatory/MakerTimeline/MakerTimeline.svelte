@@ -7,6 +7,8 @@
 	import { RANGE_DAYS, toDate, toDay, type Period, type Range } from '$lib/downloads/series';
 	import { nearest } from '$lib/downloads/pointing';
 	import RangePicker from '$lib/downloads/RangePicker.svelte';
+	import { onMount } from 'svelte';
+	import { askedOf, listHidden, pickFrom, readHidden, type ShareChoice } from '$lib/share';
 	import type { MakerPlugin } from '$lib/makers';
 
 	export let name: string;
@@ -36,6 +38,15 @@
 	// When no plugin is older than a year, all time is the shorter of the two, and the year isn't offered
 	let range: Range =
 		young * 2 > plugins.length && plugins.some(({ weekly }) => weekly.length > WEEKS_IN_YEAR) ? 'year' : 'all';
+	const opening = range;
+	/** What a link to this chart carries */
+	export let choice: ShareChoice = {};
+	$: choice = { period: range === opening ? undefined : range, hide: listHidden(hidden) };
+	onMount(() => {
+		const asked = askedOf('timeline');
+		range = pickFrom(ranges, asked?.period) ?? range;
+		hidden = readHidden(asked);
+	});
 	$: count = range === 'all' ? longest : Math.min(RANGE_DAYS[range as Period] / 7, longest);
 	$: weekEnd = (index: number) => toDate(toDay(dataDate) - 7 * (count - 1 - index));
 	$: start = toDate(toDay(dataDate) - 7 * count + 1);

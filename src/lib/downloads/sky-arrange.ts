@@ -370,6 +370,38 @@ export function slid(view: View, right: number, up: number): View {
 	return { x0: view.x0 + x, x1: view.x1 + x, y0: view.y0 + y, y1: view.y1 + y };
 }
 
+/** The days between which the plugins in a view arrived, without the last one where the view reaches the newest plugin */
+export function daysIn({ x0, x1 }: Pick<View, 'x0' | 'x1'>, arrived: string[]): string {
+	const end = arrived.length - 1;
+	const first = Math.min(end, Math.max(0, Math.ceil(x0 * end - 1e-6)));
+	const last = Math.max(first, Math.min(end, Math.floor(x1 * end + 1e-6)));
+	return `${arrived[first]},${last === end ? '' : arrived[last]}`;
+}
+/** The part of the order of arrival that `daysIn` named, or null for anything else */
+export function readDays(asked: string, arrived: string[]): Pick<View, 'x0' | 'x1'> | null {
+	const [, from, to] = /^(\d{4}-\d\d-\d\d),(\d{4}-\d\d-\d\d)?$/.exec(asked) ?? [];
+	if (!from) return null;
+	const first = arrived.findIndex((day) => day.slice(0, 10) >= from);
+	const after = to ? arrived.findIndex((day) => day.slice(0, 10) > to) : -1;
+	const last = after < 0 ? arrived.length - 1 : after - 1;
+	if (first < 0 || last < first) return null;
+	return { x0: arrivalX(first - 0.5, arrived.length), x1: arrivalX(last + 0.5, arrived.length) };
+}
+
+/** A view in ten-thousandths of the picture, for the arrangements that go by a number */
+export const nameView = ({ x0, x1, y0, y1 }: View): string => [x0, x1, y0, y1].map((side) => Math.round(side * 10_000)).join(',');
+export function readView(asked: string): View | null {
+	if (!/^-?\d{1,5}(,-?\d{1,5}){3}$/.test(asked)) return null;
+	const [x0, x1, y0, y1] = asked.split(',').map((side) => Number(side) / 10_000);
+	return x1 - x0 > 0.001 && y1 - y0 > 0.001 ? { x0, x1, y0, y1 } : null;
+}
+
+/** The view that shows one cluster. The same share of the width and the height keeps it round. */
+export function viewOfCluster({ x, y, r, ry }: Cluster): View {
+	const half = Math.max(r, ry) * 1.06;
+	return { x0: x - half, x1: x + half, y0: y - half, y1: y + half };
+}
+
 /** On the way from one view to another, where every moment zooms by the same factor */
 export function between(from: View, to: View, share: number): View {
 	const way = (a0: number, a1: number, b0: number, b1: number) => {

@@ -15,7 +15,7 @@
 	let active: string | null = null;
 	let width = 0;
 	/** The plugins that the reader switched off in the key */
-	let hidden = new Set<string>();
+	export let hidden = new Set<string>();
 
 	$: colored = plugins.map((plugin, i) => ({ ...plugin, color: LINE_COLORS[i] }));
 	$: drawn = colored.filter(({ id }) => !hidden.has(id));
