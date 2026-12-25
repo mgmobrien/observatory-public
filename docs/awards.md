@@ -9,7 +9,9 @@ Each month, the most downloaded plugin in every category and subcategory gets an
 - A plugin counts in full in every category and subcategory that lists it.
 - The rule is the same for every plugin. Relay's award pages say that we make it.
 
-A badge says "Most downloaded Obsidian plugin for" and what the plugin is for, in the largest letters. That is what we counted. "Best" would be a judgment that nobody made. The winner's name is small, because its README has it as the title and the news is the win. It still has to be there, because people see the picture elsewhere too.
+A badge says what its plugin was the most downloaded Obsidian plugin for, in the largest letters. That is what we counted. "Best" would be a judgment that nobody made.
+
+It also has to be clear at a glance who won. The laurel is one sentence that starts with the winner, whose name is bold and never cut off, on two lines if it's long. Our logo and name stand apart from it, small, between the tips of the wreath. When they stood under the plugin's name, larger than it, Observatory looked like the winner. The small badge starts with the winner's name too.
 
 Every badge carries the logo from `src/lib/dome.ts`, never a redrawn one.
 
@@ -48,7 +50,7 @@ Both have a transparent background. The browser draws the PNG that people can sa
 
 ## The page of an award
 
-Most people who open it saw the badge somewhere and want to know whether it is true. So it opens as a celebration, with the wreath large in the middle, and the ranking and the rule follow as the proof. For the maker there is one small button under the wreath, "Share badge". It opens the style, the color, the code and the picture right there, and the wreath is the preview. The page has no other share button.
+Most people who open it saw the badge somewhere and want to know whether it is true. So it opens as a celebration, with the wreath large in the middle, and the ranking and the rule follow as the proof. The heading gives the number of downloads, because the wreath already says what the plugin won. For the maker there is one small button under the wreath, "Share badge". It opens the style, the color, the code and the picture right there, and the wreath is the preview. The page has no other share button.
 
 This is the only place that offers the badge. Other pages may say what a plugin won and link to the award, but they don't ask anyone to put up a badge.
 

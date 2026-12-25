@@ -15,7 +15,7 @@
 	$: lead = !second
 		? ''
 		: times >= 1.95
-			? `, ${times >= 10 ? Math.round(times) : +times.toFixed(1)} times as many as ${second.name} in second place`
+			? `, with ${times >= 10 ? Math.round(times) : +times.toFixed(1)} times as many as ${second.name} in second place`
 			: `, ahead of ${second.name} with ${formatCount(second.downloads)}`;
 	$: ours = award.places.filter(({ id }) => OUR_PLUGINS.includes(id));
 	$: others = months.filter((one) => one.month !== month);
@@ -34,12 +34,12 @@
 		<header class="mx-auto max-w-3xl text-center">
 			<ShareBadge {month} {award} />
 			<h1 class="mt-8 text-balance break-words text-3xl font-semibold tracking-tight sm:text-4xl">
-				{winner.name} was the most downloaded Obsidian plugin for {award.job} in {when}
+				{winner.name} won with {formatCount(winner.downloads)} reported downloads
 			</h1>
 			<p class="mt-3 text-pretty text-lg text-muted-foreground">
-				It had {formatCount(winner.downloads)} reported downloads{lead}, among the {formatCount(award.plugins)} plugins in our {award.category
+				In {when}, it came first among the {formatCount(award.plugins)} plugins in our {award.category
 					? 'subcategory'
-					: 'category'} “{award.name}”.
+					: 'category'} “{award.name}”{lead}.
 			</p>
 			<p class="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
 				<a class="link-button link-button-main" href="/plugins/{winner.id}">See {winner.name}</a>
