@@ -12,6 +12,7 @@ export interface UnlistedPlugin {
 	/** "owner/repository" on GitHub */
 	repo: string;
 	name: string;
+	/** Empty when neither the plugin nor its repository describes it */
 	description: string;
 	/** The page of its maker */
 	maker: { login: string; name: string };
@@ -51,7 +52,7 @@ export function buildUnlisted(
 			(repo): UnlistedPlugin => ({
 				repo: `${login}/${repo.name}`,
 				name: repo.manifest.name,
-				description: repo.manifest.description,
+				description: repo.description ?? '',
 				maker: { login: login.toLowerCase(), name },
 				stars: repo.stars,
 				version: repo.latestRelease ?? undefined,

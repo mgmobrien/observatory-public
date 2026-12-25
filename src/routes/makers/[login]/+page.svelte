@@ -265,7 +265,7 @@
 								>
 							{/if}
 						</div>
-						<p class="mt-1 line-clamp-3 break-words text-sm">{repo.manifest.description}</p>
+						{#if repo.description}<p class="mt-1 line-clamp-3 break-words text-sm">{repo.description}</p>{/if}
 						<p class="mt-auto pt-3 text-xs text-muted-foreground">{unlistedNote(repo)}</p>
 					</li>
 				{/each}

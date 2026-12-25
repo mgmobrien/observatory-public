@@ -135,7 +135,7 @@
 					<p class="mt-1 text-sm text-muted-foreground">
 						by <span class="relative z-10"><MakerName name={plugin.maker.name} maker={plugin.maker.login} /></span>
 					</p>
-					<p class="mt-1 line-clamp-3 break-words text-sm">{plugin.description}</p>
+					{#if plugin.description}<p class="mt-1 line-clamp-3 break-words text-sm">{plugin.description}</p>{/if}
 					<p class="mt-auto pt-3 text-xs text-muted-foreground">
 						{[plugin.released && `Released ${shortDate(plugin.released)}`, unlistedNote(plugin)].filter(Boolean).join(', ')}
 					</p>

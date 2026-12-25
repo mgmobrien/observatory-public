@@ -4,7 +4,7 @@ import type { UnlistedRepo } from '../src/lib/makers';
 
 const repo = (name: string, extra: Partial<UnlistedRepo> = {}): UnlistedRepo => ({
 	name,
-	description: null,
+	description: `What ${name} does`,
 	stars: 0,
 	pushedAt: '2026-12-01T00:00:00Z',
 	createdAt: '2026-01-01T00:00:00Z',

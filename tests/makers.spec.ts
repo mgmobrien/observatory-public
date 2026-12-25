@@ -6,6 +6,7 @@ import {
 	makerName,
 	pagesFor,
 	sharedWork,
+	unlistedDescription,
 	withoutRemoved,
 	type MakerProfile,
 	type MakersFile,
@@ -332,4 +333,16 @@ test.describe('Written profiles', () => {
 			expect(text).not.toMatch(/\b(aged?|married|wife|husband|son|daughter|student|studying|religion|illness)\b/i);
 		});
 	}
+});
+
+test("Text left over from Obsidian's sample plugin is not a description", () => {
+	const manifest = {
+		id: 'mind-map',
+		name: 'Mind Map',
+		version: '1.0.0',
+		description: 'Demonstrates some of the capabilities of the Obsidian API.'
+	};
+	expect(unlistedDescription(unlisted({ manifest, description: 'Draws mind maps' }))).toBe('Draws mind maps');
+	expect(unlistedDescription(unlisted({ manifest, description: null }))).toBe('');
+	expect(unlistedDescription(unlisted({ manifest: { ...manifest, description: 'Its own words' } }))).toBe('Its own words');
 });

@@ -34,5 +34,6 @@ This is done by hand:
 
 - **Where they come from:** the public repositories of accounts with a plugin in Obsidian's list. The page says that others are missing, and how many makers have been looked through until all have been.
 - **What counts:** a manifest with a description, a README of some length, a release or a mention of BRAT, and a repository that isn't archived (`isPresentable`). One that joins Obsidian's list leaves the page with the next nightly update, and so do blocked plugins and makers who asked to be removed.
+- **Text from Obsidian's sample plugin is not a description.** Many makers never replace it, so the page shows what the repository says instead, or nothing (`unlistedDescription`).
 - **Say that Obsidian hasn't reviewed them,** wherever they are shown, and link to GitHub, since they have no page here.
 - **Stars are not downloads.** We have no download counts for them. The chart needs a release and at least five stars, because most have one or none.
