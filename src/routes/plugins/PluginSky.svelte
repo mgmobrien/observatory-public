@@ -457,6 +457,9 @@
 	function show(how: 'at once' | 'moving' | 'gliding', ms = FLY_MS, eased = calmly) {
 		if (!width || !canvas) return;
 		cancelAnimationFrame(frame);
+		// Another plugin can come to stand under a pointer that rests, in the place of the one being read
+		tip.set(null);
+		index = null;
 		const camera = { ...view, roof: ceiling };
 		const to = target(camera);
 		const from = dots;
@@ -469,15 +472,11 @@
 			return;
 		}
 		if (how === 'moving' && !gliding) {
-			tip.set(null);
-			index = null;
 			return fly(to, camera, ms, eased);
 		}
 		gliding = true;
 		seen = camera;
 		moving = true;
-		tip.set(null);
-		index = null;
 		const now: Dots = {
 			x: new Float32Array(from.x),
 			y: new Float32Array(from.y),
@@ -796,6 +795,11 @@
 		openPart(parts, at);
 	}
 
+	// The buttons stay in reach of the keyboard at the end of their way, where `disabled` would drop the focus
+	$: atStart = !spot?.parts[spot.at - 1] && view.x0 <= 1e-6;
+	$: atEnd = !spot?.parts[spot.at + 1] && view.x1 >= 1 - 1e-6;
+	$: closest = view.x1 - view.x0 <= least * 1.01;
+
 	/** To the part beside this one, or most of a picture further */
 	function sideways(by: 1 | -1) {
 		if (spot?.parts[spot.at + by]) openPart(spot.parts, spot.at + by);
@@ -836,7 +840,10 @@
 		if (!pressed || !event.isPrimary) return;
 		const { x, y } = placeOf(event);
 		if (!box && !slide) {
-			if (Math.hypot(x - pressed.x, y - pressed.y) < 6) return;
+			const [across, along] = [Math.abs(x - pressed.x), Math.abs(y - pressed.y)];
+			if (Math.hypot(across, along) < 6) return;
+			// A finger that goes up or down scrolls the page
+			if (pressed.touch && across <= along) return;
 			if (index !== null) read(null, false);
 			// From where the picture is now, because it can still be on its way
 			if (closer && !event.shiftKey) slide = { from: { ...view, ...(moving ? kept(seen) : {}) }, path: [] };
@@ -1314,7 +1321,9 @@
 			use:gestures
 			on:pointerdown={press}
 		>
-			<span class="absolute inset-x-[10px] top-0 border-t border-foreground/25 sm:inset-x-5" aria-hidden="true"></span>
+			{#if laid !== 'category'}
+				<span class="absolute inset-x-[10px] top-0 border-t border-foreground/25 sm:inset-x-5" aria-hidden="true"></span>
+			{/if}
 			{#each labels as span (span.label + span.x0)}
 				<svelte:element
 					this={span.plain ? 'span' : 'button'}
@@ -1339,27 +1348,27 @@
 				<button
 					type="button"
 					class="sky-button"
-					disabled={!before && view.x0 <= 1e-6}
+					aria-disabled={atStart}
 					aria-label={before ? `Go to ${before.label}` : 'Move to the left'}
-					on:click={() => sideways(-1)}><ChevronLeft class="h-4 w-4" aria-hidden="true" /></button
+					on:click={() => atStart || sideways(-1)}><ChevronLeft class="h-4 w-4" aria-hidden="true" /></button
 				>
 				<button
 					type="button"
 					class="sky-button mr-3"
-					disabled={!after && view.x1 >= 1 - 1e-6}
+					aria-disabled={atEnd}
 					aria-label={after ? `Go to ${after.label}` : 'Move to the right'}
-					on:click={() => sideways(1)}><ChevronRight class="h-4 w-4" aria-hidden="true" /></button
+					on:click={() => atEnd || sideways(1)}><ChevronRight class="h-4 w-4" aria-hidden="true" /></button
 				>
 			{/if}
-			<button type="button" class="sky-button" disabled={!closer} aria-label="Zoom out" on:click={zoomOut}
+			<button type="button" class="sky-button" aria-disabled={!closer} aria-label="Zoom out" on:click={() => closer && zoomOut()}
 				><Minus class="h-4 w-4" aria-hidden="true" /></button
 			>
 			<button
 				type="button"
 				class="sky-button"
-				disabled={view.x1 - view.x0 <= least * 1.01}
+				aria-disabled={closest}
 				aria-label="Zoom in"
-				on:click={() => zoomIn()}><Plus class="h-4 w-4" aria-hidden="true" /></button
+				on:click={() => closest || zoomIn()}><Plus class="h-4 w-4" aria-hidden="true" /></button
 			>
 		</div>
 	</div>
@@ -1413,7 +1422,10 @@
 		animation: appear 0.4s ease-out;
 	}
 	.sky-button {
-		@apply flex h-9 w-9 items-center justify-center rounded-md border border-foreground/25 text-foreground hover:bg-foreground/10 disabled:pointer-events-none disabled:opacity-40;
+		@apply flex h-9 w-9 items-center justify-center rounded-md text-foreground hover:bg-foreground/10;
+	}
+	.sky-button[aria-disabled='true'] {
+		@apply cursor-default opacity-40 hover:bg-transparent;
 	}
 	.constellation {
 		stroke-dasharray: 1;

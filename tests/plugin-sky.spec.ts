@@ -239,6 +239,60 @@ test('Zooming out counts every plugin that comes back', async ({ page }) => {
 	await expect(section.getByRole('button', { name: 'Zoom out', exact: true })).toBeDisabled();
 });
 
+test('Moving the picture under a resting mouse closes the box of the plugin that was there', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/plugins', { waitUntil: 'networkidle' });
+	const section = sectionOf(page);
+	const sky = page.getByTestId('sky');
+	const tip = page.getByTestId('chart-tip');
+	await section.getByRole('button', { name: /^Zoom in on 202/ }).last().click();
+	await settled(page);
+	const box = (await sky.boundingBox())!;
+	const onADot = async () => {
+		await expect(async () => {
+			// Always onto it anew, because the names of the plugins may still load
+			await page.mouse.move(box.x + 5, box.y + 5);
+			await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.62, { steps: 3 });
+			await expect(tip).toBeVisible({ timeout: 300 });
+		}).toPass();
+	};
+	await onADot();
+	await page.mouse.wheel(60, 0);
+	await expect(tip).toBeHidden();
+	await expect(sky).toHaveAttribute('href', '/plugins');
+	await onADot();
+	await page.keyboard.down('Control');
+	await page.mouse.wheel(0, -40);
+	await page.keyboard.up('Control');
+	await expect(tip).toBeHidden();
+	await expect(sky).toHaveAttribute('href', '/plugins');
+});
+
+test('The keyboard stays on a button that has nowhere further to go', async ({ page }) => {
+	await page.goto('/plugins', { waitUntil: 'networkidle' });
+	const section = sectionOf(page);
+	const button = (name: string) => section.getByRole('button', { name, exact: true });
+	await button('Zoom in').focus();
+	await page.keyboard.press('Enter');
+	await settled(page);
+	await button('Zoom out').focus();
+	// It can lead over a year, or the time since May 2026
+	for (let i = 0; i < 2; i++) {
+		await page.keyboard.press('Enter');
+		await settled(page);
+	}
+	await expect(button('Zoom out')).toBeDisabled();
+	await expect(button('Zoom out')).toBeFocused();
+	await button('Zoom in').focus();
+	for (let i = 0; i < 16; i++) {
+		await page.keyboard.press('Enter');
+		await page.waitForTimeout(550);
+	}
+	await expect(button('Zoom in')).toBeDisabled();
+	await expect(button('Zoom in')).toBeFocused();
+	await expect(page.locator('#sky-title')).toHaveText(/^[12] plugins? arrived/);
+});
+
 test('Dates open down to a single day, and zooming out leads back the same way', async ({ page }) => {
 	await page.goto('/plugins', { waitUntil: 'networkidle' });
 	const section = sectionOf(page);
