@@ -12,7 +12,7 @@
 	import { AUTOMATIC_REVIEW_DATE } from '$lib/departed-plugins';
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
 	import { formatCompact, formatCount, formatDate, longDate, shortDate } from '$lib/downloads/axis';
-	import { placeTip, points, pointing, speak, tip } from '$lib/downloads/pointing';
+	import { placeTip, points, pointing, speak, tip, type TipSide } from '$lib/downloads/pointing';
 	import {
 		SKY_FLOOR,
 		skyHeight,
@@ -66,7 +66,8 @@
 	/** Dots below this radius are drawn as squares while they move */
 	const SMALL = 1.3;
 	/** How far from a dot, in pixels, it still answers */
-	const REACH = 28;
+	/** How near a finger or a mouse has to be, in pixels. Between the dots, a mouse finds nothing. */
+	const [REACH, MOUSE_REACH] = [28, 16];
 	const LETTER = 7;
 	const MOVE_MS = 900;
 	/** How long it takes to get to another view of the same arrangement */
@@ -579,7 +580,7 @@
 		const named = names.find((name) => x >= name.left - 4 && x <= name.right && Math.abs(name.y - y) < 9);
 		if (named) return rankOf.get(named.at) ?? null;
 		let best: number | null = null;
-		let closest = REACH;
+		let closest = matchMedia('(hover: none)').matches ? REACH : MOUSE_REACH;
 		for (const at of order) {
 			if (!dots.light[at]) continue;
 			// The one being read stays until another one is clearly closer
@@ -644,30 +645,75 @@
 		if (!details) await load();
 		if (!details || moving) return;
 		index = next;
-		const at = order[next];
-		const week = details.weeks[at];
 		await afterUpdate();
-		if (index !== next || !marker) return;
+		if (index === next) describe(byKey);
+	}
+
+	/** Opens the box of the plugin that is pointed at, unless the mouse is only passing by */
+	function describe(byKey: boolean) {
+		if (index === null || !details || !marker || (hurried && !byKey)) return;
+		const at = order[index];
+		const week = details.weeks[at];
+		const mouse = !byKey && matchMedia('(hover: hover)').matches;
 		const others = relatives.length;
 		const text = {
 			value: details.names[at],
 			note: `${formatCount(details.totals[at])} downloads in total, ${
 				week === null ? 'with no count' : formatCount(week)
 			} this week, on the list since ${shortDate(details.arrived[at])}${extra(at)}.${
-				others ? ` The line leads to ${others === 1 ? 'another plugin' : `${others} more`} by the same maker.` : ''
+				others && !mouse ? ` The line leads to ${others === 1 ? 'another plugin' : `${others} more`} by the same maker.` : ''
 			}`,
-			// The dots are too close together for a finger, so there the whole box opens the page
-			...(byKey || matchMedia('(hover: hover)').matches
-				? { hint: 'Click to open' }
+			// The dots are too close together for a finger, so there the whole box opens the page. For a
+			// mouse the box stays small, and the pointer already shows that the dot is a link.
+			...(mouse ? {} : byKey
+				? { hint: 'Press Enter to open' }
 				: { hint: 'Tap here to open its page', href: `/plugins/${details.ids[at]}` })
 		};
-		placeTip(marker, 0.5, text);
+		placeTip(marker, 0.5, text, 'above', mouse ? side : undefined);
 		if (byKey) speak(text);
+	}
+
+	// The box keeps out of the way of a mouse: it closes while the mouse hurries across the picture,
+	// opens once it slows down, and stands on the side that the mouse comes from.
+	const [REST_MS, HURRY] = [110, 22];
+	/** How far the mouse went in about the last 80 ms */
+	let travel = { x: 0, y: 0, time: 0 };
+	let side: TipSide = { right: true, below: false };
+	let hurried = false;
+	let resting: ReturnType<typeof setTimeout> | undefined;
+	function track(event: PointerEvent) {
+		if (event.pointerType === 'touch') return;
+		const left = Math.exp((travel.time - event.timeStamp) / 80);
+		travel = {
+			x: travel.x * left + event.movementX,
+			y: travel.y * left + event.movementY,
+			time: event.timeStamp
+		};
+		const [across, along] = [Math.abs(travel.x), Math.abs(travel.y)];
+		const next = {
+			right: across > 6 && across > along / 2 ? travel.x < 0 : side.right,
+			below: along > 6 && along > across / 2 ? travel.y < 0 : side.below
+		};
+		const turned = next.right !== side.right || next.below !== side.below;
+		side = next;
+		const before = hurried;
+		hurried = Math.hypot(across, along) > HURRY;
+		if (hurried && !before) tip.set(null);
+		else if (index !== null && (turned || before) && !hurried) describe(false);
+		clearTimeout(resting);
+		if (hurried)
+			resting = setTimeout(() => {
+				hurried = false;
+				describe(false);
+			}, REST_MS);
 	}
 
 	/** A finger leaves at once, but still waits for an answer */
 	function leave(event: PointerEvent) {
-		if (event.pointerType !== 'touch') waiting = null;
+		if (event.pointerType === 'touch') return;
+		waiting = null;
+		clearTimeout(resting);
+		hurried = false;
 	}
 
 	/** The picture is one link, which leads nowhere between the dots */
@@ -1105,6 +1151,11 @@
 		: closer
 			? howMany(look.count, here?.what ?? 'in this part of the sky')
 			: finding(laid, order, details, floor === 1);
+	/** What the height stands for */
+	$: [downloads, ranked] =
+		floor === 1
+			? ['downloads this week', 'the ones downloaded more this week']
+			: ['downloads', 'more downloaded ones'];
 	$: starred = more ? more.stars.filter((value) => value !== null).length : 0;
 
 	onMount(() => {
@@ -1127,6 +1178,7 @@
 	onDestroy(() => {
 		if (!started) return;
 		cancelAnimationFrame(frame);
+		clearTimeout(resting);
 		tip.set(null);
 	});
 </script>
@@ -1150,7 +1202,7 @@
 			label="Height"
 			options={[
 				{ value: 'total', label: 'Downloads in total' },
-				{ value: 'week', label: 'This week' }
+				{ value: 'week', label: 'Downloads this week' }
 			]}
 			bind:value={measure}
 		/>
@@ -1192,20 +1244,20 @@
 						{/if}
 					{:else if laid === 'arrival'}
 						Each dot is a plugin, in the order they arrived, {category
-							? `with those in ${category} stronger and more downloaded ones higher`
-							: 'with more downloaded ones higher and larger'}.
+							? `with those in ${category} stronger and ${ranked} higher`
+							: `with ${ranked} higher and larger`}.
 					{:else if laid === 'category'}
 						Each plugin is in the cluster of its main category, with the most downloaded in the middle.
 						Click a category to look closer.
 					{:else if laid === 'updated'}
-						Further right means a more recent version, and higher means more downloads. The popular plugins
+						Further right means a more recent version, and higher means more {downloads}. The popular plugins
 						on the left have been quiet for the longest time.
 					{:else if laid === 'stars'}
-						Further right means more stars, and higher means more downloads. The ones above the crowd are
+						Further right means more stars, and higher means more {downloads}. The ones above the crowd are
 						downloaded a lot for the stars they have.
 						{#if starred < count}We know the stars of {formatCount(starred)} plugins so far.{/if}
 					{:else}
-						Further right means more versions released on GitHub, and higher means more downloads. The
+						Further right means more versions released on GitHub, and higher means more {downloads}. The
 						ones at the lower right have had many versions and few downloads.
 					{/if}
 					{#if reviewed < count && (laid !== 'arrival' || view.x1 * (count - 1) >= reviewed)}
@@ -1294,6 +1346,7 @@
 						choose: () => tip.set(null)
 					}}
 					on:pointerdown={press}
+					on:pointermove|capture={track}
 					on:pointerleave={leave}
 					on:click={follow}
 					on:dblclick={dive}
