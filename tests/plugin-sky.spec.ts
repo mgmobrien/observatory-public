@@ -268,6 +268,52 @@ test('Moving the picture under a resting mouse closes the box of the plugin that
 	await expect(sky).toHaveAttribute('href', '/plugins');
 });
 
+test('The box waits while the mouse hurries, and stands on the side that the mouse comes from', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto('/plugins', { waitUntil: 'networkidle' });
+	const sky = page.getByTestId('sky');
+	const tip = page.getByTestId('chart-tip');
+	const box = (await sky.boundingBox())!;
+	const y = box.y + box.height * 0.6;
+	// The first move loads the names of the plugins
+	await page.mouse.move(box.x + 300, y);
+	await expect(async () => {
+		await page.mouse.move(box.x + 300, y + 1);
+		await page.mouse.move(box.x + 300, y);
+		await expect(tip).toBeVisible({ timeout: 300 });
+	}).toPass();
+	/** Moves along the crowded middle, and says how often the box was open on the way */
+	const go = async (from: number, to: number, step: number) => {
+		let open = 0;
+		let steps = 0;
+		for (let x = from; to > from ? x <= to : x >= to; x += to > from ? step : -step) {
+			await page.mouse.move(box.x + x, y);
+			await page.waitForTimeout(12);
+			steps++;
+			// Not on the first ones, when the mouse only begins to move
+			if (steps > 2 && (await tip.isVisible())) open++;
+		}
+		return open;
+	};
+	expect(await go(300, 800, 40)).toBe(0);
+	await expect(tip).toBeVisible();
+	const isLeftOf = async (x: number) => {
+		const { x: left, width } = (await tip.boundingBox())!;
+		return left + width <= box.x + x + 16 ? true : left >= box.x + x - 16 ? false : null;
+	};
+	expect(await isLeftOf(800)).toBe(true);
+	await go(800, 300, 40);
+	await expect(tip).toBeVisible();
+	expect(await isLeftOf(300)).toBe(false);
+	// Up from below, so the box stays below
+	for (let up = 0; up < 60; up += 3) {
+		await page.mouse.move(box.x + 500, y - up);
+		await page.waitForTimeout(12);
+	}
+	await page.waitForTimeout(200);
+	if (await tip.isVisible()) expect((await tip.boundingBox())!.y).toBeGreaterThan(y - 60);
+});
+
 test('The keyboard stays on a button that has nowhere further to go', async ({ page }) => {
 	await page.goto('/plugins', { waitUntil: 'networkidle' });
 	const section = sectionOf(page);

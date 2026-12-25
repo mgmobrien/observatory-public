@@ -58,14 +58,14 @@ for (const start of PAGES) {
 			const other = groups.nth(i).locator('button[aria-pressed="false"]:visible').last();
 			if (!(await other.count())) continue;
 			await other.click();
-			await expect(other).toHaveCount(await other.count());
-			await page.waitForLoadState('networkidle');
+			// Some of them fetch their numbers first
+			await page.waitForTimeout(700);
 		}
 		const names = chart.locator('[data-testid="chart-key"] button[aria-pressed="true"]');
 		if ((await names.count()) > 1) await names.last().click();
 
 		await expect(page).toHaveURL(/\/chart\/[a-z]+\?/);
-		await page.waitForTimeout(400);
+		await page.waitForTimeout(700);
 		const changed = await read(page);
 		const { pathname, search } = new URL(page.url());
 		expect(pathname).toBe(start);

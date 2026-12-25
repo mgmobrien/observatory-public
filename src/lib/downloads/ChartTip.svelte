@@ -14,13 +14,21 @@
 	afterNavigate(() => tip.set(null));
 
 	/** The tip's corner, kept inside the page from left to right and below the top of the window */
-	function corner({ x, top, bottom, place }: Tip, width: number, height: number, scrollY: number) {
+	function corner({ x, top, bottom, place, side }: Tip, width: number, height: number, scrollY: number) {
 		const end = document.documentElement.clientWidth - width - EDGE;
 		if (place === 'beside') {
 			const right = x + GAP;
 			return { left: right <= end ? right : Math.max(EDGE, x - GAP - width), top };
 		}
 		const above = top - height - EDGE;
+		if (side) {
+			const [left, right] = [x - GAP - width, x + GAP];
+			const below = bottom + EDGE;
+			return {
+				left: side.right ? (right <= end ? right : Math.max(EDGE, left)) : left >= EDGE ? left : Math.min(right, end),
+				top: above < scrollY || (side.below && below + height < scrollY + innerHeight) ? below : above
+			};
+		}
 		return {
 			left: Math.max(EDGE, Math.min(x - width / 2, end)),
 			top: place === 'below' || above < scrollY ? bottom + EDGE : above
