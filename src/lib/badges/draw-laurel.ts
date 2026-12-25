@@ -126,29 +126,64 @@ function fitJob(job: string): { size: number; lines: string[] } {
 	return { size: 18, lines: wrap(job, roomAt(120), 18, 'Bold', 3) };
 }
 
+/** The winner's name whole, on two lines if it's long */
+function fitName(name: string, room: number): { size: number; lines: string[] } {
+	const width = (words: string, size: number) => wide(size, [[words, true, '#000']]);
+	for (const size of [22, 20, 18, 17, 16]) if (width(name, size) <= room) return { size, lines: [name] };
+	const words = name.split(' ');
+	const widest = (lines: string[]) => Math.max(...lines.map((words) => width(words, 16)));
+	const [even] = words
+		.slice(1)
+		.map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')])
+		.sort((a, b) => widest(a) - widest(b));
+	for (const size of [16, 15, 14, 13]) {
+		if (width(name, size) <= room) return { size, lines: [name] };
+		if (even?.every((words) => width(words, size) <= room)) return { size, lines: even };
+	}
+	return { size: 13, lines: [shorten(name, room, 13, 'Bold')] };
+}
+
+/** Who gives the award, between the tips of the wreath: the logo over the site's name */
+const CREST = { size: 26, y: 36, words: 11.5, baseline: 59 };
+/** The middle of the room that the crest leaves */
+const MIDDLE = 164;
+/** How much of a font's size its capitals are high */
+const CAPITALS = 0.72;
+
+/** One sentence that starts with the winner, so that nobody takes our name for the winner's */
 export function drawLaurel({ month, award }: Badge, theme: BadgeTheme, color?: string): string {
 	const ink = color ? `#${color}` : INK[theme];
-	const { size, lines } = fitJob(readable(award.job));
-	const step = size * 1.08;
-	const middle = (y: number, size: number, runs: Run[]) => line(CX - wide(size, runs) / 2, y, size, runs);
+	const job = fitJob(readable(award.job));
+	const name = fitName(readable(award.places[0].name), 150);
 	const [most, plugin] = [AWARD_LEAD.slice(0, 15), AWARD_LEAD.slice(16)];
 
-	// The whole block sits in the middle of the free space, so a long job starts higher
-	const block = 10 + 17 + 8 + size * 0.72 + step * (lines.length - 1) + 25 + 18 + 26;
-	let y = 148 - block / 2 + 10;
-	const words = [middle(y, 14, [[most, true, ink]])];
-	words.push(middle((y += 17), 14, [[plugin, false, ink]]));
-	y += 8 + size * 0.72;
-	lines.forEach((words_, i) => words.push(middle(y + step * i, size, [[words_, true, ink]])));
-	words.push(middle((y += step * (lines.length - 1) + 25), 14, [[month, true, ink]]));
-	const name = shorten(readable(award.places[0].name), roomAt(y + 18), 13);
-	words.push(middle((y += 18), 13, [[name, false, ink]]));
+	const place = (jobSize: number) => {
+		const rows = [
+			...name.lines.map((words, i) => ({ words, size: name.size, bold: true, gap: i && name.size * 0.42 })),
+			{ words: `was the ${most.toLowerCase()}`, size: 13, bold: false, gap: 12 },
+			{ words: plugin, size: 13, bold: false, gap: 7 },
+			...job.lines.map((words, i) => ({ words, size: jobSize, bold: true, gap: i ? jobSize * 0.36 : 11 })),
+			{ words: `in ${month}`, size: 13, bold: false, gap: 13 }
+		];
+		let y = MIDDLE - rows.reduce((sum, { size, gap }) => sum + gap + size * CAPITALS, 0) / 2;
+		return rows.map(({ words, size, bold, gap }) => {
+			y += gap + size * CAPITALS;
+			const run: Run[] = [[words, bold, ink]];
+			return { y, size, run, width: wide(size, run) };
+		});
+	};
+	// The wreath gets narrower toward the bottom, where the last line of a long job stands
+	let jobSize = Math.min(job.size, job.lines.length === 1 ? 34 : 26);
+	while (jobSize > 16 && place(jobSize).some(({ y, size, width }) => size === jobSize && width > roomAt(y))) jobSize--;
 
-	y += 26;
-	const site: Run[] = [['Observatory', true, ink]];
-	const left = CX - (wide(14, site) + 21) / 2;
-	const mark = `<g transform="translate(${n(left - 1)} ${n(y - 14)}) scale(.75)" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${MARK}</g>`;
-	words.push(line(left + 21, y, 14, site));
+	const middle = (y: number, size: number, run: Run[], width = wide(size, run)) => line(CX - width / 2, y, size, run);
+	const words = [
+		middle(CREST.baseline, CREST.words, [['Observatory', true, ink]]),
+		...place(jobSize).map(({ y, size, run, width }) => middle(y, size, run, width))
+	];
+
+	const scale = CREST.size / 24;
+	const mark = `<g transform="translate(${n(CX - 12 * scale)} ${n(CREST.y - 12 * scale)}) scale(${scale.toFixed(3)})" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${MARK}</g>`;
 
 	const { x, y: top, width, height } = BOX;
 	// The words are drawn where they stand, on a canvas that reaches past the part that is shown
