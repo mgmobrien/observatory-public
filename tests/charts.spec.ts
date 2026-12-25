@@ -87,6 +87,12 @@ test.describe('Download series', () => {
 		expect(later.daily.slice(20)).toEqual(steady(9));
 	});
 
+	test('a count that caught up at once is not given to an earlier missed day', () => {
+		const series = buildSeries(record([...steady(20), 0, 100, 0, 200, ...steady(5)]))!;
+		expect(series.unknown).toEqual([20]);
+		expect(series.daily.slice(21, 24)).toEqual([100, 100, 100]);
+	});
+
 	test('a release after a missed day keeps its downloads', () => {
 		const series = buildSeries(record([...steady(20), 0, 100, 100, 220, 190, 160, ...steady(4)]))!;
 		expect(series.unknown).toEqual([20]);

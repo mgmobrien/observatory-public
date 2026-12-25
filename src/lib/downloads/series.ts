@@ -164,13 +164,16 @@ const LATEST_CATCH_UP = 7;
 /**
  * The later day that holds the downloads of `missed` days before `next`, and what it has too much.
  * Obsidian sometimes counts normally again before it adds what it missed, for many plugins on the
- * same day. A release also raises a day, but the days after it stay high.
+ * same day. A release also raises a day, but the days after it stay high. On the newest day those
+ * aren't known yet, so a release right after a missed day can look like a catch-up until the next one.
  */
 function findCatchUp(growth: Array<number | null>, next: number, missed: number): { day: number; extra: number } | null {
 	const known = (from: number, to: number) =>
 		growth.slice(Math.max(0, from), to).filter((v): v is number => !!v);
 	for (let day = next + 1; day < Math.min(growth.length, next + LATEST_CATCH_UP); day++) {
 		const value = growth[day] ?? 0;
+		// This day belongs to the missed day just before it
+		if (growth[day - 1] === 0) continue;
 		const usual = median([...known(day - 7, day), ...known(day + 1, day + 8)]);
 		const extra = value - usual;
 		if (extra < 0.6 * missed * usual || extra > 1.6 * missed * usual) continue;
