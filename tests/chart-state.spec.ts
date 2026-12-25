@@ -82,7 +82,9 @@ for (const start of PAGES) {
 		};
 		expect(await embedded(search)).not.toBe(await embedded(''));
 		const og = (query: string) => `/og${pathname.startsWith('/chart/') ? '/home' : ''}${pathname}.png${query}`;
-		const [picture, usual] = await Promise.all([search, ''].map((query) => request.get(og(query))));
+		// One after the other: the server can hang up on a waiting request while it draws
+		const picture = await request.get(og(search));
+		const usual = await request.get(og(''));
 		expect(picture.status()).toBe(200);
 		expect((await picture.body()).equals(await usual.body())).toBe(false);
 		expect(errors).toEqual([]);
@@ -122,9 +124,41 @@ test('A closer view of the star chart comes back, and is named in the embed', as
 test('Words from a link that no chart knows change nothing', async ({ request }) => {
 	for (const path of ['/leaders/chart/trends', '/plugins/chart/sky', '/plugins/dataview/chart/versions', '/leaders/chart/replay']) {
 		const odd = '?view=nonsense&measure=nonsense&hide=nonsense&at=nonsense&period=nonsense';
-		const [with_, without] = await Promise.all([odd, ''].map(async (query) => request.get(`/embed${path}${query}`)));
+		const with_ = await request.get(`/embed${path}${odd}`);
+		const without = await request.get(`/embed${path}`);
 		expect(with_.status(), path).toBe(200);
 		const title = async (response: typeof with_) => (await response.text()).match(/<title>([^<]*)/)?.[1];
 		expect(await title(with_), path).toBe(await title(without));
 	}
+});
+
+test('A changed chart still counts as a visit to its page', async ({ page }) => {
+	const sent: { n: string; u: string }[] = [];
+	// Plausible ignores localhost and automated browsers unless told otherwise
+	await page.addInitScript(() => {
+		Object.assign(window, { __plausible: true });
+	});
+	await page.route('https://plausible.io/api/event', (route) => {
+		sent.push(JSON.parse(route.request().postData()!));
+		return route.fulfill({ status: 202 });
+	});
+	await page.route(/\/plugins\/dataview(\/chart\/downloads)?$/, async (route) => {
+		const response = await route.fetch();
+		const body = (await response.text()).replace('plausible.init({', 'plausible.init({ captureOnLocalhost: true,');
+		await route.fulfill({ response, body });
+	});
+	const report = async (name: string) => {
+		await page.evaluate((name) => (window as unknown as { plausible: (name: string) => void }).plausible(name), name);
+		await expect.poll(() => sent.some(({ n }) => n === name)).toBe(true);
+		return new URL(sent.find(({ n }) => n === name)!.u).pathname;
+	};
+	await page.goto('/plugins/dataview', { waitUntil: 'networkidle' });
+	const chart = page.locator('section, figure, [data-chart]').filter({ has: page.locator('[data-share="downloads"]') }).last();
+	await chart.getByRole('button', { name: 'Month', exact: true }).click();
+	await expect(page).toHaveURL('/plugins/dataview/chart/downloads?period=month');
+	expect(await report('Changed')).toBe('/plugins/dataview');
+	expect(sent.filter(({ n }) => n === 'pageview')).toHaveLength(1);
+
+	await page.goto('/plugins/dataview/chart/downloads', { waitUntil: 'networkidle' });
+	expect(await report('Straight there')).toBe('/plugins/dataview/chart/downloads');
 });
