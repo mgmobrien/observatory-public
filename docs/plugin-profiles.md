@@ -20,6 +20,7 @@ Our own words about each plugin: one JSON file per plugin in `src/lib/data/plugi
 - A service that has closed is corrected by hand, with its date: Omnivore (November 2024) and Pocket (July 2025). READMEs often still describe them as open.
 - What one person said must read as one person's experience. The page gives the number of people and the dates, and says so when there are fewer than four. An open report shows the state on the day it was checked, which is December 24, 2026 for the first set.
 - Serious open problems come first, and what one person said that nobody confirmed comes last. Add a maker's answer, or a reply that disagrees, to the claim. Relay's page gets the same search for complaints as every other, and says who makes it.
+- No very short sentences in a row, as in "It works offline. The interface is in Chinese." Say "It works offline, and the interface is in Chinese." `node scripts/gate/check-sentences.mjs` lists them, and the tests fail on any. Join sentences without adding or dropping a fact, and never touch a `quote`.
 - Say less when the source says less. "Not stated" is an answer, and the page leaves it out.
 - "What changed" isn't stored here, except for the two profiles that were written first.
 
