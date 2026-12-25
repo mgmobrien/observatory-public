@@ -19,8 +19,7 @@
 		checkbox: 'https://github.com/dannns/obsidian-table-checkbox-renderer',
 		power: 'https://github.com/obsidian-power-plugins/obsidian-power-tables',
 		calc: 'https://github.com/BenRuns/table-calc-plugin',
-		csv: 'https://github.com/LIUBINfighter/csv-lite',
-		asText: 'https://forum.obsidian.md/t/i-want-to-disable-new-table-editor-v1-5-3-but-i-cant-see-how/74313/7'
+		csv: 'https://github.com/LIUBINfighter/csv-lite'
 	};
 
 	const formula = `| Item      | Cost | People | Each |
@@ -59,8 +58,7 @@
 			name: 'People who use them',
 			links: [
 				['Sheet Plus: formulas that didn’t always update, November 2026', link.recalculate],
-				['Sheet Plus: the keyboard on an iPhone, December 2026', link.iphone],
-				['NVec on editing tables as text, February 2024', link.asText]
+				['Sheet Plus: the keyboard on an iPhone, December 2026', link.iphone]
 			]
 		}
 	];
@@ -153,7 +151,7 @@
 		view.
 	</p>
 	<p>
-		It is still useful if you would <a href={link.asText}>rather edit a table as text</a> in Source mode, or want
+		It is still useful if you edit tables as text in Source mode, or want
 		<a href={link.formulas}>formulas</a> kept in the note. Paste this into a note, click a cell, and run
 		<code>Advanced Tables: Evaluate table formulas</code>:
 	</p>
