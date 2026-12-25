@@ -33,6 +33,7 @@
  *   static/observatory/page-data/makers.json              MakersIndex (src/lib/makers.ts)
  *   static/observatory/page-data/makers/{login}.json      MakerPageData, login in lowercase
  *   static/observatory/page-data/maker-names.json         name in an address to login
+ *   static/observatory/page-data/makers-moved.json        login without a page to where its plugins are
  *   static/observatory/page-data/maker-of.json            plugin id to the login of its maker, for makers with a page
  *   static/observatory/page-data/answer-numbers.json      NumbersFile (src/lib/answer-numbers.ts), what the Observatory agent answers from
  *   static/observatory/page-data/plugin-names.json        name in an address to plugin id

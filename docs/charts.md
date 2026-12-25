@@ -114,6 +114,7 @@ The sky on `/plugins` shows the same dots in five arrangements, and they glide f
 - **A plugin that moved to another repository** has the stars and versions of the new one only.
 - **Zooming** works by a click on a label, a box drawn with the mouse, and a pinch. A plain scroll always moves the page.
 - **While dots move,** the small ones are set as single pixels, because 12,000 circles for each frame are too much for a phone.
+- **Relay has its name in every view of the sky that names plugins.** By its downloads it would rarely get one. The text below the picture says that it is there because we make it. The name itself carries no mark. It takes no other plugin's turn, though a name right beside it can give way. The other plugins get names by the same rule for all.
 - `page-data/sky-more.json` (66 KB compressed) is fetched with the names, never with the page.
 
 ## The plugin boom

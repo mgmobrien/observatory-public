@@ -42,6 +42,8 @@
 		members: string | null;
 		/** The most downloaded ones of each color */
 		stars: SkyStar[];
+		/** The plugin that gets its name in every view where plugins are named */
+		alwaysNamed: number | null;
 	};
 	/** Set when only one category is listed */
 	export let category: string | undefined = undefined;
@@ -313,18 +315,23 @@
 						? [best((at) => heights[at] - (at < reviewed ? 0 : 9)), best((at) => heights[at] - (at < reviewed ? 9 : 0))]
 						: [best(popular)];
 		const seen = new Set<number>();
-		return Array.from({ length: 60 }, (_, i) => lists.flatMap((list) => list[i] ?? []))
-			.flat()
-			.filter(({ at }) => !seen.has(at) && seen.add(at));
+		const first = known.filter(({ at }) => at === picture.alwaysNamed);
+		const others = Array.from({ length: 60 }, (_, i) => lists.flatMap((list) => list[i] ?? []))
+			.flat();
+		return [...first, ...others].filter(({ at }) => !seen.has(at) && seen.add(at));
 	}
 
 	/** Names plugins where no other name is in the way */
 	function nameStars(to: Dots): Name[] {
 		const chosen: Name[] = [];
-		const limit = phone ? (laid === 'category' && !step ? 0 : 8) : 26;
+		// On a phone, the names of the categories leave no room for any plugin's
+		if (phone && laid === 'category' && !step) return chosen;
+		const limit = phone ? 8 : 26;
 		const labels = namedClusters(clusters, view, part, width, ceiling).map(({ place }) => place);
 		for (const star of candidates(to)) {
-			if (chosen.length >= limit) break;
+			// The one that is always named takes no other plugin's turn
+			const always = star.at === picture.alwaysNamed;
+			if (!always && chosen.filter(({ at }) => at !== picture.alwaysNamed).length >= limit) break;
 			const [x, y, size] = [to.x[star.at], to.y[star.at], to.size[star.at]];
 			const long = star.name.length * LETTER;
 			// On the left of the dot where the right has no room
@@ -335,7 +342,7 @@
 			if (!phone && opening && right > width * 0.54 - 24 && y < titleHeight + 36) continue;
 			const taken = (other: { left: number; right: number; y: number }, high: number) =>
 				Math.abs(other.y - y) < high && left < other.right + 14 && right > other.left - 14;
-			if (chosen.some((other) => taken(other, 17)) || labels.some((label) => taken(label, 20))) continue;
+			if (chosen.some((other) => taken(other, 17)) || labels.some((label) => taken(label, always ? 16 : 20))) continue;
 			chosen.push({ ...star, x, y, left, right, offset });
 		}
 		return chosen;
@@ -1171,6 +1178,9 @@
 			updates{laid === 'stars' || laid === 'versions'
 				? ', and a plugin that moved to another place on GitHub starts from zero there'
 				: ''}.
+			{#if names.some(({ at }) => at === picture.alwaysNamed)}
+				Relay has its name here because <a class="text-link" href="/how-we-make-this">we make it</a>.
+			{/if}
 			<a class="text-link font-medium" href="/leaders">Compare the most downloaded plugins over time</a>
 		</p>
 		{#if !category}<ShareButton chart="sky" />{/if}

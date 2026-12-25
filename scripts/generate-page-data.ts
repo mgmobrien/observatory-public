@@ -1079,6 +1079,22 @@ async function main() {
 		}))
 	);
 	write('maker-names', buildMakerNames(makers));
+	// Accounts whose plugins moved to another one: to its page, or else to the plugin's
+	const withPage = new Set(makers.map(({ login }) => login.toLowerCase()));
+	write(
+		'makers-moved',
+		Object.fromEntries(
+			Object.entries(readJson<MakersFile>('makers.json').moved ?? {}).map(([login, id]) => {
+				const maker = makerOf.get(id);
+				return [
+					login,
+					maker && withPage.has(maker)
+						? `/makers/${encodeURIComponent(maker)}`
+						: `/plugins/${encodeURIComponent(id)}`
+				];
+			})
+		)
+	);
 
 	const newestIn = (dir: string) => {
 		const files = fs.readdirSync(dir).filter((file) => file.endsWith('.json'));

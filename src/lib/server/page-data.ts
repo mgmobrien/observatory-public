@@ -244,6 +244,8 @@ export async function loadMaker(
 		return response.json();
 	}
 	if (response.status !== 404) throw error(500, `Failed to load page data: makers/${login}`);
+	const moved = await loadPageData<Record<string, string>>(fetch, 'makers-moved');
+	if (Object.hasOwn(moved, login)) redirect(307, `${moved[login]}${extension}`);
 	const names = await loadPageData<Record<string, string>>(fetch, 'maker-names');
 	const slug = nameSlug(requested);
 	if (Object.hasOwn(names, slug)) redirect(307, `/makers/${names[slug]}${extension}`);

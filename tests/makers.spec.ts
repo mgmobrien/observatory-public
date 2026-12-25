@@ -220,6 +220,17 @@ test.describe('Maker pages', () => {
 		expect((await request.get('/makers/nobody-by-this-name')).status()).toBe(404);
 	});
 
+	test('An account whose plugins moved to another one leads there', async ({ request }) => {
+		const { moved = {} }: MakersFile = JSON.parse(readFileSync('static/observatory/makers.json', 'utf8'));
+		test.skip(!Object.keys(moved).length, 'No maker has moved yet');
+		for (const login of Object.keys(moved).slice(0, 20)) {
+			const response = await request.get(`/makers/${login}`);
+			expect(response.status(), login).toBe(200);
+			expect(new URL(response.url()).pathname, login).not.toBe(`/makers/${login}`);
+			expect((await request.get(`/makers/${login}.md`)).status(), login).toBe(200);
+		}
+	});
+
 	test('Agents get the same facts as Markdown', async ({ request }) => {
 		const text = await (await request.get('/makers/blacksmithgu.md')).text();
 		expect(text).toContain('# Michael Brenan');

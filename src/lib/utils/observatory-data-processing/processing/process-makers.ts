@@ -21,11 +21,11 @@ const OUTPUT_FILE = join(process.cwd(), 'static/observatory/makers.json');
 const readJson = <T>(path: string): T => JSON.parse(fs.readFileSync(path, 'utf-8'));
 const ownerOf = (repo = '') => repo.split('/')[0].toLowerCase();
 
-const newest = fs
+const lists = fs
 	.readdirSync(METADATA_DIR)
 	.filter((file) => file.endsWith('.json'))
-	.sort()
-	.at(-1)!;
+	.sort();
+const newest = lists.at(-1)!;
 const listed = readJson<Array<{ id: string; repo: string }>>(
 	join(METADATA_DIR, newest)
 ).filter((plugin) => !isBlocked(plugin));
@@ -56,6 +56,9 @@ for (const [key, { people }] of Object.entries(links)) {
 	else if (people.length) allMembers[key.slice(1)] = people;
 }
 
+// People who asked for it have no page
+const removed = readJson<string[]>(REMOVED_FILE);
+
 // The collector asks about everyone with a plugin, but not everyone gets a page. One that has had
 // a page keeps it, because its address must keep working, unless its maker wants it gone.
 const previous: Partial<MakersFile> = fs.existsSync(OUTPUT_FILE) ? readJson(OUTPUT_FILE) : {};
@@ -65,7 +68,7 @@ const {
 	commits,
 	members,
 	pages: earlier
-} = withoutRemoved(readJson<string[]>(REMOVED_FILE), {
+} = withoutRemoved(removed, {
 	repos: allRepos,
 	accounts: saved,
 	commits: allCommits,
@@ -74,6 +77,26 @@ const {
 });
 const people = sharedWork(commits, repos);
 const pages = pagesFor(repos, { accounts: collected, people }, earlier);
+
+// Whoever lost their page because their plugins moved to another account. Their address leads to
+// one of those plugins, or to its maker. The older lists still say whose they were.
+const moved = Object.fromEntries(
+	Object.entries(previous.moved ?? {}).filter(
+		([login]) => !pages.includes(login) && !removed.some((name) => name.toLowerCase() === login)
+	)
+);
+const lost = new Set(earlier.filter((login) => !pages.includes(login)));
+for (const list of lists.slice(-60).reverse()) {
+	if (!lost.size) break;
+	for (const { id, repo } of readJson<Array<{ id: string; repo: string }>>(join(METADATA_DIR, list))) {
+		const login = ownerOf(repo);
+		if (lost.has(login) && repos.has(id)) {
+			moved[login] = id;
+			lost.delete(login);
+		}
+	}
+}
+if (lost.size) console.warn(`::warning::Makers without a page, and nowhere to send visitors: ${[...lost].join(', ')}`);
 
 // Only what the pages use
 const accounts: MakersFile['accounts'] = {};
@@ -91,7 +114,7 @@ const lines = (entries: Record<string, unknown>) =>
 
 fs.writeFileSync(
 	OUTPUT_FILE,
-	`{"pages":${JSON.stringify(pages)},\n"people":{\n${lines(people)}\n},\n"members":{\n${lines(members)}\n},\n"accounts":{\n${lines(accounts)}\n}}\n`
+	`{"pages":${JSON.stringify(pages)},\n"people":{\n${lines(people)}\n},\n"members":{\n${lines(members)}\n},\n"accounts":{\n${lines(accounts)}\n},\n"moved":{\n${lines(moved)}\n}}\n`
 );
 console.log(
 	`Makers written: ${pages.length} pages, ${Object.keys(accounts).length} accounts, ${Object.keys(people).length} plugins with several makers`

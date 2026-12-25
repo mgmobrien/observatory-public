@@ -4,6 +4,7 @@
  * the build script runs outside Vite.
  */
 import { packMembers, type SkyData, type SkyStar } from './downloads/sky';
+import { ALWAYS_NAMED } from './our-plugins';
 import type { DirectoryPageData, DirectoryPlugin } from './page-data';
 
 /** Plugins that may get a name in the picture at the top, for each of its two colors */
@@ -58,7 +59,7 @@ type InSky = DirectoryPlugin & { sky: number };
 const pickStars = (plugins: InSky[]): SkyStar[] =>
 	[...plugins]
 		.sort((a, b) => b.downloads - a.downloads)
-		.slice(0, STAR_COUNT)
+		.filter(({ id }, rank) => rank < STAR_COUNT || id === ALWAYS_NAMED)
 		.map(({ name, sky }) => ({ at: sky, name }));
 
 /** The picture at the top, with the plugins of one category or of all of them */
@@ -67,6 +68,8 @@ function pictureOf(sky: SkyData, plugins: DirectoryPlugin[], category: string) {
 	const reviewed = shown.filter((plugin) => plugin.sky >= sky.reviewed);
 	return {
 		...sky,
+		/** Position of the plugin that always gets its name, or null when it isn't listed */
+		alwaysNamed: shown.find(({ id }) => id === ALWAYS_NAMED)?.sky ?? null,
 		shown: shown.length,
 		shownReviewed: reviewed.length,
 		members: category

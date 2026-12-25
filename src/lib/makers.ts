@@ -70,6 +70,11 @@ export interface MakersFile {
 	members: Record<string, string[]>;
 	/** By login in lowercase */
 	accounts: Record<string, MakerAccount>;
+	/**
+	 * By login in lowercase: one of the plugins of an account that had a page until its plugins
+	 * moved to another account, often because it was renamed. Its address leads to where they are.
+	 */
+	moved?: Record<string, string>;
 }
 
 /** What `buildMakers` needs to know about each plugin */

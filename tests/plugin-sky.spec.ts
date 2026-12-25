@@ -299,3 +299,28 @@ test('A chosen category only offers years with plugins in it, and the keyboard k
 	await expect(title).toHaveText(/^[1-9][\d,]* AI Assistance plugins? arrived/);
 	await expect(title).toBeFocused();
 });
+
+test('Relay has its name in every arrangement, and the page says why', async ({ page }) => {
+	for (const size of [
+		{ width: 1280, height: 900 },
+		{ width: 390, height: 844 }
+	]) {
+		await page.setViewportSize(size);
+		await page.goto('/plugins', { waitUntil: 'networkidle' });
+		const section = sectionOf(page);
+		const relay = section.locator('span.sky-name', { hasText: /^Relay$/ });
+		await expect(relay).toHaveCount(1);
+		await expect(section.getByRole('link', { name: 'we make it' })).toBeVisible();
+		const arrange = section.getByRole('group', { name: 'Arrange the plugins by' }).getByRole('button');
+		for (let at = 1; at < 5; at++) {
+			await arrange.nth(at).click();
+			await expect(arrange.nth(at)).toHaveAttribute('aria-pressed', 'true');
+			await settled(page);
+			// On a phone, only the categories have their names there
+			await expect(relay).toHaveCount(at === 1 && size.width < 600 ? 0 : 1);
+		}
+	}
+	// A category without it doesn't name it
+	await page.goto('/plugins?category=ai-assistance', { waitUntil: 'networkidle' });
+	await expect(sectionOf(page).locator('span.sky-name', { hasText: /^Relay$/ })).toHaveCount(0);
+});
