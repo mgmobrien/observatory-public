@@ -2,6 +2,7 @@
 	// The sky behind every page. The plain color is there from the start, and the rest is fetched
 	// and faded in once the page has loaded and the browser has nothing else to do.
 	import { onMount } from 'svelte';
+	import { moonSpot, skyLag } from './moon';
 
 	let root: HTMLElement;
 
@@ -11,7 +12,7 @@
 		const begin = async () => {
 			// Without it the page only keeps its plain color
 			const sky = await import('./backdrop').catch(() => null);
-			if (sky && !left) stop = sky.startBackdrop(root).stop;
+			if (sky && !left) stop = sky.startBackdrop(root, { placeMoon: moonSpot.set, lagged: skyLag.set }).stop;
 		};
 		const whenIdle = () =>
 			'requestIdleCallback' in window

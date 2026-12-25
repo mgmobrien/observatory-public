@@ -34,7 +34,8 @@
 
 {#if $tip && at}
 	<div
-		class="pointer-events-none absolute z-50 w-max max-w-[min(18rem,calc(100vw-1rem))] rounded-md bg-foreground px-3 py-2 text-xs text-background shadow-md ring-1 ring-background/25"
+		class="absolute z-50 w-max max-w-[min(18rem,calc(100vw-1rem))] rounded-md bg-foreground px-3 py-2 text-xs text-background shadow-md ring-1 ring-background/25"
+		class:pointer-events-none={!$tip.href}
 		class:invisible={!width}
 		style="left:{at.left}px;top:{at.top}px"
 		bind:offsetWidth={width}
@@ -45,7 +46,17 @@
 		<p class="text-sm font-semibold tabular-nums">{$tip.value}</p>
 		{#if $tip.note}<p>{$tip.note}</p>{/if}
 		{#if $tip.rows}<LineRows rows={$tip.rows} pointed={$tip.pointed} />{/if}
-		{#if $tip.hint}<p class="mt-1 opacity-75">{$tip.hint}</p>{/if}
+		{#if $tip.hint}<p class="mt-1 {$tip.href ? 'font-semibold' : 'opacity-75'}">{$tip.hint}</p>{/if}
+		{#if $tip.href}
+			<!-- The keyboard opens the page from the chart itself. The focus stays there, or the tip would close. -->
+			<a
+				class="absolute inset-0 rounded-md"
+				href={$tip.href}
+				tabindex="-1"
+				aria-label={$tip.hint}
+				on:mousedown|preventDefault
+			></a>
+		{/if}
 	</div>
 {/if}
 <p class="sr-only" aria-live="polite">{$spoken}</p>

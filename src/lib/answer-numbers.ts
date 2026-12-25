@@ -125,7 +125,8 @@ function explorerLines({ plugins, periods }: ExplorerData): string[] {
 		const list = downloads.map(({ id, value }, i) => `${i + 1}. ${named(id)} ${count(value)}`);
 		return `Most downloaded in ${PERIODS[range]}, in order: ${list.join('; ')}.`;
 	});
-	for (const range of COMPARED) {
+	for (const range of Object.keys(PERIODS) as ExplorerRange[]) {
+		const isAll = range === 'all';
 		const { growing, new: arrived } = periods[range] ?? {};
 		if (growing?.lines.length) {
 			const list = growing.lines.map(
@@ -133,13 +134,15 @@ function explorerLines({ plugins, periods }: ExplorerData): string[] {
 					`${i + 1}. ${named(id)} ${(now / before).toFixed(1)} times as many (from ${count(before)} to ${count(now)} a week)`
 			);
 			lines.push(
-				`Fastest-growing in ${PERIODS[range]}, against the same time before, among plugins that had at least ${growing.floor} downloads a week: ${list.join('; ')}.`
+				`Fastest-growing in ${PERIODS[range]}, ${isAll ? "a typical week of the last three months against one of the plugin's first three months in our records" : 'against the same time before'}, among plugins that had at least ${growing.floor} downloads a week: ${list.join('; ')}.`
 			);
 		}
 		if (arrived?.lines.length) {
 			const list = arrived.lines.map(({ id, value }) => `${named(id)} ${count(value)}`);
 			lines.push(
-				`${count(arrived.count)} new plugins in ${PERIODS[range]}, the most downloaded of them being ${list.join('; ')}.`
+				isAll
+					? `The biggest starts among the ${count(arrived.compared!)} plugins that arrived since our records began, by downloads in their first three months and leaving out plugins whose count jumped on a single day, are ${list.join('; ')}.`
+					: `${count(arrived.count)} new plugins in ${PERIODS[range]}, the most downloaded of them being ${list.join('; ')}.`
 			);
 		}
 	}

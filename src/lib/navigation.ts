@@ -80,7 +80,7 @@ export const navGroups: NavGroup[] = [
 			{
 				path: '/awards',
 				label: 'Awards',
-				about: 'The most downloaded of each month, with badges'
+				about: 'The most downloaded of each month'
 			},
 			{
 				path: '/new',

@@ -8,6 +8,7 @@
 	import ChartTip from '$lib/downloads/ChartTip.svelte';
 	import Breadcrumbs from '$lib/components/site/breadcrumbs.svelte';
 	import Backdrop from '$lib/sky/Backdrop.svelte';
+	import MoonButton from '$lib/sky/MoonButton.svelte';
 	import { ModeWatcher } from 'mode-watcher';
 
 	// Tells Plausible that a page held someone's attention for 30 seconds, so the
@@ -74,5 +75,6 @@
 		<slot />
 	</main>
 	<ObservatoryFooter />
+	<MoonButton />
 </div>
 <ChartTip />

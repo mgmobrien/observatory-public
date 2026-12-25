@@ -1,0 +1,127 @@
+{
+ "repo": "kkbin505/pdf-to-md",
+ "status": "ok",
+ "checkedAt": "2026-12-25T07:26:34Z",
+ "obsidianUpdated": 1798005739000,
+ "releases": [
+  {
+   "tag": "0.3.3",
+   "name": "0.3.3",
+   "publishedAt": "2026-12-23T06:02:19Z",
+   "prerelease": false,
+   "notes": "## Compatibility fix\n\n- Fixes the remaining error from Obsidian's automated plugin review: the iOS Keychain calls (Obsidian 1.11.4+) now use a version check the review recognizes. `minAppVersion` stays at 1.2.3.\n- No changes to conversion or settings on desktop.\n\nNew in 0.3.2, if you're updating from an earlier version: **Additional instructions**, a settings box for adding your own rules to the prompt.\n\n**Full changelog**: https://github.com/kkbin505/pdf-to-md/compare/0.3.2...0.3.3 (#10)"
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-12-23T05:45:55Z",
+   "prerelease": false,
+   "notes": "## Add your own instructions to the prompt\n\n### New\n- **Additional instructions**: a new text box in settings for your own transcription rules. They are added after the built-in prompt for every provider, and take precedence where the two conflict. Leave it empty to keep the default behavior. Examples:\n  - `Keep crossed-out text as ~~strikethrough~~`\n  - `Make section titles level-3 headings`\n  - `End with a one-line summary`\n\n### Improved default prompt\n- Keeps the original language of your notes.\n- Uses LaTeX only for math, with the `$` and `$$` delimiters Obsidian renders.\n- Skips crossed-out text and marks unreadable text as `[illegible]`.\n- Describes drawings in one short line.\n- Doesn't add titles or closing remarks that aren't in your notes.\n\n**Full changelog**: https://github.com/kkbin505/pdf-to-md/compare/0.3.1...0.3.2 (#9)"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-12-23T05:26:18Z",
+   "prerelease": false,
+   "notes": "## Fixes and compliance update\n\nThis release fixes the issues raised by Obsidian's automated plugin review, plus several bugs found while testing 0.3.0.\n\n### Fixes\n- **Empty results with Qwen 3.5+**: these models \"think\" by default and could spend the entire output budget before answering, so an empty result was inserted silently. Thinking is now turned off for Qwen. OCR doesn't need it, and responses are faster.\n- **Larger output budget** (8192 tokens) for all providers, so reasoning models (GPT-5, Gemini) and dense pages aren't cut off.\n- **Clear errors**: if a model returns no text, the plugin now tells you instead of inserting blank lines.\n- **Embedded images**: converting an image inside a note now finds Markdown links with spaces in the file name (`%20`). The \"Converting image...\" notice no longer stays on screen after an error.\n- **iOS**: clearing the local API key no longer errors.\n\n### Plugin guidelines\n- The PDF.js worker is now bundled with the plugin. No code is downloaded from a CDN at runtime.\n- No `innerHTML` and no inline styles. Styling moved to `styles.css` and now follows your Obsidian theme.\n- Less console logging. Stricter typing throughout.\n- `minAppVersion` is now 1.2.3.\n\n### Defaults\n- The default Qwen model is now `qwen3-vl-plus`, which gave the cleanest Markdown in testing.\n\n### Build provenance\nRelease assets are built by GitHub Actions with signed artifact attestations. You can verify them with:\n```\ngh attestation verify main.js -R kkbin505/pdf-to-md\n```\n\n**Full changelog**: https://github.com/kkbin505/pdf-to-md/compare/0.3.0...0.3.1 (#8)"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-12-22T02:38:24Z",
+   "prerelease": false,
+   "notes": "## Model lists are now fetched automatically\n\nProviders retire older models over time (for example, `qwen-vl-max` and `qwen-vl-plus` were removed). When the selected model has been retired, the API returns an error and conversion fails. Until now the plugin had every model hardcoded, so retired models stayed in the dropdown and new ones needed a plugin update.\n\nStarting with this version, **model lists are no longer hardcoded**. They come from each provider's own API.\n\n### What's new\n- **Automatic model list**: settings now have a **Provider** dropdown and a **Model** dropdown. Click 🔄 to fetch the provider's current models (OpenAI, Gemini, Claude, Qwen, and local OpenAI-compatible servers via `/models`). The list is filtered to models that can read images and is cached locally. The first time you select a provider, its list loads in the background.\n- **Manual model ID**: the **Custom model ID** field accepts any model name and overrides the dropdown, for models that don't appear in the list.\n- **Offline fallback**: a small built-in list is used before the first refresh or when the API can't be reached.\n- **API key check**: if a key is invalid, 🔄 reports `Unauthorized (401): check your API key`. The key status button now reads **Found** (green) or **Missing** (yellow).\n\n### Updated defaults\n| Provider | Default model |\n|---|---|\n| Google Gemini | `gemini-3.8-flash` (free tier, recommended) |\n| OpenAI | `gpt-5.6-luna` |\n| Anthropic Claude | `claude-haiku-5-5` |\n| Alibaba Qwen | `qwen3.5-plus` |\n| Local | `glm-ocr:bf16` |\n\n### Upgrade notes\n- Existing settings are migrated automatically, and each provider keeps the model you chose.\n- If you were using a retired model, it is replaced once during migration (`qwen-vl-max` → `qwen3.5-plus`, `qwen-vl-plus` → `qwen3-vl-plus`).\n- With **Add model name** conflict handling, output files now use the full model ID, e.g. `my_notes_qwen3.5-plus.md` instead of `my_notes_qwen.md`.\n\n### Fixes\n- Claude responses are read correctly even when the first returned block isn't text.\n\n**Full changelog**: https://github.com/kkbin505/pdf-to-md/compare/0.2.5...0.3.0 (#7)"
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2026-06-01T04:31:29Z",
+   "prerelease": false,
+   "notes": "Local LLM Support (OpenAI-compatible)\n\nThe local supporting any OpenAI-compatible backend — Ollama, LM Studio, llama.cpp, vLLM, and more.\n\n- Optional API key via `LOCAL_LLM_API_KEY` env var (desktop) or iOS Keychain promp to improve safety\n- Tested with LM Studio with/without API key\n- Tested model: glm-ocr Q8\n\n#6 \n\ncloses #5"
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-05-30T16:44:50Z",
+   "prerelease": false,
+   "notes": "- Optimize image size transfer for mobile device\n - Enable API input option for IOS device"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-05-29T19:22:14Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- Fixed error when using remote Ollama  - set URL to your server: http://<your Ollama server ip address>:11434/v1\n- optimize image compression for lower lagency"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-05-26T14:00:23Z",
+   "prerelease": false,
+   "notes": "- add Gemini 3.5 flash support"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-05-26T13:43:35Z",
+   "prerelease": false,
+   "notes": "- Fixes compatibility issues with older Obsidian/Electron runtimes #4 ：\n        **Error: Conversion failed: a.toHex is not a function**"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-05-25T15:36:21Z",
+   "prerelease": false,
+   "notes": "Recommended local model: glm-ocr:bf16 (via Ollama)\n\nIf you want free, offline PDF/image recognition without any API key, GLM-OCR is the best option I've tested:\n\nSpeed: ~6 seconds per page\nVRAM: ~4.8 GB (fits on an RTX 2060 or equivalent)\nCost: completely free, runs locally via Ollama\nSetup:\n```\nollama pull glm-ocr:bf16\n```\nThen in plugin settings:\n\nModel → Ollama (Local)\nOllama Model → glm-ocr:bf16\nRecognition Prompt → Text Recognition:\n\n**Fix**\n- Reduce default PDF rendering DPI from 200 to 150 to stay within\ninput size limits for local models.\n- Update the recognition prompt to suppress unnecessary code fences\nand improve table/structure transcription instructions."
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2026-05-23T05:13:06Z",
+   "prerelease": false,
+   "notes": "-Add Ollama local LLM support\n You need to setup the model name in ollama."
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2026-05-22T15:50:30Z",
+   "prerelease": false,
+   "notes": "Fix #3  issue #2 \nAnthropic Claude miss recongnize jpg file."
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-05-22T03:03:24Z",
+   "prerelease": false,
+   "notes": "## v 0.1.7\n\n### New Features\n\n** Image File Support**\nRight-click any PNG/JPG/JPEG/WebP image in the file browser → \"Convert Image to Markdown\".\n\n** In-Note Image Conversion**\nRight-click images embedded inside open notes → result is inserted directly below the image, no new file created."
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-05-21T16:25:15Z",
+   "prerelease": false,
+   "notes": "-Add Anthropic Claude provider \n  -claude-opus-4-7\n  -claude-sonnet-4-6\n  -claude-haiku-4-5"
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-05-19T18:44:47Z",
+   "prerelease": false,
+   "notes": "- fix naming issue: change name in mainfest.json from (\"PDF to Markdown\") to match plugin name (\"pdf-to-md\")"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-05-19T18:06:05Z",
+   "prerelease": false,
+   "notes": "- Fix issue found during obsidian plugin autoreview \n- Fix  Gemini API request issue\n- Add package-lock.json to git so CI workflow (npm ci) can succeed\n- Bump version to 0.1.2"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "pdf to markdown v 0.1.0",
+   "publishedAt": "2026-05-18T17:00:07Z",
+   "prerelease": false,
+   "notes": "Initial release of PDF2MD Obsidian plugin\n\nFeatures:\n\nConvert handwritten PDFs to Markdown with AI\nSupport for Qwen (recommended, cheapest) and OpenAI models\nIntelligent file conflict resolution\nAPI key security with masking and environment variable support\nReal-time progress tracking with visual progress bar\nConfigurable DPI, timeout, and retry settings\nSupported Models:\n\nQwen VL Max (¥0.00345/page, recommended)\nOpenAI GPT\nGemini \nInstallation:\n\nIn Obsidian: Settings → Community Plugins → Search \"PDF2MD\"\nClick Install and Enable\nConfigure API key in plugin settings\nRight-click PDF → \"Convert to Markdown\""
+  }
+ ]
+}
