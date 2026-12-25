@@ -55,7 +55,8 @@ export function readChoice(params: URLSearchParams): ShareChoice {
 function query(choice: ShareChoice, version?: string): string {
 	const params = new URLSearchParams(CHOICES.flatMap((name) => (choice[name] ? [[name, choice[name]!]] : [])));
 	if (version) params.set('v', version);
-	return params.size ? `?${params}` : '';
+	// A comma is allowed in an address, and people see this one
+	return params.size ? `?${params.toString().replaceAll('%2C', ',')}` : '';
 }
 
 /** Splits the address of a chart into its page and the chart, or returns null for any other address */

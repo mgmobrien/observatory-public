@@ -147,6 +147,10 @@
 			const plugins = found.filter((plugin) => plugin !== null);
 			if (plugins.length) {
 				for (const plugin of plugins) byId.set(plugin.id, plugin);
+				// The group that most of them come from is the one that was chosen
+				const from = (one: Group) => groups[one].filter(({ id }) => plugins.some((plugin) => plugin.id === id)).length;
+				const other: Group = group === 'leaders' ? 'similar' : 'leaders';
+				if (from(other) > from(group)) group = shownGroup = other;
 				added = plugins.map((plugin) => plugin.id).filter((other) => !groups[group].some(({ id }) => id === other));
 				slots = COLORS.map((_, i) => found[i]?.id ?? null);
 			}

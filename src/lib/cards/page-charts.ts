@@ -147,12 +147,29 @@ export function pageBars(
 	};
 }
 
-/** VersionChart.svelte: the total, in the color of the version that was the newest */
-export function pageVersions(parts: Stretch[], totals: number[], start: string, end: string): Draw {
+/**
+ * VersionChart.svelte: the total, in the color of the version that was the newest. `whole` is cut from
+ * the whole line, because a version keeps its color in every period. `from` and `to` are days of it.
+ */
+export function pageVersions(
+	whole: Stretch[],
+	totals: Values,
+	start: string,
+	end: string,
+	{
+		from: first = 0,
+		to: last = totals.length - 1,
+		/** Days on which the total was put right, which would press the rest flat */
+		jumps = [] as number[],
+		says = ''
+	} = {}
+): Draw {
 	return (box) => {
-		const last = totals.length - 1;
+		const newest = totals.length - 1;
+		const all = whole.map((part, i) => ({ ...part, i }));
+		const parts = all.filter(({ from, to }) => (to > first || to === newest) && from < last + Number(last === newest));
 		const nameOf = ({ versions, latest, name }: Stretch) => (versions.length > 1 ? name : latest);
-		const colorIn = (i: number) => (!drawing.focus ? colorOf(i) : i === parts.length - 1 ? GREEN : GRAY);
+		const colorIn = (at: number) => (!drawing.focus ? colorOf(parts[at].i) : at === parts.length - 1 ? GREEN : GRAY);
 		const key: KeyItem[] = parts.map((part, i) => ({
 			id: part.name,
 			name: nameOf(part),
@@ -161,18 +178,23 @@ export function pageVersions(parts: Stretch[], totals: number[], start: string, 
 		}));
 		// Many versions would leave no room for the chart, and the large ones are named below it
 		const [drawnKey, rest] = !drawing.focus && keyHeight(key) <= box.height * 0.2 ? keyed(key, box) : ['', box];
-		const max = Math.max(1, ...totals) * 1.08;
+		const highest = totals
+			.slice(first, last + 1)
+			.map((value, i) => (jumps.some((day) => first + i >= day && first + i < day + 7) ? 0 : (value ?? 0)));
+		const max = Math.max(1, ...highest) * 1.08;
 		const strip = px(20);
 		const plot = { ...inset(rest, valueTicks(max).map(formatCompact)), y: rest.y, height: rest.height - DATES - strip };
-		const dates = { from: start, to: end };
-		const { middle, under } = frameOf(plot, last + 1, dates);
-		const x = (day: number) => n(middle.x + (day / Math.max(1, last)) * middle.width);
+		const days = Math.max(1, last - first);
+		const dateOf = (day: number) => toDate(toDay(start) + day);
+		const dates = { from: dateOf(first), to: last === newest ? end : dateOf(last) };
+		const { middle, under } = frameOf(plot, last - first + 1, dates);
+		const x = (day: number) => n(middle.x + ((day - first) / days) * middle.width);
 		const y = (value: number) => n(plot.y + plot.height * (1 - Math.min(1, value / max)));
 		const floor = n(plot.y + plot.height);
-		const step = Math.max(1, Math.floor(last / 400));
+		const step = Math.max(1, Math.floor(days / 400));
 		const faded = fading(key);
 
-		const picked = Array.from({ length: Math.ceil((last + 1) / step) }, (_, i) => Math.min(last, i * step));
+		const picked = Array.from({ length: Math.ceil((days + 1) / step) }, (_, i) => Math.min(last, first + i * step));
 		const partOn = (day: number) =>
 			Math.max(
 				0,
@@ -184,33 +206,48 @@ export function pageVersions(parts: Stretch[], totals: number[], start: string, 
 			y: n(plot.y),
 			width: n(middle.width),
 			height: n(plot.height),
-			heads: picked.map((day) => shortDate(toDate(toDay(start) + day))),
+			heads: picked.map((day) => shortDate(dateOf(day))),
 			lines: [
 				{
 					name: '',
 					color: colorIn(partOn(last)),
-					at: picked.map((day) => y(totals[day])),
-					says: picked.map(
-						(day) => `${formatCount(Math.round(totals[day]))} with version ${nameOf(parts[partOn(day)])}`
+					at: picked.map((day) => (totals[day] === null ? null : y(totals[day]!))),
+					says: picked.map((day) =>
+						totals[day] === null
+							? null
+							: `${formatCount(Math.round(totals[day]!))}${says && ` ${says}`} with version ${nameOf(parts[partOn(day)])}`
 					)
 				}
 			]
 		});
 		const shapes = parts
 			.map((part, i) => {
-				const days = [];
-				for (let day = part.from; day < part.to; day += step) days.push(day);
-				days.push(part.to);
-				const path = days.map((day) => `${x(day)} ${y(totals[day])}`).join('L');
+				const [from, to] = [Math.max(first, part.from), Math.min(last, part.to)];
+				// Broken where nothing is known
+				const runs: number[][] = [[]];
+				const add = (day: number) => {
+					if (totals[day] !== null) runs[runs.length - 1].push(day);
+					else if (runs[runs.length - 1].length) runs.push([]);
+				};
+				for (let day = from; day < to; day += step) add(day);
+				add(to);
 				const color = colorIn(i);
-				const wide = x(part.to) - x(part.from);
+				const wide = x(to) - x(from);
 				const words = nameOf(part);
 				return fade(
-					`<path d="M${path}L${x(part.to)} ${floor}L${x(part.from)} ${floor}Z" fill="${color}" fill-opacity="0.2"/>` +
-						`<path d="M${path}" fill="none" stroke="${color}" stroke-width="${n(px(3))}" stroke-linejoin="round"/>` +
-						rect(x(part.from), floor, wide, px(4), color) +
+					runs
+						.filter((run) => run.length)
+						.map((run) => {
+							const path = run.map((day) => `${x(day)} ${y(totals[day]!)}`).join('L');
+							return (
+								`<path d="M${path}L${x(run[run.length - 1])} ${floor}L${x(run[0])} ${floor}Z" fill="${color}" fill-opacity="0.2"/>` +
+								`<path d="M${path}" fill="none" stroke="${color}" stroke-width="${n(px(3))}" stroke-linejoin="round"/>`
+							);
+						})
+						.join('') +
+						rect(x(from), floor, wide, px(4), color) +
 						(wide >= 0.07 * plot.width && textWidth(words, small()) < wide - 4
-							? text((x(part.from) + x(part.to)) / 2, floor + px(4) + small() * 1.1, words, {
+							? text((x(from) + x(to)) / 2, floor + px(4) + small() * 1.1, words, {
 									size: small(),
 									fill: FAINT,
 									anchor: 'middle'
@@ -220,7 +257,7 @@ export function pageVersions(parts: Stretch[], totals: number[], start: string, 
 				);
 			})
 			.join('');
-		const labels = dateTicks(start, end).map(({ date, label }): [number, string] => [
+		const labels = dateTicks(dates.from, dates.to).map(({ date, label }): [number, string] => [
 			x(toDay(date) - toDay(start)),
 			label
 		]);
@@ -231,19 +268,23 @@ export function pageVersions(parts: Stretch[], totals: number[], start: string, 
 /** FoundTogether.svelte: from the share of all vaults to the share of the vaults with this plugin */
 export function pageTogether(
 	name: string,
-	all: Array<{ id: string; name: string; share: number; usual: number; both: number }>
+	all: Array<{ id: string; name: string; share: number; usual: number; both: number }>,
+	hide = new Set<string>()
 ): Draw {
 	return (box) => {
 		const percent = (share: number) => `${Math.round(share * 100)}%`;
 		const own = tint(0, GREEN);
 		const [drawnKey, rest] = keyed(
 			[
-				{ name: `Vaults with ${name}`, color: own, shape: 'dot' },
-				{ name: 'All public vaults', color: INK, shape: 'ring' }
-			],
+				{ id: 'share', name: `Vaults with ${name}`, color: own, shape: 'dot' as const },
+				{ id: 'usual', name: 'All public vaults', color: INK, shape: 'ring' as const }
+			].filter(({ id }) => !hide.has(id)),
 			box
 		);
-		const end = Math.min(1, Math.ceil(Math.max(...all.map(({ share }) => share)) * 10 + 0.4) / 10);
+		const end = Math.min(
+			1,
+			Math.ceil(Math.max(...all.map(({ share, usual }) => (hide.has('share') ? usual : share))) * 10 + 0.4) / 10
+		);
 		const ticks = Array.from({ length: Math.floor(end * 5 + 0.001) + 1 }, (_, i) => i / 5);
 		const start = drawing.edge + Math.min(px(220), drawing.width * 0.34);
 		const width = drawing.width - drawing.edge - px(42) - start;
@@ -272,10 +313,16 @@ export function pageTogether(
 						text(drawing.edge, y + usual() * 0.35, shorten(other.name, start - drawing.edge - 24, usual()), {
 							size: usual()
 						}) +
-							rect(Math.min(from, to), y - px(2), Math.abs(to - from), px(4), own, ' fill-opacity="0.45"') +
-							`<circle cx="${from}" cy="${y}" r="${n(px(5))}" fill="${NIGHT}" stroke="${INK}" stroke-opacity="0.5" stroke-width="${n(px(2))}"/>` +
-							`<circle cx="${to}" cy="${y}" r="${n(px(8))}" fill="${own}"/>` +
-							text(to + px(14), y + small() * 0.35, percent(other.share), { size: small() }),
+							(hide.size
+								? ''
+								: rect(Math.min(from, to), y - px(2), Math.abs(to - from), px(4), own, ' fill-opacity="0.45"')) +
+							(hide.has('usual')
+								? ''
+								: `<circle cx="${from}" cy="${y}" r="${n(px(5))}" fill="${NIGHT}" stroke="${INK}" stroke-opacity="0.5" stroke-width="${n(px(2))}"/>`) +
+							(hide.has('share')
+								? ''
+								: `<circle cx="${to}" cy="${y}" r="${n(px(8))}" fill="${own}"/>` +
+									text(to + px(14), y + small() * 0.35, percent(other.share), { size: small() })),
 						faded(other),
 						0.3
 					);
@@ -928,11 +975,13 @@ export function pageWaves(
 }
 
 /** LeadersChart.svelte: places from week to week, with bends between them */
-export function pagePlaces(plugins: LeaderPlaces['plugins'], end: string): Draw {
+export function pagePlaces(plugins: LeaderPlaces['plugins'], end: string, hide = new Set<string>()): Draw {
 	const LAST = 11;
 	return (box) => {
 		const all = focused(
-			plugins.map(({ name, ...plugin }, i) => ({ ...plugin, name: readable(name), color: colorOf(i) }))
+			plugins
+				.map(({ name, ...plugin }, i) => ({ ...plugin, name: readable(name), color: colorOf(i), place: i + 1 }))
+				.filter(({ id }) => !hide.has(id))
 		).map((plugin, i) => ({
 			...plugin,
 			color: tint(i, plugin.color, plugin.name)
@@ -992,8 +1041,8 @@ export function pagePlaces(plugins: LeaderPlaces['plugins'], end: string): Draw 
 			})
 		).join('');
 		const right = all
-			.map((plugin, i) => {
-				const [at, middle] = [plot.x + plot.width + px(14), y(i + 1)];
+			.map((plugin) => {
+				const [at, middle] = [plot.x + plot.width + px(14), y(plugin.place)];
 				const both = row > usual() * 2.1;
 				return fade(
 					`<circle cx="${n(at + px(6))}" cy="${middle}" r="${n(px(6))}" fill="${plugin.color}"/>` +
@@ -1014,7 +1063,7 @@ export function pagePlaces(plugins: LeaderPlaces['plugins'], end: string): Draw 
 
 const RING = '#8a8a94';
 /** TwoByTwoChart.svelte */
-export function pageTwoByTwo(chart: TwoByTwoChart<NamedPlugin>, self?: string): Draw {
+export function pageTwoByTwo(chart: TwoByTwoChart<NamedPlugin>, self?: string, hide = new Set<string>()): Draw {
 	const GROUPS = [COLORS[0], COLORS[2], COLORS[1], RING];
 	return (box) => {
 		const groups = chart.groups.map((name, i) => ({
@@ -1022,8 +1071,9 @@ export function pageTwoByTwo(chart: TwoByTwoChart<NamedPlugin>, self?: string): 
 			color: GROUPS[i] ?? RING,
 			shape: (i > 2 ? 'ring' : 'dot') as KeyItem['shape']
 		}));
+		const inKey = groups.filter((_, i) => !hide.has(`${i}`));
 		const lone = drawing.focus && !!self;
-		const [drawnKey, rest] = groups.length > 1 && !lone ? keyed(groups, box, chart.key) : ['', box];
+		const [drawnKey, rest] = groups.length > 1 && !lone ? keyed(inKey, box, chart.key) : ['', box];
 		const size = usual();
 		const ends = [`← ${chart.x.low}`, `↓ ${chart.y.low}`, `${chart.x.high} →`];
 		const [edge, width] = [drawing.edge, drawing.width - 2 * drawing.edge];
@@ -1034,7 +1084,8 @@ export function pageTwoByTwo(chart: TwoByTwoChart<NamedPlugin>, self?: string): 
 		const wide = drawing.width >= 800;
 		const unit = px(1);
 		const words = wide ? 7 : 6.6;
-		const shown = [...chart.plugins]
+		const shown = chart.plugins
+			.filter(({ id, group }) => id === self || !hide.has(`${group}`))
 			.map((plugin) => ({ ...plugin, name: readable(plugin.name) || plugin.id }))
 			.sort((a, b) => Number(b.id === self) - Number(a.id === self));
 		const { placed, corners } = placeNames(shown, chart.corners, {
