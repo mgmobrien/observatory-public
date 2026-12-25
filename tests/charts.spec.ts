@@ -75,6 +75,24 @@ test.describe('Download series', () => {
 		});
 	});
 
+	test('a count that caught up days later is not estimated on top of that', () => {
+		const series = buildSeries(record([...steady(20), 0, 100, 100, 200]))!;
+		expect(series.daily.slice(-4)).toEqual([100, 100, 100, 100]);
+		expect(series.estimated).toEqual([20, 23]);
+		expect(series.unknown).toEqual([]);
+		expect(series.uncounted).toEqual([]);
+		expect(lineValues(series, 'month', 1)).toEqual([100]);
+		// Still the same on the days that follow
+		const later = buildSeries(record([...steady(20), 0, 100, 100, 200, ...steady(5)]))!;
+		expect(later.daily.slice(20)).toEqual(steady(9));
+	});
+
+	test('a release after a missed day keeps its downloads', () => {
+		const series = buildSeries(record([...steady(20), 0, 100, 100, 220, 190, 160, ...steady(4)]))!;
+		expect(series.unknown).toEqual([20]);
+		expect(series.daily.slice(23, 26)).toEqual([220, 190, 160]);
+	});
+
 	test('a week that missed a day is estimated from the others, but never added to a sum', () => {
 		const growth: number[] = steady(371);
 		growth[368] = 0;
