@@ -15,6 +15,7 @@ const PAGES = [
 	'/plugins',
 	'/categories',
 	'/makers',
+	'/unlisted',
 	'/themes',
 	'/new',
 	'/updates',

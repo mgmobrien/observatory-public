@@ -33,6 +33,7 @@ const pages = [
 	['/updates', "This week's new versions", 'Plugins that were just updated'],
 	['/departed', 'Departed plugins', "Plugins that left Obsidian's list, and why"],
 	['/makers', 'Plugin makers', 'Who makes plugins, and how often they are downloaded'],
+	['/unlisted', 'Plugins outside the store', "Plugins that are only on GitHub, which Obsidian hasn't reviewed"],
 	['/themes', 'Obsidian themes', 'Every theme by downloads and color'],
 	['/awards', 'Awards', 'The most downloaded plugin of the month for each job'],
 	['/loadouts', 'Loadouts', 'What known people use, and why'],

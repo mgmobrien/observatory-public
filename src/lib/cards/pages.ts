@@ -79,8 +79,10 @@ import {
 	loadSubcategory,
 	loadTheme,
 	loadThisWeek,
+	loadUnlisted,
 	loadUpdates
 } from '$lib/server/page-data';
+import { charted } from '$lib/unlisted';
 import { pickFrom, type ShareChoice } from '$lib/share';
 import type { ThisWeek } from '$lib/this-week';
 import type { NamedPlugin, TwoByTwoChart } from '$lib/two-by-two';
@@ -1463,6 +1465,38 @@ const boomCard =
 		};
 	};
 
+/* Plugins that aren't in the store */
+
+const unlistedPage: Maker = async ({ fetch }) => {
+	const data = await loadUnlisted(fetch);
+	const plugins = charted(data);
+	const first = Math.min(...plugins.map(({ released }) => toDay(released)));
+	const [low, high] = [plugins[plugins.length - 1].stars, plugins[0].stars].map(Math.log10);
+	const key = [
+		{ name: 'Described as a beta', color: ORANGE },
+		{ name: 'Others', color: COLORS[0] }
+	];
+	const drawn = dots(
+		plugins.map(({ repo, name, stars, released, beta }) => ({
+			id: repo,
+			says: `${plural(stars, 'star')}, released ${shortDate(released)}`,
+			name: readable(name) || repo,
+			x: (toDay(released) - first) / Math.max(1, toDay(data.checkedAt) - first),
+			y: (Math.log10(stars) - low) / Math.max(0.1, high - low),
+			color: beta ? ORANGE : COLORS[0],
+			radius: 7
+		})),
+		{ inset: [50, 26, 60, 34] }
+	);
+	return {
+		title: `${formatCount(data.plugins.length)} Obsidian plugins that aren't in the store`,
+		line: 'Higher has more stars on GitHub, further right a more recent release',
+		corner: through(data.checkedAt),
+		glow: COLORS[0],
+		chart: (box) => (drawing.focus ? drawn(box) : placeKey(key, box, '', true) + drawn(below(box, keyHeight(key))))
+	};
+};
+
 /* Themes by color */
 
 const themesPage: Maker = async ({ fetch, ids: [color] }) => {
@@ -1786,6 +1820,7 @@ const PAGES: Array<[page: RegExp, own: Maker, charts?: Record<string, Maker>]> =
 	[/^\/plugins$/, skyPage, { sky: skyPage }],
 	[/^\/categories$/, categoriesPage, { map: categoriesPage, growth: categoryGrowth }],
 	[/^\/makers$/, makersPage, { map: makersPage }],
+	[/^\/unlisted$/, unlistedPage, { stars: unlistedPage }],
 	[/^\/new$/, newPage, { newcomers, spread, kinds, weeks: arrivals }],
 	[/^\/updates$/, updatesPage, { waves: wavesCard }],
 	[/^\/departed$/, departedPage, { months: departedPage }],

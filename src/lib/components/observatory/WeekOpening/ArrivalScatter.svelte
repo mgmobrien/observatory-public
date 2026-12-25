@@ -19,7 +19,7 @@
 	$: dots = plugins.map(({ id, name, date, downloads }) => ({
 		id,
 		name,
-		downloads,
+		value: downloads,
 		x: place(date),
 		highlight: date >= start,
 		note: `downloads this week, arrived on ${longDate(date)}`

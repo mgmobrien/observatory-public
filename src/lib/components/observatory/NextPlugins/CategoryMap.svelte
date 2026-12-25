@@ -31,7 +31,7 @@
 		.map(({ id: other, name, week, version }) => ({
 			id: other,
 			name,
-			downloads: week,
+			value: week,
 			x: place(Math.max(0, toDay(dataDate) - toDay(version))),
 			highlight: similar.includes(other),
 			note: `downloads this week, latest version ${shortDate(version)}`

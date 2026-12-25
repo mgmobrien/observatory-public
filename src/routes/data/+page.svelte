@@ -40,6 +40,13 @@
 				'Everything one maker has published, by GitHub account in lowercase: plugins, unlisted plugins, other public projects and who they work with.'
 		},
 		{
+			path: '/unlisted.md',
+			example: '/unlisted.md',
+			size: 'under 1 MB',
+			contents:
+				"Plugins that are only on GitHub and not in Obsidian's store, with maker, stars, latest release and description."
+		},
+		{
 			path: '/themes.md',
 			example: '/themes.md',
 			size: 'about 150 KB',

@@ -63,6 +63,12 @@ export const navGroups: NavGroup[] = [
 				about: 'Everything one person has made'
 			},
 			{
+				path: '/unlisted',
+				label: 'Not in the store',
+				about: 'Plugins you only find on GitHub',
+				parent: '/plugins'
+			},
+			{
 				path: '/themes',
 				label: 'Themes',
 				about: 'By downloads and by color'
