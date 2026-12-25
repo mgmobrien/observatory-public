@@ -1,0 +1,134 @@
+{
+ "repo": "max-fluff/obsidian-glossary-linker",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1795555516000,
+ "releases": [
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2026-11-24T21:25:16Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- \"Link only the first occurrence\" counts a link that is already in the note as that occurrence, so running Link terms again no longer adds a second link to the same term (#7).\n- \"Remove term links\" leaves links to notes listed under \"Excluded terms\" alone. Only notes the plugin treats as terms are unlinked (#8)."
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2026-11-06T16:00:50Z",
+   "prerelease": false,
+   "notes": "### Added\n- Ambiguous-term hue shift. It shifts the hue of the ambiguous-term colour (#4).\n\n### Changed\n- Hue shift works on its own: any value other than 0 shifts the highlight colour. The \"Follow the link colour\" mode and the fixed Hue setting are removed (#4).\n- Hue shift shifts the highlight colour you picked. Without one it shifts the theme link colour.\n- Ambiguous terms no longer take the highlight colour. They use the theme link colour, or the ambiguous-term colour if you picked one (#4).\n- Shorter descriptions in Style Settings. The details are in the README.\n\n### Fixed\n- Aliases with punctuation between words, like 1234/1234, are now linked (#5).\n- You can create a term that contains an existing one, like \"natural language\" next to \"language\" (#6). Alias collision warnings follow the same rule.\n- The text next to a slider in Style Settings no longer jumps when the value changes.\n\n### Security\n- Added a security policy. Vulnerabilities can be reported privately from the Security tab."
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-09-15T14:57:08Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Follow the link colour** (*Style Settings, Links*). A highlight can be derived from the link colour of the note it sits in — the one your theme paints there, including a colour a `cssclass` gives a single note — and either turn its hue by *Hue shift* or replace it with *Hue*. Lightness and saturation stay the theme's, so a highlight keeps its relationship to your links when the theme, the accent colour or the note changes. It needs an Obsidian installer new enough for relative colours; without them the colours above are used, and nothing else changes. Asked for in #4.\n\n### Fixed\n- **A colour you picked reached the underline but not the word.** Reading view builds a match as a real `<a>`, so a theme's own link rule lands on it and often outranks the plugin's: after a theme change, a Style Settings change or an accent-colour change the word went back to the theme's link colour while the underline kept what you chose, and only a full reload restored it. A colour you set is now answered at a weight no theme rule can outrank. A colour you leave alone still follows the theme, exactly as before. Reported in #4.\n- **A highlight follows the link colour of the note it is in again.** 1.6.0 froze it to the vault-wide colour, so a theme or a `cssclass` that recolours links per note no longer reached the mark.\n- **Ambiguous-term colour and Highlight colour no longer fight.** Once the bug above had happened, one of them changed the other's mark and further changes stopped landing. The ambiguous colour now takes over only when it is actually set, and follows the highlight colour until then, as its description says.\n- **Show highlight only on hover** left a word in the theme's link colour in reading view instead of letting it read as plain text.\n- **A colour set in a snippet rather than in the panel now reaches the mark.** The plugin's resolved copy of the theme's colours sat at the same weight as a snippet's own rule and won or lost by stylesheet order, which Obsidian reshuffles on a reload or a snippet edit; it now sits one step below, so both Style Settings and a snippet outrank it.\n- **On Obsidian 1.13 a colour picker could come up blank.** Base colours moved to OKLCH there, and Style Settings draws a swatch only for `#`, `rgb` or `hsl`; a resolved colour is now always handed over in sRGB.\n\n### Internal\n- Whether a colour has been set is decided by resolving both the value in use and the one the stylesheet declares through the same probe, so a hex stored by Style Settings and a theme's `rgb()` compare as colours rather than as text. All four linkers share the mechanism."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-08-25T12:56:34Z",
+   "prerelease": false,
+   "notes": "### Added\n- **The whole look of a highlight** (*Style Settings*). Colour and underline — style, thickness and offset — and the same again for hover, which until now followed the theme with no say in it; a marker-pen background with its own corner radius; font weight and italic. The section is grouped into *Links*, *Ambiguous terms*, *Autocomplete* and *Side panel*. Every option is a plain CSS variable or a class on `body`, so a snippet in `.obsidian/snippets/` does as well — the readme lists them all. With nothing set, a highlight renders as it did in 1.5.0.\n- **Show highlight only on hover** (*Style Settings*). A highlighted word reads as plain text until the pointer is on it. The ambiguity symbol stays visible, so a collision is still spotted on an otherwise quiet page.\n- **An ambiguous word told apart by colour and by a symbol** (*Style Settings, Matching*). Beside the double underline — whose style and thickness are settings now — a colour of its own, and any character or emoji next to the word, before it or after. The list of what the word could mean takes a width. Asked for in #4.\n- **The overview's row density and text size** (*Overview, Style Settings*). Rows dense, normal or roomy, and the panel's base text size. The note column beside an autocomplete suggestion can be hidden.\n\n### Changed\n- **A colour setting opens on the colour in use** (*Style Settings*). Reading the variable is not enough to show it: Obsidian builds its accent from `calc()` and a chain of other variables, which a colour picker cannot parse, so the swatch came up empty. Each colour is settled through the browser into a plain `rgb()` and written again whenever the theme changes — so a picker shows what the theme is really using, and follows it until you choose otherwise.\n- The overview's `[1] [2]` clash markers read as the links they are rather than as warnings. Each one opens the note it stands for, which is what the row is for.\n\n### Fixed\n- The underline under a highlighted word kept its resting colour while the word itself took the hover colour.\n\n### Internal\n- The rows every plugin of a kind offers are written once here and spliced into each plugin's Style Settings block at build time, so the two prose linkers cannot drift apart, and a plugin takes only the fragments it can honour — a side-panel row in a plugin with no side panel is a setting that does nothing. The suites check both directions: a row nothing reads fails, and a variable no row offers fails."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-08-23T16:37:26Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Several glossary folders** (*Scope, Settings*). *Glossary folder* is now *Glossary folders*, a list — every folder on it is indexed as one glossary, so a vault that keeps its terms in `02 Encyclopedia` and its system notes in `99 System` no longer has to choose one. New terms are created in the first folder listed, and that one is created for you if it is missing. An empty list still means the whole vault is the glossary. Existing settings carry over: the single folder you had becomes the first line.\n- **The overview flags a title held by more than one note** (*Overview, Settings*). Two folders can each hold a `Status`, and then `[[Status]]` names neither — Obsidian resolves it to whichever note it ranks first. The overview marks that row with `[1] [2]`; click a number to open that note and decide which one to rename. The settings tab counts them under the folder list.\n\n### Changed\n- **A term whose title is shared is addressed by path** (*Matching, Links*). For as long as two notes carry one title, that term is written as `[[glossary/Status|word]]` rather than `[[Status|word]]` — the short form cannot say which note it means, and silently picking one is what this release stops doing. Rename one of the two and the short form comes back on the next rebuild. Links you already wrote are left exactly as they are.\n\n### Fixed\n- Two notes sharing a title collapsed into a single term. The word offered one meaning, the *which one?* list showed one row, and the second note was unreachable through the plugin at all — no highlight, no autocomplete row, no way to link to it.\n- A word another linker claimed from two of its own notes — the same heading in two files, say — arrived in the *which one?* list as a single row. The list now carries every meaning each linker has for the span, and captions each one with where it lives.\n- The Style Settings section did not appear until Obsidian was restarted, when this plugin was enabled after Style Settings itself."
+  },
+  {
+   "tag": "1.4.4",
+   "name": "1.4.4",
+   "publishedAt": "2026-08-03T21:45:04Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **Excluded words are read by spelling** (*Matching*). A line on the list used to be reduced to its stem, which made it as blunt as the stemmer that misfired: excluding \"leads\" silenced \"lead\" and every other form with it. A line now stops the spelling it names; end it with `*` to stop every form behind it, which is what the old behaviour amounted to. **Existing lists therefore narrow** — add a `*` to any line that was meant to cover a whole paradigm.\n- **The exclusion menu names two different acts** (*Menu*). On a matched word the menu now offers **Stop linking \"word\" ▸ this spelling / every form of it**, and separately **Add \"Term\" to excluded terms**. Two verbs rather than three sizes of one: the first two leave the term in the index, the last removes it. The starred line the menu writes carries the word's base form under the current match mode — a stem with the stemmer, the whole word in exact mode.\n- **The exclusion lists are edited as lists** (*Settings*). Each entry is its own box, corrected in place, with a remove button beside it and an add box below — the shape the path lists already use. The list folds away behind its count, and past ten entries it scrolls rather than pushing the rest of the tab out of reach.\n- **Dismissing a candidate writes its base form** (*Overview*). ✕ now adds `word*`, so a candidate you dismissed does not come back on the next scan under another of its forms.\n\n### Fixed\n- Excluding a word took the term that shared its stem out of the matching index with it: on a vault with a \"Specification\" term, excluding \"specifically\" left that term matching nothing at all.\n- On a highlighted word the menu's exclusion item wrote the word into the list of excluded *terms*, where it matched no title and did nothing.\n- The candidate list offered words that were already on an exclusion list, so a word just silenced came back as one worth defining."
+  },
+  {
+   "tag": "1.4.3",
+   "name": "1.4.3",
+   "publishedAt": "2026-08-02T13:11:33Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **The overview's scans are cached per note** (*Performance*). Rescanning the panel only re-reads notes whose file changed, and the cache drops itself whenever the term index is rebuilt, so counts never lag the terms. A large vault feels the difference on every rescan; a small one will not notice.\n\n### Internal\n- Notes are rewritten through `vault.process` rather than a separate read and write, as Obsidian's guidelines ask: the read and the write are one step, so a note edited in between cannot be clobbered.\n- The usage and candidate scans behind the overview and the public API moved to the shared module the four linkers draw on, alongside the settings-tab redraw and the path completers."
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2026-07-23T15:58:39Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Broader morphology across the built-in languages** (*Matching*). Many more inflected forms now resolve to their term:\n  - English — classical and irregular plurals (`indices`↔`index`, `criteria`↔`criterion`, `analyses`↔`analysis`), native irregulars (`mice`↔`mouse`, `feet`↔`foot`), `-f/-ves` (`wolves`↔`wolf`), compounds (`firemen`↔`fireman`, `salespeople`↔`salesperson`) and Greek `-sis` plurals (`syntheses`↔`synthesis`).\n  - German — finite verb forms (`macht`, `machte` ↔ `machen`) and feminine `-innen` plurals (`Freundinnen`↔`Freundin`), through the CISTEM stemmer added beside the existing light one.\n  - Russian — adjective case forms (`новым`, `новых` ↔ `новый`), short nouns with a dropped vowel (`дня`↔`день`, `сна`↔`сон`), suppletive stems reached from any case form (`человека`↔`люди`), and `-ята` young-animal plurals (`котята`↔`котёнок`).\n  - Ukrainian — the same short-noun and fleeting-vowel coverage as Russian.\n  - French — the closed `-ail/-aux` group and suppletive plurals (`travaux`↔`travail`, `yeux`↔`œil`).\n  - Greek — the commonest modern plural classes (`χώρες`↔`χώρα`, `βιβλία`↔`βιβλίο`) and `-ί` neuters (`παιδιά`↔`παιδί`).\n\n### Changed\n- **English now uses the Porter2 stemmer** (*Matching*) in place of the original 1980 Porter algorithm. It over-stems less, so fewer unrelated words are drawn together — `general` and `generous`, `universe` and `university`, `intern` and `internal` now stay apart, while ordinary forms still link. Existing vaults may see a few English words start or stop linking; the index rebuilds itself.\n\n### Fixed\n- Light **ending-strip** mode no longer eats a silent `e`: `notes`↔`note`, `files`↔`file`, `values`↔`value` now link, as do Spanish `grandes`↔`grande` and French `chevaux`↔`cheval`.\n- Two glossary notes whose titles differ only in case (`Term` and `term`) each open the note they name. Before, both rows in the *Which one?* list opened whichever the link resolver ranked first, so one note was unreachable.\n- Collecting aliases in base form no longer falls back to the literal word when a language without a base-form rule (Latin) sits above English in the list.\n\n### Internal\n- The Porter2 port is checked letter-for-letter against the Snowball reference vocabulary (~42,000 words). CISTEM (MIT) and the light stemmers keep their upstream attribution and licence notices."
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2026-07-20T21:10:59Z",
+   "prerelease": false,
+   "notes": "- Latin and Greek morphology modules (opt-in) for scholarly notes that quote classical terms.\n- English now links common classical plurals out of the box: `indices`↔`index`, `phenomena`↔`phenomenon`, `cactus`↔`cacti`."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "v1.4.0",
+   "publishedAt": "2026-07-19T17:46:41Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Smart case for acronyms** (*Matching*, on by default): a term written mostly in capitals — \"IT\", \"NASA\" — now matches only text spelled the same way, instead of linking every ordinary occurrence of the word. The decision is made per form, so an acronym alias stays case-sensitive even when its term is an everyday word.\n- **Insert plain text** (*Autocomplete*, off by default): picking a suggestion completes the word without wrapping it in a link.\n- **Priority among linker plugins** (*Maintenance*): when another plugin from the linker family is installed and both claim the same word or the same link, it goes to whichever sits higher in this list and the other stands aside — one highlight, one entry in the right-click menu, one merged list of suggestions while you type. The setting appears only when a second linker is installed, and each plugin moves its own position.\n- Hovering a word that matches several terms now opens a list of them; every row can be hovered for its own page preview and clicked to open, instead of the tooltip that could only name them.\n- Rows in that list, in the term picker and in the autocomplete popup now carry a second line saying what the row is and, when the word reached the term through an alias rather than through the title, which alias. That is what tells apart the term you actually typed from one that merely answers to the same word.\n\n### Changed\n- The three ways to link a highlighted word are now one right-click entry, *Link \"…\"*, holding *Link \"…\" here*, *Link all \"…\" to term: this note* and *Link all \"…\" to term: all notes*, rather than three items competing at the top level.\n- *Open glossary note* and *Open in new tab* became a single *Open \"…\"* item.\n- Items that act on the link under the cursor lost their \"Glossary:\" prefix — they now read *Unlink this term* and *Collect this alias*. A link belongs to exactly one linker, so there was never a second item to tell apart; the plugin name stays on the items that pick which plugin to configure.\n- *Collect aliases from links (this note)* left the editor menu, where it had nothing to do with the word under the cursor, and moved to the note's own right-click menu as *Collect glossary aliases from links*.\n- Preview dialogs are titled by what they do instead of announcing a preview: *Turn words into term links*, *Collect aliases*, *Unlink term links*. The ambiguity picker is now *Which one?*.\n- With another linker installed, the exclusion items of both plugins gather under one entry naming the word instead of listing side by side.\n\n### Fixed\n- A term highlighted in Reading view got a second underline under themes that underline links, doubling up the line the underline-style setting draws.\n- Excluding a word from the right-click menu left no way to take it back there: exclusion removes the word from the index, nothing matched any more, and the menu offered nothing at all. *Remove \"…\" from excluded words* is now offered on any already-excluded word under the cursor.\n- On a word another linker had won, the exclude items vanished even though this plugin still matched the word, leaving the settings tab as the only way to silence it. Excluding is this plugin's own setting and is offered regardless of which plugin draws the highlight.\n\n### Internal\n- Morphology (the language modules and their contract), locale strings, styles, the autocomplete, the preview and picker dialogs, the settings sections and the prose matching core moved into the shared submodule, so all four linker plugins run the same code.\n- Tests moved to the shared harness and gained coverage for the menu, the autocomplete, matching and the settings tab; the CI matrix was narrowed to the cross-version check."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "v1.3.1",
+   "publishedAt": "2026-07-14T10:43:31Z",
+   "prerelease": false,
+   "notes": "### Changed\n- Scope and exclude folder settings are now editable lists with per-row path autocomplete, instead of a plain multi-line textarea.\n\n### Internal\n- Shared markdown / i18n helpers extracted into a git submodule (shared with Code Linker); CI now builds on every PR."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "v1.3.0",
+   "publishedAt": "2026-07-11T17:19:44Z",
+   "prerelease": false,
+   "notes": "### Added\n- Whole-vault glossary mode: leave the \"Glossary folder\" setting empty to use every note in the vault as a term source, instead of a dedicated folder. The default stays \"glossary\", so existing vaults are unaffected.\n- \"Add alias to glossary term\": a command and context-menu item to attach an alias the stemmer can't derive from the title (an abbreviation, synonym, or alternate spelling) to a term you pick. Saved to the term's `aliases` frontmatter, with its own menu toggle in settings.\n\n### Changed\n- Link autocomplete now works inside glossary term notes too, offering your other terms (previously it was disabled there)."
+  },
+  {
+   "tag": "1.2.3",
+   "name": "v1.2.3",
+   "publishedAt": "2026-07-11T12:53:31Z",
+   "prerelease": false,
+   "notes": "### Changed\n- Ambiguous terms now show a double underline instead of wavy; underline styling moved to fully supported CSS.\n- Removed the underline-offset option from Style Settings.\n\n### Internal\n- Release assets are now built in CI with a verified GitHub artifact attestation."
+  },
+  {
+   "tag": "1.2.2",
+   "name": "v1.2.2",
+   "publishedAt": "2026-06-30T16:55:47Z",
+   "prerelease": false,
+   "notes": "### Added\n- \"Skip after characters\" setting for link autocomplete: suggestions stay quiet when a word directly follows one of these characters (default `@#$^`), so they don't compete with tags, math, code links, or other autocomplete plugins."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "v1.2.1",
+   "publishedAt": "2026-06-30T10:34:37Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- Link autocomplete no longer rescans the whole note on every keystroke; it now checks only the cursor position, so typing stays smooth in large notes."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "v1.2.0",
+   "publishedAt": "2026-06-29T19:46:37Z",
+   "prerelease": false,
+   "notes": "### Added\n- Interface localization in six languages: English, Russian, German, Spanish, French and Ukrainian. The interface matches your Obsidian language, with English as the fallback.\n\n### Fixed\n- Bug fixes to alias collecting."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "v1.1.0",
+   "publishedAt": "2026-06-29T17:23:41Z",
+   "prerelease": false,
+   "notes": "### Added\n- Glossary overview panel in the right sidebar. A Terms list with usage counts and orphan flags, and a Candidates list of frequent words not yet defined. Adds a ribbon icon and an \"Open glossary overview\" command.\n- Autocomplete that suggests `[[links]]` to matching terms as you type, by prefix or inflected form. Off by default.\n- Ambiguous terms. A word matching more than one term gets a distinct underline, a tooltip listing every match, and a picker when you act on it, instead of silently following the first.\n- Unlink commands (this note / selection / all notes), with a preview. Heading-anchored and non-glossary links are left untouched.\n- Templates for new term notes via a Term template path, with `{{title}}`, `{{selection}}`, `{{source}}`, `{{date}}` and `{{time}}` tokens. Works with core Templates and Templater.\n- \"Create glossary term from selection\" command, plus right-click actions on terms, links and selections: link to term, unlink one link, collect a single alias, create term, exclude word or term.\n- Status-bar counter showing how many terms are on the current note. Click it to link them.\n- Read-only public API at `app.plugins.plugins['glossary-linker'].api` (terms, resolve, keys/lemma, matches, usage report, candidates, change subscription).\n- Ukrainian language module, and a language-module validation contract with a template and per-module error reporting in settings.\n- Alias collision warnings when collecting aliases or creating terms.\n- Long-press on mobile opens the term actions menu.\n- Style Settings integration for highlight color and underline, with a separate ambiguous-term underline.\n\n### Changed\n- Scope reworked from folder lists to path lists (files or folders): a \"Listed paths only\" allow-list or \"Everywhere\", plus always-excluded paths, managed from the file-explorer right-click menu.\n- \"Turn terms into links\" commands renamed to \"Link glossary terms\", with per-link and per-term linking from the context menu.\n- Alias collecting can run per link, with finer control over the stored form (base / literal / both)."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "v1.0.0",
+   "publishedAt": "2026-06-29T17:22:31Z",
+   "prerelease": false,
+   "notes": "Initial release.\n\n### Added\n- Highlights glossary terms in any word form (declensions, plurals, multi-word and hyphenated terms), longest match first, in Reading view and the editor (Live or on save). Highlights act like real links: hover preview, click to open, right-click menu.\n- Turns terms into real links for the current note, a selection, or every note, as `[[Title|word]]` keeping the visible text. Optional \"only first match per note\". Every change is previewed before writing.\n- Collects aliases from `[[Term|wording]]` links you wrote by hand. The wording becomes a new alias, reduced to a base form by default. Run it as a command or automatically on save, with a preview.\n- Modular morphology, chosen by script. Bundled stemmers for Russian, English, Spanish, German and French, with per-language toggles and `stemmer` / `ending strip` / `exact` modes. Language modules are extensible at runtime.\n- Scope by folders: listed only, everywhere except listed, or everywhere, plus always-excluded folders.\n- Settings for minimum term length, excluded terms and words (homonyms), heading skipping, and highlight appearance.\n- Skips code, frontmatter, existing links and URLs. Never links a term inside its own note.\n- Commands: link terms (this note / selection / all), collect aliases (this note / all), rebuild index.\n\nRequires Obsidian 1.4.0+, desktop and mobile."
+  }
+ ]
+}

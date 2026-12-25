@@ -1,0 +1,141 @@
+{
+ "repo": "choonkending/obsidian-squire",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1785933924000,
+ "releases": [
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-08-05T12:45:24Z",
+   "prerelease": false,
+   "notes": "# Release Notes for 0.6.0\n\n### Added\n- IDF (inverse document frequency) weighting to the lexical similarity scorer, so rare, informative words count more than common ones\n- Query/passage prefixes (\"query: \" / \"passage: \") for GTE-small semantic embeddings, matching the model's training setup for better retrieval quality\n\n### Refactored\n- Scorer extraction in the lexical engine to compute IDF once per ranking pass\n- Functional map transformations for IDF computation\n- `Array<>` syntax over `[]` for type annotations"
+  },
+  {
+   "tag": "0.5.6",
+   "name": "0.5.6",
+   "publishedAt": "2026-07-10T10:04:42Z",
+   "prerelease": false,
+   "notes": "# Release Notes for 0.5.6\n\n## Supply chain security\n- Artifact attestation added to the release workflow. Every release now generates a signed build provenance attestation (Sigstore/SLSA) for all release artifacts: main.js, manifest.json, styles.css, and ort-wasm-simd-threaded.wasm. Users can verify authenticity with:\n`gh attestation verify main.js --repo choonkending/obsidian-squire`\nThis cryptographically proves the artifact was built by this repo's official release workflow and hasn't been tampered with."
+  },
+  {
+   "tag": "0.5.5",
+   "name": "0.5.5",
+   "publishedAt": "2026-07-10T09:58:34Z",
+   "prerelease": false,
+   "notes": "# Release Notes for 0.5.5\n\n## Settings redesign\n- Reorganized settings into two clear pillars: Related notes and File management — makes it easier to find what you need.\n- Added Rebuild everything button (red/orange warning style) that clears all cached model files, deletes computed embeddings, and re-indexes your vault from scratch in one action. The old Clear model cache button is consolidated into this.\n\n## Documentation\n- README rewritten: Related notes is now the lead feature (with Semantic Search as an optional, clearly labelled subsection). File management follows second.\n- Settings reference table now lists each match weight (word, tag, link) as its own row for accurate discoverability.\n- Description updated to reflect the new feature hierarchy."
+  },
+  {
+   "tag": "0.5.4",
+   "name": "0.5.4",
+   "publishedAt": "2026-07-08T09:40:36Z",
+   "prerelease": false,
+   "notes": "# Release notes 0.5.4 (2026-07-08)\n\nFixes\n- Plugin lint errors resolved for popout window compatibility:\n- globalThis.postMessage replaced with self.postMessage in Web Worker for broader compatibility\n- setTimeout/clearTimeout prefixed with window. for popout window safety\n- Notice text rephrased to sentence case (WASM → wasm)\n- Test environment updated to jsdom for SemanticService tests"
+  },
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2026-07-06T13:55:21Z",
+   "prerelease": false,
+   "notes": "# Release Notes for 0.5.3\n\nfix: inline WASM .mjs, download .wasm from GitHub releases on first run\n- Bundle the ONNX runtime .mjs shim directly into main.js at build time — no need to ship it as a separate release asset.\n- Remove the .jsep.wasm / .jsep.mjs pair from release artifacts; ship a single ort-wasm-simd-threaded.wasm.\n- On first run, if the .wasm file isn't found in the plugin directory, download it automatically from the GitHub release asset and cache it locally.\n- This reduces the release to three artifacts (main.js, manifest.json, styles.css) and makes installation more reliable."
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-07-06T11:52:37Z",
+   "prerelease": false,
+   "notes": "## Release Notes - 0.5.2\n\n### Fixes\n\n- **Include ONNX WASM files in release artifacts** — The plugin's semantic search feature requires `ort-wasm-simd-threaded.jsep.wasm` and `ort-wasm-simd-threaded.jsep.mjs` at runtime. These were missing from the GitHub release, causing \"Semantic search unavailable: ENOENT\" errors for users installing from a release. The release workflow now bundles these files alongside `main.js`, `manifest.json`, and `styles.css`."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-07-05T10:44:46Z",
+   "prerelease": false,
+   "notes": "# Release Notes - 0.5.1\n\n- ESLint — Removed unused indexed variable that was accidentally left in DefaultSemanticService.warmup() after the functional refactor.\n- ESLint — Added self to worker file globals in eslint.config.mjs to resolve no-undef error after the globalThis.onmessage → self.onmessage refactor."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-07-05T10:14:17Z",
+   "prerelease": false,
+   "notes": "# Release Notes — v0.5.0\n\n## Highlights\n- Semantic engine moved to Web Worker — embedding computation no longer blocks the main thread, keeping Obsidian responsive during indexing and scoring\n- \"Duplicate\" renamed to \"Squire\" across all menu items and notifications for consistent branding\n\n## What's new\n- feat(worker): Replace main-thread TransformersEmbeddingEngine with an inline Web Worker — batching (15 at a time), zero-copy Transferable results, no UI freeze\n- feat(related): Show \"Indexing notes...\" loading state in the related-notes sidebar while the worker warms up\n- refactor: Convert imperative loops in warmup() and allSimilarities() to functional style (async reduce, Array.from)\n- build: Patch ort-wasm-simd-threaded.jsep.mjs at build time (not runtime)\n- chore: Store embedding index inside the plugin folder so it's automatically cleaned up on uninstall\nFixes\n- Right-click menu now says \"Squire: Increment Last Number\" instead of \"Duplicate: Increment Last Number\""
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4",
+   "publishedAt": "2026-06-30T01:23:53Z",
+   "prerelease": false,
+   "notes": "# Release Notes for 0.4.4\n\n- Prevent UI freeze during semantic search indexing — warmup() now yields to the browser event loop every 5 notes via setTimeout(fn, 0) instead of blocking through the entire vault. The editor, sidebar, and settings stay responsive while embeddings are computed. Works on desktop (Electron) and mobile (iOS WKWebView, Android WebView). (#14)"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-06-29T02:56:47Z",
+   "prerelease": false,
+   "notes": "# Release Notes for 0.4.3\n\n- Fix startup crash when WASM binary is missing — If the ONNX WASM binary (ort-wasm-simd-threaded.jsep.wasm) is not found alongside the plugin, setupEnv() no longer returns early with a half-configured environment. It logs a warning and continues, applying the cache and other settings. ONNX Runtime falls back to its default WASM handling, and if pipeline() still fails, the plugin degrades gracefully to TF-IDF mode. \n- Fix getRightLeaf crash on startup — Wrapped openRelatedNotesLeaf() in app.workspace.onLayoutReady() so it runs after Obsidian's workspace layout is fully initialized, preventing a Cannot read properties of null (reading 'children') error."
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-06-29T00:54:36Z",
+   "prerelease": false,
+   "notes": "# Release Notes for 0.4.2\n\n## Bug Fixes\n- Prevent model swap from freezing the UI — Model download now runs in the background instead of blocking the main thread. The settings dropdown remains responsive while the model downloads and initializes. Download progress is shown in the status bar (e.g. \"Downloading model: 57%\"). Concurrent download requests are guarded against."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-06-28T23:58:28Z",
+   "prerelease": false,
+   "notes": "# Release notes for v0.4.1\n\n- fix: Fix lint errors — fixes ESM/TS lint issues with eslint.config.mjs"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-06-28T13:52:43Z",
+   "prerelease": false,
+   "notes": "# Release notes for v0.4.0\n\n✨ Hybrid Semantic Search\nRelated Notes now supports an optional semantic embedding engine for deeper content understanding. When a Transformer model is selected in Settings, Squire combines TF‑IDF lexical scoring with dense-vector cosine similarity — so notes that use different words but share meaning still surface.\n\nNew Settings → Similarity scoring:\n- Scorer dropdown — choose TF‑IDF (lexical only) (default) or select a model for hybrid scoring (Gte-small / All-MiniLM-L12-v2)\n- Clear model cache button to free disk space\n- Algorithm badge in the sidebar header shows which scorer is active (TF‑IDF / Hybrid)\n\nUX improvements:\n- Status bar + notices show model download and indexing progress\n- Stale model files are auto-cleaned from the cache when a model is removed\n- Tests no longer use mocks or as any casts — each test is self-contained with inline closures\n\nUnder the hood:\n- New src/related/semantic/ module with EmbeddingEngine interface, Transformers.js integration, flat EmbeddingIndex with brute-force cosine similarity search, DefaultSemanticService, and NullSemanticService\n- MODELS constants in models.ts map model IDs → labels → dimensions\n- DiskCache persists downloaded model files via Obsidian's DataAdapter with automatic stale cleanup\n- Build configured for @huggingface/transformers 4.2.0 with WASM support\n\n🐛 Fixes\n- Context menu items no longer duplicate across plugin reloads\n- Algorithm badge now updates immediately when switching models in Settings"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-06-19T10:54:48Z",
+   "prerelease": false,
+   "notes": "0.3.1 - 2026-06-19\n\n## Fixed\n- Sibling-aware increment and nesting: Transformers now vault-awarely skip existing sibling numbers. When siblings 1.1.1, 1.1.2, and 1.2 exist, incrementing 1.1 produces 1.3 instead of colliding with 1.2.\n- Filter non-markdown files from sibling gathering: Non-.md files (.DS_Store, .icloud, images, etc.) no longer influence the numbering sequence.\n- Duplicate right-click menu items on hot-reload: Added onunload() cleanup and restored registerEvent() so menu items don't stack on settings changes.\n- NaN guard on non-numeric prefixes: MOC - Title now correctly returns \"Invalid title format\" instead of producing NaN - .\n- Sentence-case settings UI: Labels like (Default: X.X) corrected to default: X.X.\n\n## Changed\n- Refactored shared numeric prefix logic into src/numberUtils.ts (isNumericPrefix, extractPrefix, getLastSegments).\n- Removed redundant manual path normalization in generateNewDocumentPath.\n- Removed leftover sample boilerplate comments from test files."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-06-17T11:23:38Z",
+   "prerelease": false,
+   "notes": "0.3.0\n✨ Features\n- Sidebar toggle: ribbon icon and command now toggle the sidebar open/closed instead of open-only.\n- Sidebar persistence: open/closed state is saved across sessions. Opens by default on first install.\n- Score color coding: match percentage is color-coded — green (≥70%), yellow (40–69%), red (<40%) — in both sidebar view and modal.\n- Better icon: replaced link with network icon for both ribbon and sidebar tab.\n\n🔧 Internal\n- Added showRelatedNotesSidebar to settings schema with default true.\n- Removed revealRelatedNotesView — unified toggle with shared openRelatedNotesLeaf helper.\n\n\n📝 Documentation\n- README ribbon icon reference updated from \"link\" to \"network\".\n- AGENTS.md now includes a ## Agent preferences section."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-06-14T09:51:29Z",
+   "prerelease": false,
+   "notes": "## 0.2.0 — Related Notes & internal cleanup\n\n### ✨ New\n\n- **Related Notes** — Automatically surfaces connected notes based on word, tag, and link similarity. Access via:\n  - Sidebar view (auto-refreshes as you switch notes)\n  - Quick modal: `Ctrl/Cmd+P` → \"Show related notes\"\n  - Ribbon icon toggle\n\n### ⚙️ Settings\n\n- **Match weights** — Three new settings to tune related notes: Word, Tag, and Link similarity weights (defaults: 1.0, 0.5, 0.5)\n- **Number of suggestions** — Control how many related notes to show (1–50)\n\n### 📖 Documentation\n\n- Rewrote README with flow-state framing, covering both Index Numbering and Related Notes"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-05-17T23:28:21Z",
+   "prerelease": false,
+   "notes": "# High Level Overview\n\nFix incrementing and nesting for files sitting within a folder.\n\nE.g.\n\n```\nfolder-a/\n   1.1 - Biology.md\n      1.1.1 - Something.md (This now works)\n   1.2 - SomethingElse.md (This now also works)\n```"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-05-16T07:35:48Z",
+   "prerelease": false,
+   "notes": "# High Level Overview\n\n- Update the [minAppVersion, i.e. the mnimum required Obsidian version](https://docs.obsidian.md/Reference/Manifest) to be 1.12.0. My current desktop version is 1.12.7. This was causing the migrated plugin (over to Obsidian community) to fail the build."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2025-12-08T08:04:45Z",
+   "prerelease": false,
+   "notes": "# High Level Overview\n\nCreate squire, your faithful note-taking companion\n\n- Adds commands and right-click menu options to duplicate your current note\n- Lets you choose how the new note's name is generated using the _title transformers_ concept."
+  }
+ ]
+}

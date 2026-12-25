@@ -1,0 +1,22 @@
+{
+ "repo": "maplelia/Wallvia",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1793071074000,
+ "releases": [
+  {
+   "tag": "1.0.1",
+   "name": "Wallvia 1.0.1",
+   "publishedAt": "2026-10-27T03:17:54Z",
+   "prerelease": false,
+   "notes": "## 视频壁纸现在真的会播放\n\nObsidian 与 VS Code 都会在工作区后面铺一层真实的 `<video>`，抽帧得到的静图作为它的 **poster**，所以首帧到达前不会黑屏。一个开关就能退回静态一帧。\n\n- **Obsidian**：视频文件在 vault 外，`app://` 取不到，`blob:` 又要整个文件进内存且无法 Range。因此只为这一个文件在 `127.0.0.1` 上起一个随机端口的本地服务：一次性 token、只服务一个文件、只接受 GET/HEAD、支持 `Range/206`（`<video>` 才能拖动）。\n- **VS Code**：`workbench.html` 里注入真实 `<video>`（`media-src 'self'` 允许 `vscode-file://`），元素带自己的 `src`/`poster`，所以关掉「即时生效」时也能播。\n- 三个开关：播放 / 静音（默认静音，浏览器不允许有声自动播放）/ 失焦暂停。\n\n## 总开关\n\n两端各有一条命令（VS Code 还能点状态栏徽章）可以**完全停用**壁纸而**保留选择**。关掉是真正撤除：注入的标记块、生成的样式表/脚本/stamp、以及全部 CSS 变量都会清掉，工作台回到原厂状态。\n\n## 修掉的静默失败\n\n| 问题 | 后果 |\n|---|---|\n| `<video>` 被注入 `<head>` | `<head>` 里的 `<div>` 让解析器提前闭合 head，视频层跑到文档外，**永远不播** |\n| 样式表脚本读整份 stamp | 两行 stamp 把换行塞进 URL，有视频时「改完即时生效」**静默失效** |\n| `wallvia-video-on` 从未被设置 | 静态图与视频重复合成 |\n| 视频没有 `poster` | 首帧前黑屏 |\n| 关掉「即时生效」时没有驱动器 | 视频不播、静音开关失效、旧脚本残留 |\n| 清掉静态图后视频仍在播 | 壁纸关了它还在动 |\n| Obsidian 关闭后 CSS 变量残留 | 任何读 `--wallvia-image` 的主题仍会画出壁纸 |\n| loopback 的 `drain` 等待 | 客户端中途断开时永久挂起并持有文件句柄 |\n| `set()` 把两种失败混成一句 | 「端口不可用或文件已被移动」——两个猜测，没有答案 |\n| `require(\"./wallpaper-engine\")` 失败被吞 | 报成「未检测到 Wallpaper Engine」 |\n\n## 其他\n\n- Obsidian 静图缓存移出笔记树：默认 `<configDir>/plugins/wallvia/cache/`，旧默认值自动迁移。\n- 设置页由一张行表驱动两套渲染器（1.13+ 声明式 / 旧版），不再各写一遍。\n- 失败不再静默：Obsidian 设置页有「上次失败」行；VS Code 有输出通道、状态栏角标、带「打开输出 / 重试」的警告。\n- VS Code 卸载时自动还原 `workbench.html`；`.bak` 基线按当前版本目录刷新。\n- `extension.js` 拆成 `constants`/`css`/`patch`/`video`，写入安装目录的只剩 `patch.js`。\n- 需要真实窗口的手动脚本从 `tests/` 移到 `tools/`；新增产物一致性守卫、`SHA256SUMS.txt` 与 CI。\n\n**完整测试套件**：`ALL TESTS PASSED`（含两端视频层、总开关、loopback 的 Range/token、真实 Chromium 的 CDP 注入）。\n\n> CI 只跑与环境无关的子集（`tests/run-all-ci.cjs`）：需要真实 VS Code / Wallpaper Engine / 浏览器的用例留给本机，避免「这台机器没装 WE」被误读成代码回归。"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "Wallvia 1.0.0",
+   "publishedAt": "2026-10-07T09:22:13Z",
+   "prerelease": false,
+   "notes": "Wallvia 1.0.0 —— 第一个正式版本。\n\n本仓库只保留这一个版本；历史上的 0.1.x / 0.2.x 已全部删除。\n\n**Obsidian 插件**（仓库根目录：`main.js`、`manifest.json`、`styles.css`）\n- 把 vault 图片或本机 Wallpaper Engine 已下载的壁纸设为工作区背景\n- 覆盖 / 填充 / 居中三种对齐，压暗、毛玻璃、嵌入透明度、视频抽帧\n- README 统一版式 + 目录锚点\n\n**VS Code 扩展**（`vscode/wallvia-1.0.0.vsix`）\n- 壁纸铺满整个 workbench，编辑区与面板半透明\n- 覆盖 / 包含 / 填充 / 居中，本机 WE 壁纸选择器（视频抽帧、16:9 缩略图、scene.pkg 原画）\n\n**说明**：`codex/` 的 npm CLI 尚未完成，不参与本次发行（仍是 0.2.7，未发布到 npm）。"
+  }
+ ]
+}

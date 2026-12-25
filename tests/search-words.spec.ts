@@ -1,0 +1,35 @@
+import fs from 'node:fs';
+import { expect, test } from '@playwright/test';
+import { guideOf, searched } from '../src/lib/search-words';
+import { guides } from '../src/lib/guides/guides';
+
+const subcategories: Array<{ category: string; id: string }> = JSON.parse(
+	fs.readFileSync('static/observatory/page-data/subcategories.json', 'utf-8')
+);
+
+test('every subcategory has the words people search for, and none is left over', () => {
+	expect(Object.keys(searched).sort()).toEqual(subcategories.map(({ id }) => id).sort());
+	expect(new Set(Object.values(searched)).size).toBe(subcategories.length);
+});
+
+test('every guide linked from a subcategory exists', () => {
+	const slugs = guides.map(({ slug }) => slug);
+	for (const [id, slug] of Object.entries(guideOf)) {
+		expect(subcategories.map(({ id }) => id)).toContain(id);
+		expect(slugs, id).toContain(slug);
+	}
+});
+
+test('a subcategory is titled with those words and links to its guide', async ({ page }) => {
+	await page.goto('/categories/ai-assistance/ai-connections');
+	await expect(page).toHaveTitle('Obsidian MCP, Claude and ChatGPT plugins compared | Observatory');
+	await expect(page.locator('header a[href="/guides/connect-ai"]')).toBeVisible();
+});
+
+test('the description of a plugin opens with what it does', async ({ page }) => {
+	await page.goto('/plugins/dataview');
+	const description = page.locator('meta[name="description"]');
+	await expect(description).toHaveAttribute('content', /^Treats your vault .* downloads\. See its history/);
+	await page.goto('/plugins/rss-dashboard');
+	await expect(description).toHaveAttribute('content', /^Collects RSS feeds/);
+});

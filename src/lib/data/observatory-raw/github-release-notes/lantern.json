@@ -1,0 +1,106 @@
+{
+ "repo": "jokerwashere/obsidian-lantern",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1791197355000,
+ "releases": [
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2026-10-05T10:49:15Z",
+   "prerelease": false,
+   "notes": "The status-bar index status is now opt-in.\n\n- **New setting — Show index status in the status bar** (Settings → Lantern, under Auto-update on change). Off by default: the countdown and elapsed-time text update every second.\n- The settings status overview shows the live index status either way.\n\nComing from 1.8.0, the status-bar item is hidden after updating; turn the setting on to keep it. No other changes; settings and saved chats load as-is. Obsidian 1.7.2+."
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2026-10-05T10:39:33Z",
+   "prerelease": false,
+   "notes": "Requires qmd 2.8.3+ (`npm install -g @tobilu/qmd`). Adds vault index status to the status bar.\n\n- **Index status**: shown while the index is behind or busy — `3 notes changed · update in 24s`, `qmd embed · 1m 12s`, `embedding pending`. Click to run Update index. Counts notes edited while Obsidian was closed; the settings overview mirrors it.\n- **qmd version check**: startup notice and settings flag when qmd is older than 2.8.3.\n- **`read_reference`** falls back to qmd's indexed copy when a reference file or its collection folder has moved, and passes qmd's \"did you mean\" paths to the model.\n- **Embedding skipped by qmd's embed lock** (another `qmd embed` running) is reported, also from auto-update, and retried on the next update.\n- Auto-update re-runs for notes edited mid-update. qmd runs from your home directory, so a project-local `.qmd/index.yml` can't swap the index.\n\nUpgrading from qmd 2.5.3: run `qmd update` once to migrate stored paths. No Lantern migration; settings and saved chats load as-is. Obsidian 1.7.2+."
+  },
+  {
+   "tag": "1.7.1",
+   "name": "1.7.1",
+   "publishedAt": "2026-08-06T05:34:25Z",
+   "prerelease": false,
+   "notes": "Store-audit lint fixes. No functional change — nothing in the plugin behaves differently.\n\n- Internals only: `createEl(\"span\")` → `createSpan()`, and a redundant type assertion removed.\n- Settings stay on Obsidian's imperative settings API, so Lantern's settings do not appear in Obsidian's settings search on 1.13.0+. Deliberate: the declarative API is all-or-nothing per tab, and this tab's probe buttons, model picker and collection picker have no declarative equivalent.\n\nNo migration; existing settings and saved chats load as-is. Obsidian 1.7.2+."
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-08-05T22:27:24Z",
+   "prerelease": false,
+   "notes": "Chat now runs against hosted APIs — OpenAI and Anthropic — alongside local llama.cpp.\n\n- **OpenAI**: base URL `https://api.openai.com/v1` + API key. Reasoning effort has no effect on gpt-5.x, which won't combine it with tools.\n- **Anthropic**: base URL `https://api.anthropic.com/v1` + API key, on the native Messages API. Thinking streams into the trace and survives tool calls.\n- **Unsupported parameters are handled automatically** — Opus 5, Sonnet 5, Fable 5 and gpt-5.x need no configuration.\n- **New setting — API format**: auto / OpenAI chat completions / Anthropic Messages. Auto picks by hostname.\n- **Answer footer** adds the thinking-token split (`152 out (27 thinking)`) and generation speed on hosted APIs (`~87 tok/s`).\n- Never sends `store`, `user`/`metadata` or `cache_control`. Both providers retain inputs ~30 days for abuse monitoring.\n\nLocal llama.cpp is unchanged.\n\nNo migration; existing settings and saved chats load as-is. Obsidian 1.7.2+."
+  },
+  {
+   "tag": "1.6.4",
+   "name": "1.6.4",
+   "publishedAt": "2026-07-13T14:35:34Z",
+   "prerelease": false,
+   "notes": "Patch: `read_reference` names a dead collection root instead of blaming the path.\n\n`search_references` reads from qmd's SQLite index; `read_reference` reads the file live from disk. When a reference collection's root moves — or its git worktree is pruned — the index keeps returning search hits from its cached snapshot, but every `read_reference` throws. The old error (\"check the path against search_references results\") sent the model looping over a path that was actually correct.\n\nFix: on a read failure, `read_reference` checks whether the collection root still exists. A gone root reports that the root is missing and the collection must be re-registered and re-embedded, and tells the model not to retry the path; a present root with an unreadable file reports a possibly-off path or a stale index. The model gets the real cause and stops looping.\n\nRequires the qmd CLI. Obsidian 1.7.2+."
+  },
+  {
+   "tag": "1.6.3",
+   "name": "1.6.3",
+   "publishedAt": "2026-07-05T21:32:36Z",
+   "prerelease": false,
+   "notes": "Patch: type `moment` locally so the plugin audit stops flagging it.\n\nThe community-plugin audit lints **without installing dependencies**, so Obsidian's `moment` re-export (`export const moment: typeof import('moment')`) can't resolve — it becomes an error type that propagates through every date call, tripping `@typescript-eslint/no-unsafe-*` across the daily-note code. (The `moment` devDependency added in 1.6.1 couldn't help: the audit never runs `npm install`.)\n\nFix: `src/search/dailyNotes.ts` now casts Obsidian's `moment` to a narrow local `MomentFactory` / `MomentInstance` type, so the date code is type-safe whether or not the `moment` module resolves. Verified by reproducing the audit env (`mv node_modules/moment` away): the raw pattern fires all four warnings; the cast → 0. Removed the ineffective `moment` devDependency.\n\nTypes-only — `moment` still comes from Obsidian's bundle at runtime. `main.js` unchanged."
+  },
+  {
+   "tag": "1.6.2",
+   "name": "1.6.2",
+   "publishedAt": "2026-07-05T21:00:30Z",
+   "prerelease": false,
+   "notes": "Tooling patch — cut so the store re-validates.\n\nDeclares `moment` as a direct devDependency. Obsidian's `moment` re-export was only a *transitive* dep of obsidian, so a clean install typed it as `any` — tripping `@typescript-eslint/no-unsafe-*` across the daily-note code (`resolveDateWord` / `.format()` / `.clone()` / `.subtract()`). Pinning `moment@2.29.4` (Obsidian's own version) as a direct devDependency resolves the types.\n\nTypes-only: `moment` comes from the `obsidian` re-export and stays external, so `main.js` is byte-identical to 1.6.1. No behavior change — this release exists only to trigger store re-validation."
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2026-07-05T12:08:45Z",
+   "prerelease": false,
+   "notes": "Patch: tool names now encode scope, so a small local model stops mis-routing reads.\n\n- **`read_file` → `read_vault`, `web_search` → `search_web`.** Every searcher is now `search_<scope>`; every reader names its scope. The old `search_vault` → `read_file` mismatch made models call the vault reader on `search_references` hits (reference-collection docs) → \"no file found\".\n- **`read_vault` misses now redirect** to `read_reference` when reference collections are enabled.\n- **Dispatch alias map** (`read_file` → `read_vault`, `web_search` → `search_web`) keeps stale saved prompt overrides routing — not exposed to the model.\n- Internals renamed to match (`searchWeb` / `searchPerplexity` / `searchExa` / …). Exa's `web_search_exa` MCP method left as-is (their contract).\n\nNo config or data changes. Obsidian 1.7.2+."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-06-27T19:47:01Z",
+   "prerelease": false,
+   "notes": "**llama.cpp server feature parity** — four recent llama-server capabilities, wired into the grounded chat agent.\n\n- **Parallel tool calls** — read-only tools requested in one turn run concurrently; a batch containing a write tool stays sequential. A `search_vault` + `search_references` + `read_file` turn is now one round trip, not three.\n- **Perf + cache readout** — the per-answer footer reports generation speed and KV prompt-cache reuse — `… · 41 tok/s · 1.2k cached` — read from `timings.predicted_per_second` and `usage.prompt_tokens_details.cached_tokens`.\n- **Answer now** — a persistent button that ends an over-thinking model's reasoning mid-stream (`reasoning_control` → `POST /v1/chat/completions/control`), then stops tool-calling and forces the answer. No-ops gracefully where the endpoint is absent.\n- **Cold-start awareness** — reads the router's `/v1/models` `status.value`; a sleeping/loading model shows \"Waking the model (cold start…)\" instead of a blank wait, and the settings model picker shows each model's load state.\n\nStill read-only out of the box. Needs the [qmd](https://github.com/tobi/qmd) CLI plus a local OpenAI-compatible LLM (llama-server / LM Studio). Obsidian 1.7.2+."
+  },
+  {
+   "tag": "1.5.4",
+   "name": "1.5.4",
+   "publishedAt": "2026-06-24T16:39:19Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.3",
+   "name": "1.5.3",
+   "publishedAt": "2026-06-24T16:15:41Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2026-06-24T16:02:07Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-06-24T15:52:17Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-06-24T15:10:25Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

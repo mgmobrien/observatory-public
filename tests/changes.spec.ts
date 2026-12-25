@@ -114,3 +114,18 @@ test('A plugin without notes sends visitors to its own page, and an unknown one 
 	const text = await (await request.get('/plugins/realclaudian/changes.md')).text();
 	expect(text).toContain('### 2.3.52 ');
 });
+
+test('A maker with a page is linked wherever their name is printed', async ({ request }) => {
+	const link = '<a class="text-link" href="/makers/blacksmithgu">Michael Brenan</a>';
+	for (const path of ['/plugins/dataview', '/plugins/dataview/changes', '/following', '/plugins']) {
+		const html = (await (await request.get(path)).text()).replace(/<!--.*?-->/g, '');
+		expect(html, path).toContain(link);
+	}
+	for (const path of ['/new', '/departed', '/categories/vault-organization/all']) {
+		expect(await (await request.get(path)).text(), path).toMatch(/by (<!--.*?-->)*<a class="text-link" href="\/makers\//);
+	}
+	const makerOf: Record<string, string> = await (await request.get('/observatory/page-data/maker-of.json')).json();
+	const makers = [...new Set(Object.values(makerOf))];
+	expect(makers.length).toBeGreaterThan(1000);
+	for (const maker of makers.slice(0, 20)) expect((await request.get(`/makers/${maker}`)).status(), maker).toBe(200);
+});

@@ -8,6 +8,8 @@ for (const address of [
   "/requests",
   "/llms.txt",
   "/data",
+  "/customize.md",
+  "/loadouts.md",
   "/plugins/dataview.md",
   "/no-such-file.md",
 ]) {

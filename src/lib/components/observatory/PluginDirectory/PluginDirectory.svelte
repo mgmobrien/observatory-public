@@ -18,8 +18,8 @@
 	import { onDestroy } from 'svelte';
 	import { createSearchRecorder } from '$lib/search/record';
 	import { hiddenFilters, listAddress } from '$lib/search/list-address';
-	import { debounce } from 'lodash-es';
-	import { Telescope } from 'lucide-svelte';
+	import debounce from 'lodash-es/debounce';
+	import Dome from '$lib/components/site/Dome.svelte';
 
 	export let data = {
 		items: [] as Plugin[],
@@ -215,7 +215,7 @@
 						class="link-button link-button-main"
 						on:click={() => recorder.ask(activeFilters.search)}
 					>
-						<Telescope class="h-4 w-4" aria-hidden="true" /> Ask the Observatory agent
+						<Dome class="h-4 w-4" aria-hidden="true" /> Ask the Observatory agent
 					</button>
 				</div>
 			{:else}

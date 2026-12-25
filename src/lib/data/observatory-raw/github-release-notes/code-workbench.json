@@ -1,0 +1,379 @@
+{
+ "repo": "vitaly-andr/obsidian-code-workbench",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797725979000,
+ "releases": [
+  {
+   "tag": "4.12.0",
+   "name": "4.12.0",
+   "publishedAt": "2026-12-20T00:19:39Z",
+   "prerelease": false,
+   "notes": "### Added\n- Two settings that hide the plugin's status bar items: **Show Launch Claude in the status bar**\n  and **Show git branch in the status bar**. Both are on by default, and a change applies at once.\n  The \"Claude ●\" connection indicator is the same item as the launcher, so it is hidden with it;\n  **Launch Claude in terminal** stays in the command palette. While the branch is hidden, the\n  plugin does not read git for it. Contributed by Arthur Duarte (#4)."
+  },
+  {
+   "tag": "4.11.3",
+   "name": "4.11.3",
+   "publishedAt": "2026-10-05T11:07:13Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- A clean install from the release source failed on npm 10 and older: the lockfile was missing\n  two optional peer packages (`@emnapi/core`, `@emnapi/runtime`) that npm 11 doesn't record.\n  The lockfile now installs cleanly on npm 9, 10 and 11. Nothing in the plugin itself changed."
+  },
+  {
+   "tag": "4.11.2",
+   "name": "4.11.2",
+   "publishedAt": "2026-10-05T10:55:53Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- `package-lock.json` matches `package.json` again, so a clean install from the release source\n  works. The build tooling's `moment` is pinned to 2.31.0, outside a published advisory range; the\n  plugin itself uses the copy Obsidian ships and its bundle is unchanged."
+  },
+  {
+   "tag": "4.11.1",
+   "name": "4.11.1",
+   "publishedAt": "2026-10-05T10:48:08Z",
+   "prerelease": false,
+   "notes": "### Changed\n- The GLM backend runs on GLM-5.3. Every tier uses GLM-5.3-Flash, which costs about a third of\n  the plan quota, except `fable`, which gets the full GLM-5.3 for the hardest tasks. Z.ai had\n  already been routing the old `glm-5.2` and `glm-4.7` ids to these models; now the session shows\n  the models it actually talks to. A GLM backend you set up earlier moves to the new mapping on\n  the next Obsidian start, and your API key stays where it is.\n\n### Fixed\n- A GLM session compacted its context at 200K tokens, because Claude Code doesn't know GLM model\n  ids and assumes that size. The wrapper script now declares the 1M window GLM actually has."
+  },
+  {
+   "tag": "4.11.0",
+   "name": "4.11.0",
+   "publishedAt": "2026-08-18T11:27:16Z",
+   "prerelease": false,
+   "notes": "### Added\n- The plugin's settings are searchable. Obsidian 1.13 builds its settings search index from the\n  definitions a tab declares, so an imperatively drawn tab contributes only its own name — until\n  now, none of this plugin's forty settings could be found that way. Type `blame`, `dotfiles`,\n  `material icons`, `pyright`, `intellisense`, `prettier` or `lsp` into the search box at the top\n  of Settings and you land on the row that does it. Each row also carries the words you might\n  bring from another editor, which are matched but never shown.\n- A **Commands and panels** section for three things that were never settings and so could not be\n  found from Settings at all: **Format code file**, **Git graph** and the **Keep/Reject diff**.\n\n### Changed\n- **Editor language intelligence** is now called **Language server (LSP)** — the name the rest of\n  the world uses, and the one people search for.\n- The settings tab is declared as data rather than drawn by hand. Obsidian 1.13 and later render\n  it from that declaration; older versions keep the previous drawing path, which reads the same\n  declaration, so the two cannot drift apart. The minimum Obsidian version is unchanged.\n- The **Connection** row reports the live server status again on 1.13, where the tab is rendered\n  from a declaration built at load time rather than when Settings opens.\n- The store description had not kept up with the plugin: it still described version 1.x and never\n  mentioned language servers, so searching the plugin directory for \"lsp\" or \"completion\" did not\n  find Code Workbench."
+  },
+  {
+   "tag": "4.10.2",
+   "name": "4.10.2",
+   "publishedAt": "2026-08-09T20:13:06Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- Ruby files did not format. The command reported success and left the file untouched, because the\n  printer identifies each syntax node by its class and the release build renames classes when it\n  minifies — so every node looked unrecognized and the printer echoed the source back. Node types\n  are now read from the parser module's export names, which minification leaves alone. The test\n  harness formats a minified bundle too, which is what would have caught this.\n- Inline widgets (LSP inlay hints, git blame) and the diff view's reject button are built with\n  Obsidian's own DOM helpers rather than `document.createElement`.\n- Routine status messages go to the console at debug level, so a working plugin stays quiet.\n\n### Changed\n- The sources now type-check without installing dependencies: `tsconfig` maps each dependency to\n  its own declarations first and to a copy kept in `types/` second. A normal checkout resolves the\n  real ones and never reads the fallback. This is for tooling that inspects the repository without\n  running `npm install` — nothing in the plugin changes, and the bundle is unaffected."
+  },
+  {
+   "tag": "4.10.1",
+   "name": "4.10.1",
+   "publishedAt": "2026-08-07T07:11:44Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- `package-lock.json` was out of sync with `package.json`, so `npm ci` refused to install from a\n  clean checkout. The lockfile now matches, and it carries the current version again instead of\n  the one it was left on in 4.2.0."
+  },
+  {
+   "tag": "4.10.0",
+   "name": "4.10.0",
+   "publishedAt": "2026-08-07T06:52:19Z",
+   "prerelease": false,
+   "notes": "### Added\n- Run Claude Code on a GLM Coding Plan subscription. **Settings → Agent launcher** now has an\n  **Add GLM backend** button next to the Kimi one: paste the API key from the Z.ai API keys page\n  and the plugin generates the wrapper script, pointing the CLI at Z.ai's Anthropic-compatible\n  endpoint. Tier mapping follows Z.ai's own Claude Code setup — Haiku on GLM-4.7, Sonnet, Opus\n  and Fable on GLM-5.2 with its 1M-token context. As with Kimi, the key is stored in a private\n  `0600` file in the plugin's data folder, never in the plugin's synced settings.\n\n### Changed\n- Kimi and GLM backends can be configured at the same time; the settings section lists one block\n  per provider instead of allowing a single backend overall. Each block links to that provider's\n  key page and shows its tier → model table."
+  },
+  {
+   "tag": "4.9.1",
+   "name": "4.9.1",
+   "publishedAt": "2026-07-19T08:50:19Z",
+   "prerelease": false,
+   "notes": "### Changed\n- The Kimi backend now maps each Claude model tier to a different Kimi model — Fable to K3 with\n  its 1M-token context, Opus to K3, Sonnet to K2.7 HighSpeed, Haiku to K2.7 — instead of pinning\n  every tier to one model chosen in settings. Switch tiers with `/model fable|opus|sonnet|haiku`\n  inside the running session. The per-backend settings row no longer has a model dropdown;\n  Settings → Agent launcher shows the tier → model mapping as a table instead.\n\n### Added\n- The `kimi-for-coding-highspeed` (K2.7 HighSpeed) model.\n\n### Fixed\n- The generated Kimi wrapper script now sets `ANTHROPIC_DEFAULT_FABLE_MODEL`, which was missing\n  before, so `/model fable` had no target on a Kimi backend. It also no longer sets\n  `CLAUDE_CODE_MAX_CONTEXT_TOKENS`, which isn't a real Claude Code variable."
+  },
+  {
+   "tag": "4.9.0",
+   "name": "4.9.0",
+   "publishedAt": "2026-07-18T09:09:32Z",
+   "prerelease": false,
+   "notes": "### Added\n- Run Claude Code on a Kimi subscription. In **Settings → Agent launcher**, add a Kimi backend,\n  pick a model (Kimi K3 with its 1M-token context, or a smaller tier), and paste your\n  subscription API key from the Kimi Code Console — the plugin generates the wrapper script for\n  you. The key is stored in a private `0600` file in the plugin's data folder, never in the\n  synced plugin settings.\n- The status-bar launcher left-click still starts plain Claude; right-click it (or the \"Launch\n  agent backend…\" command) to launch a configured backend instead. Settings also gain a launch\n  button per backend and a link to the changelog."
+  },
+  {
+   "tag": "4.8.2",
+   "name": "4.8.2",
+   "publishedAt": "2026-07-06T10:18:19Z",
+   "prerelease": false,
+   "notes": "### Added\n- `.jsonl` and `.ndjson` (JSON Lines) files open in the code editor with JSON highlighting. The JSON\n  language server and the single-document syntax check stay off for these files: a JSON Lines file is\n  one document per line, and both would flag everything after the first line as an error."
+  },
+  {
+   "tag": "4.8.1",
+   "name": "4.8.1",
+   "publishedAt": "2026-07-04T18:23:09Z",
+   "prerelease": false,
+   "notes": "### Changed\n- The README and the \"Editor language intelligence\" setting now describe the code-navigation menu\n  from 4.8.0 (right-click go to definition, declaration, type definition, implementation, and find\n  references, across files)."
+  },
+  {
+   "tag": "4.8.0",
+   "name": "4.8.0",
+   "publishedAt": "2026-07-04T17:57:15Z",
+   "prerelease": false,
+   "notes": "### Added\n- Code navigation in the editor right-click menu: Go to definition, Go to declaration, Go to type\n  definition, Go to implementation, and Find references. The menu lists only the ones that actually\n  resolve for the symbol under the cursor, so it stays uncluttered. Each is also a command, so you can\n  assign your own hotkey in Settings → Hotkeys. Part of the opt-in language-intelligence feature.\n- Cross-file navigation: a jump that lands in another file now opens that file (in a new tab, or\n  focuses it if already open) and moves the cursor to the target. Previously these jumps only worked\n  inside the current file.\n\n### Changed\n- Go to definition and find references are no longer bound to fixed F12 / Shift-F12 keys. They are\n  commands now, so their hotkey is yours to assign (or leave unset) in Settings → Hotkeys.\n\n### Fixed\n- Language servers that build an index on startup (ruby-lsp, rust-analyzer, gopls on a large module)\n  no longer fail to attach: the request timeout that also covers the initialize handshake was too\n  short (3s) and is now 20s.\n- A hover documentation link that points to another file (for example clangd's \"provided by …\") now\n  opens that file in the vault instead of being blocked as a local resource.\n- The language-server hover tooltip no longer overlaps the editor right-click menu; opening the menu\n  dismisses the tooltip."
+  },
+  {
+   "tag": "4.7.1",
+   "name": "4.7.1",
+   "publishedAt": "2026-07-03T15:39:58Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- Workspace symbols now lists only symbols in files inside your vault — results from a server's indexed\n  system headers or dependencies (which can't be opened here) no longer clutter the palette.\n- The workspace-symbols palette no longer says \"No language server … is connected\" when a server is\n  connected but the query has no matches; it now says \"No symbols match …\" in that case."
+  },
+  {
+   "tag": "4.7.0",
+   "name": "4.7.0",
+   "publishedAt": "2026-07-03T15:24:01Z",
+   "prerelease": false,
+   "notes": "### Added\n- Workspace symbols: a \"Search workspace symbols\" command opens a palette that queries every\n  connected language server project-wide, so you can jump to a class, function, or other symbol by\n  name without knowing which file it's in. Each result shows its kind and container/file so\n  same-named symbols are distinguishable. The project-wide companion to the code outline. Part of\n  the opt-in language-intelligence feature."
+  },
+  {
+   "tag": "4.6.0",
+   "name": "4.6.0",
+   "publishedAt": "2026-07-03T10:53:54Z",
+   "prerelease": false,
+   "notes": "### Added\n- Code folding from the language server: a fold gutter next to the line numbers shows the functions,\n  blocks, and import groups the server reports; click a marker (or use the fold keys) to collapse a\n  region to one line, and fold-all/unfold-all commands to do it for the whole file. On by default with\n  a \"Code folding\" setting to turn it off. Part of the opt-in language-intelligence feature.\n- A copy button next to each install command in the \"Detected language servers\" settings, so you can\n  copy the command for a not-installed server instead of retyping it.\n\n### Fixed\n- Reopening or switching code files no longer crashes the language-server connection with a \"multiple\n  views on the same file\" error. The editor now reuses the open document cleanly, which also clears the\n  follow-on position errors some servers reported after an edit."
+  },
+  {
+   "tag": "4.5.0",
+   "name": "4.5.0",
+   "publishedAt": "2026-07-03T07:42:18Z",
+   "prerelease": false,
+   "notes": "### Added\n- Semantic highlighting from the language server: recolors code by meaning (a parameter vs. a local\n  variable, a type, a deprecated symbol) on top of the existing syntax highlighting. On by default\n  with a \"Semantic highlighting\" setting to turn it off. Part of the opt-in language-intelligence\n  feature."
+  },
+  {
+   "tag": "4.4.0",
+   "name": "4.4.0",
+   "publishedAt": "2026-07-02T19:09:52Z",
+   "prerelease": false,
+   "notes": "### Added\n- Inline inlay hints from the language server: inferred types next to variables and return values,\n  and parameter names at call sites, shown as small non-editable annotations (never part of the file's\n  text). On by default with a \"Show inlay hints\" setting to turn them off. Part of the opt-in\n  language-intelligence feature."
+  },
+  {
+   "tag": "4.3.0",
+   "name": "4.3.0",
+   "publishedAt": "2026-07-02T16:15:39Z",
+   "prerelease": false,
+   "notes": "### Added\n- Highlight occurrences of the symbol under the cursor, from the language server: placing the cursor\n  on a variable, method, or type subtly highlights every other place it appears in the file, with a\n  distinct tint for the occurrence where it is assigned/defined. Part of the opt-in\n  language-intelligence feature."
+  },
+  {
+   "tag": "4.2.0",
+   "name": "4.2.0",
+   "publishedAt": "2026-07-02T14:38:12Z",
+   "prerelease": false,
+   "notes": "### Added\n- Code outline panel: a sidebar view listing the active code file's classes, methods, and other\n  symbols from the connected language server, click-to-jump. It follows the active file and shows a\n  placeholder when language intelligence is off or no server is connected. Part of the opt-in\n  language-intelligence feature."
+  },
+  {
+   "tag": "4.1.0",
+   "name": "4.1.0",
+   "publishedAt": "2026-07-02T10:47:29Z",
+   "prerelease": false,
+   "notes": "### Added\n- Indentation guides: faint vertical lines mark each indentation level in the code editor and in both\n  side-by-side diffs (Keep/Reject and the git-graph commit diff). On by default, with a \"Show indentation\n  guides\" toggle in settings."
+  },
+  {
+   "tag": "4.0.0",
+   "name": "4.0.0",
+   "publishedAt": "2026-07-01T16:25:38Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Editor language intelligence via LSP** (opt-in, off by default, desktop only). With it on, the code editor connects to a language server you already have installed — it never installs one — and adds inline diagnostics, autocomplete, hover documentation, signature help, go-to-definition, and find-references on top of highlighting. Diagnostics work with both push and pull servers, so pull-only servers such as ruby-lsp are covered, and the same diagnostics reach Claude through the IDE `getDiagnostics` tool for an edit → verify → fix loop. Everything loads lazily, so the base plugin and startup are unchanged while it is off.\n- **A \"Detected language servers\" list in settings.** When the feature is on, settings scans your environment for installed servers and lists each language you can connect to and where its server was found, each with an on/off switch. Rescan picks up a newly installed server without a restart, and \"show all / not installed\" lists the remaining supported languages with install hints.\n\n### Fixed\n\n- Turning \"Enable syntax highlighting\" on or off now applies to already-open code files immediately, instead of only the next time a file is opened."
+  },
+  {
+   "tag": "3.3.2",
+   "name": "3.3.2",
+   "publishedAt": "2026-06-30T19:00:25Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Diagnostic and hover tooltips are now styled through CodeMirror's theme instead of `!important` CSS,\n  and are parented to the editor's own window so they render correctly in popped-out windows.\n\nDesktop only."
+  },
+  {
+   "tag": "3.3.1",
+   "name": "3.3.1",
+   "publishedAt": "2026-06-30T14:17:43Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- Editor diagnostic and hover tooltips are readable in dark themes again — they previously rendered\n  on CodeMirror's light default background, which left white-on-white text.\n- Diagnostic and hover tooltips now open next to the relevant line instead of at the top of the\n  editor. Obsidian sets `contain: strict` on each workspace pane, which was clipping the tooltip's\n  position; it is now rendered against the window so CodeMirror places it correctly.\n\nDesktop only."
+  },
+  {
+   "tag": "3.3.0",
+   "name": "3.3.0",
+   "publishedAt": "2026-06-27T07:36:42Z",
+   "prerelease": false,
+   "notes": "### Added\n- `openNote` vault tool. The companion MCP server can now open a note in the editor and bring it to the foreground; pass `newLeaf: true` to open it in a new tab. It only changes which note is focused and never writes to the vault, so it needs no approval.\n\nDesktop only."
+  },
+  {
+   "tag": "3.2.4",
+   "name": "3.2.4",
+   "publishedAt": "2026-06-26T13:39:15Z",
+   "prerelease": false,
+   "notes": "### Changed\n- Crypto support addresses in settings now show as QR codes only; the plaintext addresses are no longer included in the plugin bundle.\n- The funding link now uses a CDN-hosted URL.\n\nDesktop only."
+  },
+  {
+   "tag": "3.2.3",
+   "name": "3.2.3",
+   "publishedAt": "2026-06-26T12:01:44Z",
+   "prerelease": false,
+   "notes": "### Changed\n- Internal type-safety cleanup. Replaced the remaining `any` and resolved the unsafe-value and string-coercion findings the plugin-review tooling flagged across the formatters, vault tools, git graph, and the websocket layer. No behaviour change; purely typing.\n\nDesktop only."
+  },
+  {
+   "tag": "3.2.2",
+   "name": "3.2.2",
+   "publishedAt": "2026-06-25T21:55:06Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- Plugin-review lint: the git ref-log watcher now uses `window.setTimeout`/`window.clearTimeout` for popout-window compatibility, instead of the bare globals. Also reworded a settings description so it no longer names the config folder `.obsidian` (it is user-configurable).\n\nDesktop only."
+  },
+  {
+   "tag": "3.2.1",
+   "name": "3.2.1",
+   "publishedAt": "2026-06-25T21:32:12Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- The Rename dialog for a hidden file now rejects a name that contains a path separator (`/` or `\\`), so a rename stays within the same folder instead of moving the file.\n\nDesktop only."
+  },
+  {
+   "tag": "3.2.0",
+   "name": "3.2.0",
+   "publishedAt": "2026-06-25T21:13:32Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Working-tree diff.** Right-click a file — in the explorer, on a tab, or in the editor — and *Diff against last commit* opens a read-only side-by-side diff of its uncommitted changes against `HEAD` (your working copy on the right). Works for Markdown notes, code files, and hidden dot-files.\n- **Git status in the file explorer**, VS Code style: changed files are tinted and badged (`M` modified, `U` untracked, `A` added, `D` deleted, `R` renamed), folders that contain changes are tinted, and git-ignored files and folders are dimmed. The same marks appear in the Hidden files panel — the only place dot-files are shown. Refreshes on commit/checkout, on edits, and on window focus. Toggle under Settings. Shows nothing when the vault is not a git repository.\n- **Add selection to Claude context** in the right-click menu of Markdown notes, code files, and hidden files (previously a command only).\n\n### Changed\n- **Hidden files are now first-class.** The hidden-file editor has a Save button and command (and Mod+S), shows the file name with folder breadcrumbs in its header, reports its selection to Claude over `/ide`, and has a full right-click menu. The Hidden files panel gains a right-click menu: open, make a copy, rename, delete to trash, show in system explorer, copy path, and diff against the last commit.\n\nDesktop only."
+  },
+  {
+   "tag": "3.1.4",
+   "name": "3.1.4",
+   "publishedAt": "2026-06-25T15:22:59Z",
+   "prerelease": false,
+   "notes": "### Changed\n- The git graph keeps the mainline on the left. The first-parent chain of `main` (or `master`, else the checked-out branch) stays in the leftmost lane as a straight line, and other branches are drawn to its right, instead of whichever branch tip happened to sort first.\n\nDesktop only."
+  },
+  {
+   "tag": "3.1.3",
+   "name": "3.1.3",
+   "publishedAt": "2026-06-25T13:46:44Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- The git graph, status-bar branch, and inline blame now refresh on their own when the repository changes (a commit, checkout, merge, or reset), including changes made from outside Obsidian such as a terminal or Claude Code. The graph previously updated only when reopened or refreshed by hand.\n\n### Removed\n- The git graph's manual refresh control, which did not render in the panel header. Auto-refresh replaces it.\n\nDesktop only."
+  },
+  {
+   "tag": "3.1.2",
+   "name": "3.1.2",
+   "publishedAt": "2026-06-24T23:05:41Z",
+   "prerelease": false,
+   "notes": "Maintenance patch: removes a generic \"Options\" settings heading flagged by the Obsidian review lint, and refreshes the store description.\n\n3.1.x brings inline git blame (current line, in the code editor and Markdown notes) and serves settings screenshots from jsDelivr. Desktop only."
+  },
+  {
+   "tag": "3.1.1",
+   "name": "3.1.1",
+   "publishedAt": "2026-06-24T22:35:38Z",
+   "prerelease": false,
+   "notes": "Inline git blame (new in 3.1.x): the current line shows who last changed it and when (\"commit · author · age · summary\"), read from git blame, in both the code editor and Markdown notes. On by default; toggle it under Settings.\n\n3.1.1 serves the settings screenshots from jsDelivr's main branch (serves immediately) instead of the 3.1.0 tag, which the CDN needs time to warm up.\n\nDesktop only."
+  },
+  {
+   "tag": "3.1.0",
+   "name": "3.1.0",
+   "publishedAt": "2026-06-24T22:20:13Z",
+   "prerelease": false,
+   "notes": "Inline git blame: the current line shows who last changed it and when (\"commit · author · age · summary\"), read from git blame, in both the code editor and Markdown notes. On by default; toggle it under Settings. Shows nothing outside a git repository.\n\nSettings screenshots now load from the repository on demand (jsDelivr) instead of being bundled, so main.js is smaller.\n\nDesktop only."
+  },
+  {
+   "tag": "3.0.0",
+   "name": "3.0.0",
+   "publishedAt": "2026-06-24T14:59:47Z",
+   "prerelease": false,
+   "notes": "Plugin-review fixes (see commit history). Desktop only."
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2026-06-24T09:19:48Z",
+   "prerelease": false,
+   "notes": "Plugin-review fixes (see commit history). Desktop only."
+  },
+  {
+   "tag": "2.0.3",
+   "name": "2.0.3",
+   "publishedAt": "2026-06-23T19:08:44Z",
+   "prerelease": false,
+   "notes": "Plugin-review fixes (see commit history). Desktop only."
+  },
+  {
+   "tag": "2.0.2",
+   "name": "2.0.2",
+   "publishedAt": "2026-06-23T16:57:09Z",
+   "prerelease": false,
+   "notes": "Plugin-review cleanups. No user-facing changes.\n\n- The destructive confirm button uses `setDestructive()` instead of the deprecated `setWarning()`.\n- In-vault file access (the Hidden files editor and the Keep/Reject diff base) now goes through the vault adapter instead of raw `fs`, keeping it scoped to the vault.\n- The config-folder icon is resolved via `Vault#configDir` instead of a hardcoded `.obsidian`, so a renamed config folder still gets the right icon."
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2026-06-22T14:13:23Z",
+   "prerelease": false,
+   "notes": "### Fixed\nPlugin-review cleanups (no behaviour change for users):\n- The plugin no longer detaches its sidebar leaves on unload (Obsidian could otherwise reset their position on the next load).\n- `minAppVersion` now correctly declares **1.7.2** — the release whose APIs the plugin actually uses (`revealLeaf`, `trashFile`, `getFolderByPath`).\n- Popout-window and timer safety (`activeDocument`, `window.setTimeout`), plus minor internal tidy-ups.\n\nDesktop only."
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2026-06-22T13:44:52Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Vault tools for Claude** (opt-in, off by default). Claude can read and safely maintain this vault through model-callable tools over a local companion server, set up automatically via a project `.mcp.json`. Reads: backlinks, outgoing links, wikilink resolution, frontmatter, metadata search, folder listing, daily note, and the active note. Writes go through the Obsidian vault API and are shown for your approval first: create, append, update frontmatter, link-preserving rename, and delete to trash. Loopback-only with a per-session token.\n- **Hidden files panel** (opt-in): browse and edit the dot-files Obsidian normally hides (`.gitignore`, `.obsidian/…`) in the editor, scoped to the vault.\n\nDesktop only."
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-06-22T13:30:44Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- Syntax highlighting and error underlines no longer drift on lines with non-ASCII text (Cyrillic, CJK, emoji). Tree-sitter node offsets now map to editor positions directly, so colours and underlines line up with the characters they mark.\n\nDesktop only."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-06-21T10:14:31Z",
+   "prerelease": false,
+   "notes": "Maintenance release, no user-facing changes.\n\n- Explorer icons now apply their background via `setCssStyles` (Obsidian plugin-review guideline).\n- Release workflow updated to current GitHub Actions.\n\nDesktop only."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-06-21T10:01:12Z",
+   "prerelease": false,
+   "notes": "## Material file and folder icons in the explorer\n\n- File and folder icons matched by name and extension, with an open-folder variant for expanded folders.\n- Icons download on first use, then stay cached.\n- On by default; toggle under Settings → Code Workbench → \"File type icons\".\n\nIcon set derived from material-icon-theme (MIT). Desktop only."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-06-21T08:17:43Z",
+   "prerelease": false,
+   "notes": "## [1.1.3] - 2026-06-21\n\n### Changed\n- Packaging: `@codemirror/state` is now declared in devDependencies. No user-facing changes.\n\nDesktop only."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-06-21T07:01:59Z",
+   "prerelease": false,
+   "notes": "## [1.1.2] - 2026-06-21\n\n### Fixed\n- Diff review: the per-change reject control now behaves correctly when the diff is opened in a\n  pop-out window.\n\nDesktop only."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-06-20T22:50:41Z",
+   "prerelease": false,
+   "notes": "## [1.1.1] - 2026-06-21\n\n### Changed\n- Diff review: the per-change reject control is now a red ✕ instead of an arrow that read like\n  \"apply\", making it clear the control discards (reverts) that change.\n\n### Fixed\n- Diff review: the reject control no longer shows two tooltips on hover.\n\nDesktop only."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-06-20T17:04:31Z",
+   "prerelease": false,
+   "notes": "## [1.1.0] - 2026-06-20\n\n### Added\n- Diff review: revert changes one at a time. Each changed hunk has a revert control —\n  revert the ones you don't want, then Keep commits the rest.\n- Diff review: long unchanged stretches are folded, so on large files every change is\n  visible at once. Click a folded section to expand it.\n- Diff review: opening a diff places the cursor on the first change and scrolls to it.\n\n### Changed\n- Syntax highlighting (tree-sitter) is on by default. Each language's grammar downloads on\n  first use and is cached; offline, the simpler highlighter is used until the grammar can be\n  fetched.\n- Faster startup: the code formatters now load only when you format a file, instead of when\n  the plugin loads, so enabling it is quicker.\n- Smaller download: the Ruby parser (~0.6 MB) is fetched on first use and cached instead of\n  being bundled, making the plugin about 0.6 MB smaller. The first Ruby format now needs a\n  network connection once.\n\nDesktop only."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-06-19T12:43:34Z",
+   "prerelease": false,
+   "notes": "Plugin-review fixes (see commit history). Desktop only."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-06-19T12:31:09Z",
+   "prerelease": false,
+   "notes": "Plugin-review fixes (see commit history). Desktop only."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-06-19T12:04:18Z",
+   "prerelease": false,
+   "notes": "Plugin-review fixes (see commit history). Desktop only."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-06-19T09:17:10Z",
+   "prerelease": false,
+   "notes": "First public release.\n\nA code editor for your Obsidian vault: syntax highlighting, error diagnostics, and one-command formatting for 50+ languages, an accept/reject diff for Claude Code's edits, a one-click Claude launcher, and a demo installer.\n\nInstall with BRAT (`vitaly-andr/obsidian-code-workbench`) or copy `main.js`, `manifest.json`, and `styles.css` into `<vault>/.obsidian/plugins/code-workbench/`. Desktop only."
+  },
+  {
+   "tag": "grammars-v1",
+   "name": "tree-sitter grammars (self-built)",
+   "publishedAt": "2026-06-19T06:36:04Z",
+   "prerelease": false,
+   "notes": "Self-built tree-sitter grammar wasm + highlight queries, downloaded on demand by the plugin. See grammars/ in the repo for sources and build steps."
+  }
+ ]
+}

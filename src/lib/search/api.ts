@@ -25,7 +25,14 @@ export interface SearchResponse {
 	found: boolean;
 	/** How many plugins match, of which `plugins` holds the first few */
 	total: number;
-	plugins: Array<{ id: string; name: string; author: string; description: string }>;
+	plugins: Array<{
+		id: string;
+		name: string;
+		author: string;
+		/** The maker's name in Obsidian's list, when we show another */
+		listedAuthor?: string;
+		description: string;
+	}>;
 	/** Plugins no longer in Obsidian's list, matched by name */
 	departed: Array<{ id: string; name: string; lastListed: string }>;
 	/** Plugins that only have a notice, matched by name */

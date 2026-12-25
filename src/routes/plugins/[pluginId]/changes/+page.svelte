@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import ReleaseNotes from '$lib/components/observatory/PluginChanges/ReleaseNotes.svelte';
 	import VersionDots from '$lib/components/observatory/PluginChanges/VersionDots.svelte';
@@ -9,7 +10,7 @@
 
 	export let data;
 
-	$: ({ id, name, author, repo, dataDate, versions, summary } = data);
+	$: ({ id, name, author, maker, repo, dataDate, versions, summary } = data);
 	$: pace = describePace(name, versions.map(({ date }) => date), dataDate);
 	$: onPage = new Set(versions.map(({ version }) => version));
 	$: months = groupByMonth(versions);
@@ -36,7 +37,7 @@
 
 <div class="container pb-12 pt-8">
 	<p class="text-sm">
-		<a class="text-link" href="/plugins/{id}">{name}</a>{#if author}{' '}<span class="text-muted-foreground">by {author}</span>{/if}
+		<a class="text-link" href="/plugins/{id}">{name}</a>{#if author}{' '}<span class="text-muted-foreground">by <MakerName name={author} {maker} /></span>{/if}
 	</p>
 	<h1 class="mt-1 text-lg font-semibold">What changed in each version</h1>
 
@@ -64,9 +65,9 @@
 					? `. ${newer} newer ${newer === 1 ? 'version is' : 'versions are'} in the list below`
 					: ''}.
 			</p>
-			<ul class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+			<ul class="mt-5 grid gap-x-10 md:grid-cols-2 xl:grid-cols-3">
 				{#each summary.themes as theme}
-					<li class="pane p-5">
+					<li class="border-t py-5">
 						<h3 class="font-semibold">{theme.title}</h3>
 						<p class="mt-2 text-sm">{theme.text}</p>
 						<p class="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm tabular-nums">
@@ -91,11 +92,11 @@
 		</p>
 		{#each months as [month, list] (month)}
 			<h3 class="mb-3 mt-10 text-lg font-semibold">{monthName(month)}</h3>
-			<div class="pane divide-y overflow-hidden">
+			<div class="divide-y border-t">
 			{#each list as version (version.version)}
 				<article
 					id={version.version}
-					class="version scroll-mt-24 grid gap-x-8 gap-y-2 px-4 py-5 sm:px-5 md:grid-cols-[11rem_minmax(0,1fr)]"
+					class="version scroll-mt-24 grid gap-x-8 gap-y-2 py-5 md:grid-cols-[11rem_minmax(0,1fr)]"
 				>
 					<div>
 						<h4 class="break-words font-semibold tabular-nums">

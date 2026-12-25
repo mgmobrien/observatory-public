@@ -1,0 +1,519 @@
+{
+ "repo": "maxonamission/obsidian-voxtral",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1794101338000,
+ "releases": [
+  {
+   "tag": "1.21.1",
+   "name": "1.21.1",
+   "publishedAt": "2026-11-08T01:28:58Z",
+   "prerelease": false,
+   "notes": "- **A stronger microphone check after a lock.** After a long lock the microphone could\n  look fine on return yet deliver no audio, so nothing was transcribed until you\n  stopped. When you come back, the plugin now also checks that audio is actually\n  coming in and, if not, reopens the microphone in the same recording. After a very\n  long lock (an hour or more) the phone may close Obsidian altogether; then start a\n  new recording.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.21.0...1.21.1"
+  },
+  {
+   "tag": "1.21.0",
+   "name": "1.21.0",
+   "publishedAt": "2026-11-07T08:47:38Z",
+   "prerelease": false,
+   "notes": "- **Longer vocabulary lists with Voxtral 3.** Up to 1000 terms now go along with a\n  file transcription and up to 500 with live dictation (before: 100 and 50). Older\n  models take up to 100 (the API's own limit) and 50 live, and the correction step\n  uses the first 100 terms, as many as it ever received before. If a long file sent in\n  one piece does not fit the model's context window with the full list, the plugin\n  tries once more with the first 100 terms.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.20.0...1.21.0"
+  },
+  {
+   "tag": "1.20.0",
+   "name": "1.20.0",
+   "publishedAt": "2026-10-26T00:11:17Z",
+   "prerelease": false,
+   "notes": "- **Dictation survives a locked phone.** A new setting, *Keep screen on while\n  recording* (on by default), keeps the screen from locking by itself while you\n  dictate. The phone may refuse (battery saver), and iOS before 18.4 does not\n  offer it; the recording then simply runs without it.\n- **Back after the power button or an app switch, the recording carries on.**\n  The phone still cuts the microphone at that moment, and no plugin can change\n  that. When you return, the plugin checks the microphone and opens it again if\n  needed, in the same recording, with a short notice. In batch mode the audio\n  from before the lock is kept and transcribed.\n- **Live dictation reconnects when you are back, not before.** A locked phone\n  gives Obsidian no network, so the plugin used to spend all its reconnect\n  attempts in the first seconds of the lock and then stop the recording. It now\n  waits, however long the lock lasts, and reconnects when you return. On mobile\n  every reconnect also gets a fresh connection token: reusing the old one made\n  each reconnect fail.\n- **Punctuation anywhere in a sentence (experimental, off by default).** Say \"open quote\", \"close quote\",\n  \"semicolon\", \"em dash\" or \"dot dot dot\" in the middle of a sentence and the mark\n  is inserted: *she said open quote I'm leaving close quote and left* becomes\n  `she said “I'm leaving” and left`. Dutch has its own phrases (\"aanhalingsteken\n  openen\", \"puntkomma\", \"gedachtestreepje\", \"beletselteken\", and more); the English\n  ones work in every command language. The marks follow the language you dictate\n  in (`“ ”` in English, `„ “` in German, `« »` in French, `「 」` in Japanese), the\n  comma or period Voxtral puts around a spoken command is removed, and a lone\n  \"dash\" or \"quote\" stays text. A custom command with the same trigger keeps\n  priority. Switch it on with *Punctuation mid-sentence (experimental)* under\n  Voice commands; the help panel then lists the phrases in their own group. It is\n  experimental because an ordinary phrase such as \"an open quote\" is replaced\n  too, and because auto-correction on the file route may rewrite the spoken words\n  before they are replaced.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.19.0...1.20.0"
+  },
+  {
+   "tag": "1.19.0",
+   "name": "1.19.0",
+   "publishedAt": "2026-10-21T10:15:24Z",
+   "prerelease": false,
+   "notes": "- **Dictate in any language Voxtral 3 knows.** Until now the Language setting\n  offered the 13 languages that have voice commands, and nothing else, although\n  Voxtral understands far more. It now offers every language Mistral has\n  confirmed: 48 for transcribing files and 36 for live dictation, Polish, Swedish,\n  Turkish and Ukrainian among them. In a language without its own voice commands,\n  the commands are English, and the help panel says so.\n- **Detect automatically.** A new first choice in the Language setting: Voxtral\n  works out the language itself, and the voice commands are English.\n- **Choose your voice command language separately.** A new setting, *Voice\n  command language*, right under Language. Left on \"Same as transcription\n  language\", nothing changes. Pick one of the 13 command languages and its\n  commands apply whatever you dictate in: Spanish commands while dictating\n  Catalan, for example, or Dutch commands while dictating English. English\n  commands keep working alongside, as before.\n- **Live dictation in a language not confirmed for it still works.** Mistral has\n  not published its full list, so for a language not yet confirmed for live use\n  (Swedish or Ukrainian, for example) the plugin lets Voxtral detect the\n  language itself instead of naming it. With a strong accent that detection can\n  pick a neighbouring language; file transcription names the language and is not\n  affected.\n- **Per-note language.** `voxtral-language` in a note's front matter accepts the\n  same language codes, and `auto`.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.18.0...1.19.0"
+  },
+  {
+   "tag": "1.18.0",
+   "name": "1.18.0",
+   "publishedAt": "2026-10-20T19:44:47Z",
+   "prerelease": false,
+   "notes": "Mistral released Voxtral 3. This release moves the plugin onto it and uses two\nthings it makes possible.\n\n- **Dictation now uses your vocabulary and your language.** Live dictation used\n  to send only the audio, so the names and terms from your vault and your custom\n  vocabulary only helped when you transcribed a file. With a Voxtral 3 realtime\n  model they now go along with dictation too, together with the language you set,\n  so names come out spelled the way you write them. If you use a local server or\n  an older realtime model, nothing changes for you. One visible difference: with\n  the default language, dictation is now told it is Dutch instead of guessing the\n  language each time.\n- **Names of several words keep their spaces.** A vocabulary term such as a\n  company name used to be sent with underscores between the words, which the\n  older models required, and the underscores could end up in the transcript.\n  Voxtral 3 accepts the spaces, so with a Voxtral 3 model the term is sent the way\n  you wrote it.\n- **The default models are now the Voxtral 3 ones**: `voxtral-mini-transcribe-3`\n  for files and `voxtral-mini-transcribe-realtime-3` for dictation. If you were\n  on the old defaults, you are moved over automatically. A model you picked\n  yourself stays as it is.\n- **The 1600 ms streaming delay is gone.** Voxtral 3 does not accept it, and\n  dictation would not start with it. If you had chosen it, it becomes 1200 ms.\n- **A clearer message when a request is too long for the model.** The audio and\n  the vocabulary terms share the space the model can take in. When a request goes\n  over it, the message now says that the vocabulary is the likely cause, so you\n  know to try again with fewer terms.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.17.2...1.18.0"
+  },
+  {
+   "tag": "1.17.2",
+   "name": "1.17.2",
+   "publishedAt": "2026-09-23T19:33:19Z",
+   "prerelease": false,
+   "notes": "- **The debug crash log now says when the plugin had to find its place again.**\n  Since the previous release it recovers when another plugin edits the note while\n  a transcript is being written in parts, but it did so without saying anything —\n  so a run where that saved the day and a run where nothing happened read exactly\n  the same. The log now notes it, and by how many characters the text moved,\n  which is what identifies the plugin that moved it. A run where nothing shifts\n  still logs nothing. Debug logging has to be on in the settings.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.17.1...1.17.2"
+  },
+  {
+   "tag": "1.17.1",
+   "name": "1.17.1",
+   "publishedAt": "2026-09-20T21:45:31Z",
+   "prerelease": false,
+   "notes": "- **A transcript that arrives in parts no longer ends up in the wrong place when\n  another plugin edits the note while it is being written.** A long recording is\n  transcribed in parts over a minute or more, and the plugin kept track of where\n  to write the next part by counting lines it had written itself. If something\n  else changed the note in the meantime — a formatting plugin adding a couple of\n  lines to the front matter on the first autosave is the common case — every\n  part after that landed a few lines too high. The visible symptom was the note\n  about speaker labels ending up at the bottom instead of the top, but the same\n  shift could drop a part into the middle of an existing note. The plugin now\n  checks that the note still reads as it left it, finds its place again when\n  something moved, and adds the remaining parts at the end rather than guessing\n  when it cannot.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.17.0...1.17.1"
+  },
+  {
+   "tag": "1.17.0",
+   "name": "1.17.0",
+   "publishedAt": "2026-09-20T19:51:23Z",
+   "prerelease": false,
+   "notes": "- **You can now decide where a transcript note is saved.** Until now it always\n  landed next to the audio file, with no way to change that. There is a new\n  setting for where new transcript notes go: next to the audio file, as before,\n  or a folder you name. A folder that does not exist yet is created for you.\n- **You can also pick a different folder for a single recording.** When the\n  dialog that asks about terms opens, it now offers the destination folder as\n  well, filled in with your default, so you can send one recording somewhere\n  else without changing the setting. This only appears when a note is actually\n  going to be created, and it needs that terms dialog to be switched on — with\n  it off, every transcript quietly follows the default.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.16.0...1.17.0"
+  },
+  {
+   "tag": "1.16.0",
+   "name": "1.16.0",
+   "publishedAt": "2026-09-19T20:19:48Z",
+   "prerelease": false,
+   "notes": "- **Transcribing a long mp3 on a phone now works instead of killing the app.**\n  A recording of roughly 60 MB or more used to make Obsidian disappear without\n  a notice and without anything in the log. The cause was not the recording\n  itself but the moment of upload: handing one body that large to the phone's\n  network layer ends the app outright, and nothing on our side ever gets the\n  chance to report it. On a phone, a recording over 32 MB is now cut into\n  parts and sent one part at a time. The cut is made at mp3 frame boundaries,\n  so nothing has to be decoded to do it, and each part is a valid recording in\n  its own right.\n- **Two things to know about a recording that is sent in parts.** Speaker\n  labels are detected per part, so the same label in one part may be a\n  different person than in the next; a note above the transcript says so. And\n  each part is sent as it comes back, so the transcript arrives in pieces\n  rather than all at once.\n- **Parts of an mp3 are now sent as they are, rather than converted first.**\n  Until now every part was decoded, mixed down to a single channel, reduced to\n  16 kHz and repackaged before being sent. An mp3 part is now sent in its\n  original form, which is both smaller to upload and closer to what you\n  recorded.\n- **The debug crash log now says why a transcription failed.** A failure used\n  to leave the log as silent as a crash did, which made the two impossible to\n  tell apart. The log now records the reason, what kind of failure it was, and\n  which step was running, and it notes the moment an upload actually starts.\n  If a large recording still fails, that log now points at the step instead of\n  just stopping. Debug logging has to be on in the settings for any of this to\n  be written.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.15.3...1.16.0"
+  },
+  {
+   "tag": "1.15.3",
+   "name": "1.15.3",
+   "publishedAt": "2026-09-19T17:21:22Z",
+   "prerelease": false,
+   "notes": "- **Transcribing a large recording on a phone no longer makes Obsidian\n  disappear.** Sending a file to the transcription service kept the audio in\n  memory four times over at the moment of upload, so a recording of around\n  60 MB or more could push Obsidian past what the system allows it and the app\n  was killed outright, without a notice and without anything in the log. The\n  upload now holds the audio twice, which is the minimum the request itself\n  needs, roughly halving the peak. Recordings that already worked are\n  unaffected; the ones that used to end in a crash now stand a fair chance.\n- **The debug crash log now records what an upload is about to cost.** Just\n  before the audio is handed to the request, the log notes the size of the\n  body, how much extra is needed to build it, and, where the platform reports\n  it, how much heap is in use and how much room is left. A crash of this kind\n  kills the app without raising an error, so this line is the only trace it\n  leaves behind. Turn on debug logging in the settings if you want it.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.15.2...1.15.3"
+  },
+  {
+   "tag": "1.15.2",
+   "name": "1.15.2",
+   "publishedAt": "2026-09-18T19:22:54Z",
+   "prerelease": false,
+   "notes": "- **The debug crash log no longer silently drops lines.** Two log writes that\n  happened to overlap could clobber each other's line; log writes are now\n  queued so that can no longer happen. The log file also now opens with a\n  one-line note asking you not to keep it open in an editor tab while a\n  transcription is running, since that can still make Obsidian's own tab\n  buffer overwrite lines written in the meantime.\n- **A long file transcription no longer drifts to wherever your cursor\n  happens to be, or into another note.** All three progressive-insert paths\n  (insert at cursor, the embed command, and the new-linked-note output) now\n  track their own insertion point instead of trusting the live cursor\n  selection, so moving your cursor mid-transcription no longer scatters the\n  next part. If you switch the tab to a different note while a\n  transcription is still running, the remaining parts are now written\n  straight to the original note instead of landing in the note you switched\n  to.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.15.1...1.15.2"
+  },
+  {
+   "tag": "1.15.1",
+   "name": "1.15.1",
+   "publishedAt": "2026-09-15T21:27:20Z",
+   "prerelease": false,
+   "notes": "- **The terms dialog no longer leans on a CSS selector that can slow down focus\n  changes.** On a phone it adds room under the content while a field has focus,\n  so the field can scroll clear of the keyboard; that is now driven by the\n  dialog itself instead of by a `:has()` selector, which browsers have to\n  re-evaluate broadly every time focus moves. Same behaviour, and it now also\n  covers field types the old selector did not list.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.15.0...1.15.1"
+  },
+  {
+   "tag": "1.15.0",
+   "name": "1.15.0",
+   "publishedAt": "2026-09-15T19:57:32Z",
+   "prerelease": false,
+   "notes": "- **Fixed: unticking a term in \"Terms for this recording\" did nothing when\n  the same term also appeared in a lower-ranked group.** The term was still\n  sent as context bias, and still learned or forgotten as if you had kept it.\n  A term now belongs to the highest-ranked group it appears in; its copy\n  further down is shown disabled and now follows that group's checkbox\n  (tick, untick, or the group's All/None), and its tooltip names the group it\n  is included under.\n- **A part the API refuses is retried as two halves.** With a long chunk\n  length (for example 20 minutes) the service could refuse a part; the\n  plugin then uploaded it five more times with backoff before giving up and\n  leaving a hole. A refusal (too large or any other client error) is no\n  longer retried: the part is split in two and each half is transcribed,\n  down to one-minute slices, and the note shows \"Part 2 (1/2)\" and\n  \"Part 2 (2/2)\". Rate limits and server errors are still retried as before.\n- **See and choose the terms before a file is transcribed.** A new dialog\n  \"Terms for this recording\" shows every name and jargon term that will be\n  sent as context bias, grouped by where it came from (your custom list,\n  the note's frontmatter, the file name, the note and its links), lets you\n  switch terms off, type terms just for this recording, and remember typed\n  terms in your custom vocabulary. New: name-like words in the file name\n  (\"Interview Jurre en Wouter\" gives Jurre and Wouter) are offered as terms.\n  The list is now ranked (your own terms first, collected terms last) and\n  capped only after ranking, so a long link list can no longer push your\n  own terms out. On by default for transcriptions you start yourself; the\n  automatic watch folder never shows it and never sends file-name terms\n  unseen. Switch it off under File transcription if you prefer the old\n  silent behaviour.\n- **The plugin remembers the terms you confirm.** The list chosen for a\n  recording (minus your custom vocabulary) is written into the transcript\n  note's `voxtral-vocabulary` frontmatter, or merged into the note you\n  insert into, so the next recording for that note starts from it. Terms\n  you type, keep from the file name, or give to speakers in the review\n  step also land in a learned vocabulary that the dialog offers again for\n  later recordings; a term you switch off loses weight. The learned list\n  can be cleared under Advanced.\n- **The debug log records how many context-bias terms were sent,** and when a\n  long transcription was cancelled and after which part. The terms themselves\n  are not written down: they are names and jargon from your own notes, and the\n  log is a file you might paste into a bug report.\n\n- **Long recordings need far less memory to split.** A file that has to be\n  split was first decoded at its original sample rate and only then reduced to\n  16 kHz mono, so two hours of 48 kHz stereo needed about 2.8 GB before\n  anything could be sent, and large files failed with \"Array buffer allocation\n  failed\". The audio is now decoded straight to 16 kHz, and when a recording is\n  already 16 kHz mono the extra conversion step is skipped entirely.\n- **A WAV recording is split without decoding it first.** A WAV already\n  contains raw audio, so the plugin now reads its header and cuts the parts\n  straight from the file. That removes the copy and the conversion buffer that\n  a long recording needed, which is what ran out of memory on large files.\n  32-bit float recordings (what a Zoom H5studio or H2essential writes) are\n  levelled first: those files have no fixed maximum, so without that step a\n  loud passage would clip and a quietly recorded one would arrive as near\n  silence.\n- **A memory failure now says what to do.** Instead of a raw error it explains\n  that a long recording is decoded in full, and suggests converting to 16 kHz\n  mono or splitting the recording.\n- **The language setting now also applies when speaker recognition is on.** It\n  used to be dropped for those requests, on the assumption that the API could not\n  take both. It can: only the timestamps that diarization needs were ever the\n  constraint. On a 90-minute Dutch recording this changed nothing measurable, so\n  treat it as the setting doing what it says rather than as a quality fix.\n- **A very large WAV recording no longer fails before transcription even\n  starts.** A 2 GB file never got past being read into memory: one buffer that\n  size isn't reliably allocatable. On desktop, a large WAV is now read\n  straight from disk in pieces instead — never as a single buffer — so a\n  long field recording can be split and transcribed regardless of size.\n- **A WAV recording is now split at 16 kHz instead of its original sample\n  rate.** The fast path that splits a WAV without decoding it was still\n  cutting parts at the recording's own rate, so a 48 kHz recording uploaded\n  three times more data than the model actually uses (511 MB for a 2 GB\n  recording, where 170 MB was enough). Each part now goes through a\n  proper low-pass filter before being reduced to 16 kHz — simply keeping\n  every third sample was rejected earlier because it turns high frequencies\n  into low-frequency noise right in the band speech recognition depends on.\n- **A file too large for a phone or tablet now says what to do about it.**\n  There is no way to read a large file in pieces on mobile yet, so the\n  message now says the same recording works on desktop, or suggests making a\n  compressed copy (m4a or mp3) — a fraction of the size, at no real cost to\n  recognition quality.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.14.3...1.15.0"
+  },
+  {
+   "tag": "1.14.3",
+   "name": "1.14.3",
+   "publishedAt": "2026-09-14T20:24:55Z",
+   "prerelease": false,
+   "notes": "- **A vocabulary term typed with a full stop no longer speaks it.** Writing\n  your terms as \"Moniek. Jurre.\" used to send \"Moniek.\" to the transcription\n  service, which then put the dot in the transcript. Trailing punctuation is\n  removed; an abbreviation like \"B.V.\" keeps its dot.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.14.2...1.14.3"
+  },
+  {
+   "tag": "1.14.2",
+   "name": "1.14.2",
+   "publishedAt": "2026-09-13T22:04:16Z",
+   "prerelease": false,
+   "notes": "- **Read aloud is reachable from the menu in reading view.** The right-click\n  item only existed while editing; the note's own menu now offers \"Read\n  aloud\" in both modes.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.14.1...1.14.2"
+  },
+  {
+   "tag": "1.14.1",
+   "name": "1.14.1",
+   "publishedAt": "2026-09-13T18:53:25Z",
+   "prerelease": false,
+   "notes": "- **Read aloud now works in reading view too.** The command was only offered\n  while editing a note, which is the opposite of when you want to listen to\n  one. It now shows up in both modes.\n- **A note's properties are no longer read out.** Starting at the top of a\n  note used to mean hearing its front matter (tags, status, dates) before the\n  prose began. The block is skipped now.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.14.0...1.14.1"
+  },
+  {
+   "tag": "1.14.0",
+   "name": "1.14.0",
+   "publishedAt": "2026-09-11T21:55:20Z",
+   "prerelease": false,
+   "notes": "- **Read aloud now starts where you are.** \"Read selection aloud\" has become\n  \"Read aloud\": with text selected it reads that, and otherwise it reads on\n  from the paragraph your cursor is in to the end of the note, until you stop\n  it. Right-clicking without a selection offers \"Read aloud from here\". Audio\n  is only generated just ahead of what you're hearing, so stopping early\n  doesn't pay for the rest of the note. The command keeps its identifier, so\n  any hotkey you assigned to it still works.\n- **Listen back can now pause.** Playback of a read-aloud selection or\n  paragraph can be paused and resumed in place — no need to start over,\n  and no extra API call. On desktop, a status bar control shows while\n  audio is generating or playing, with pause/resume and stop buttons; the\n  new \"Pause or resume playback\" command works everywhere, including on\n  mobile where there's no status bar.\n- **Listen back starts sooner and reads paragraph by paragraph.** A\n  read-aloud selection is now split into paragraphs and synthesized one at\n  a time, so the voice starts after the first paragraph instead of after\n  the whole passage. New \"Skip forward one paragraph\" and \"Skip back one\n  paragraph\" commands (and buttons in the desktop status bar, with a\n  paragraph counter) move through it; skipping back restarts the current\n  paragraph if you are more than two seconds into it. Paragraphs you\n  already heard are kept in memory, so going back costs no extra API call.\n- **Listen back is now controllable on mobile.** Since there's no status bar\n  on mobile, skip-back, pause/resume and skip-forward now show as actions\n  in the note's header while something is playing, and disappear again\n  once it stops. Switching notes mid-playback moves the controls to the\n  new note. Pause, and a stop button appears next to them for when you are\n  done rather than just interrupting.\n- **Editing a paragraph no longer re-synthesizes the whole passage.** Listen\n  back remembers audio per paragraph instead of per position, so changing one\n  paragraph and listening again only regenerates that paragraph. The same\n  applies to listening to an overlapping selection. Up to twelve paragraphs\n  are kept at a time. Fewer API calls, less data over the wire, and less\n  compute spent on audio you already had.\n- **Smaller playback buttons in the status bar.** The desktop controls now\n  match the scale of the rest of the status bar instead of rendering as\n  full-size buttons.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.13.0...1.14.0"
+  },
+  {
+   "tag": "1.13.0",
+   "name": "1.13.0",
+   "publishedAt": "2026-09-02T16:08:52Z",
+   "prerelease": false,
+   "notes": "- **Sharper plugin description and README opening.** The directory listing\n  now leads with what you get (\"Your notes, done when you stop talking\")\n  and names the engine, and the README opens with the problem, a\n  three-step start and one clear next step.\n- **Batch mode keeps your words when a correction fails.** In tap-to-send\n  mode, a failed correction request used to drop the whole chunk with a\n  \"Chunk failed\" notice; the raw transcription is now inserted instead, as\n  realtime mode already did. Batch, realtime and dual-delay dictation now\n  share one session machinery under the hood.\n- **Small dictation fixes.** Realtime recording now checks the actual\n  microphone sample rate and resamples to 16 kHz when the platform ignores\n  the requested rate, instead of silently sending mismatched audio. Realtime\n  dictation no longer occasionally duplicates a word when the final\n  transcription re-punctuates the streamed text. The correction pass after\n  stopping scales its timeout with the dictated length, corrects sections\n  concurrently, and no longer re-corrects everything when triggered twice;\n  if every correction fails, the dictated text stays available for a manual\n  \"Correct dictated text\". Typing a capital F now mutes the microphone like\n  any other letter. Exporting logs twice within a second no longer fails.\n- **Stopping a recording is now reliable, and batch text lands in the note\n  you started in.** Stopping realtime dictation while no note was focused\n  (settings open, a non-markdown view) used to skip closing the connection;\n  it now always closes and flushes. Batch mode (tap-to-send) now inserts\n  into the note where the recording started, even if you switched notes\n  in the meantime, matching realtime mode. A recorder that never reports\n  its final chunk no longer leaves the status bar stuck on \"Processing\".\n  Realtime dictation also stops buffering an unused audio file in memory\n  during long sessions.\n- **File transcriptions run one at a time.** Several files arriving at once\n  (for example through the watch folder) are queued with a notice instead\n  of running in parallel and sharing settings; each file keeps its own\n  vocabulary and style.\n- **A double click on the microphone no longer opens the microphone twice.**\n  Clicking the ribbon icon (or pressing the hotkey) again while a recording\n  was still starting up used to start a second capture and leak the first\n  one, leaving the microphone open. Recording start/stop is now driven by an\n  explicit state machine that ignores a second start and lets a stop wait\n  for an in-flight start to finish.\n- **Dual-delay mode gets the same dropout protection as single-stream\n  realtime.** A silently dead connection is now detected per stream within\n  a minute and reconnected, and audio spoken during a reconnect is buffered\n  and replayed, so the \"no longer drops out\" fix from 1.12.1 now covers\n  both realtime modes. Two lifecycle leaks are closed as well: a connection\n  attempt that times out is now really cancelled (a late server reply no\n  longer opens a second, orphaned connection with its own keep-alive), and\n  stopping while a reconnect is in flight no longer leaves a live\n  connection behind.\n- **Log export now includes the realtime connection log, and never your\n  text.** WebSocket events (connect, reconnect, streaming errors) used to go\n  only to the developer console, so \"Export logs to file\" missed exactly\n  what a dropout investigation needs; they now land in the exportable log.\n  No log line contains transcript text anymore (only lengths), error\n  details are kept instead of being flattened to `{}`, and the export\n  redaction also covers quoted text with escaped quotes.\n- **Complete README.** The README now carries a full command reference\n  (every palette command and every voice command by category, with example\n  phrases), a settings reference per settings section with defaults, short\n  sections for listen back, undo auto-correction, log export, test\n  connection, update highlights and local server mode, and a troubleshooting\n  section listing the built-in diagnostics.\n- **Your API key is never sent over an unencrypted connection.** An API\n  base URL of the form `http://<remote host>` is now refused by every call\n  that carries the key (models, voices, transcription, correction, speech,\n  realtime token), with a clear message in the settings tab and in \"Test\n  connection\". Plain `http://` stays allowed for local addresses (localhost,\n  private-network ranges, `.local`), so a local vLLM or Ollama server keeps\n  working.\n- **The spoken stop command now works in every language in realtime mode.**\n  Single-stream realtime dictation only recognized \"stop opname\" / \"stop\n  recording\" (Dutch and English) through a separate hard-coded list; in the\n  other eleven languages the command was matched but never acted on, so the\n  recording kept running. The session now uses the same command matcher as\n  batch and dual-delay mode. A sentence that merely contains the words\n  (\"we should improve the stop recording button\") no longer stops the\n  recording either.\n- **Built-in voice commands are read-only in settings.** The table and\n  callout commands showed Edit and Delete buttons, but every edit or\n  deletion was silently undone at the next restart, because built-ins are\n  refreshed from the plugin's defaults on load. They now show why, and\n  \"Reset built-ins\" remains available; add a custom command to use your own\n  trigger.\n- **Correct privacy note in the help panel.** The panel said your API key is\n  stored in `data.json`; since 1.8.1 it lives in Obsidian's secret storage on\n  this device and `data.json` only holds a reference. The note now says so in\n  all thirteen languages.\n- **README fixes.** No `Ctrl+Space` shortcut exists (assign one under\n  Settings → Hotkeys); \"Correct entire note\" is \"Correct dictated text\";\n  Enter = tap-to-send is off by default; auto-correction is Off / Light /\n  Standard; building from source installs from the repository root.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.12.2...1.13.0"
+  },
+  {
+   "tag": "1.12.2",
+   "name": "1.12.2",
+   "publishedAt": "2026-09-02T10:17:13Z",
+   "prerelease": false,
+   "notes": "- **\"Correct selected text\" now works on long selections.** The command\n  timed out on long text — such as the transcript of an hour-long\n  conversation. It now uses the same length-scaled correction budget as\n  file transcription (up to 20 minutes for very long text), and says up\n  front when a long correction may take a few minutes.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.12.1...1.12.2"
+  },
+  {
+   "tag": "1.12.1",
+   "name": "1.12.1",
+   "publishedAt": "2026-08-19T10:21:29Z",
+   "prerelease": false,
+   "notes": "- **Realtime dictation no longer drops out mid-session.** Two causes fixed:\n  a rare handshake race could abort a session with a server error about the\n  audio format changing mid-transcription (mostly during continuous speech,\n  such as transcribing a conversation), and a silently dead network\n  connection (laptop sleep, network switch) would stop the stream forever\n  without any message. A watchdog now detects a dead connection within a\n  minute and reconnects automatically — audio spoken in the reconnect window\n  is buffered and replayed, so nothing is lost.\n- **Realtime sessions are now diagnosable after the fact.** With debug\n  logging on, the session lifecycle (connects, reconnects, streaming errors,\n  watchdog interventions, stop reason) is written to `voxtral-crash-log.md`\n  — the same crash-proof log that file transcription already uses.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.12.0...1.12.1"
+  },
+  {
+   "tag": "1.12.0",
+   "name": "1.12.0",
+   "publishedAt": "2026-08-17T12:58:14Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.11.1...1.12.0\n\n- **Watch folder.** Point the plugin at a vault folder — for example the\n  auto-sync folder your phone drops recordings into — and every new audio\n  file there is offered for transcription with a small notice, or transcribed\n  automatically into a linked note if you prefer. Off by default; the\n  automatic mode says honestly what it costs: every new recording in the\n  folder is sent to the API without asking.\n- **Snappier realtime dictation.** In single-stream realtime mode, text now\n  appears every few words — flushing at word boundaries and after commas —\n  instead of only at sentence ends or after roughly 120 characters. A\n  retained tail guarantees voice commands are never split by a partial\n  flush. The model's own punctuation and capitalization are preserved\n  across these new partial flushes, instead of being stripped as if every\n  fragment started mid-sentence."
+  },
+  {
+   "tag": "1.11.1",
+   "name": "1.11.1",
+   "publishedAt": "2026-08-12T11:17:39Z",
+   "prerelease": false,
+   "notes": "- **Fix: the correction timeout now scales with transcript length.** The\n  fixed budget introduced in 1.11.0 was tight for long recordings — a\n  30-minute transcript's correction already takes close to two minutes, and\n  a 2-hour recording needs around eight. The budget now grows with the\n  transcript (up to a 20-minute cap), so long corrections get the time they\n  need; if anything still fails, the uncorrected transcript is inserted as\n  before. Dictation corrections keep their fast timeout.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.11.0...1.11.1"
+  },
+  {
+   "tag": "1.11.0",
+   "name": "1.11.0",
+   "publishedAt": "2026-08-12T10:38:59Z",
+   "prerelease": false,
+   "notes": "- **Auto-correction is now a choice: Off, Light, or Standard.** The Light\n  setting only fixes capitalization, misspellings and punctuation — it never\n  adds, removes or merges line breaks or rewrites your wording. Standard is\n  the existing behavior. If a correction ever goes wrong anyway, the new\n  **Undo auto-correction** command reverts the last dictation to the raw\n  transcription (and tells you if the text has changed since).\n- **Per-note style.** Set `voxtral-style` in a note's frontmatter to nudge\n  the tone of corrections for that note — casual for a journal, terse for\n  meeting notes. It only influences tone and register, never content.\n- **Per-note vocabulary and a global custom vocabulary.** Set\n  `voxtral-vocabulary` in a note's frontmatter, or fill the new *Custom\n  vocabulary* list in the settings, to spell out names and jargon. These\n  explicit terms are always used — even with vault vocabulary off — for both\n  the correction pass and, new in this release, **transcription context\n  bias**: vocabulary terms now ride along with every batch transcription\n  request so names and jargon are more likely to be spelled correctly from\n  the start (optimized for English; other languages experimental, though our\n  own Dutch tests showed clear improvements).\n- **Forgiving embed transcription.** \"Transcribe the audio embed on the\n  current line\" no longer requires the cursor to sit exactly on the embed's\n  line: it finds the nearest audio embed, falls back to the only one in the\n  note, asks which one you mean if there are several — and now also works in\n  reading view.\n- **A quieter kind of update notice.** After an update to a new minor or\n  major version (never a patch), a single small notice points to what's new —\n  and can be turned off entirely.\n- **Fixes.** A failed or timed-out correction pass no longer loses your file\n  transcript — the uncorrected text is inserted instead, with a clear notice;\n  correcting a long transcript now gets a proper timeout budget (a 30-minute\n  meeting's correction used to time out); and audio/attachment filenames can\n  no longer sneak into the vault vocabulary as \"terms\".\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.10.0...1.11.0"
+  },
+  {
+   "tag": "1.10.0",
+   "name": "1.10.0",
+   "publishedAt": "2026-08-07T22:10:34Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.9.1...1.10.0\n\n- **Real-time dictation on mobile.** Real-time streaming — text appearing as\n  you speak — now works on Obsidian mobile, not just desktop. Obsidian's\n  mobile webview can't set the `Authorization` header the desktop connection\n  uses during the WebSocket handshake, so on mobile the plugin instead mints\n  a short-lived token with your API key and authenticates the connection via\n  the WebSocket subprotocol, using\n  [Mistral's ephemeral client tokens](https://docs.mistral.ai/studio-api/audio/speech_to_text/realtime_transcription/client_auth)\n  — added specifically to unblock this, closing\n  [obsidian-voxtral#13](https://github.com/maxonamission/obsidian-voxtral/issues/13).\n  Your API key itself only ever goes to `api.mistral.ai`, never the WebSocket\n  handshake. Batch mode with tap-to-send remains available as a choice on\n  both platforms, and is now also the automatic fallback — with a clear\n  notice — if a token mint ever fails. Desktop keeps using the existing\n  header-based connection unchanged."
+  },
+  {
+   "tag": "1.9.1",
+   "name": "1.9.1",
+   "publishedAt": "2026-07-22T00:21:56Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.9.0...1.9.1"
+  },
+  {
+   "tag": "1.9.0",
+   "name": "1.9.0",
+   "publishedAt": "2026-07-21T14:51:00Z",
+   "prerelease": false,
+   "notes": "- **Experimental: local server mode (desktop).** A new *Local server mode\n  (experimental)* toggle under Settings → Connection connects realtime\n  dictation to a local [vLLM](https://docs.vllm.ai/) server running Mistral's\n  open `Voxtral-Mini-4B-Realtime-2602` model — your audio never leaves your\n  machine, and no API key is needed for dictating. Requires a GPU with\n  ~16 GB VRAM (Windows: via WSL); the\n  [local server guide](https://github.com/maxonamission/voxtral-transcribe/blob/main/docs/local-server.md)\n  gets you from zero to talking. This has had limited real-world testing so\n  far — feedback via [GitHub issues](https://github.com/maxonamission/obsidian-voxtral/issues)\n  is very welcome.\n  - A *Local server status* row in settings shows whether the server responds\n    and which model it has loaded.\n  - **Auto-correction is off in local mode** unless you configure a local\n    correction endpoint (e.g. Ollama with a small Ministral model) — either\n    way, nothing is sent to the cloud in local mode.\n  - Cloud behavior is unchanged when the toggle is off. File transcription and\n    listen back still use the cloud (and your API key) for now.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.8.1...1.9.0"
+  },
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2026-07-15T10:45:12Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat(ci): forward nieuwe issues automatisch naar voxtral-transcribe (VX_E20_S3) by @maxonamission in https://github.com/maxonamission/obsidian-voxtral/pull/15\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.8.0...1.8.1"
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2026-07-14T08:08:38Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.7.3...1.8.0"
+  },
+  {
+   "tag": "1.7.3",
+   "name": "1.7.3",
+   "publishedAt": "2026-07-12T06:31:10Z",
+   "prerelease": false,
+   "notes": "- **The plugin now speaks your language everywhere.** With the language set to\n  anything other than Dutch, two spots still showed Dutch (thanks to the report\n  in [#14](https://github.com/maxonamission/obsidian-voxtral/issues/14)): the\n  \"new table\" voice command inserted `| Kolom 1 | Kolom 2 | … |` headers, and\n  part of the voice-commands panel (title, tips, privacy, and command names)\n  stayed Dutch until something re-rendered it. Table headers now come localized\n  in all 13 languages, the help panel renders in your configured language from\n  the moment it opens, and command names follow a language switch immediately.\n- Under the hood: the auto-correction pass now knows to preserve the localized\n  table it just inserted (previously it only protected the English variant),\n  and the settings screen previews the text a command will actually insert in\n  your language.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.7.2...1.7.3"
+  },
+  {
+   "tag": "1.7.2",
+   "name": "1.7.2",
+   "publishedAt": "2026-07-10T10:20:18Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.7.1...1.7.2"
+  },
+  {
+   "tag": "1.7.1",
+   "name": "1.7.1",
+   "publishedAt": "2026-07-02T07:03:21Z",
+   "prerelease": false,
+   "notes": "- **Smarter vault vocabulary sources.** The optional vault-aware correction\n  (introduced in 1.7.0) now draws its \"known terms\" from what is actually\n  connected to the note you're dictating in — the note's own headings, links\n  and aliases, notes it links to, notes linking back to it, and its tags —\n  instead of recently modified notes. Recency turned out to be a poor\n  relevance signal: jargon from an unrelated project you edited yesterday\n  could nudge corrections in today's note. Context-anchored terms make the\n  correction hints more precise.\n- As a side effect, the plugin no longer enumerates vault files at all: the\n  \"Vault Enumeration\" disclosure on the community plugin page disappears\n  with this release. As before, term *names* (never note contents) are only\n  sent to the Mistral API when the opt-in toggle is enabled.\n- Internal: added an evaluation harness for the correction layer (golden\n  prompt tests in CI plus an owner-run live check, including\n  prompt-injection and sensitive-content cases). No user-facing changes.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.7.0...1.7.1"
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-07-02T01:10:45Z",
+   "prerelease": false,
+   "notes": "This release follows up on a full code review: several new quality-of-life\nfeatures, two dictation-reliability fixes you may actually have hit, and a\nlarge invisible layer of hardening and tests.\n\n- **See which voice command just ran.** When a command executes, its name\n  flashes briefly in the status bar (desktop) or as a short notice (mobile),\n  so a false trigger is caught in a second instead of discovered later in\n  your text. Toggleable under **Settings → Voice commands** (on by default).\n- **Undo the last voice command — by voice.** Say \"undo last command\" (or run\n  \"Undo last voice action\" from the command palette) to revert exactly what\n  the last command changed. It refuses safely if you've dictated past it, so\n  your text is never touched.\n- **Test your API key from settings.** A \"Test connection\" button next to the\n  key field tells you within seconds whether the key works, is invalid, hits\n  a quota/billing issue, or the endpoint is unreachable — no more failed\n  first recordings to find out.\n- **Review a file transcript before it lands (optional).** With\n  **Settings → File transcription → Review before inserting** enabled, the\n  finished transcript opens in a preview where you can rename speakers\n  (per part, applied cleanly to the labels — never to spoken text) and then\n  insert or discard. Off by default; the direct flow is unchanged.\n- **Vault-aware correction (optional, off by default).** The correction pass\n  can be given the names of notes you link to, recent notes, and tags as\n  \"known terms\", so your own jargon survives transcription with your exact\n  spelling. A second toggle turns exact matches into `[[wikilinks]]` after\n  correction. Privacy note: when enabled, those term names (titles, aliases,\n  tags — never note contents) are sent to the Mistral API; both toggles are\n  therefore opt-in.\n- **Per-note language.** Add `voxtral-language: en` (any of the 13 supported\n  codes) to a note's frontmatter and recording, voice commands and the help\n  panel switch to that language for that note — no more flipping the global\n  setting for multilingual vaults.\n- **A recording indicator on mobile.** A small pulsing dot in the note header\n  shows recording/paused state at a glance — no more \"is the mic still on?\"\n  after switching apps or typing.\n- **Dictation reliability fixes.** Fixed text occasionally duplicating after\n  the fast preview stream reconnected in dual-delay mode; fixed a half-open\n  session lingering when a recording failed to start; fixed two socket-state\n  bugs that could leave a dead connection looking alive. Network calls now\n  have proper timeouts and retry politely on rate limits, and a stalled\n  recorder recovers instead of silently failing the next send.\n- Internal: the codebase was restructured (npm workspaces, extracted\n  file-transcription and playback modules) and the automated test suite grew\n  from 486 to 724 tests. No behavior changes from the restructuring — the\n  release build was verified byte-identical across the migration.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.6.0...1.7.0"
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-06-29T00:02:02Z",
+   "prerelease": false,
+   "notes": "- **Listen back to a selection (experimental).** A new, opt-in option reads the\n  selected text — or the current paragraph — aloud using Voxtral text-to-speech, with\n  a Stop command and a right-click \"Read selection aloud\". Turn it on under\n  **Settings → Listen back (experimental)** and pick a voice; the voice list is fetched\n  from your account (presets and any voices you've cloned on Mistral), with a refresh\n  button. Handy for proofreading — you often hear a mistake you'd skim past. Off by\n  default; each listen makes an API call.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.5.0...1.6.0"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-06-27T20:00:58Z",
+   "prerelease": false,
+   "notes": "This release builds out **file transcription** — the same engine, pointed at\nrecordings you already have. Dictation is unchanged.\n\n- **Long recordings are transcribed automatically, in parts.** Files over the\n  single-request limit (~90 MB) are now split in the app and transcribed part by\n  part — each part appears as it finishes, with a Cancel button, and a part length\n  you can set under **Settings → File transcription**. Previously such files were\n  rejected as too large.\n- **Optional speaker labels (diarization).** A new toggle (off by default) labels\n  who said what (`**Speaker 1:** …`) when transcribing a file. Labels are detected\n  automatically; for long recordings split into parts they reset per part, and a\n  note at the top of the transcript says so. This is an extra for file transcripts,\n  not a change to dictation.\n- **More readable transcripts.** File transcripts are broken into paragraphs\n  instead of one long block, and parts are clearly separated.\n- **Transcribe an audio embed from the current line.** A new command transcribes\n  the `![[recording]]` on your cursor's line and inserts the text right below it.\n- **A heads-up before transcribing a low-quality file.** An optional pre-flight\n  check warns about likely problems (very short, silent, or low-bitrate audio)\n  before spending an API call — handy because, with a file, you'd otherwise only\n  find out after transcribing.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.4.5...1.5.0"
+  },
+  {
+   "tag": "1.4.5",
+   "name": "1.4.5",
+   "publishedAt": "2026-06-24T01:18:06Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.4.4...1.4.5"
+  },
+  {
+   "tag": "1.4.4",
+   "name": "1.4.4",
+   "publishedAt": "2026-06-23T21:20:31Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.4.3...1.4.4"
+  },
+  {
+   "tag": "1.4.3",
+   "name": "1.4.3",
+   "publishedAt": "2026-06-23T20:21:58Z",
+   "prerelease": false,
+   "notes": "- **Help panel: tidier \"don't auto-open\" control on mobile.** The opt-out\n  checkbox and its text now line up cleanly — the label and helper text share one\n  column beside the checkbox instead of drifting to a ragged left edge, and the\n  oversized gap between the checkbox and its text on mobile is gone.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.4.2...1.4.3"
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2026-06-23T17:06:28Z",
+   "prerelease": false,
+   "notes": "- **Voice help panel: stop it auto-opening, from the panel itself.** A new checkbox\n  at the bottom of the help panel (\"Don't open it automatically when recording\n  starts\") keeps the panel from sliding over your note every time you start\n  recording — no digging through settings. It's per-platform and you can switch it\n  back on any time; the panel is always available via the \"Show voice help panel\"\n  command.\n- **Help panel now fully translated in all 13 supported languages.** Russian,\n  Chinese, Hindi, Arabic, Japanese and Korean now show localized panel text\n  instead of falling back to English.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.4.1...1.4.2"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2026-06-09T09:29:16Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.4.0...1.4.1"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-06-09T08:53:54Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.3.3...1.4.0"
+  },
+  {
+   "tag": "1.3.3",
+   "name": "1.3.3",
+   "publishedAt": "2026-06-09T00:36:23Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.3.2...1.3.3"
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2",
+   "publishedAt": "2026-06-08T23:12:58Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.3.1...1.3.2"
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2026-06-08T21:23:32Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.3.0...1.3.1"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-06-03T18:52:41Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.2.1...1.3.0"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-06-02T22:22:58Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.2.0...1.2.1"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-05-26T21:56:06Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.1.1...1.2.0"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-05-19T22:40:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.1.0...1.1.1"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-05-19T12:42:44Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.0.3...1.1.0"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-05-19T12:17:21Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.0.2...1.0.3"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-05-18T13:35:31Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Remove legacy files left over from monorepo era by @maxonamission in https://github.com/maxonamission/obsidian-voxtral/pull/9\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.0.1...1.0.2"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-05-17T22:39:59Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/1.0.0...1.0.1"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-05-17T22:07:49Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Bump send-button selector specificity to avoid !important by @maxonamission in https://github.com/maxonamission/obsidian-voxtral/pull/7\n* Re-apply review fixes after v1.0.0 sync revert by @maxonamission in https://github.com/maxonamission/obsidian-voxtral/pull/8\n\n## New Contributors\n* @maxonamission made their first contribution in https://github.com/maxonamission/obsidian-voxtral/pull/7\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/0.8.11...1.0.0\n\n## What's Changed\n* Bump send-button selector specificity to avoid !important by @maxonamission in https://github.com/maxonamission/obsidian-voxtral/pull/7\n* Re-apply review fixes after v1.0.0 sync revert by @maxonamission in https://github.com/maxonamission/obsidian-voxtral/pull/8\n\n## New Contributors\n* @maxonamission made their first contribution in https://github.com/maxonamission/obsidian-voxtral/pull/7\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-voxtral/compare/0.8.11...1.0.0"
+  },
+  {
+   "tag": "0.8.11",
+   "name": "0.8.11",
+   "publishedAt": "2026-04-12T16:22:19Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.10",
+   "name": "0.8.10",
+   "publishedAt": "2026-03-28T06:33:26Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.9",
+   "name": "0.8.9",
+   "publishedAt": "2026-03-27T18:43:40Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.8",
+   "name": "0.8.8",
+   "publishedAt": "2026-03-25T23:18:07Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.7",
+   "name": "0.8.7",
+   "publishedAt": "2026-03-25T20:02:51Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.6",
+   "name": "0.8.6",
+   "publishedAt": "2026-03-24T00:13:39Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.5",
+   "name": "0.8.5",
+   "publishedAt": "2026-03-23T20:58:19Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.4",
+   "name": "0.8.4",
+   "publishedAt": "2026-03-23T20:44:50Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.3",
+   "name": "0.8.3",
+   "publishedAt": "2026-03-23T19:48:30Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2026-03-23T19:25:06Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2026-03-23T17:01:57Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-03-23T16:38:23Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.7.3",
+   "name": "0.7.3",
+   "publishedAt": "2026-03-23T14:33:00Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2026-03-23T14:22:23Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-03-23T13:46:47Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-03-23T13:24:57Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-03-23T10:55:37Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-03-22T23:41:16Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-03-18T08:11:37Z",
+   "prerelease": false,
+   "notes": "new release with further fixes following review by obsidian bot"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-03-17T23:27:47Z",
+   "prerelease": false,
+   "notes": "release with fixes after feedback"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-03-17T15:34:46Z",
+   "prerelease": false,
+   "notes": "Initial release"
+  }
+ ]
+}

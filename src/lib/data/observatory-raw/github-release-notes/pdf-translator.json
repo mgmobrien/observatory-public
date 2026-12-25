@@ -1,0 +1,78 @@
+{
+ "repo": "daiyonglin/Obsidian-PDF-translator",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797489977000,
+ "releases": [
+  {
+   "tag": "0.2.6",
+   "name": "PDF Scholar 0.2.6",
+   "publishedAt": "2026-12-17T06:46:17Z",
+   "prerelease": false,
+   "notes": "# PDF Scholar 0.2.6\n\n- **True streaming for translation requests**:\n  - Translation now uses the same Electron `remote.net` streaming path as the assistant on desktop, bypassing renderer CORS restrictions.\n  - Falls back to fetch and then non-streaming `requestUrl` when needed.\n  - LLM translation timeout increased from 30s to **120s**; Google free translation keeps a 30s timeout.\n- **Formula rendering inside the translation card**:\n  - Both the source and translated text use Obsidian Markdown/MathJax when formulas are present.\n  - Models are prompted to output `$...$` / `$$...$$`; `\\(...\\)` / `\\[...\\]` are normalized automatically.\n  - Plain text translations remain plain (no unintended Markdown parsing).\n  - Copy / note insertion receive normalized math delimiters.\n- **Flexible API endpoint normalization** (translation + assistant):\n  - Accepts base URLs, versioned base URLs, full `/chat/completions` URLs, trailing slashes, URLs with query parameters, and URLs without a scheme.\n  - Existing settings such as `https://api.deepseek.com` and `https://api.deepseek.com/v1` keep working unchanged.\n  - OpenAI bare host `https://api.openai.com` resolves to `/v1/chat/completions`; unsupported `/responses`, `/messages` and `/api/chat` endpoints get a clear error.\n- Requires Obsidian 1.13.1+."
+  },
+  {
+   "tag": "0.2.5",
+   "name": "PDF Scholar 0.2.5",
+   "publishedAt": "2026-12-15T02:51:40Z",
+   "prerelease": false,
+   "notes": "# PDF Scholar 0.2.5\n\n- **Fix formulas not rendering in notes after “总结并插入”**:\n  - Models can output LaTeX with `\\(...\\)` / `\\[...\\]` delimiters, which Obsidian does not treat as math (and inside callouts they render as raw LaTeX).\n  - AI answers, note summaries and inserted callouts now normalize `\\(...\\)` → `$...$` and `\\[...\\]` → `$$...$$` before rendering/insertion.\n  - The summary prompt now explicitly asks for Obsidian MathJax delimiters.\n- **Larger math in the reading assistant**:\n  - Assistant body text is slightly larger (13.5 px).\n  - Inline and display formulas are rendered at 1.2em; wide display formulas scroll horizontally instead of overflowing.\n- Existing notes created before 0.2.5 are not rewritten automatically: re-run “总结并插入” for that answer, or replace the old delimiters in the callout.\n\nRequires Obsidian 1.13.1+."
+  },
+  {
+   "tag": "0.2.4",
+   "name": "PDF Scholar 0.2.4",
+   "publishedAt": "2026-12-14T09:42:54Z",
+   "prerelease": false,
+   "notes": "# PDF Scholar 0.2.4\n\n- **Independent model configuration for translation and the reading assistant**:\n  - Translation can use Google free translation while the assistant uses DeepSeek, OpenAI/ChatGPT, or another OpenAI-compatible API.\n  - New **助手模型来源** setting: **跟随翻译的 API 配置** (legacy behaviour, default) or **独立配置**.\n  - Custom assistant configuration has its own API address, model and API key. The assistant key is stored in a separate SecretStorage entry; neither key is written to `data.json`.\n  - Existing users keep their current shared configuration; switching to Custom prefills the current translation API address/model and key as a starting point.\n- Clearer translation setting labels (`翻译接口地址`, `翻译模型`, `翻译 API 密钥`) and provider-aware engine labels (DeepSeek / OpenAI / generic API).\n- Error messages now explain whether the assistant is blocked by Google translation in shared mode or by an incomplete custom configuration.\n- README, settings screenshot and community listing materials updated. 0.2.3 review fixes (manifest description and README title) remain.\n\nRequires Obsidian 1.13.1+."
+  },
+  {
+   "tag": "0.2.3",
+   "name": "PDF Scholar 0.2.3",
+   "publishedAt": "2026-12-13T17:03:12Z",
+   "prerelease": false,
+   "notes": "# PDF Scholar 0.2.3\n\nMetadata-only release that fixes the two items from the community review:\n\n- **Manifest description**: removed the word \"Obsidian\" to comply with the directory rule. New description: \"Translate, ask and understand PDF papers while you read.\"\n- **README title**: the first Markdown heading is now exactly `# PDF Scholar`, matching the manifest name.\n- No functional changes; all 0.2.2 features remain:\n  - streamed AI answers\n  - concise “总结并插入” note summaries\n  - tile-based assistant UI\n  - layered memory architecture\n  - PDF Scholar naming and selection-to-chat flow\n\nRequires Obsidian 1.13.1+."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "PDF Scholar 0.2.2",
+   "publishedAt": "2026-12-13T16:10:13Z",
+   "prerelease": false,
+   "notes": "# PDF Scholar 0.2.2\n\n- **Streaming assistant answers**: desktop uses Electron's network stack to stream tokens despite provider CORS restrictions; other platforms fall back to a single response.\n- **Concise note insertion**: assistant answers now offer **总结并插入** (one extra model call generates a question + concise summary) and **复制全文** for the complete answer. Full answers are never inserted verbatim by default.\n- **Tile-based assistant UI**: messages, suggestions, attachment and action buttons now use Obsidian-theme tiles with subtle borders, spacing and hover states.\n- **Memory architecture figure**: added a print-ready layered-memory figure (PNG/PDF/SVG) suitable for a paper or design appendix.\n- Selection attachment flow, grouped settings, duplicate history-tab cleanup and PDF Scholar naming from 0.2.1 remain.\n- Requires Obsidian 1.13.1+."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "PDF Scholar 0.2.1",
+   "publishedAt": "2026-12-13T15:47:08Z",
+   "prerelease": false,
+   "notes": "# PDF Scholar 0.2.1\n\n- Renamed the plugin to **PDF Scholar** (plugin id `pdf-translator` unchanged, existing users and downloads preserved).\n- Selection bubble now offers **翻译** and **提问 AI** at the same time.\n- **提问 AI** attaches the selected passage to the right-side chat and waits for your question; no hard-coded explanation prompt. The same \"加入提问\" action is available on translation cards.\n- Removed the redundant top context chips (\"整篇已索引 / 选中 / 当前页上下文\").\n- Fixed duplicate \"译文历史\" tabs: extra tabs are cleaned up on load and the history view is reused.\n- Settings are grouped into 翻译与引擎 / 术语表 / 阅读助手 / 数据与维护.\n- New PDF Scholar icon for the ribbon, README and community listing.\n- AI assistant: whole-paper index, page citations, per-paper memory, insert-to-note and 96k default context remain.\n- Requires Obsidian 1.13.1+."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "PDF Inline Translator 0.2.0 — AI Reading Assistant",
+   "publishedAt": "2026-12-13T11:58:54Z",
+   "prerelease": false,
+   "notes": "0.2.0 — AI reading assistant (single paper)\n\n- Right-sidebar **阅读助手**: indexes the current paper once, then answers questions about method, equations, experiments and selected passages.\n- **AI 讲解** button on the translation card opens the assistant with the selected text and page.\n- Page citations ([p.N]), clickable source chips and **插入笔记**.\n- Per-paper conversation memory, automatic memory extraction with a review panel, and a compact digest so earlier questions are not forgotten in long chats.\n- Default context budget raised to 96k tokens; trims/retries automatically if the provider rejects an over-long request.\n- Whole-paper index: PDF pages, sections, chunks, compact paper card; indexing runs in the background and does not block chat.\n- Reuses the configured OpenAI-compatible endpoint/model; no extra model or embedding service required.\n- Requires Obsidian 1.13.1+."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "PDF Inline Translator 0.1.2",
+   "publishedAt": "2026-12-11T09:59:47Z",
+   "prerelease": false,
+   "notes": "0.1.2 — maintenance\n\n- Migrate settings to Obsidian's declarative settings API (searchable settings on 1.13.1+).\n- Clear all remaining automated-review warnings:\n  - remove deprecated `display()` and imperative setting helpers;\n  - replace `moment()` usage with typed date formatting;\n  - remove CSS `!important`;\n  - use `window.fetch` for streaming requests;\n  - fix sentence-case UI text.\n- Requires Obsidian **1.13.1+**. Users on older versions stay on 0.1.1.\n\nThe community listing has been refreshed with new screenshots and categories."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "PDF Inline Translator 0.1.1",
+   "publishedAt": "2026-12-10T17:19:24Z",
+   "prerelease": false,
+   "notes": "0.1.1\n\n- Add **Retranslate** button on the translation card (bypasses cache).\n- Add **Undo last appended selection** when selections were stitched.\n- Reduce automated-review warnings: use Obsidian createEl helpers, window animation APIs, typed date formatting, and remove console/globalThis usage.\n- Document clipboard usage in the privacy section."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "PDF Inline Translator 0.1.0",
+   "publishedAt": "2026-12-10T16:44:53Z",
+   "prerelease": false,
+   "notes": "Initial public release.\n\n- Translate text selected in Obsidian PDFs inline (DeepSeek/OpenAI-compatible or Google fallback)\n- Append further selections to stitch sentences broken by formulas, figures, columns or pages\n- Insert translations into Markdown notes with page links\n- Translation history, glossary (search, paste/file import, export), streaming and caching\n\nInstall: download main.js, manifest.json and styles.css, place them in <Vault>/.obsidian/plugins/pdf-translator/, then enable the plugin."
+  }
+ ]
+}

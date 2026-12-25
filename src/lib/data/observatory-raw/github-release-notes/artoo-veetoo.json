@@ -1,0 +1,50 @@
+{
+ "repo": "dyoshimitsu/R2V2",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1794400761000,
+ "releases": [
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-11-11T12:39:21Z",
+   "prerelease": false,
+   "notes": "This release is about the safety of the sync itself. The logic was reviewed against the Unison specification, Git's handling of its index, rclone bisync and R2's documented behaviour, and is now also tested with random histories on three devices.\n\n## Fix\n\n- A conflict copy could be given a name that was already in use, for example a conflict copy another device had made in the same second, and replace that file. An edit that had not been synced yet could be lost this way. Conflict copies now only take names that are free both locally and on the remote, and a rename never replaces an existing file.\n\n## Safer syncing\n\n- **Changes are judged by content.** The sync record now keeps a hash of each synced file. A file that was only touched (copied, restored, checked out again) is no longer uploaded and can no longer cause a false conflict.\n- **Edits made in the same instant as a sync are no longer missed.** Files synced within three seconds of their modification time are compared by content on the next pass.\n- **Deletions look again first.** Before deleting on the remote, the object is checked once more, so a version another device uploaded during the sync is not removed.\n- **An empty side always asks.** If the local vault or the bucket appears empty while the record lists three or more files, the sync asks for confirmation, whatever the size of the vault.\n- **Case-insensitive file systems (macOS).** Names that differ only in letter case are skipped and reported, instead of one replacing the other and the missing one being deleted everywhere.\n- Progress is saved during long syncs, so an interrupted sync resumes cleanly.\n\n## Paths to ignore\n\n- `.git`, `.trash`, `node_modules`, `.DS_Store` and the per-device `workspace.json` files are now the default contents of \"Paths to ignore\", where you can see and edit them. Most were always skipped, but invisibly. Existing installations get them added once.\n- Patterns follow `.gitignore` more closely: a name without a slash, such as `.git` or `*.tmp`, now matches at any depth. **If you had a pattern without a slash, it now also matches in subfolders.**\n\n## Upgrading\n\nNothing to do. The existing sync record is read as it is and gains content hashes as files are synced.\n\n## Install\n\nDownload `main.js` and `manifest.json` below into `<vault>/.obsidian/plugins/artoo-veetoo/`, then enable R2V2 under Community plugins. See the [README](https://github.com/dyoshimitsu/R2V2#readme) for setup."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-11-11T12:25:39Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- If the plugin's folder goes missing while Obsidian is running (for example because it was renamed), the plugin no longer syncs. Previously every sync in that state behaved like a first sync, which brought deleted files back and turned edits into conflicts, with only a console message. It now shows a notice asking you to reload Obsidian and enable the plugin again.\n- A failure to save the sync record is now reported with a notice instead of only in the console.\n\n## Install\n\nDownload `main.js` and `manifest.json` below into `<vault>/.obsidian/plugins/artoo-veetoo/`, then enable R2V2 under Community plugins. See the [README](https://github.com/dyoshimitsu/R2V2#readme) for setup."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-11-11T11:37:06Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- The settings tab uses Obsidian's declarative settings API, so R2V2's settings now appear in Obsidian's settings search.\n- **Requires Obsidian 1.13.2 or later** (previously 1.11.4).\n- Internal cleanups from the community directory review; the project is now linted with `eslint-plugin-obsidianmd`.\n\nNo changes to syncing or encryption. Existing settings and stored secrets carry over.\n\n## Install\n\nDownload `main.js` and `manifest.json` below into `<vault>/.obsidian/plugins/artoo-veetoo/`, then enable R2V2 under Community plugins. See the [README](https://github.com/dyoshimitsu/R2V2#readme) for setup."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-11-11T11:27:19Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- The interface is now available in English as well as Japanese. It follows Obsidian's language setting: Japanese for `ja`, English otherwise. This covers settings, notices, dialogs and error messages.\n- The README is now in English, with the Japanese version in [README.ja.md](https://github.com/dyoshimitsu/R2V2/blob/master/README.ja.md).\n\nNo changes to syncing or encryption.\n\n## Install\n\nDownload `main.js` and `manifest.json` below into `<vault>/.obsidian/plugins/artoo-veetoo/`, then enable R2V2 under Community plugins. See the [README](https://github.com/dyoshimitsu/R2V2#readme) for setup."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-11-11T11:19:43Z",
+   "prerelease": false,
+   "notes": "The plugin ID is now `artoo-veetoo`. The community directory does not accept IDs containing digits, so `r2v2` had to go; the display name is still R2V2.\n\nNo functional changes since 0.1.0.\n\n## Upgrading from 0.1.0\n\nThe plugin folder is named after the ID, so rename it in each vault and enable the plugin again under Community plugins:\n\n```sh\nmv <vault>/.obsidian/plugins/r2v2 <vault>/.obsidian/plugins/artoo-veetoo\n```\n\nSettings, stored secrets and the sync record carry over.\n\n## Install\n\nDownload `main.js` and `manifest.json` below into `<vault>/.obsidian/plugins/artoo-veetoo/`, then enable R2V2 under Community plugins. See the [README](https://github.com/dyoshimitsu/R2V2#readme) for setup (in Japanese)."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-11-11T11:09:45Z",
+   "prerelease": false,
+   "notes": "First release.\n\nR2V2 (\"R2 Vault to Vault\") syncs an Obsidian vault between desktops through a Cloudflare R2 bucket. Everything is encrypted on your device before upload.\n\n## Features\n\n- Two-way sync with a three-way comparison against the last synced state, so deletions propagate and edits are not lost\n- Mandatory end-to-end encryption of file contents, file names and modification times (scrypt + AES-256-GCM)\n- Conflicts keep both versions by default, or the newer one if you prefer\n- Confirmation before a sync that would overwrite or delete a large share of the vault\n- Sync on startup, on an interval, after edits, or on demand\n- Optional sync of the config folder, ignore patterns, file size limit\n- The R2 secret key and the encryption password are kept in Obsidian's secret storage\n\n## Requirements\n\n- Obsidian 1.11.4 or later, desktop only (Linux and macOS)\n- Your own Cloudflare account with an R2 bucket and an API token\n\n## Install\n\nDownload `main.js` and `manifest.json` below into `<vault>/.obsidian/plugins/r2v2/`, then enable R2V2 under Community plugins. See the [README](https://github.com/dyoshimitsu/R2V2#readme) for setup (in Japanese).\n\n## Notes\n\n- The plugin only talks to the S3 API endpoint of your own R2 account. No telemetry.\n- If you forget the encryption password, the remote copy cannot be decrypted. Your local vaults are unaffected.\n- The encryption has not been audited by a third party. Its design, limits and tests are described in the README."
+  }
+ ]
+}

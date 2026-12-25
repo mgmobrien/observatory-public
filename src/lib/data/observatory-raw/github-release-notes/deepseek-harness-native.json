@@ -1,0 +1,190 @@
+{
+ "repo": "wuruihi/obsidian-deepseek-harness-native",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1792380811000,
+ "releases": [
+  {
+   "tag": "0.7.11",
+   "name": "0.7.11",
+   "publishedAt": "2026-10-19T03:33:31Z",
+   "prerelease": false,
+   "notes": "## 0.7.11 — 转录显示修复 + 消息级对齐 VSCode\n\n### 修：自己的消息在 AI 回复后消失\nturn 结束后插件会从历史全量重建 DOM；历史渲染此前仍走「本地已发送」文本去重，同一会话里前一条同文消息会把最新一条顶掉。现在历史回放（权威源）只剥注入、不按文本去重，重复发送同一句话也逐条保留。\n\n### 修：回复里混入注入提示词\nDSH 0.2.0+ 给每条 `user/message` 带 `source.kind`，一次发送实际是「1 条 user + 若干注入帧」（agent-instructions / runtime-context / time-context / skill-catalog / plugin:* / model-selection / user-approval）。现在只渲染 `kind === \"user\"`，其余整条丢弃；旧宿主无该字段时按文本头兜底。\n\n### 消息级对齐 VSCode（批次 2）\n- 同轮连续工具合并「工具组 · N 步」，工具行补状态圈/分类图标/子代理·编辑徽标\n- 助手消息去掉 role 行；回合分叉线「第 N 轮」；操作条只保留复制\n- 用户消息附件 chip（历史也渲染）、图片点击放大\n- 审批/提问：跨会话来源徽标（可点击切换）、方案审阅标签/批准高亮/计划详情 Markdown\n- 修审批 outcome：`allowed` → `allowed-once`（网关枚举，旧值会被拒）\n\n### 验证\n14 项回归全绿（fold 46 / view 7 / render 13 / question 13 / fence 15 / model 22 / stats 11 / perm 14 / instance 22 / instance-live 5 / auth 6 / execute 10 / wsgroup 10 / args-audit 0 漂移）；真机核验 106 条历史无注入泄漏、5 条「你好」全保留。\n\n### 安装\nObsidian → 设置 → 第三方插件 → 检查更新；或手动替换 main.js / manifest.json / styles.css。"
+  },
+  {
+   "tag": "0.7.9",
+   "name": "0.7.9",
+   "publishedAt": "2026-10-19T02:59:15Z",
+   "prerelease": false,
+   "notes": "## 0.7.9 — 修复：DSH 0.2.1 桌面版换端口后连不上\n\n**根因**：DSH 0.2.1 起桌面版宿主用 --port 0 启动，本地端口由系统分配、每次启动都变（官方说明：避免 Windows 保留端口范围导致应用起不来），旧版写死的 19387 随之失效。\n\n**修法**：桌面版候选改为运行时发现——\tasklist + \netstat 快路径（约 0.2s）找「桌面版进程的监听端口」，拿不到再用 PowerShell 兜底；打开 App 后每秒重新发现+探活，拿到端口才做协议探测。桌面版仍由 App 自己管理（插件不 kill 它的端口）；19387 仅作兼容候选，旧版 dsh web 模式不变。\n\n**同时修复**：\u0007rgs-audit 兼容 0.2.1 的新描述符格式（此前整屏假红）；\u0007uth-regress 不再拿空会话/子代理会话做快照断言（假红）。\n\n**验证**：全部 12 项回归 + 真机 execute/wsgroup 10/10；instance-live 真机发现当前端口并通过；\u0007rgs 审计 0 漂移。\n\n**安装**：Obsidian → 设置 → 第三方插件 → 检查更新；或手动替换 main.js / manifest.json / styles.css。"
+  },
+  {
+   "tag": "0.7.8",
+   "name": "0.7.8",
+   "publishedAt": "2026-10-08T04:07:02Z",
+   "prerelease": false,
+   "notes": "修 0.7.7 之后暴露的第二个症状：**`DSH RPC workspace.list HTTP 401`**（本仓 0.7.8）。\n\n**根因**：`ensureServiceOnline()` 里调用协议探测的那句**没 await**，而探测函数在「已有探测在途」时会直接 `return`（静默丢弃）。于是 `boot()` 紧接着调 `workspace.list` 时，协议代还是 `legacy`、请求走一元 `/api/workspace.list`、也没带 cookie ⇒ 401。旧版 3080 不需要鉴权，所以这个竞态一直没暴露。\n\n**修法**：探测函数改为**返回探测结果 + 在途 promise 复用**；`ensureServiceOnline()` 里 await 它，拿不到结果（端口通但协议无应答）先短重试，仍无则明确报「没拿到 DSH 协议响应」，绝不带着旧协议状态往下走。\n\n验证：node --check；十一套回归全绿（fold 38 / question 13 / fence 15 / model 22 / stats 11 / perm 14 / instance 16 / startup 13 + 真机 auth 6 / execute 10 / wsgroup 10）；**真机复现 + 修复 6/6**——桩件加载真 main.js 的插件类：①未探测/鉴权就调 `workspace.list` → 复现出那句 HTTP 401；②走修复后的 `ensureServiceOnline()` → flavor=v012、实例=桌面版 19387、`workspace.list` 成功（2 个工作区）。\n\n安装后请在 Obsidian 里关开一次插件（或重载）以加载 0.7.8。"
+  },
+  {
+   "tag": "0.7.7",
+   "name": "0.7.7",
+   "publishedAt": "2026-10-08T03:42:18Z",
+   "prerelease": false,
+   "notes": "修「连不上」（本仓 0.7.7）。\n\n**根因**：插件原来只有「服务端口」，默认 `3080` —— 那是**旧 CLI（dsh web）**的端口；旧 CLI 已删除，而**桌面版 App（127.0.0.1:19387）**才是活着的实例（需要鉴权，v012 鉴权链本来就支持）。默认值把用户带到死端口，报错还引导去「填启动命令」。\n\n**修法**：\n- 设置新增「**连接的 DSH 实例**」：`自动`（默认，探测桌面版 19387 → 旧版端口，谁应答连谁）/ `桌面版 App` / `旧版 dsh web`；显式模式不被自动探测顶掉。\n- 老配置自动迁移：没写过 instance 且端口是默认 3080 ⇒ 自动；自定义端口 ⇒ 旧版（尊重显式设置）。\n- **桌面版实例插件不拉起、不 kill 它的端口**（重启按钮有守卫）；没起时按开关帮忙打开桌面版（窗口正常显示），并等就绪 ≤60s。\n- 「诊断 DSH」重写：列出两个候选实例的探活结果 + 本次连接 + 下一步该做什么。\n\n验证：node --check；十一套回归全绿（fold 38 / question 13 / fence 15 / model 22 / stats 11 / perm 14 / instance 16 / startup 13 + 真机 auth 6 / execute 10 / wsgroup 10，args-audit 0 处漂移）；端到端真机 6/6（auto 选中桌面版 → v012 鉴权铸 cookie → settings/describe 返回 20 个命名空间）。\n\n安装后请在 Obsidian 里关开一次插件（或重载）以加载 0.7.7。"
+  },
+  {
+   "tag": "0.7.6",
+   "name": "0.7.6",
+   "publishedAt": "2026-10-01T12:03:24Z",
+   "prerelease": false,
+   "notes": "对齐 VSCode 插件 0.21.x 的三项可迁移修正（本仓 0.7.6）：\n\n**设置页信息架构**：第一屏「常用」（DSH 安装状态 / 服务端口 / 自动启动 / 发送模式 / 两个收发开关）→「快捷操作」（打开 / 重启 / 检测并填入）→「高级（技术设置，通常不用动）」默认收起（启动命令 / Vault 路径 / 安装目标目录 / 等待时间 / 进程常驻 / 安装地址 / 鉴权 Token / 版本指纹）。删掉「插件作者」噪音行。\n\n**会话级权限归属**：权限的「当前值」只认该会话的 permissions 投影 / 历史快照——不再把服务器 permission.defaultPreset（只影响未来新建会话）当作当前会话的值显示。未知时显示「（本会话预设未知）」。\n\n**版本指纹**：设置页与 last_loaded.txt 里的构建标识改为取自 manifest 版本（此前硬编码 0.7.0，装新版也显示旧号）。\n\n验证：node --check 通过；十个回归全绿（fold 38 / question 13 / fence 15 / model 22 / stats 11 / perm 14 + 真机 auth 6 / execute 10 / wsgroup 10 + args-audit 0 处漂移）；设置页结构验证 27/27。"
+  },
+  {
+   "tag": "0.7.5",
+   "name": "0.7.5",
+   "publishedAt": "2026-09-17T07:39:59Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n1. **权限切换 / 斜杠命令全哑** — `commands/execute` 的 args 字段随 DSH 0.1.5 改名（`images` → `submittedAttachments`），而网关对 args 做逐参数精确匹配，旧键直接被拒。发消息照常（走另一条 `session/prompt` 通道），所以症状看起来「只有权限坏了」；实际所有斜杠命令都受影响。\n2. **自启必然 120s 超时** — 旧版默认启动命令写死了作者机器的绝对路径（且指向本机并不存在的 `~/deepseek-harness`），换机后必然 `Cannot find module`。现在默认留空 = **自动探测**：PATH 上的 `dsh` → `~/dsh` → `~/deepseek-harness` → 平台常见路径，并改为按结构识别 npm 部署形态（`node_modules/@deepseek-ai/dsh/lib/bin.js`，本机 `~/dsh` 无 `.git`、`package.json` 无 `name`/`scripts`，按仓库特征认不出）。已装用户的旧内置值会被自动忽略并迁移。\n3. **启动 token 兜底** — 日志扫描补上启动器写的 `<安装目录>/logs`，并取文件内**最新** token（原先取第一个，多轮启动时会拿到过期的）。\n\n## 验证\n\n真机 + 离线共 10 项回归全绿：`args-audit` 0 处不匹配 · `execute-regress` 10/10（真机 A/B）· `startup-regress` 13/13 · fold 38/38 · question 13/13 · fence 15/15 · auth 6/6 · model 22/22 · stats 11/11 · wsgroup 10/10。\n\n## 升级方式\n\n替换 `main.js` / `manifest.json` / `styles.css` 后重载 Obsidian（或 BRAT → Check for updates）。"
+  },
+  {
+   "tag": "0.7.4",
+   "name": "v0.7.4 — 会话归属修正（不再落进「未分组」）",
+   "publishedAt": "2026-09-16T01:04:29Z",
+   "prerelease": false,
+   "notes": "## v0.7.4 — 会话归属修正：不再落进 DSH 本体的「未分组」\n\n### 问题\n在 Obsidian 里用面板发起会话，会话在 DSH 本体上显示在**「未分组」**下，而不是当前 vault 目录对应的工作区里。（VSCode 插件没这个问题。）\n\n### 根因（真机实测，非猜测）\nDSH 的 `session/create` 只接受 `workspaceId` 或 `cwd` 之一，而且**只有 `workspaceId` 会把会话 attach 进工作区**；只给 `cwd` 时服务器照常建会话、但不登记分组，于是被本体显示成「未分组」。插件旧实现固定只传 `cwd`，所以建的会话全都不分组；VSCode 插件一直传 `workspaceId`，所以一直正常。\n\n### 修复\n- `session.create` 一律优先传 `workspaceId`（拿不到工作区对象才退化为 `cwd`）。\n- 顺带修 `ensureWorkspace`：`workspace/create` 的回执是 `{workspace:{...}}`，旧实现没解包，导致首次给一个还没有工作区的目录建会话时拿不到 `workspaceId`/`path`（会话列表、分组、建会话会一起错）。\n\n- `createSession` 在拿不到工作区时改为**大声失败**：`session/create` 缺 `workspaceId`/`cwd` 时，服务器会用**自己进程的 cwd** 建会话（静默落到无关目录 + 显示「未分组」）；DSH 服务重启后面板会把工作区置空，这条路径是可达的。\n\n### 说明\n- 修好后**新建**的会话会正确归入 vault 工作区。\n- 此前已经产生的「未分组」会话，DSH 目前**没有**把存量会话并入工作区的客户端接口（`workspace.insertSessionBefore` 只对已被登记的会话生效，`session.fork` 按「是否已是成员」反查、不看 cwd），所以老会话需要另行处理（归档，或手工改 DSH 的 `storages/workspace.json` 后重启服务）。\n\n### 安装\n把 `main.js` / `manifest.json` / `styles.css` 放进插件目录 `你的库/.obsidian/plugins/deepseek-harness-native/`，重新加载 Obsidian（或关开插件开关）即可。\n\n### 验证\n- 六个回归全绿：fold 38 / question 13 / fence 15 / auth 6 / model 22 / stats 11。\n- 真机端到端：加载打过补丁的 `main.js`、用插件自己的 `DshApi` 打真机，8/8 通过（含 `ensureWorkspace` 解包、会话归入工作区、以及「只给 cwd 仍是未分组」的反证）。"
+  },
+  {
+   "tag": "0.7.3",
+   "name": "v0.7.3 — 对齐 DSH 0.1.5：多步正文 / 模型说真话 / 底栏口径",
+   "publishedAt": "2026-09-15T01:08:28Z",
+   "prerelease": false,
+   "notes": "## v0.7.3 — 对齐 DSH 0.1.5（同时包含 0.7.1 / 0.7.2 的修复）\n\n### 修复\n- **多步回合正文丢失**：DSH 0.1.5 一个回合可以有多个 step、每个 step 各一条 \u0007ssistant/message，旧实现只收第一步的正文，导致「先说话 → 调工具 → 给结论」的回合看不到结论。改为逐块渲染，并按 \turn:step 给流式增量与完成消息去重。\n- **模型显示与记忆说谎**：session/modelCatalog 的 default 是宿主全局默认模型（全项目共享，不是某个会话的模型），旧实现拿它当会话模型显示，还写进「本项目最近使用模型」。改为读宿主 modelSelection 投影（\next 优先，回退 lastUsed）+ selectModel 归一化回执；本项目记忆只记会话真实模型，并排除空白会话与子代理。\n- **底栏 token 口径**：输入改为总输入（缓存命中 + 未命中），新增缓存命中率与 K/M 缩写；旧实现只显示未命中部分（与本体 GUI 差约一个量级）。\n- **回放正文丢失（0.7.2）**：\u0007ssistant/message 的 content 是块数组（旧代码按字符串读），重载会话后正文整段消失。\n- **事件次序适配（0.7.2）**：0.1.5 是 \turn/start → user/message → assistant/message，人类消息落在回合开始之后；修好后回复会正常显示，且顺序为「你的消息在上、回复在下」。\n- **失败回合可见化（0.7.1）**：回合失败（如请求扩展准备失败）不再只剩一个空气泡，面板内给出可见报错。\n- **提问卡片作答失败（0.7.1）**：修掉 Error: answer.selected is not iterable（答案编码与宿主契约不符）。\n\n### 安装\n把 main.js / manifest.json / styles.css 放进插件目录 你的库/.obsidian/plugins/deepseek-harness-native/，重新加载 Obsidian（或关开插件开关）即可。\n\n详细实现与实测结论见仓库 AGENTS.md 与提交记录。"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0 — UI 全面对齐 VSCode 插件",
+   "publishedAt": "2026-09-03T00:49:45Z",
+   "prerelease": false,
+   "notes": "本会话连续六版：0.2.0 协议换心（双协议+铸cookie+流桥）→ 0.3.0 折叠管线 v2 → 0.4.0 交互主干 → 0.5.0 会话+工作区面板 → 0.6.0 子代理+设置面板 → 0.7.0 任务+轨迹+产物卡。\n\n安装：下载 main.js / styles.css / manifest.json 放入 <vault>/.obsidian/plugins/deepseek-harness-native/。"
+  },
+  {
+   "tag": "0.1.21",
+   "name": "v0.1.21",
+   "publishedAt": "2026-08-27T13:25:26Z",
+   "prerelease": false,
+   "notes": "Fix: enable text selection and copy in chat panel (user-select:text on container and messages area). Previously Obsidian view container defaulted to non-selectable."
+  },
+  {
+   "tag": "0.1.20",
+   "name": "v0.1.20",
+   "publishedAt": "2026-08-27T09:30:48Z",
+   "prerelease": false,
+   "notes": "Stick-to-bottom auto-scroll: pause auto-scroll when user scrolls up during AI streaming, resume when user scrolls back near bottom (within 100px). User-initiated send forces auto-scroll back on. Fixes 'cannot scroll up to read history while AI is thinking'."
+  },
+  {
+   "tag": "0.1.19",
+   "name": "v0.1.19",
+   "publishedAt": "2026-08-27T07:54:50Z",
+   "prerelease": false,
+   "notes": "Fix: clear _userTextsSent during reconciliation so history user messages are re-rendered. Previously the dedup set was retained across rebuild, causing all user messages to disappear after AI reply (addUserBubbleFromEvent saw keys already present and returned early)."
+  },
+  {
+   "tag": "0.1.18",
+   "name": "v0.1.18",
+   "publishedAt": "2026-08-27T04:07:13Z",
+   "prerelease": false,
+   "notes": "Fundamental fix: post-turn reconciliation (aligns with VSCode scheduleSettle). After every turn/end, debounce 400ms then full rebuild from authoritative REST history. This eliminates all incremental rendering errors (duplicate bubbles, message misordering, missing messages) at the source. Also includes seq-based WS replay dedup."
+  },
+  {
+   "tag": "0.1.15",
+   "name": "v0.1.15",
+   "publishedAt": "2026-08-26T13:25:29Z",
+   "prerelease": false,
+   "notes": "Fix message ordering root cause: WS event replay was creating duplicate assistant bubbles after history load. Added catchup mode - after history REST load completes with last turn ended, skip WS-replayed turn/start, assistant/chunk, turn/end, assistant/message events until a new user/message arrives or user sends via send(). Also: always finalize previous assistant bubble before adding user message, clean up empty bubbles from stale turn/end."
+  },
+  {
+   "tag": "0.1.14",
+   "name": "v0.1.14",
+   "publishedAt": "2026-08-26T12:11:56Z",
+   "prerelease": false,
+   "notes": "Fix message ordering race condition: always finalize previous assistant bubble before adding user message (handles turn/end in-flight + steer mode), clean up empty bubbles from stale turn/end events."
+  },
+  {
+   "tag": "0.1.13",
+   "name": "v0.1.13",
+   "publishedAt": "2026-08-26T03:12:59Z",
+   "prerelease": false,
+   "notes": "Fix message ordering misalignment: insert user bubble before active assistant bubble, finalize stale previous turn, narrow dedup scope to active assistant only, fix curMode always-steer bug."
+  },
+  {
+   "tag": "0.1.12",
+   "name": "v0.1.12",
+   "publishedAt": "2026-08-25T13:05:37Z",
+   "prerelease": false,
+   "notes": "## Fix: dsh-ui component render failure (JSON parse error)\n\n### Root cause\nscanJsonValue tracked both {/[ and }/] in a single depth counter, while VSCode scanValue only tracks the matching bracket pair. For malformed JSON (rows array missing closing ], table closed early by }), the mixed counter found the balanced end at a stray ] at EOF, slicing the entire string including orphan callout + trailing ]}. balanceClose then hit empty-stack ] and returned null, causing repairSpec to fail entirely.\n\n### Fix\nscanJsonValue now tracks only the matching bracket pair ({->} or [->]), ignoring the other type. This correctly stops at the root object }, letting balanceClose repair the malformed rows array, and repairSpec merges the orphan callout back into items.\n\n### Additional hardening\n- lenientJsonParse: handle unescaped quotes in string values\n- wrapBareMembers: ported from VSCode, fixes bare key/value pairs inside arrays\n- splitDshUiSegments: rewritten to line-by-line fence scanning\n- wrapDshUiJson: use lenientJsonParse for candidate validation\n- opener regex allows whitespace between backticks and dsh-ui\n- closing fence detection is more lenient"
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2026-08-23T13:02:10Z",
+   "prerelease": false,
+   "notes": "v0.1.9（同时包含 v0.1.8 的内容——该版本未单独发 Release）\n\n## v0.1.9 — 按 dsh-vscode CHANGELOG 同步（v0.4.7 → v0.5.2）\n- 结构化围栏切分器（对齐 VSCode v0.5.0）：开栏符粘句尾、漏闭合栏吞正文、普通代码块内字面 ```dsh-ui 三种崩法统一修复\n- JSON 容错链升级（v0.4.11/12）：括号平衡修复、截断自动闭合、正文尾巴容忍、root 三形态自动包壳\n- 长文本不再撑破 dsh-ui 卡片；代码块/表格保留横向滚动\n- 输入框可拉高（上限视口 45%，替代写死 180px）\n- 按工作区记忆默认模型：新会话只继承本项目最近用的模型，并行项目不再互相污染\n- 新增回归测试 scripts/fence-regress.mjs（15 用例全过）\n\n## v0.1.8 — 面板 chrome 1:1 对齐 VSCode\n- 顶部标题下拉 + 会话列表（✎ 改名 / ⑂ 分叉 / 🗄 归档）、单按钮「排队/引导」切换、模型/思考强度/权限无前缀下拉\n- 权限切换改为会话级 /permission 命令立即生效；会话名后台自动探测 + 持久缓存\n- 修复点击标题误弹改名框（改名只走 ✎）"
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-08-20T13:30:46Z",
+   "prerelease": false,
+   "notes": "v0.1.7\n\n- 活动卡 fallback id 去掉 Math.random，同 type+name 合并（修\"调用工具\"刷屏）\n- 丢弃 block-start/block-end 噪音事件（对齐 vscode fold.ts）\n- 活动卡超过 5 张后自动折叠为\"📦 更多活动 — 已折叠 N 个\"摘要\n- handleSessionEvent 增加 user/message 处理，DSH 回推的运行时快照/策略变更走 stripSystemContext（修\"显示注入上下文\"）\n- addUserBubbleFromEvent 用 \\n\\n join content 数组（保持注入段落与用户文本分隔）\n- _userTextsSent Set 去重，避免 send() 本地渲染与 DSH 回推重复\n- thinking 折叠块也走 stripSystemContext\n- 新增 .dsh-activity-overflow 样式（虚线边框 + 斜体）"
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-08-20T13:09:55Z",
+   "prerelease": false,
+   "notes": "v0.1.6\n\nBug fix: 强化系统上下文(stripSystemContext)隐藏逻辑，移植自 dsh-vscode 的段落级实现。\n- 新增剔除 <system-reminder> ... </system-reminder> 包裹的注入内容（含流式未闭合截断）\n- findSystemContextEnd 增加 </system-reminder> 与 </system-xxx> 泛化结尾匹配\n- 新增段落级注入剔除（Current runtime context / DSH file policy / Approval policy 等开头的段落）\n未匹配到清晰边界时保留原文，绝不误删。"
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-08-20T02:41:51Z",
+   "prerelease": false,
+   "notes": "v0.1.5\n\nBug fix: 下拉框当前选项已经显示「提供方 / 模型」，删除 v0.1.4 增加的常驻 chip，避免与下拉框当前选中值重复显示。"
+  },
+  {
+   "tag": "0.1.4",
+   "name": "v0.1.4",
+   "publishedAt": "2026-08-20T02:21:29Z",
+   "prerelease": false,
+   "notes": "新增：在模型选择器上显示当前「提供方 / 模型」\n- 下拉选项文本改为「提供方 / 模型」（收起下拉也能看到用的是哪家提供方）\n- 控件栏新增常驻指示：始终显示当前会话的 提供方/模型（下拉禁用时也能看到）\n- 切换模型/提供方时指示同步更新\n\n适用场景：同一个 DSH 配置了多个提供方、不同项目用不同提供方时，可一眼确认当前用的是哪家。"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "v0.1.3",
+   "publishedAt": "2026-08-20T01:53:10Z",
+   "prerelease": false,
+   "notes": "修复：\n- 会话内不再显示 DSH 注入的系统上下文（<available_skills> / Current runtime context / <system>）\n- 裸 dsh-ui JSON 自动渲染为富卡片（不再显示原始 JSON）\n- 用户消息气泡可见性修复（await 渲染后滚动、加可见边距）\n- 助手气泡下方显示工具调用 / 子代理活动卡片（进行中蓝边+⏳，完成✅）"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-08-19T04:08:50Z",
+   "prerelease": false,
+   "notes": "新增设置项：在浏览器打开 DSH、重启服务、启动等待时间、安装地址(代理镜像)、一键检测填入、框选发送按钮、发送后自动打开面板、进程独立常驻。"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-08-19T03:15:56Z",
+   "prerelease": false,
+   "notes": "Fix: remove 'Obsidian' from manifest description; correct versions.json mapping."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "v0.1.0",
+   "publishedAt": "2026-08-19T02:35:24Z",
+   "prerelease": false,
+   "notes": "DeepSeek Harness Native v0.1.0\n\nObsidian 侧边栏内驱动本地 DeepSeek Harness (DSH) Web GUI，支持 vault 双向桥接、模型/权限切换、DSH 服务自动管理。"
+  }
+ ]
+}

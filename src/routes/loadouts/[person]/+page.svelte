@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { sourceDate } from '$lib/loadouts/people';
 	import ChangeCard from '$lib/loadouts/ChangeCard.svelte';
@@ -32,14 +33,14 @@
 	{/if}
 
 	<h2 class="mt-10 text-xl font-semibold">What {person.name} uses</h2>
-	<dl class="pane mt-4 divide-y">
+	<dl class="mt-4 divide-y">
 		{#each person.uses as use}
-			<div class="grid gap-1 p-5 md:grid-cols-[14rem_1fr] md:gap-6">
+			<div class="grid gap-1 py-5 md:grid-cols-[14rem_1fr] md:gap-6">
 				<dt class="text-sm text-muted-foreground">{use.job}</dt>
 				<dd>
 					<p class="font-semibold">
 						{#if use.plugin}<a class="underline underline-offset-4" href="/plugins/{use.plugin}">{use.tool}</a>{:else}{use.tool}{/if}
-						{#if use.maker}<span class="text-sm font-normal text-muted-foreground">(made by {person.name})</span>{/if}
+						{#if use.maker}<span class="text-sm font-normal text-muted-foreground">(made by <MakerName name={person.name} maker={person.maker} />)</span>{/if}
 						{#if use.suggested}<span class="ml-1 rounded border px-1.5 py-0.5 text-xs font-normal">Suggested, but doesn’t say they use it</span>{/if}
 					</p>
 					<p class="mt-1 text-sm">{use.reason ?? 'No reason given.'}</p>
@@ -58,7 +59,7 @@
 		{/each}
 	</ul>
 
-	<p class="mt-10 pane max-w-2xl p-5 text-sm">
+	<p class="mt-10 max-w-2xl border-t pt-5 text-sm">
 		<strong>Is this you?</strong> You can claim this page, correct it or have it removed.
 		<a class="underline underline-offset-4" href="https://system3.md/contact">Tell us</a> to do any of these.
 	</p>

@@ -48,7 +48,7 @@
 	items={colored.map(({ id, name, color }) => ({ id, label: name, shape: 'dot', tone: color.fill }))}
 	bind:hidden
 />
-<div class="pane chart-pane flex flex-col gap-x-6 gap-y-4 sm:flex-row" style:--glow={LINE_COLORS[0].glow}>
+<div class="flex flex-col gap-x-6 gap-y-4 sm:flex-row">
 	<div class="min-w-0 flex-1">
 		<div class="relative ml-9 h-64" bind:clientWidth={width}>
 			{#each valueTicks(max) as value (value)}
@@ -107,7 +107,7 @@
 						{@const count = counts[index]}
 						{#if count != null}
 							<span
-								class="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card {color.fill} {pointed && pointed !== id
+								class="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-ground {color.fill} {pointed && pointed !== id
 									? 'opacity-30'
 									: ''}"
 								style="left:{(index / days) * 100}%;top:{100 - (count / max) * 100}%"

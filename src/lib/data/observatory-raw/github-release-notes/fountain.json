@@ -1,0 +1,330 @@
+{
+ "repo": "bgrundmann/obsidian-fountain",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1788003758000,
+ "releases": [
+  {
+   "tag": "0.34.3",
+   "name": "0.34.3 - Two-Pane Typing No Longer Loses Keystrokes",
+   "publishedAt": "2026-08-29T11:42:38Z",
+   "prerelease": false,
+   "notes": "- **Fix**: With the same file open in two panes (e.g. editor beside index cards), typing in the editor no longer gets interrupted by the cursor jumping to the top of the file — which also silently rolled back the most recently typed words. Every autosave delivers a snapshot of the document to the sibling pane, and when typing continued during the write that snapshot was stale; the sibling's reload handler then broadcast the stale text back into the live editor, replacing its document wholesale. Reloads now update only the pane they were delivered to (live cross-pane sync during typing was always handled separately and is unaffected). To avoid re-parsing on every autosave echo, a pane adopts a sibling's already-parsed script when the contents match. Reported in #36.\n- **Internal**: New `test/e2e/specs/two_pane_autosave.e2e.ts` reproduces the clobber deterministically by typing into the autosave's write window; it runs in its own Obsidian session because leftover debounced autosaves from sibling specs can mask the data loss."
+  },
+  {
+   "tag": "0.34.2",
+   "name": "0.34.2 - Forced Character Marker Hidden in Render",
+   "publishedAt": "2026-05-14T05:18:02Z",
+   "prerelease": false,
+   "notes": "- **Fix**: Forced character cues (`@KOOL-AID MAN`, `@McDonald`) no longer render the literal `@` in the preview, PDF, or the rehearsal/completion/removal character lists. The `@` is a parser-only hint per the Fountain spec; it now lives on a separate `Dialogue.forcedMarkerRange` (mirroring `caretRange`) while `characterRange` covers just the name, so every consumer that slices `characterRange` gets the displayable name for free. Reported in #31."
+  },
+  {
+   "tag": "0.34.1",
+   "name": "0.34.1 - Edit↔Readonly Toggle Drift Fix",
+   "publishedAt": "2026-05-09T16:34:50Z",
+   "prerelease": false,
+   "notes": "- **Fix**: Repeatedly toggling between edit and readonly modes no longer drifts the view upward toward the title page. The editor's `scrollToHere` carries a 50px ergonomic margin so click-to-navigate doesn't land flush at the very top — but the toggle's scroll-restoration path was using the same call, so each readonly→edit leg pushed the anchor line 50px below the top, and the next readonly→edit cycle re-anchored on whatever was now at the top. Restoration now uses a margin-free, selection-preserving variant; click-to-navigate still keeps the margin."
+  },
+  {
+   "tag": "0.34.0",
+   "name": "0.34.0 - Section Editing in Index Cards",
+   "publishedAt": "2026-05-09T11:58:01Z",
+   "prerelease": false,
+   "notes": "Sections are now first-class citizens in the index card view, same as scenes — you can rename them, change their depth, delete them, and insert new ones at any position without leaving the card view.\n\n- **Section pencil rename**: The same pencil that renames scene headings now also renames section headings. The input shows the full `## Title` form so you can change depth (`# Top` → `### Top`) by editing the leading `#`s, and clearing the input deletes the section heading entirely (children flow up to the parent on reparse). The title portion is pre-selected so typing replaces just the title without disturbing the `#…` prefix.\n- **Stacked `+` / `#` gutter buttons**: The hover gutter on each scene card now carries two buttons — `+` for a new scene, `#` for a new section. Both auto-focus the rename input on the freshly inserted card / heading. The `#` always inserts a depth-1 section; promote later via the rename input. A right-edge variant appears on the last scene of each section so you can append a scene or section at the boundary just before the next sibling section.\n- **Edge `+ section` bars**: A horizontal `+ section` bar appears above the first section (when the doc starts with one) and at the bottom of the doc, so you can prepend or append a section without finding a specific card to anchor to. Bars between every pair of sections were prototyped and judged redundant — the vertical `#` button on the previous section's last scene already covers that position.\n- **Empty-doc dashed `+` card**: A fresh `.fountain` file now opens to a single dashed `+` card flanked by both `+ section` bars, so section-first and scene-first starts both have an obvious aim point.\n- **Pre-select on scene rename**: The scene heading input now pre-selects its placeholder text, so typing immediately replaces `.SCENE HEADING` instead of appending to it.\n- **Fix**: Inserting a scene from the dashed `+` card on a freshly-renamed section silently bailed because the parser left a synthetic empty section bucket in front of the real one — that bucket surfaced its own dashed `+` card with a NaN range, and the auto-focus query found nothing. The cards renderer now skips sections with no heading and no renderable content.\n- **Internal**: New `test/e2e/specs/index_card_section_editing.e2e.ts` covers all the section-editing paths (insert, auto-focus, depth change, delete-via-empty-input) and the synth-section regression. Design rationale lives in `design/section_editing_in_index_cards.md` (slimmed: prototype removed, mechanics moved into code/tests)."
+  },
+  {
+   "tag": "0.33.2",
+   "name": "0.33.2 - Structural Marker Spec Compliance",
+   "publishedAt": "2026-05-08T09:23:49Z",
+   "prerelease": false,
+   "notes": "- **Fix**: `# Section` headings, `= synopsis` lines, and `===` page breaks now require their marker at column 0, matching the Fountain spec (and Highland). Previously the parser accepted leading whitespace before all three. An indented `  # heading` / `  = synopsis` is now an action line; an indented `  ===` no longer creates a page break.\n- **Fix**: Synopsis ranges no longer absorb the trailing blank-line separator. Highland treats synopses (like sections) as invisible structural markers — they don't carry paragraph spacing. The blank line after a synopsis now belongs to the next paragraph.\n- **Fix**: `# Section` and `= Synopsis` markers are now recognized when they appear mid-paragraph (no blank line before them). Previously `Foo\\n# Heading\\nBar\\n` parsed as a single Action with the heading absorbed as text; matching Highland behavior, the heading is now its own Section element.\n- **Internal**: Conversely, Lyrics ranges now *do* include their trailing blank-line separator (matching Action, Dialogue, and other paragraph-block elements), so deleting a lyrics block via its range cuts cleanly without orphaning a blank line on the next element.\n- **Internal**: New `__tests__/leading_whitespace.test.ts`, `__tests__/trailing_blank_line.test.ts`, and `__tests__/structural_marker_mid_paragraph.test.ts` pin the rule-2 contract (range covers full lines including trailing blank where appropriate, structural markers recognized regardless of surrounding context) for every line-based element so future refactors can't silently drift. AST design rules now live as a comment block in `src/fountain/types.ts` near the AST element types."
+  },
+  {
+   "tag": "0.33.1",
+   "name": "0.33.1 - Right Sidebar Hijack Fix",
+   "publishedAt": "2026-05-08T08:12:04Z",
+   "prerelease": false,
+   "notes": "- **Fix**: Opening a `.fountain` file no longer force-converts the right sidebar's `outline`, `backlink`, and `outgoing-link` views into fountain script views. The auto-rename handler that catches markdown leaves accidentally pointed at `.fountain` files (introduced in 0.32.0) was iterating *all* leaves and matching any view whose `.file` happened to track the active file — which is exactly what the right-sidebar reference views do. Restricted to `markdown` view types only, matching the original intent.\n- **Internal**: `FountainScript.titlePage` is now `TitlePage | null` (previously `KeyValue[]`), with `TitlePage.range` covering the whole title-page block including its trailing blank-line separator. Establishes the convention that line-based AST elements own their trailing blank line so that deleting `range` from `document` cuts cleanly. Documented in `design/ast_roundtrip_audit.md`."
+  },
+  {
+   "tag": "0.33.0",
+   "name": "0.33.0 - Dual Dialogue",
+   "publishedAt": "2026-05-08T07:08:35Z",
+   "prerelease": false,
+   "notes": "- **Dual dialogue (`^` marker)**: Two characters speaking simultaneously now render side-by-side in the readonly view and PDF. Mark the second of two consecutive dialogues with a trailing `^` (e.g. `STEEL ^`) and the pair gets two columns. The first dialogue carries no marker, matching the Fountain spec.\n- **Caret feedback in the editor**: Valid `^` markers (the caret formed a pair) render dimmed; orphan or unpaired carets render in the theme's error color, so you can see at a glance when a `^` had no effect (e.g. predecessor isn't a dialogue, or a third caret in a row that can't pair).\n- **PDF column wrapping**: Each column wraps at the narrower per-column width (~25 chars), not the full single-column width. v1 doesn't split a dual pair across pages — an over-tall pair ejects to the next page.\n- Design notes: `design/dual_dialogue_implementation.md`."
+  },
+  {
+   "tag": "0.32.1",
+   "name": "0.32.1 - Boneyard at start of paragraph",
+   "publishedAt": "2026-05-08T05:21:00Z",
+   "prerelease": false,
+   "notes": "- **Fix**: A multi-line boneyard (`/* … */`) that opens its own paragraph is now correctly treated as boneyard. Previously the parser accepted `/*` as a character name (the uppercase predicate didn't require any letters), so `/*\\n…\\n*/` followed by content was swallowed as Dialogue and never reached the boneyard rule. The `Character` predicate now requires at least one alphabetical character, matching the Fountain spec (\"R2D2 works, but 23 does not\")."
+  },
+  {
+   "tag": "0.32.0",
+   "name": "0.32.0 - Fountain Links Create `.fountain` Files",
+   "publishedAt": "2026-05-07T08:39:39Z",
+   "prerelease": false,
+   "notes": "- **Following an unresolved `foo.fountain` link now creates `foo.fountain`**, not `foo.fountain.md`. Applies both to `[[>foo.fountain]]` from a fountain file (handled directly in the plugin's link click handler) and to `[[foo.fountain]]` / `[foo.fountain](foo.fountain)` from a markdown file (Obsidian's core handler still creates `foo.fountain.md`, but a vault listener immediately renames the empty file and a workspace listener swaps any leaf still showing it as markdown onto the registered fountain view).\n- **Internal**: There is no public API to override the extension Obsidian picks for files created from unresolved wiki-links — the workaround is documented in `src/main.ts` with a pointer to the open Obsidian forum thread, to be removed once an official hook lands."
+  },
+  {
+   "tag": "0.31.0",
+   "name": "0.31.0 - Links Follow \"Hide Notes\"",
+   "publishedAt": "2026-05-06T09:55:20Z",
+   "prerelease": false,
+   "notes": "- **`[[>...]]` links now obey the note-visibility toggle**: Both the PDF dialog's **Hide notes** option and the reading view's note toggle treat link display text the same as any other note. With notes visible the link label still renders inline as plain text (exactly as before); with notes hidden the whole link disappears. A clean shooting-script export shouldn't carry authorial cross-references, and a `>` note is still a note — making links a carve-out was the inconsistency. Design rationale in `design/links.md`.\n- **Migration note**: `[[>kitchen|kitchen]]`-style inline content links will now leave a gap in hide-notes PDFs. Use plain prose for words you want in the printed script and reserve `[[>...]]` for navigation annotation."
+  },
+  {
+   "tag": "0.30.1",
+   "name": "0.30.1 - Link Completion While Editing",
+   "publishedAt": "2026-05-05T07:37:45Z",
+   "prerelease": false,
+   "notes": "- **Edit-aware `[[>...]]` completion**: Completing inside an existing `[[>oldname]]` (or `[[>oldname|My Display]]`) now replaces the whole linktext cleanly. Picking a candidate consumes the trailing `]]` (and any `|alias`), so you no longer end up with `[[>NewName]]]]` or stray alias text. The completion popup also appears while the cursor sits inside a closed link — previously typing inside `[[>partial]]` to point it elsewhere produced no suggestions.\n- **Anchors at the most recent `[[>`**: When two `[[>` openings sit on the same line, completion now fires for the one nearest the cursor instead of treating everything back to the first opener as one prefix.\n- **Internal**: The wider replacement (eating `|alias` and `]]`) moved into a per-option `apply` function so CodeMirror's filter pattern stays bounded to what the user has typed; widening `result.to` past the cursor poisoned the fuzzy match and was the root cause of the \"popup never appears\" symptom. New unit tests in `__tests__/link_completion.test.ts` cover the editing scenarios and lock in `result.to <= cursor` as a regression guard."
+  },
+  {
+   "tag": "0.30.0",
+   "name": "0.30.0 - Index Card UX Overhaul",
+   "publishedAt": "2026-05-04T10:32:27Z",
+   "prerelease": false,
+   "notes": "The index card view is now a *structural* read on your script — a map you can rearrange. Operations that change the *shape* of the outline (navigation, reorder, rename, insert) live on the cards; operations that change scene *contents* (synopsis text, dialogue, action) live in the editor. The toggle between them is the most important affordance.\n\n- **Toggle (⌘⇧I)**: New rebindable shortcut that round-trips between the editor (or readonly script) and the index card view. From the editor, the card for the scene-under-cursor scrolls into view. From the cards, the editor opens at the *start of scene content* of the topmost visible card — the synopsis when one exists, otherwise the first action/dialogue line. A round-trip with no edits leaves you (approximately) where you started.\n- **Click anywhere on a card to navigate**: Clicking the body of a card now jumps to that scene in the editor. No more per-region click model — the card has one job.\n- **Pencil renames headings inline**: The pencil button in the top-right corner of each card opens an inline rename. `Enter` saves, `Esc` cancels, click outside also saves — so renaming a string of headings is a fluent click → type → click → type sequence. The input is fully chrome-less (no border, no shadow, just a tinted background) so the heading doesn't jump when you start editing.\n- **Insertion gutter**: Hover between any two cards (or before the first / after the last) to reveal a thin accent bar with a \"+\" icon. Click to insert a new `.SCENE HEADING` placeholder at that position; the new card auto-focuses its rename input. The dashed `+` card at the end of each section uses the same path and now also auto-focuses (previously it inserted but left you to find the new heading).\n- **Select current scene (⌘⇧L)**: New rebindable command in the editor that selects the entire `scene.range` — heading line through the line before the next scene/section heading. Designed as a primitive that composes with the system clipboard: `⌘X` to delete a scene, `⌘C` then `↓` then `⌘V` to duplicate, or cut-and-paste to move a scene across files.\n- **Drag a card into Snippets**: Dragging a scene card onto the snippets section in the sidebar copies it as a new snippet. The original scene stays in the script (snippets are a library, not a destination). Cross-file drags are supported — the scene lands in the *destination* script's `# Snippets` section.\n- **Removed from the cards view**: synopsis editing (synopses now contain styled text — `[[>links]]`, formatting, notes — that an inline `<textarea>` can't edit; the fast path is now click → edit → ⌘⇧I back) and the ellipsis menu's Copy/Edit/Delete (covered by ⌘⇧L plus the system clipboard, with the upside that the same primitive works across files and into snippets sections)."
+  },
+  {
+   "tag": "0.29.0",
+   "name": "0.29.0 - Index Card Drag & Drop Overhaul",
+   "publishedAt": "2026-05-02T06:47:30Z",
+   "prerelease": false,
+   "notes": "- **Drag handle**: Cards now show a grip icon at the top-left and drags only originate from there. The rest of the card is no longer a drag source, so clicking on the synopsis or scene heading to edit it can't be misread by the browser as the start of a drag.\n- **Reliable drops**: Fixed a long-standing bug where releasing the mouse over a child element of the target card (the heading, synopsis, ellipsis menu) silently did nothing. The drop indicator was being stripped by `dragleave` events fired when the cursor crossed into a nested element; the leave check now uses `relatedTarget` containment so child traversal no longer cancels the drop.\n- **Clearer drop indicator**: The \"drop here\" cue is now a colored insertion bar on the left or right edge of the target card. Previously the target card translated 5px sideways, which was easy to miss and read as \"this card is moving\" rather than \"your card lands here.\" Splits cleanly at 50% so every position on a target produces an action — there's no longer a dead zone in the middle of each card.\n- **Source card fades while dragging**: The card you picked up dims to 40% opacity for the duration of the drag, and the drag preview is the whole card (via `setDragImage`) rather than a tiny grip-icon image.\n- **Cards animate into place after a drop**: A 200ms FLIP transition slides every card whose position changed from its old spot to its new one. Makes adjacent swaps unambiguous instead of looking like nothing happened. Respects the OS `prefers-reduced-motion` setting."
+  },
+  {
+   "tag": "0.28.0",
+   "name": "0.28.0 - Styled Synopses",
+   "publishedAt": "2026-05-01T18:27:04Z",
+   "prerelease": false,
+   "notes": "- **Synopsis content is now full-featured**: Synopsis lines (`= ...`) parse the same inline syntax as action and dialogue, so you can use `**bold**`, `*italics*`, `_underline_`, boneyard, todo/note kinds, margin marks, and `[[>links]]` inside a synopsis. Synopses render with the styling in reading view, the TOC sidebar, the index cards, and the editor; PDF export keeps the existing italic+gray base style and layers `**bold**` on top as bold-italic-gray.\n- **Links in synopses are real links**: `[[>...]]` inside a synopsis is clickable in reading view and tracked by the rename index, so renaming a target file rewrites references in synopses just like references in action/dialogue.\n- **TOC sidebar styling fix**: Bold/italic/underline and the plugin's link styling were scoped to `.screenplay` and didn't apply under `.screenplay-toc`. Synopsis content in the TOC sidebar now picks up the same styling as the reading view."
+  },
+  {
+   "tag": "0.27.1",
+   "name": "0.27.1 - Index Card Drag/Drop Fixes",
+   "publishedAt": "2026-05-01T15:36:40Z",
+   "prerelease": false,
+   "notes": "- **Same-file scene moves**: Dragging a scene to a new position within the same file no longer trips Obsidian's \"modified externally\" detection and no longer lands in the wrong position on forward moves. The previous code issued the source-delete and destination-insert as two separate `vault.modify` writes against an inconsistent base text; both edits now flow through a single batched edit.\n- **Cross-file scene moves**: Dragging a card from one fountain file's index card view onto another file's index cards now correctly moves the scene. Previously the drop handler ignored the source path captured at drag-start and treated the destination view as the source, so the move corrupted the destination file rather than transferring the scene.\n- **Internal**: Replaced `moveSceneCrossFile` with `moveSceneAcross({srcPath, srcRange, dstPath, dstPos})`. Added e2e tests that drive real DragEvents through the index-cards DOM listeners."
+  },
+  {
+   "tag": "0.27.0",
+   "name": "0.27.0 - Links!",
+   "publishedAt": "2026-05-01T12:48:23Z",
+   "prerelease": false,
+   "notes": "- **Links between fountain files** (`[[>target]]`): New note kind for clickable inter-file links. Use `[[>filename]]` or `[[>filename|display text]]` to link to other `.fountain` scripts, `.md` notes, or any vault file. Targets resolve via Obsidian's standard wiki-link rules (basename or path, with or without extension).\n  - **Reading view**: Links render as styled, clickable text. Mod/Ctrl-click opens in a new tab.\n  - **Editor**: Links are syntax-highlighted; typing `[[>` triggers autocomplete with vault file names.\n  - **PDF export**: Links render inline as plain text (display text if present, otherwise the target).\n  - **Rename rewriting**: When a link target is renamed, references in `.fountain` files are rewritten automatically. Works whether the file is open or not, and preserves typed-but-unsaved editor state.\n  - Because `[[>...]]` is syntactically a Fountain note, any other Fountain tool that doesn't recognize the `>` kind will silently treat it as a comment.\n- **Cursor and undo survive programmatic edits**: Operations that modify the document from outside the editor — scene moves, scene duplication, cross-file scene moves, add/remove scene numbers, and removal commands applied to the current file — now preserve the cursor position and leave a single undoable step in the editor. Previously these replaced the entire CodeMirror document, which reset the cursor and collapsed the change into one opaque undo.\n- **Back navigation** from a fountain file now reliably returns to the file you came from (`setState` records each fountain-file transition in the leaf's history).\n- **Internal**: Scene-level text manipulation moved out of `view.ts` into a pure `scene_operations.ts` module, and all programmatic document mutations now flow through a single `applyEditsToFile` pipeline. Added e2e tests for cross-view sync and cursor preservation."
+  },
+  {
+   "tag": "0.26.2",
+   "name": "0.26.2 - Bugfix",
+   "publishedAt": "2026-03-13T09:11:35Z",
+   "prerelease": false,
+   "notes": "- **Fold Chevrons**: Fixed a visual glitch where fold indicators (chevrons) next to scene headings in edit mode would sometimes disappear or double when editing near a scene heading. The root cause was a timing issue: the fold gutter queried the parsed script before it had been updated to reflect the latest document changes. Parsing is now done in a CodeMirror StateField, ensuring it is always in sync when the fold gutter reads it."
+  },
+  {
+   "tag": "0.26.1",
+   "name": "parentheticals and too many dots",
+   "publishedAt": "2026-03-13T07:38:59Z",
+   "prerelease": false,
+   "notes": "- **Forced Scene Headings**: The leading period (`.`) used to force a scene heading is now correctly stripped from the displayed heading text in the reading view, sidebar, and PDF output, as required by the Fountain spec.\n- **Interleaved Parentheticals**: Parentheticals are now correctly recognized after dialogue lines, not only after the character name. This matches the Fountain spec which allows parentheticals anywhere within a dialogue block (e.g. `(beat)` between lines of dialogue)."
+  },
+  {
+   "tag": "0.26.0",
+   "name": "Search and Replace and UI polish",
+   "publishedAt": "2026-03-08T17:14:04Z",
+   "prerelease": false,
+   "notes": "- **Search and Replace**: Full search and replace support in the editor via Cmd/Ctrl+F\n  - Find text, replace single or all occurrences\n  - Case sensitivity, regular expression, and whole word toggles\n  - Match highlighting with navigation between results\n  - Styled to use Obsidian's native UI theming. \n- **Edit Mode Toggle**: Cmd/Ctrl+E now toggles edit mode when a fountain view has focus\n  - Works like Obsidian's native edit toggle but scoped to fountain files\n  - No custom hotkey binding needed\n- **Snippets UX Improvements**:\n  - Cmd/Ctrl+Shift+X moves selection to snippets, Cmd/Ctrl+Shift+C copies it\n  - Drag and drop text into the snippets area in the sidebar\n  - Snippets drop zone always visible in sidebar for discoverability\n  - Removed distracting \"Snip\" tooltip button that appeared on every selection\n  - Note: the global \"Copy/Move selection to snippet\" commands have been removed in favor of the scoped shortcuts above\n- **E2E Testing**: Added end-to-end tests using wdio-obsidian-service\n  - Tests run against real Obsidian instance\n  - Covers edit mode toggling and snippet insertion\n- **Dependencies**: Upgraded peggy 5, TypeScript 5.9, esbuild, Jest 30; removed unused biome and eslint"
+  },
+  {
+   "tag": "0.25.0",
+   "name": "Spelling woes",
+   "publishedAt": "2026-02-03T08:14:16Z",
+   "prerelease": false,
+   "notes": "- **Toggle Spell Check**: New command to enable/disable spell checking in the editor\n  - Spell check is off by default to avoid distraction during creative writing\n  - Toggles the browser's built-in spell checker\n  - Shows a notification when toggled (\"Spell check enabled\" / \"Spell check disabled\")\n  - Setting persists while the file is open but resets when closed"
+  },
+  {
+   "tag": "0.24.0",
+   "name": "Better index cards",
+   "publishedAt": "2026-02-02T07:57:39Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Index Card Previews**: Scenes without a synopsis now show a content preview in the index card view\n  - Uses the same preview logic as the sidebar TOC\n  - Previews show up to 220 characters of action/dialogue content (more than in the sidebar TOC)\n  - Clicking on a preview still opens the synopsis editor\n\n### Fixed\n- **Empty Synopsis Handling**: Clearing a synopsis in the index card editor now removes it entirely instead of leaving an empty `= ` line\n\n### Improved\n- **Code Cleanup**: Refactored text extraction methods for clarity\n  - Renamed `unsafeExtractRaw` to `sliceDocument` and `sliceDocumentForDisplay`\n  - Removed unused HTML escaping code"
+  },
+  {
+   "tag": "0.23.0",
+   "name": "Improved TOC",
+   "publishedAt": "2026-01-19T15:27:55Z",
+   "prerelease": false,
+   "notes": "Taking inspiration from #6 and https://github.com/blackpeasy/Obsidian-Fountain-Navigator:\n\n### Added\n- **Scene Preview**: When a scene has no synopsis, the sidebar TOC now shows the first lines of content (action or dialogue) as a preview\n  - Makes it easier to navigate screenplays with many similar scene headings\n  - Previews are truncated to ~100 characters\n  - Dialogue shown as \"CHARACTER: first line...\"\n  - Controlled by the \"preview?\" toggle (renamed from \"synopsis?\")\n\n### Improved\n- **TOC Styling**: Refreshed sidebar TOC appearance\n  - Uses UI font for better readability (previews still use Courier Prime)\n  - Added hover highlighting for clickable items\n  - Better spacing between scenes\n  - Content indented under section headings (only when sections are present)"
+  },
+  {
+   "tag": "0.22.1",
+   "name": "Margin marks moved to the left margin",
+   "publishedAt": "2026-01-18T12:49:32Z",
+   "prerelease": false,
+   "notes": "The left margin is wider use that for margin marks."
+  },
+  {
+   "tag": "0.22.0",
+   "name": "margin marks in pdfs",
+   "publishedAt": "2026-01-07T10:51:11Z",
+   "prerelease": false,
+   "notes": "Actually render margin marks in the margin in PDFs (and toggle them independently of other notes)."
+  },
+  {
+   "tag": "0.21.0",
+   "name": "Folding",
+   "publishedAt": "2026-01-03T14:33:06Z",
+   "prerelease": false,
+   "notes": "# Folding of scenes in edit mode \n\nUsing the standard code mirror keyboard shortcuts / chevron in the gutter. This is somewhat experimental. I expect to use a fair bit over the next two weeks and then decide if it was a good experiment or not.\n\n![CleanShot 2026-01-03 at 15 47 08](https://github.com/user-attachments/assets/67d6fe67-195f-48dc-8a4e-ae35f765599e)\n\n# Minor\n\n- I had an LLM generate a description of all the commands this plugin generates for the obsidian command palette https://github.com/obsidian-fountain/obsidian-fountain/blob/main/docs/COMMAND_REFERENCE.md\n- There is now a command to open/recreate the sidebar (if one accidentally closed it)."
+  },
+  {
+   "tag": "0.20.0",
+   "name": "Removal commands",
+   "publishedAt": "2025-12-18T10:20:11Z",
+   "prerelease": false,
+   "notes": "- **Content Filtering/Removal Commands**: Three new commands for creating filtered versions of scripts\n  - **Remove Character Dialogue**: Select specific characters whose dialogue to remove\n    - \"Select All\" toggle for bulk selection\n    - Scrollable character list for scripts with many characters\n  - **Remove Scenes and Sections**: Hierarchical tree view for selecting structural elements\n  - **Remove Element Types**: Filter by fountain element types (action lines, transitions, synopsis, etc.)\n  - **Safety Features**: \n    - Default creates a filtered copy with unique naming (e.g., \"Script (filtered).fountain\")\n    - Original file remains untouched\n    - Option to modify file directly (with warning about no undo in readonly mode)\n\nThis should solve #13 ."
+  },
+  {
+   "tag": "0.19.0",
+   "name": "Scene numbers",
+   "publishedAt": "2025-12-02T16:01:29Z",
+   "prerelease": false,
+   "notes": "- **Scene Numbers**: Full Fountain standard conforming support for scene numbers\n  - Parse scene numbers in the format `#alphanumeric#` at the end of scene headings (e.g., `INT. HOUSE - DAY #2A#`)\n  - Display scene numbers in bold on both left and right margins in reading view\n  - Include scene numbers in PDF exports.\n  - Scene numbers are optional - scenes without numbers continue to work exactly as before\n- **Scene Numbering Commands**: Two new commands for managing scene numbers\n  - **Add scene numbers**: Automatically adds sequential scene numbers to scenes that don't already have them. Starts at #1# and increments, but continues from existing numeric scene numbers (e.g., if a scene has #6#, the next unnumbered scene gets #7#). Non-numeric scene numbers like #5A# are preserved but don't affect the sequential counter.\n  - **Remove scene numbers**: Removes all scene numbers from all scenes in the document."
+  },
+  {
+   "tag": "0.18.0",
+   "name": "Page numbers",
+   "publishedAt": "2025-12-01T08:26:21Z",
+   "prerelease": false,
+   "notes": "Page numbers in generated PDFs."
+  },
+  {
+   "tag": "0.17.0",
+   "name": "Basic Support for Fountain Code Blocks in .md",
+   "publishedAt": "2025-11-01T07:09:52Z",
+   "prerelease": false,
+   "notes": "**Fountain Code Blocks**: Basic support for rendering fountain code blocks in reading mode\n  \n- Use triple backticks with `fountain` language identifier to create fountain code blocks\n- Rendered with proper fountain formatting in reading mode only\n- Not supported in live preview mode\n\nExample:\n  \n````fountain \nBENE\nThis is a small script\n\nBene says\n````"
+  },
+  {
+   "tag": "0.16.0",
+   "name": "Margin marks",
+   "publishedAt": "2025-10-07T13:10:49Z",
+   "prerelease": false,
+   "notes": "Single word markings in the margin."
+  },
+  {
+   "tag": "0.15.0",
+   "name": "Split personality talking",
+   "publishedAt": "2025-10-05T09:09:36Z",
+   "prerelease": false,
+   "notes": "New dialogue splitting logic to properly handle dialogue that spans multiple pages and dialogue at the end of a page. This makes the PDF export a lot closer to what you would expect."
+  },
+  {
+   "tag": "0.14.1",
+   "name": "Bugfix: Whitespace at beginning of action or dialogue lines",
+   "publishedAt": "2025-10-04T13:56:47Z",
+   "prerelease": false,
+   "notes": "This fixes a bug where whitespace was sometimes introduced at the beginning of a word wrapped action or dialogue line in the PDF."
+  },
+  {
+   "tag": "0.14.0",
+   "name": "Snippets and style",
+   "publishedAt": "2025-10-04T12:07:07Z",
+   "prerelease": false,
+   "notes": "This is in a minor way a breaking release. The command save-selection-as-snippet has been renamed to copy-selection-as-snippet to highlight the difference to the new cut-selection-as-snippet. Otherwise this just changes the editor to no longer have an outline when in focus (similarly to how obsidian doesn't do that either)."
+  },
+  {
+   "tag": "0.13.1",
+   "name": "Let's have a proper break",
+   "publishedAt": "2025-10-03T11:06:58Z",
+   "prerelease": false,
+   "notes": "This is just a bugfix release. The page-break sequence (===) wasn't recognised when it followed a line of dialogue immediately (that is without a blank line in between). Also in the editor page break sequences are now visualised with a horizontal line."
+  },
+  {
+   "tag": "0.13.0",
+   "name": "Sing me a song",
+   "publishedAt": "2025-09-30T16:10:25Z",
+   "prerelease": false,
+   "notes": "Support lyrics.\n\nAlso fixes a bug where leading spaces in actions wouldn't be preserved."
+  },
+  {
+   "tag": "0.12.1",
+   "name": "Minor cosmetics",
+   "publishedAt": "2025-09-26T06:48:52Z",
+   "prerelease": false,
+   "notes": "- Don't select text when switching between edit mode and readonly mode its distracting\n- A slightly thicker cursor\n- Fixed css variable used for selected text background"
+  },
+  {
+   "tag": "0.12.0",
+   "name": "You complete me...",
+   "publishedAt": "2025-09-24T13:46:45Z",
+   "prerelease": false,
+   "notes": "Completion of character names."
+  },
+  {
+   "tag": "0.11.0",
+   "name": "Standard keybindings in the editor",
+   "publishedAt": "2025-09-23T13:04:26Z",
+   "prerelease": false,
+   "notes": "So far I've just used whatever keybindings codemirror enables by default in the editor.  That however does sadly not include undo, which amazingly I never really noticed until I really wanted it today..."
+  },
+  {
+   "tag": "0.10.1",
+   "name": "Focus",
+   "publishedAt": "2025-09-23T10:05:29Z",
+   "prerelease": false,
+   "notes": "Just a very quick release to make sure focus is in the editor when a new document is created."
+  },
+  {
+   "tag": "0.10.0",
+   "name": "Snippets",
+   "publishedAt": "2025-09-23T09:28:34Z",
+   "prerelease": false,
+   "notes": "Snippet in the sidebar for reusable / experimental content."
+  },
+  {
+   "tag": "0.9.2",
+   "name": "Remove unnecessary scrollbars",
+   "publishedAt": "2025-09-07T09:37:00Z",
+   "prerelease": false,
+   "notes": "Exactly what it says on the tin."
+  },
+  {
+   "tag": "0.9.1",
+   "name": "PDFs improved",
+   "publishedAt": "2025-09-05T08:30:39Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **Hidden Element Filtering**: Fixed inconsistent behavior between reading view and PDF export when hiding notes, boneyard content, or synopsis\n  - Eliminated unwanted newlines left by hidden elements (notes and boneyard comments)\n  - Preserved legitimate empty lines as per Fountain specification\n  - Both reading view and PDF export now use the same filtering logic for consistent results\n\n### Added & Improved\n- **PDF Export Options**: Added show/hide toggles for notes and synopsis in PDF export dialog\n- **PDF Export optionally includes synopsis & notes**: Optionally include synopsis and notes in PDF export"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "PDFs!",
+   "publishedAt": "2025-09-04T10:42:50Z",
+   "prerelease": false,
+   "notes": "# PDF Export\n\nThis was a major missing feature!  We can now generate PDFs.  They are intended to mostly follow industry standards. I'm sure they are not perfect, but I'm open to bug reports (assuming they are more detailed than this doesn't look right).\n\n## Added\n- **PDF Export Support**: Complete PDF generation functionality with proper formatting\n  - Title page support with standard formatting\n  - Proper scene headings, action blocks, dialogue, and transitions rendering\n  - PDF options dialog for export customization\n  - Standard screenplay formatting with correct line spacing and character positioning\n- **Forced Transitions**: Support for forced transitions using `>` syntax\n- **Centered Action Lines**: Support for centered action blocks in scripts\n\n## Fixed\n- Fixed edge case in forced transition parsing\n- Proper display of forced transitions in PDFs and reading view (without leading \">\")\n- Centered action lines now properly centered in the editor"
+  },
+  {
+   "tag": "0.8.2",
+   "name": "Bugfix",
+   "publishedAt": "2025-08-22T09:50:15Z",
+   "prerelease": false,
+   "notes": "This is a bugfix release. It changes how the parse tree is maintained to avoid a new / duplicated file not being highlighted bug and also fixes some text highlighting not happening in readonly mode bugs."
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1 -- initial release",
+   "publishedAt": "2025-05-19T18:01:17Z",
+   "prerelease": false,
+   "notes": "This fixes the id and name to match the expected format."
+  },
+  {
+   "tag": "0.8.0",
+   "name": "Initial release",
+   "publishedAt": "2025-05-19T16:01:57Z",
+   "prerelease": false,
+   "notes": "First release."
+  }
+ ]
+}

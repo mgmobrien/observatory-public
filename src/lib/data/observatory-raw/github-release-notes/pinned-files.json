@@ -1,0 +1,99 @@
+{
+ "repo": "mattmaiorana/pinned-files",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1791585950000,
+ "releases": [
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-10-09T22:45:50Z",
+   "prerelease": false,
+   "notes": "Clears the Obsidian review findings on 1.2.0. Nothing changes in how the plugin looks or behaves, and saved settings carry over as they are.\n\n### Changed\n\n- **The plugin's settings now appear in Obsidian's settings search.** The settings tab uses Obsidian's declarative settings API (`getSettingDefinitions()`, 1.13+) instead of drawing itself with `display()`. Settings that depend on a toggle show and hide with it through `visible` checks and `refreshDomState()`, rather than a full redraw. Every change still saves through the plugin's own `saveSettings()`, so the Sync poll's save guard covers settings changes as before.\n- The drag preview is created with `createDiv` and styled by a `.pinned-files-drag-image` class in `styles.css`, rather than `document.createElement` with inline styles.\n- The new tab page's list no longer uses a `:has()` selector. The plugin sets a `pinned-files-has-section` class on Obsidian's empty-state container while the list is there, and removes it with the list.\n\n### Development\n\n- `npm run lint` runs Obsidian's review rules (`eslint-plugin-obsidianmd`), now a dev dependency with `eslint.config.mjs`. TypeScript moved from 4.7 to 5.x, which typescript-eslint needs."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-10-09T22:14:08Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Pinned files on the new tab page.** Turn on \"Show pinned files on new tabs\" (`showOnNewTab`, off by default, so nothing changes until you do) and each pinned file opens from a new tab with one click, in that tab. When it's on:\n  - \"Show heading on new tabs\" (`newTabHeading`, on by default) and \"New tab heading\" (`newTabHeadingText`, default \"Pinned Files\").\n  - \"Show as a separate list\" (`newTabStyle`, on by default): your pinned files as their own list below Obsidian's buttons, one row per file with a pin icon and its name. Off: one pill button per file inside Obsidian's own list.\n  - The related settings are hidden while \"Show pinned files on new tabs\" is off.\n- **Your own sidebar title.** \"Section title\" (`sectionTitleText`, default \"Pinned Files\"); a blank field falls back to the default.\n- **\"Subtle title\"** (`sectionTitleSubtle`, off by default): a smaller, quieter sidebar title shown exactly as typed, with the same spacing. Off, the title keeps its original bold, all-caps look.\n\n### Details\n\n- Obsidian's buttons stay centered where it places them; the list starts at their left edge and runs right as far as a name needs (up to 480 px, longer names cut off with an ellipsis). The heading is left-aligned in both styles. Hovering a pinned file shows its full path.\n- With the sidebar title off, the list gets a little room above its first row.\n- The new tab entries rebuild only when what's shown changes, so an unrelated layout change never interrupts a click; a pin synced before its file arrives appears once the file does (both from a Codex review). They're applied on `active-leaf-change` as well as `layout-change`, so a new tab shows them at once (about 10 ms) rather than up to a second later."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-07-10T15:09:44Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- Native File Explorer pin indicators now resolve the explorer through its workspace leaves instead of the focused `activeDocument`. This keeps indicators correct when a popout window is focused (previously the observer could disconnect, pin/unpin and synced changes could target the wrong window, and stale pin badges could be left in the main explorer after disabling the plugin), and it correctly handles multiple File Explorer panes.\n- The 5-second settings-reload poll now catches read failures (e.g. a partially written `data.json` during sync) and logs once instead of throwing an unhandled rejection every tick.\n- A `showSectionTitle` change synced from another device now refreshes the view immediately instead of sitting half-applied until the next pin change.\n\n### Changed\n\n- `reorderPinnedPaths` now rejects non-permutation input (duplicate entries), hardening the reorder validation boundary.\n\n### Notes\n\n- No data model or vault-content behavior changes."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-06-30T22:02:40Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Restored the manifest display name to \"Pinned Files\" (plugin `id`: `pinned-files`)."
+  },
+  {
+   "tag": "1.0.10",
+   "name": "1.0.10",
+   "publishedAt": "2026-06-30T21:59:54Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Set the manifest display name to \"Simple Pinned Files\" (plugin `id` unchanged: `pinned-files`)."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2026-06-30T21:52:44Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Completed the rename to \"Pinned Files\": the plugin `id` is now `pinned-files` (and the vault install folder is `.obsidian/plugins/pinned-files/`). The plugin is published as a community plugin under the new `pinned-files` id.\n- Native File Explorer pin indicators are now styled entirely from `styles.css` (a toggled `is-pinned-file` class) instead of an injected `<style>` element, per Obsidian plugin guidelines.\n- In-app UI text (view title, ribbon tooltip, settings labels, command name) now uses sentence case. The store/display name remains \"Pinned Files\".\n- The \"Clear all\" button uses `setDestructive()` instead of the deprecated `setWarning()`.\n- Raised `minAppVersion` to `1.13.0` (required by `setDestructive`, also covers the awaited async `revealLeaf`).\n\n### Fixed\n\n- Awaited `workspace.revealLeaf()` calls (no longer floating promises) and gated them behind the raised `minAppVersion`.\n- Use `activeDocument` instead of `document` for popout-window compatibility.\n- The \"Open view\" command id/name no longer repeat the plugin id/name.\n\n### Notes\n\n- No data model or vault-content behavior changes."
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-06-30T21:16:56Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- Fixed a \"Plugin ID mismatch\" error that blocked installing the plugin from the community store. The manifest `id` is the permanent community-store identifier and must remain `simple-pinned-files`; it had been changed to `pinned-files` during the display-name rename and is now restored. The user-facing display name remains \"Pinned Files\".\n\n### Notes\n\n- No data model or vault-content behavior changes.\n- Only the display `name` was changed in the rename to \"Pinned Files\"; the plugin `id` (and therefore the vault folder `.obsidian/plugins/simple-pinned-files/`) is unchanged, so existing installs and pinned data carry over seamlessly."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-05-27T02:34:13Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Added desktop drag-and-drop reordering for pinned files within the Pinned Files view.\n- Added a text-only drag preview while reordering pinned files.\n\n### Changed\n\n- Improved drag-and-drop visuals with a straight drop indicator line.\n- Improved drag-and-drop reliability by using the last visible drop target when the drop event lands in a row gap or just outside a row.\n- Refined section title styling and spacing.\n- Made the \"Show section title\" setting enabled by default for fresh installs.\n- Refined pinned view row/title alignment while keeping hover and active backgrounds inset.\n\n### Documentation\n\n- Updated future plans to note deferred mobile/touch reorder and keyboard-accessible reorder work.\n\n### Notes\n\n- No data model or vault-content behavior changes.\n- Drag-and-drop reordering is currently desktop-only."
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-05-24T22:15:35Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Added an optional setting to show a small \"Pinned Files\" section title above the pinned list.\n\n### Changed\n\n- Refined Pinned Files view spacing for a tighter, more compact sidebar layout.\n- Updated future plans with notes on possible naming, sidebar layout limitations, and deferred workspace-sizing experiments.\n\n### Notes\n\n- No data model or vault-content behavior changes."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-05-20T23:12:02Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- Tightened sync/live-reload race handling by re-checking `saveCount` after loading plugin data from disk.\n\n### Added\n\n- Added a GitHub Actions release workflow for future tagged releases.\n- The release workflow builds the plugin, verifies release assets, checks that the tag matches `manifest.json`, uploads `manifest.json`, `main.js`, and `styles.css`, and generates GitHub artifact attestations.\n\n### Documentation\n\n- Updated release-process documentation for future Claude Code sessions.\n- Added future-plan notes from the final pre-submission code review."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-05-20T22:41:21Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Replaced the `builtin-modules` package in the build configuration with Node’s built-in `builtinModules` from `node:module`.\n- Removed placeholder-like README wording flagged by the Obsidian plugin checker.\n- Reworded manual installation paths to avoid angle-bracket placeholders.\n\n### Notes\n\n- No plugin behavior changes."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-05-20T22:19:48Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Updated the plugin description for community plugin checker compliance.\n- Added a README screenshot showing the plugin UI.\n- Aligned package metadata with the public plugin description.\n\n### Notes\n\n- No plugin behavior changes."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-05-18T06:31:16Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- Hardened sync/live-reload behavior by replacing the boolean save guard with a save refcount, preventing polling reloads from reading stale data during overlapping saves.\n- Prevented in-flight reload polling from re-creating native File Explorer pin indicator styles after plugin unload.\n- Switched pinned row click and context-menu handling to event delegation so mid-click refreshes cannot destroy row listeners and lose the click.\n- Added defensive normalization for externally loaded pinned paths, dropping non-string entries and deduping while preserving order.\n- Updated documentation to match current UI behavior: basename-only rows, full-path tooltip, Unpin-only context menu, and native file-row styling.\n\n### Technical\n\n- Added `normalizePinnedPaths()` for load/reload safety.\n- Replaced `saving` boolean with `saveCount`.\n- Added `unloaded` guard for reload cleanup safety.\n- Moved pinned-row click/contextmenu logic to stable view-level listeners."
+  }
+ ]
+}

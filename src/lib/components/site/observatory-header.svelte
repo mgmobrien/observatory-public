@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import { Telescope } from 'lucide-svelte';
+	import Dome from '$lib/components/site/Dome.svelte';
 	import ModeToggle from './mode-toggle.svelte';
 	import SiteMenu from './site-menu.svelte';
 	import Search from '$lib/components/observatory/ObservatoryHeader/components/Search/Search.svelte';
@@ -21,7 +21,7 @@
 <header class="sticky top-0 z-50 w-full border-b border-transparent" class:scrolled={scrollY > 0}>
 	<div class="container flex h-14 max-w-screen-2xl items-center">
 		<a href="/" class="flex items-center space-x-1.5 sm:space-x-2">
-			<Telescope class="h-5 w-5" aria-label="Observatory" />
+			<Dome class="h-5 w-5" aria-label="Observatory" />
 			<span class="text-sm font-bold max-[479px]:sr-only sm:text-base">Observatory</span>
 		</a>
 

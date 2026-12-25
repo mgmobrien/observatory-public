@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
-	import { ChevronDown } from 'lucide-svelte';
+	import ChevronDown from 'lucide-svelte/icons/chevron-down';
 
 	export let selectedTags: string[] = [];
 	export let availableTags: string[] = [];
@@ -22,7 +22,7 @@
 
 <DropdownMenu.Root bind:open={isOpen}>
 	<DropdownMenu.Trigger
-		class="inline-flex items-center gap-2 rounded-md bg-secondary px-4 py-2 text-sm font-medium transition-colors hover:bg-secondary/80"
+		class="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary"
 	>
 		<span>Filter by tag {selectedTags.length ? `(${selectedTags.length})` : ''}</span>
 		<ChevronDown class="h-4 w-4" aria-hidden="true" />

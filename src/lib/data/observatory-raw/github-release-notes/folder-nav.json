@@ -1,0 +1,43 @@
+{
+ "repo": "mianfuqu/obsidian-folder-nav",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1789643887000,
+ "releases": [
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3 — Working context menu",
+   "publishedAt": "2026-09-17T11:18:07Z",
+   "prerelease": false,
+   "notes": "Fixes a real gap: right-clicking gave you no way to create, rename, move or delete anything.\n\n**Why it was broken.** Obsidian adds its core context-menu items inside the file explorer's own code and only fires the `file-menu` event *afterwards*. A plugin listening to that event — or firing it — sees third-party contributions and nothing else. Folder Nav replaces that explorer view, so there was no native menu to borrow and those actions were missing entirely.\n\n**Fixed**\n- **New note**, **New folder** (on folders)\n- **Rename** — small dialog, pre-selects the name without the extension, refuses a name that already exists\n- **Move to…** — folder picker, the stand-in for drag-and-drop\n- **Make a copy**\n- **Delete** — hands off to Obsidian's own `promptForDeletion`, so your \"confirm before deleting\" setting still applies\n- Items are grouped with `setSection()` so the menu reads the way Obsidian's own does, with New note / New folder at the top\n- Other plugins' menu items still appear alongside\n\n**Also**\n- `minAppVersion` 1.5.0 → 1.8.7. The official ESLint plugin caught `vault.copy` requiring 1.8.7, which the old floor understated\n- Back to **0 errors** under `eslint-plugin-obsidianmd`\n\n**Install**: download `main.js`, `manifest.json` and `styles.css` below into `<vault>/.obsidian/plugins/folder-nav/`, or use [BRAT](https://github.com/TfTHacker/obsidian42-brat) with `mianfuqu/obsidian-folder-nav`."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2 — Review-ready",
+   "publishedAt": "2026-09-17T11:05:11Z",
+   "prerelease": false,
+   "notes": "Clears everything the official Obsidian ESLint plugin flags, so the plugin can be submitted to the community directory.\n\n**Fixed**\n- Two `no-misused-promises` errors in the colour picker that would have blocked the automated review\n- Switched to Obsidian's DOM helpers (`createDiv`, `createSpan`, `createFragment`) over the raw `document` equivalents\n- No longer reads the deprecated `workspace.activeLeaf`; re-applying the takeover now always passes `active: false`, so it can never pull focus out of the editor\n\n**Known warnings**\n- Settings don't appear in Obsidian's settings search on 1.13+, because this plugin still uses the classic `display()` settings API rather than the newer declarative one. That is deliberate: adopting it would raise `minAppVersion` to 1.13.0 and drop support for older vaults\n\n**Verified with** `eslint-plugin-obsidianmd` — 0 errors, 4 warnings (all the one settings-API deprecation above).\n\n**Install**: download `main.js`, `manifest.json` and `styles.css` below into `<vault>/.obsidian/plugins/folder-nav/`, or use [BRAT](https://github.com/TfTHacker/obsidian42-brat) with `mianfuqu/obsidian-folder-nav`."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1 — Public API only",
+   "publishedAt": "2026-09-17T11:02:49Z",
+   "prerelease": false,
+   "notes": "Removes the plugin's only use of an undocumented Obsidian API, so it can be submitted to the community directory.\n\n**Changed**\n- Dropped the `app.internalPlugins` bridge that kept Obsidian's built-in \"Reveal file in navigation\" working. The plugin now touches only the public workspace API — no `internalPlugins`, no `as any`, no `@ts-ignore`\n- Sidebar membership is decided with `leaf.getRoot() === workspace.leftSplit` instead of the runtime-only `WorkspaceLeaf.containerEl`\n- Typings moved to `obsidian@1.13.1` to match the running app\n\n**Note**\n- Obsidian's own \"Reveal file in navigation\" now quietly does nothing while the takeover is on — it targets a view that is no longer loaded. It will not open a second file list or throw. Use **Folder Nav: Reveal current file in list** instead, and rebind your hotkey to it if you had one on the built-in command\n\n**Install**: download `main.js`, `manifest.json` and `styles.css` below into `<vault>/.obsidian/plugins/folder-nav/`, or use [BRAT](https://github.com/TfTHacker/obsidian42-brat) with `mianfuqu/obsidian-folder-nav`."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0 — Folder colours",
+   "publishedAt": "2026-09-17T10:46:23Z",
+   "prerelease": false,
+   "notes": "Give any folder a colour. Its row is tinted where it sits, and the whole sidebar picks up a wash once you're inside — so you can tell at a glance where you are, which a drill-down list otherwise never shows you.\n\n**Added**\n- Right-click a folder → **Folder colour** to pick from a 12-colour palette\n- Subfolders with no colour of their own inherit the nearest coloured ancestor\n- Settings → Folder Nav → **Folder colours** lists and manages every coloured folder, with a **Background intensity** slider (`0` tints the row only)\n- Colours follow folders through renames, and are cleaned up on delete\n\n**Notes**\n- Tints are translucent layers over your theme's own background — foreground colours are never touched, so text legibility stays your theme's business\n- Also fixes a latent bug where assigning a colour could mutate the plugin's default settings for the rest of the session\n\n**Install**: download `main.js`, `manifest.json` and `styles.css` below into `<vault>/.obsidian/plugins/folder-nav/`, or use [BRAT](https://github.com/TfTHacker/obsidian42-brat) with `mianfuqu/obsidian-folder-nav`."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-09-16T15:56:53Z",
+   "prerelease": false,
+   "notes": "First release.\n\nReplaces the sidebar file tree with drill-down navigation: one folder at a time, with a breadcrumb to walk back up.\n\n**Install**\n1. Download `main.js`, `manifest.json` and `styles.css` below\n2. Put them in `<your-vault>/.obsidian/plugins/folder-nav/`\n3. Enable **Folder Nav** in Settings → Community plugins\n\nOr install with [BRAT](https://github.com/TfTHacker/obsidian42-brat) using `mianfuqu/obsidian-folder-nav`.\n\n**Known limitations**\n- No drag-and-drop to move files, no F2 rename, no multi-select — use the context menu\n- Custom folder order from other plugins isn't reproduced\n- Relies on undocumented Obsidian APIs; the failure mode falls back to the native file list"
+  }
+ ]
+}

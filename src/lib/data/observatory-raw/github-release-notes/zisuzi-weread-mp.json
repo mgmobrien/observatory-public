@@ -1,0 +1,141 @@
+{
+ "repo": "pixelxzen/Zisuzi-Weread-MP",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:32:40Z",
+ "obsidianUpdated": 1792997525000,
+ "releases": [
+  {
+   "tag": "4.8.1",
+   "name": "4.8.1",
+   "publishedAt": "2026-10-26T06:52:05Z",
+   "prerelease": false,
+   "notes": "Release 4.8.1"
+  },
+  {
+   "tag": "4.8.0",
+   "name": "4.8.0",
+   "publishedAt": "2026-10-26T05:11:34Z",
+   "prerelease": false,
+   "notes": "Release 4.8.0"
+  },
+  {
+   "tag": "4.6.3",
+   "name": "4.6.3 · 消掉社区 review 的 Warning",
+   "publishedAt": "2026-10-20T14:09:03Z",
+   "prerelease": false,
+   "notes": "Release 4.6.3"
+  },
+  {
+   "tag": "4.6.2",
+   "name": "4.6.2 · README 英文段 + 走 CI 产出带 attestation 的 release",
+   "publishedAt": "2026-10-20T14:06:24Z",
+   "prerelease": false,
+   "notes": "Release 4.6.2"
+  },
+  {
+   "tag": "4.6.1",
+   "name": "4.6.1 · 一句话安装：插件 + 两个技能包",
+   "publishedAt": "2026-10-20T12:48:20Z",
+   "prerelease": false,
+   "notes": "## 一句话安装\n\n把这句话丢给任意智能体（Hermes / WorkBuddy / Claude Code / Codex / Cursor）：\n\n> 帮我装 Zisuzi-Weread-MP（Obsidian 插件 + 技能包），我的库在 `<你的库路径>`：\n> `curl -fsSL https://cdn.jsdelivr.net/gh/pixelxzen/Zisuzi-Weread-MP@main/install.sh | bash -s -- --vault \"<你的库路径>\"`\n\n或终端直接跑（自动探测你的 Obsidian 库）：\n\n```bash\ncurl -fsSL https://cdn.jsdelivr.net/gh/pixelxzen/Zisuzi-Weread-MP@main/install.sh | bash\n```\n\n## install.sh 装了什么\n\n| 位置 | 内容 |\n|---|---|\n| `<库>/.obsidian/plugins/zisuzi-weread-mp/` | 插件三件套（含版本与体积双校验） |\n| 6 家 agent 的 skills 目录 | `weread-mp-vault`（读归档）+ `weread-mp-monitor`（抓取器） |\n| `<库>/.agent-skills/weread-mp-vault/` | skill 源，新 agent 一句话自装 |\n| `~/.weread-monitor/` | 抓取器运行目录 + config.json（obsidianDir 已指向你的库，accounts 为空） |\n\n多镜像回退：jsDelivr → GitHub raw → ghproxy；取不到 latest 回退 `main`。\n参数：`--vault` / `--tag` / `--outdir` / `--plugin-only` / `--skills-only` / `--no-monitor` / `--dry-run`。\n\n## 两个技能\n\n- **weread-mp-vault**（只读归档）：快速模式 ≈0.1s（只数篇数），完整模式 ≈1s（字数 / 配图 / 占用）；零正则实现，换库重装自动填路径\n- **weread-mp-monitor**（抓取器）：扫码登录 → 增量盯采 → 单号全量历史 → RSS；自带风控节流（列表 ≤8 次/分钟、单页 ≥2.5s、单批 ≤30 篇）\n\n## 脱敏\n\n脚本与技能包不含任何人的用户名、库路径、cookie、API Key：路径一律走 `$HOME`、`config.json` 或环境变量（`WEREAD_OBS` / `WEREAD_SUMMARY_DIR` / `WEREAD_PLUGIN_DATA`）。plist 模板用 `__USER__` 占位，由 `scripts/install-launchd.sh` 渲染。\n\n## 验证\n\n隔离 HOME + 临时 vault 全流程跑通：插件 4.6.1 落地、6 家 skills 各 2 个技能、config.json 路径正确、占位符零残留；python/node/bash/plist 语法检查全过；`npm test` 26 条全过。"
+  },
+  {
+   "tag": "4.6.0",
+   "name": "4.6.0 · 一键把归档库能力装成 6 家 agent 的技能",
+   "publishedAt": "2026-10-20T12:08:31Z",
+   "prerelease": false,
+   "notes": "## 新功能：技能包安装器\n\n设置页 → **技能包** → 「一键安装到全部」，把 `weread-mp-vault` 这份 `SKILL.md` 写到：\n\n| Agent | 位置 |\n|---|---|\n| Hermes | `~/.hermes/skills/weread-mp-vault/` |\n| WorkBuddy | `~/.workbuddy/skills/weread-mp-vault/` |\n| Claude Code | `~/.claude/skills/weread-mp-vault/` |\n| Codex CLI | `~/.codex/skills/weread-mp-vault/` |\n| Gemini CLI | `~/.gemini/skills/weread-mp-vault/` |\n| Cursor | `~/.cursor/skills/weread-mp-vault/` |\n\n同一份内容，库路径按当前 vault 自动填充（换库重装一次即可）。\n\n装好后在任意 agent 里说：\n\n- 「统计我的公众号归档」→ 每号篇数 + 最近更新\n- 「哪个号还差几篇没归档」→ 读 data.json 与文件比对缺口\n- 「本周收了哪些号的文章」→ 按 published 汇总\n- 「找一下讲 Codex 的那篇」→ 全文检索\n\n## 让 agent 自己装\n\n插件同时在库里写了一份源：`<vault>/.agent-skills/weread-mp-vault/`。对任意 agent 说：\n\n> 把这个目录复制到你的 skills 目录，然后读一下 SKILL.md：`<vault>/.agent-skills/weread-mp-vault`\n\n## 其他\n\n- 单独「只装到 WorkBuddy」按钮\n- 「全部卸载」只删本 skill 自己的目录，不碰别的技能\n- 新增 5 条单测（frontmatter / 路径注入 / 四任务 / metadata / 目标齐全），`npm test` 26 条全过\n- 已实测写入 6 家目录，各 4794 B"
+  },
+  {
+   "tag": "4.5.3",
+   "name": "4.5.3 · 本地 Agent 增加 CodeBuddy/WorkBuddy 内核预设",
+   "publishedAt": "2026-10-20T11:48:02Z",
+   "prerelease": false,
+   "notes": "## 新增\n\n- 本地 Agent 预设新增 **CodeBuddy / WorkBuddy 内核**：`codebuddy -p \"{prompt}\" --output-format text`\n  首次使用前需在终端跑一次 `codebuddy` 完成 `/login`（它读 `~/.codebuddy`）。\n\n## 关于直接调 WorkBuddy.app\n\n实测不可行，三个证据：\n\n1. `WorkBuddy.app/Contents/Resources/app.asar.unpacked/cli/bin/codebuddy` 需要 `../dist/codebuddy`，dist 在 `app.asar` 内未解包 → 直接跑报 `MODULE_NOT_FOUND`；\n2. 包内唯一的 `--headless` 是 Chrome 截图参数，不是 agent CLI；\n3. 程序化入口只有 deep link（`workbuddy://automation/run?…`、`workbuddy://chat/…`），作用是打开已有会话/触发自动化，拿不回输出。\n\n## 可行路径\n\n- **WorkBuddy 读库**：装 `~/.workbuddy/skills/weread-mp-vault/SKILL.md` 后可直接问「统计我的公众号归档」「哪个号还差几篇」。只读。\n- **插件调 CLI**：选上面的新预设。\n\n## 顺带\n\nREADME 新增「接本地智能体」整节，并列明各预设命令。"
+  },
+  {
+   "tag": "4.5.2",
+   "name": "4.5.2 · 归档全部历史能真正跑完（单批上限 / 待抓 的关系澄清）",
+   "publishedAt": "2026-10-20T10:29:22Z",
+   "prerelease": false,
+   "notes": "## 修的是「点了归档全部历史，却永远剩十几篇待抓」\n\n用户反馈：单批上限 30 篇，48 篇的号跑完显示 `48/48 · 100%`，但只有 30 篇有笔记，其余全是「待抓」，再点也跑不完。查下来是两个 bug 叠加。\n\n### 先把概念说清\n\n| 名词 | 含义 |\n|---|---|\n| **单批上限**（默认 30 篇） | 本次运行**最多下载多少篇正文**。不标记、不改状态，只是「这一轮到此为止」 |\n| **待抓** | 该文章**已发现在列表里，但本地还没有对应笔记文件** |\n\n所以「剩下 18 篇变待抓」的准确说法是：**它们本来就是待抓，只是这一批轮到它们的额度用完了**。\n\n### Bug 1：判「已存在」在下载之后，且不补登索引 → 永久卡住\n\n旧流程：先抓正文 HTML（还要下图片）→ 再判笔记文件是否已存在 → 存在就返回 `exists`，**但不写归档索引**。\n\n后果：\n- 每批都要把这些「文件在、索引无」的篇目重新下载一遍正文（48 篇的号一次白抓 28 篇，既慢又容易撞风控）；\n- 它们下一批仍然是 `pending`，继续吃满 30 个名额 —— 每批只有个位数净推进，**看起来永远跑不完**。\n\n**现在**：路径在发任何网络请求之前算好，命中就补登索引并返回，零网络开销。任务表构造时也按「统一路径是否真的存在」判已完成（文件才是唯一事实来源），顺手修掉历史遗留的幽灵 pending。\n\n### Bug 2：收尾进度用全号篇数冒充，显示 `48/48 100%`\n\n旧代码收尾时 `done/total` 都填 `items.length`（全号篇数），于是 30 篇的批次显示成 48/48 100%，用户以为全跑完。\n\n**现在**：\n- 进度条 = **本批**处理量（`N / N` + 百分比）\n- 下面单独一行 = **全号**库存：`这个号共 48 篇 · 已归档 30 · 未归档 18`\n- 收尾文案：`本批完成 · 新归档 X · 已存在 Y · 失败 Z ｜ 这个号共 48 篇 · 已归档 30 · 未归档 18`\n\n### 新增：把整个号跑完的两条路\n\n1. **`继续下一批（还有 N 篇）`** 按钮 —— 跑完一批后出现在窗口底部，点一下接着跑，不用关窗重开；\n2. **`连续跑`** 开关 —— 每批间隔 10 分钟自动接着跑，直到该号全部归档（默认关；几百篇的大号才需要）。\n\n明细里每行的状态流转不变：`待抓` → `抓取中` → `已归档 / 已存在 / 失败`；`失败` 仍有独立的「重试 N 篇」。\n\n### 顺带的文案修正\n\n「单批上限」下面的说明从「建议 ≤30 篇，跑完隔 10 分钟再下一批」改成：\n\n> 这一批最多「下载」多少篇。超过的部分不会被标记失败，只是留着仍是「待抓」，再点一次或点「继续下一批」就能接着跑。\n\n### 验证\n\n- `npx tsc -noEmit` 零错误；`npm test` 21 条全过\n- 构建产物里确认存在 `继续下一批`、`连续跑`、`本批完成` 等新文案与 `wmc-bf-next` 类名\n- 本地库与构建产物 md5 一致\n\n> 说明：这个版本的端到端效果（真跑一批 → 点继续 → 剩余清零）需要你在 Obsidian 里点一次归档才能最终确认，我这边只能验到类型、单测与构建层面。"
+  },
+  {
+   "tag": "4.5.1",
+   "name": "4.5.1 · 单号历史能一路下拉到最早一篇",
+   "publishedAt": "2026-10-20T09:23:57Z",
+   "prerelease": false,
+   "notes": "## 修的是「只加载 20 篇就显示已经到底了」\n\n用户反馈：孙可可keke 这个号怎么也滚不到 2019 年最早那篇。查下来是两个独立的 bug，都用真实接口数据验证过。\n\n### 实测数据（同一份有效 cookie）\n\n| offset | 返回条数 | 日期范围 |\n|---|---|---|\n| 0 | 20 | 2026-10-14 ~ 2026-07-12 |\n| 20 | **19** | 2026-07-10 ~ 2025-06-19 |\n| 40 | **9** | 2025-06-18 ~ **2019-01-04**（最早） |\n| 60 | **0** | 到底 |\n\n### Bug 1：「少于 20 条」被当成最后一页\n\n服务端每页 20 个槽位，但会因过滤少返回（一天内见过 20 / 19 / 9 三种页长）。旧代码 `if (items.length < 20) accountDone = true` 在第二页就封底，剩下 9 篇（2025-06-18 往前到 2019-01-04）永远拉不到。\n\n**现在**：只有服务端返回 **0 条**才判到底。\n\n### Bug 2：offset 按返回条数累加，会重复\n\n旧代码 `offset += items.length`：20 → 39。而 `offset=39` 实测返回的首条正是上一页最后那条（2025-06-19），重复一条、后续页全歪。\n\n**现在**：offset 固定按 20 槽位推进（20 → 40 → 60）。\n\n### Bug 3（顺手发现的）：翻太急会把会话打成 -2012\n\n修复验证时我自己踩到：1 分钟内打 10 次列表请求，整个账号变成 `-2012 登录超时`，连书架和用户信息都读不出——表现像「登录彻底坏了」，用户会去重扫码，越弄越乱。\n\n**现在**：翻页节流，单页 ≥2.5 秒、每分钟 ≤8 次；超了自动等一轮并提示「翻页太快」。\n\n### 现在的体验\n\n左侧点中某个号 → 往下滚自动续拉 → 一直滚到该号最早一篇，底部显示：\n\n```\n已经到底了 · 共 48 篇 · 最早 2019-01-04\n```\n\n这一行只在服务端真的返回空页后出现，不再靠「条数少于 20」猜。\n\n### 工程加固\n\n- 分页逻辑抽到 `src/core/paging.ts`，不依赖 Obsidian，可单测\n- 新增 `tests/paging.test.mjs` 6 条回归测试，把「19 条不算到底」「offset 不按条数累加」两条铁律锁住（`npm test` 共 21 条全过）\n- 老库升级时一次性清理被错误标记的「到底」状态与错位 offset（`state.v451`），否则老用户还会卡在旧的封底状态\n\n### 升级后\n\n重载插件即可。第一次进某个号，插件会用「已缓存的篇数」推断下一页起点，不会重复拉第一页。\n\n> 注意：如果你刚刚因为密集翻页被提示 `-2012 登录超时`，那不是登录坏了——等几分钟，或在手机微信读书 App 打开一次任一公众号文章后回来重试。"
+  },
+  {
+   "tag": "4.5.0",
+   "name": "4.5.0 · 风控预算与冷却：不再把账号跑成 -2041",
+   "publishedAt": "2026-10-20T08:03:48Z",
+   "prerelease": false,
+   "notes": "## 这次修的是「加载不出文章」的根因\n\n上一版把「退出登录」修好了，但用户仍然会遇到列表为空、提示 `-2041` / `-2012`。根因不在登录：**微信读书对「公众号文章列表」这个私有接口有账号级限流，而插件当时没有任何事前防护，还会把风控码一律提示成「登录过期，去重新扫码」——扫码换不来接口权限，只会把风控撞得更重。**\n\n### 新增：三道风控闸\n\n| 层 | 机制 |\n|---|---|\n| 事前 | **每日请求预算**：列表 / 正文分开计数，额度 = 已选号数 × 20，超了直接停手并说明是额度问题 |\n| 事中 | **冷却 + 指数退避**：`-2041` 首次冷却 60 分钟，再撞 120 / 240 / 480 分钟封顶；抓到一次正常列表自动清零 |\n| 事后 | 命中 `-2010/-2012/-2041` **立即停手、不重试**，并自动暂停自动更新 |\n\n冷却期内点刷新、开自动更新、打开设置页自动探测，全部短路——避免「每小时试一次 = 每小时再撞一次」。\n\n### 文案：不再把 -2041 说成登录问题\n\n- `-2041` → 「公众号接口受账号限制，登录本身有效，重扫码没用；用手机微信读书 App 打开任一公众号文章（有滑动验证就划一下），或等 24 小时」\n- `-2012` / `-2010` → 才是登录失效，提示退出重扫\n- 设置页顶部新增一条常驻结论（`.wmc-health`）：只回答「现在能不能抓、下一步点哪」\n\n### 默认节奏改为安全值（一次性迁移）\n\n`30 分钟 / 每轮 8 篇` → **`240 分钟 / 每轮 3 篇`**。社区实测安全线约「10 个公众号 × 每天 2 次 ≈ 20 次列表请求/天」，旧默认在 3 个号时每天上百次请求，正是 `-2041` 的主因。升级只迁移一次，之后可在设置页自行调整。\n\n### 顺带修掉的退出登录残留问题\n\n- 关登录窗口 → 全量按域名删 `weread` cookie → 清站点存储 → `flushStore` 落盘\n- 用清空后的会话**真的请求一次服务端**，回 `-2010 用户不存在` 才判定干净（设置页保留实证行）\n- 新增 `sessionOptOut`：主动登出后，`autoDetectSession` 与 HTTP 兜底都不许再把浏览器会话里的旧登录态捞回来（否则重启 Obsidian 会自动登录回去）\n\n### 升级后你会看到\n\n- 设置页顶部多一条状态结论：「一切正常…今日已用：列表 3/60 · 正文 1/60」\n- 「盯采节奏」里的轮询间隔自动变成 240\n- 状态栏在被限时显示「⏸ 风控冷却 N 分钟（-2041）」\n\n### 诚实边界\n\n预算数字（号数 × 20）是按社区长期实测倒推的经验值，微信读书没有公开配额。若想更稳，减少盯的号比调任何参数都有效。\n\n---\n\nREADME 已新增「加载不出文章？先对号入座」「抓取节奏与风控红线」「更新记录」三节（中英双份）。"
+  },
+  {
+   "tag": "4.4.4",
+   "name": "4.4.4",
+   "publishedAt": "2026-10-18T17:29:37Z",
+   "prerelease": false,
+   "notes": "## 4.4.4 — 登录态判定升级为「格式 + 接口」双判\n\n### 修了什么\n\nv4.4.3 及以前，`checkCookie()` 只检查必需字段**在不在**，不看**值有没有**。于是下面这种坏 cookie 会被判为「已登录」：\n\n```\nwr_vid=5617686; wr_skey=…; wr_rt=…; wr_gid=…   ← 四项齐全\nwr_localvid=; wr_name=; wr_avatar=; wr_gender=  ← 值全空\n```\n\n表现：设置页/信息卡显示正常，一键同步立刻报 `-2012 登录超时`，用户被推去反复扫码也修不好。\n\n### 改法\n\n1. `checkCookie()` 返回值扩展为 `{ ok, missing, empty }`：字段存在但值为空计入 `empty`，同样判不完整。\n2. 新增 `verifyCookieLive()`：保存 cookie 与扫码完成后，用**真实列表接口**再验一次，结果写进登录状态并用人话提示（`登录态已失效，重新扫码即可` / `公众号接口对该账号受限 (-2041)` / `正常`）。\n3. `probeAccess()` 的提示区分「缺字段」与「值为空」，后者直接建议重扫。\n4. `saveAll()` 的「坏 cookie 不覆盖好 cookie」防护随判据收紧自动生效。\n5. 测试新增 3 条回归用例：全空值、缺值/缺键分离、值含 `=` 号。\n\n### 升级后注意\n\n- 已存在的坏 cookie **不会**被自动修复：升级后插件会把「为什么必须重扫」明确写在状态区，重扫一次即可。\n- 探针只在保存 cookie / 扫码完成时触发，不进每轮盯采，不会增加风控压力。\n\n详见 `docs/REVIEW-4.4.4.md`。"
+  },
+  {
+   "tag": "4.4.3",
+   "name": "4.4.3",
+   "publishedAt": "2026-10-18T07:33:46Z",
+   "prerelease": false,
+   "notes": "Release 4.4.3"
+  },
+  {
+   "tag": "4.4.2",
+   "name": "4.4.2",
+   "publishedAt": "2026-10-18T07:31:18Z",
+   "prerelease": false,
+   "notes": "Release 4.4.2"
+  },
+  {
+   "tag": "4.4.0",
+   "name": "4.4.0 · 类型安全（扫描器警告清零）",
+   "publishedAt": "2026-10-17T18:19:10Z",
+   "prerelease": false,
+   "notes": "## 4.4.0\n\n纯内部质量改动，功能与 4.3.2 完全一致。\n\n- 新增类型桥接层，把 Electron / webview / CDP / JSON 四类 any 源头统一收口\n- 社区扫描器三类警告全部清零：no-unsafe-member-access 108→0、no-unsafe-call 33→0、no-unsafe-argument 18→0\n- 本地加 eslint 配置对齐社区规则，之后本地即可自检\n- 无新增类型断言（22 → 22）\n\n安装/升级方式不变。"
+  },
+  {
+   "tag": "4.3.2",
+   "name": "4.3.2 · 关于区头像 + 小红书",
+   "publishedAt": "2026-10-17T17:40:51Z",
+   "prerelease": false,
+   "notes": "## 4.3.2\n\n### 关于\n- 头像换为正确版本（192px webp，内嵌 base64，随插件分发不丢图）\n- 新增小红书链接（GitHub / 小红书 / 问题反馈 / 更新日志）\n\n### 设置页（4.3.0）\n- 26 处 `new Setting()` 全部改为手写 DOM：标签左、控件右、说明在下\n- 自绘开关（40×23，品牌紫）、双数字输入组、下拉、多行文本\n- 修复：设置页容器不在 token 作用域导致颜色全部退回继承\n\n### 归档弹窗（4.1.0）\n- 逐篇流式渲染（不再等整批跑完才显示）\n- 库存概览：共发现 / 已归档 / 未归档\n\n### 抓取节奏（安全默认）\n- 列表 1.2s / 正文 2.5s；每 15 篇休 60s；单批建议 ≤30 篇\n- 命中风控码立即停止且不重试"
+  },
+  {
+   "tag": "4.0.3",
+   "name": "4.0.3",
+   "publishedAt": "2026-10-17T16:16:38Z",
+   "prerelease": false,
+   "notes": "Declare minAppVersion 1.9.0 to match the WorkspaceLeaf.revealLeaf Promise signature."
+  },
+  {
+   "tag": "4.0.2",
+   "name": "4.0.2",
+   "publishedAt": "2026-10-17T16:12:06Z",
+   "prerelease": false,
+   "notes": "Community directory compliance: replaced static style assignments with setCssStyles, removed heading elements, declared minAppVersion 1.6.0, added standard GPL-3.0 license text."
+  },
+  {
+   "tag": "4.0.1",
+   "name": "4.0.1",
+   "publishedAt": "2026-10-17T16:09:18Z",
+   "prerelease": false,
+   "notes": "Directory compliance: English description (Community Directory requires all listing text in English). No functional change."
+  },
+  {
+   "tag": "4.0.0",
+   "name": "4.0.0",
+   "publishedAt": "2026-10-17T15:57:14Z",
+   "prerelease": false,
+   "notes": "首个公开发布版。\n\n**登录**\n- 插件内嵌登录窗口，微信扫一下即可，无需手工复制 Cookie\n- 登录成功后自动关闭窗口，并自动换出官方 API Key、拉取头像昵称、同步书架、实测列表可用性\n\n**抓取**\n- 读取书架里订阅的公众号，支持搜索与勾选\n- 自动盯采：新文章按设定间隔自动落盘\n- 单号全量归档：逐篇显示状态，失败可单独重试\n- 图片下载到本地 assets（路径加尖括号，中文名不出错）；音视频解析直链并用原生播放器嵌入\n\n**界面**\n- 左侧常驻公众号导航 + 四种布局（卡片 / 瀑布流 / 列表 / 纯标题）\n- 进度条、倒计时、骨架屏、逐篇状态列表\n\n**可选**\n- AI 处理：接任意 OpenAI 兼容端点，对单篇做摘要 / 提炼金句 / 写评论，结果可写回笔记（默认关闭）\n- 本地 Agent：调用本机 CLI（Hermes / Claude Code / Codex / Kimi / Gemini / Cursor）（默认关闭）\n\n**抓取节奏**\n列表 1.2s / 正文 2.5s，每 15 篇休息 60s；命中风控码立即停止且不重试。\n\n**隐私**\n直连你自己的微信读书账号，不经第三方服务器中转；无遥测。"
+  }
+ ]
+}

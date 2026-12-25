@@ -1,0 +1,99 @@
+{
+ "repo": "amato21/nldates-revived",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1795223088000,
+ "releases": [
+  {
+   "tag": "0.9.92",
+   "name": "0.9.92 — Fix: revert 0.9.91's minAppVersion violations",
+   "publishedAt": "2026-11-21T01:04:48Z",
+   "prerelease": false,
+   "notes": "0.9.91 failed Obsidian's automated plugin-review check with a hard error (not just a warning): it referenced two Obsidian APIs newer than this plugin's declared `minAppVersion` (`getLanguage()` and `ButtonComponent.setDestructive()`), even though both were behind a runtime guard with a working fallback — the review check doesn't recognize that as safe.\n\n### Fixed\n- Reverted both back to how they worked before 0.9.91: `localStorage.getItem(\"language\")` for UI-language detection, and the deprecated-but-functional `ButtonComponent.setWarning()`. Raising `minAppVersion` to cover the newer APIs would cut off every older Obsidian install just to silence a cosmetic recommendation — not worth it.\n- 0.9.91's other fixes (moment devDependency bump, unhandled-promise fix, typed error-stack-trace access) are unaffected and kept.\n\n### Known limitations\n- The date autosuggest doesn't trigger inside Obsidian's visual Properties panel for frontmatter (no public API exists for that). Workaround: Settings → Editor → \"Properties in document\" → Source.\n\nFull changelog: https://github.com/Amato21/nldates-revived/blob/master/CHANGELOG.md#0992---2026-11-19"
+  },
+  {
+   "tag": "0.9.91",
+   "name": "0.9.91 — Address Obsidian plugin-review scan findings",
+   "publishedAt": "2026-11-18T23:23:42Z",
+   "prerelease": false,
+   "notes": "Patch release fixing issues flagged by an Obsidian community-plugin review scan against 0.9.9.\n\n### Fixed\n- The automatic UI-language detection added in 0.9.9 read Obsidian's interface language via `localStorage.getItem(\"language\")`. Switched to Obsidian's own official `getLanguage()` API instead (added in Obsidian 1.8.7), with a graceful fallback to `moment.locale()` on older Obsidian versions.\n- Replaced the deprecated `ButtonComponent.setWarning()` in the history-manager modal with `setDestructive()` where available.\n- Fixed an unhandled-promise warning and an untyped-call warning, both cosmetic/code-quality, no behavior change.\n\n### Changed\n- Bumped the `moment` devDependency to 2.31.0, clearing a flagged vulnerability advisory. This only ever affected the dev/build environment — the shipped plugin always uses Obsidian's own bundled `window.moment` at runtime, never a bundled copy of the library.\n\nFull changelog: https://github.com/Amato21/nldates-revived/blob/master/CHANGELOG.md#0991---2026-11-17"
+  },
+  {
+   "tag": "0.9.9",
+   "name": "0.9.9 — Automatic UI language detection, plus two parsing fixes",
+   "publishedAt": "2026-11-17T23:04:06Z",
+   "prerelease": false,
+   "notes": "### Added\n- The plugin's own interface — settings tab, command palette entries, Date Picker & history-manager popups, and format-validation error messages — now automatically matches Obsidian's own interface language, no toggle needed. Covers all 12 languages already supported for parsing (English, French, Spanish, Italian, German, Portuguese, Dutch, Russian, Ukrainian, Japanese, Chinese (Traditional), Korean). This is independent from the existing **Language settings**, which still control what the *parser* understands as input. Suggested by [@merlinuwe](https://github.com/merlinuwe) in #61.\n\n### Fixed\n- `@next week` (and its resolved-date preview) ignored the configured **Week format** setting via the autosuggest. Thanks to [@MarcoBarna](https://github.com/MarcoBarna) for reporting and diagnosing it in #59!\n- Ambiguous day-first numeric dates (e.g. `@9.10.2026`, October 9th) resolved to the wrong date (September 10th) in French, Spanish, German, Portuguese, and Dutch. Thanks to [@mhmmi](https://github.com/mhmmi) for reporting it in #60!\n\n### Documentation\n- Added a working German calendar-week date-format example to the README, shared by [@merlinuwe](https://github.com/merlinuwe).\n\nFull changelog: https://github.com/Amato21/nldates-revived/blob/master/CHANGELOG.md#099---2026-11-17"
+  },
+  {
+   "tag": "0.9.85",
+   "name": "0.9.85 — Fix: date+time separator, chrono-node update",
+   "publishedAt": "2026-09-03T21:54:24Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- Any date+time result with a time component (`@now`, `@in 20 minutes`, `@tomorrow at 3pm`, and the parse command's replace mode) joined the date and time with a hardcoded space instead of the configured **Separator** setting. Thanks to [@codey-badger](https://github.com/codey-badger) for spotting and reporting it in #56!\n\n### Changed\n- Updated `chrono-node` from 2.9.1 to 2.10.1: French month name abbreviations and accented variants, new Italian relative-time and timezone-offset support, casual-time meridiem preservation for German/French/Italian, a Ukrainian regex fix, Chinese past-tense relative expressions, and a UTC-based DST fix. No breaking changes.\n\nFull changelog: https://github.com/Amato21/nldates-revived/blob/master/CHANGELOG.md#0985---2026-08-27"
+  },
+  {
+   "tag": "0.9.81",
+   "name": "0.9.81 — Fix: minAppVersion mismatch (history manager delete button)",
+   "publishedAt": "2026-08-02T21:39:46Z",
+   "prerelease": false,
+   "notes": "Patch release. 0.9.8 declared `minAppVersion: \"1.0.0\"`, but the history manager's delete button (Settings → Smart suggestions → Manage history) uses `ButtonComponent.setIcon()`/`.setTooltip()`, both introduced in Obsidian **1.1.0**. On Obsidian 1.0.x those calls would throw. Caught via the `obsidianmd/no-unsupported-api` check — present since 0.9.71, when the history manager was added.\n\n### Fixed\n- `manifest.json` now correctly declares `minAppVersion: \"1.1.0\"`, matching what's actually used. Only affects installs on Obsidian 1.0.x (essentially none at this point); 0.9.8's other features (periodic-note formats, Korean support, autosuggest preview, the Date Picker fix) are unaffected and unchanged.\n\nFull changelog: https://github.com/Amato21/nldates-revived/blob/master/CHANGELOG.md#0981---2026-08-02"
+  },
+  {
+   "tag": "0.9.8",
+   "name": "0.9.8 — Periodic notes, Korean support, and a simpler Date Picker",
+   "publishedAt": "2026-08-01T17:04:50Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Periodic-note formats**: optional Week/Month/Quarter/Year formats (Settings → Periodic notes), each disabled by default. When set, an expression that resolves to a whole period instead of a single day — `@next week`, `@this quarter`, `@Q3`, `@Q3 2026`, `@2026-W02` — uses that format (e.g. `GGGG-[W]WW`, `YYYY-[Q]Q`) instead of the daily Date format, for linking to weekly/monthly/quarterly/yearly notes (works well with the Periodic Notes plugin). Recognized in all 12 supported languages. Closes #49.\n- **Korean support** (partial): today/tomorrow/yesterday, weekdays, this/next/last prefixes, and relative expressions (`3일 후`, `2주 전`). Vocabulary based on CreamNuts' nldates-obsidian-korean (MIT), with thanks.\n- Autosuggest now shows a live preview of the resolved date/time next to each suggestion, so you can see what will actually be inserted before picking one.\n\n### Fixed\n- Date Picker: picking a date via the calendar grid or a quick-select button always inserted `12:00` as the time, regardless of what was actually selected.\n- Dutch: `next`/`last` were missing the neuter grammatical forms (\"volgend\"/\"vorig\") needed before \"jaar\" and the new \"kwartaal\".\n\n### Changed\n- Date Picker no longer deals with time at all — it's a date picker. Picking a date always produces a plain date now, even when typing a phrase that includes a time. Use \"Insert the current date and time\" or the autosuggest for anything that needs a time.\n\nFull changelog: https://github.com/Amato21/nldates-revived/blob/master/CHANGELOG.md#098---2026-08-01"
+  },
+  {
+   "tag": "0.9.71",
+   "name": "Natural Language Dates (Revived) v0.9.71",
+   "publishedAt": "2026-07-17T14:09:38Z",
+   "prerelease": false,
+   "notes": "## 0.9.71\n\nTypo tolerance, fine-grained history management, and a batch of bug fixes.\n\n### Added\n- **Typo-tolerant autosuggest:** a small mistake (a wrong, missing, or transposed letter) typing today/tomorrow/yesterday, a weekday, or a history/context suggestion no longer returns an empty suggestion list. Verified across every Latin- and Cyrillic-script supported language.\n- **Manage history:** Settings → Smart suggestions → Manage history lets you view your suggestion history and remove individual entries, or clear it entirely.\n\n### Fixed\n- `@today in 3 minutes` (and its translations, e.g. `@aujourd'hui dans 3 minutes`) resolved to the right date but the *current* time instead of +3 minutes.\n- A batch of smaller bugs found in a full codebase audit: crashes on empty-line parsing, silently-wiped corrupted history files, wrong month on ordinal dates (`@15th`), missing \"now\" detection for Italian/Chinese, broken failure notifications, a Chinese autosuggest regex bug, garbled \"Time:\" suggestions in several languages, an empty trigger-phrase edge case, a Date Picker self-overwrite bug, cursor misplacement after parsing, and inconsistent capitalization in history/context suggestions.\n- Shift+select (\"keep as alias\") now preserves the casing you actually typed instead of always using the dictionary's casing.\n\n### Changed\n- History suggestions are now ranked by frequency weighted by recency (30-day half-life) instead of raw lifetime count, so old favorites fade if you stop using them. Existing history files migrate automatically.\n\n### Known limitations\n- Combining a day keyword with a relative time (`@today in 3 minutes`) doesn't advance the time in Portuguese, Japanese, or Chinese yet — tracked in [#40](https://github.com/Amato21/nldates-revived/issues/40). Standalone `@in 3 minutes` already works in every language.\n\n### Installation\nSearch for \"Natural Language Dates (Revived)\" in Obsidian's Community Plugins browser and install directly. Existing users just need to update via Obsidian's settings."
+  },
+  {
+   "tag": "0.9.7",
+   "name": "Natural Language Dates (Revived) v0.9.7",
+   "publishedAt": "2026-07-17T08:20:40Z",
+   "prerelease": false,
+   "notes": "## 0.9.7\n\nBug fix release.\n\n### Fixes\n- Fixed `@now`, `@in 20 minutes`, and other expressions relative to the current instant getting cached for a whole day, causing repeated calls to return the same stale timestamp instead of a fresh one. Thanks to @raeglan for the detailed report! ([#28](https://github.com/Amato21/nldates-revived/issues/28))\n- Removed leftover ES5 transpilation helpers (`__awaiter`, `__generator`, `__spreadArray`) from the build output by targeting ES2020, as flagged by Obsidian's plugin review dashboard. ([#27](https://github.com/Amato21/nldates-revived/pull/27))\n\n### Installation\nSearch for \"Natural Language Dates (Revived)\" in Obsidian's Community Plugins browser and install directly. Existing users just need to update via Obsidian's settings."
+  },
+  {
+   "tag": "0.9.6",
+   "name": "Natural Language Dates (Revived) v0.9.6",
+   "publishedAt": "2026-07-11T11:03:09Z",
+   "prerelease": false,
+   "notes": "## 0.9.6\n\nMaintenance release addressing Obsidian plugin review requirements.\n\n### Fixes\n- Removed a regex lookbehind that isn't supported on iOS/Safari before 16.4, which could break date detection on older devices.\n- Replaced runtime `<style>` element injection in the date picker with a proper `styles.css` file, per Obsidian's plugin guidelines.\n- Fixed dark-mode/theme detection to use `activeDocument` for compatibility with pop-out windows.\n\n### Installation\nInstall via BRAT, or download `main.js`, `manifest.json`, and `styles.css` from this release and install manually."
+  },
+  {
+   "tag": "0.9.5",
+   "name": "Natural Language Dates (Revived) v0.9.5",
+   "publishedAt": "2026-07-11T10:34:03Z",
+   "prerelease": false,
+   "notes": "## 0.9.5\n\nMajor reliability and language-support update, plus fixes required for Obsidian community plugin review.\n\n### Language support\n- Added Chinese support (both Traditional and Simplified script), Russian, and Ukrainian.\n- Added Portuguese and Spanish suffix-style \"ago\" expressions (e.g. \"3 dias atrás\" / \"3 días atrás\"), alongside the existing prefix forms (\"há 3 dias\" / \"hace 3 días\").\n- Fixed a range of silent-fallback parsing bugs across languages, where unrecognized input used to quietly resolve to \"now\" instead of parsing correctly or failing loudly.\n\n### Reliability\n- Refactored the core date parser into clearly separated, independently testable stages.\n- Fixed several autosuggest bugs (case sensitivity, suggestion text reconstruction for languages without spaces between numbers and units).\n- Significantly expanded automated test coverage across the codebase to catch regressions earlier.\n\n### Obsidian plugin review compliance\n- Removed a regex lookbehind that isn't supported on iOS/Safari before 16.4.\n- Replaced runtime `<style>` element injection with a proper `styles.css` file, per Obsidian's plugin guidelines.\n- Fixed dark-mode/theme detection to use `activeDocument` for compatibility with pop-out windows.\n\n### Installation\nInstall via BRAT, or download `main.js`, `manifest.json`, and `styles.css` from this release and install manually."
+  },
+  {
+   "tag": "0.9.0",
+   "name": "Natural Language Dates (Revived) v0.9.0",
+   "publishedAt": "2026-01-05T17:54:53Z",
+   "prerelease": false,
+   "notes": "## Advanced Multilingual Support\n\nThis release introduces comprehensive multilingual support and intelligent contextual suggestions.\n\n### New Features\n\n**Complete Multilingual Engine**\n- Full support for 8 languages: English, French, German, Japanese, Dutch, Portuguese, Spanish, and Italian\n- Each language uses native words and units\n- All time units (minutes, hours, days, weeks, months, years) are fully translated\n- All weekdays are recognized in all languages\n- Dynamic regex generation from translations\n\n**Advanced Relative Dates**\n- Combined durations: `@in 2 weeks and 3 days`, `@dans 2 semaines et 3 jours`\n- Weekday with time: `@next Monday at 3pm`, `@prochain lundi à 15h`\n- Date ranges: `@from Monday to Friday`, `@de lundi à vendredi`\n- Week ranges: `@next week` (returns all days of the week)\n\n**Smart Contextual Suggestions**\n- History-based suggestions: learns from your frequently used date patterns\n- Context-aware detection: automatically detects dates in your current document (within ±10 lines)\n- Multi-language context detection: works with all enabled languages\n- Optimized performance: only analyzes the current document for fast suggestions\n- All smart features can be toggled individually in settings\n\n### Examples\n\n- `@today` → `[[2024-12-30]]`\n- `@in 20 minutes` → `[[2024-12-30]] 23:50`\n- `@in 2 weeks and 3 days` → `[[2025-01-22]]`\n- `@next Monday at 3pm` → `[[2025-01-06]] 15:00`\n- `@from Monday to Friday` → Lists all dates in the range\n- `@next week` → Lists all days of next week\n\n### Technical Improvements\n\n- Modular architecture with specialized components\n- Structured logging system\n- Improved error handling\n- Performance optimizations\n- Comprehensive test coverage\n\n### Installation\n\nInstall via BRAT:\n1. Install BRAT from Community Plugins\n2. Add Beta Plugin: `https://github.com/Amato21/nldates-obsidian-revived`\n\nOr download the release files (`main.js` and `manifest.json`) and install manually.\n\n---\n\n**Full Changelog**: See commit history for detailed changes."
+  },
+  {
+   "tag": "0.8.0",
+   "name": "v0.8.0 - Multilingual Support, Smart Time & Hybrid Links 🌍",
+   "publishedAt": "2025-12-30T23:04:08Z",
+   "prerelease": false,
+   "notes": "## 🚀 The \"Revived\" Update!\n\nThis release brings the plugin back to life with major improvements, a modern parsing engine, and true multilingual support.\n\n### ✨ New Features\n* **🌍 Multilingual Support:** Dates are now understood in **English, French, German, Japanese, Dutch, and Portuguese**!\n    * *Big thanks to **@RensOliemans** for the foundational work on this feature.*\n    * *Examples:* `@demain`, `@dans 20 minutes`, `@Lundi prochain`, `@next friday`.\n* **🧠 Smart Time Parsing:** The plugin now intelligently detects if you included a time in your sentence.\n* **🔗 Hybrid Links (New Format):**\n    * Before: `[[2024-12-30 23:45]]` (Created a messy note).\n    * **Now:** `[[2024-12-30]] 23:45`.\n    * The link points to your **Daily Note** (Date), while the **Time** is displayed clearly as text next to it.\n\n### 🐛 Fixes & Improvements\n* **Fixed Command Palette:** Commands like \"Parse natural language date\" now work correctly with selected text (no more silent failures!).\n* **Modern Engine:** Updated to the latest `chrono-node` version for better accuracy.\n* **Build System:** Fixed compilation issues for newer Node versions.\n\n### 📦 How to Install\n1.  Install the **BRAT** plugin in Obsidian.\n2.  Add a beta plugin with this URL: `https://github.com/Amato21/nldates-obsidian-revived`\n3.  Check for updates and enjoy!"
+  },
+  {
+   "tag": "0.6.2",
+   "name": "0.6.2 Multilingual Support",
+   "publishedAt": "2025-12-30T21:51:29Z",
+   "prerelease": true,
+   "notes": "Added support for FR, JA, DE, NL, PT"
+  }
+ ]
+}

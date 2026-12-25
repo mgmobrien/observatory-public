@@ -1,0 +1,673 @@
+{
+ "repo": "arias007/obsidian-mobile-pdf-exporter",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1790031855000,
+ "releases": [
+  {
+   "tag": "0.8.5",
+   "name": "0.8.5",
+   "publishedAt": "2026-09-21T23:04:15Z",
+   "prerelease": false,
+   "notes": "修复：PDF 导出中阿拉伯文字复制后与显示不符的问题\n\n- 根因：可选文字层的内嵌字体（NotoSansSC blank 版）没有阿拉伯字符的 cmap 映射，所有阿拉伯字母都被映射到同一个字形，pdf-lib 生成的 ToUnicode 把它们坍缩成一个重复字符，复制出来全变成重复的字母。\n- 修复：向该空白字体合并 NotoSansArabic / NotoSansHebrew / NotoSansThai / NotoSansDevanagari 的 cmap（新增 1890 个空白字形），每个字符对应独立字形，复制/搜索恢复为原始文字。\n- 混排行兜底：单个不支持字符不再导致整段阿拉伯文从文字层被剥离。\n- 阿拉伯文/希伯来文片段仍带 ActualText（逻辑序原文），支持的阅读器直接取原文。\n- 显示层不受影响（仍为 canvas 栅格）。\n\nSHA-256 (main.js): 57604e169e6e765c5c1e3e0a9f4f459c454ffe257722646f166a8dbb5b48387c"
+  },
+  {
+   "tag": "0.8.4",
+   "name": "0.8.4",
+   "publishedAt": "2026-09-20T13:14:27Z",
+   "prerelease": false,
+   "notes": "Performance release (no feature or quality loss):\n\n- Blank-glyph text font for the invisible copy/search layer: identical cmap, metrics and glyph ids (text extraction verified byte-identical), embedded font payload drops from ~1.4MB to ~78KB per export; plugin main.js shrinks 5.99MB -> 3.41MB (-43%) for faster Obsidian startup.\n- PDF page rasters are now embedded as JPEG quality 98 instead of PNG: visually lossless at the 480dpi export resolution (PSNR ~60dB) and skips pdf-lib's PNG decode/re-deflate entirely, so exports are much faster.\n- Selectable PDF benchmark (1-page note): 2.4s / 1.53MB (0.8.2) -> 1.4s / 0.73MB (0.8.4); 480dpi anti-aliasing fix kept.\n- Removed unused per-script font selection and PDF header/footer drawing helpers (canvas chrome covers them)."
+  },
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2026-09-20T09:51:16Z",
+   "prerelease": false,
+   "notes": "## 0.8.2\n\nSelectable PDF (Text mode) quality fixes.\n\n### Fixed\n- **Font consistency**: plain lines without any Markdown syntax no longer render in a different (\"mutated\") typeface. When any fragment on a page needs system-font fallback, the whole page is unified to a single path, so one page now uses exactly one typeface — matching the note template.\n- **Inline LaTeX overlap**: inline formulas no longer overlap the text before them. The text layer's per-fragment width safety margin was bleeding into the formula image; unifying the page removed the mismatch.\n- **Copyable LaTeX**: formulas in Text-mode PDFs are now copyable as text. The original TeX source is read from the note's Markdown, paired by document order (display vs. inline kept separate), and embedded as invisible text with `ActualText` over each formula image — so copy/paste yields `$a^2+b^2$` / `$$E=mc^2$$` etc.\n\n### Scope\nOnly affects **Selectable / Text-mode PDF** export. PNG, DOCX, HTML, and Image-mode PDF are unchanged.\n\n### Verified\n- Font probe note: 0 visible text spans (page fully raster) — single typeface.\n- Math copy probe: `get_text()` returns `$a^2+b^2$`, `$$E=mc^2$$`, `$$\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$$`, `$$y_p \\to \\int_0^1 (\\frac{x}{2}) dx$$`.\n- Daily note: 40 hidden spans, size unchanged (1.53 MB)."
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2026-09-20T08:41:51Z",
+   "prerelease": false,
+   "notes": "## Fix: LaTeX math is now rendered in PDF exports\n\nCloses #16.\n\n**What was wrong**\n\nEvery LaTeX formula came out blank — in both Text mode (selectable) and Image mode. This only affected LaTeX; ordinary Markdown exported fine, which is why it looked like a formatting problem rather than a rendering failure.\n\nWhen the plugin converted MathJax output to an image, it serialized the generated SVG into a `blob:` URL and drew it onto a canvas. The SVG contains a `foreignObject` (MathJax emits one for the math container), and loading an SVG with a `foreignObject` through a `blob:` URL **taints** the canvas. The following `canvas.toDataURL()` then throws `SecurityError: Tainted canvases may not be exported`. The error was swallowed, so the code just moved on without ever placing the formula into the PDF — the space was reserved and left empty.\n\n**What changed**\n\n- The generated SVG is now encoded as a `data:` URL (`data:image/svg+xml;charset=utf-8,...`) instead of a `blob:` URL. A `data:` URL does not taint the canvas, so the raster is produced normally. This was the actual fix for the blank formulas.\n- The formula element is hidden while its geometry is measured, so the raster matches the layout it ends up in.\n- `waitForMathTypeset` now waits for MathJax to finish typesetting with a 1500 ms timeout instead of bailing out on a fixed 700 ms grace window, and only waits when the Markdown actually contains LaTeX. Slower devices no longer race the renderer.\n- Live reading-view exports swap MathJax output for rasters before capture and restore the original DOM afterwards, so your note is left exactly as it was.\n\n**Verified**\n\nA note containing `$$E = mc^2$$`, inline `$a^2 + b^2$`, a fraction/root expression and an integral with limits was exported through the Obsidian CLI. All four formulas now appear in the PDF in **both** Text and Image mode, in portrait A5 and with the default settings.\n\nIf you were hitting this, updating to 0.8.1 is all you need — no settings changes."
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-09-13T06:20:48Z",
+   "prerelease": false,
+   "notes": "## 0.8.0\n\n- Removed the full-screen export shield. The export prompt and cancel action remain available without covering the active note.\n- Removed redundant per-page animation-frame waits from multi-page PNG/PDF rendering for faster, steadier exports.\n- Removed redundant post-capture NoteDraw stabilization waits; per-window NoteDraw snapshots remain the authoritative pixels and geometry, preventing ghosting and drift.\n- Preserved Properties, tags, dates, frontmatter labels, NoteDraw images/ink/attachments, embedded media, and self-contained three-file packaging.\n- Verified against `常用/日记/2026-09-12.md` with HTML, PNG, and PDF exports."
+  },
+  {
+   "tag": "0.7.10",
+   "name": "0.7.10",
+   "publishedAt": "2026-09-13T04:11:22Z",
+   "prerelease": false,
+   "notes": "0.7.10\\n\\n- Keep the live note viewport visually stable during export with a temporary capture shield.\\n- Preserve the 0.7.9 capture and scrolling performance improvements.\\n- Export remains WYSIWYG and ships as the complete three-file bundle."
+  },
+  {
+   "tag": "0.7.9",
+   "name": "0.7.9",
+   "publishedAt": "2026-09-13T04:03:54Z",
+   "prerelease": false,
+   "notes": "0.7.9\\n\\n- Reduce redundant live-view capture passes and scroll windows.\\n- Disable smooth scrolling and transient animations during capture for steadier exports.\\n- Preserve the existing WYSIWYG layout and complete NoteDraw/Markdown content."
+  },
+  {
+   "tag": "0.7.8",
+   "name": "0.7.8",
+   "publishedAt": "2026-09-13T02:48:02Z",
+   "prerelease": false,
+   "notes": "修复 NoteDraw 悬浮图片与 Markdown 文本相交时的缺字问题，保持所见即所得；保留完整三件套。"
+  },
+  {
+   "tag": "0.7.7",
+   "name": "0.7.7",
+   "publishedAt": "2026-09-13T00:51:52Z",
+   "prerelease": false,
+   "notes": "修复 NoteDraw 实时导出时悬浮图片重影与错位；保持完整三件套。"
+  },
+  {
+   "tag": "0.7.3",
+   "name": "0.7.3",
+   "publishedAt": "2026-09-09T23:45:10Z",
+   "prerelease": false,
+   "notes": "Fix Properties alignment and duplicate rendering. Speed up static preview and live capture while preserving dynamic-content fallbacks."
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2026-09-09T15:46:39Z",
+   "prerelease": false,
+   "notes": "Fix mobile Properties key alignment and preserve HTML Properties projection."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-09-09T14:44:05Z",
+   "prerelease": false,
+   "notes": "Improved mobile note Properties export. Tag pills, date controls, and frontmatter values are preserved in PDF and HTML output, including active reading-view captures."
+  },
+  {
+   "tag": "0.6.17",
+   "name": "0.6.17",
+   "publishedAt": "2026-09-09T13:32:22Z",
+   "prerelease": false,
+   "notes": "Fix note Properties export. Date-type properties now retain their values in PDF exports, and HTML exports include frontmatter/Properties for text, date, list, boolean, and numeric values."
+  },
+  {
+   "tag": "0.6.16",
+   "name": "0.6.16",
+   "publishedAt": "2026-08-29T10:26:43Z",
+   "prerelease": false,
+   "notes": "修复链接文本前异常空白；按任务首行文字视觉中心校准待办复选框位置，兼容不同视图和主题。"
+  },
+  {
+   "tag": "0.6.15",
+   "name": "0.6.15",
+   "publishedAt": "2026-08-29T10:09:11Z",
+   "prerelease": false,
+   "notes": "修复中文与符号混排的多余字间空白；按任务首行文字中心校准待办复选框位置，兼容阅读/源码视图及不同主题。"
+  },
+  {
+   "tag": "0.6.14",
+   "name": "0.6.14",
+   "publishedAt": "2026-08-29T09:09:25Z",
+   "prerelease": false,
+   "notes": "继续加快复杂导出：减少每个滚动窗口的重复嵌入扫描和无绘图刷新，压缩动态稳定等待，同时保留图片、Office、NoteDraw 和可复制文字的稳定捕获。"
+  },
+  {
+   "tag": "0.6.13",
+   "name": "0.6.13",
+   "publishedAt": "2026-08-29T08:50:27Z",
+   "prerelease": false,
+   "notes": "加快导出稳定阶段：普通纯文字笔记使用单帧快速路径；复杂内容减少重复稳定帧和 NoteDraw 预热轮次；保留嵌入、图片、涂鸦及可复制文字布局。"
+  },
+  {
+   "tag": "0.6.12",
+   "name": "0.6.12",
+   "publishedAt": "2026-08-29T08:26:42Z",
+   "prerelease": false,
+   "notes": "修复嵌入内容文字坐标偏移；将冒号/emoji 避让限制到需要修正的片段，避免普通嵌入文字被推移；普通笔记跳过 NoteDraw 专用预热并缩短嵌入等待，加快导出。"
+  },
+  {
+   "tag": "0.6.11",
+   "name": "0.6.11",
+   "publishedAt": "2026-08-29T08:08:55Z",
+   "prerelease": false,
+   "notes": "修复工具/聊天等相邻文字与冒号重叠；统一可复制文字层与视觉层的片段排序、碰撞避让和实际宽度；保留 emoji、标点和原始文本选择位置。"
+  },
+  {
+   "tag": "0.6.10",
+   "name": "0.6.10",
+   "publishedAt": "2026-08-29T07:44:18Z",
+   "prerelease": false,
+   "notes": "修复冒号等零宽标点丢失；按实际字体和 emoji 绘制宽度扩展行裁切区，避免行尾汉字被截断和图标覆盖；保留原有字体与可复制 PDF 文本。"
+  },
+  {
+   "tag": "0.6.9",
+   "name": "0.6.9",
+   "publishedAt": "2026-08-29T06:57:14Z",
+   "prerelease": false,
+   "notes": "降低启动和预览负担；预览默认折叠并按需生成；预览生成后导出 PDF 复用已生成 Blob；修复缩放排版稳定性和 DOCX 日期横线显示。"
+  },
+  {
+   "tag": "0.6.8",
+   "name": "0.6.8",
+   "publishedAt": "2026-08-27T16:07:31Z",
+   "prerelease": false,
+   "notes": "为更多悬浮设置页增加固定关闭按钮；按钮不随内容滚动，预览折叠时也可直接关闭。"
+  },
+  {
+   "tag": "0.6.7",
+   "name": "0.6.7",
+   "publishedAt": "2026-08-27T15:52:40Z",
+   "prerelease": false,
+   "notes": "修复预览折叠时更多悬浮页被父级滚动容器裁剪的问题；悬浮设置改为固定定位，仍保持下移并可关闭。"
+  },
+  {
+   "tag": "0.6.6",
+   "name": "0.6.6",
+   "publishedAt": "2026-08-27T15:46:42Z",
+   "prerelease": false,
+   "notes": "将更多设置悬浮面板下移，避免遮挡预览和更多按钮；修复移动端关闭悬浮页操作。"
+  },
+  {
+   "tag": "0.6.5",
+   "name": "0.6.5",
+   "publishedAt": "2026-08-27T15:24:56Z",
+   "prerelease": false,
+   "notes": "修复导出面板底部残留文字；PDF 导出保持主操作，预览与更多操作在同一区域平分排列；其他格式和设置继续收纳在更多浮动面板。"
+  },
+  {
+   "tag": "0.6.4",
+   "name": "0.6.4",
+   "publishedAt": "2026-08-27T14:18:40Z",
+   "prerelease": false,
+   "notes": "优化 Obsidian 启动与导出速度：PDF 引擎按需加载，预览 PDF 与导出复用同一结果；重做导出面板，PDF 导出与预览并列，其他格式和设置集中到更多浮动面板。"
+  },
+  {
+   "tag": "0.6.3",
+   "name": "0.6.3",
+   "publishedAt": "2026-08-26T22:36:15Z",
+   "prerelease": false,
+   "notes": "修复 NoteDraw 文字水彩笔导出时的笔刷大小和垂直位置偏移；保留文字水彩笔锚点并统一 PDF Ink 与画布宽度。"
+  },
+  {
+   "tag": "0.6.2",
+   "name": "0.6.2",
+   "publishedAt": "2026-08-26T06:40:39Z",
+   "prerelease": false,
+   "notes": "修复重复超清选项、预览实时刷新和高画质文字渲染。"
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2026-08-26T03:47:50Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-08-26T02:04:37Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.5.6",
+   "name": "0.5.6",
+   "publishedAt": "2026-08-25T08:26:21Z",
+   "prerelease": false,
+   "notes": "Bundle a sanitized PDF.js worker into the plugin so the real selectable PDF preview works on mobile and desktop installs without external worker files. Keep the collapsible, scrollable preview, Arabic copy fixes, and capped preview raster size."
+  },
+  {
+   "tag": "0.5.5",
+   "name": "0.5.5",
+   "publishedAt": "2026-08-25T07:53:46Z",
+   "prerelease": false,
+   "notes": "Use the generated selectable PDF as the mobile preview source; add a collapsible scrollable PDF.js preview with selectable text, improve Arabic text copying, and cap selectable preview raster size."
+  },
+  {
+   "tag": "0.5.4",
+   "name": "0.5.4",
+   "publishedAt": "2026-08-25T06:03:21Z",
+   "prerelease": false,
+   "notes": "Remove post-export sharing and replace mobile PDF iframe preview with in-panel PNG page preview."
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-08-25T00:43:43Z",
+   "prerelease": false,
+   "notes": "## 0.5.2\\n\\n- Center live-view content after applying the configured content scale, keeping oversized 125% exports clipped symmetrically instead of leaving one-sided whitespace.\\n- Reuse the same centered offset for persisted NoteDraw overlays so editable ink stays aligned with the visual layer.\\n- Added boundary tests for scaled surface geometry and rebuilt the release bundle."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-08-25T00:37:44Z",
+   "prerelease": false,
+   "notes": "## 0.5.1\\n\\n- Integrated community PR #10 by @regaj into the project history without regressing the current RTL, NoteDraw, Excalidraw, and Ink export implementation.\\n- No repository collaborator access was granted.\\n- Rebuilt and verified the release bundle against the current 0.5.0 codebase."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-08-23T11:26:50Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.4.37",
+   "name": "0.4.37",
+   "publishedAt": "2026-08-23T05:47:33Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.4.35",
+   "name": "0.4.35",
+   "publishedAt": "2026-08-22T05:07:15Z",
+   "prerelease": false,
+   "notes": "修复 NoteDraw PDF 涂鸦重复与位置偏移：去除烧录自由笔画后保留单套可编辑 PDF Ink 标注；自由笔画使用连续画布坐标，过滤虚拟化画布偏移；保留 NoteDraw 文字、元素和其他导出格式。"
+  },
+  {
+   "tag": "0.4.34",
+   "name": "0.4.34",
+   "publishedAt": "2026-08-21T09:18:21Z",
+   "prerelease": false,
+   "notes": "## 0.4.34\n\n- Improve NoteDraw positioning, canvas snapshot stability, page-break handling, and Ink annotations.\n- Keep embedded Cancip Office cards stable with file type, size, and original-file fallback links.\n- Avoid duplicated NoteDraw/Excalidraw text and improve final-glyph clipping safety.\n- Reduce unnecessary embedded-preview waits during export."
+  },
+  {
+   "tag": "0.4.32",
+   "name": "0.4.32",
+   "publishedAt": "2026-08-19T21:16:12Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.4.31",
+   "name": "0.4.31",
+   "publishedAt": "2026-08-08T10:22:02Z",
+   "prerelease": false,
+   "notes": "chore: bump version to 0.4.31"
+  },
+  {
+   "tag": "v0.4.30",
+   "name": "v0.4.30 - 修复 PNG 导出 NoteDraw 涂鸦重影",
+   "publishedAt": "2026-08-07T16:31:07Z",
+   "prerelease": false,
+   "notes": "# v0.4.30 - 修复 PNG 导出 NoteDraw 涂鸦重影\n\n## 根因\n\nv0.4.29 已经扩展了 `isNoteDrawCanvasFragment()` 的选择器（识别 `.notedraw-underlay-canvas`、`.notedraw-reading-stage` 内的画布），但**这条过滤对 PNG 导出从未生效**：\n\n`renderModelToFormat()` 中计算了过滤后的 `pageModel`（有显式墨迹数据时剔除 NoteDraw 画布），DOCX / PPTX 都使用它；唯独 PNG 分支仍然把**未过滤的原始 model** 传给 `renderModelPagesToPng()`。\n\n于是 PNG 导出时：\n1. NoteDraw 画布被当作普通 canvas fragment 画进栅格位图层；\n2. 同一批笔迹又通过 `drawCanvasNoteDrawInkLayer()` 以矢量墨迹画一遍。\n\n两层叠加即产生\"一实一淡\"的偏移重影。\n\n## 修复\n\nPNG 分支改为渲染 `pageModel`（与 DOCX/PPTX 一致），在存在显式墨迹数据时从栅格层剔除 NoteDraw 画布，只保留矢量墨迹一份。\n\n## 验证\n\n- 对含 63 条真实涂鸦笔迹（62 红 + 1 蓝）的 `2026-08-05.md` 导出 PNG：\n  - 全图红/彩像素无 ≥3px 结构性偏移峰（自相关最强峰均成对对称，为笔画宽度特征）\n  - 导出文件正常，墨迹清晰单一\n- 未修复版本同场景输出 canvas 层 + 墨迹层叠加\n\n## 说明\n\nNoteDraw 的涂鸦只在\"阅读缩放（reading zoom）激活\"或编辑标注模式下渲染画布；若笔记当前未挂载画布，导出仅走矢量墨迹路径（两种版本本就无差异）。若仍在特定设备/笔记上观察到重影，请提供：设备（手机/桌面）、导出时视图模式（编辑/阅读）、笔记路径及重影截图。"
+  },
+  {
+   "tag": "v0.4.29",
+   "name": "v0.4.29 - 修复 NoteDraw 涂鸦重影",
+   "publishedAt": "2026-08-07T08:27:49Z",
+   "prerelease": false,
+   "notes": "## v0.4.29 - 修复 NoteDraw 涂鸦在 PNG/PDF 中的重影\n\n在 v0.4.28 修复了阅读视图文字重影后，发现 NoteDraw 的涂鸦/笔迹在 PNG 导出里仍然存在“一条实线 + 一条淡线”的重影。\n\n### 根因\nNoteDraw 在阅读视图下会把整页内容包进 `.notedraw-reading-stage`，并在其中叠加三层 canvas：\n- `.notedraw-underlay-canvas`\n- `.notedraw-static-canvas`\n- `.notedraw-canvas`\n\nv0.4.28 让浮层捕获递归下沉到 reading-stage 内部，于是这些 canvas 被 `captureCanvasFragments()` 单独捕获。但 `isNoteDrawCanvasFragment()` 之前只识别 `.notedraw-canvas` / `.notedraw-static-canvas` 等，**漏掉了 `.notedraw-underlay-canvas`**。结果 underlay 画布被当作普通 canvas fragment 画进栅格层，而同一批笔迹又以 `noteDrawInkStrokes` 矢量墨迹的形式再画一遍，两条笔迹微偏移叠加，形成重影。\n\n### 修复\n扩展 `isNoteDrawCanvasFragment()`：\n- 直接匹配 `.notedraw-underlay-canvas`\n- 通过祖先匹配，把任何位于 `.notedraw-reading-stage` 内的 canvas 都视为 NoteDraw 绘制层\n\n这样当存在显式 NoteDraw 墨迹数据时，这些 canvas 会从栅格层排除，只保留一份矢量墨迹绘制。\n\n### 验证\n同一篇带涂鸦的日记导出 PNG：\n- v0.4.28：610 KB，笔迹可见重影\n- v0.4.29：~250 KB，笔迹只剩清晰一份\n\nPDF 第一页渲染后同样无重影。\n\n参考提交：490b4f0"
+  },
+  {
+   "tag": "v0.4.28",
+   "name": "v0.4.28 - NoteDraw 阅读视图重影修复",
+   "publishedAt": "2026-08-07T07:36:19Z",
+   "prerelease": false,
+   "notes": "修复启用 NoteDraw 插件时阅读视图导出 PDF/PNG/DOCX/PPTX/HTML 出现的文字重影/重复。\n\n**根因**\nNoteDraw 会把阅读视图正文包进 `.notedraw-reading-stage` 容器。旧代码只在浮层捕获时跳过根节点下“等于 sizer 或被 sizer 包含”的元素；当 sizer 被包在 reading-stage 里时，整个 reading-stage 被当作“浮层”整体捕获一次，随后 section captures 又把每个 section 各捕获一次，导致整篇文字被画两遍。两者坐标空间不一致（reading-stage 带有阅读缩放 `transform: scale(0.985478)`），重影呈现约 1.5% 的垂直漂移，任何基于重叠的去重都无法命中。\n\n**修复**\n新增 `captureLivePreviewOverlayBranch()`：遇到包含 sizer 的包装器时递归下沉，跳过 sizer 本身，但仍捕获包装器内真正的兄弟浮层（notedraw 画布、embed layer），避免丢图。\n\n**验证**\n- 同一篇日记导出 PDF 文本片段：86 → 47，原“34 个文本各出现 2 次”现象消失。\n- 同时恢复了旧版丢失的 `今日计划`、`医务科工作` 及完成时间戳。\n\n参考提交：5a36517"
+  },
+  {
+   "tag": "v0.4.26",
+   "name": "Mobile PDF Exporter v0.4.26",
+   "publishedAt": "2026-08-07T06:17:50Z",
+   "prerelease": false,
+   "notes": "## 主要变更\n- **ZIP 导出**：导出按钮改为图标式（DOCX / PPTX / PNG / HTML / ZIP）。\n- **递归嵌入关联笔记**：ZIP 把当前笔记及其链接的笔记按「同名文件夹」递归打包（如 Note.md 的链接放入 Note/ 下，深层链接继续递归），不再使用 src/levelN 结构。\n- **原始 NoteDraw / Excalidraw 导出**：直接打包 .notedraw.md / .excalidraw.md 源文件。\n- **深度选择器并入 ZIP 框**：链接嵌入深度（0–5）直接放在 ZIP 按钮右侧，不再显示「级数」汉字标签。\n- **修复下拉箭头丢失**：深度 <select> 的下拉箭头此前被 CSS 简写覆盖而消失，已修复（自带 caret，跟随主题文字色）。\n\n## 安装\n下载 main.js、manifest.json、styles.css 三个文件，覆盖到 vault 的 .obsidian/plugins/mobile-pdf-exporter/ 目录后重载/重启插件。"
+  },
+  {
+   "tag": "0.4.17",
+   "name": "0.4.17",
+   "publishedAt": "2026-08-03T09:46:37Z",
+   "prerelease": false,
+   "notes": "- Fix DOCX exports that appended duplicate content pages by keeping media out of the editable text flow.\n- Keep NoteDraw elements as page-positioned overlays above editable DOCX text.\n- Embed complete videos as Word OLE Package objects with an in-place cover; desktop Word can open them by double-clicking the video area."
+  },
+  {
+   "tag": "0.4.16",
+   "name": "0.4.16",
+   "publishedAt": "2026-08-03T07:13:47Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.4.15",
+   "name": "0.4.15",
+   "publishedAt": "2026-08-03T05:05:54Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.4.14",
+   "name": "0.4.14",
+   "publishedAt": "2026-08-03T03:01:41Z",
+   "prerelease": false,
+   "notes": "Fix colon overlap in exported visual text.\n\n- Preserve the original spacing around ASCII `:` and full-width `：` characters.\n- Stop the separator compaction pass from pulling colons into adjacent words.\n- Render colon-containing text with the measured DOM-font visual fallback so PDF font-width differences cannot cause overlap.\n- Keep an invisible selectable text layer for copying and search.\n\nValidation: production build, TypeScript, 13 regression tests, syntax check, and Obsidian plugin validator all passed."
+  },
+  {
+   "tag": "0.4.13",
+   "name": "0.4.13",
+   "publishedAt": "2026-08-03T02:33:44Z",
+   "prerelease": false,
+   "notes": "Fix punctuation and Emoji fidelity in visual export fallbacks.\n\n- Preserve standalone bullets, middle dots, and other punctuation instead of replacing them.\n- Cover general, supplemental, CJK, full-width, and compatibility punctuation and symbol ranges.\n- Keep Emoji families, flags, skin tones, keycaps, and variation-selector sequences as complete grapheme clusters.\n- Prefer the platform Emoji font so exported glyphs match the original content more closely.\n\nValidation: production build, TypeScript, 13 regression tests, syntax check, and Obsidian plugin validator all passed."
+  },
+  {
+   "tag": "0.4.12",
+   "name": "0.4.12",
+   "publishedAt": "2026-08-03T01:19:28Z",
+   "prerelease": false,
+   "notes": "## Mobile PDF Exporter 0.4.12\n\n- Clips link-line raster text to each browser-measured text rectangle, preventing linked text from slightly overlapping adjacent content while preserving selectable text and clickable annotations.\n- Restores NoteDraw content-lane coordinates (`contentLeft` and `contentWidth`) when projecting persisted elements, so text, nodes, connectors, media, and attachments no longer shift too far right.\n- Adds persisted NoteDraw text, nodes, connectors, videos, and attachments to rendered HTML exports, while reusing the existing image snapshot path to avoid duplicate images.\n\nValidation: TypeScript, 12 contract tests, production build, release syntax checks, and Obsidian plugin validator all passed with zero errors."
+  },
+  {
+   "tag": "0.4.11",
+   "name": "0.4.11",
+   "publishedAt": "2026-08-03T00:29:41Z",
+   "prerelease": false,
+   "notes": "## Mobile PDF Exporter 0.4.11\n\n- Fixes extra visual spacing before links while keeping text selectable and links clickable.\n- Adds on-demand Latin, Arabic, Hebrew, Devanagari, and Thai fonts, with visual fallbacks for complex scripts.\n- Exports persisted NoteDraw text, styled nodes, connectors, images, videos, attachments, and strokes.\n- Exports ordinary video elements with poster/first-frame fallback and source links.\n- Writes NoteDraw strokes as standard PDF Ink annotations with appearance streams for compatible PDF tools.\n- Removes false canvas bounds and trailing blank PDF pages using sampled visibility and content-aware cleanup.\n\nValidation: TypeScript, 12 contract tests, production build, release syntax checks, and Obsidian plugin validator all passed with zero errors."
+  },
+  {
+   "tag": "0.4.10",
+   "name": "0.4.10",
+   "publishedAt": "2026-07-31T07:24:51Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.4.9",
+   "name": "0.4.9",
+   "publishedAt": "2026-07-31T07:01:07Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.4.8",
+   "name": "0.4.8",
+   "publishedAt": "2026-07-31T05:40:11Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.4.7",
+   "name": "0.4.7",
+   "publishedAt": "2026-07-31T02:53:05Z",
+   "prerelease": false,
+   "notes": "- Preserve referenced images in editable DOCX and PPTX exports.\\n- Keep DOCX text as native editable paragraphs without a full-page image layer.\\n- Improve PPTX text grouping and coordinate-based layout.\\n- Capture virtualized Obsidian reading-view sections reliably.\\n- Add embedded multi-page previews for Obsidian/Cancip without replacing editable Office content."
+  },
+  {
+   "tag": "0.4.6",
+   "name": "0.4.6",
+   "publishedAt": "2026-07-30T19:25:22Z",
+   "prerelease": false,
+   "notes": "Fix HTML export to produce a real rendered single-file HTML document instead of a PDF-like page wrapper.\nEmbed images/canvas/SVG media into HTML as self-contained data URLs while keeping natural responsive flow.\nExport DOCX and PPTX with separate image objects while keeping text editable.\nKeep PDF export behavior unchanged."
+  },
+  {
+   "tag": "0.4.5",
+   "name": "0.4.5",
+   "publishedAt": "2026-07-30T18:14:04Z",
+   "prerelease": false,
+   "notes": "修复 DOCX 与 PPTX 导出文字不可编辑问题；Office 导出改用原生文字对象；修复日期在数字连字符处错误断行；保留标题、待办、链接与基础文字样式。"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-07-30T09:00:12Z",
+   "prerelease": false,
+   "notes": "DOCX and PPTX now use the PDF visual layout as their coordinate source. Editable text is anchored per visual fragment, Office auto-shrinking is removed, reading order is preserved, and generic UI fonts map to Noto Sans SC for closer PDF fidelity. Includes regression coverage for Office export positioning."
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-07-30T08:01:35Z",
+   "prerelease": false,
+   "notes": "Uses the PDF visual-line model as the single Office layout reference. DOCX and PPTX now group each reading line into one positioned rich-text object, preserve inline formatting and order, and keep non-text content in a text-free visual backdrop."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-07-30T05:51:20Z",
+   "prerelease": false,
+   "notes": "Rebuilds DOCX and PPTX layout export with text-free visual backgrounds and editable text placed at the original page coordinates. DOCX now uses native Word floating text boxes instead of appended caption text; PPTX uses visible positioned text boxes without duplicate rasterized text."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-07-30T05:26:53Z",
+   "prerelease": false,
+   "notes": "Adds current-page sizing, multi-format export (DOCX, PPTX, PNG, HTML), generic visible-view capture, and mobile layout/background export resilience while preserving the existing PDF path."
+  },
+  {
+   "tag": "0.3.65",
+   "name": "Mobile PDF Exporter 0.3.65",
+   "publishedAt": "2026-07-15T11:43:34Z",
+   "prerelease": false,
+   "notes": "- Prevent long quotes, embeds, and images from stretching a PDF page beyond its drawable height; oversized content now continues across pages without disappearing.\n- Remove tiny pagination fragments that produced blank pages.\n- Restore remote HTTP images through a CORS-safe reload with an Obsidian request fallback.\n- Speed up live reading-view capture by tracking renderer sections instead of rescanning the full DOM.\n- Verified against the live editing and reading views of the 2026-07-15 diary, including both local and remote images."
+  },
+  {
+   "tag": "0.3.64",
+   "name": "Mobile PDF Exporter 0.3.64",
+   "publishedAt": "2026-07-15T09:33:15Z",
+   "prerelease": false,
+   "notes": "- Waits for images in editing and reading views before capturing nearby text.\n- Revalidates the live scroll position after image or NoteDraw layout changes.\n- Uses measured reading-section heights when images expand the rendered DOM, preventing surrounding content from overlapping or disappearing."
+  },
+  {
+   "tag": "0.3.63",
+   "name": "Mobile PDF Exporter 0.3.63",
+   "publishedAt": "2026-07-15T02:09:29Z",
+   "prerelease": false,
+   "notes": "Fixes live DOM PDF pagination and rendering fidelity.\n\n- Keeps editing-view exports on the real CodeMirror and NoteDraw DOM.\n- Reassembles virtualized reading content from stable renderer sections so long quotes, tables, and headings do not disappear or repeat.\n- Removes duplicate ghost text, page-boundary clipping, and trailing blank pages.\n- Preserves selectable text, clickable internal/external links, canvas overlays, and existing PDF layout options."
+  },
+  {
+   "tag": "0.3.62",
+   "name": "Mobile PDF Exporter 0.3.62",
+   "publishedAt": "2026-07-14T22:23:51Z",
+   "prerelease": false,
+   "notes": "Mobile PDF Exporter 0.3.62\n\n- Rebuilt on top of the 0.3.61 rollback baseline.\n- Fixes Editing view exports losing long quotes or off-screen text by exporting a complete editor-source text model instead of the virtualized CodeMirror viewport.\n- Improves Reading view capture by sampling the live preview while scrolling, reducing missed lazy-rendered content.\n- Snaps page breaks to text-line boundaries and ignores non-content background/keep boxes for page height to reduce clipped text, duplicate boundary text, and trailing blank pages.\n\nLocal verification before release:\n- Installed and reloaded in E:/note/.obsidian/plugins/mobile-pdf-exporter as 0.3.62.\n- Editor-source long-quote probe: 96 quote markers present, 0 blank pages, 0 split text lines, 0 adjacent duplicates, external/internal links present.\n- Reading-view active-note probe: 0 blank pages, 0 split text lines, 0 adjacent duplicates.\n- Tests: node --test tests/*.test.mjs, tsc --noEmit, production build, node --check main.js."
+  },
+  {
+   "tag": "0.3.61",
+   "name": "Mobile PDF Exporter 0.3.61",
+   "publishedAt": "2026-07-14T15:11:39Z",
+   "prerelease": false,
+   "notes": "Mobile PDF Exporter 0.3.61\n\n- Fixes editing-view PDF exports that could produce leading/trailing blank pages.\n- Fixes repeated, offset, ghosted text caused by stitching CodeMirror virtual-scroll segments.\n- Editing view now exports the current visible editor frame directly; Reading view remains the full-document export path.\n\nRelease assets: main.js, manifest.json, styles.css."
+  },
+  {
+   "tag": "0.3.60",
+   "name": "0.3.60",
+   "publishedAt": "2026-07-14T14:41:43Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.3.59",
+   "name": "0.3.59",
+   "publishedAt": "2026-07-14T10:27:05Z",
+   "prerelease": false,
+   "notes": "## 0.3.59\n\n- Fixes Markdown table layout, cell styling, wrapping, alignment, and pagination.\n- Preserves common rendered Markdown styling, including bold, italic, strikethrough, colors, highlights, inline code, tags, links, quotes, callouts, lists, tasks, code blocks, math/SVG, and embeds.\n- Keeps short images together when possible and slices tall images continuously across pages without squeezing or repeating sections.\n- Adds current-note-folder export, headers and footers, margins, scale, orientation, paper size, color mode, and reusable last-export settings.\n- Defaults new installations to selectable/editable text PDF, 3x image quality, opening the exported PDF, and reusing the last export options.\n- Fixes Chinese, English, number, and punctuation rendering/copying in selectable-text PDFs."
+  },
+  {
+   "tag": "0.3.57",
+   "name": "0.3.57",
+   "publishedAt": "2026-06-28T13:41:33Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.3.56",
+   "name": "0.3.56",
+   "publishedAt": "2026-06-28T11:15:43Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.3.55",
+   "name": "0.3.55",
+   "publishedAt": "2026-06-28T11:08:37Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.3.54",
+   "name": "0.3.54",
+   "publishedAt": "2026-06-28T10:24:48Z",
+   "prerelease": false,
+   "notes": "Restores the two embedded support QR images in the plugin settings while keeping the embedded CJK font subset out of the startup bundle.\n\nThis keeps the mobile-loading fix from 0.3.53, and verifies the QR images are not the iPhone/iPad startup blocker.\n\nAssets:\n- main.js\n- manifest.json\n- styles.css"
+  },
+  {
+   "tag": "0.3.53",
+   "name": "0.3.53",
+   "publishedAt": "2026-06-28T09:59:38Z",
+   "prerelease": false,
+   "notes": "Mobile loading compatibility release.\n\n- Reduces startup `main.js` from the 0.3.52 size range back to about 1.6 MB.\n- Removes the embedded CJK font subset and embedded support QR images from the startup bundle.\n- Keeps standard Obsidian release assets only: `manifest.json`, `main.js`, and `styles.css`.\n- Note: selectable/copyable CJK text may require a local font file (`fonts/NotoSansSC-Regular.otf` or `fonts/SimHei.ttf`). This release prioritizes iPhone/iPad plugin loading verification first."
+  },
+  {
+   "tag": "0.3.52",
+   "name": "0.3.52",
+   "publishedAt": "2026-06-20T08:06:34Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.3.51",
+   "name": "0.3.51",
+   "publishedAt": "2026-06-20T07:51:31Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.3.50",
+   "name": "0.3.50",
+   "publishedAt": "2026-06-19T10:55:25Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.3.48",
+   "name": "0.3.48",
+   "publishedAt": "2026-06-15T18:08:51Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.3.40",
+   "name": "0.3.40",
+   "publishedAt": "2026-06-13T12:33:23Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.3.39",
+   "name": "0.3.39",
+   "publishedAt": "2026-06-13T07:56:43Z",
+   "prerelease": false,
+   "notes": "Community review cleanup release. Standard release assets only."
+  },
+  {
+   "tag": "0.3.38",
+   "name": "0.3.38",
+   "publishedAt": "2026-06-13T06:39:41Z",
+   "prerelease": false,
+   "notes": "Review refresh release. Keeps 0.3.37 behavior and standard release assets unchanged."
+  },
+  {
+   "tag": "0.3.37",
+   "name": "0.3.37",
+   "publishedAt": "2026-06-13T06:38:03Z",
+   "prerelease": false,
+   "notes": "Stable community-review baseline based on 0.3.36. Standard release assets only."
+  },
+  {
+   "tag": "0.3.36",
+   "name": "0.3.36",
+   "publishedAt": "2026-06-13T06:05:38Z",
+   "prerelease": false,
+   "notes": "Community review fixes for the initial plugin-market submission.\n\n- Removes the redundant product name from the manifest description.\n- Replaces the unsupported language API usage with browser/system locale detection for Auto language.\n- Replaces direct style assignments flagged by the reviewer with Obsidian-compatible style helpers.\n- Keeps the bilingual export UI and standard PDF font fallback from 0.3.35.\n\nThis release attaches only the standard community plugin assets: manifest.json, main.js, and styles.css."
+  },
+  {
+   "tag": "0.3.35",
+   "name": "Mobile PDF Exporter 0.3.35",
+   "publishedAt": "2026-06-13T03:10:44Z",
+   "prerelease": false,
+   "notes": "- Adds Auto / Chinese / English interface language settings.\n- Localizes the export ribbon tooltip, command name, file/editor menu item, export options panel, settings, export prompt, and main notices.\n- Cleans the README so the primary English usage flow does not show abrupt Chinese button names.\n- Falls back to a standard PDF font when the optional CJK font asset is unavailable, improving direct community-browser install compatibility for English/Latin notes.\n- Includes direct `manifest.json`, `main.js`, and `styles.css` release assets for Obsidian community-plugin review, plus the full manual ZIP with fonts and extras."
+  },
+  {
+   "tag": "0.3.34",
+   "name": "Mobile PDF Exporter 0.3.34",
+   "publishedAt": "2026-06-13T01:45:02Z",
+   "prerelease": false,
+   "notes": "- Shows the export prompt before starting the PDF export work.\n- Simplifies the completed export prompt text.\n- Includes the recent NoteDraw current-screen overlay support, Excalidraw export speed improvements, output-folder placement, and export performance optimizations since 0.3.29."
+  },
+  {
+   "tag": "0.3.29",
+   "name": "Mobile PDF Exporter 0.3.29",
+   "publishedAt": "2026-06-12T12:51:16Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Keeps the standard Obsidian plugin layout with a single `main.js`; no extra PDF dependency chunk is required.\n- Reduces `main.js` from about 12.9 MB to about 1.6 MB by removing the embedded Noto Sans SC base64 font.\n- Loads the PDF runtime and Chinese font only when an export starts.\n- Avoids startup render-root DOM cleanup work.\n\n## Package\n\n- `mobile-pdf-exporter-v0.3.29.zip`\n- SHA256: `72B42CAA3D3164D52B01B04B5FF6BE0BC319708ED6F6B0BA56563496C430CF54`\n\n## Verification\n\n- `npm run build`\n- `npx tsc --noEmit`\n- Single-`main.js` package check: no `pdf-deps.js`\n- Startup smoke test: requiring `main.js` does not require the PDF runtime\n- Isolated PDF/font smoke test passed"
+  },
+  {
+   "tag": "0.3.27",
+   "name": "Mobile PDF Exporter 0.3.27",
+   "publishedAt": "2026-06-11T07:56:11Z",
+   "prerelease": false,
+   "notes": "- Adds editable PDF filename field in the export toolbar.\n- Moves export status to a compact top bar and removes center prompts/progress UI.\n- Keeps the top export toolbar background fixed without scroll gaps.\n- Improves current-screen Note Doodle export for reading and editor/source views by using the visible live canvas when available.\n- Keeps hidden doodles out of the PDF and preserves the selectable preview PDF route.\n- Release ZIP includes standard Obsidian plugin files plus release-only support QR assets under extras/.\n\nSHA256 mobile-pdf-exporter-v0.3.27.zip:\n97EA0F25E9F78E917DA61D523D3BCAB94B99BE1C5130D983FA8F84B9A4101B35"
+  },
+  {
+   "tag": "0.3.17",
+   "name": "0.3.17",
+   "publishedAt": "2026-06-10T22:05:57Z",
+   "prerelease": false,
+   "notes": "- PDF 导出入口现在先打开常规导出选项面板，再由用户确认导出。\n- 面板支持导出模式、页面大小、方向、彩色/灰度、边距、内容缩放、图片 PDF 分辨率、标题、输出目录、导出后打开/分享，以及保存为默认值。\n- 保留 0.3.15 的导出引擎，不包含 0.3.16 的手机悬浮按钮。\n\nSHA256 mobile-pdf-exporter-v0.3.17.zip: 7E4E454E0AC0683EA3218E253FB34EF49C09FB2BC07BCFAA891ECC2AF6D7B688"
+  },
+  {
+   "tag": "0.3.15",
+   "name": "0.3.15",
+   "publishedAt": "2026-06-10T21:48:16Z",
+   "prerelease": false,
+   "notes": "Rollback/latest stable build.\\n\\n- Ordinary Markdown note PDF options: export mode, page size, orientation, color/grayscale, margin, content scale, title, and image-PDF resolution.\\n- Default behavior remains mobile portrait, color, selectable text PDF.\\n- Does not include the 0.3.16 mobile floating PDF button.\\n\\nSHA256 mobile-pdf-exporter-v0.3.15.zip: 883F40436EC07D64323E7D4D692531B96690FC7F831F1864EE9485E45271F7F4"
+  },
+  {
+   "tag": "0.3.16",
+   "name": "0.3.16",
+   "publishedAt": "2026-06-10T21:16:38Z",
+   "prerelease": false,
+   "notes": "- Adds a mobile-only floating PDF export button when a Markdown note is open, enabled by default.\\n- Adds a plugin setting to turn the mobile floating export button on or off.\\n- Keeps ordinary note PDF options from 0.3.15: page size, orientation, color/grayscale, selectable text PDF, image PDF, margin, content scale, and image-PDF resolution.\\n\\nSHA256 mobile-pdf-exporter-v0.3.16.zip: 2D6E66EA50B85BC3F9AE3FF7A3D2013F11A142EA5608C8AF094BAAAD71511F59"
+  },
+  {
+   "tag": "0.3.14",
+   "name": "Mobile PDF Exporter 0.3.14",
+   "publishedAt": "2026-06-10T00:56:44Z",
+   "prerelease": false,
+   "notes": "## 0.3.14\n\n- Added an optional packaged extras area at the bottom of the plugin settings page.\n- Standard Obsidian community install assets stay unchanged: manifest.json, main.js, styles.css.\n- Manual ZIP includes optional local extras for ready-to-use installs.\n\nManual ZIP SHA256:\nFA36C7C3073971B1AD6EBB011770869CE070DA93A8081501D1D075701531AF0D"
+  },
+  {
+   "tag": "0.3.13",
+   "name": "Mobile PDF Exporter 0.3.13",
+   "publishedAt": "2026-06-09T21:32:46Z",
+   "prerelease": false,
+   "notes": "## 0.3.13\n\n- Embedded the Noto Sans SC fallback font into main.js so standard Obsidian community-plugin installs do not need extra font files.\n- Published standard Obsidian release assets: manifest.json, main.js, and styles.css.\n- Manual ZIP includes ready-to-use plugin files and optional support files under support/; support files are intentionally not stored in the source repository or README.\n- Keeps the 0.3.12 Excalidraw large drawing export and PNG-too-large warning avoidance behavior.\n\nSHA256:\n- manifest.json: C1995F38CF3064CCED475411B0EAE1D6D658DF33D0288266A2BF86625F522FB1\n- main.js: E8AC471FF4D8FAFF83E598F1174A5ED6595B1DE04D78BBC45E5A617F6455EB1E\n- styles.css: 499043E73DC24ABD0D0B3DE0BC89C6235610A581D4601143D1F1F8C621C4F60F\n- mobile-pdf-exporter-v0.3.13.zip: 7A1C8371C12DC7481D6320F26938EEFCB473BFDD35213D3EA3F238889F9CD428"
+  },
+  {
+   "tag": "v0.3.12",
+   "name": "Mobile PDF Exporter v0.3.12",
+   "publishedAt": "2026-06-09T20:45:54Z",
+   "prerelease": false,
+   "notes": "## Mobile PDF Exporter v0.3.12\n\n- Avoids Excalidraw `createPNG` first when SVG export is available, so successful large drawing exports should not show PNG-too-large notices.\n- Rasterizes Excalidraw SVG internally with canvas size limits before building the sliced image PDF.\n- Keeps low-resolution PNG fallback only if the SVG route fails or is unavailable.\n- Keeps v0.3.11 large drawing slicing behavior.\n\nSHA256: EDA90CF600D11A44B8836AAB7FDEEA2F27108111142E5189E294FDD4C57392A3"
+  },
+  {
+   "tag": "v0.3.7",
+   "name": "Mobile PDF Exporter v0.3.7",
+   "publishedAt": "2026-06-09T18:37:35Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Waits for embedded previews and dynamic task blocks before measuring the export DOM.\n- Tightens separator and unsupported emoji handling to reduce oversized spacing.\n- Keeps selectable PDF text while preserving link colors, task markers, bullets, and lightweight preview decorations.\n- Adds PDF URI link annotations for external links.\n- Improves proportional image drawing and page-break avoidance for images and preview blocks.\n\n## Package\n\nThis public release asset intentionally excludes `fonts/SimHei.ttf` and bundles `fonts/NotoSansSC-Regular.otf` instead."
+  },
+  {
+   "tag": "v0.3.2",
+   "name": "v0.3.2",
+   "publishedAt": "2026-06-09T12:07:50Z",
+   "prerelease": false,
+   "notes": "Packaged Obsidian Mobile PDF Exporter v0.3.2.\\n\\n- One-click preview-style PDF export.\\n- Phone-width layout for mobile reading.\\n- Selectable/copyable PDF text.\\n- Includes Noto Sans SC font for public distribution.\\n\\nInstall by extracting the ZIP into: <vault>/.obsidian/plugins/mobile-pdf-exporter/"
+  }
+ ]
+}

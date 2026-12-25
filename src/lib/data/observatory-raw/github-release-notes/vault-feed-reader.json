@@ -1,0 +1,113 @@
+{
+ "repo": "kywk/obsidian-feed-reader",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:32:40Z",
+ "obsidianUpdated": 1797904598000,
+ "releases": [
+  {
+   "tag": "0.9.1",
+   "name": "0.9.1",
+   "publishedAt": "2026-12-22T01:56:38Z",
+   "prerelease": false,
+   "notes": "## What's New in 0.9.1\n\n- **Settings Layout Fix**: Moved the `Capture categories`, `Weekly note template`, `Capture summary prompt`, and `Summary prompt` textareas into full-width stacked blocks below their setting header/restore buttons so they are no longer squished horizontally.\n- **Obsidian 1.13+ Settings Search**: Added `getSettingDefinitions()` on `FeedReaderSettingTab` (while keeping `display()` as fallback for Obsidian 1.8.7–1.12.x).\n- **Plugin Review Warning Fixes**:\n  - Removed control character regex in `src/capture/weekly.ts`.\n  - Explicitly typed `frontmatter.tags` as `unknown` in `src/enrichment/controller.ts`.\n  - Replaced `globalThis` timers with `window` timers and ensured `Error` rejections in `src/enrichment/llm.ts`.\n  - Replaced `document.createElement` with Obsidian's `createEl`/`createSpan` helpers in `src/ui/views.ts`.\n  - Replaced `window.document.createDocumentFragment()` with `new DocumentFragment()` in `src/ui/content.ts`.\n\n## Assets\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-12-21T22:25:40Z",
+   "prerelease": false,
+   "notes": "## What's New in 0.9.0\n\n- **Weekly AI Capture (`Capture summary`)**: Summarize the current article via your configured OpenAI-compatible HTTP endpoint, automatically pick a matching category, and append a concise Markdown bullet list (up to 3 key points plus optional todo checkboxes) to the current ISO week note using atomic `vault.process` updates and URL deduplication.\n- **Configurable Weekly Capture Settings**: Customize the default capture folder, weekly filename/path template (with live path preview), category list (`{{categories}}` expansion or heading auto-detection), weekly note template, and AI prompt directly in plugin settings.\n- **Article Action Toolbar Order**: Reorganized article actions into 4 divider-separated groups:\n  1. `Open original` / `Copy original URL` / `Copy Markdown link`\n  2. `Save / open note` / `Capture summary`\n  3. `Add to favorites` / `Add to read later`\n  4. `Toggle read / unread`\n\n## Assets\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-12-21T18:52:19Z",
+   "prerelease": false,
+   "notes": "## Vault Feed Reader 0.8.0\n\n### Breaking Changes\n- Replaced local CLI agent integration (Codex, Claude Code, OpenCode, pi, and custom CLI commands) with standard **OpenAI-compatible `/chat/completions` HTTP endpoints** (e.g. OpenAI, Ollama, LM Studio, OpenRouter).\n- Removed all `node:child_process`, `node:fs`, `node:os`, and `node:path` imports from the plugin bundle.\n- **Migration**: Reconfigure AI summaries in Settings → *AI endpoint (OpenAI-compatible)* with your Base URL, optional API key (stored only on this device in `localStorage`), and model identifier.\n\n### New Features\n- **Live AI System Prompt Preview & Reset**: Settings now show a live read-only preview of the full system prompt sent to the AI endpoint (including the JSON/tags protocol and safety instruction) plus a **Restore default prompt** button.\n- **Starred Articles Import (Inoreader / FreshRSS)**: Import Google Reader API JSON exports directly into Read Later v2 (`read-later.json`) via Manage Sources → Import / export.\n- **Article Filter Rules**: Line-based, case-insensitive URL/keyword rules (`- /shorts/`, `hide url: /ads/`, `+ rust`, `include title: typescript`) applied non-destructively to displayed lists.\n- **Vault Related Notes Suggestions**: AI summaries can append/update a managed `## 相關筆記` section matching existing vault notes purely from `metadataCache` titles and tags."
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-12-21T10:13:56Z",
+   "prerelease": false,
+   "notes": "## Review Warning Fixes & Dependency Updates\n\n- Replaced unnecessary `as string[]` assertion with a type predicate in `src/enrichment/summary.ts`.\n- Documented intentional empty listener `catch` blocks in `src/main.ts` and `src/save/service.ts`.\n- Switched empty old root-folder cleanup in `src/main.ts` from `vault.delete()` to `fileManager.trashFile()` to respect user deletion preferences.\n- Replaced `document.createElement('div')` with Obsidian's `createDiv()` helper in `src/ui/views.ts`.\n- Upgraded production dependencies: `dompurify` (`3.5.2`), `fast-xml-parser` (`5.12.1`), and `smol-toml` (`1.9.1`). Handled `dompurify` 3.5's nullable `DocumentFragment` return type in `src/ui/content.ts`.\n- Added Desktop Node.js API disclosure (`node:fs` and `node:child_process` used exclusively in `src/enrichment/agents.ts`) to `README.md` and `README.zh-TW.md`.\n- Note: `getSettingDefinitions()` is deferred to keep `minAppVersion` at `1.8.7`.\n\n## Verification\n\n- `npm run build` (`tsc --noEmit && node esbuild.config.mjs`): PASS\n- `npm test`: PASS (32 files, 235 passed, 1 opt-in scale skipped)\n- `npm audit --omit=dev`: PASS (0 vulnerabilities)\n\n## Release Assets\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-12-21T09:38:00Z",
+   "prerelease": false,
+   "notes": "## Read-it-later v2 cross-source format\n\n- Shares `<rootFolder>/state/read-later.json` with RSS Reader Space using the universal v2 schema while keeping `favorites.json` on v1.\n- Supports v1-to-v2 automatic upgrade on read and always writes v2 for `read-later.json`.\n- Supports minimal-entry import inference (`{title, url}`, `{title, contentText, tags}`, `{url}`) with stable `a_` / `x_` SHA-256 IDs.\n- Round-trips unknown fields on document root, items, and `source` objects without data loss.\n- Deduplicates by `source.type + externalId`, then normalized URL (strips `utm_*`/`fbclid`/tracking params, lowercases host, trims trailing slash), then `id`; merges preserving earliest `addedAt`, existing `id`, unioned `tags`, and `status`.\n- Protects corrupted `read-later.json` files by preserving the last-good list, disabling write-back until fixed, and surfacing an error notice.\n- Renders external Read Later items directly in ReaderView with source, kind, tags, note, status, sanitized content priority (`markdown > html > text > snippet`), safe original-link actions, and manual removal.\n\n## Verification\n\n- `npm run build` (`tsc --noEmit && node esbuild.config.mjs`): PASS\n- `npm test`: PASS (32 files, 235 passed, 1 opt-in scale skipped)\n- Isolated temp-vault I/O check with RSS / Facebook / bookmark / idea v2 sample file: PASS\n\n## Release Assets\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2026-10-23T12:36:43Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- **Incremental Sidebar Updates**: Update unread counts per feed when reading state changes and update Favorite / Read Later badges in-place instead of rebuilding the entire sidebar DOM or rescanning all subscribed feeds.\n- **IndexedDB Filtering & Eviction**: Support single-transaction cursor predicate filtering in `IndexedDbArticleCache.queryMetadata` and optimize 500-article retention eviction using `index.count()` and oldest-first deletion.\n- **Read State & Timestamp Caching**: Cache compiled `Set` lookups and parsed timestamps via `WeakMap` in `ReadStateService` to eliminate repeated $O(n)$ array scans and `Date.parse` overhead across large metadata sets.\n- **Notification Deduplication**: Ignore unrelated vault note edits in `ArticleSaveService`, skip self-triggered file reloads in `ReadStateService` and `UserListsService`, and avoid duplicate list rerenders in `ReaderView`.\n- **Parser & Formatter Reuse**: Reuse module-level `XMLParser`, XML `Builder`, `DOMPurify`, and locale-cached `Intl.DateTimeFormat` instances.\n\n## Hashes\n\n- `main.js`: `b37afbbfbb7733f00bd0b3e6dbbe128b46582fe2832cc9eeb8e73239ef2a1813`\n- `manifest.json`: `f7885fe6c4a0d40eb4bb8fdab9db050f3740c1a34157014b675a676c92b09ccb`\n- `styles.css`: `0831803f74234c0513ea05ea8fab7df1e219be2111a2a3e217af6e8dd571308e`"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-09-24T21:36:08Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n- **Favorites & Read Later**: Add vault-backed favorites and read-later list management stored as portable JSON (`${rootFolder}/state/favorites.json` and `read-later.json`).\n- **Sidebar & Header Navigation**: Simplify left sidebar to 4 quick navigations (`Today`, `Saved`, `Favorite`, `Read Later`). Split list header actions into filter states (`all articles`, `unread`, `read`) and scope views (`today`, `saved`, `favorite`, `read later`).\n- **Reader Toolbar & Note Save Status**: Refactor reader view layout with top title, compact metadata, and icon-only actions. Add live note save status indicator with bookmark-check icon and active styling.\n- **Documentation**: Restructure README into 5 concise sections in English and Traditional Chinese.\n\n## Hashes\n- `main.js`: `04a4aeb2f0894861ac35603efa1c1957e58227c0b2d50fc543767f9340d04b5e`\n- `manifest.json`: `beeefad19f258c5277e0a9348eb4899e9d25079776fbb737c7f5153245d73d59`\n- `styles.css`: `0831803f74234c0513ea05ea8fab7df1e219be2111a2a3e217af6e8dd571308e`"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-09-23T19:32:46Z",
+   "prerelease": false,
+   "notes": "## What's new / 新功能\n\n- **Configurable Feed Reader root folder**: Customize the vault-relative root directory in plugin settings. Changing to an empty folder prompts whether to move existing files or create a clean RSS source.\n- **Magazine card layout for single feeds**: Selecting a single feed switches to an editorial magazine layout showing thumbnail images, titles, authors, relative publish time, and content snippets grouped by date.\n- **Default unread article list filter**: Article lists open with unread filter applied by default, configurable in settings (unread, all, read, today).\n\n- **可自訂 Feed Reader 根目錄**：於設定中自訂根目錄，變更為空目錄時提供搬移既有檔案或新建乾淨 RSS 來源對話框確認。\n- **單一來源雜誌卡片版面**：點選單一 Feed 自動切換為雜誌風格卡片（縮圖、作者、時間、摘要與日期分組）；資料夾維持精簡列表。\n- **預設未讀清單篩選設定**：開啟列表預設套用未讀篩選，並可於全域設定調整預設篩選項目。\n\n## Installation / 安裝\n\nCopy `main.js`, `manifest.json`, and `styles.css` to `.obsidian/plugins/vault-feed-reader/`, then disable and re-enable the plugin. Existing settings, reading states, and saved notes are preserved.\n\n## Validation / 驗證\n\nBuild passed; 215 tests passed, one opt-in scale test skipped. Native Obsidian, popout-window and minimum-version 1.8.7 compatibility have not been independently verified. Desktop only; declared minimum Obsidian version 1.8.7."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "Vault Feed Reader 0.4.1",
+   "publishedAt": "2026-09-23T12:16:54Z",
+   "prerelease": false,
+   "notes": "## What's new / 新功能\n\n- Resolve the automated community-review warnings reported for 0.4.0.\n- Use `window` timers and `window.indexedDB` for popout window compatibility.\n- Use Obsidian `createEl`/`createSpan`/`createFragment` helpers instead of raw `document` calls.\n- Replace the deprecated `XMLValidator`/`XMLBuilder` with `fast-xml-validator` and `fast-xml-builder`.\n- Type previously unsafe values and drop unnecessary assertions.\n\n修正 0.4.0 自動審查警告：popout 相容計時器與 IndexedDB、Obsidian 元素 helper、已棄用的 XML API、型別與多餘 assertion。保留英文與繁體中文支援。\n\n## Installation / 安裝\n\nCopy `main.js`, `manifest.json`, and `styles.css` to `.obsidian/plugins/vault-feed-reader/`, then disable and re-enable the plugin. Existing settings and notes are preserved.\n\n## Validation / 驗證\n\nBuild passed; 195 tests passed, one opt-in scale test skipped. A local eslint scan with the plugin's recommended config leaves one warning (`prefer-setting-definitions`, which needs the Obsidian 1.13 declarative settings API) and the accepted filesystem/shell disclosures for the local CLI summarizer. Native Obsidian, popout-window and minimum-version 1.8.7 compatibility have not been independently verified. Desktop only; declared minimum Obsidian version 1.8.7. Community directory review is separate from this GitHub release."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "Vault Feed Reader 0.4.0",
+   "publishedAt": "2026-09-22T12:06:34Z",
+   "prerelease": false,
+   "notes": "## What's new / 新功能\n\n- Compact source controls aligned beside Feeds; remove the redundant reader header.\n- Article action icons and short single-line labels, with tooltips and accessible names.\n- Copy original URL or Markdown link (`[title](origin-url)`), with safe delimiter escaping.\n- Bold article title centered in the sticky navigation on wide reader panes.\n- Floating Back to top button appears after scrolling.\n\n精簡來源與文章操作列，新增原文網址／Markdown 連結複製、寬版固定導覽列標題與回到頁首按鈕。保留英文與繁體中文支援。\n\n## Installation / 安裝\n\nCopy `main.js`, `manifest.json`, and `styles.css` to `.obsidian/plugins/vault-feed-reader/`, then disable and re-enable the plugin. Existing settings and notes are preserved.\n\n## Validation / 驗證\n\nBuild passed; 195 tests passed, one opt-in scale test skipped. Updated files installed in the authorized obs-feedly vault with byte-for-byte verification. Automated DOM tests are not native Obsidian acceptance. Minimum-version compatibility, third-party themes and native clipboard behavior have not been independently verified by the agent. Desktop only; declared minimum Obsidian version 1.8.7. Community directory review is separate from this GitHub release."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "Vault Feed Reader 0.3.0",
+   "publishedAt": "2026-09-22T11:16:12Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- English and Traditional Chinese interfaces across the reader, subscription manager, settings, commands, and action notifications.\n- Follow the Obsidian language automatically, or choose English / 繁體中文 in plugin settings. Disable and re-enable the plugin to apply language changes.\n- Preserve unsaved settings drafts when changing language; restore the previous preference if saving fails.\n- Source content, existing notes, templates, and summary prompts remain unchanged.\n\n## 新功能\n\n- 新增英文與繁體中文介面，涵蓋閱讀器、訂閱管理、設定、命令與操作提示。\n- 預設跟隨 Obsidian，也可手動選擇語言；停用並重新啟用插件後生效。\n- 切換語言保留未套用草稿，儲存失敗時恢復原設定。\n\n## Installation and validation\n\nDownload `main.js`, `manifest.json`, and `styles.css` into `.obsidian/plugins/vault-feed-reader/`, then enable or reload the plugin.\n\nDesktop only; declared minimum Obsidian version: 1.8.7. Build passed; 191 tests passed, one opt-in scale test skipped. Native Obsidian and minimum-version compatibility have not been verified for this release. Parser, storage, and external-tool diagnostics may retain their original language. GitHub publication does not indicate Community Plugins review approval."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "Vault Feed Reader 0.2.0",
+   "publishedAt": "2026-09-22T10:53:12Z",
+   "prerelease": false,
+   "notes": "## What is new\n\n- Add note commands for public full-text retrieval, AI summaries, and combined retrieval/summarization.\n- Support local Codex, Claude Code, OpenCode, pi, and custom CLI agents with executable detection and per-device settings.\n- Generate topic tags with summaries, merging existing frontmatter tags.\n- Summary-only commands fetch missing full text in the background without inserting it into the note. Preserve content outside recognized sections.\n- Add a source dialog with automatic RSS/Atom title detection when Title is empty.\n- Use date_created/date_updated on saved notes while retaining legacy note indexing.\n- Fix Save/open note rejecting non-template plugin settings.\n\n## Installation\n\nDesktop Obsidian 1.8.7 or later. Install/update the attached main.js, manifest.json, and styles.css, then reload the plugin. Local CLI agents must be installed and authenticated separately; their configured providers may receive article content.\n\n## Validation and limitations\n\nBuild and 185 automated tests passed; one opt-in scale test skipped. Tests include mocked UI/provider protocols and real Node subprocess lifecycle checks. Native Obsidian end-to-end and real model/provider interoperability are not fully verified. Public HTML extraction does not handle login walls or JavaScript-only pages. CLI temporary working directories are not a complete OS sandbox; global CLI/MCP configuration remains trusted."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "Vault Feed Reader 0.1.2",
+   "publishedAt": "2026-09-22T07:57:30Z",
+   "prerelease": false,
+   "notes": "Remove the redundant plugin-name settings heading identified by the 0.1.1 community review. Functional section headings and settings behavior remain unchanged.\n\nValidation: build and 91 tests passed; one opt-in scale test skipped. Native Obsidian appearance and minimum-version compatibility were not tested. Community review is pending.\n\nManual check: open plugin settings, confirm the plugin name is not repeated at the top, and verify subscription settings, saved note templates, preview, and Apply remain usable."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "Vault Feed Reader 0.1.1",
+   "publishedAt": "2026-09-22T07:48:38Z",
+   "prerelease": false,
+   "notes": "Fixes the four blocking findings from the 0.1.0 Obsidian community review:\n\n- Preserve registered view layout when the plugin unloads.\n- Use native settings headings.\n- Render sanitized DOM fragments without innerHTML writes, sharing sanitization and HTTP(S) URL rules with saved notes.\n- Use a CSS class for the subscription import editor width.\n\nValidation: build and 91 tests passed; one opt-in scale test skipped. Added security regression coverage for fragment/string parity and unsafe URL removal. Native Obsidian layout reload, settings appearance, minimum-version compatibility, and real OPML interoperability remain unverified.\n\nCommunity approval is pending. See docs/community-review-validation.md for scope and remaining non-blocking findings.\n\nManual installation: copy main.js, manifest.json, and styles.css into .obsidian/plugins/vault-feed-reader/ in your vault, then reload the plugin. License notices remain embedded in main.js."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "Vault Feed Reader 0.1.0",
+   "publishedAt": "2026-09-22T07:25:40Z",
+   "prerelease": false,
+   "notes": "Initial release of Vault Feed Reader, a desktop RSS/Atom reader for Obsidian.\n\n- Browse feeds with folders, filters, keyboard navigation, and read/unread state.\n- Save selected articles as Markdown without overwriting existing notes.\n- Customize saved note filenames, bodies, and properties.\n- Import and export YAML, TOML, and OPML subscriptions.\n- Keep subscriptions and reading state in the vault, with a disposable local article cache.\n\nRequires desktop Obsidian; declared minimum version: 1.8.7.\n\nValidation: build and 90 regular tests passed; one opt-in scale test skipped. Current-release desktop validation, minimum-version compatibility, and OPML interoperability with real exports remain unverified. See the repository validation documents for earlier test scope.\n\nManual installation: copy main.js, manifest.json, and styles.css into .obsidian/plugins/vault-feed-reader/ in a test vault, then enable Vault Feed Reader. The plugin is not yet approved in the Community Plugins directory.\n\nMIT license. Third-party license notices are included in main.js and provided separately for reference."
+  }
+ ]
+}

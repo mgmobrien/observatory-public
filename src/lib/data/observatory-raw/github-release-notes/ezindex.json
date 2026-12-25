@@ -1,0 +1,99 @@
+{
+ "repo": "jmedzen/ezindex",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1792739303000,
+ "releases": [
+  {
+   "tag": "0.9.7",
+   "name": "0.9.7",
+   "publishedAt": "2026-10-23T07:08:23Z",
+   "prerelease": false,
+   "notes": "## EzIndex 0.9.7\n\nCorrects the author name shown by Obsidian.\n\n### Changed\n\n- **The plugin now reports `jmedzen` as its author.** The manifest still carried the previous author name, which is what the Installed plugins list and the plugin detail pane display. Only this line changed.\n\n### Unchanged\n\n- No code changes. The production build reproduces the 0.9.6 `main.js` byte for byte, so generated indexes, settings, filenames and note contents are identical. Upgrading is safe without reconfiguring anything.\n- Same eleven options, same six groups, same order and wording. Minimum app version stays at **1.4.0**.\n\n### Installation\n\nDownload `main.js`, `manifest.json` and `styles.css` into `<Vault>/.obsidian/plugins/ezindex/`, then enable **EzIndex** in Settings → Community plugins.\n\nIf the name still shows the old value after upgrading, toggle the plugin off and on, or restart Obsidian, to force the manifest to be re-read."
+  },
+  {
+   "tag": "0.9.6",
+   "name": "0.9.6",
+   "publishedAt": "2026-10-18T09:57:01Z",
+   "prerelease": false,
+   "notes": "## EzIndex 0.9.6\n\nClears the remaining advisory about a deprecated settings method.\n\n### Changed\n\n- **Re-rendering now goes through `update()` where the host provides it.** After a setting changes, the tab asks Obsidian to rebuild through the declarative API, which re-evaluates the conditional rows — the custom folder path field appears and disappears correctly — instead of tearing down and rebuilding the page by hand. On versions before 1.13.0, where `update()` does not exist, it falls back to the previous behaviour, so the minimum app version stays at **1.4.0**.\n\n### Fixed\n\n- The output preview no longer paints into a detached element after a declarative rebuild. It now skips stale references, and a guard on `isConnected === false` keeps it rendering in browsers that do not expose the property.\n\n### Unchanged\n\nSame six groups, same eleven options, same order and wording. Generated indexes, filenames and note contents are untouched.\n\n### Review status\n\nThe community directory review for 0.9.5 reports **Review: Passed** and **Health: Excellent**, with no risks or warnings. Two advisory notes remain by choice: release artifact attestations would mean moving the build to CI, and vault enumeration is inherent to generating an index — the plugin has to know which files exist.\n\n### Installation\n\nDownload `main.js`, `manifest.json` and `styles.css` into `<Vault>/.obsidian/plugins/ezindex/`, then enable **EzIndex** in Settings → Community plugins."
+  },
+  {
+   "tag": "0.9.5",
+   "name": "0.9.5",
+   "publishedAt": "2026-10-18T09:39:36Z",
+   "prerelease": false,
+   "notes": "## EzIndex 0.9.5\n\nMakes the settings discoverable from Obsidian's settings search.\n\n### Added\n\n- **Declarative settings definitions.** The settings tab now describes its options through `getSettingDefinitions()`, so on Obsidian 1.13.0 and later every option can be found with settings search. `getControlValue()` and `setControlValue()` read and persist the same values the page always used.\n\nThe imperative `display()` page remains as the fallback for versions before 1.13.0, so the minimum app version stays at **1.4.0** — nothing is taken away from users on older builds.\n\n### Unchanged\n\nSame six groups, same eleven options, same order and wording. Generated indexes, filenames and note contents are untouched.\n\n### Review status\n\nThe community directory review for 0.9.4 is down to a single warning, which this release addresses. One advisory note remains by choice: release artifact attestations would require moving the build to CI.\n\n### Installation\n\nDownload `main.js`, `manifest.json` and `styles.css` into `<Vault>/.obsidian/plugins/ezindex/`, then enable **EzIndex** in Settings → Community plugins."
+  },
+  {
+   "tag": "0.9.4",
+   "name": "0.9.4",
+   "publishedAt": "2026-10-18T09:32:13Z",
+   "prerelease": false,
+   "notes": "## EzIndex 0.9.4\n\nResolves the last code issue from the community directory review.\n\n### Fixed\n\n- **Typed settings load** — `Plugin.loadData()` is declared to return `any`, so merging its result directly into the settings object gave up type checking on every later read of `this.settings`. The stored data is now read as a `Partial<EzIndexSettings>` and falls back to an empty object when nothing is saved. Defaults still fill in any field an older version did not write, so existing `data.json` files load unchanged.\n\n### Review status\n\nThe two high-severity findings — an understated `minAppVersion` and direct style assignments — are gone, along with the prefixed command ID and untyped catch binding.\n\nTwo advisory notes are intentionally left in place:\n\n- **`getSettingDefinitions()`** requires app version 1.13.0. Adopting it would raise the minimum from 1.4.0 to 1.13.0, which blocks installation on older builds — a worse trade than a settings-search gap.\n- **Release artifact attestations** would mean moving the build to CI.\n\n### Installation\n\nDownload `main.js`, `manifest.json` and `styles.css` into `<Vault>/.obsidian/plugins/ezindex/`, then enable **EzIndex** in Settings → Community plugins."
+  },
+  {
+   "tag": "0.9.3",
+   "name": "0.9.3",
+   "publishedAt": "2026-10-18T06:53:14Z",
+   "prerelease": false,
+   "notes": "## EzIndex 0.9.3\n\nCorrects the declared minimum app version. This release changes no plugin behaviour.\n\n### Fixed\n\n- **`minAppVersion` raised to `1.4.0`.** The plugin creates the index folder with `Vault.createFolder`, which does not exist before app version 1.4.0. The previous value (`0.16.2` in 0.9.2, `0.15.0` before that) advertised support for versions that would fail at runtime when a custom index folder had to be created.\n\nThe full floor, auditing every API the plugin calls:\n\n| API | Minimum |\n| --- | --- |\n| `Vault.createFolder` | 1.4.0 |\n| `MenuItem.setIcon` | 0.16.2 |\n| `Menu.addItem` | 0.15.3 |\n| `Workspace.on('file-menu')` | 0.9.12 |\n\n### Also corrected in 0.9.2\n\nThe remaining findings from the 0.9.1 review were already resolved there: inline style assignments replaced with a CSS class, the redundant plugin prefix dropped from the command ID, the index-generation call awaited, and the untyped catch binding removed.\n\n### Installation\n\nDownload `main.js`, `manifest.json` and `styles.css` into `<Vault>/.obsidian/plugins/ezindex/`, then enable **EzIndex** in Settings → Community plugins."
+  },
+  {
+   "tag": "0.9.2",
+   "name": "0.9.2",
+   "publishedAt": "2026-10-18T06:51:30Z",
+   "prerelease": false,
+   "notes": "## EzIndex 0.9.2\n\nAddresses the findings from the community directory's automated review.\n\n### Fixed\n\n- **Correct `minAppVersion`** — the folder context menu uses APIs introduced in `0.15.3` and `0.16.2`, but the manifest declared `0.15.0`. Users on the declared minimum would have hit a missing method. Raised to `0.16.2`, the highest version actually required.\n- **No more inline style assignments** — the exclude textarea now uses a CSS class instead of setting `style` properties directly.\n- **Description** no longer contains the word \"Obsidian\", as the submission requirements specify.\n- **Command ID** — dropped the redundant plugin prefix, so it is now `open-generator-modal`; Obsidian adds the prefix itself.\n- **Removed the last development logging call** — a failed custom-folder creation now shows a notice and raises a named error.\n- **Awaited** the index generation call in the command callback.\n\n### Unchanged\n\nSettings, generated output and note contents are identical to 0.9.1. This release changes only how the plugin declares and wires itself.\n\n### Installation\n\nDownload `main.js`, `manifest.json` and `styles.css` into `<Vault>/.obsidian/plugins/ezindex/`, then enable **EzIndex** in Settings → Community plugins."
+  },
+  {
+   "tag": "0.9.1",
+   "name": "0.9.1",
+   "publishedAt": "2026-10-18T06:05:23Z",
+   "prerelease": false,
+   "notes": "## EzIndex 0.9.1\n\nThis release focuses on preparing the plugin for the Obsidian community directory.\n\n### Changes\n\n- **Manifest cleanup** — removed the empty `authorUrl` field and reworded the description to open with an action statement.\n- **Added `versions.json`** — lets Obsidian resolve a compatible release for users on earlier app versions.\n- **Removed development logging** — the `console.log` calls on load and unload are gone; genuine errors are still reported.\n- **README** — states clearly that the plugin makes no network requests and collects no telemetry.\n\n### Features\n\n- 🌲 Recursive subfolder and file indexing with hierarchical Markdown headings.\n- 🔍 Live output preview showing the exact path and whether the note will be created, overwritten or skipped.\n- 🚫 Exclude list accepting file names, folder names or extensions, separated by commas, newlines, `;` or `、`.\n- 🌐 English / 繁體中文 descriptions following the Obsidian interface language, or pinned manually.\n- 🎯 Three ways to run: settings page, modal, or right-click a folder in the file explorer.\n\n### Installation\n\nDownload `main.js`, `manifest.json` and `styles.css` into `<Vault>/.obsidian/plugins/ezindex/`, then enable **EzIndex** in Settings → Community plugins."
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-10-18T05:59:27Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n### Bilingual descriptions — English / 繁體中文\nEvery label, description, section heading, modal string and notice is now available in both English and Traditional Chinese, stored in a new `src/i18n.ts` module.\n\n- Text follows the **Obsidian interface language** by default.\n- A new **Description language** setting can pin it to English or 繁體中文 regardless of the interface language.\n- Only UI wording is affected — note content, filenames, index headers and output paths are unchanged, so existing vaults generate identical indexes.\n\n### Reworked settings page layout\nThe settings tab is grouped into five sections that follow the actual workflow: **Target & Output → Output Preview → Index Content → Filtering & Overwrite → Run**. Previously all eight options were listed flat, with the execute button separated from the target folder selector it acts on.\n\n### Live output preview\nThe settings page reports the resulting location, filename, full path, and whether the note will be **created, overwritten or skipped**. Preview and generation share the same path resolution, so the displayed path is exactly what gets written.\n\n### Bug fixes\n- **Folder context menu never appeared** — it listened for a non-existent `folder-menu` event; Obsidian fires `file-menu`.\n- **Exclude list only split on commas** — the Chinese enumeration comma `、` was swallowed. Commas, semicolons, newlines and `、` are now all accepted.\n\n## Installation\n\nDownload `main.js`, `manifest.json` and `styles.css`, place them in `<Vault>/.obsidian/plugins/ezindex/`, then enable **EzIndex** in Settings → Community plugins.\n\n## Compatibility\n\nSettings saved by earlier versions load unchanged; the new language option defaults to following the interface."
+  },
+  {
+   "tag": "0.7",
+   "name": "0.7",
+   "publishedAt": "2026-07-31T00:54:13Z",
+   "prerelease": false,
+   "notes": "Switched to Relative Path mode. Generated links now omit the target folder's prefix, linking relative to the target folder itself."
+  },
+  {
+   "tag": "v0.6.2",
+   "name": "v0.6.2",
+   "publishedAt": "2026-07-30T08:20:41Z",
+   "prerelease": false,
+   "notes": "Added comprehensive README.md documentation with feature guides, installation, and usage instructions."
+  },
+  {
+   "tag": "v0.6.1",
+   "name": "v0.6.1",
+   "publishedAt": "2026-07-30T08:14:22Z",
+   "prerelease": false,
+   "notes": "Expanded Exclude List input box to a multi-row resizable textarea (3 rows minimum)."
+  },
+  {
+   "tag": "v0.6",
+   "name": "v0.6",
+   "publishedAt": "2026-07-30T08:10:20Z",
+   "prerelease": false,
+   "notes": "Added Exclude List setting to ignore specified comma-separated filenames, subfolder names, or file extensions."
+  },
+  {
+   "tag": "v0.5",
+   "name": "v0.5",
+   "publishedAt": "2026-07-30T01:44:29Z",
+   "prerelease": false,
+   "notes": "Added recursive subfolder indexing with Markdown heading hierarchy (1st-level subfolder = H2 ##, 2nd-level subfolder = H3 ###, etc.)."
+  }
+ ]
+}

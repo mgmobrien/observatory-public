@@ -170,7 +170,7 @@
 	$: guessedAny = shown.some(({ guessed, before }) => guessed && !before);
 </script>
 
-<div class="mt-5 flex flex-wrap items-center gap-3">
+<div class="mt-5 flex flex-wrap items-center gap-x-10 gap-y-2">
 	<SegmentedControl
 		label="What the line shows"
 		options={[
@@ -248,7 +248,6 @@
 				? `Downloads since ${longDate(dayOf(line, from))}`
 				: 'Total downloads'}
 		{dates}
-		glow={LINE_COLORS[0].glow}
 		choose={(index) => open(at(from + index, shown))}
 		bind:hovered
 		spots={(index) => {
@@ -318,7 +317,7 @@
 
 {#if reading}
 	{@const url = notesUrl(reading.latest)}
-	<div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 pane p-3 text-sm" aria-live="polite">
+	<div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-3 text-sm" aria-live="polite">
 		<span class="flex items-center gap-2 font-semibold">
 			<span class="h-3 w-3 rounded-full {colorOf(reading).fill}" aria-hidden="true"></span>
 			{isGroup(reading, detail) ? title(reading) : reading.latest}

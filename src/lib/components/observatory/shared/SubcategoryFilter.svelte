@@ -2,7 +2,7 @@
 	import { createEventDispatcher } from 'svelte';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import type { CountedSubcategory } from '$lib/subcategories';
-	import { ChevronDown } from 'lucide-svelte';
+	import ChevronDown from 'lucide-svelte/icons/chevron-down';
 
 	/** Those of one category */
 	export let subcategories: CountedSubcategory[];
@@ -17,7 +17,7 @@
 
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger
-		class="inline-flex items-center gap-2 rounded-md bg-secondary px-4 py-2 text-left text-sm font-medium transition-colors hover:bg-secondary/80"
+		class="inline-flex items-center gap-2 rounded-md -ml-3 px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-secondary"
 	>
 		<span>{chosen?.name ?? 'Filter by subcategory'}</span>
 		<ChevronDown class="h-4 w-4 shrink-0" aria-hidden="true" />

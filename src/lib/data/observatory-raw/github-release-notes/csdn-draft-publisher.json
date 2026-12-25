@@ -1,0 +1,43 @@
+{
+ "repo": "ncepuee/csdn-draft-publisher",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1795675431000,
+ "releases": [
+  {
+   "tag": "0.9.0",
+   "name": "CSDN Draft Publisher v0.9.0",
+   "publishedAt": "2026-11-26T06:43:51Z",
+   "prerelease": false,
+   "notes": "# CSDN Draft Publisher v0.9.0\n\nAdds full bilingual (简体中文 / English) live UI switching, bilingual Python bridge messages, companion Simplified Chinese documentation (README_CN.md), and community plugin review lint polish.\n\n## What's new vs v0.8.0\n\n### Added\n- Full bilingual UI (简体中文 / English) with an **Interface language** selector in settings (Follow app language / 简体中文 / English) that updates settings, Draft Box, modals, commands, ribbon menus, and notices immediately without reloading.\n- Bilingual HTTP response localization (lang=zh|en) in `csdn_bridge.py` (API `0.8.0`), translating status, warning, and error messages while keeping CSDN DOM selectors intact.\n- Companion Simplified Chinese documentation (`README_CN.md`) with top-level language switcher links in both `README.md` and `README_CN.md`.\n\n### Changed\n- Removed manual `<h2>` plugin-title heading from the settings tab to comply with community plugin review guidelines.\n\n## Install\n\nDownload `main.js`, `manifest.json`, and `styles.css` into `<vault>/.obsidian/plugins/csdn-draft-publisher/` and reload Obsidian.\n\n```bash\npip install \"playwright>=1.50.0\"\n```\n\n## Verification\n\n- `main` CI (`Verify`): passed (Run `45770130660`)\n- Tag `0.9.0` CI (`Verify`): passed (Run `45770168686`)\n- Tag `0.9.0` Release provenance attestation: passed (Run `45770168684`)\n- Checksums attached in `SHA256SUMS-0.9.0.txt`."
+  },
+  {
+   "tag": "0.8.0",
+   "name": "CSDN Draft Publisher v0.8.0",
+   "publishedAt": "2026-11-26T05:38:06Z",
+   "prerelease": false,
+   "notes": "# CSDN Draft Publisher v0.8.0\n\nAdds an in-app QR code login modal (WeChat & CSDN App), safe re-scan / account-switch detection, automatic desktop Chrome/Edge headless fallback, and direct JSON-based draft listing.\n\n## What's new vs v0.7.0\n\n### Added\n- Built-in QR code login modal (`QrLoginModal`) directly inside Obsidian, supporting both WeChat and CSDN App QR code sign-in without popping up a browser window.\n- Safe re-scan / account-switch prompt when an account already has a valid CSDN session (`already_logged_in`), preserving existing cookies unless the user explicitly chooses to re-scan.\n- QR login endpoints in `csdn_bridge.py` (API `0.7.0`): `POST /login/qr/start`, `GET /login/qr/status`, `POST /login/qr/refresh`, and `POST /login/qr/cancel`, plus automatic Draft Box refresh upon login.\n- Quick QR login entry points in account settings, the Draft Box toolbar, the command palette, and the ribbon menu, plus a one-click \"Install browser kernel\" button in settings.\n\n### Fixed\n- Prioritized full desktop Chrome / Microsoft Edge in headless mode to avoid CSDN gateway `ERR_CONNECTION_CLOSED` drops triggered by `chrome-headless-shell` when authentication cookies are present, and provided automatic browser fallback when Playwright's bundled Chromium is not installed.\n- Parsed CSDN's `/article/list` JSON response directly for reliable draft listing, filtered out hidden `[role=\"tab\"]` elements that caused 180-second timeouts on `mp.csdn.net`, and failed fast when unauthenticated.\n- Validated real CSDN authentication cookies (`UserToken` & `UserName`) instead of relying on unauthenticated editor DOM controls.\n- Fixed `getBridgeScriptPath()` resolving `this.manifest.dir` as a relative path instead of joining it with the vault's `adapter.basePath`.\n\n## Install\n\nDownload `main.js`, `manifest.json`, and `styles.css` into `<vault>/.obsidian/plugins/csdn-draft-publisher/` and reload Obsidian.\n\n```bash\npip install \"playwright>=1.50.0\"\n```\n\n## Verification\n\n- `main` CI (`Verify`): passed (Run `45762722247`)\n- Tag `0.8.0` CI (`Verify`, incl. tag/manifest/badge/bridge consistency): passed (Run `45762834587`)\n- Tag `0.8.0` Release provenance attestation: passed (Run `45762834532`)\n- Checksums for `main.js`, `manifest.json`, and `styles.css` are attached in `SHA256SUMS-0.8.0.txt`."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "CSDN Draft Publisher v0.7.0",
+   "publishedAt": "2026-11-25T14:29:24Z",
+   "prerelease": false,
+   "notes": "# CSDN Draft Publisher v0.7.0\n\nAdds automatic draft ID frontmatter write-back, optional Obsidian syntax preprocessing, expanded account management, and bridge reliability/session fixes.\n\n## What's new vs v0.6.1\n\n### Added\n- Automatic `csdn_article_id` and `csdn_account_id` frontmatter write-back after creating a new draft, preventing duplicate drafts on subsequent syncs.\n- Optional Obsidian Markdown syntax preprocessing before sync (strips `%%...%%` comments, converts `[[wikilinks]]` and `> [!callout]` headers while preserving fenced code blocks).\n- Account rename and delete actions in settings, plus real headless session verification via `/session?verify=1`.\n- Dedicated `styles.css` stylesheet replacing inline `<style>` injection.\n\n### Fixed\n- Fixed `open_editor` session leak where manually closing the browser window left the account stuck as \"already open\" until bridge restart.\n- Updated `ensureBridgeScript` to compare file contents and overwrite outdated `csdn_bridge.py` copies on plugin upgrade.\n- Replaced `window.prompt` and `window.confirm` dialogs with native Obsidian `Modal` dialogs.\n- Improved draft tab detection to match by tab label before falling back to index, and made draft listing/deletion run headless by default.\n- Fixed cross-platform profile directory resolution and removed hardcoded local paths from error messages.\n- Unified ribbon menu labels to Chinese and relaxed `requirements.txt` to `playwright>=1.50.0`.\n\n## Install\n\nDownload `main.js`, `manifest.json`, and `styles.css` into `<vault>/.obsidian/plugins/csdn-draft-publisher/` and reload Obsidian.\n\n```bash\npip install \"playwright>=1.50.0\"\npython -m playwright install chromium\n```\n\n## Verification\n\n- `main` CI (`Verify`): passed (Run `45634277919`)\n- Tag `0.7.0` CI (`Verify`, incl. tag/manifest/badge/bridge consistency): passed (Run `45634445550`)\n- Tag `0.7.0` Release provenance attestation: passed (Run `45634445553`)\n- Checksums for `main.js`, `manifest.json`, and `styles.css` are attached in `SHA256SUMS-0.7.0.txt`."
+  },
+  {
+   "tag": "0.6.1",
+   "name": "CSDN Draft Publisher 0.6.1",
+   "publishedAt": "2026-08-31T02:43:00Z",
+   "prerelease": false,
+   "notes": "Remove the word Obsidian from the plugin description per community directory review guidelines."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "CSDN Draft Publisher 0.6.0",
+   "publishedAt": "2026-08-31T02:13:11Z",
+   "prerelease": false,
+   "notes": "First release prepared for the Obsidian community directory.\n\n- Bridge script now ships inside the plugin folder (written from an embedded copy on first run)\n- English manifest description and README with privacy/data disclosures\n- MIT license and versions.json added"
+  }
+ ]
+}

@@ -1,0 +1,358 @@
+{
+ "repo": "darkildo/selfsync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1796815689000,
+ "releases": [
+  {
+   "tag": "0.11.0",
+   "name": "0.11.0",
+   "publishedAt": "2026-12-09T11:28:09Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "server-0.11.0",
+   "name": "Server and CLI 0.11.0",
+   "publishedAt": "2026-12-09T11:28:07Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.11.0."
+  },
+  {
+   "tag": "0.10.2",
+   "name": "0.10.2",
+   "publishedAt": "2026-12-01T23:50:13Z",
+   "prerelease": false,
+   "notes": "- **Deployment, fix** ([#27](https://github.com/Darkildo/selfsync/issues/27)). `selfsync-admin` passed the command only two variables fixed at install time (`SELFSYNC_PUBLIC_URL` and `SELFSYNC_LOG`), so `selfsync-admin doctor` and the other admin commands saw every other setting of `selfsync.service` at its default. Behind Caddy, `doctor` warned that `SELFSYNC_TRUSTED_PROXY` was off although the server had it on, and quotas and `SELFSYNC_RATE_*` were not the server's either. The wrapper now reads the service's environment from systemd each time it runs (`Environment=` from `install.conf`, `systemctl edit` overrides and `EnvironmentFile=`), so a changed setting needs no reinstall. Run `install.sh` again to get the new wrapper.\n- **Deployment, fix.** Running `install.sh` again rewrote `/etc/systemd/system/selfsync.service.d/install.conf`, and settings added there were lost, including `SELFSYNC_TRUSTED_PROXY=1` that the script itself told `--no-proxy` users to add there. Your own settings now belong in `systemctl edit selfsync.service` (`override.conf`, which the script never touches), and the script says so. If `install.conf` has lines the script did not write, a copy is saved to `/root/selfsync-install.conf-<time>` before it is rewritten, with a note to move them."
+  },
+  {
+   "tag": "server-0.10.2",
+   "name": "Server and CLI 0.10.2",
+   "publishedAt": "2026-12-01T23:50:11Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.10.2."
+  },
+  {
+   "tag": "0.10.1",
+   "name": "0.10.1",
+   "publishedAt": "2026-11-07T17:42:57Z",
+   "prerelease": false,
+   "notes": "- **CLI, fix** ([#24](https://github.com/Darkildo/selfsync/issues/24)). With `use_wait = true` in the folder's config, `selfsync-cli run --once` synced and reported `Idle` but never exited, and commands that sync first (`history`, `revert`, `trash`, `conflicts`, `rekey` and the like) hung the same way: the long-poll request kept the cycle busy. A single cycle now runs without long polling; the saved setting is unchanged and still applies to `run` without `--once`."
+  },
+  {
+   "tag": "server-0.10.1",
+   "name": "Server and CLI 0.10.1",
+   "publishedAt": "2026-11-07T17:42:56Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.10.1."
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2026-11-05T20:55:18Z",
+   "prerelease": false,
+   "notes": "- **Plugin, mobile, fix.** A file that the mobile file system lists but whose metadata cannot be read (Obsidian answers \"no such file\") is no longer taken for deleted: the plugin asks again and checks the folder listing; if the file is still there it is skipped until the next scan instead of being deleted on every device. For extensions: `FileMeta.unreadable`.\n- **Core, fix.** A same-length edit saved within the same second or two as the file was last seen (for example right after a download) on a file system with coarse modification times (FAT/exFAT, some network drives) without a change time (mobile) kept both the size and the modification time and went unnoticed. Files changed within 2 seconds of being seen are now hashed again the next time they are checked (as Git does for \"racily clean\" files). Files over 8 MB are not.\n- **Plugin, CLI and core.** New command \"Check file contents for unnoticed changes\" (`selfsync-cli run --verify-content`): the next full scan reads and hashes every file instead of trusting its size and modification time, and syncs whatever differs. For extensions: `UiCommand` `verifyContent`.\n- **Server, plugin and CLI, fix.** After the server was restored from a backup, a device could silently replace a note it had already synced with the older version from the backup: the device believed the server had its version. Now, after a rollback, a note that differs from the server keeps both versions (a conflict copy next to it), and nothing acknowledged before the rollback is lost.\n- **Server, plugin and CLI.** Each vault database has a generation (protocol 1.5). A copy made by `selfsync backup` gets a new one, and `selfsync vault regenerate` sets a new one after a file system snapshot is rolled back. A device that sees a different generation runs the same full reconciliation as after a restore, even when other devices have already written so much that the server's change counter is ahead of the device again; before, such a device missed the changes whose numbers the server handed out again. Servers older than 1.5 send no generation, and nothing changes for them.\n- **Server, plugin and CLI.** Erasing files from the server's trash erases only what was shown: if a file was restored and deleted again while the trash window was open, the newer deletion stays in the trash (protocol 1.5, `PathList.seqs`; older servers ignore it). For extensions: `DeletedView.seq` and `purgeDeleted { paths, seqs }`."
+  },
+  {
+   "tag": "server-0.10.0",
+   "name": "Server and CLI 0.10.0",
+   "publishedAt": "2026-11-05T20:55:16Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.10.0."
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-11-05T16:16:04Z",
+   "prerelease": false,
+   "notes": "- **Deployment.** A prebuilt server image is published to `ghcr.io/darkildo/selfsync` (linux/amd64 and linux/arm64), tagged `X.Y.Z`, `X.Y` and `latest`, from server 0.8.0 on: update with `docker compose pull && docker compose up -d`. GitHub Actions builds it from the published release binary (checked against `SHA256SUMS`), with an SBOM and a provenance attestation (`gh attestation verify oci://ghcr.io/darkildo/selfsync:X.Y.Z --owner Darkildo`). `deploy/quickstart` and the Podman Quadlet unit now use it; `deploy/quickstart/compose.build.yml` builds the same image locally instead.\n- **Deployment, fix.** `deploy/docker-compose.yml` and the Podman Quadlet unit referred to `ghcr.io/selfsync/selfsync:latest`. That image was never published by this project, and the `selfsync` namespace on GitHub belongs to an unrelated account, so a pull could fetch someone else's image. `deploy/docker-compose.yml` (built from source) now uses the local tag `localhost/selfsync:local` and never pulls it (`pull_policy: build`); the Quadlet unit uses the project's own image above.\n- **Server, fix.** `selfsync gc` no longer erases a recently deleted file that was restored and deleted again while the garbage collection plan was being built: such a file now stays in the trash, with its history, until its own retention window ends. Before, the stale plan erased it at once and recorded an older `purged_seq`, so a device that had seen the restore but not the second deletion could keep the file. The background sweeper now selects and erases expired deleted files in one write transaction, closing the same race.\n- **Server.** New setting `SELFSYNC_SQLITE_SYNCHRONOUS` (`sqlite_synchronous` in TOML): `full` (the new default) or `normal` (as before). With `full` an answer to a sync request means the change is on disk and survives a power loss or OS crash; it costs one `fsync` per sync request. See “Durability” in the README.\n- **Plugin, desktop, fix** ([#8](https://github.com/Darkildo/selfsync/issues/8)). An error reading a file's metadata during a full scan (no permission to enter a folder, an I/O error, a network drive) no longer makes the file look deleted. Before, such a file was deleted on every other device while sync reported success; now the scan fails, sync is retried, and nothing is deleted.\n- **Core, plugin and CLI.** If a full scan does not find at least 50 files that were there and at least a quarter of all files (or finds no files at all when there were 10 or more), sync stops before sending any deletions, with a notice: this looks like a disconnected drive or an unreadable folder rather than a cleanup. Bringing the files back and syncing again continues as usual. To delete them on all devices, click the notice and confirm (plugin) or run `selfsync-cli run --allow-deletes`; `run --once` exits with code 3 meanwhile. Files deleted while the app is running are not affected. For extensions: `Notice` `massDelete { count, total }` and `UiCommand` `allowDeletes`.\n- **Plugin, desktop, fix** ([#9](https://github.com/Darkildo/selfsync/issues/9)). A short write (the disk or a quota is full, some network file systems) no longer leaves a truncated note in place of the downloaded one: the plugin writes the rest of the data, and if writing stops making progress the old file stays and sync reports the error. The core also compares the size of a written file with what it wrote; on a mismatch the download is retried and the truncated file is never sent to other devices as a local edit.\n- **Core, plugin and CLI.** When the same Obsidian settings file was changed on two devices, the later version still wins with no conflict copy, but no longer silently: the plugin shows one notice per sync with the affected files, and the CLI logs them. The other version is in the trash or in the file's history on the server, as before. The README now says that the winner is chosen by the devices' clocks. For extensions: `Notice` `settingsOverwritten { keptLocal, keptRemote }`.\n- **Plugin, desktop, and CLI, fix** ([#10](https://github.com/Darkildo/selfsync/issues/10)). A symbolic link inside the vault (to a folder or a file) no longer lets sync reach outside the vault. Before, a file from another device under a linked folder's name was written into the folder the link points to, the next full scan then took it for deleted and deleted it on every device, and a file already in the linked folder could be sent to the server as a conflict copy. Now links are not synced at all: nothing under them is read, written or deleted, entries under a link are forgotten without deleting anything on the server, and a notice names each new link once. When a link is removed, the journal is read again from the start to download what was skipped under it. Every write, rename and removal also checks that no folder on its path is a link. The sync index remembers the links (see the index format below). For extensions: `FileMeta.link` and `Notice` `linksSkipped { paths }`. On mobile Obsidian follows links itself and the plugin sees their contents as ordinary folders, as before.\n- **Plugin, CLI and core, fix** ([#11](https://github.com/Darkildo/selfsync/issues/11)). A file whose name takes the full 255 bytes allowed by the file system now downloads: the temporary file next to it used to be the same name plus `.selfsync-tmp`, which no longer fits (`ENAMETOOLONG`). For such names the temporary name is now shortened to the start of the name and a hash of the path; a write interrupted at that point is still completed after a restart. Before, desktop could not receive names over 242 bytes and mobile over 235. The same applies to the CLI and to its `.trash/` (the whole path in one file name: a deep path is shortened).\n- **Core, fix.** A long name in NFD (macOS, archives) whose NFC form plus the temporary suffix did not fit into 255 bytes stopped sync of the whole vault. Such a name is now normalized through a shortened temporary name, and a file system error with a single file during a scan skips that file until the next scan (it is not treated as deleted) instead of stopping the whole sync.\n- **Plugin, CLI and core, fix.** A note saved at the very moment sync replaced it with a newer version from another device could be lost: the check that the file had not changed and the replacement are separate steps, and an edit saved between them was overwritten without a copy. Now the file being replaced is first held under a temporary name next to it (a hard link on the desktop and in the CLI, so the file never disappears; a rename on mobile and on file systems without hard links). The check is made on that held file, and if the note was changed anyway, that version becomes a conflict copy with the usual notice. On mobile, the replaced file is no longer deleted permanently before the new one takes its place. A temporary file left by a crash at this step is turned into a conflict copy by the next full scan, or removed if it holds nothing new.\n- **Core, plugin (desktop) and CLI, fix.** An edit that kept a file's size and restored its modification time (`cp -p`, `rsync -t`, `touch -r`, some backup tools) was never noticed, and a later edit from another device then silently replaced it. On the desktop and in the CLI the change time of the file (ctime, which cannot be restored) is now remembered too, so such an edit is uploaded like any other. Where no ctime is available (mobile), a file up to 8 MB is compared by content before a newer version from the server replaces it, so an unnoticed edit is merged or kept as a conflict copy instead of being overwritten. The sync index moves to format 5 (it also remembers links and change times); the first start reads the old index as is, without rereading the vault, and an older version of the plugin started after this one does a safe full reconciliation.\n- Protocol is unchanged."
+  },
+  {
+   "tag": "server-0.9.0",
+   "name": "Server and CLI 0.9.0",
+   "publishedAt": "2026-11-05T16:15:18Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.9.0."
+  },
+  {
+   "tag": "server-0.8.0",
+   "name": "Server and CLI 0.8.0",
+   "publishedAt": "2026-11-02T13:59:55Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.8.0."
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-11-02T13:59:53Z",
+   "prerelease": false,
+   "notes": "- **Plugin.** `main.js` is about 1.35 MB instead of 3.8 MB: the WebAssembly core and the translations (except English and Russian) are stored compressed (deflate) and unpacked at startup. Only the language Obsidian uses is unpacked; the other 69 translations stay compressed and never reach memory. In a test run under Node, loading the plugin and `onload` took about 50–70 ms instead of 70–110 ms, and the plugin used about 4 MB of memory after startup instead of 11 MB. The decompressor is part of the plugin (`plugin/src/inflate.ts`), with no dependencies, and runs on every Obsidian platform, including iOS 15, where `DecompressionStream` is not available.\n- **For extensions.** `plugin/src/ext-pure.ts` is a second stable entry point without the `obsidian` package: the WebAssembly core (`initWasm` and its functions), interface strings, `lintDict` and `inflateRaw`. It loads in Node, so tests and build scripts can use it; `ext.ts` re-exports everything from it. `initWasm` accepts the WebAssembly module as is or compressed. `plugin/src/build/pack.mjs` is the esbuild plugin that compresses the core and translation registries; an extension can apply it to its own `locales.ts` (`pack({ wasm, locales: [{ registry, keep }] })`).\n- Server and protocol are unchanged."
+  },
+  {
+   "tag": "server-0.7.0",
+   "name": "Server and CLI 0.7.0",
+   "publishedAt": "2026-11-02T12:45:55Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.7.0."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-11-02T12:45:53Z",
+   "prerelease": false,
+   "notes": "- **Plugin, desktop and mobile.** Fewer directory reads: the real name of a file (its letter case on macOS, Windows, iOS and Android) is looked up in a short-lived listing of its folder instead of reading the folder on every check, and a written file takes one check instead of three. Downloading many files into one folder no longer reads that folder 3–4 times per file.\n- **Plugin, mobile.** A full scan of the vault checks up to 12 files at a time instead of one after another.\n- **Core.** On the desktop, coming back to the window no longer starts a full scan of the vault if the last one was less than 10 minutes ago: Obsidian reports changes there even while the window is in the background. On mobile every return still scans, as before (`visibleScanMinMs` in the engine config).\n- **Plugin, fix.** If the sync engine crashes (a panic in the WebAssembly core), sync no longer stops silently with a frozen status: the engine is recreated from the last saved index after 5 s, 10 s, … (up to 5 min). After 3 crashes in a row sync stops with a notice; “Sync now” or a click on the status bar tries again.\n- **Plugin.** The sync log is kept in `sync.log` in the plugin folder (up to about 100 KB, written at most every few seconds), so after a restart of Obsidian the “Show sync log” command still shows what happened before. Settings sync never transfers this file.\n- **For extensions.** `plugin/src/ext.ts` is the stable entry point for plugins built on top of selfsync (like selfsync-cloud): what it exports changes only with a note here. Sections of the settings tab have a stable `id` (`connection`, `sync`, `configSync`, `encryption`, `devices`), so an extension no longer has to pick them by their translated heading. The engine config takes `serverMinorWarn`: the protocol version below which the connection check warns that the server is older than the plugin, or `null` for no warning (an extension with its own server). CI builds and tests selfsync-cloud against every change of the core.\n- Server and protocol are unchanged."
+  },
+  {
+   "tag": "server-0.6.2",
+   "name": "Server and CLI 0.6.2",
+   "publishedAt": "2026-11-02T12:01:55Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.6.2."
+  },
+  {
+   "tag": "0.6.2",
+   "name": "0.6.2",
+   "publishedAt": "2026-11-02T12:01:53Z",
+   "prerelease": false,
+   "notes": "- **Core.** The sync index is written only when it changed. Before, every sync cycle rewrote it (with `fsync`) even when nothing happened — several writes a minute in idle time.\n- **Core.** While downloading, the index is saved every 50 files or 2 seconds and at the end, instead of after every file: the first sync of a large vault no longer rewrites the index thousands of times. A file written after the last save is recognised by its content after a crash, as before.\n- **Core, fix.** A network error in long-poll (`/v1/wait`, for example after a laptop wakes up) no longer turns long-poll off until restart: it is retried with a backoff (5 s up to 5 min), and coming back to the app retries it at once. Long-poll is still turned off when the server answers instantly (CGI).\n- **Plugin, mobile.** Reading a large file in 4 MB parts no longer reads the whole file from the device for every part: the file being read is kept until it is read to the end or anything is written.\n- **Plugin, fix.** Two restarts in a row (for example, a quick change of server) no longer leave two sync engines running.\n- **Plugin, fix.** If the sync index cannot be read (not missing, but unreadable), the plugin shows the error in a notice, the sync log and the status bar instead of failing silently.\n- **Plugin.** The status bar icon is redrawn only when the state changes.\n- Server and protocol are unchanged."
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2026-11-02T10:25:26Z",
+   "prerelease": false,
+   "notes": "- **Plugin, fix.** The settings tab no longer shows a stale state when opened. Obsidian 1.13+ keeps the rows from `getSettingDefinitions()` and draws the stored rows when the tab opens; the plugin now asks Obsidian to recompute them on every change, even with settings closed (calls in a row are merged into one). Before, a change made while settings were closed (for example, an account or status that finished loading) was not visible until something else redrew the tab.\n- **Core, fix.** If the server answers `hash_mismatch` to a small file (the body arrived different from its hash), the file no longer stops the whole upload: other files are sent, this one is retried in the next round. After 3 failures in a row for the same version the version is set aside until the file changes, with a notice naming the file and a line in the sync log.\n- **Server.** Database connections of a running server stay open instead of closing after 5 minutes of idle time. Closing the last connection removed the SQLite WAL, and the first write after idle recreated it with an `fsync`; on a sleeping disk (an HDD in a USB dock) that took 8–30 s while holding the write lock, and other requests failed with `database is locked`. CGI, commands and checks still close connections after idle time.\n- **Server.** The request log line carries the error code of 4xx answers (`code=\"…\"`), and `hash_mismatch` also the number of bytes received (`detail=\"received=N\"`).\n- Protocol is unchanged."
+  },
+  {
+   "tag": "server-0.6.1",
+   "name": "Server and CLI 0.6.1",
+   "publishedAt": "2026-11-02T10:25:25Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.6.1."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-11-02T08:59:53Z",
+   "prerelease": false,
+   "notes": "- **Plugin.** The interface follows the language of Obsidian: English, Russian and the 70 other languages of Obsidian's list. Translations other than English and Russian are machine translations; corrections are welcome as pull requests (`plugin/src/i18n/TRANSLATING.md`). The language is picked from `getLanguage()`: the exact code (`zh-tw`, `pt-br`), then the base language, then English; a string missing in a translation is shown in English.\n- **Plugin.** Dates, times and size units follow the chosen language. In Arabic, Hebrew, Persian, Urdu and Dhivehi the verification digits, the recovery phrase, addresses, tokens, codes and file paths stay left-to-right.\n- **Plugin.** `main.js` grows by about 2 MB because of the translations.\n- **Plugin, fix.** On Obsidian 1.13+ the settings tab redraws itself again after a connection, a password, a device change and other actions finish; before, it kept showing the old state until reopened.\n- Server, protocol and `selfsync-cli` are unchanged."
+  },
+  {
+   "tag": "server-0.6.0",
+   "name": "Server and CLI 0.6.0",
+   "publishedAt": "2026-11-02T08:59:51Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.6.0."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-11-02T06:54:47Z",
+   "prerelease": false,
+   "notes": "- **Plugin.** On a phone, settings rows and dialogs with several buttons wrap them onto the next line instead of pushing the last one off the screen. The desktop layout is unchanged."
+  },
+  {
+   "tag": "server-0.5.1",
+   "name": "Server and CLI 0.5.1",
+   "publishedAt": "2026-11-02T06:54:46Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.5.1."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-11-02T05:47:01Z",
+   "prerelease": false,
+   "notes": "Protocol 1.4. Server, plugin and `selfsync-cli` 0.5.0 work with older counterparts as before; the new feature needs 0.5.0 on the server and on both devices.\n\n### Encryption key over the connect code\n\nA new device joins an encrypted vault without typing the password: the device that shows the code passes the key over an ECDH P-256 exchange. The server stores only public keys and the wrapped key, cannot read the key and cannot swap keys unnoticed.\n\n- **Plugin.** If the key is unlocked on this device, «Connect a new device» shows a QR code that opens Obsidian directly and carries a one-time secret and a check of the exchange key (they never reach the server). When the new device connects, its name appears and the key is sent after «Give the key». With a code typed in by hand (or the server's link page), both screens show six digits, and the key is accepted only after they are confirmed on both devices. The new device always shows the digits, waits for the key and remembers it; «Enter the password instead» falls back to the old way.\n- **CLI.** `selfsync-cli join` prints the link, QR code and code, waits for the new device and asks `y/N` before giving the key (with a typed code — after showing the digits). `selfsync-cli connect` takes `--link` (the server page or an `obsidian://` link from a QR code), receives the key (with a typed code — after you confirm the digits) and stores it in `.selfsync/key`. Both need a terminal; `--no-handoff` turns the exchange off, Ctrl-C stops it (exit code 130). The QR code with the secret stays in the terminal scrollback: the secret works once and gives nothing without your consent.\n- **Server.** `JoinCreate.commit`, `JoinToken.handoff_commit` and `POST`/`PUT`/`GET`/`DELETE /v1/join/handoff`; a read-only device may take part in its own exchange (`PUT`, `DELETE`) and nothing else. The wrapped key is served again until the new device closes the exchange, and either side can cancel (`JoinHandoffSource.cancel`, `DELETE`) — the other one learns it on the next poll; after «Don't give» or a QR mismatch the device that showed the code offers to revoke the new device. Network errors and 5xx do not abort the exchange: clients retry with a growing pause. Exchanges live 10 minutes after the new device joins, `selfsync sweep` removes expired ones together with keys and wrappings.\n- **Core and WASM.** The exchange is one module (`selfsync_core::handoff`) with a domain label; WASM exports its primitives for add-ons. Test vectors are in `spec/vectors/handoff.json`. Details: `spec/protocol.md`, «Передача ключа по коду»."
+  },
+  {
+   "tag": "server-0.5.0",
+   "name": "Server and CLI 0.5.0",
+   "publishedAt": "2026-11-02T05:46:59Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.5.0."
+  },
+  {
+   "tag": "0.4.6",
+   "name": "0.4.6",
+   "publishedAt": "2026-10-24T15:18:12Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "server-0.4.6",
+   "name": "Server and CLI 0.4.6",
+   "publishedAt": "2026-10-24T15:18:09Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.4.6."
+  },
+  {
+   "tag": "0.4.5",
+   "name": "0.4.5",
+   "publishedAt": "2026-10-16T17:02:27Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "server-0.4.5",
+   "name": "Server and CLI 0.4.5",
+   "publishedAt": "2026-10-16T17:02:24Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.4.5."
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4",
+   "publishedAt": "2026-10-13T00:57:34Z",
+   "prerelease": false,
+   "notes": "Plugin-only fix. The server is unchanged: a 0.4.x server works with this plugin.\n\n**Fixes**\n\n- Connecting a device to a different vault or server with a connect link kept the old vault's state. The new vault's log was then read from the wrong position, so some of its files never arrived, and the remembered encryption key of the old vault was offered to the new one. Now the old state is cleared and the device does a full first sync with the new vault."
+  },
+  {
+   "tag": "server-0.4.4",
+   "name": "Server and CLI 0.4.4",
+   "publishedAt": "2026-10-13T00:57:31Z",
+   "prerelease": false,
+   "notes": "No server changes since [server-0.4.2](https://github.com/Darkildo/selfsync/releases/tag/server-0.4.2); this release only keeps the version in step with plugin [0.4.4](https://github.com/Darkildo/selfsync/releases/tag/0.4.4). A server on 0.4.1 or newer does not need updating."
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-10-13T00:47:22Z",
+   "prerelease": false,
+   "notes": "No visible changes for plugin users. The server is unchanged: a 0.4.x server works with this plugin.\n\n**For developers building on selfsync**\n\n- New core option `requireEncryption`. While the vault has no key, sync stays paused (reason `encryption_required`) and nothing is sent to the server. A pending \"enable encryption\" runs before the first upload instead of at the end of the cycle, so the server never sees plaintext, even briefly.\n- The WASM module exports `argon2id`, `phraseEncode` and `phraseDecode`: Argon2id with the same parameter checks as the vault key, and 24-word BIP39 phrases.\n- `SelfsyncPlugin` and its settings tab can be extended without forking. A subclass can override `createSettingTab`, `registerConnect` and `openConnect`, and reuse the settings sections and rows, which are now `protected`.\n\n**CI**\n\n- The release workflow no longer rebuilds the server a second time to compare bytes. The build flags that make it reproducible are kept.\n- CI runs 100 random simulation runs instead of 2000."
+  },
+  {
+   "tag": "server-0.4.3",
+   "name": "Server and CLI 0.4.3",
+   "publishedAt": "2026-10-13T00:47:19Z",
+   "prerelease": false,
+   "notes": "No server changes since [server-0.4.2](https://github.com/Darkildo/selfsync/releases/tag/server-0.4.2); this release only keeps the version in step with plugin [0.4.3](https://github.com/Darkildo/selfsync/releases/tag/0.4.3). A server on 0.4.1 or 0.4.2 does not need updating."
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-10-12T18:36:02Z",
+   "prerelease": false,
+   "notes": "Plugin-only fix. The server is unchanged: a 0.4.1 server works with this plugin, so there is no need to update it.\n\n**Fixes**\n\n- When encryption was turned on from another device, this device's settings still said \"Off\" and offered \"Enable encryption\". There was no obvious place to enter the password, especially on phones, which have no status bar. Now:\n  - the Encryption section says the vault is encrypted and has an \"Enter password\" button;\n  - tapping the \"This vault is encrypted\" notice opens the password prompt;\n  - while another device is still turning encryption on, the section says so instead of \"Off\"."
+  },
+  {
+   "tag": "server-0.4.2",
+   "name": "Server and CLI 0.4.2",
+   "publishedAt": "2026-10-12T18:35:59Z",
+   "prerelease": false,
+   "notes": "No server changes since [server-0.4.1](https://github.com/Darkildo/selfsync/releases/tag/server-0.4.1); this release only keeps the version in step with plugin [0.4.2](https://github.com/Darkildo/selfsync/releases/tag/0.4.2). A server already on 0.4.1 does not need updating."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-10-12T15:51:55Z",
+   "prerelease": false,
+   "notes": "**Update the server and the plugin together.** The new features need both at 0.4.1. Older plugins keep syncing with a 0.4.1 server, and a 0.4.1 plugin keeps syncing with an older server, just without the new features.\n\n**Quick install**\n\nA single command sets up a server on a VPS with systemd (Debian, Ubuntu, Fedora):\n\n```sh\ncurl -fsSL https://raw.githubusercontent.com/Darkildo/selfsync/main/deploy/install.sh \\\n  | sudo sh -s -- --domain notes.example.com\n```\n\n- It installs the release binary (checked against `SHA256SUMS`), the systemd units and timers, and Caddy with a Let's Encrypt certificate.\n- It prints a connect link with a QR code and finishes with a setup check.\n- Running it again updates the server, archiving the data first.\n\nFor Docker, `deploy/quickstart` has a compose file with Caddy.\n\n**Connection check**\n\n\"Check connection\" in the plugin settings, and `selfsync-cli check`, test the connection step by step and say what to fix:\n\n- a certificate the device does not trust, or a wrong address;\n- a proxy that refuses requests over about 1 MB (nginx's default `client_max_body_size 1m`, which silently breaks large files) or drops long requests;\n- a proxy that strips selfsync's headers;\n- a server older than the plugin, a device clock that is far off, or a revoked token.\n\nThe plugin runs the check after connecting and shows it only if something is wrong. On the server, `selfsync doctor` checks the installation:\n\n- the data directory and free disk space;\n- the public address, TLS and proxy settings;\n- the timers, and whether backups are fresh and on another disk;\n- the last integrity check, and quotas.\n\n**Quotas** (off unless the server sets them)\n\n- `selfsync vault quota` limits a vault's storage (a warning level and a hard limit), its devices and the largest file. `SELFSYNC_QUOTA_*` sets defaults and a server-wide ceiling.\n- When a vault is out of space, new files wait on the device and are sent as soon as there is room. Deletes, renames and downloads keep working.\n- The plugin shows the vault's usage in the settings and how many files are waiting in the status bar.\n- To free space, empty the trash, or use the new \"Delete old versions\" in a file's history (`selfsync-cli purge-history`).\n\n**Server storage health**\n\nThe result of the last `selfsync verify` now reaches the devices:\n\n- the plugin settings show when the server was last checked, and whether any files are damaged and waiting for a copy from a device;\n- the plugin notifies once when damage appears;\n- `selfsync-cli status` prints the same.\n\n**Fixes**\n\n- History and trash now show the size of the file instead of the size of its encrypted copy on the server.\n- Two rare cases could replace another device's edit with an older text. That edit then survived only in the file's history. Both were found by randomized simulation:\n  - an Obsidian rename event that arrived after the plugin had already brought the file back under its old name;\n  - a rename that was undone after it had clashed with an edit from another device.\n- After a damaged file was repaired from a device, a new damage within the next hour could go unnoticed.\n- `selfsync-cli` network errors now include the cause, such as \"connection refused\" or a certificate error.\n\nBinaries are in [server-0.4.1](https://github.com/Darkildo/selfsync/releases/tag/server-0.4.1)."
+  },
+  {
+   "tag": "server-0.4.1",
+   "name": "Server and CLI 0.4.1",
+   "publishedAt": "2026-10-12T15:51:52Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.4.1."
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-10-12T11:47:44Z",
+   "prerelease": false,
+   "notes": "**Repair damaged files from devices**\n\nWhen `selfsync verify` finds a damaged or missing file in the server storage and cannot take it from a backup, the server now asks the devices for it. Any device whose copy of the file matches the server rebuilds it and uploads it on its next sync. The server checks every uploaded file against its hash.\n- Needs both the server and the plugin (or `selfsync-cli`) at 0.3.2. Read-only devices do not take part.\n- `verify` now moves a damaged file to `quarantine/` in the vault directory, so that an intact copy can replace it. Before 0.3.2 it only reported damage.\n- Old versions that exist only in the history cannot be rebuilt this way. `verify` lists the files still waiting after a day.\n\n**Server metrics**\n\nSet `SELFSYNC_METRICS_TOKEN` (16 characters or more) to enable `GET /metrics` in Prometheus format, behind that bearer token. Without the variable, the route does not exist.\n- Per vault: files, sizes, files requested from devices, and the result of the last `verify`.\n- Per device: last contact time and client version.\n- Server-wide: addresses blocked by the limiter, and counts of 401, 403, 426, 429 and 5xx answers.\n\nThe counts survive the server exiting when idle, and scraping does not keep a socket-activated server running. The README has a scrape config example.\n\nBinaries are in [server-0.3.2](https://github.com/Darkildo/selfsync/releases/tag/server-0.3.2)."
+  },
+  {
+   "tag": "server-0.3.2",
+   "name": "Server and CLI 0.3.2",
+   "publishedAt": "2026-10-12T11:47:41Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.3.2."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-10-12T08:22:19Z",
+   "prerelease": false,
+   "notes": "**Update the server if you plan to change the encryption key.** Server 0.3.0 could let a device that missed the switch to encryption write an unencrypted file while the key was being changed. The key change then never finished. Server 0.3.1 refuses such writes, and the plugin also re-encrypts such a file if an older server already accepted it.\n\n**Sync fixes**\n\nAll of these were rare, and all were found by randomized simulation:\n- An edit could be lost when a file was renamed while it was being uploaded and a new file of the same size appeared under the old name. The plugin now re-checks the file after reading it.\n- A device that renamed a file and then deleted it could remove another device's edit it had never seen. Now only a version the device has seen is deleted, and the other edit comes back.\n- A file restored after a remote delete stayed only on one device if its content went back to the deleted version before it was uploaded.\n- A file name not in Unicode NFC (e.g. from macOS), or a rename that only changes letter case, did not sync if the temporary file name was already taken.\n\nBinaries are in [server-0.3.1](https://github.com/Darkildo/selfsync/releases/tag/server-0.3.1)."
+  },
+  {
+   "tag": "server-0.3.1",
+   "name": "Server and CLI 0.3.1",
+   "publishedAt": "2026-10-12T08:22:14Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.3.1."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-10-12T06:56:15Z",
+   "prerelease": false,
+   "notes": "**Update the server first.** Changing the encryption key needs server 0.3.0 or newer. Everything else works with an older server too.\n\n**Change the encryption key**\n- \"Change the key\" in the encryption settings re-encrypts the whole vault with a new key under the same password. The server then erases everything encrypted with the old key.\n- Use it after revoking a device: a revoked device still knows the current key, and a new password alone does not change the key. The plugin offers this right after you revoke a device.\n- Every device asks for the password again afterwards. Version history and the server trash from before the change are erased. A recovery phrase, if you have one, is replaced with a new one.\n- Devices older than 0.3.0 stop syncing until updated; the plugin names them before you confirm.\n- If the device that started the change disappears halfway, any device with the password finishes it.\n\n**Light device**\n- \"Do not download files larger than, MB\" in the sync settings: larger files from other devices stay on the server. \"Not downloaded\" lists them, with a \"Download\" button for each.\n- The context menu of a folder or file has \"Do not sync on this device\". After the next sync, \"Free up space\" deletes the local copies that match the server. Files that exist only here, or were changed here, are kept. Nothing is deleted on the server or on other devices.\n\n**Devices**\n- The device list shows which version each device runs.\n- Before creating a recovery phrase, the plugin names the devices too old to open the vault with it.\n\n**Server and command-line client**\n- `selfsync backup --copy` copies files instead of hard-linking them, so a damaged byte in the storage does not reach the backup. `--rotate DIR --keep N` keeps the last N backups; `selfsync-backup.timer` runs it daily.\n- `selfsync token list` shows each device's client version.\n- New `selfsync-cli` commands: `rekey`, `skipped`, `download`. `max_download_size` in `.selfsync/config.toml` sets the download size limit.\n- Binaries are in [server-0.3.0](https://github.com/Darkildo/selfsync/releases/tag/server-0.3.0)."
+  },
+  {
+   "tag": "server-0.3.0",
+   "name": "Server and CLI 0.3.0",
+   "publishedAt": "2026-10-12T06:56:11Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.3.0."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-10-12T05:20:37Z",
+   "prerelease": false,
+   "notes": "**Update the server first.** Read-only devices need server 0.2.1 or newer. A plugin connected to an older server does not offer read-only links. Plugin and CLI older than 0.2.1 cannot use a read-only device: the server asks them to update.\n\n**Recovery phrase**\n- Turning on encryption now also creates a recovery phrase of 24 words. It is shown once, and the window closes only after you confirm that you wrote it down.\n- If you forget the password, \"Forgot the password?\" unlocks the vault with the phrase and sets a new password.\n- The phrase can be created again or removed in settings. Changing the password keeps it.\n- A key record with a phrase cannot be opened by plugin or CLI 0.1.x. Update all devices before you create one.\n\n**Read-only devices**\n- Under \"Connect a new device\", turn on \"Read-only\" before creating the link. That device receives every change but sends none, and cannot change vault settings or connect other devices.\n- Edits made on a read-only device stay on it. If the same file also changes elsewhere, the incoming version takes its place and the local one is kept as a copy next to it.\n\n**Obsidian settings between devices**\n- A new \"Obsidian settings\" section chooses what to carry across: appearance and themes, hotkeys, CSS snippets, the plugin list, plugin settings, editor settings. Everything is off by default, as before.\n- Window layout and caches are never synced, and neither is selfsync's own token.\n- Settings files are not merged: the newer version wins, and the older one is kept in server history or in the local trash.\n- When settings arrive from another device, one notice per session asks you to restart Obsidian.\n- Exclude rules accept `!pattern` to include a path back. Excluding more no longer deletes anything on the server or on other devices.\n\n**Sync**\n- After too many failed attempts with a wrong connect code or token, the server answers \"try again later\". The plugin waits as long as it says instead of retrying.\n- Fixed: on desktop, resolving a conflict while a sync was running could fail with an error saving the index.\n\n**Server and command-line client**\n- `selfsync verify` checks the databases and every stored file, and `--repair-from` restores damaged files from a backup. A weekly systemd timer is included.\n- The server limits failed connect-code and token attempts. Behind a reverse proxy in `serve`/`socket` mode, set `SELFSYNC_TRUSTED_PROXY=1`.\n- New `--read-only` flag for `token add` and `link`.\n- `selfsync-cli run --exec CMD` runs a command after each sync that changed files.\n- New `selfsync-cli` commands: `history`, `revert`, `trash`, `restore`, `purge`, `conflicts`, `resolve`, `encrypt --recovery`, `recovery`, `recover`.\n- Binaries are in [server-0.2.1](https://github.com/Darkildo/selfsync/releases/tag/server-0.2.1)."
+  },
+  {
+   "tag": "server-0.2.1",
+   "name": "Server and CLI 0.2.1",
+   "publishedAt": "2026-10-12T05:20:34Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.2.1."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-10-09T22:18:24Z",
+   "prerelease": false,
+   "notes": "**Sync**\n- A file whose name is not allowed on this device (`? : * \" < > |`, or `CON`, `NUL` and the like on Windows) no longer stops sync. It is skipped with a notice, and the rest of the vault keeps syncing. Before this, a note such as `Why?.md` created on Linux blocked all incoming changes on Android.\n- Creating such a name shows a warning that the file will not reach Windows and Android.\n- A local write error on one file no longer stops the others. The file is retried, and the error is shown once.\n- Fixed: when two devices made the same rename and one of them also edited the file, the other device's edit could be silently replaced.\n- Fixed: a server file could stay undownloaded if a local file with the same path was deleted during sync.\n\n**Releases**\n- Server and command-line client binaries are in [server-0.1.3](https://github.com/Darkildo/selfsync/releases/tag/server-0.1.3)."
+  },
+  {
+   "tag": "server-0.1.3",
+   "name": "Server and CLI 0.1.3",
+   "publishedAt": "2026-10-09T22:18:22Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.1.3."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-10-09T18:33:17Z",
+   "prerelease": false,
+   "notes": "**Plugin**\n- Settings are now found by Obsidian's settings search (1.13+), using the declarative settings API; older versions keep the classic settings tab.\n- The device list renders correctly in the new settings window.\n\n**Releases**\n- This release contains only the plugin (`main.js`, `manifest.json`, `styles.css`). Server and command-line client binaries are in [server-0.1.2](https://github.com/Darkildo/selfsync/releases/tag/server-0.1.2)."
+  },
+  {
+   "tag": "server-0.1.2",
+   "name": "Server and CLI 0.1.2",
+   "publishedAt": "2026-10-09T18:33:14Z",
+   "prerelease": false,
+   "notes": "Static Linux binaries (musl) of the selfsync server and command-line client for x86_64 and aarch64. The Obsidian plugin is in release 0.1.2."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-10-09T18:03:33Z",
+   "prerelease": false,
+   "notes": "Fixes found while testing the plugin in a live Obsidian.\n\n**Server**\n- After enabling encryption, plaintext file names could remain in SQLite's write-ahead log and free pages. Databases now use `secure_delete`, and the WAL is truncated right after the plaintext purge and after permanently deleting files from the trash. Update the server before enabling encryption.\n\n**Plugin**\n- Mobile: large files failed to download on Obsidian older than 1.12.3 (no `appendBinary`), leaving sync stuck in an error loop.\n- The settings tab now refreshes when encryption gets enabled, instead of still offering the \"Enable encryption\" button.\n- A command rejected by the sync core no longer leaves its window waiting forever.\n- Status bar shows \"conflicts: N\".\n\nVerify downloads with `sha256sum -c SHA256SUMS --ignore-missing` and `gh attestation verify <file> --repo Darkildo/selfsync`."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-10-09T17:30:22Z",
+   "prerelease": false,
+   "notes": "First release.\n\n**Obsidian plugin** — `main.js`, `manifest.json`, `styles.css`. Requires your own selfsync server (see the README).\n\n**Server and command-line client** — static Linux binaries (musl) for x86_64 and aarch64:\n- `selfsync-<target>` — the server\n- `selfsync-cli-<target>` — the command-line client\n\nVerify downloads with `sha256sum -c SHA256SUMS --ignore-missing` and `gh attestation verify <file> --repo Darkildo/selfsync`."
+  }
+ ]
+}

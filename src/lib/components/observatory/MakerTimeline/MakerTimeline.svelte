@@ -159,8 +159,7 @@
 </div>
 <!-- svelte-ignore a11y-no-noninteractive-tabindex a11y-no-noninteractive-element-interactions -->
 <div
-	class="pane chart-pane touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-ring"
-	style:--glow="#257de0"
+	class="touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-ring"
 	role="group"
 	tabindex="0"
 	aria-label="Downloads a week of {name}'s plugins, {longDate(start)} to {longDate(

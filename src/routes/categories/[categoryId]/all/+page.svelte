@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	export let data;
 
@@ -21,7 +22,7 @@
 	<ol class="space-y-1 text-sm">
 		{#each plugins as p}
 			<li>
-				<a href="/plugins/{p.id}" class="font-medium hover:underline">{p.name}</a> by {p.author}, {p.downloads.toLocaleString(
+				<a href="/plugins/{p.id}" class="font-medium hover:underline">{p.name}</a> by <MakerName name={p.author} maker={p.maker} />, {p.downloads.toLocaleString(
 					'en-US'
 				)} downloads
 			</li>

@@ -16,6 +16,11 @@ const pixels = (page: Page) =>
 
 const ready = (page: Page) => expect(page.getByTestId('backdrop')).toHaveAttribute('data-ready', '');
 
+/** Whether any star is drawn. Their file comes after the rest of the sky. */
+const lit = async (page: Page) => (await pixels(page))[1].some((value) => value > 0);
+// Without a graphics card each look at the sky takes seconds, and one of them can be just too early
+const starry = (page: Page) => expect.poll(() => lit(page), { timeout: 15_000 }).toBe(true);
+
 test('The sky waits for the page and stays out of the way', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'dark' });
 	await page.goto('/privacy');
@@ -27,16 +32,15 @@ test('The sky waits for the page and stays out of the way', async ({ page }) => 
 });
 
 test('Stars show in dark mode only', async ({ page }) => {
-	const lit = async () => (await pixels(page))[1].some((value) => value > 0);
 	await page.emulateMedia({ colorScheme: 'light' });
 	await page.goto('/privacy');
 	await ready(page);
-	expect(await lit()).toBe(false);
+	expect(await lit(page)).toBe(false);
 	await page.evaluate(() => document.documentElement.classList.add('dark'));
-	await expect.poll(lit).toBe(true);
+	await starry(page);
 });
 
-test('A visit gets up to three times as many stars, and keeps them from page to page', async ({ browser }) => {
+test('A visit gets up to 100 times as many stars, keeps that from page to page, and fetches no more than it needs', async ({ browser }) => {
 	const amount = async (chance: number) => {
 		const page = await browser.newPage({ colorScheme: 'dark', reducedMotion: 'reduce' });
 		await page.addInitScript((chance) => {
@@ -55,36 +59,94 @@ test('A visit gets up to three times as many stars, and keeps them from page to 
 				return arc.apply(this, args);
 			};
 			const clear = CanvasRenderingContext2D.prototype.clearRect;
+			// The many faint ones are too small to have a shape
+			CanvasRenderingContext2D.prototype.fillRect = function () {
+				(window as any).arcs = ++arcs;
+			};
 			CanvasRenderingContext2D.prototype.clearRect = function (...args) {
 				arcs = 0;
 				return clear.apply(this, args);
 			};
 		}, chance);
+		const files: string[] = [];
+		page.on('request', (request) => files.push(...(request.url().match(/[\w-]+\.bin$/) ?? [])));
 		await page.goto('/privacy');
 		await ready(page);
-		const stars = () => page.evaluate(() => (window as any).arcs as number);
+		const stars = () => page.evaluate(() => ((window as any).arcs as number) ?? 0);
+		await expect.poll(stars).toBeGreaterThan(0);
 		const first = await stars();
 		await page.getByRole('link', { name: 'Guides', exact: true }).first().click();
 		await expect(page).toHaveURL(/\/guides$/);
-		expect(await stars()).toBe(first);
+		await ready(page);
+		// Another page is as high as another part of the sky, so only the amount stays
+		expect(Math.abs(Math.log2((await stars()) / first))).toBeLessThan(1);
 		await page.close();
-		return first;
+		return { first, files };
 	};
 	const [fewest, most] = [await amount(0), await amount(0.9999)];
-	expect(most / fewest).toBeCloseTo(3, 1);
+	expect(most.first / fewest.first).toBeGreaterThan(50);
+	expect([fewest.files, most.files]).toEqual([['stars-1.bin'], ['stars-4.bin']]);
 });
 
-test('With reduced motion the sky stands still, also while scrolling', async ({ page }) => {
+test('With reduced motion the sky stands still', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 	await page.goto('/privacy');
 	await ready(page);
-	const before = (await pixels(page))[1];
-	await page.mouse.wheel(0, 800);
+	await starry(page);
+	const before = await pixels(page);
 	await page.waitForTimeout(2500);
-	expect((await pixels(page))[1]).toEqual(before);
-	expect(await page.getByTestId('backdrop').evaluate((node) => node.style.transform)).toMatch(
-		/^translate3d\(0(px)?, (-?0)(\.0)?px, 0(px)?\)$/
-	);
+	expect(await pixels(page)).toEqual(before);
+});
+
+test('The sky scrolls with the page, covers all of it and is the same again on the way back', async ({ page }) => {
+	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+	await page.goto('/plugins/dataview');
+	await ready(page);
+	await starry(page);
+	const top = await pixels(page);
+	for (const share of [0.1, 0.25, 0.5, 0.9, 1, 0.4]) {
+		await scrollTo(page, share);
+		const found = await page.getByTestId('backdrop').evaluate((root) => {
+			const end = Math.min(innerHeight, root.getBoundingClientRect().bottom);
+			return {
+				position: getComputedStyle(root).position,
+				covered: [...root.querySelectorAll('canvas')].every((canvas) => {
+					const { top, bottom } = canvas.getBoundingClientRect();
+					return top <= 0 && bottom >= end;
+				})
+			};
+		});
+		expect(found, `${share * 100}% down the page`).toEqual({ position: 'absolute', covered: true });
+	}
+	await scrollTo(page, 0);
+	expect(await pixels(page)).toEqual(top);
+});
+
+test('The sky lags a little behind the page, but never slides behind the hills', async ({ page }) => {
+	await page.goto('/plugins/dataview');
+	await ready(page);
+	/** How far the sky and the footer move on the screen when the page scrolls between two places */
+	const moved = (from: number, to: number) =>
+		page.evaluate(
+			async ([from, to]) => {
+				const canvas = document.querySelector('.sky canvas') as HTMLElement;
+				const footer = document.querySelector('[data-ground]')!;
+				const hills = footer.getBoundingClientRect().top + scrollY - 100 - innerHeight;
+				const places = [];
+				for (const past of [from, to]) {
+					window.scrollTo({ top: past < 0 ? hills + past : past, behavior: 'instant' });
+					await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+					// The same star is always as far from the top of the sky
+					const sky = canvas.getBoundingClientRect().top - parseFloat(canvas.style.top);
+					places.push([sky, footer.getBoundingClientRect().top]);
+				}
+				return (places[1][0] - places[0][0]) / (places[1][1] - places[0][1]);
+			},
+			[from, to]
+		);
+	expect(await moved(200, 1200)).toBeCloseTo(0.88, 2);
+	// From where the hills come up to the end of the page
+	expect(await moved(-1, 1e6)).toBeCloseTo(1, 2);
 });
 
 /** The lowest contrast of small gray text and of green links anywhere on the visible sky */
@@ -124,6 +186,19 @@ async function lowestContrast(page: Page) {
 	}, picture);
 }
 
+/** High in the sky, and low above the horizon */
+const PLACES = [
+	['top', 0],
+	['end', 1]
+] as const;
+
+/** Scrolls to a share of the page and waits until the sky is drawn there */
+const scrollTo = (page: Page, share: number) =>
+	page.evaluate(async (share) => {
+		window.scrollTo({ top: share * document.documentElement.scrollHeight, behavior: 'instant' });
+		await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+	}, share);
+
 /** Leaves only the glow, without stars, text or fading in */
 const onlyGlow = (page: Page) =>
 	page.addStyleTag({
@@ -136,7 +211,10 @@ test('Small text stays readable on every part of the night sky', async ({ page }
 	await page.goto('/privacy');
 	await ready(page);
 	await onlyGlow(page);
-	expect(await lowestContrast(page)).toBeGreaterThan(4.5);
+	for (const [place, share] of PLACES) {
+		await scrollTo(page, share);
+		expect(await lowestContrast(page), `at the ${place} of the page`).toBeGreaterThan(4.5);
+	}
 });
 
 for (const [timezoneId, day] of [
@@ -144,31 +222,35 @@ for (const [timezoneId, day] of [
 	['Europe/Berlin', '2026-06-21'],
 	['Australia/Sydney', '2026-12-24']
 ]) {
-	test(`Small text stays readable on the sky at every hour, in ${timezoneId}`, async ({ browser }) => {
-		const context = await browser.newContext({ timezoneId, colorScheme: 'light', reducedMotion: 'reduce' });
-		const page = await context.newPage();
-		// The most cloud a visit can get, because the sky between the wisps is the deepest then
-		await page.addInitScript(() => {
-			let calls = 0;
-			Math.random = () => (calls++ % 2 ? 0.999 : 0.9999);
-		});
-		await page.goto('/privacy');
-		await ready(page);
-		await onlyGlow(page);
-		const seen = new Set<string>();
-		for (let hour = 0; hour < 24; hour++) {
-			await page.clock.setFixedTime(`${day}T${String(hour).padStart(2, '0')}:00:00Z`);
-			// Any change of the theme class draws the sky again
-			await page.evaluate(() => {
-				document.documentElement.classList.toggle('sky-test');
-				return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+	// A test each, because a day of screenshots takes a while on GitHub's machines
+	for (const [place, share] of PLACES) {
+		test(`Small text stays readable on the sky at every hour, in ${timezoneId} at the ${place} of the page`, async ({ browser }) => {
+			const context = await browser.newContext({ timezoneId, colorScheme: 'light', reducedMotion: 'reduce' });
+			const page = await context.newPage();
+			// The most cloud a visit can get, because the sky between the wisps is the deepest then
+			await page.addInitScript(() => {
+				let calls = 0;
+				Math.random = () => (calls++ % 2 ? 0.999 : 0.9999);
 			});
-			expect(await lowestContrast(page), `at ${hour}:00 UTC`).toBeGreaterThan(4.5);
-			seen.add((await page.screenshot({ clip: { x: 0, y: 300, width: 40, height: 40 } })).toString('base64'));
-		}
-		expect(seen.size, 'the light changes through the day').toBeGreaterThan(12);
-		await context.close();
-	});
+			await page.goto('/privacy');
+			await ready(page);
+			await onlyGlow(page);
+			await scrollTo(page, share);
+			const seen = new Set<string>();
+			for (let hour = 0; hour < 24; hour++) {
+				await page.clock.setFixedTime(`${day}T${String(hour).padStart(2, '0')}:00:00Z`);
+				// Any change of the theme class draws the sky again
+				await page.evaluate(() => {
+					document.documentElement.classList.toggle('sky-test');
+					return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+				});
+				expect(await lowestContrast(page), `at ${hour}:00 UTC`).toBeGreaterThan(4.5);
+				seen.add((await page.screenshot({ clip: { x: 0, y: 300, width: 40, height: 40 } })).toString('base64'));
+			}
+			expect(seen.size, 'the light changes through the day').toBeGreaterThan(12);
+			await context.close();
+		});
+	}
 }
 
 test('The sun rises and sets when it does in the main city of the time zone', () => {
@@ -190,3 +272,24 @@ test('The sun rises and sets when it does in the main city of the time zone', ()
 		}
 	}
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+	test(`The footer stands on plain ground that small text is easy to read on, in ${colorScheme} mode`, async ({
+		page
+	}) => {
+		await page.emulateMedia({ colorScheme });
+		await page.goto('/privacy');
+		const [ground, text] = await page.locator('footer').evaluate((footer) => {
+			// How light a color is, as the contrast rules for the web count it
+			const light = (color: string) => {
+				const [r, g, b] = color.match(/[\d.]+/g)!.map((part) => {
+					const share = +part / 255;
+					return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+				});
+				return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+			};
+			return [getComputedStyle(footer).backgroundColor, getComputedStyle(footer.querySelector('li a')!).color].map(light);
+		});
+		expect((Math.max(ground, text) + 0.05) / (Math.min(ground, text) + 0.05)).toBeGreaterThan(4.5);
+	});
+}

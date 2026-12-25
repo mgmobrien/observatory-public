@@ -10,7 +10,7 @@ Our own words about each plugin: one JSON file per plugin in `src/lib/data/plugi
 - **`isApp`** on a related item: an app outside Obsidian. Plugins often share a name with an app (Ollama, Codex), and those names must not link to the plugin.
 - **`writtenFrom`**: the plugin version, the date, and the SHA-256 of the README as it was read, so a later run can tell which profiles are out of date.
 - **`searches`**: what someone might type to find it. Not shown.
-- **`voices`**, for the 300 most downloaded plugins: what people wrote about it in Obsidian's forum, in articles, on Hacker News and in GitHub issues. Each claim is in our words, with the number of separate people who said it and a link and date for each. `serious` marks lost notes, leaked data or a security hole, and each of those reports was opened to check it. Reddit was not read.
+- **`voices`**, for the 300 most downloaded plugins: what people wrote about it in Obsidian's forum, in articles, on Hacker News and in GitHub issues. Each claim is in our words, with the number of separate people who said it and a link and date for each. `serious` marks lost notes, leaked data or a security hole, and each of those reports was opened to check it. Reddit was not read. The page shows them under "Who uses it", together with the people who have a page under `/loadouts` (`src/lib/who-uses-it.ts`). `trouble` on a claim in `usedBeside` or `switchedFrom` puts it with the problems, for someone whose plugins clashed. `left` on one in `praise` or `complaints` puts it with those who moved away.
 
 ## Rules
 

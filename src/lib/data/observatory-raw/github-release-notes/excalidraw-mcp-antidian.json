@@ -1,0 +1,57 @@
+{
+ "repo": "quangliz/excalidraw-mcp-obsidian-plugin",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797681061000,
+ "releases": [
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-12-19T11:51:01Z",
+   "prerelease": false,
+   "notes": "Much faster edits on large drawings, plus fixes for the MCP bridge and the Excalidraw adapter.\n\n## Faster\n\nMeasured in Obsidian on drawings of about 3,000 elements:\n\n- **Reordering is instant.** `restack_elements` reorders in one scene update instead of moving every element. It used to take about 27 s and now takes about 10 ms.\n- **Small edits no longer touch the whole drawing.** `update_elements`, `connect_elements` and `align_elements` copy and save only the elements they change, plus their labels and bindings. An edit takes about 115 ms instead of about 300 ms.\n- **Layout checks are about 8× faster.** The warnings after each edit, and `check_layout`, take about 14 ms instead of about 118 ms. The warnings and their order are unchanged.\n- **Deleting a large frame with its contents** no longer slows down as the drawing grows.\n- Reading elements by id, and reading the selection, no longer copies the whole drawing.\n\n## Fixed\n\n- `delete_elements` now returns layout warnings, such as an arrow left disconnected after its target is deleted.\n- Frames created with `create_elements` keep the `id` you give them, so other elements can be placed in them in the same call.\n- Resizing a shape keeps its label's size and alignment. Changes to text alignment, color, font size and font family also reach the label.\n- Arrow labels are centered on the arrow.\n- New shapes use the right default stroke color in dark theme.\n- The `/mcp` endpoint handles JSON-RPC batch requests.\n- Antidian 1.5.0 can show this plugin as **stopped** while its bridge is not running. The new `getAntidianMcpServerStatus()` reports the bridge address and the last start error.\n\n**Full Changelog**: https://github.com/quangliz/excalidraw-mcp-obsidian-plugin/compare/0.2.4...0.3.0"
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-12-01T16:38:25Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-11-30T10:04:47Z",
+   "prerelease": false,
+   "notes": "# Excalidraw MCP v0.2.3\n\n### Performance\n- **Faster standalone stdio MCP server:** `mcp-server.js` now responds to `initialize` in ~62 ms instead of ~253 ms (median spawn → `initialize`, close to bare Node startup). The file shrank from 1.3 MB to 18 KB.\n\n### Changes\n- **`mcp-server.js` is now a thin stdio ↔ HTTP relay** to the plugin's built-in `http://127.0.0.1:27129/mcp` endpoint, instead of a separate re-implementation of every tool.\n  - `initialize`, `ping` and `tools/list` are answered locally, so all 15 tools are still listed while Obsidian is closed.\n  - `tools/call` is forwarded to the plugin with your bearer token. When Obsidian isn't running or the token is wrong, the tool result says how to fix it.\n  - stdio clients now see exactly the same tool schemas and results as HTTP clients.\n  - The `node:http` module is loaded only after the handshake, keeping it off the startup path.\n- Tool schemas now live in one shared module (`src/shared/mcp-tools.ts`), used by both the plugin and the relay.\n- Removed the `@modelcontextprotocol/sdk` and `zod` dependencies. The relay has no runtime dependencies.\n- README rewritten for Obsidian Community Plugin users.\n\n### Compatibility\n- No configuration changes. `OBSIDIAN_EXCALIDRAW_MCP_PORT`, `OBSIDIAN_EXCALIDRAW_MCP_HOST` and `OBSIDIAN_EXCALIDRAW_MCP_TOKEN` work as before, and Node.js 18+ is still required.\n- Tool arguments from stdio clients are now validated by the plugin (as for HTTP clients) rather than client-side.\n- The plugin itself is unchanged in behaviour. The bridge still starts after the workspace layout is ready, so Obsidian opens first.\n\n### Assets\n- Obsidian plugin (also BRAT-compatible): `main.js`, `manifest.json`, `styles.css`\n- Standalone stdio MCP server: `mcp-server.js`\n\nAll 34 unit/integration tests pass."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-11-27T10:58:52Z",
+   "prerelease": false,
+   "notes": "## Excalidraw MCP v0.2.2\n\n- Renamed settings heading to `Local bridge` (no plugin name in heading).\n- Wrapped `node:http` rejection reason as an `Error` instance in `bridge-client.ts`.\n- Removed all unused type imports in `src/mcp/tools.ts` and `src/plugin/ea-adapter.ts`."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-11-27T10:54:11Z",
+   "prerelease": false,
+   "notes": "## Excalidraw MCP v0.2.1\n\n- Fixed all Obsidian Community Plugin review bot checks (declarative `getSettingDefinitions()`, `setHeading()`, `node:http` instead of `fetch`, `window` instead of `globalThis`, command names, and TypeScript lint cleanups).\n- All 37 unit/integration tests pass."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-11-27T10:44:26Z",
+   "prerelease": false,
+   "notes": "## Excalidraw MCP v0.2.0\n\n### Highlights\n- **Streamable HTTP `/mcp` inside `main.js`**: exposes all 15 Excalidraw MCP tools directly over `http://127.0.0.1:27129/mcp` with zero-config Antidian auto-discovery via `getAntidianMcpServer()` (no standalone `node` or `mcp-server.js` required).\n- **Obsidian Community Plugin compliant manifest**: updated `id` to `excalidraw-mcp-antidian`, `name` to `Excalidraw MCP`, MIT `LICENSE`, and `authorUrl`.\n- **Schema compatibility**: replaced tuple JSON Schema syntax in `create_elements` and `update_elements` so all MCP clients parse every parameter cleanly.\n\n### Assets\n- Obsidian plugin (also BRAT-compatible): `main.js`, `manifest.json`, `styles.css`\n- Standalone stdio MCP server: `mcp-server.js`"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-11-27T10:09:15Z",
+   "prerelease": false,
+   "notes": "## Obsidian Excalidraw MCP v0.1.0\n\nLocal HTTP bridge Obsidian plugin + standalone stdio MCP server bringing Excalidraw+ style diagramming, deterministic layout verification, and native image export to Obsidian vaults.\n\n### Highlights\n- **15 MCP tools**: `get_scene_info`, `get_elements`, `search_elements`, `get_selected_elements`, `set_view`, `create_elements`, `update_elements`, `delete_elements`, `connect_elements`, `add_mermaid`, `align_elements`, `restack_elements`, `clear_scene`, `check_layout`, `export_image`.\n- **Automatic `layoutWarnings`**: detects `text_overflow`, `shape_overlap`, `arrow_intersects_shape`, and `disconnected_arrow` after every write.\n- **Visual verification (`export_image`)**: exports PNG (returned as a native MCP `image` content block + metadata) or SVG for selected element IDs, frames, areas, or the full scene without clobbering active selection.\n- **Vault save integration**: optional `saveToVaultPath` writes directly via `app.vault` so Antidian `read_note` and Markdown embeds work immediately.\n\n### Assets\n- Obsidian plugin (also compatible with BRAT): `main.js`, `manifest.json`, `styles.css`\n- Standalone stdio MCP server: `mcp-server.js`"
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "repo": "jonaas-dev/obsidian-margin-comments",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1794682307000,
+ "releases": [
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-11-14T18:51:47Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Restore held comments to this note...** lists the comments set aside for notes that went\n  missing (old path, open threads, last update) and restores the chosen set to the active\n  note. Nothing is removed until the note holds them (#432).\n\n### Fixed\n\n- A note edited between two moves made outside Obsidian keeps its comments: when it is the\n  only candidate with the same file name, it gets them all, and the ones whose text changed\n  show as orphaned threads instead of staying held (#431).\n- Comment highlights show inside rendered tables and callouts in live preview, and clicking\n  them opens the thread (#419).\n- The comment gutter no longer appears inside a table cell being edited, nor shifts its text (#418).\n- The composer and popover open next to a selection inside a rendered table, not at the\n  window's edge (#420).\n- \"Add comment to selection\" comments the words selected in a rendered callout instead of the\n  whole line.\n- Inside `==highlight==` only the underline is drawn, so the colours no longer blend into brown.\n- Quotes from table rows show their cells without the pipe syntax in the panel (#422)."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-11-05T21:30:50Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- A **Storage folder** setting chooses where comments are kept. The default stays the hidden\n  `.margin-comments/`; a visible name lets Obsidian Sync carry comments between devices\n  (#401, #404).\n- **Move comments** copies every comment file to the new folder, merges it by comment id with\n  anything already there, and removes the old folder once it is empty. A move that stops\n  halfway can be run again and loses nothing (#402).\n- Settings explain what Obsidian Sync needs to carry a visible storage folder (#404).\n\n### Changed\n\n- When the storage folder is visible, the plugin ignores it in vault events, and follows it\n  when you rename or move it from the file explorer (#403).\n- A shorter listing description that leads with what sets the plugin apart."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-10-23T15:51:17Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-10-22T20:53:36Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-10-07T17:10:24Z",
+   "prerelease": false,
+   "notes": "Everything the Obsidian community directory's automated review of 1.0.0 raised. **No change to what the plugin does.**\n\n## Added\n\n- **Provenance attestations** on `main.js` and `styles.css`. You can now verify cryptographically that the files you install were built by this repository's release workflow from this tag:\n\n  ```sh\n  gh attestation verify main.js --repo jonaas-dev/obsidian-margin-comments\n  ```\n\n## Changed\n\n- The `color-mix` tints move behind an `@supports` block. They were a fallback written as two declarations in a row, which reads as duplicated properties; the condition is now stated rather than implied. The fallback itself stays — mobile runs the system webview, where `color-mix` arrived in iOS 16.2.\n- `debounce` takes its timers as an argument instead of reaching for the main window's.\n- Reading mode uses Obsidian's cross-window `instanceOf` rather than `instanceof`.\n- One fewer development dependency: `builtin-modules` is now `node:module`.\n\n---\n\nIf you are already on 1.0.0 there is nothing here you need. Full notes in [CHANGELOG.md](https://github.com/jonaas-dev/obsidian-margin-comments/blob/main/CHANGELOG.md)."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-10-07T16:01:34Z",
+   "prerelease": false,
+   "notes": "First public release.\n\n## What it does\n\nComments on a selection or on a whole line, **without ever modifying the note**. Comments live in `.margin-comments/` at the vault root, so your Markdown is exactly what you wrote.\n\n- **Threads**, one level of replies deep. Edit, resolve, reopen and delete — and a delete names the replies it takes with it before it happens.\n- **In the editor**: highlighted text, a tint on commented lines, and gutter markers that carry a count when a line holds several threads. A popover opens beside the line, or the panel takes over when it is open.\n- **In the sidebar**: filter by all, open or resolved; sort by document order, date created or last activity; and an all-notes view listing every commented note in the vault.\n- **In reading mode**: commented text is highlighted, and a tap or click opens its thread.\n- **Commands** to add a comment, jump between comments, resolve every thread in a note and toggle the panel. None takes a default hotkey, so none collides with yours.\n- **On a phone**: markers that do not need hover, thumb-sized controls, and a composer that stays above the on-screen keyboard.\n- **Keyboard and screen reader** access to every control, with colours and type taken from your theme.\n\n## Comments that stay put\n\nAnchoring is by content, not by line number, in three stages: an exact hash, then the surrounding text, then a bounded fuzzy match whose tolerance you set. So a comment survives the note being edited above it, reformatted, or rewritten around it.\n\n- Comments **follow their note** through renames and moves, including a rename made outside Obsidian, and come back whenever a deleted note does — they are held on disk, so a restart does not lose them.\n- Damaged storage is **never overwritten**. An unreadable sidecar or an invalid comment is set aside in a kept file and a notice says where.\n\n## Security\n\nComment bodies are treated as **less trusted than your own notes**, because in a shared vault whoever can write a sidecar can write a body. They are rendered in a document with no browsing context and cleaned before anything reaches the card, so a body cannot reach the network — no image, `srcset`, `<picture>`, `<video>`, `<iframe>`, SVG `<image>`, CSS `url(…)` or `background` attribute phones home. See [SECURITY.md](https://github.com/jonaas-dev/obsidian-margin-comments/security/policy).\n\n## Requires\n\nObsidian **1.13.4** or newer, desktop and mobile. That is the oldest release the full end-to-end suite passes on, measured rather than guessed.\n\n## Installing manually\n\nDrop `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/margin-comments/` and enable the plugin in Settings → Community plugins.\n\n---\n\nFull notes in [CHANGELOG.md](https://github.com/jonaas-dev/obsidian-margin-comments/blob/main/CHANGELOG.md)."
+  }
+ ]
+}

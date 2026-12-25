@@ -1,0 +1,57 @@
+{
+ "repo": "asstrole/obsidian-citation-provenance",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1797784959000,
+ "releases": [
+  {
+   "tag": "1.2.1",
+   "name": "Citation Provenance Auditor 1.2.1",
+   "publishedAt": "2026-12-20T16:42:39Z",
+   "prerelease": false,
+   "notes": "Supports both canonical (registerPlugin/unregisterPlugin) and legacy (register/unregister) Suite Registry APIs and patches missing live Layer 4 methods onto cloned registry entries."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0 — Suite Registry, Group Libraries, Dialectical Pairs & tct_audit",
+   "publishedAt": "2026-12-20T15:14:11Z",
+   "prerelease": false,
+   "notes": "## Highlights\n- Registered `citation-provenance` (Layer 4) on `window.__researcherSuiteRegistry` with `auditActiveDraft`, `auditFile`, `getLastAuditForFile`, `getItemIntegrityStatus`, and `audit-active-draft` command alias.\n- Opt-in `tct_audit` frontmatter write-back (`tct_audit`, `tct_audit_score`, `tct_audit_date`) + sidebar **Save tct_audit** button.\n- Multi-source bulleted `[!quote]` callouts (Dialectical Pairs) extracted & attributed individually; `[!tnt-*]` `[p. X](zotero://...)` page-link extraction fixed.\n- Zotero Group Libraries (`/api/groups/<id>/` + `Zotero-Allowed-Request: 1`), `zotflow-dev`/`zotflow` auto-discovery, expanded frontmatter keys, and ranked Vault PDF disambiguation.\n- Shared folder bibliography pooling (`References.md`), session `shieldCache`, styled `[-yours-]{+source+}` variance diff pills, **Open source** / **Open Zotero** buttons, and Obsidian 1.13+ `getSettingDefinitions()`.\n- Added `globalThis.CitationProvenanceCore` export for upcoming 2-way Zotero Layer 4 parity.\n\n51/51 tests passing · 0 PII hits."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "Citation Provenance Auditor 1.1.1",
+   "publishedAt": "2026-12-20T12:27:40Z",
+   "prerelease": false,
+   "notes": "## What's Changed in 1.1.1\n\n### Fixed\n- **Zero-noise ZotFlow absence check:** Uses `window.indexedDB.databases()` when available so vaults without ZotFlow skip ZotFlow lookup immediately without triggering an IndexedDB abort (keeping `onupgradeneeded` abort as fallback).\n- **Stale `itemKey` fallback:** `zotflowCandidateAttachments()` now falls back to citekey / author+year matching when a frontmatter `zotero-key` or `zotero://` key has no cached attachments in ZotFlow.\n- **Popout-window DOM safety:** Score ring and theme detection now prefer `ownerDocument` instead of ambient globals.\n\n### Added\n- **Sidebar `Audit folder` button:** Added a 1-click **Audit folder** toolbar button alongside **Audit note** in the audit sidebar.\n- **Refreshed docs & pure-vector visuals:** Updated `docs/audit-sidebar.svg` to the v1.1 UI (amber shield bento logo, `Audit folder`, source provenance labels, missing-locator counts), added `docs/source-pipeline.svg` illustrating the 5-tier local-first cascade, and clarified in `README.md` that ZotFlow and Zotero are 100% optional."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-12-20T12:17:39Z",
+   "prerelease": false,
+   "notes": "## 1.1.0\n\n### Fixed\n- **Folder audit score:** `auditFolderDrafts` now accumulates `quotesChecked`, `uniqueCitations`, `matchedCitations`, `referenceEntries`, and `citedReferences` so folder audits compute a real score instead of defaulting to `100`.\n- **ZotFlow IndexedDB lookup:** `scanZotflowLightweight` now reads Zotero item payloads from `record.raw.data`, skips trashed records (`trashed === 1`), and indexes attachment `libraryID` and MIME metadata so highlights and cached PDFs actually resolve.\n- **PDF page labels:** `pagesFromTextItems` only trusts PDF page labels when at least half are non-empty and distinct; otherwise it infers a constant printed-page offset from headers/footers or marks pages unlabeled (`null`) rather than falling back to 1-based PDF indices.\n- **Unpaged sources:** `verifyQuote` returns `page: null` and `pageCheck: \"unchecked\"` instead of fabricating `p. 1` or reporting false `wrong-page` findings.\n- **Quote extraction:** Replaced the greedy straight-quote regex with a boundary-aware scanner (ignoring stray inch marks), masked HTML tags by default so attributes are not read as quotes (`extractDois` keeps angle-bracket DOIs), and limited callout blockquotes to `[!quote]` and `[!cite]` (inline quotes inside other callouts remain visible).\n- **Citation grammar:** Added support for group authors, multiple years `(Smith, 2019, 2020)`, Chicago locators `(Smith 2020, 45)`, secondary citations `(Smith, 2020, as cited in Jones, 2021)`, possessive narratives (`Smith's (2020)`), Dutch/European name particles (`van Dijk (2020)`), and bold `**References**` headings. Bare `@handle` tokens without a year, bracketed Pandoc citation, or matching reference citekey are ignored.\n- **Editorial marks and gap bounds:** Added `splitQuoteSegments` to strip `[sic]`, `*sic*`, `[emphasis added]`, `[italics added]`, and `[emphasis in original]`, split on bracketed insertions with an 80-character gap cap, and bound ellipsis spans to 4,000 key characters.\n- **Literature-note cleanup:** Strips HTML tags (`<b>`, `<i>`, `<br>`), decodes HTML entities, and removes Markdown emphasis markers from extracted literature-note page text.\n- **Sidebar active-note fallback:** Clicking **Audit note** inside the sidebar now falls back to `workspace.getMostRecentLeaf`, `workspace.getActiveFile`, and the last audited path.\n- **Folder retraction click-to-jump:** `auditRetractions` preserves `filePath` across deduplicated entries.\n- **Zotero search:** Uses `qmode=everything` for citekeys, `${surname} ${year4}` for author/year lookups, and checks native `citationKey` before `extra`.\n- **PDF memory and caching:** Added `doc.destroy()` teardown in `finally`, a persistent 24-entry LRU source cache across audits, and the **Clear cached source text** command.\n\n### Added\n- **ZotFlow cached PDF source:** Reads cached PDF binaries directly from the `zotflow-dev` IndexedDB `files` store for full printed-page verification.\n- **Literature-note frontmatter bridge:** Indexes `citationKey`, `zotero-key`, and first-creator/year frontmatter fields in the literature folder to enrich Zotero and ZotFlow lookups.\n- **Source merging:** Combines partial or unpaged sources when no single full, paged source is available, and displays source labels on each finding card.\n- **Missing page-locator reporting:** Counts and flags direct quotations lacking a page number in the sidebar, Markdown certificate, and CSV certificate.\n- **Expanded certificates:** CSV adds `file` and `source` columns; Markdown adds a `File` column for multi-file audits, a per-file score table for folder audits, and the missing-locator summary row."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-12-19T20:41:36Z",
+   "prerelease": false,
+   "notes": "Added suite-consistent 76x46 dark/light theme-aware bento logo graphic to align branding across the Researcher Suite."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1 — Manifest Name Compliance (Citation Provenance Auditor)",
+   "publishedAt": "2026-12-16T23:09:34Z",
+   "prerelease": false,
+   "notes": "- Updated `manifest.json` display name to `Citation Provenance Auditor` (removes `&` to comply with Obsidian Community Directory manifest naming guidelines).\n- `38/38` Node tests passing; `0` PII hits."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "Citation Provenance Auditor & Claim Guard 1.0.0",
+   "publishedAt": "2026-12-16T18:16:38Z",
+   "prerelease": false,
+   "notes": "Release 1.0.0 of Citation Provenance Auditor & Claim Guard for Obsidian (Desktop & Mobile, isDesktopOnly: false). Audits single drafts or entire folders for verbatim quote accuracy, page-locator integrity (including Zotero 7 Local API PDF binary verification via localhost:23119 and ZotFlow literature note data-annotation spans), reference-list completeness, and opt-in Crossref/OpenAlex retraction, errata, and preprint-upgrade checks."
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "repo": "wzmf399443/github-pages-share",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1784260226000,
+ "releases": [
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-07-17T03:50:26Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n- **The \"Set up Pages repo\" message no longer looks like a token error.** When your fine-grained token doesn't have `Administration: write` (which the plugin intentionally never asks for) and Pages isn't enabled yet, setup now tells you the actual next step — enable Pages once in the repo's settings — instead of talking about token permissions. Previously the wording read like a misconfigured token, so people re-checked their token and re-ran setup only to hit the same message.\n\n## Changes\n\n- Reworded the `Set up pages repo` 403 toast:\n  - Before: *\"Pages isn't enabled yet. Open the repo's settings > Pages on GitHub and enable it manually, or grant the token the administration: write permission (required to enable Pages automatically).\"*\n  - After: *\"To complete GitHub Pages setup, open the repo's Settings tab, click Pages in the left sidebar, and enable Pages. Once Pages is enabled, you can start publishing.\"*\n\n## Internal\n\n- `src/publisher.ts`: single string change in the 403 branch of `setupRepo()`. No control-flow change — still a persistent notice shown after the progress notice hides, still returns early. Adjacent notices (private-repo, success, `describeError`, Test connection) untouched.\n\nThanks to @yogat3ch (#2) for the report and the exact copy."
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-07-16T09:42:44Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n- **First publish to a brand-new repo now succeeds on the first run.** 0.2.2 could still fail against a truly empty repo: right after the bootstrap commit, GitHub's Git Data replica keeps reporting the repo as empty (409 \"Git Repository is empty.\") for a few seconds, so the very next blob/tree/commit call threw instead of finishing the publish. 0.2.3 treats that post-bootstrap 409 as transient replica lag and retries it, so \"Set up Pages repo\" and \"Publish current note\" both go through on the first attempt against a fresh repo — no more retrying by hand.\n\n## Fixes\n\n- Intermittent 409 \"Git Repository is empty.\" immediately after the initial bootstrap commit on a zero-commit repo. The empty-repo 409 is now retried on the existing backoff (`[1s, 2s, 4s, 8s]`) while keeping the just-created commit as the parent head, so a retry can never fork a second root commit.\n\n## Internal\n\n- `src/github.ts`: added `isEmptyRepoError()`, and moved blob creation inside the retry loop's `try` so a first-attempt empty-repo 409 retries like every other Git Data call instead of throwing outright. The commit loop now handles two transient conditions rather than one — 422 non-fast-forward (drop the remembered head and re-read the branch) and 409 empty-repo lag (keep trusting the head we just created and wait for the replica)."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-07-16T08:46:52Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n- **Brand-new repos now work.** Publishing to a zero-commit GitHub\n  repository used to fail with a 409 \"Git Repository is empty.\" mid-flow.\n  0.2.2 bootstraps the initial commit via the Contents API (the only\n  endpoint that works against an empty repo) and then proceeds with the\n  normal publish, so \"Set up Pages repo\" and \"Publish current note\"\n  both succeed on a fresh repo.\n- **Faster, atomic publishes.** A publish (note + attachments +\n  any missing scaffolding) now lands in a single Git Data API commit\n  instead of one Contents PUT per file. Pages therefore rebuilds once\n  per publish, and rapid re-publishes no longer race against the\n  per-file sha lookup.\n- **Smart `baseUrl` reconciliation on repo switch.** Changing the\n  Repository field in settings now follows the new repo's derived\n  Pages URL if you were still on the default, preserves your customized\n  value if you had one, and always resets `pagesConfirmed` so the new\n  repo's Pages setup has to be re-confirmed.\n\n## Fixes\n\n- 409 \"Git Repository is empty.\" when publishing against a brand-new\n  repo.\n- 409 / 422 \"conflict, try again\" toasts on rapid re-publish of the\n  same note — the per-file sha race is gone now that every publish is\n  one atomic commit.\n- Switching the Repository field in settings to a different repo\n  previously left the previous `baseUrl` cached, so share links kept\n  pointing at the old site until the next successful publish\n  overwrote them — and `pagesConfirmed` stayed `true` even though the\n  new repo had never been confirmed. 0.2.2 reconciles `baseUrl` on\n  repo change: if you were on the default, it follows the new repo's\n  derived URL; if you had customized it, your value is preserved.\n  `pagesConfirmed` always resets so the new repo's Pages setup has to\n  be re-confirmed. `publishNote` and `setupRepo` also now always\n  overwrite `baseUrl` from the `pagesInfo` they receive.\n\n## Internal\n\n- `src/github.ts`: new `commitFiles(files, message)` entry point;\n  empty-repo detection via the branch-ref read; non-fast-forward retry\n  with exponential backoff (`[1s, 2s, 4s, 8s]`) and a static\n  `last-pushed-head` cache per `owner/repo/branch`.\n- `src/publisher.ts`: `ensure*()` helpers refactored into\n  `build*File()` helpers that return staged files; the publish and\n  \"Set up Pages repo\" flows aggregate them into one `commitFiles`\n  call. `describeError` adds a human-readable 422 fast-forward\n  message. `publishNote` and `setupRepo` now always overwrite\n  `settings.baseUrl` from the latest `pagesInfo`.\n- `src/settings.ts`: smart baseUrl reconciliation on Repository\n  change — snapshot the old derived default first, then either follow\n  the new default or keep the user's customized value; always reset\n  `pagesConfirmed` to `false`; sync the visible input element via a\n  new `pagesBaseUrlInput` field.\n- `main.js` rebuilt from source.\n\nUpgrade as usual — download `main.js`, `manifest.json`, `styles.css`\nfrom this release and drop them into\n`<vault>/.obsidian/plugins/github-pages-share/`. See the README for\nfull instructions."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-07-14T07:05:18Z",
+   "prerelease": false,
+   "notes": "First public release, prepared for Obsidian community plugin submission.\n\nPublish Markdown notes from Obsidian to a GitHub repository, serve them through GitHub Pages (Jekyll), and copy a shareable link.\n\n## Highlights\n- Publish a note or a whole folder; unpublish removes the note and its orphaned images\n- Wikilinks become relative links; embedded images upload to an assets folder\n- Callouts render as styled HTML; mermaid code blocks render on the published site\n- Auto-update republishes edited notes; mobile supported\n\n## Changes in 0.2.1\n- Bilingual README (en / zh-TW) with security and network disclosures\n- Input hardening: repository name allowlist, folder path traversal rejection, consistent YAML escaping\n- Published-site mermaid CDN import pinned to 11.16.0\n- UI text: \"GitHub Pages\" capitalized as a product name"
+  }
+ ]
+}

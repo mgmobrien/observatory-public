@@ -1,6 +1,7 @@
 <script lang="ts">
+	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
 	// One row per plugin: its new versions on a strip of 30 days, the newest one, and its downloads
-	import { X } from 'lucide-svelte';
+	import X from 'lucide-svelte/icons/x';
 	import { formatCount, formatDate, shortDate } from '$lib/downloads/axis';
 	import PointChart from '$lib/downloads/PointChart.svelte';
 	import { releaseNotes } from '$lib/release-notes';
@@ -39,9 +40,9 @@
 		'md:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.1fr)_2.75rem] md:gap-x-6';
 </script>
 
-<div class="pane overflow-hidden">
+<div>
 	<div
-		class="hidden items-end bg-muted/50 px-5 py-3 text-sm text-muted-foreground md:grid {columns}"
+		class="hidden items-end border-b py-3 text-sm text-muted-foreground md:grid {columns}"
 		aria-hidden="true"
 	>
 		<span>Plugin</span>
@@ -55,7 +56,7 @@
 		{#each newestFirst(plugins) as plugin (plugin.id)}
 			{@const releases = [...(plugin.releases ?? [])].sort(([, a], [, b]) => a.localeCompare(b))}
 			<li
-				class="relative grid grid-cols-2 items-center gap-x-4 gap-y-3 px-5 py-4 {columns}"
+				class="relative grid grid-cols-2 items-center gap-x-4 gap-y-3 py-4 {columns}"
 				data-testid="followed-plugin"
 			>
 				<div class="col-span-2 min-w-0 pr-12 md:col-span-1 md:pr-0">
@@ -63,7 +64,7 @@
 						>{plugin.name}</a
 					>
 					{#if plugin.author}
-						<span class="block truncate text-sm text-muted-foreground">by {plugin.author}</span>
+						<span class="block truncate text-sm text-muted-foreground">by <MakerName name={plugin.author} maker={plugin.maker} /></span>
 					{/if}
 				</div>
 

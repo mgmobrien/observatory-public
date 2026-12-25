@@ -1,0 +1,54 @@
+name: "Release notes collector check"
+
+# Runs the collector on a small live sample when it changes. Writes nothing back.
+on:
+  pull_request:
+    paths:
+      - "src/lib/utils/observatory-data-processing/collection/collect_release_notes.py"
+      - "tests/test_collect_release_notes.py"
+      - ".github/workflows/release-notes-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-notes-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the newest plugin list and downloads from Obsidian
+        run: |
+          raw=src/lib/data/observatory-raw today=$(date -u +%F)
+          mkdir -p "$raw/obsidian-plugins-metadata" "$raw/obsidian-plugins-downloads"
+          from=https://raw.githubusercontent.com/obsidianmd/obsidian-releases/HEAD
+          curl -fsS "$from/community-plugins.json" -o "$raw/obsidian-plugins-metadata/metadata-$today.json"
+          curl -fsS "$from/community-plugin-stats.json" -o "$raw/obsidian-plugins-downloads/downloads-$today.json"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -p 'test_collect_release_notes.py'
+
+      - name: Collect a live sample
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          COLLECT="python src/lib/utils/observatory-data-processing/collection/collect_release_notes.py --output sample"
+          # Many releases, long notes, few notes, and an archived repository
+          time $COLLECT --plugins realclaudian,dataview,system3-relay,obsidian-git,obsidian-tasks-plugin,templater-obsidian,obsidian-excalidraw-plugin,obsidian-kanban,copilot,calendar
+          time $COLLECT --sample 100
+
+      - name: Show the sizes
+        run: |
+          du -sh sample
+          wc -c sample/*.json | sort -n | tail -15

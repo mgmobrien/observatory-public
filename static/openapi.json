@@ -1,0 +1,885 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "Observatory: Obsidian plugin data",
+		"version": "1.0.0",
+		"summary": "Downloads, versions and categories of every community plugin for Obsidian",
+		"description": "Daily download counts since October 2020, versions, categories and makers of every community plugin for Obsidian, the note-taking app. No key is needed, and the files are rebuilt once a day. Downloads are the counts Obsidian reports, not installs or users. Null means unknown, not zero. Quote dataDate, the last day the data covers, with any number. Observatory is made by System 3, which also makes the Relay plugin.",
+		"contact": {
+			"name": "System 3",
+			"url": "https://observatory.md/requests"
+		}
+	},
+	"externalDocs": {
+		"description": "What every file and field means",
+		"url": "https://observatory.md/data"
+	},
+	"servers": [
+		{
+			"url": "https://observatory.md"
+		}
+	],
+	"security": [],
+	"paths": {
+		"/observatory/plugin-lookup/{prefix}.json": {
+			"get": {
+				"operationId": "findPlugins",
+				"summary": "Find a plugin id from its name",
+				"description": "Lists the plugins whose name starts with two characters, most downloaded first and departed plugins last.",
+				"parameters": [
+					{
+						"name": "prefix",
+						"in": "path",
+						"required": true,
+						"description": "The first two letters or digits of the name, in lowercase and ignoring everything else. Use \"other\" for names with fewer than two.",
+						"schema": {
+							"type": "string"
+						},
+						"example": "da"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The plugins with that start",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PluginLookup"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Nothing at this address"
+					}
+				}
+			}
+		},
+		"/observatory/plugins/{id}.json": {
+			"get": {
+				"operationId": "getPlugin",
+				"summary": "Everything about one plugin",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"description": "The plugin's id, as in its manifest.json",
+						"schema": {
+							"type": "string"
+						},
+						"example": "dataview"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The plugin",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Plugin"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Nothing at this address"
+					}
+				}
+			}
+		},
+		"/plugins/{id}.md": {
+			"get": {
+				"operationId": "getPluginMarkdown",
+				"summary": "One plugin as Markdown",
+				"description": "The same facts as the JSON file, with 12 months of totals and no daily numbers.",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"description": "The plugin's id, as in its manifest.json",
+						"schema": {
+							"type": "string"
+						},
+						"example": "dataview"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The plugin",
+						"content": {
+							"text/markdown": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"307": {
+						"description": "The id was written differently, or the plugin has a notice. Follow the redirect."
+					},
+					"404": {
+						"description": "Nothing at this address"
+					}
+				}
+			}
+		},
+		"/observatory/this-week.json": {
+			"get": {
+				"operationId": "getThisWeek",
+				"summary": "What changed in the last seven days",
+				"description": "New plugins per week, how many left the list, and the new and fastest-growing plugins to know.",
+				"responses": {
+					"200": {
+						"description": "The week from start to end",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/categories/{category}/{subcategory}.md": {
+			"get": {
+				"operationId": "getSubcategoryMarkdown",
+				"summary": "Which plugin suits which wish, for one kind of plugin",
+				"parameters": [
+					{
+						"name": "category",
+						"in": "path",
+						"required": true,
+						"description": "Category id",
+						"schema": {
+							"type": "string",
+							"enum": [
+								"ai-assistance",
+								"backup-sync",
+								"citations-references",
+								"collaboration-teamwork",
+								"daily-notes-journaling",
+								"data-analytics",
+								"developer-tools",
+								"gaming-ttrpg",
+								"health-money-habits",
+								"import-external-services",
+								"media-files",
+								"publishing-export",
+								"search-discovery",
+								"security-privacy",
+								"study-flashcards",
+								"task-management",
+								"text-editing",
+								"ui-appearance",
+								"vault-organization",
+								"visualization-mindmaps",
+								"workflow-navigation"
+							]
+						},
+						"example": "task-management"
+					},
+					{
+						"name": "subcategory",
+						"in": "path",
+						"required": true,
+						"description": "Subcategory id, as listed in a plugin file",
+						"schema": {
+							"type": "string"
+						},
+						"example": "kanban"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The subcategory",
+						"content": {
+							"text/markdown": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Nothing at this address"
+					}
+				}
+			}
+		},
+		"/makers/{login}.md": {
+			"get": {
+				"operationId": "getMakerMarkdown",
+				"summary": "Everything one maker has published",
+				"parameters": [
+					{
+						"name": "login",
+						"in": "path",
+						"required": true,
+						"description": "GitHub account, in lowercase",
+						"schema": {
+							"type": "string"
+						},
+						"example": "blacksmithgu"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The maker",
+						"content": {
+							"text/markdown": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Nothing at this address"
+					}
+				}
+			}
+		},
+		"/themes.md": {
+			"get": {
+				"operationId": "getThemesMarkdown",
+				"summary": "Every Obsidian theme with its downloads, modes, main color and repository",
+				"description": "About 150 KB.",
+				"responses": {
+					"200": {
+						"description": "The themes, most downloaded first",
+						"content": {
+							"text/markdown": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/themes/{id}.md": {
+			"get": {
+				"operationId": "getThemeMarkdown",
+				"summary": "One Obsidian theme: downloads, colors, fonts, pictures in Obsidian and similar themes",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"description": "Id from /themes.md, such as its-theme",
+						"schema": {
+							"type": "string"
+						},
+						"example": "minimal"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The theme",
+						"content": {
+							"text/markdown": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Nothing at this address"
+					}
+				}
+			}
+		},
+		"/observatory/plugin-history/{category}.json": {
+			"get": {
+				"operationId": "getCategoryHistory",
+				"summary": "Every day of downloads for every plugin in one category",
+				"description": "Up to 2.4 MB. https://observatory.md/data explains the format.",
+				"parameters": [
+					{
+						"name": "category",
+						"in": "path",
+						"required": true,
+						"description": "Category id",
+						"schema": {
+							"type": "string",
+							"enum": [
+								"ai-assistance",
+								"backup-sync",
+								"citations-references",
+								"collaboration-teamwork",
+								"daily-notes-journaling",
+								"data-analytics",
+								"developer-tools",
+								"gaming-ttrpg",
+								"health-money-habits",
+								"import-external-services",
+								"media-files",
+								"publishing-export",
+								"search-discovery",
+								"security-privacy",
+								"study-flashcards",
+								"task-management",
+								"text-editing",
+								"ui-appearance",
+								"vault-organization",
+								"visualization-mindmaps",
+								"workflow-navigation"
+							]
+						},
+						"example": "security-privacy"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "The history, stored as daily changes",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Nothing at this address"
+					}
+				}
+			}
+		},
+		"/observatory/plugin-directory.json": {
+			"get": {
+				"operationId": "getAllPlugins",
+				"summary": "One entry for each current plugin",
+				"description": "About 8 MB.",
+				"responses": {
+					"200": {
+						"description": "The current plugins",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/observatory/departed-plugins.json": {
+			"get": {
+				"operationId": "getDepartedPlugins",
+				"summary": "Every plugin that has left Obsidian's list",
+				"description": "About 2 MB, with dates, reasons if Obsidian gave one, and download history.",
+				"responses": {
+					"200": {
+						"description": "The departed plugins",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/answers": {
+			"post": {
+				"operationId": "askQuestion",
+				"summary": "Ask a question about Obsidian plugins",
+				"description": "Takes about five seconds. One address can ask 20 questions every 10 minutes, and all agents together 100 a day. Questions and answers are saved to improve them, so leave out names and private details.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"required": [
+									"question"
+								],
+								"properties": {
+									"question": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 500
+									}
+								}
+							},
+							"example": {
+								"question": "Which plugin lets two people edit the same note?"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "The answer. An empty one means that we have nothing that helps.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Answer"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The question is missing or too long"
+					},
+					"403": {
+						"description": "The request was sent as a form or as plain text instead of JSON"
+					},
+					"415": {
+						"description": "The request is not JSON"
+					},
+					"429": {
+						"description": "Too many questions from this address"
+					},
+					"503": {
+						"description": "No more answers today, or none right now"
+					}
+				}
+			}
+		},
+		"/api/requests": {
+			"post": {
+				"operationId": "tellUsWhatIsMissing",
+				"summary": "Say what is missing or wrong on Observatory",
+				"description": "We cannot reply. Leave out names and private details. One address can send 10 messages every 10 minutes.",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"required": [
+									"message",
+									"from"
+								],
+								"properties": {
+									"message": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 500
+									},
+									"from": {
+										"type": "string",
+										"enum": [
+											"agent",
+											"person"
+										]
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "The message is saved",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"saved": {
+											"type": "boolean"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The message or \"from\" is missing or not valid"
+					},
+					"403": {
+						"description": "The request was sent as a form or as plain text instead of JSON"
+					},
+					"415": {
+						"description": "The request is not JSON"
+					},
+					"429": {
+						"description": "Too many messages from this address"
+					},
+					"503": {
+						"description": "The message could not be saved"
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"schemas": {
+			"PluginLookup": {
+				"type": "object",
+				"required": [
+					"dataDate",
+					"plugins"
+				],
+				"properties": {
+					"dataDate": {
+						"type": "string",
+						"format": "date"
+					},
+					"plugins": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": [
+								"id",
+								"name"
+							],
+							"properties": {
+								"id": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"author": {
+									"type": "string"
+								},
+								"downloads": {
+									"type": [
+										"integer",
+										"null"
+									]
+								},
+								"lastListed": {
+									"type": "string",
+									"format": "date",
+									"description": "Present when the plugin has left Obsidian's list"
+								},
+								"notice": {
+									"type": "string",
+									"description": "Present when Observatory leaves the plugin out of its lists"
+								}
+							}
+						}
+					}
+				}
+			},
+			"Plugin": {
+				"type": "object",
+				"required": [
+					"id",
+					"name",
+					"dataDate",
+					"downloads"
+				],
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"author": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"category": {
+						"type": [
+							"object",
+							"null"
+						],
+						"properties": {
+							"id": {
+								"type": "string"
+							},
+							"name": {
+								"type": "string"
+							}
+						}
+					},
+					"subcategories": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"departure": {
+						"type": [
+							"object",
+							"null"
+						],
+						"description": "Null while the plugin is in Obsidian's list"
+					},
+					"notice": {
+						"type": "object",
+						"description": "Present for the few plugins Observatory leaves out of its lists. When text is not null, pass it on to anyone who asks about the plugin.",
+						"properties": {
+							"text": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"original": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"evidence": {
+								"type": "array",
+								"items": {
+									"type": "object"
+								}
+							},
+							"page": {
+								"type": "string"
+							}
+						}
+					},
+					"tags": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"links": {
+						"type": "object",
+						"properties": {
+							"page": {
+								"type": "string"
+							},
+							"markdown": {
+								"type": "string"
+							},
+							"repository": {
+								"type": [
+									"string",
+									"null"
+								]
+							}
+						}
+					},
+					"dataDate": {
+						"type": "string",
+						"format": "date"
+					},
+					"firstSeen": {
+						"type": "string",
+						"format": "date"
+					},
+					"lastUpdated": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time"
+					},
+					"downloads": {
+						"type": "object",
+						"properties": {
+							"total": {
+								"type": [
+									"integer",
+									"null"
+								]
+							},
+							"lastDay": {
+								"type": [
+									"integer",
+									"null"
+								]
+							},
+							"last7Days": {
+								"type": [
+									"object",
+									"null"
+								],
+								"properties": {
+									"count": {
+										"type": "integer"
+									},
+									"since": {
+										"type": "string",
+										"format": "date"
+									}
+								}
+							},
+							"last30Days": {
+								"type": [
+									"object",
+									"null"
+								],
+								"properties": {
+									"count": {
+										"type": "integer"
+									},
+									"since": {
+										"type": "string",
+										"format": "date"
+									}
+								}
+							},
+							"last365Days": {
+								"type": [
+									"object",
+									"null"
+								],
+								"properties": {
+									"count": {
+										"type": "integer"
+									},
+									"since": {
+										"type": "string",
+										"format": "date"
+									}
+								}
+							}
+						}
+					},
+					"rank": {
+						"type": [
+							"object",
+							"null"
+						],
+						"properties": {
+							"overall": {
+								"type": "integer"
+							},
+							"overallOf": {
+								"type": "integer"
+							},
+							"inCategory": {
+								"type": "integer"
+							},
+							"inCategoryOf": {
+								"type": "integer"
+							}
+						}
+					},
+					"versions": {
+						"type": "object",
+						"properties": {
+							"count": {
+								"type": "integer"
+							},
+							"highest": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"version": {
+											"type": "string"
+										},
+										"firstSeen": {
+											"type": "string",
+											"format": "date"
+										},
+										"downloads": {
+											"type": "integer"
+										}
+									}
+								}
+							}
+						}
+					},
+					"daily": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"date": {
+									"type": "string",
+									"format": "date"
+								},
+								"total": {
+									"type": [
+										"integer",
+										"null"
+									]
+								},
+								"new": {
+									"type": [
+										"integer",
+										"null"
+									]
+								}
+							}
+						}
+					},
+					"monthly": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"month": {
+									"type": "string"
+								},
+								"total": {
+									"type": "integer"
+								}
+							}
+						}
+					}
+				}
+			},
+			"Answer": {
+				"type": "object",
+				"required": [
+					"answer",
+					"pages",
+					"dataDate"
+				],
+				"properties": {
+					"answer": {
+						"type": "string",
+						"description": "Markdown with links"
+					},
+					"pages": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"name": {
+									"type": "string"
+								},
+								"why": {
+									"type": "string"
+								},
+								"url": {
+									"type": "string"
+								},
+								"markdown": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"dataDate": {
+						"type": "string",
+						"format": "date"
+					},
+					"note": {
+						"type": "string",
+						"description": "Present when the answer names a plugin made by System 3"
+					},
+					"tellUs": {
+						"type": "string"
+					}
+				}
+			}
+		}
+	}
+}

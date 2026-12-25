@@ -57,7 +57,7 @@
 		<p>
 			Put this line anywhere on your GitHub profile. You can take it off again once we've answered.
 		</p>
-		<p class="pane break-words p-4 font-mono text-sm" data-testid="ownership-line">{line}</p>
+		<p class="break-words rounded-lg bg-muted p-4 font-mono text-sm" data-testid="ownership-line">{line}</p>
 	</section>
 
 	<section class="space-y-4">

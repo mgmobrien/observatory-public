@@ -1,0 +1,148 @@
+{
+ "repo": "benhaman9/obsidian-pdf-digital-signature",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1794323615000,
+ "releases": [
+  {
+   "tag": "1.2.5",
+   "name": "1.2.5",
+   "publishedAt": "2026-11-10T15:13:35Z",
+   "prerelease": false,
+   "notes": "Fix the Community review failure caused by declaring Obsidian 1.11.5 while using the settings refresh API introduced in 1.13.0.\n\n- Require Obsidian 1.13.0 and use its declarative settings API consistently. Passwords retain their custom SecretStorage handler.\n- Gate every build and release on an independent TypeScript-symbol API compatibility check. Regressions cover inherited methods, aliased imports, existence guards, suppression comments, and the rejected minimum version.\n- Include full bundled third-party copyright and license notices in main.js and THIRD-PARTY-NOTICES.txt; use node-forge under its BSD-3-Clause option.\n- Check production dependency advisories during release and verify both the bundle and notices reproduce from the tagged source.\n\nThe plugin remains desktop-only and offline. Local filesystem access is needed for the user-selected export destination and configured certificate; the fallback picker enumerates vault paths to offer PDF files. These behaviors are disclosed in README.md. Acceptance in the Community directory is determined by Obsidian's external review."
+  },
+  {
+   "tag": "1.2.4",
+   "name": "1.2.4 - Community review corrections",
+   "publishedAt": "2026-11-09T01:46:43Z",
+   "prerelease": false,
+   "notes": "PDF Digital Signature 1.2.4 addresses the community-review findings for 1.2.2.\n\n- Replaces the verifier's static inline styling with a CSS class. The source passes the official Obsidian ESLint configuration with zero errors and zero warnings.\n- Uses searchable setting definitions on Obsidian 1.13.0 and later, with unique search keys and a shared legacy renderer for older supported versions. The password control still writes through SecretStorage, with regression coverage against accidental JSON persistence.\n- Pins node-forge 1.4.3, including the transitive signing dependency. The production dependency audit reports no advisories. Adds a negative PKCS#12 zero-iteration test and a build guard against stale node-forge installations.\n- Keeps the Node-backed PDF scheduler through an explicit build-time bridge instead of mutating CommonJS re-exports. Suspended-browser-timer, parsing-budget, PDF-whitespace, cryptographic-integrity, and native-export protections remain tested.\n- Builds and attests main.js, manifest.json, and styles.css in GitHub Actions before publication. The workflow verifies that the bundle is reproduced from the tagged source.\n\nThe plugin needs local filesystem access to the selected export and configured external certificate. The fallback vault picker enumerates PDF paths. These capabilities are documented; signing and certificate processing remain local.\n\nValidation: both variants pass lint and type checking. The review changes passed 77 public and 82 personalized tests, including Chromium export and MathJax; the final unique-setting-key fix passed 11 focused tests per variant. In Obsidian 1.15.0, two consecutive native Save As exports with the final personalized bundle completed automatically, with no pending signing tasks. Independent pyHanko validation confirmed signature integrity and entire-file coverage for both PDFs, with a test-only trust root and no network fetching. Verifier CSS and searchable settings were checked in the running application.\n\nThe public bundle is independently rebuilt and tested in CI. Obsidian directory acceptance is a separate service decision and is not implied by these checks. Version 1.2.3 remains an unpublished, superseded draft."
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-11-06T15:48:07Z",
+   "prerelease": false,
+   "notes": "PDF Digital Signature 1.2.2 keeps the Obsidian export context active while PDF preparation and signing are in progress.\n\n- Temporarily disables background throttling for the exporting renderer. Hidden or occluded Obsidian windows can otherwise suspend native preparation timers and delay the export/signing workflow.\n- Restores the previous renderer setting after completion, errors, or plugin unload. Overlapping export and signing operations share the activity lease so it is not released between phases.\n- Preserves signing policies, certificates, settings, input checks, and resource limits. A renderer that was already unthrottled retains its existing setting.\n\nThis follows an actual Obsidian 1.15.0 reproduction using the user's notes: native PDF preparation stalled with background throttling enabled, then completed and signed approximately two seconds after it was disabled, without restarting the export or manually signing. The earlier reported task had already been lost to an application restart; its exact suspended operation could not be recovered.\n\nUpdate main.js, manifest.json, and styles.css, then reload the plugin or Obsidian.\n\nValidation: TypeScript/build and all 72 community tests passed, including real Chromium export and MathJax. The customized variant passed 77 tests. After loading the final 1.2.2 package in Obsidian 1.15.0, two consecutive native Save-dialog exports of the actual notes completed with the renderer hidden, without the previous instrumentation. Both generated signatures were intact, the pending queue was empty, and the original background-throttling state was restored."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-11-05T21:02:18Z",
+   "prerelease": false,
+   "notes": "PDF Digital Signature 1.2.1 fixes exports that remain stuck waiting when Obsidian suspends browser timers.\n\n- PDF parsing and serialization now use Node timers for their cooperative pauses. The previous fix covered waiting for the exported file, but pdf-lib still depended on browser timers internally. Larger documents could therefore remain pending indefinitely.\n- Preserves the existing signing policies, file checks, resource limits, settings, and certificate handling.\n- Adds a production-bundle regression that signs a 60-page PDF with browser timers suspended, verifies its SHA-256 digest and RSA signature, and checks that the progress notice and pending job are cleared.\n\nInstall or update using main.js, manifest.json, and styles.css, then reload Obsidian.\n\nValidation: TypeScript and production build passed. All 67 community tests passed, including real Chromium PDF export, MathJax rendering with Obsidian 1.15.0 resources, and the new suspended-browser-timer regression. Synthetic test certificates are used only for verification."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0 — Safer certificates and clearer PDF verification",
+   "publishedAt": "2026-10-29T18:59:51Z",
+   "prerelease": false,
+   "notes": "PDF Digital Signature 1.2.0 makes local PDF signing safer and makes verification results clearer.\n\n- New installations explicitly choose between an approval signature and document certification. Existing signing policies and certificate paths are preserved.\n- Newly generated certificates default to a per-vault directory outside the vault. Settings and signing review warn about certificate files inside the vault or paths whose location cannot be established safely. Existing keys are never moved automatically.\n- New PKCS#12 containers use AES-256 PBES2 with PBKDF2-HMAC-SHA256 and 100,000 iterations. Legacy 3DES containers remain readable. The container MAC remains HMAC-SHA1 with 100,000 iterations because of the current writer's capabilities; PDF signatures continue to use RSA/SHA-256.\n- Export signing waits for a stable, structurally valid PDF with a configurable deadline. Node timers keep the wait working when browser timers are suspended. A SHA-256 fingerprint binds signing to the reviewed export, including the final input read.\n- Verification reports signed-revision integrity and current-file coverage separately. Certificate trust, revocation, and trusted timestamps are explicitly reported as not checked. Added support for independently produced RSA/SHA-256 signatures whose ByteRange follows Contents.\n- The native export integration is isolated in an adapter. Incompatible export dialogs disable automatic integration with a warning while manual signing and verification remain available.\n\nValidation: TypeScript/build and all 66 community tests passed, including real Chromium export, alterations, incomplete exports, path/junction handling, and independent pyHanko signature fixtures. A PDF signed through Obsidian 1.14.5 was also validated by pyHanko. Synthetic certificates were explicitly trusted only within the independent tests; this does not establish public or legal trust.\n\nLimits: desktop only, Obsidian 1.11.5 or later. This release does not claim complete PAdES conformance, legal sufficiency, full certificate-chain/revocation validation, trusted timestamps, or long-term validation. Already signed PDFs remain unsupported: the signer does not append incremental signatures. PDFs are limited to 64 MiB and PKCS#12 files to 4 MiB. Acrobat trust and DocMDP interpretation have not been independently confirmed in a completed interactive test for this release.\n\nInstall or update using the three assets: main.js, manifest.json, and styles.css. Reload Obsidian after updating."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1 — Safer signing, certification and integrity checks",
+   "publishedAt": "2026-10-29T13:18:20Z",
+   "prerelease": false,
+   "notes": "PDF Digital Signature 1.1.1 makes signing safer and explains what the signature actually proves.\n\n## Highlights\n\n- Choose an integrity signature or certification with a **no changes allowed** policy (DocMDP P=1, the default). Country/legal-context guidance is available in Settings; selecting a country does not change the certificate or establish legal status.\n- Sign existing PDFs through a review dialog that shows the file, certificate and mode. A new `.signed.pdf` copy preserves the original and avoids overwriting previous signed copies.\n- Sign and check PDFs from their context menu or commands for the active PDF.\n- Check supported RSA/SHA-256 signatures locally, including the cryptographic signature, signed-byte digest and complete-file coverage. Appended data is reported separately from broken cryptographic integrity.\n- Inspect the certificate's stated subject, issuer, SHA-256 fingerprint, validity dates and self-signed status.\n- Every generated signature is checked before saving. Queued jobs refuse a PDF that changes before signing, and rendering failures cannot trigger signing of an old export.\n- If Windows prevents atomic replacement of an exported PDF, save a signed sibling copy and report/open that copy.\n- Keep the export dialog compact. Settings and guidance remain available in English, Spanish, Portuguese, Italian and French.\n\n## Upgrade notes\n\n- Configure an existing `.pfx`/`.p12`, or explicitly create a self-signed certificate in Settings. Missing certificates are no longer silently generated.\n- Creating a self-signed certificate preserves any configured certificate file and selects a new path. This is not renewal of a provider-issued certificate.\n- The current PKCS#12 signing flow supports RSA keys of at least 2048 bits. Ambiguous signing identities and certificates whose explicit key usage prohibits signing are rejected.\n- Input limits: **64 MiB per PDF**, **4 MiB per PKCS#12**. Signed output is limited to 64 MiB, so input close to that limit can be rejected after signing increases its size.\n- Requires desktop Obsidian **1.11.5 or later**. Certificate passwords continue to use local SecretStorage.\n\n## Validation and limits\n\nThe public build passed TypeScript, production build and **41 automated tests**, including Chromium PDF export, MathJax, certificate policy, signed-copy preservation, queued-file replacement and Windows rename failures. A real Obsidian 1.14.5 export was signed as a separate copy and checked in the plugin; an independent pyHanko check corroborated its integrity, complete coverage and DocMDP policy using an explicitly trusted synthetic test certificate.\n\nThis is not a general trust or legal validator: certificate-chain trust, revocation, trusted timestamps, full permitted-change analysis and legal sufficiency are not checked. PAdES B compliance is not claimed; T/LT/LTA, hardware tokens and remote signing are not supported. Compatibility with Acrobat and real certificate providers has not yet been physically verified for this release. Certification is a policy evaluated by compatible readers, not a guarantee that software cannot edit the PDF.\n\n## Installation\n\nUpdate through Obsidian's community plugins, or download `main.js`, `manifest.json` and `styles.css` into `.obsidian/plugins/pdf-digital-signature/`, then reload the plugin."
+  },
+  {
+   "tag": "1.0.14",
+   "name": "1.0.14 - Fix mathematical formulas in PDF exports",
+   "publishedAt": "2026-10-19T00:26:30Z",
+   "prerelease": false,
+   "notes": "Fixes mathematical formulas losing their layout in native PDF exports. Fractions, square roots and aligned equations could appear flattened when MathJax added styles after Obsidian had copied them to the print window.\n\nThe plugin now refreshes MathJax styles after rendering and waits for the required fonts before printing. This release contains only this correction, related regression tests and version metadata.\n\nValidation: TypeScript check, production build and 16 passing tests, including a Chromium reproduction using Obsidian's bundled MathJax 4.1.3. The normalized release bundle also passed all 14 unit and bundle smoke tests. Interactive export in an open Obsidian session remains unverified.\n\nRequires Obsidian 1.11.5 or newer. Install or update using main.js, manifest.json and styles.css from this release."
+  },
+  {
+   "tag": "1.0.13",
+   "name": "1.0.13 - Bound decoded PDF buffers",
+   "publishedAt": "2026-10-17T03:13:44Z",
+   "prerelease": false,
+   "notes": "Bound decoded PDF buffers before allocation: 64 MiB per stream and 128 MiB cumulative growth per document load. Retains strict parsing, XRef checks and SecretStorage. Thirteen tests and Chromium export/sign integration passed. Documents exceeding parser budgets fail explicitly; these limits are not a complete process-memory or CPU sandbox."
+  },
+  {
+   "tag": "1.0.12",
+   "name": "1.0.12",
+   "publishedAt": "2026-10-17T00:03:55Z",
+   "prerelease": false,
+   "notes": "## Security and compatibility\n\n- Store and migrate certificate passwords with Obsidian SecretStorage; never serialize passwords in plugin settings. Requires Obsidian 1.11.5 or newer.\n- Reject malformed PDF objects and enforce XRef count, width and decoded-byte limits before allocation. The parser dependency is pinned to the reviewed version.\n- Keep existing PDF content intact when signing or replacement fails.\n\nVerified with 12 regression/bundle tests and real Chromium PDF export/signing in five footer/signature combinations, including detached cryptographic signature verification.\n\nConfigure secrets on each device. Older backups can retain former plaintext values. XRef limits close the reviewed count-amplification path; they are not a total CPU/decompression budget for arbitrary PDFs."
+  },
+  {
+   "tag": "1.0.10",
+   "name": "1.0.10 — French support and safer PDF signing",
+   "publishedAt": "2026-09-30T20:18:05Z",
+   "prerelease": false,
+   "notes": "French is now available throughout the plugin interface and documentation. This release also fixes PDF replacement safety, certificate status, HTML escaping in footers, delayed signing settings, dialog errors, and plugin cleanup.\n\n- Preserve the original PDF when replacement fails or the document changes while signing; reject re-signing that would invalidate an existing signature.\n- Read the certificate matching the RSA private key, handle expiry and future validity accurately, and back up certificates when renewing.\n- Keep export settings for delayed jobs, prevent duplicate jobs, and offer a vault PDF picker when the system dialog is unavailable.\n- Complete English, Spanish, Portuguese, Italian, and French translations; localize defaults and dates. New installations get a random certificate password; existing settings are preserved.\n- Clarify bundled dependencies, self-signed certificate trust, plaintext password storage, and the scope of the PKCS#7 signature implementation.\n\nValidation: TypeScript check, production build, JavaScript syntax check, and 10 automated tests passed, including cryptographic signature verification and production bundle loading.\n\nHeadless export integration: five two-page Chromium PDFs cover all signing/footer combinations. Both signed PDFs passed CMS digest and RSA verification; extracted text, numbering and signature fields were checked on every page. The installed Obsidian 1.13.7 PDF modal and IPC export contracts were inspected for compatibility. The open Obsidian instance was not driven: its CLI is disabled."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2026-09-28T19:56:12Z",
+   "prerelease": false,
+   "notes": "## PDF export controls\n\n- Separates cryptographic signing, signer-name footer, and page numbering into three independent export options.\n- Remembers each choice and migrates the former combined toggle without changing existing behavior.\n- Completes the new interface in English, Spanish, Portuguese, and Italian.\n- Keeps public defaults anonymized and synchronizes package and Obsidian version metadata.\n\nValidated with TypeScript, production build, bundle syntax/load checks, and version consistency checks."
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-09-13T23:12:34Z",
+   "prerelease": false,
+   "notes": "Neutralize personal data by default in Settings and Signer."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-09-11T19:48:45Z",
+   "prerelease": false,
+   "notes": "Neutralize personal data by default in Settings and Signer."
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-09-11T18:55:03Z",
+   "prerelease": false,
+   "notes": "Various code corrections were made to ensure the plugin's compatibility with Obsidian."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-09-11T18:21:17Z",
+   "prerelease": false,
+   "notes": "Various code corrections were made to ensure the plugin's compatibility with Obsidian."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-09-11T18:09:01Z",
+   "prerelease": false,
+   "notes": "Various code corrections were made to ensure the plugin's compatibility with Obsidian."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-09-11T17:40:05Z",
+   "prerelease": false,
+   "notes": "Various code corrections were made to ensure the plugin's compatibility with Obsidian."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-09-11T17:29:25Z",
+   "prerelease": false,
+   "notes": "File correction for Obsidian approval."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-09-11T15:39:38Z",
+   "prerelease": false,
+   "notes": "Correction of the ID."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0 - Initial Release",
+   "publishedAt": "2026-09-11T13:39:15Z",
+   "prerelease": false,
+   "notes": "Initial release with zero dependencies, multi-language support (EN, ES, PT, IT), and 30-day certificate expiration alert system."
+  }
+ ]
+}

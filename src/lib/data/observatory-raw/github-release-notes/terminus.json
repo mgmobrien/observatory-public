@@ -1,0 +1,379 @@
+{
+ "repo": "notenerdofficial/terminus",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797966481000,
+ "releases": [
+  {
+   "tag": "1.0.66",
+   "name": "1.0.66",
+   "publishedAt": "2026-12-22T19:08:01Z",
+   "prerelease": false,
+   "notes": "**Other plugins can start a team of Claude sessions.** (Multi-agent)\n\nTerminus's plugin API (version 2) adds `startAgents`, so another plugin can open a new named Terminus group with one Claude session per entry. Design Canvas uses it to send frames to several agents at once.\n\n- **One group per job.** The group gets a name and can be linked to a note, such as the file the agents work on. Each session has its own name, colour, command-line arguments and first message.\n- **Safe by default.** Arguments are quoted for the shell, at most 8 sessions start at once, and permission bypasses are refused. `showTerminal` brings one of the sessions forward.\n- **Long first messages arrive.** A first message now waits longer the longer it is, and if Claude hasn't started a turn a few seconds later, Enter is pressed once more, never while Claude is waiting on you. With several sessions starting together, a long message could be typed but not sent."
+  },
+  {
+   "tag": "1.0.65",
+   "name": "1.0.65",
+   "publishedAt": "2026-12-17T19:26:47Z",
+   "prerelease": false,
+   "notes": "**Tell Claude what to stay out of.** (Multi-agent)\n\nA Terminus group can now list files and folders its Claude sessions should ignore, next to the files they work from. A group's list of notes is now called **Files**, since any file can be in it, and both lists can hold folders.\n\n- **Ignored.** Right-click a file or folder in the file explorer or the group's Files and choose to have Claude ignore it, or use the ignore button on a row under *Claude also opened*. Every Claude session in the group is told with your next message. If Claude goes to read an ignored file anyway, the read is refused with the reason, through a new `PreToolUse` hook on the Read tool (Multi-agent only). The row counts the reads it refused.\n- **What ignoring can't undo.** A file Claude already read before you ignored it is marked *already read*: Claude is told to stop relying on it, but it can't forget what's already in the conversation. `/clear` starts clean.\n- **Folders.** Drag a folder onto a group, or right-click it, to give Claude everything in it. A folder in Ignored keeps Claude out of everything in it. When the lists overlap, the closer entry wins, so you can ignore a folder but keep one file from it, or the other way round.\n- **Offered in any terminal.** Handing Claude a file with `[[` or a drag in a terminal that isn't in a group now offers to start a group with it. Before, the offer only appeared in grouped terminals.\n- **Long groups stay readable.** Files shows the first eight with *Show all*; the main note and anything on its way to Claude always show. *Claude also opened* is folded to one line, and Ignored folds when nothing there needs you. While you scroll through a long group, its name stays pinned at the top of the sidebar.\n- **Plainer labels.** Files is marked *in Claude's context* and Ignored *kept out of Claude's context*. The main note's `status` badge is gone from the sidebar; the turn-end suggestion to move it to `review` still works for notes that use it."
+  },
+  {
+   "tag": "1.0.64",
+   "name": "1.0.64",
+   "publishedAt": "2026-12-16T22:45:31Z",
+   "prerelease": false,
+   "notes": "**A Terminus group's notes are now what its Claude sessions are working on.** (Multi-agent)\n\nPut the notes for a piece of work in its Terminus group, and every Claude session in the group is told about them: the full list when a session starts (a `/clear` or a resume included), and only what changed with each message after. Claude gets the paths to read when they bear on your request; it isn't asked to read them all up front.\n\n**If you already use groups:** the notes open in a group's tabs, and a group's linked note, are now that group's notes, so Claude sessions in those groups will be told about them from your next message on. Remove a note from a group to stop, or turn it all off under Settings → Terminus → *Tell Claude about a group's notes*. Terminus shows a one-time notice when this applies to you.\n\n- **The group card lists its notes** under its terminals: the main note starred (it names the group and shows its `status`), a closed note marked *not open* (it stays in the group), and changes a running session hasn't heard yet marked *adding* or *removing* until your next message.\n- **Add notes from the file explorer.** Drag notes onto a group's card, or right-click one or several: *Add to Terminus group*, *Remove from Terminus group*, or *Start Claude on these notes*, which makes a new group with them and a Claude terminal with a first prompt typed in.\n- **Offered when you hand Claude a note.** Drag notes onto a terminal running Claude, or pick one with `[[`, and a small offer in the corner asks whether to add them to the group. It never takes the keyboard, fades by itself, and asks once per note per session. Dropping several notes now types all their paths, not just the first.\n- **Dots in the file explorer** in the group's colour mark each group's notes.\n- **Claude also opened.** Files a session read or edited that aren't in its group are listed under the notes, tagged *read* or *edited*, and ringed in the file explorer. Nothing is added for you: **+** adds one, × hides it. This uses a new `PostToolUse` hook on the Read tool, added in Multi-agent only; it adds nothing to Claude's context.\n- **Clearer menus.** In Obsidian's own menus a group is always a \"Terminus group\", so it can't be mistaken for a tab group. Moving a note's tab to another group takes the note along. A group's menu speaks of its main note and can add every note the main note links to.\n- **Open outside groups.** Tabs in no group are folded under one heading in the sidebar, each with a button to add it to the selected group."
+  },
+  {
+   "tag": "1.0.63",
+   "name": "1.0.63",
+   "publishedAt": "2026-12-13T04:10:44Z",
+   "prerelease": false,
+   "notes": "- **The browser companion stays with Claude for the whole turn.** On pages you opened yourself, such as an HTML file opened from the file list:\n  - **It comes when the turn starts**, not at the first edit, if your prompt names the page's file or the session edited the page before. It stays through Claude's reading and thinking. This needs Multi-agent mode; in Classic it still comes at the first edit.\n  - **Edits made while the browser tab is in the background are no longer lost.** Bring the tab up during the turn and the companion walks to what changed.\n  - **It no longer disappears mid-turn** when you send a new prompt within a few seconds of the last turn ending."
+  },
+  {
+   "tag": "1.0.62",
+   "name": "1.0.62",
+   "publishedAt": "2026-12-11T05:21:37Z",
+   "prerelease": false,
+   "notes": "- **Vault notes Claude names in a terminal are now clickable.** `Cmd/Ctrl` + click opens them, the same as other paths. This covers the forms Claude uses for notes:\n  - paths with spaces, such as `Meetings/Weekly sync.md`\n  - paths from the vault root, even when the shell is in a subfolder\n  - `[[wikilinks]]`, where a `#Heading` opens at that heading\n  - `@` mentions, markdown link targets, `%20`-encoded paths and `file://` URLs\n\n  Each one becomes a link only when it names a real file, so a note that doesn't exist stays plain text. Names with accents or emoji are matched whole and underlined in the right place.\n- **Hyperlinks programs print now behave like other terminal links.** Some programs, Claude Code among them, print links whose target is hidden behind the text. These used to open a \"navigate?\" dialog on a plain click, and links to local files did nothing. They now need `Cmd/Ctrl` + click like every other link, open notes in Obsidian, and keep a `:42` line number.\n- A `.json` path is no longer mistaken for a `.js` one.\n- **The browser companion stays while Claude's turn runs.** On pages you opened yourself, it used to disappear 7.5 seconds after the last edit even mid-turn. It now stays, dozing between edits, until the turn ends."
+  },
+  {
+   "tag": "1.0.61",
+   "name": "1.0.61",
+   "publishedAt": "2026-12-10T00:29:22Z",
+   "prerelease": false,
+   "notes": "- **Open HTML files in the Terminus browser from the file list.** Right-click an `.html` file and choose **Open in Terminus browser**. Its folder is served locally while the tab is open, so relative links, scripts and `fetch` work. HTML files show in the file list only when Obsidian's **Settings → Files and links → Show all file types** is on.\n- **Cmd/Ctrl+click local links in a terminal to open them in the Terminus browser.** That covers a dev server's `http://localhost:…` address and an HTML file in the vault or the terminal's folder. Add **Shift** to open your usual browser instead. Other web addresses still open in your usual browser.\n- **New setting: Open local links in the Terminus browser.** On by default. Turn it off and every terminal link opens exactly as before.\n- Link tooltips in the terminal no longer get cut off near its edges."
+  },
+  {
+   "tag": "1.0.60",
+   "name": "1.0.60",
+   "publishedAt": "2026-12-09T22:45:05Z",
+   "prerelease": false,
+   "notes": "- **The browser companion stays awake while Claude works.** It used to doze a couple of seconds after each browser action, even with Claude still busy in the terminal. Now, while its session is working, it hovers in place between actions, eyes open, and it only dozes once the turn ends."
+  },
+  {
+   "tag": "1.0.59",
+   "name": "1.0.59",
+   "publishedAt": "2026-12-09T21:15:51Z",
+   "prerelease": false,
+   "notes": "- **See where Claude is editing.** When a Claude session edits a page open in the Terminus browser, the companion walks to the part about to change and says what it is: a heading, a button, a stylesheet's rule, or the review comment it's working on. It works in a browser you opened yourself too, shown in the editing session's name and colour.\n- **A scan line while it works.** A line in the session's colour sweeps down the page while the edits come in, and fades when they stop.\n- **Hide them if you like.** The new bot button in the browser bar hides the companion and the scan line in every browser tab, and remembers your choice.\n- **Cmd/Ctrl+R reloads the browser**, whether you're in the page or on its bar. The globe at the left of the bar now takes you back to the page the browser opened on.\n- **Claude reports from any folder.** Sessions started outside the vault, such as in a project folder, now send their status and notifications to Terminus too.\n- **Speech bubble fits narrow panes.** The companion's bubble no longer runs off the page in a narrow browser pane."
+  },
+  {
+   "tag": "1.0.57",
+   "name": "1.0.57",
+   "publishedAt": "2026-12-07T03:33:37Z",
+   "prerelease": false,
+   "notes": "- **Review tray keeps its place.** The comment list no longer jumps back to the top after you click Looks right, Done, Delete or any other button on a comment, or when an agent answers. It stays where you were.\n- **Comments follow their page.** Rename or move a page's file within its served folder and its comments, and their pins, move with it.\n- **Comments from pages that are gone.** When a page's file is deleted, or moved somewhere Terminus can't follow, its comments are no longer pinned onto whatever loads in its place. The tray lists them under \"from pages that are gone\", says why, and offers Move to this page or Delete. Restoring the file brings them back."
+  },
+  {
+   "tag": "1.0.56",
+   "name": "1.0.56",
+   "publishedAt": "2026-12-03T06:19:00Z",
+   "prerelease": false,
+   "notes": "**Delete a review comment before you send it.** In the browser's review tray, every comment you haven't sent yet has a trash icon at the top right of its card. It's there while you edit the comment too, and it removes the comment and its pin at once.\n\n**Show on the page is always visible.** The target icon on each card no longer waits for you to hover the card. It and the trash icon are now the same size and evenly spaced."
+  },
+  {
+   "tag": "1.0.55",
+   "name": "1.0.55",
+   "publishedAt": "2026-11-30T21:45:39Z",
+   "prerelease": false,
+   "notes": "**Let agents delegate on their own.** A new setting under **Agent control**, off by default. Without it, Claude hands work to another Claude session only when you ask. With it, Claude may start helpers itself when a task suits one: a long separate job, a lot of reading, a fresh-eyes review, a list of unrelated tasks, two versions for you to compare, a sweeping change you may want to stop partway, work that needs your permission many times, or (with **Let agents use a browser** on) checking UI work in the browser. Small or tightly linked work it still does itself.\n\nIt says what it's handing off before it does, each helper opens in its own terminal where you can watch it, and you get a notification when one starts. It runs no more helpers at once than **Terminals an agent may open** allows. Each helper asks for its own permissions and uses its own share of your usage."
+  },
+  {
+   "tag": "1.0.54",
+   "name": "1.0.54",
+   "publishedAt": "2026-11-29T21:34:14Z",
+   "prerelease": false,
+   "notes": "**Edits in a page's own editor no longer reload it.** When a page in the Terminus browser saves its own changes to its file, such as Vault Publisher's Edit mode, the browser no longer reloads it after each edit, so you stay on the slide or scroll position you were editing. Changes from anywhere else, such as Claude's edits, still reload the page as they land.\n\n**Live reload toggle.** A new button next to **Reload** turns live reload off for that tab. While it's off, a dot on **Reload** shows the page's files have changed; turning it back on catches up. It's per tab and on again in a new one.\n\nFor plugin authors: `registerSite` takes an optional `shouldReload(pageUrl, vaultPath)`. Return `false` when your page already shows that file's change."
+  },
+  {
+   "tag": "1.0.53",
+   "name": "1.0.53",
+   "publishedAt": "2026-11-29T19:51:14Z",
+   "prerelease": false,
+   "notes": "Adds a **Buy me a coffee** link under **Settings → Terminus → Support**, and a Donate button for Terminus in Obsidian's community plugin list. Terminus is free and built by one person, so a coffee helps keep it going. Nothing else changes."
+  },
+  {
+   "tag": "1.0.52",
+   "name": "1.0.52",
+   "publishedAt": "2026-11-28T04:50:00Z",
+   "prerelease": false,
+   "notes": "Review pins that stay put, and edits that show up.\n\n**Edits show up.** When a page in the Terminus browser comes from a file in your vault, it reloads when that file, or a stylesheet or script beside it, changes, so Claude's edits appear as they land. **Reload** now asks the site to bring its copy up to date first, so a Vault Publisher preview of a note is rebuilt after the note changes.\n\n**Pins stay on what you commented on.** A pin finds its element again by its text after a reload or an edit, and stays on its slide in a deck, its screen in a prototype, its dialog or sheet, and inside a device frame. When a comment's element isn't showing, its card says where it is, such as \"On slide 3 of 5\", and **Show on the page** takes you there: it opens the page, turns the deck, or switches the frame's screen. A sheet or menu you opened by clicking can be reopened with **Retrace**. If the element is gone or now appears twice, the pin stays where you dropped it, dashed, and the card says why.\n\nFor plugin authors: a site can now offer an optional `refresh(pageUrl)`, which Reload calls before reloading the page."
+  },
+  {
+   "tag": "1.0.51",
+   "name": "1.0.51",
+   "publishedAt": "2026-11-27T00:12:21Z",
+   "prerelease": false,
+   "notes": "Review pages and notes with Claude, right in Obsidian.\n\n**Review mode in the Terminus browser.** Turn on Review, click any element and leave a Change, Question or Keep comment, pinned where you clicked. Send your comments to a Claude session, or start a new one: it gets the element, a screenshot and the file behind the page, then answers beside each pin, and you accept the fix or follow up. A Keep tells you if a later change touches the element.\n\n**Review notes too.** Select text in a note, right-click and choose Review with Terminus (or run Review selection). Comments queue on the session's card in the Agent inbox, where you can reorder and edit them before sending them together, or go straight to a session with Send now. Kept text is marked in the note, and an edit of Claude's that changes it is flagged on that edit, with Reject right there. Multi-agent only.\n\n**Open pages yourself.** The Terminus browser is now yours as well as the agents': \"Open a local page in the browser\" opens a dev server, or a site another plugin offers. Plugins can offer one through Terminus's new API, so a preview that needs a token opens without the token ever reaching an agent. Vault Publisher's preview is the first.\n\nAlso: queued comments and messages on an agent's card share a new, numbered design with buttons on hover, and a one-time What's new."
+  },
+  {
+   "tag": "1.0.50",
+   "name": "1.0.50",
+   "publishedAt": "2026-11-25T08:16:46Z",
+   "prerelease": false,
+   "notes": "Fixes \"Start Claude on this note\" in a vault where Terminus hadn't set up Claude's hooks before. The prompt naming the note was never typed, because the SessionStart hook wasn't added on the first setup."
+  },
+  {
+   "tag": "1.0.49",
+   "name": "1.0.49",
+   "publishedAt": "2026-11-17T05:18:10Z",
+   "prerelease": false,
+   "notes": "**A ⋯ on every sidebar row.** Each terminal in the Terminus sidebar has a ⋯ button and a right-click menu with Fork session, Send to a new terminal and the move items; each group has one for its own menu. Terminus's menus are now its own rather than macOS's native ones, so they show icons (a group's in its colour) and a line saying what an item does, and work from the keyboard.\n\n**Tighter limits on agent-opened terminals.** A terminal an agent opened already couldn't open more. It now also can't run commands in a terminal you opened, which was a way around that limit, and the limit holds after Obsidian restarts.\n\n**Inbox headers follow the theme.** Switching between light and dark mode no longer leaves the Agent inbox's pinned headers in the old theme's colour."
+  },
+  {
+   "tag": "1.0.48",
+   "name": "1.0.48",
+   "publishedAt": "2026-11-13T01:15:37Z",
+   "prerelease": false,
+   "notes": "**Agents can now use a browser.** With agent control on, turn on Settings → Terminus → Agent control → Let agents use a browser, and an agent can open a browser view beside its terminal to check UI work: a prototype from the vault, or a local dev server. It reads the page, clicks, types, picks, waits and takes screenshots, while a pixel companion in its group's colour shows where it's acting and what it's doing. Pages on your computer only, never outside websites, since a page's text reaches an agent that runs with your shell permissions. Off by default.\n\n![An agent filling in a sign-up prototype: its pixel companion waves, walks to each field, gets cross at a covered button, cheers when the thanks message appears and puts on sunglasses for a screenshot](https://raw.githubusercontent.com/NoteNerdOfficial/terminus/1.0.48/screenshots/agent-browser.gif)"
+  },
+  {
+   "tag": "1.0.47",
+   "name": "1.0.47",
+   "publishedAt": "2026-11-12T17:31:15Z",
+   "prerelease": false,
+   "notes": "Keep all (and Reject all) no longer slow down or freeze the app on a long list of changed files: the review panels now redraw once for the whole batch instead of once per file, and the action log writes once instead of once per entry."
+  },
+  {
+   "tag": "1.0.46",
+   "name": "1.0.46",
+   "publishedAt": "2026-11-11T18:49:45Z",
+   "prerelease": false,
+   "notes": "# Terminus 1.0.46\n\nTwo things you'd otherwise have to keep checking for yourself: whether a session is waiting on you, and whether Claude could just do the side work in another terminal. This release tells you about the first and lets Claude handle the second.\n\n## Added\n- **Notifications.** When a Claude session asks for permission or finishes a turn while you're looking at something else, Terminus tells you, as a notice inside Obsidian or as a system notification. Clicking it opens that terminal. Nothing is shown for the terminal you're already looking at, and a prompt you answer within a second never pops anything. Needs-input and finished can each be turned off, and an optional ding rings twice when Claude needs you and once, softer, when it's done. **Settings → Terminus → Notifications** has a test button.\n- **Any program can ask for a notification** by printing the OSC 9 or OSC 777 sequence, e.g. `make test; printf '\\e]9;Tests finished\\a'`.\n- **Agent control** (Multi-agent, off until you turn it on under **Settings → Terminus → Agent control**). Claude, running in a Terminus terminal, can open terminals beside it for a dev server or a long test run, run commands in them, read their output, wait for a line like `ready in` to appear, put a status line on its inbox card, and notify you. Terminus adds a skill to `.claude/skills/terminus` that teaches it how, through a small command-line client available in every terminal as `$TERMINUS_CLI`.\n- **Agents working together.** Claude can message another session in its group (queued until that session's turn ends, or typed into the running turn), wait for it, and read its full reply. It can also delegate a task to a new session: when that session finishes, the result is queued back to the one that asked, which picks it up as soon as it's between turns.\n- **A one-time \"What's new\" popup** for existing installs, with a button straight to the new settings.\n\n## Limits on agents\nAn agent reaches only the terminals in its own group, can't type into a session that's waiting on a permission prompt, and can't start anything with Claude's permission checks bypassed. It can have at most four terminals open that it opened itself (configurable up to 12), a terminal an agent opened can't open more, and opens, runs, messages and delegations are limited to 40 per ten minutes per agent.\n\n## If system notifications don't appear\nYour OS may have Obsidian's notifications switched off, which is the default on some Macs. Turn them on under **System Settings → Notifications → Obsidian**, then use the test button.\n\n140 tests passing. Notifications, clicking through to the right terminal, the sound, and a real delegation between two Claude sessions were all exercised in a running vault before this release was cut."
+  },
+  {
+   "tag": "1.0.45",
+   "name": "1.0.45",
+   "publishedAt": "2026-10-23T05:23:21Z",
+   "prerelease": false,
+   "notes": "# Terminus 1.0.45\n\nTwo Claude sessions editing the same file used to be invisible in review: one row, one session's name on it, and no sign that another session's work was folded in. This release makes the overlap explicit everywhere it shows up.\n\n## Added\n- **A shared file names the other session.** A row for a file two sessions edited now carries \"Also edited by Docs overhaul\" instead of presenting one session's work as the whole change, and the Split Diff header explains what a reject would reach back and undo.\n- **A card says when its session's files are listed elsewhere.** If another session edited the same file afterwards, the row moves to that session's card. Yours now says so and can show them, rather than the file quietly vanishing from the card you were working through.\n- **Compare against the file as a later session found it.** The Split Diff \"Compare with\" selector offers the original plus the state each later session started from, so one session's contribution can be read on its own.\n\n## Changed\n- **A shared file is filed under its last editor** — in Classic's terminal groups as well as the Agent inbox, which now group the same way. The last edit is what the file on disk actually holds, so that is the session the row belongs to.\n- **A card cannot be dismissed while its session's work is still listed on another card**, so dismissing never hides changes that are waiting for review.\n\n## Fixes\n- **Accepting one change of a shared file asks first.** Between the first accept and the last, the file holds neither session's work except in the parts already decided — accepting the rest puts it back. Rejecting already warned; this is the same warning for the direction that looks safe. Nothing is asked when the accept finishes the file.\n- **Stale comparison snapshots are dropped after a per-hunk decision**, since resolving a hunk rewrites the baseline those snapshots were taken against.\n\n114 tests passing, no lint errors, and the overlap flows were exercised in a running vault before this release was cut."
+  },
+  {
+   "tag": "1.0.44",
+   "name": "1.0.44",
+   "publishedAt": "2026-10-22T03:41:43Z",
+   "prerelease": false,
+   "notes": "# Terminus 1.0.44\n\nBuild tooling only. No source changes and no behaviour changes — the plugin was rebuilt with a current bundler and verified loading in a real vault before release.\n\n## Fixes\n- **`esbuild` upgraded from 0.17.19 to 0.28.2.** The pinned version was roughly three years old and carried a moderate advisory (GHSA-67mh-4wv8-2f99, esbuild's development server accepting cross-origin requests — a server this plugin never runs). `npm audit` drops from three moderate findings to two; the remaining pair reach the tree through `obsidian`'s own `moment` dependency and can't be resolved from here.\n- **An `engines` field declares Node 18 or newer.** It documents the floor the toolchain already had: esbuild 0.28 requires it, so the constraint existed transitively and unstated.\n\nSame build pipeline (`tsc` then `esbuild.context`), same output shape, 102 tests passing, no lint errors. The bundle was loaded in Obsidian and confirmed to provision its resources and render both review panels before this release was cut."
+  },
+  {
+   "tag": "1.0.43",
+   "name": "1.0.43",
+   "publishedAt": "2026-10-22T03:11:42Z",
+   "prerelease": false,
+   "notes": "# Terminus 1.0.43\n\nPackaging only. No behaviour changes and not a line of the built plugin differs from 1.0.42 — this exists so a review can resolve the repo's dependencies and finish its source scan.\n\n## Fixes\n- **`package-lock.json` is back in sync with `package.json`.** The lockfile still recorded `1.0.39` while the manifest had moved on to `1.0.42`, so a `npm ci` against a checkout could disagree with itself about which package it was installing. Three releases carried the drift.\n- **The `obsidian` dependency is pinned instead of floating.** It was `\"latest\"`, a dist-tag that re-resolves to whatever is newest at install time rather than to anything the lockfile recorded. Now `^1.7.2`, matching the plugin's own `minAppVersion`, which resolves to the same 1.13.1 the lockfile already held."
+  },
+  {
+   "tag": "1.0.42",
+   "name": "1.0.42",
+   "publishedAt": "2026-10-22T02:34:28Z",
+   "prerelease": false,
+   "notes": "# Terminus 1.0.42\n\nClaude writes files through the shell as readily as through its `Write` tool — `cat > note.md <<'EOF'` is routine once it is already running commands. Until now the review panel never saw any of it. The `PreToolUse` matcher had been exactly `Edit|Write|NotebookEdit` since the first commit, so a note created with a heredoc reached neither Pending Changes nor the Agent inbox, and Classic, which had no shell detection at all, showed nothing whatsoever.\n\nEvery file Claude touches is now a reviewable row with a real diff and Keep/Reject, in both experiences, wherever on disk it lives.\n\n## Shell writes are reviewable\n\n- **A `Bash` hook pair.** A command's effect isn't in its payload the way an `Edit`'s is, so `Bash` is matched on both `PreToolUse` and `PostToolUse`. The first snapshots the files the command looks like it will write; the second re-reads them and records what really changed. Both carry the same `tool_use_id`, which is what pairs them. The result is an ordinary row — same diff, same Split Diff, same Keep/Reject, same Reject that restores exact pre-command bytes or deletes a file the command created.\n- **Covers what commands actually do.** `>`, `>>`, `>|`, `&>`, fd-prefixed redirects, heredocs, `tee`, `sed -i`, `perl -i`, `cp`, `mv`, `touch`, `rm`, `truncate`, `install`, `dd of=`. It follows `cd … && …` so paths resolve against the real directory, handles paths with spaces, and expands a leading `~`.\n- **A heredoc's body is stripped before the command is parsed**, so a note containing `>`, quotes or pipes is never read as shell syntax — the case this exists for.\n- **A wrong guess costs nothing.** A path the parse names that the command never touches still matches its snapshot, so no row appears. That is what lets the parse be generous rather than cautious.\n- **Skipped deliberately:** anything needing a shell to resolve (`$VAR`, globs, `$(…)`), directories, unreadable paths, binary content, and files over 2 MB. Treating an unreadable file as absent would make Reject delete something real, and a UTF-8 round-trip would corrupt bytes that were never text.\n\n## Files something else wrote\n\n- **Indirect writes get a diff too.** A file written by a script, a formatter or a package manager never appears in the command, so there is nothing to snapshot ahead of time. With \"Detect shell changes\" on, a file that was clean when the turn began has an exact before-state — its content at `HEAD` — so it becomes a normal reviewable row, with a Reject that restores it, deletes it, or brings a deleted file back.\n- **Honest about the rest.** A rename, binary content, or a file that already had uncommitted changes has no exact before-state, so no Reject can stand behind it. Those are listed by name and status under \"N changed without a snapshot\", renamed from \"changed outside Claude's edit tools\" — which is no longer what it means.\n- **Both repositories are scanned,** Claude's own working directory and the vault, rather than only the session's folder. A session run in `~/code/api` that also writes in your vault was previously half-invisible. A repository reached from both is scanned once.\n- **Detection runs in Classic too.** \"Detect shell changes\" moved out of the Multi-agent block into the shared settings, since both panels are fed by the same store. A vault that turned it off keeps it off.\n\n## Classic fixes\n\n- **The `N edits` badge is back where it was.** Extracting the row rendering for the inbox had moved it between the filename and the `+/−` counts; it sits after them again.\n- **Terminal groups stay folded.** The panel re-renders on every recorded edit, and the collapsed set was held on the view, so every fold sprang open each time Claude wrote another file. It now lives on the plugin, like the inbox's own.\n- **No empty group item in the status bar.** It was created visible with a clickable handler before anything hid it, so Classic briefly showed an item that opened a group picker listing nothing.\n- **A finished session stays finished.** Recording a git-detected change at a turn's end marked the session as working again, putting a finished card back into Running with an elapsed timer nothing would stop, and raising the activity chip over a turn that was already over.\n- **A file created and deleted in one review window no longer leaves an empty row.** Both decisions were no-ops; there was nothing to show in the diff.\n- **A stale list no longer lingers** once \"Detect shell changes\" is switched off, and orphaned snapshots from a denied or interrupted command are dropped when the turn ends.\n\n## Upgrading\n\nYour vault's `.claude/settings.local.json` gains three entries: `PreToolUse` on `Bash`, `PostToolUse` on `Bash`, and `SessionStart` and `UserPromptSubmit` in Classic as well as Multi-agent (shell detection needs a session-restart and a turn-start signal in both). The existing `Edit|Write|NotebookEdit` entry is untouched — `Bash` is its own matcher group — and a matcher you widened yourself is still left alone. Claude Code reads hooks when a session starts, so open a new terminal for them to take effect.\n\n## Known limitation\n\nA vault reached through a symlink can still have its files classified as outside the vault, because Claude Code and Obsidian spell the path differently. Fixing it needs a path-resolution primitive `terminus-node-bridge` doesn't expose yet."
+  },
+  {
+   "tag": "1.0.41",
+   "name": "1.0.41",
+   "publishedAt": "2026-10-21T21:07:17Z",
+   "prerelease": false,
+   "notes": "# Terminus 1.0.41\n\nReview fixes only. No behaviour changes: both are source-level, and neither alters a line of the built plugin.\n\n## Fixes\n- **A silenced lint rule now says why it is silenced.** The one `eslint-disable` comment in the source carried no description.\n- **A note's frontmatter is read as `unknown` rather than `any`.** Obsidian types frontmatter values as `any`, so reading a session log's status back assigned an `any` into a local."
+  },
+  {
+   "tag": "1.0.40",
+   "name": "1.0.40",
+   "publishedAt": "2026-10-21T20:57:46Z",
+   "prerelease": false,
+   "notes": "# Terminus 1.0.40\n\n## New\n- **The Agent inbox groups a session's changes by turn.** Each card now lists its changes under the prompt that caused them, with the session's turn count and the time its turns add up to — active time, so a session left open overnight doesn't claim the hours it spent idle. The full prompt is on hover.\n- **Changes Claude made outside its edit tools are caught.** Claude can only be snapshotted when it uses Edit, Write or NotebookEdit; a file rewritten by a shell command — a formatter, `sed`, a package manager — was missing from review entirely, and an empty review list reads as \"nothing happened\". Terminus now compares `git status` across each turn and lists those files on the card. Listed only, never diffed or offered for revert: there is no pre-edit snapshot to stand behind. Two `git` calls per turn, nothing outside a git repository, and it can be turned off.\n- **Session logs, off by default.** **Settings → Terminus → Log sessions to notes** writes one note per Claude session into your vault, a section appended as each turn ends: the prompt, the files that turn changed and by how much, how long it took, and anything it changed outside Claude's edit tools. Files inside the vault are wiki-linked, so a session joins your graph. Every line comes from a hook payload or a stored record — nothing is summarised by a model, so there is no token cost, no waiting, and nothing that can describe a session wrongly. It ships off because it is the only part of Terminus that writes your prompts to disk.\n- **A goal on each log**, taken from the session's first prompt and shortened the same way a terminal group's name is, so a list of sessions reads as a list of jobs rather than of timestamps.\n- **A Bases view, dropped in beside the notes**: **Recent**, **Unfinished** (anything still running or left behind by a closed Obsidian) and **By branch**. It is an ordinary `.base` file — change it however you like, and if you delete it, it stays deleted. Needs Obsidian 1.9.10 or newer, where Bases is core; below that the notes are still written, just without the view.\n- **A log folder you choose**, beside the switch that turns logging on.\n\n## Fixes\n- **A session log survives a restart as one note.** It used to start a second note each time Obsidian reopened, and number its turns from 1 again. A session is now found by its id in the note's frontmatter rather than by the note's name.\n- **A failed turn keeps its own section.** Its edits were orphaned and resurfaced at the end of the log as a phantom unfinished turn.\n- **A goal never files its log under something else.** A prompt that mentioned `[[a note]]` or a `#tag` gave the log note a backlink or a tag it had no business having.\n- **A second log folder gets its own Bases view.** Pointing the setting at a new folder used to leave that folder without one, permanently."
+  },
+  {
+   "tag": "1.0.39",
+   "name": "1.0.39",
+   "publishedAt": "2026-10-16T19:45:48Z",
+   "prerelease": false,
+   "notes": "# Terminus 1.0.39\n\n## New\n- **The Agent inbox's \"Tell this session…\" box opens only while Claude works.** Between turns it stays out of the way: a finished or idle card now has a **Reply** button in its footer that opens the box and puts the cursor in it. An empty box closes again when you click away, and a draft keeps it open. While Claude waits on a prompt the box is hidden (use \"Answer in terminal\"); your queued messages and any draft are kept.\n\n## Fixes\n- **\"Nothing to review\" matches the buttons beside it.** In a card's footer the note was a larger size than the Dismiss, Reply and Open terminal buttons next to it."
+  },
+  {
+   "tag": "1.0.38",
+   "name": "1.0.38",
+   "publishedAt": "2026-10-16T04:41:58Z",
+   "prerelease": false,
+   "notes": "# Terminus 1.0.38\n\n## New\n- **The Agent inbox's \"Tell this session…\" box opens only while Claude works.** Between turns it stays out of the way: a finished or idle card now has a **Reply** button in its footer that opens the box and puts the cursor in it. An empty box closes again when you click away, and a draft keeps it open. While Claude waits on a prompt the box is hidden (use \"Answer in terminal\"); your queued messages and any draft are kept.\n\n## Fixes\n- **\"Nothing to review\" matches the buttons beside it.** In a card's footer the note was a larger size than the Dismiss, Reply and Open terminal buttons next to it."
+  },
+  {
+   "tag": "1.0.37",
+   "name": "1.0.37",
+   "publishedAt": "2026-10-15T07:05:04Z",
+   "prerelease": false,
+   "notes": "# Terminus 1.0.37\n\n## New\n- **The Agent inbox shows each session's model.** A card shows its lead's model (for example \"Sonnet 5.5\") before its tokens and context, and each agent row shows its own, since a lead and its subagents can run different models. Hover for the full model id.\n\n## Fixes\n- **Explain this / Suggest a fix no longer hangs when your shell is slow to start.** Terminus reads your login shell's environment (proxy and certificate settings, for example) and finds `claude` through it. That lookup gave up after 5 seconds and remembered the failure for the rest of the session, so every later query ran without your environment. It now waits up to 20 seconds, retries after a failure instead of remembering it, and checks the usual install folders for `claude` before starting a shell.\n- **Clearer errors.** When `claude` fails, the message now shows its own reason (for example a failed login) instead of only an exit code, and a timeout says when your shell's environment couldn't be read.\n- **Long file names in the inbox.** A long name in a change row keeps the chevron beside it and truncates, instead of dropping below the chevron."
+  },
+  {
+   "tag": "1.0.36",
+   "name": "1.0.36",
+   "publishedAt": "2026-10-14T10:11:28Z",
+   "prerelease": false,
+   "notes": "# Terminus 1.0.36: the Multi-agent experience\n\n**Run several Claude sessions side by side, and always know which one needs you.** Multi-agent is a new way to use Terminus, and it is now the default.\n\n![Real Claude sessions in separate groups: one finishes with two subagents and changes to review, another needs permission, and Next jumps straight to it](https://raw.githubusercontent.com/NoteNerdOfficial/terminus/1.0.36/screenshots/multi-agent-demo.gif)\n\n## What Multi-agent gives you\n\n**An Agent inbox (right sidebar).** A card for every Claude session, sorted into Needs attention, Working and Finished. Each card shows what the session is doing or its closing message, how long its turn took, its git branch, and tokens, context use and an estimated cost. A session's pending changes are listed under whoever made them, the lead or a subagent, with the subagent's task as its name. **Next** jumps straight to the session that needs you.\n\n**Groups (left sidebar).** A group is one piece of work: the terminals for that task plus the notes you have open in it. A group's row tells you what is happening inside it (needs attention, N working, N to review), and selecting one shows only its terminals while the others keep running. Link a group to a note and Terminus suggests moving its `status` to `review` when a turn ends. *Settle* a finished group onto a Done shelf, or *snooze* it until a time you pick; it comes back by itself when a session in it needs you.\n\n**Steer, queue and reorder.** Each card has a box to talk to a running session:\n- **Steer** sends your message into the turn Claude is working on.\n- **Queue** holds it until the turn ends, then sends queued messages one turn at a time.\n- **Add to input** types it for you to read and send yourself.\n\nQueued messages sit above the box and can be dragged into order, edited in place, removed, or promoted with Steer. They are saved with the terminal, so they survive a restart (and come back paused, with a Resume button). Cmd/Ctrl+Enter does your default, set in Settings, and Cmd/Ctrl+Shift+Enter does the other.\n\n**More from a card.**\n- **Send a task to a new terminal.** Opens a new Claude session beside this one with your prompt typed in, and its result comes back to the sender's card.\n- **Fork a session** into a new terminal in the same group, continuing from its conversation.\n- **Review feedback.** Comment on a single hunk in Split Diff, queue comments per session, and send them between turns.\n- **Resume after a restart.** Terminals that had Claude running pick the same conversation back up when Obsidian reopens.\n\n## Switching\n\nMulti-agent is the default for new installs. If you are updating and had not chosen an experience, Terminus moves you to Multi-agent once and shows a \"What's new\" popup with a short demo, a **Read the guide** button, and a **Switch to Classic** button. If you had already declined Multi-agent or picked Classic yourself, nothing changes.\n\nPrefer the single Pending Changes panel? Choose **Classic** in **Settings → Terminus → Experience** at any time. The two experiences share your terminals, pending changes and nearly every setting, and each keeps its own review settings.\n\n## Also in this release\n\n- The in-app guide (**Terminus: Getting started**) has a new section on choosing an experience, a full Multi-agent section, and a table of the new shortcuts and commands.\n- The plugin description now covers both experiences.\n- The README is reorganised around Classic and Multi-agent, with a table of contents and a demo at the top.\n\nTerminus still makes no network requests of its own, and nothing Claude writes is final: every edit stays reviewable and reversible."
+  },
+  {
+   "tag": "1.0.35",
+   "name": "1.0.35",
+   "publishedAt": "2026-10-12T21:54:52Z",
+   "prerelease": false,
+   "notes": "Warns before a reject would undo another terminal's work. When two terminals edit the same file before you review it, both edits land in one pending change, and rejecting it reverts the file to how it was before the first terminal's edit. That change now shows \"Also edited by …\" in Pending Changes and Split Diff, and every way of rejecting it (the row, Reject all, the reject commands, the inline editor and individual Split Diff changes) asks first, even with \"Confirm before bulk actions\" off."
+  },
+  {
+   "tag": "1.0.34",
+   "name": "1.0.34",
+   "publishedAt": "2026-10-12T03:24:28Z",
+   "prerelease": false,
+   "notes": "Adds command palette entries to open a terminal in a specific place: Open in new tab, Open in split right, Open in split down, and Open in new window. They mirror the ribbon's placement menu and open directly regardless of the placement setting, so each can be bound to its own hotkey."
+  },
+  {
+   "tag": "1.0.33",
+   "name": "1.0.33",
+   "publishedAt": "2026-08-17T17:03:31Z",
+   "prerelease": false,
+   "notes": "Fixes two more hang causes in \"Explain this\" / \"Suggest a fix\": missing --strict-mcp-config/--permission-mode dontAsk (was waiting on globally configured MCP servers before answering) and a cwd inside a TCC-protected folder (now pinned to the OS temp dir, safe since these calls never touch the filesystem). Also adds a Test button next to the Claude Code auth token field in Settings -> Advanced, so a token can be verified in place."
+  },
+  {
+   "tag": "1.0.32",
+   "name": "1.0.32",
+   "publishedAt": "2026-08-17T10:56:34Z",
+   "prerelease": false,
+   "notes": "Add an optional Claude Code auth token (Settings -> Advanced) as a fallback for \"Explain this\" / \"Suggest a fix\" when the normal Keychain-based login can't be read by a spawned background process. Run `claude setup-token` and paste the result there if those actions hang or fail. No effect if left blank."
+  },
+  {
+   "tag": "1.0.31",
+   "name": "1.0.31",
+   "publishedAt": "2026-08-11T05:07:48Z",
+   "prerelease": false,
+   "notes": "Adds a blinking dot on a terminal's tab header when it needs attention -- Claude requesting permission, or waiting on idle input -- positioned to stay visible even when the tab title truncates. Clears on focusing the tab or when the turn ends."
+  },
+  {
+   "tag": "1.0.30",
+   "name": "1.0.30",
+   "publishedAt": "2026-08-10T16:47:33Z",
+   "prerelease": false,
+   "notes": "Fixes the terminal appearing to freeze — drawn and highlighted, but refusing to accept typing.\n\nObsidian activating a leaf focuses the leaf, not what the view put inside it, and xterm only takes focus on its own via a direct click on its canvas. Every other route to making a terminal active — the tab strip, a pane-switching command, a modal closing, another plugin's sidebar revealing the pane — left the keyboard wherever it was before. The terminal now takes focus whenever its pane becomes the active one."
+  },
+  {
+   "tag": "1.0.29",
+   "name": "1.0.29",
+   "publishedAt": "2026-08-10T16:15:46Z",
+   "prerelease": false,
+   "notes": "Fixes the terminal periodically freezing — refusing keystrokes and arrow keys for a stretch — when another plugin polls the workspace.\n\n`getState()` re-serialized the full 1000-line scrollback buffer on every call, synchronously, on the same thread xterm.js needs to accept a keystroke and repaint. The snapshot is now memoized behind a dirty flag and a 2s TTL, so an idle terminal reuses it for free and a busy one is bounded to one serialization per TTL no matter how many callers ask. Closing a terminal still captures its true final buffer, so \"Rescue closed terminal\" is unaffected."
+  },
+  {
+   "tag": "1.0.28",
+   "name": "1.0.28",
+   "publishedAt": "2026-08-09T04:07:25Z",
+   "prerelease": false,
+   "notes": "Fixed split-down opening to the side instead of below the active pane."
+  },
+  {
+   "tag": "1.0.27",
+   "name": "1.0.27",
+   "publishedAt": "2026-08-07T08:33:33Z",
+   "prerelease": false,
+   "notes": "Reworded the welcome and getting-started guide copy."
+  },
+  {
+   "tag": "1.0.26",
+   "name": "1.0.26",
+   "publishedAt": "2026-08-06T13:17:45Z",
+   "prerelease": false,
+   "notes": "Fixes for the Obsidian plugin-review findings reported against 1.0.25. No user-facing behavior changes — everything in 1.0.25's notes applies unchanged.\n\n- OS detection for the terminal's Cmd/Ctrl hover label now uses the `Platform` API instead of `navigator.userAgent`.\n- Electron's `shell`/`webUtils` are reached through a hand-declared module rather than a `require()` cast, so both call sites are fully typed.\n- The generated resource module is committed rather than gitignored; without it in the repo, its import resolved to nothing and typed the resource list as `any`.\n- `String.at()` replaced with an index in the link-matcher's punctuation trimming — it's ES2022, past this project's ES2020 lib, so its result came back untyped.\n- Three elements now built with `createDiv`/`createEl` instead of `document.createElement`.\n- Removed a stray non-breaking space from the URL matcher."
+  },
+  {
+   "tag": "1.0.25",
+   "name": "1.0.25",
+   "publishedAt": "2026-08-06T07:39:49Z",
+   "prerelease": false,
+   "notes": "**Clickable paths and URLs in terminal output.** `Cmd`/`Ctrl` + click a file path or link to open it. A trailing `:42` lands on that line; anything Obsidian can't open goes to your system's default app. Paths are checked against disk first, so prose and version numbers don't turn into false links.\n\n**A getting-started guide.** A short first-run panel, plus a full reference from the command palette (**Terminus: Getting started**). Bundled, so it works offline and writes nothing to your vault.\n\n**A font picker in settings**, populated from the monospace fonts actually installed, instead of typing a family name blind.\n\n**The \"Claude is editing X\" chip now lasts a whole turn, in a place you'll see it.** It was cleared by a 4-second timer, so it dropped during any stretch where Claude was thinking or running tools that aren't writes. A `Stop` hook now tells the plugin when a turn really ends. It also moved out of the pane header down to the bottom-right of the terminal, next to Claude's own input box.\n\n**\"Open\" in Pending Changes just opens the file now.** With a code-editor plugin installed, opening a `.ts` file used to swap itself out for the Split Diff view — which has its own button right there. Notes still get the inline diff overlay; everything else simply opens.\n\n**Fixed:** dragging a note into a terminal now resolves its path instead of typing an `obsidian://open` link into your shell.\n\nUpgrading: reload Obsidian, and restart any `claude` session already running in a terminal so it picks up the new `Stop` hook."
+  },
+  {
+   "tag": "1.0.24",
+   "name": "1.0.24",
+   "publishedAt": "2026-08-02T15:56:22Z",
+   "prerelease": false,
+   "notes": "Clears the last of the review findings introduced by 1.0.22.\n\nPassing raw PTY chunks to the terminal — the fix for UTF-8 corruption on long input lines — handed a Node `Buffer` to an API typed for `Uint8Array`, which the review checker reads as an unsafe argument. `terminus-node-bridge` 1.4.0 adds `bufferToBytes()`, returning a plain `Uint8Array` and keeping Node's types inside the package that exists to hold them.\n\nNo behavior change."
+  },
+  {
+   "tag": "1.0.21",
+   "name": "1.0.21",
+   "publishedAt": "2026-08-01T01:08:18Z",
+   "prerelease": false,
+   "notes": "Fix orphaned terminal processes pegging CPU (and spinning up your fans) after Obsidian is force-quit or crashes. Previously the helper process behind each terminal tab had no way to notice its parent was gone, and a bug in its I/O loop meant an orphaned instance would busy-loop rather than idle -- multiple leaked instances could each burn 40-50% CPU indefinitely. It now detects and cleans itself up immediately in all cases (force-quit, crash, or a normal tab close)."
+  },
+  {
+   "tag": "1.0.20",
+   "name": "1.0.20",
+   "publishedAt": "2026-07-28T09:07:14Z",
+   "prerelease": false,
+   "notes": "Fix dragged files inserting an obsidian:// deep link instead of a real path, and fix the [[ wikilink autocomplete popover getting cut off near the window edge."
+  },
+  {
+   "tag": "1.0.19",
+   "name": "1.0.19",
+   "publishedAt": "2026-07-21T14:58:39Z",
+   "prerelease": false,
+   "notes": "Restore slider value tooltips (font size, scrollback, reveal delay) that regressed on older Obsidian versions, and fix recurring terminal glyph/row corruption caused by fonts that lazy-load subset files after the initial remeasure."
+  },
+  {
+   "tag": "1.0.18",
+   "name": "1.0.18",
+   "publishedAt": "2026-07-21T04:40:21Z",
+   "prerelease": false,
+   "notes": "Fix stale terminal glyph-cell metrics after the custom monospace font finishes loading, which could leave block-art (e.g. QR codes) with visible row gaps and stray tofu glyphs."
+  },
+  {
+   "tag": "1.0.17",
+   "name": "1.0.17",
+   "publishedAt": "2026-07-21T02:15:33Z",
+   "prerelease": false,
+   "notes": "Fixes terminal corruption (garbled/misaligned text, stray literal escape sequences like ^[[O) caused by DEC private modes (focus reporting, bracketed paste, mouse tracking) getting left enabled by a foreground program -- including Claude Code's own CLI -- and leaking into the plain shell afterward. Also fixes the same class of corruption showing up after restoring a saved terminal session."
+  },
+  {
+   "tag": "1.0.16",
+   "name": "1.0.16",
+   "publishedAt": "2026-07-21T01:45:02Z",
+   "prerelease": false,
+   "notes": "Fixes the terminal color picker getting cut off in narrow panes (now clamps to the viewport and wraps), adds more color options, and fixes text misalignment/garbled glyphs that could persist after a custom or Nerd Font finished loading."
+  },
+  {
+   "tag": "1.0.15",
+   "name": "1.0.15",
+   "publishedAt": "2026-07-18T19:41:39Z",
+   "prerelease": false,
+   "notes": "Rename and color-code terminals (native tab + Pending Changes group, persisted across restarts). Drag-and-drop file/note paths into the terminal input. Wiki-link autocomplete (type [[ for a fuzzy note picker). Terminals resume their last working directory on restart. Rescue closed terminal recovers an accidentally-closed tab's transcript, cwd, name, and color. New settings: font family, cursor style/blink, scrollback size, auto light/dark terminal theme, startup command, and ribbon icon."
+  },
+  {
+   "tag": "1.0.14",
+   "name": "1.0.14",
+   "publishedAt": "2026-07-15T04:11:11Z",
+   "prerelease": false,
+   "notes": "Fix: Explain/Suggest-fix claude calls used the same execFileText helper as Cited's query path, which left the child's stdin open and unwritten -- could make claude wait unnecessarily and sometimes exit non-zero. Stdin is now closed immediately (bumped terminus-node-bridge to 1.3.1)."
+  },
+  {
+   "tag": "1.0.13",
+   "name": "1.0.13",
+   "publishedAt": "2026-07-15T03:04:51Z",
+   "prerelease": false,
+   "notes": "Fix: on networks that require a proxy (common on corporate machines), Terminus's Explain/Suggest-fix claude calls could silently hang and time out instead of failing fast -- Obsidian's process doesn't inherit the login shell's proxy env vars. Now forwards the login shell's environment to the spawned claude process."
+  },
+  {
+   "tag": "1.0.12",
+   "name": "1.0.12",
+   "publishedAt": "2026-07-15T02:18:01Z",
+   "prerelease": false,
+   "notes": "Fix: login-shell claude/python3 lookup could silently fail on machines where a login shell prints extra text (session-save hooks, MOTD, etc.) around the resolved path -- now scans all output lines instead of trusting the last one."
+  },
+  {
+   "tag": "1.0.11",
+   "name": "1.0.11",
+   "publishedAt": "2026-07-15T01:44:59Z",
+   "prerelease": false,
+   "notes": "Initial release of Terminus."
+  }
+ ]
+}

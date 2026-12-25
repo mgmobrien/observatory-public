@@ -1,0 +1,526 @@
+{
+ "repo": "arias007/obsidian-mobile-webviewer",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1793002490000,
+ "releases": [
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-10-26T08:14:50Z",
+   "prerelease": false,
+   "notes": "Mobile Webviewer 0.5.1"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0 — 回退 0.4.52 的几何改写",
+   "publishedAt": "2026-10-25T20:55:03Z",
+   "prerelease": false,
+   "notes": "## 0.5.0\n\n**0.4.52 压过头了，这一版把它整层拆掉。**\n\n0.4.52 假设笔记正文比网页低，于是把 `corner.y` 重写成「估算出来的笔记空间」。真机上这个估算偏得厉害，每一笔都被推到了它对应文字的下方 —— 比它想修的漂移更糟。原因很直接：属性面板、标题、每张图片实际渲染多高，从这里根本估不出来，而一旦估错，所有涂鸦**同时**移动。\n\n**回退到 0.4.51 的行为**：涂鸦保留自己的文档几何，只携带行锚点，不做任何坐标改写。所以不会再被推向任何方向。\n\n**保留的部分**：字符域映射（页面比例 ↔ 字符偏移 ↔ 行号）和逐块文本搜索。它们只决定「这一笔锚在哪一行」，从不改写坐标 —— 最多影响 NoteDraw 那次校正时落在哪一行，不会主动把涂鸦挪走。\n\n**已验证**：`npm run build` 全绿，行为测试 **77/77**（几何那 7 条断言随代码一起移除）。安装包内已确认 `markdownRenderMetrics` / `inkLineToFraction` / `pageImageProfile` / `sourceTextHash` 四个符号全部为 0，回退干净。\n\n---\n\n### 安装\n\n三件套（`main.js` / `manifest.json` / `styles.css`）已挂在本 release 下，下载覆盖进 `.obsidian/plugins/mobile-webviewer/` 即可。三个文件都按下面的固定版本路径回拉核对过，与本地构建哈希完全一致：\n\n```\nreleases/download/0.5.0/main.js        1020066 bytes  c340d20e0ae21311…\nreleases/download/0.5.0/manifest.json      317 bytes  3e4df05afdcf59f9…\nreleases/download/0.5.0/styles.css      108177 bytes  828b7ae3819082bf…\n```\n\n也可以走 jsDelivr：\n`https://cdn.jsdelivr.net/gh/arias007/obsidian-mobile-webviewer@0.5.0/dist/main.js`\n\n---\n\n若之后还想追对齐，正确方向不是从外面估算，而是让 NoteDraw 自己在真机上量一次再固化 —— 但按目前结论，对齐不是刚需，这条线先停在这里。"
+  },
+  {
+   "tag": "0.4.52",
+   "name": "0.4.52 — 文字涂鸦真的跟着文字走",
+   "publishedAt": "2026-10-25T20:48:45Z",
+   "prerelease": false,
+   "notes": "## 0.4.52\n\n**上次的锚点只是写进去了，NoteDraw 平时不看。**\n\n读 NoteDraw 源码确认：`allowLineAnchor` 只在两种时刻为 true —— 笔记正文真的改了（`noteTextChanged` 需要两个非空且不同的哈希），或者内容栏宽度变化超过 8%。**其余每一次普通绘制，它都拿 `corner.y × 文档高度` 投影。**\n\n所以 0.4.50 写进去的行锚点是摆设：涂鸦实际用的是网页的文档比例，而笔记是另一个文档 —— 顶部多了属性面板、标题、链接，正文里还有图片占高度。比例照搬，落点自然和文字错开，表现就是你说的「整体往上偏离」。\n\n**三处改动，每一处都只会让涂鸦更贴近文字：**\n\n1. 写入时故意留一个过期的 `sourceTextHash`，让 NoteDraw 在下次打开这篇笔记时**跑一次校正**。这一跑用的是它自己在真机上量出来的行位置，跑完固化成绝对坐标 —— 比我在外面估算任何东西都准。\n2. 顺手把笔记的真实几何估出来（属性行、标题字号、折行、图片高度），把 `corner.y` 改写成笔记空间的比例。就算校正没赶上，第一眼的位置也是对的。\n3. 每个角各自按自己的行映射，不再把整笔压到中心那一行 —— 水彩笔的粗细保住了。\n\n图片高度不是拍脑袋：从页面自身解出来 —— 页面的图片占它高度的多少，笔记的图片就占笔记正文高度的同样份额。\n\n**匹配不上文字的涂鸦，几何原样不动。**所以这里的失败模式不会比以前更糟。\n\n**已验证**（`npm run build` 全绿，行为测试 **84/84**）：笔记几何随属性面板/图片高度变化、同一行改写后的比例落回该行区间、四角各自成行、长表格每行各得一段、映射永不倒退、无文字处保留原样。\n\n**说明**：真机上「校正那一跑」的时机我没能稳定抓到（Obsidian 在后台被系统冻结，探针反复入队），所以这一点只有代码路径与离线数据支撑。你打开那篇笔记看一眼即可 —— 对齐了就是成了，没对齐也不会比以前差。"
+  },
+  {
+   "tag": "0.4.50",
+   "name": "0.4.50 — 存 MD 的涂鸦按字符定位，不再往上漂",
+   "publishedAt": "2026-10-25T20:20:25Z",
+   "prerelease": false,
+   "notes": "## 0.4.50\n\n**「整体往上偏离」的根因：拿行数当尺子。**\n\n网页和由它转出的笔记共有同一批文字，但行数完全不成比例：两张图片在页面里占三分之一屏，在 Markdown 里只是 5 行；而摩斯对照表在页面里是一条窄带，在 Markdown 里却有 60 多行。把「页面的百分比」映射到「行数的百分比」，整篇就被压缩了——越往下偏得越多。\n\n真实文章上量到的偏差（旧版，0.4.49）：\n\n| 页面位置 | 文字真实所在行 | 写入的行 | 偏差 |\n| --- | --- | --- | --- |\n| 约 1/3 处 | 61 | 55.99 | 偏上 5 行 |\n| 约 2/3 处 | 171 | 158.07 | 偏上 12.9 行 |\n\n**修法：改用两边真正共享的单位——字符。**\n\n1. 按源码行累计「规范化后的字符数」，得到一张字符 ↔ 行号 的双向表；\n2. 每个块在字符空间里占一段（多个页面块共享一个 Markdown 块时，按顺序平分这段字符）；\n3. 笔迹的文档比例 → 字符偏移（全局单调插值）→ 行号 + 行内小数。\n\n图片占大量高度但只有几个字符，这个失真就自动消失了；长表格按真实文字量分配，也不会被压成一小段。\n\n**离线复演（真实 CSDN 页面 + 真实导出的笔记，跑真实代码）**：\n\n```\n0.15 → 第 19.6 行「摩尔斯电码由两种基本信号组成…」   ← 页面同一处就是这段\n0.25 → 第 30.9 行「在操作时难免出错…」               ← 页面同一处\n0.95 → 第 173.8 行「## 中文与摩斯电码」              ← 页面同一处\n0.98 → 第 179 行「很明显，无论对编码者还是对解码者…」 ← 页面结尾段\n```\n\n旧版在 0.9 处给的是 158 行，而那段文字实际从 171 行开始。\n\n**验证**：`npm run build` 全绿，NoteWeb 行为测试 **77/77**（含「长表格每行各得一段行区间」「同一段的多视觉行都归一块」「映射永不倒退」等）。\n\n**改动后请重新点一次「存 MD」**——已经存好的笔记里躺的是旧锚点，重新导出才会被修正（笔记里自己画的墨迹不会被覆盖）。"
+  },
+  {
+   "tag": "0.4.48",
+   "name": "0.4.48 — 存 MD 的涂鸦落在它该在的文字上",
+   "publishedAt": "2026-10-25T19:54:47Z",
+   "prerelease": false,
+   "notes": "## 0.4.48\n\n**脱节的根因是坐标系，不是搬运。** 网页和由它转出的笔记共有同一批文字，但不共享排版：笔记多了 frontmatter 和标题、没有浏览器界面、内容宽度也不同。只把页面里的像素行（`corner.y × documentHeight`）原封不动搬过去，就落到了另一份文档的同一个**比例**位置——看上去与正文毫无关系。\n\n**修法：按文字定位，不按像素定位。**\n\n1. 读页面表面当前可见的文字块，换算成与墨迹同一套文档比例；\n2. 把即将写出的 Markdown 解析成按源码行编号的块（跳过 frontmatter）；\n3. 两份有序列表按阅读顺序对齐（转换器丢掉的导航、图片说明直接跳过，不拖偏后面的匹配）；\n4. 每笔墨迹写到「它贴着的那一块」的**行锚点**，并保留在该块内部的相对位置；\n5. 没有可比对文字的块（图片、`.−` 这类摩斯码表格单元格）在上下已匹配的邻居之间按比例插值，而不是退回无意义的像素行。\n\nNoteDraw 自己会用渲染后的行锚点投影这个行号，所以笔记重排、换宽度、开关阅读模式，墨迹都跟着那段文字走。\n\n**已验证**（`npm run build` 全绿）：NoteWeb 行为测试 **71/71**，其中 15 条专门覆盖本次改动——frontmatter 行号、标题/列表/表格分块、丢掉块不拖偏、块内相对位置保留、四角与每个点都带锚点、无文字处保留像素兜底、只有匹配上的笔画才被记为已锚定。\n\n真机实测（0.4.48，真实 CSDN 页面）：`webPageTextBlocks` 读出 34 个文字块，比例与渲染一致（标题 0.038、正文 0.063、表格 0.103），足以支撑行对齐。\n\n安装：把 `dist/main.js`、`dist/manifest.json`、`dist/styles.css` 覆盖进 `.obsidian/plugins/mobile-webviewer/`，或用 jsDelivr：\n`https://cdn.jsdelivr.net/gh/arias007/obsidian-mobile-webviewer@0.4.48/dist/main.js`"
+  },
+  {
+   "tag": "0.4.47",
+   "name": "0.4.47 — one wand, and 存 MD carries the ink",
+   "publishedAt": "2026-10-25T19:28:45Z",
+   "prerelease": false,
+   "notes": "## 0.4.47\n\n**One wand per leaf.** NoteDraw mounts one wand per surface it drives — the note's own inside `view-actions`, and the NoteWeb surface's either inline in the note body or appended to the same `view-actions`. Once 0.4.46 stopped hiding anything, both stayed on screen: a real DOM probe on the phone caught them side by side in one header (x=285 and x=331). `enforceSingleNoteDrawWand` now keeps exactly the wand that edits the page and hides the loser by class — never by removal, because a removed button makes NoteDraw install a fresh one and the two trade places forever.\n\n**存 MD carries the page's NoteDraw ink.** No image flattening: the saved file is an ordinary note, so it keeps its own drawing layer, and the page's strokes are re-pointed at that note's path and written through NoteDraw's own API. Readback proves the stroke count and that no anchor still claims the webview file. A note that already carries more ink of its own is never overwritten, and without NoteDraw the old reverse-SVG `## Doodle` block stays as the fallback.\n\nVerified: 56/56 NoteWeb behaviour checks (including the new wand and ink cases), 46/46 browser controls, 142/142 note browser, 15/15 proxy/release, `tsc -skipLibCheck` clean.\n\nInstall: copy `dist/main.js`, `dist/manifest.json`, `dist/styles.css` into `.obsidian/plugins/mobile-webviewer/`, or use jsDelivr:\n`https://cdn.jsdelivr.net/gh/arias007/obsidian-mobile-webviewer@0.4.47/dist/main.js`"
+  },
+  {
+   "tag": "0.4.46",
+   "name": "0.4.46 — scroll with the pen, stable wand, 存 MD that lands",
+   "publishedAt": "2026-10-25T18:44:01Z",
+   "prerelease": false,
+   "notes": "- **Two fingers pan in every tool, the pen included.** Two fingers were only a pan in select mode, so a long page still could not be scrolled while drawing. The half-drawn stroke is cancelled when the pan takes over, so no stray mark is left behind.\n- **The wand stopped moving.** The host used to re-parent NoteDraw's button into its own anchor and hide the header copy, so the icon visibly swapped positions. It also forced a 32px box on a button NoteDraw paints with a translucent chip and drop shadow — the ugly frame. The wand is now NoteDraw's own, in place, with the header copy restyled back to the plain icon button.\n- **存 MD actually lands.** The export wrote through `adapter.write`, which puts bytes on disk without telling Obsidian, so the file never appeared in the file explorer. It now uses `vault.create` / `vault.modify`, finds the note by page identity (a `#hash` or trailing slash no longer misses), and builds the note from the panel when nothing was autosaved instead of refusing. Save MD is also in the More panel, where the control is reachable.\n- **Reload sits next to home** in the address row.\n\n### Install (release assets upload to uploads.github.com is blocked on this network)\n\n```\nhttps://cdn.jsdelivr.net/gh/arias007/obsidian-mobile-webviewer@0.4.46/dist/main.js\nhttps://cdn.jsdelivr.net/gh/arias007/obsidian-mobile-webviewer@0.4.46/dist/styles.css\nhttps://cdn.jsdelivr.net/gh/arias007/obsidian-mobile-webviewer@0.4.46/dist/manifest.json\n```\nThe build is committed under `dist/` because jsDelivr can only serve files present in the repo."
+  },
+  {
+   "tag": "0.4.45",
+   "name": "0.4.45 — ink that stays, two-finger pan, verbatim 存 MD",
+   "publishedAt": "2026-10-25T18:12:51Z",
+   "prerelease": false,
+   "notes": "- **Doodles no longer disappear.** A freshly mounted NoteDraw surface holds an empty draft until it has read the stored drawings; an autosave inside that window overwrote the file with `strokes: []`. Every write path now verifies first: nothing is written before the surface reports loaded, and an empty draft never replaces ink already on disk (the stored ink is re-applied instead). Pages are also keyed by a normalized URL, so an in-page anchor or a trailing slash no longer starts a blank drawing file; ink written under the old key is migrated automatically.\n- **Two fingers pan the note.** With the wand on, the drawing canvas owns every touch in select mode, so a long page could not be scrolled at all. Two fingers now scroll it (with momentum); the in-flight stroke is cancelled and the canvas is muted while panning. Drawing modes still get the gesture for ink.\n- **存 MD writes the note as it reads.** An untouched note exports its converted Markdown verbatim; an edited note is re-converted through the same Turndown pipeline, so headings, GFM tables, task lists, fenced code with language tags, links and image alt text survive instead of collapsing into one flat paragraph.\n- **The wrench next to the wand is gone.** More now lives at the end of the address row, where a phone browser keeps it; a button left in the leaf header by an older build is swept away."
+  },
+  {
+   "tag": "0.4.44",
+   "name": "0.4.44",
+   "publishedAt": "2026-10-02T13:25:41Z",
+   "prerelease": false,
+   "notes": "## 0.4.44\n\n- tag 去掉 v 前缀，与 manifest.json version 逐字一致，修复 Obsidian \"No release matches your manifest version\"\n- 代码与 0.4.43 相同，仅重发"
+  },
+  {
+   "tag": "v0.4.43",
+   "name": "0.4.43",
+   "publishedAt": "2026-09-25T04:45:21Z",
+   "prerelease": false,
+   "notes": "0.4.43: revive zombie webviews so the Notedraw wand always works.\n\n- dom-ready no longer bails on a stale _mwvDestroyed flag: a dom-ready on a connected webview is proof the guest is alive, so the flag is cleared and the view marked ready.\n- setBrowserSurfaceUrl no longer refuses to navigate a destroyed webview; navigation now resets the zombie flags and rebuilds the guest.\n- renderLiveBrowserSurface detects a zombie reused frame (destroyed=true) and force-reloads it back to life instead of leaving a dead surface.\n- executeJavaScript calls are wrapped in timeouts so a navigating guest can never hang the reader or the element editor forever."
+  },
+  {
+   "tag": "v0.4.42",
+   "name": "0.4.42",
+   "publishedAt": "2026-09-25T03:18:59Z",
+   "prerelease": false,
+   "notes": "Fast page opens, Notedraw element editor fixed on phones (postMessage bridge editor, unconditional sandbox scripts with page-script stripping for jsDisabled), bounded webview evaluation, cached proxy documents."
+  },
+  {
+   "tag": "0.4.41",
+   "name": "0.4.41",
+   "publishedAt": "2026-09-25T01:21:21Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.4.39",
+   "name": "0.4.39",
+   "publishedAt": "2026-09-24T19:28:14Z",
+   "prerelease": false,
+   "notes": "Mobile ergonomics and four broken surfaces fixed.\n\nTabs are now one button (active tab name + count) instead of a chip row that ate the whole phone header. Tapping it opens a panel with the full tab list and the \"+\" action; a tap outside dismisses it. The header strip is also swept on upgrade so no orphaned chips from the previous revision linger there.\n\nExternal links are claimed by this plugin instead of Obsidian's desktop Web viewer core plugin: we register on the same (undocumented) open-url event, take only links that are neither ours nor the core plugin's, open them in the default mode, and close the core plugin's tab created by the same hand-off.\n\nThe home page could open blank and stay blank: both renderers abandoned their awaits when a newer render token superseded them and nothing re-armed the loser. A bounded watchdog now re-renders an unpainted surface against the URL that surface was actually asked for.\n\nNoteWeb can now use NoteDraw's selection tool to select and edit elements; RealWeb gained the same support after previously rejecting NoteDraw entirely.\n\nUsing NoteWeb no longer leaves the tab icon behind in the header of ordinary Markdown notes.\n\nRelease assets: main.js, manifest.json, styles.css."
+  },
+  {
+   "tag": "0.4.38",
+   "name": "0.4.38",
+   "publishedAt": "2026-09-23T13:57:42Z",
+   "prerelease": false,
+   "notes": "Fix the community directory review error about runtime script-element creation.\n\nThe proxy frame (used when a site refuses to be embedded) still needs the host bridge inside the sandboxed srcdoc document, but the host no longer creates a script element at runtime: the runtime (display CSS, cookie/storage seed, navigation bridge) is written into the serialized document and the document parser creates the elements. Every block stays inline and self-contained -- the seed is JSON from values already in settings and the bridge is a bundled constant -- and no injected element carries a src attribute, so nothing external can be loaded through this path.\n\nPayload containing a closing tag can no longer break out of its own inline block; a new verify script asserts both behaviour and the shipped-bundle guideline check.\n\nRelease assets: main.js, manifest.json, styles.css."
+  },
+  {
+   "tag": "0.4.37",
+   "name": "0.4.37",
+   "publishedAt": "2026-09-23T13:34:20Z",
+   "prerelease": false,
+   "notes": "Version bump to 0.4.37. Release assets: main.js, manifest.json, styles.css."
+  },
+  {
+   "tag": "0.4.36",
+   "name": "0.4.36",
+   "publishedAt": "2026-09-23T10:10:38Z",
+   "prerelease": false,
+   "notes": "0.4.36"
+  },
+  {
+   "tag": "0.4.35",
+   "name": "0.4.35",
+   "publishedAt": "2026-09-23T10:04:27Z",
+   "prerelease": false,
+   "notes": "0.4.35"
+  },
+  {
+   "tag": "0.4.34",
+   "name": "0.4.34",
+   "publishedAt": "2026-09-23T09:50:08Z",
+   "prerelease": false,
+   "notes": "0.4.34"
+  },
+  {
+   "tag": "0.4.33",
+   "name": "0.4.33",
+   "publishedAt": "2026-09-23T09:46:19Z",
+   "prerelease": false,
+   "notes": "0.4.33"
+  },
+  {
+   "tag": "0.4.32",
+   "name": "0.4.32",
+   "publishedAt": "2026-09-23T09:36:28Z",
+   "prerelease": false,
+   "notes": "0.4.32"
+  },
+  {
+   "tag": "0.4.31",
+   "name": "0.4.31",
+   "publishedAt": "2026-09-23T09:18:04Z",
+   "prerelease": false,
+   "notes": "0.4.31"
+  },
+  {
+   "tag": "0.4.30",
+   "name": "0.4.30",
+   "publishedAt": "2026-09-23T09:06:51Z",
+   "prerelease": false,
+   "notes": "0.4.30"
+  },
+  {
+   "tag": "0.4.29",
+   "name": "0.4.29",
+   "publishedAt": "2026-09-23T09:00:48Z",
+   "prerelease": false,
+   "notes": "0.4.29"
+  },
+  {
+   "tag": "0.4.28",
+   "name": "0.4.28",
+   "publishedAt": "2026-09-23T09:00:09Z",
+   "prerelease": false,
+   "notes": "0.4.28"
+  },
+  {
+   "tag": "0.4.27",
+   "name": "0.4.27",
+   "publishedAt": "2026-09-23T08:59:38Z",
+   "prerelease": false,
+   "notes": "0.4.27"
+  },
+  {
+   "tag": "0.4.15",
+   "name": "0.4.15",
+   "publishedAt": "2026-09-22T13:43:05Z",
+   "prerelease": false,
+   "notes": "## Mobile Webviewer 0.4.15\n\n修复「RealWeb 转 NoteWeb 后内容与实际网址不符」的问题（地址栏是 obsidian.md，笔记层却还显示上一次的 Bing 搜索结果页）。\n\n**根因**：切换视图时的一致性判断用的是 `data-url`，而 RealWeb 导航会同步更新 `data-url`，于是判断成「已经一致」而跳过重绘——笔记层其实还停在它上一次真正渲染的那个页面。\n\n**修复**：\n- 记录笔记层**实际渲染过的网址**（`data-mwv-note-rendered-url`），由 renderEmbed、NoteWeb 渲染分发、以及 Markdown 重建恢复三处写入；\n- 切回 NoteWeb 时改为拿这个记录与当前真实网址比对，不一致就按真实网址重绘笔记层。\n\n实测：地址 obsidian.md / 笔记停在 Bing 搜索页的状态下切回 NoteWeb，笔记层自动重绘为 obsidian.md 的内容。\n\n- 版本号 0.4.14 → 0.4.15，契约测试 142/142\n\n安装：下载 main.js / manifest.json / styles.css 放入 `<vault>/.obsidian/plugins/mobile-webviewer/` 并重载插件。"
+  },
+  {
+   "tag": "0.4.14",
+   "name": "0.4.14",
+   "publishedAt": "2026-09-22T09:45:04Z",
+   "prerelease": false,
+   "notes": "## Mobile Webviewer 0.4.14\n\n修复 RealWeb 下魔法棒出现两个并持续抖动的问题。\n\n**根因**：进入 RealWeb 时插件会销毁 NoteDraw 的 webview 控制器（且每次 NoteDraw 同步后都会再清一遍），原生魔法棒因此消失；插件只好自造一个替补魔法棒，NoteDraw 下一轮又挂回自己的——两轮同步反复增删/隐藏，就成了「两个棒 + 疯狂抖动」。\n\n**修复**：\n- 插件**不再自造魔法棒**，只识别并采纳 NoteDraw 自己的那一个；\n- NoteDraw 的原生控制器在网页层被保留（不再被销毁），RealWeb 与 NoteWeb 都用同一根原生棒；\n- 等待 NoteDraw 挂载期间不做任何增删，因此不会再闪；\n- NoteDraw 的绘制层在看到棒被点亮前保持隐藏（状态化 CSS，不靠逐次记账）；\n- **没有安装 NoteDraw 插件时不会显示任何魔法棒**。\n\n实测：RealWeb 与 NoteWeb 下均为 1 个原生魔法棒、可见、无重复。\n\n- 版本号 0.4.13 → 0.4.14，契约测试 141/141\n\n安装：下载 main.js / manifest.json / styles.css 放入 `<vault>/.obsidian/plugins/mobile-webviewer/` 并重载插件。"
+  },
+  {
+   "tag": "0.4.13",
+   "name": "0.4.13",
+   "publishedAt": "2026-09-22T07:47:03Z",
+   "prerelease": false,
+   "notes": "## Mobile Webviewer 0.4.13\n\n修复 NoteWeb ↔ RealWeb 切换后网站\"变了\"的问题。\n\n**根因**：两种视图各自记录导航状态——\n- 在 NoteWeb 里点链接/搜索后切到 RealWeb，网页弹回导航前的旧地址；\n- 在 RealWeb 里导航后切回 NoteWeb，笔记层还是旧页面的内容，而地址栏已是新网址。\n\n**修复**：\n- NoteWeb 里的导航现在会同步带动保留的网页层（两种视图始终同一个页面）；\n- 切回 NoteWeb 时，若 RealWeb 已导航到新网址，笔记层自动跟进到当前页面；\n- 切换动作本身绝不重新加载网页——网页层只在真正发生过导航时才被对齐。\n\n- 版本号 0.4.12 → 0.4.13，契约测试 139/139\n\n安装：下载 main.js / manifest.json / styles.css 放入 `<vault>/.obsidian/plugins/mobile-webviewer/` 并重载插件。"
+  },
+  {
+   "tag": "0.4.12",
+   "name": "0.4.12",
+   "publishedAt": "2026-09-22T06:37:47Z",
+   "prerelease": false,
+   "notes": "## Mobile Webviewer 0.4.12\n\n新增四个浏览器级功能（均为 webview 原生 API 实现，RealWeb 原生页面同样生效）：\n\n1. **网页截图**：捕获当前可见页面存为 PNG，落入下载文件夹并计入下载管理。\n2. **存为 PDF**：A4 带背景打印为 PDF，同样计入下载管理。\n3. **静音标签页**：一键静音当前页面音频，切换页面/重载后自动保持。\n4. **网页深色**：智能反色强制暗黑（图片/视频自动还原），与夜间模式独立，RealWeb 原生页面也能变暗。\n\n入口：两个 More 菜单的“视图”分组（静音、网页深色）与“保存”分组（网页截图、存为 PDF）。\n\n- 版本号 0.4.11 → 0.4.12，契约测试 138/138\n\n安装：下载 main.js / manifest.json / styles.css 放入 `<vault>/.obsidian/plugins/mobile-webviewer/` 并重载插件。"
+  },
+  {
+   "tag": "0.4.11",
+   "name": "0.4.11",
+   "publishedAt": "2026-09-21T22:18:45Z",
+   "prerelease": false,
+   "notes": "## Mobile Webviewer 0.4.11\n\n- 修复 RealWeb 模式点击魔法棒后工具栏不完整：Web 模式一条\"隐藏未知宿主子级\"的 CSS 规则把 NoteDraw 4.x 挂载的原生工具栏（选择元素/笔/水彩笔/悬浮文字/撤销/重做/删除/画笔设置，共 9 个按钮）永久 display:none，优先级压过所有 raw-edit 显示例外。\n- 现在所有 notedraw-* 层从该规则豁免，raw-edit 期间由状态化规则接管：工具栏常显、面板仅展开时显示、元素选择期间画布隐藏。\n- 版本号 0.4.10 → 0.4.11，契约测试 138/138\n\n安装：下载 main.js / manifest.json / styles.css 放入 `<vault>/.obsidian/plugins/mobile-webviewer/` 并重载插件。"
+  },
+  {
+   "tag": "0.4.10",
+   "name": "0.4.10",
+   "publishedAt": "2026-09-21T22:00:32Z",
+   "prerelease": false,
+   "notes": "## Mobile Webviewer 0.4.10\n\n- RealWeb 模式补回魔法棒：NoteDraw 对真实网页不会挂自己的按钮，之前该模式下顶栏没有魔法棒。现在 Web 模式下兜底一个极简魔法棒（单个 wand 图标），点击打开跨 WebView 元素编辑；NoteDraw 原生按钮一旦出现，兜底按钮自动让位，永远只有一个。\n- NoteWeb 阅读模式不变：仍使用 NoteDraw 自己的头部按钮。\n- 版本号 0.4.9 → 0.4.10，契约测试 138/138\n\n安装：下载 main.js / manifest.json / styles.css 放入 `<vault>/.obsidian/plugins/mobile-webviewer/` 并重载插件。"
+  },
+  {
+   "tag": "0.4.9",
+   "name": "0.4.9",
+   "publishedAt": "2026-09-21T21:23:04Z",
+   "prerelease": false,
+   "notes": "## Mobile Webviewer 0.4.9\n\n- 魔法棒完全交给 NoteDraw：不再自建代理按钮、不再克隆/替换图标、不再改文案。NoteDraw 4.x 自己挂载的 `<div class=\"notedraw-webview-button\">` 原生按钮直接使用，同步逻辑只负责识别并把它收进固定锚点。\n- NoteWeb 阅读模式下不再隐藏 NoteDraw 自己的头部按钮（仅当原生网页魔法棒已在锚点就位时才隐藏其重复头部按钮），两种视图看到的都是 NoteDraw 原生按钮和图标。\n- 版本号 0.4.8 → 0.4.9，契约测试按新约定更新（137/137）\n\n安装：下载 main.js / manifest.json / styles.css 放入 `<vault>/.obsidian/plugins/mobile-webviewer/` 并重载插件。"
+  },
+  {
+   "tag": "0.4.8",
+   "name": "0.4.8",
+   "publishedAt": "2026-09-21T21:03:51Z",
+   "prerelease": false,
+   "notes": "## Mobile Webviewer 0.4.8\n\n- 修复 NoteDraw 4.x 下魔法棒异常：NoteDraw 4.x 在顶栏 view-actions 里创建的魔法棒按钮是 `<div>`（不再是 `<button>`），旧选择器匹配不到，导致代理魔法棒反复重建——表现为图标重复、顶栏抖动、点击无效。\n- 现在按 `.notedraw-webview-button` 类识别原生魔法棒（div/button 均兼容），原生按钮出现时代理自动退位，两种视图（RealWeb / NoteWeb）均恢复正常。\n- 版本号 0.4.7 → 0.4.8，重新构建 main.js\n\n安装：下载 main.js / manifest.json / styles.css 放入 `<vault>/.obsidian/plugins/mobile-webviewer/` 并重载插件。"
+  },
+  {
+   "tag": "0.4.7",
+   "name": "0.4.7",
+   "publishedAt": "2026-09-21T19:55:36Z",
+   "prerelease": false,
+   "notes": "## Mobile Webviewer 0.4.7\n\n- 作者署名统一为 Murat（去掉 Codex 共同署名），authorUrl 指向 https://github.com/arias007\n- 版本号 0.4.6 → 0.4.7（manifest.json / package.json / versions.json）\n- 基于 GitHub 最后一版源码重新构建 main.js\n\n安装：下载 main.js / manifest.json / styles.css 放入 `<vault>/.obsidian/plugins/mobile-webviewer/` 并重载插件。"
+  },
+  {
+   "tag": "0.4.6",
+   "name": "0.4.6",
+   "publishedAt": "2026-09-21T09:42:54Z",
+   "prerelease": false,
+   "notes": "## Mobile Webviewer 0.4.6\n\n- RealWeb 魔法棒完整化：原始编辑状态不再把页面从 NoteDraw 扫描中过滤掉，注入失败自动重试，RealWeb 下也能挂载 NoteDraw 完整工具栏（与 NoteWeb 一致）。\n- 魔法棒图标继承 NoteDraw：文档中存在 NoteDraw 按钮时克隆其图标；未安装 NoteDraw 时魔法棒不再显示。\n- 新增设置「默认打开方式」（默认 RealWeb）：笔记里的网址与 obsidian:// 链接可选用 Obsidian 原生 / RealWeb / NoteWeb 打开。\n- 工具栏精简：chrome 行移除多余的 刷新 / 笔记 / 网页 / 主页 四个按钮（页面上可直接完成），保留 返回 / 前进 / 存 MD。\n- 「更多」按钮换新图标并迁移到叶头部，紧挨魔法棒右侧；点击开合面板行为不变，URL/标题实时跟随当前页面。\n- 修复：standalone 原始网页根节点重新标记 is-raw-web / data-notedraw-ignore，防止宿主层误渲染。"
+  },
+  {
+   "tag": "0.4.5",
+   "name": "0.4.5",
+   "publishedAt": "2026-09-21T08:30:34Z",
+   "prerelease": false,
+   "notes": "Fixes: page no longer bounces between URLs when the note re-renders; plugin no longer hijacks Obsidian's own tab title (tab strip owns tab presentation); fewer redundant reloads from redirect-based URLs."
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4",
+   "publishedAt": "2026-09-21T07:03:04Z",
+   "prerelease": false,
+   "notes": "Fixes: tab switch no longer reorders tabs to the left; view switching keeps the current page URL (address bar auto-recovers); wand toolbar no longer flash-quits (injection retries + fallback toolbar persistence)."
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-09-21T06:18:52Z",
+   "prerelease": false,
+   "notes": "One browser, two fronts (NoteWeb / RealWeb). 0.4.3: header tab strip replaces the URL title bar in both fronts; 0.4.2: header action dedupe + single-row chrome; 0.4.1: native header buttons preserved; 0.4.0: compact chrome; 0.3.98/0.3.99: parallel embed probe, cross-view URL sync, tabs in RealWeb."
+  },
+  {
+   "tag": "0.3.94",
+   "name": "0.3.94",
+   "publishedAt": "2026-09-20T13:15:48Z",
+   "prerelease": false,
+   "notes": "Fixes:\n- Mobile NoteWeb home now opens: reading mode is enforced on active-leaf-change and file-open, with delayed re-sweeps that restore stale or empty preview embeds\n- NoteWeb and web view fill the Obsidian page tightly (no gutters), web mode keeps the More panel visible\n- More menu entry rebuilds missing chrome and never toggles a detached embed\n\nVerified: tsc clean, 131/131 note-browser checks, 10/10 cancip integration checks, SHA-256 matched install."
+  },
+  {
+   "tag": "0.3.92",
+   "name": "0.3.92",
+   "publishedAt": "2026-09-20T09:46:08Z",
+   "prerelease": false,
+   "notes": "NoteWeb keeps an editable address bar on every platform.\n\n- Restores the navigation row and the address row inside the NoteWeb chrome (the native Obsidian view title only mirrors the URL and cannot be edited).\n- Real web mode keeps the address row mounted above the raw guest instead of hiding it with the duplicate chrome.\n- Only the duplicated action row stays hidden, since Obsidian's native view actions already host those commands.\n- Verification: 113/113 note-browser assertions, 10/10 Cancip integration assertions."
+  },
+  {
+   "tag": "0.3.91",
+   "name": "0.3.91",
+   "publishedAt": "2026-09-12T19:18:13Z",
+   "prerelease": false,
+   "notes": "修复 NoteWeb 真实网页魔法棒二次点击无法退出的问题。退出编辑时保留 NoteDraw controller、drawingData 和已保存涂鸦，网页恢复点击/滚动；延迟刷新不会重新打开工具栏，普通 Markdown 笔记保持隔离。"
+  },
+  {
+   "tag": "0.3.90",
+   "name": "0.3.90",
+   "publishedAt": "2026-09-12T08:36:36Z",
+   "prerelease": false,
+   "notes": "NoteWeb 0.3.90\\n\\n- 修复真实网页原生排版与高度占用\\n- 修复 NoteWeb/普通笔记工具栏隔离、导航和外部链接处理\\n- 增强 WebView 生命周期与魔法棒视图切换稳定性"
+  },
+  {
+   "tag": "0.3.84",
+   "name": "0.3.84",
+   "publishedAt": "2026-09-12T01:34:55Z",
+   "prerelease": false,
+   "notes": "## 0.3.84\n\n### 修复\n- 修复 Bing 首页在真实 WebView 中因旧移动 UA 返回错误页面变体，改用当前 Chromium 主版本的桌面 UA。\n- 修复 WebView 缓存命中时 `dom-ready` 监听注册过晚导致页面高度回退到 150px。\n- 支持 NoteDraw 动态阅读包装层下的真实网页满高布局。\n- 保持真实网页 guest 原样显示，不注入 NoteWeb CSS/JS/DOM。\n- 新增 Bing UA、生命周期顺序、动态高度与原始页面隔离的自动验收检查。\n\n### 验证\n- NoteWeb 90/90\n- Cancip 10/10\n- TypeScript、`node --check`、`git diff --check`\n- Bing 实机：桌面 UA、搜索框 350x52、异常大 SVG 0、guest 注入节点 0、延迟后高度稳定"
+  },
+  {
+   "tag": "0.3.81",
+   "name": "0.3.81",
+   "publishedAt": "2026-09-11T18:30:16Z",
+   "prerelease": false,
+   "notes": "Harden raw NoteWeb isolation across delayed layout passes and plugin reloads; keep ordinary Markdown NoteDraw tools untouched."
+  },
+  {
+   "tag": "0.3.80",
+   "name": "0.3.80",
+   "publishedAt": "2026-09-11T18:26:27Z",
+   "prerelease": false,
+   "notes": "Fix raw real-web layout stability and isolate NoteWeb controls from ordinary Markdown notes."
+  },
+  {
+   "tag": "0.3.79",
+   "name": "0.3.79",
+   "publishedAt": "2026-09-11T16:51:53Z",
+   "prerelease": false,
+   "notes": "Fix raw real-web layout stability and NoteDraw toolbar isolation.\\n\\n- Exclude raw Web surfaces before NoteDraw controller mounting.\\n- Destroy controller-owned floating controls when switching to real web mode.\\n- Preserve ordinary Markdown NoteDraw behavior."
+  },
+  {
+   "tag": "0.3.78",
+   "name": "0.3.78",
+   "publishedAt": "2026-09-11T14:45:52Z",
+   "prerelease": false,
+   "notes": "修复真实网页延迟乱排版与网页切换笔记后的 NoteDraw 工具栏残留。真实 WebView 忽略子框架失败，不再延迟替换为阅读器；Web→Note 切换清理插件残留并恢复 NoteDraw 绑定。普通 Markdown 笔记保持不变。"
+  },
+  {
+   "tag": "0.3.77",
+   "name": "0.3.77",
+   "publishedAt": "2026-09-11T12:58:20Z",
+   "prerelease": false,
+   "notes": "- 修复 Mobile WebView 在 dom-ready 前调用导航 API 导致的竞态和卡顿。\n- WebView 销毁时解除全部事件监听，增加 ready/destroyed 生命周期保护。\n- 真实网页改为原始 WebView，不再注入页面样式、阅读层或 NoteDraw 页面脚本。\n- 修复延迟 NoteDraw 覆盖层、重复工具栏、网页压缩和普通 Markdown 笔记被误修改的问题。\n- Note/Web 视图切换复用同一个页面，不改变网址。\n- 本地验证：Cancip 10/10，NoteWeb 70/70，TypeScript 和主脚本检查通过。"
+  },
+  {
+   "tag": "0.3.73",
+   "name": "0.3.73",
+   "publishedAt": "2026-09-11T05:50:53Z",
+   "prerelease": false,
+   "notes": "修复 NoteWeb 与普通 Markdown 笔记的隔离问题。\\n\\n- 普通笔记的 NoteDraw 工具栏、按钮与编辑行为保持原样。\\n- NoteWeb 专用 DOM、事件、清理与布局同步限制在 Mobile Webviewer.md。\\n- Note/Web 切换复用同一个 WebView 与 URL，不重复创建真实网页。\\n- 使用 Obsidian 原生前进/后退，并将 NoteWeb 操作融合到原生工具栏与更多菜单。\\n- 修复双击跳回编辑/源码视图、真实网页布局压扁、重复网址行和外围边框问题。\\n\\n验证：NoteWeb 62/62，Cancip 10/10，TypeScript 与 main.js 语法检查通过。"
+  },
+  {
+   "tag": "0.3.68",
+   "name": "0.3.68",
+   "publishedAt": "2026-09-10T08:57:07Z",
+   "prerelease": false,
+   "notes": "0.3.68"
+  },
+  {
+   "tag": "0.3.65",
+   "name": "0.3.65",
+   "publishedAt": "2026-09-10T01:18:52Z",
+   "prerelease": false,
+   "notes": "0.3.65\\n\\n- 将 NoteWeb Markdown 控件融合到 Obsidian 原生导航和更多菜单。\\n- 使用 Obsidian 原生前进/后退控制 NoteWeb 网页历史。\\n- 移除重复网址、推荐栏和外围框，修复网页模式高度与布局。"
+  },
+  {
+   "tag": "0.3.64",
+   "name": "0.3.64",
+   "publishedAt": "2026-09-10T00:58:12Z",
+   "prerelease": false,
+   "notes": "NoteWeb navigation and view integration fix: wire Obsidian left navigation buttons to web history, replace the reading/edit toggle with Note/Web mode, remove duplicate right arrows, and keep the web surface below the host toolbar."
+  },
+  {
+   "tag": "0.3.63",
+   "name": "0.3.63",
+   "publishedAt": "2026-09-10T00:28:44Z",
+   "prerelease": false,
+   "notes": "NoteWeb native Obsidian integration refinement with type-safe lifecycle handling: Note-first borderless Markdown layout, single-column search results, pane-menu tools, and restored live WebView height."
+  },
+  {
+   "tag": "0.3.62",
+   "name": "0.3.62",
+   "publishedAt": "2026-09-10T00:24:57Z",
+   "prerelease": false,
+   "notes": "NoteWeb native Obsidian integration refinement with lifecycle-safe action cleanup: Note-first borderless Markdown layout, single-column search results, pane-menu tools, and restored live WebView height."
+  },
+  {
+   "tag": "0.3.61",
+   "name": "0.3.61",
+   "publishedAt": "2026-09-10T00:15:44Z",
+   "prerelease": false,
+   "notes": "NoteWeb UI refinement: native Obsidian actions and pane menu integration, borderless Note-first layout, single-column search results, and restored live WebView height."
+  },
+  {
+   "tag": "0.3.60",
+   "name": "0.3.60",
+   "publishedAt": "2026-09-09T23:27:28Z",
+   "prerelease": false,
+   "notes": "- 隐藏 NoteWeb 内容区重复的网址栏，保留顶部原生 URL 标识。\\n- 修复网页/图片/视频等搜索标签被渲染成突兀方框的问题。\\n- 弱化页面媒体缩略图的边框与阴影，统一轻量布局。"
+  },
+  {
+   "tag": "0.3.57",
+   "name": "0.3.57",
+   "publishedAt": "2026-08-01T21:47:01Z",
+   "prerelease": false,
+   "notes": "- Restore NoteWeb's built-in More button and keep it bound to the current page.\\n- Make the NoteDraw magic wand open its toolbar reliably on the first click.\\n- Keep NoteDraw controls above NoteWeb chrome and recover incomplete toolbars after reload."
+  },
+  {
+   "tag": "0.3.56",
+   "name": "0.3.56",
+   "publishedAt": "2026-08-01T15:36:59Z",
+   "prerelease": false,
+   "notes": "NoteWeb now behaves as an Obsidian note: the visible note and tab title use the current URL, native Obsidian tabs handle new-tab navigation, and the native note menu remains authoritative. Removes the embedded tab strip, duplicate status row, internal more menu, and redundant Mobile Webviewer headings. Reworks the mobile toolbar into stable navigation and address rows, restores original-page web mode on the home URL, and fixes NoteDraw wand click, long-press, and context-menu routing to per-URL drawing storage."
+  },
+  {
+   "tag": "0.3.55",
+   "name": "Mobile Webviewer 0.3.55",
+   "publishedAt": "2026-08-01T13:54:04Z",
+   "prerelease": false,
+   "notes": "- Expand NoteWeb to use the available Obsidian workspace.\n- Remove redundant in-page Mobile Webviewer branding.\n- Restore reliable NoteDraw magic-wand activation.\n- Save NoteDraw drawings and text edits independently for each webpage URL.\n- Safely migrate legacy whole-note drawings to the homepage URL while preserving recovery data.\n- Recover stale or empty NoteWeb containers after fast plugin reloads.\n- Prevent detached Electron webview events from generating errors."
+  },
+  {
+   "tag": "0.3.54",
+   "name": "Mobile Webviewer 0.3.54",
+   "publishedAt": "2026-08-01T11:21:18Z",
+   "prerelease": false,
+   "notes": "Adds a versioned public API for Cancip integration, including active-page context, selection, reader content, compact tab control, bookmarks, reading list, events, and structured send-to-Cancip with submit disabled by default."
+  },
+  {
+   "tag": "0.3.53",
+   "name": "Mobile Webviewer 0.3.53",
+   "publishedAt": "2026-06-30T06:50:17Z",
+   "prerelease": false,
+   "notes": "Mobile Webviewer 0.3.53\n\n- Keeps the NoteWeb wrapping fixes from 0.3.52 so long titles, URLs, code, and tables stay inside the mobile viewport.\n- Reverts the web NoteDraw wand/toolbar visual changes from 0.3.52 back to the previous 0.3.51 behavior.\n- Keeps Note Browser startup disabled by default."
+  },
+  {
+   "tag": "0.3.36",
+   "name": "Mobile Webviewer 0.3.36",
+   "publishedAt": "2026-06-28T01:18:33Z",
+   "prerelease": false,
+   "notes": "Release 0.3.36\n\n- Cleans Obsidian review lint warnings in the plugin source.\n- Keeps Note browser startup default behavior and local browser surfaces intact.\n- Ships validated main.js, manifest.json, and styles.css assets."
+  },
+  {
+   "tag": "0.3.35",
+   "name": "Mobile Webviewer 0.3.35",
+   "publishedAt": "2026-06-27T23:59:18Z",
+   "prerelease": false,
+   "notes": "Release 0.3.35\n\n- Obsidian review warning cleanup pass.\n- Mobile Webviewer local build assets: main.js, manifest.json, styles.css."
+  },
+  {
+   "tag": "0.3.32",
+   "name": "Mobile Webviewer 0.3.32",
+   "publishedAt": "2026-06-27T16:04:15Z",
+   "prerelease": false,
+   "notes": "Mobile Webviewer 0.3.32\n\n- Fixes the 0.3.31 community review source-code error by removing the top settings heading entirely, avoiding both plugin-name and generic settings-heading wording rules.\n- Keeps the previous community review fixes from 0.3.30 and 0.3.31.\n\nLocal install was built, copied to the vault plugin folder, syntax-checked, archived, and Obsidian was restarted."
+  },
+  {
+   "tag": "0.3.31",
+   "name": "Mobile Webviewer 0.3.31",
+   "publishedAt": "2026-06-27T15:22:42Z",
+   "prerelease": false,
+   "notes": "Mobile Webviewer 0.3.31\n\n- Fixes the 0.3.30 community review source-code error by avoiding the plugin name in the settings heading.\n- Keeps the 0.3.30 review fixes for manifest description, unsupported APIs, unsafe saved-note restoration, static style assignments, dynamic reader customizations, lookbehind regex, and dependency cleanup.\n\nLocal install was built, copied to the vault plugin folder, syntax-checked, and Obsidian was restarted."
+  },
+  {
+   "tag": "0.3.30",
+   "name": "Mobile Webviewer 0.3.30",
+   "publishedAt": "2026-06-27T14:56:45Z",
+   "prerelease": false,
+   "notes": "Mobile Webviewer 0.3.30\n\n- Fixes Obsidian community review blockers from 0.3.29:\n  - Removes redundant product name from manifest description.\n  - Avoids unsupported Obsidian APIs for the declared minAppVersion.\n  - Replaces unsafe saved-note HTML/doodle restoration paths with safer DOM helpers.\n  - Stops detaching plugin leaves during unload.\n  - Moves static style writes to CSS classes or Obsidian CSS helper APIs.\n  - Disables arbitrary reader custom CSS/JavaScript execution in the community-safe build.\n  - Removes lookbehind regex usage for older iOS compatibility.\n  - Uses Setting.setHeading for the settings heading.\n- Removes the builtin-modules dev dependency by using Node builtinModules.\n\nLocal install was built, copied to the vault plugin folder, syntax-checked, and Obsidian was restarted."
+  },
+  {
+   "tag": "0.3.29",
+   "name": "Mobile Webviewer 0.3.29",
+   "publishedAt": "2026-06-27T14:10:20Z",
+   "prerelease": false,
+   "notes": "## Mobile Webviewer 0.3.29\n\n### Fixed\n- Keep the NoteWeb navigation self-healing heartbeat from overwriting the address bar while the user is typing.\n- Stop the Bing home navigation toolbar from overlapping the home search box.\n- Adjust mobile sticky status positioning for the two-row navigation layout.\n\n### Included since 0.3.23\n- Internal multi-tab utility pages for history, bookmarks, reading list, downloads, console, and Cancip.\n- BrowserView page note overlay with per-URL text and doodle persistence.\n- QR code generation with bundled `qrcode-generator`.\n- More menu cleanup, grouped actions, import/export, stronger ad block/mark selectors, and improved NoteWeb fallback reader."
+  },
+  {
+   "tag": "0.3.23",
+   "name": "Mobile Webviewer 0.3.23",
+   "publishedAt": "2026-06-27T05:39:34Z",
+   "prerelease": false,
+   "notes": "Mobile Webviewer 0.3.23\n\n- Strengthen per-URL NoteWeb text and doodle persistence so page changes are flushed before navigation and close.\n- Remove visible NoteWeb doodle text button while keeping normal NoteDraw-style wand behavior untouched.\n- Keep BrowserView behind the More menu and use icon-style controls instead of bottom text buttons.\n- Add reader fallback paths when live page frames fail, error, or load empty content.\n- Version bumped to 0.3.23; built and installed locally before publishing."
+  },
+  {
+   "tag": "0.3.21",
+   "name": "Mobile Webviewer 0.3.21",
+   "publishedAt": "2026-06-27T02:49:34Z",
+   "prerelease": false,
+   "notes": "Mobile Webviewer 0.3.21\n\n- Fixes NoteWeb NoteDraw magic-wand recovery after in-page navigation.\n- Rebinds NoteDraw after URL changes by refreshing workspace/layout events and NoteDraw source/webview/header controllers.\n- Clears stale NoteDraw webview controller entries so the original top magic wand can target the current page.\n- Keeps Note Browser as the default startup surface in reading/note mode.\n\nVerification:\n- npm run build\n- node --check main.js\n- Installed locally to E:/note/.obsidian/plugins/mobile-webviewer and restarted Obsidian"
+  },
+  {
+   "tag": "0.3.19",
+   "name": "Mobile Webviewer 0.3.19",
+   "publishedAt": "2026-06-27T00:43:46Z",
+   "prerelease": false,
+   "notes": "## Mobile Webviewer 0.3.19\n\n- Make the notebook-style Note Browser the default startup surface.\n- Migrate existing settings so startup opens Note Browser in reading view with the note frontend instead of the globe/Web mode.\n- Keep Browser View/Web mode as an explicit manual switch.\n\nBuilt and locally installed/tested before release."
+  },
+  {
+   "tag": "0.3.17",
+   "name": "Mobile Webviewer 0.3.17",
+   "publishedAt": "2026-06-26T23:27:14Z",
+   "prerelease": false,
+   "notes": "## Mobile Webviewer 0.3.17\n\n- Move Note Browser / Browser View shortcuts into the top browser toolbar as icon buttons.\n- Move 存 MD into the top toolbar as a file-down icon button.\n- Remove visible split-mode entry points from the toolbar and settings.\n- Keep the note surface cleaner by removing duplicate text action buttons from the reader layer.\n\nBuilt from commit dc0f5e26860a3da6d927ae0053705172eb3b8aab."
+  },
+  {
+   "tag": "0.3.13",
+   "name": "0.3.13",
+   "publishedAt": "2026-06-26T10:28:36Z",
+   "prerelease": false,
+   "notes": "Mobile Webviewer 0.3.13 release.\\n\\nThis version is the current preferred baseline. It keeps the NoteDraw integration fix on the Mobile Webviewer side only: second-open toolbar stability and realtime web-note autosave.\\n\\nAssets:\\n- main.js\\n- styles.css\\n- manifest.json"
+  },
+  {
+   "tag": "0.3.11",
+   "name": "0.3.11",
+   "publishedAt": "2026-06-26T00:55:01Z",
+   "prerelease": false,
+   "notes": "Mobile Webviewer 0.3.11 release. Assets include main.js, styles.css, and manifest.json for Obsidian installation."
+  },
+  {
+   "tag": "v0.1.0",
+   "name": "Mobile Webviewer 0.1.0",
+   "publishedAt": "2026-06-15T01:41:35Z",
+   "prerelease": false,
+   "notes": "Initial release of Mobile Webviewer for Obsidian.\\n\\nIncludes:\\n- Browser View pane\\n- Note Browser rendered inside an Obsidian Markdown note\\n- Bing search result rendering via Obsidian requestUrl fallback\\n- Mobile-first lightweight browser shell"
+  }
+ ]
+}

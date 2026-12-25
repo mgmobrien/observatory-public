@@ -1,0 +1,85 @@
+{
+ "repo": "fundaments-work/Lemma",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1796380490000,
+ "releases": [
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-12-04T10:34:50Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Fundaments-Work/Lemma/compare/1.2.1...1.2.2"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-10-31T05:46:11Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Fundaments-Work/Lemma/compare/1.2.0...1.2.1"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-10-20T15:41:50Z",
+   "prerelease": false,
+   "notes": "This release fixes several problems that made progress look lost, and adds undo, backup and card import. It was tested against data written by 1.1.5, including a copy of a real Obsidian database, and no existing data is moved, renamed or deleted.\n\n### Compatibility\n- **Your earlier progress comes back.** Versions up to 1.1.5 saved schedules and review history to the local database but could not read them back after a restart, so cards looked new and statistics looked empty. 1.2.0 loads everything that was saved. Cards you had rated show their schedules again, and the statistics show your full history.\n- **Existing installs keep the database name `lemma_local`.** Obsidian gives all vaults one shared browser storage, so a vault installed fresh now gets its own database, `lemma_local_` plus a vault identifier, stored in `data.json` before the first save. Nothing is migrated or renamed for existing installs.\n\n### Added\n- **Undo last rating:** The review window has an undo icon and a `Z` key. Undo restores the card's previous schedule, removes the rating from history and statistics, and restores streak and XP counters, in both storage modes. It can be repeated back to the start of the window.\n- **Learning cards return in the same session:** A card rated Again, or a new card rated Hard or Good, comes back a few cards later when its short step is due within 30 minutes.\n- **Backup and restore:** **Export review data (backup)** writes schedules, review history and streak data to a JSON file in the vault. **Import review data from backup** merges a backup, or a `data.json` file from any version, keeping the more recently reviewed version of each card and never duplicating reviews.\n- **Import cards from file:** Converts a plain text export from another flashcard app, or a CSV, TSV or semicolon separated file, into a deck note. It handles quoted multi-line fields, cloze notes, HTML, block IDs and text containing `::`.\n- **User guide page:** [Backup and import](docs/user/backup-and-import.md).\n\n### Fixed\n- **Schedules not loading after a restart:** `getAllCardStates()` read only document IDs starting with `fsrs-`, but card IDs are `deckId::blockId` or a bare hash. The query now reads every document outside the review-log range and filters by document type, so current and legacy IDs both load.\n- **Review history not loading after a restart:** `getReviewHistory()` passed its keys in the wrong order for a descending query and returned nothing. History feeds statistics, the activity chart and the daily limits.\n- **Renaming or moving a deck note:** Inside Obsidian, each card's schedule and history now move to the card's new ID, in memory and in the database. Previously every card restarted as new. A rename made outside Obsidian is still seen as a delete and a create.\n- **Whole-note review rename:** Renaming a `#review` note keeps its schedule and no longer leaves a stale entry for the old path in the due list.\n- **Schedules lost on note edit:** Editing a deck note no longer drops the in-memory schedules of its cards (in JSON storage mode the loss was then saved to `data.json`).\n- **7-day forecast and Due this week:** Cards are counted on the day they are due for the next seven days, with overdue cards in today's bar. The old calculation discarded nearly every card, so both read zero.\n- **Review window card info:** The title notice and the \"Edit this card\" pencil follow the card on screen instead of always showing the first card.\n- **Daily new-card limit:** The limit now subtracts the cards in the deck whose first rating was today, so later sessions the same day no longer offer a fresh batch.\n- **Same-day learning cards:** Cards rated today are no longer excluded from deck queues, so a card in a short step is offered again once it is due.\n- **Duplicate data in data.json:** With PouchDB storage on, changing a setting no longer writes schedules and review history into `data.json`.\n- **Review shortcuts did nothing:** The review, note review and browse windows registered the literal key name `keydown`, which matches no key. Space, Enter, `1` to `4` and the arrow keys now work, and keys are ignored while typing in an answer box. Found by testing in Obsidian 1.14.\n- **Edit pencil missing:** Obsidian 1.14 has no `.modal-header-controls` element, so the pencil never appeared. Header buttons now render with or without it.\n- **Short cards rendered as a thin column:** The review card now takes the full width, up to 600 px.\n\n### Performance\n- Indexing a note with thousands of cards is about 7 times faster (6,000 cards: 2.2 s to 0.3 s).\n- Building study queues no longer rescans the whole review history per deck, and **Study all due** no longer de-duplicates with a quadratic search (200,000 logged reviews: 493 ms to 35 ms).\n- Rating a card no longer rescans the whole review history (about 50 times faster with 200,000 logged reviews).\n\n### Changed\n- When a study queue is empty because the daily limits are used up, the notice says so and points to cram.\n- The new-card setting description reads \"Applies to each deck separately\", matching the behavior and the README.\n- Obsidian plugin guideline compliance: appending a card to a closed note uses `Vault.process`, user-supplied paths go through `normalizePath`, the card font size uses a CSS variable instead of an inline style, promise chains are written with async/await, and the console shows only errors by default.\n- Documentation: new Backup and import page, updated guides for reviewing, scheduling, migrating, sync and data, troubleshooting, commands and the README privacy section; corrected `:::` in the flashcard guide (one reversed card, not two), FSRS-5 with ts-fsrs 4.7.1 in the status and design pages, and the stale examples in `data.example.json`.\n- The release workflow no longer runs `scripts/check-content.mjs`, which was removed earlier and would have failed the release.\n- Development: tests pass on Node 20 and 22 and run against a real PouchDB on `fake-indexeddb`, a `jsdom` review window, and a verbatim copy of the 1.1.5 database writer (`fake-indexeddb` and `jsdom` are dev dependencies). CONTRIBUTING explains how to test in a disposable Obsidian profile."
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2026-10-20T04:30:41Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* release: 1.1.5 for a fresh community review scan by @fundaments-master in https://github.com/Fundaments-Work/Lemma/pull/6\n\n\n**Full Changelog**: https://github.com/Fundaments-Work/Lemma/compare/1.1.4...1.1.5"
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2026-10-20T04:00:56Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Community review fixes for 1.1.4: release assets, npm build, minAppVersion by @fundaments-master in https://github.com/Fundaments-Work/Lemma/pull/3\n* ci: build releases with npm for scanner reproducibility by @fundaments-master in https://github.com/Fundaments-Work/Lemma/pull/4\n* fix: remove pnpm lock so scanner installs with npm ci by @fundaments-master in https://github.com/Fundaments-Work/Lemma/pull/5\n\n## New Contributors\n* @fundaments-master made their first contribution in https://github.com/Fundaments-Work/Lemma/pull/3\n\n**Full Changelog**: https://github.com/Fundaments-Work/Lemma/compare/1.1.3...1.1.4"
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-10-12T09:10:19Z",
+   "prerelease": false,
+   "notes": "## What's Changed in Lemma 1.1.3\n\n### In-Place Image Occlusion Viewer\n- Diagram cards where both front and back are images (e.g. Excalidraw, anatomy masks) automatically render in the exact same viewport position with interactive tap/peek toggling (`Space` / `P` / `F`), eliminating vertical displacement and mobile scrolling (closes #1).\n\n### Type-In Active Recall Cards\n- Active recall testing via `?type` flag in single-line (`Q::A ?type`) and block format (`---card--- ?type`), featuring real-time diff feedback and full FSRS rating buttons.\n\n### Guided Creation Modals\n- CreateCardModal: Interactive card creator with card type dropdown, live syntax preview, and auto-generated block IDs.\n- CreateDeckModal: Quick deck creation dialog with automated `#flashcards` frontmatter tagging.\n\n### High-Performance Vault Indexing\n- Debounced Vault Events: Batches `modify` and `create` events (350ms) into a `Set<TFile>`, eliminating keystroke lag while typing in notes.\n- Zero-Allocation Tag Checks: Fast `hasTag` cache queries avoid creating intermediate arrays during full vault scans.\n- Modification Time Caching: Notes check `mtime` before reading; non-deck notes exit in O(1) without disk I/O.\n- Single-Pass Heading Breadcrumbs: Replaced repeated O(N^2) line-splitting with O(N) pre-computed breadcrumbs for instantaneous card context lookups.\n\n### Standard Native Obsidian Vector Icon\n- Replaced custom scaled shapes with a standard Lucide-compatible vector icon (8px stroke weight, clean stacked flashcards with centered 'L' monogram) that seamlessly inherits theme colors in the ribbon, status bar, and dashboard without blur.\n\n### Settings & Organization Updates\n- Spacious, clean About tab with interactive user guide modal button.\n- Updated organization to Fundaments Work and added Buy Me a Momo (https://buymemomo.com/usefundaments) sponsorship integration.\n\n### Manifest Synchronization\n- Aligned README title to match manifest.json name 'Lemma' exactly for Obsidian community directory compliance."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-08-30T01:46:41Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/sapienskid/Lemma/compare/1.1.1...1.1.2"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-08-29T15:58:38Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/sapienskid/Lemma/compare/1.1.0...1.1.1"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-08-29T14:46:07Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/sapienskid/Lemma/compare/1.0.1...1.1.0"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-07-05T11:14:07Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/sapienskid/Lemma/compare/1.0.0...1.0.1"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-06-23T10:25:59Z",
+   "prerelease": false,
+   "notes": "## Lemma — FSRS-powered flashcards for Obsidian\n\nLemma brings the proven Free Spaced Repetition Scheduler (FSRS) algorithm into Obsidian, giving you a powerful, privacy-first flashcard system that lives entirely in your notes.\n\n### Key features\n\n- **FSRS scheduling** — Modern spaced repetition algorithm for optimal memory retention. Smarter scheduling than traditional Anki SM-2.\n- **Basic and cloze cards** — Two card types. Basic cards for Q&A, cloze deletions for fill-in-the-blank style learning. Supports full Markdown including LaTeX, code blocks, images, and callouts.\n- **Dashboard view** — Browse all your decks grouped by folder with due counts, new card stats, and one-click study actions.\n- **Full-screen review** — Immersive review mode with keyboard shortcuts (1 through 4 for ratings, Space to reveal answer). Card info tooltip shows stability, difficulty, and reps.\n- **Custom study sessions** — Filter by tags, card state (due, new, or learning), or set a card limit. Perfect for exam prep cramming.\n- **Statistics** — Track your review activity with a 30-day activity chart and 7-day forecast. See mature versus learning card breakdown.\n- **CouchDB sync** — (Optional) Sync your review progress across devices via a self-hosted CouchDB server. Real-time sync with retry logic.\n- **PouchDB storage** — (Optional) Use IndexedDB for better performance with collections over 10k cards. One-click migration from JSON storage.\n- **Card editing with history preservation** — Block IDs ensure your review history is preserved even when you edit card content.\n\n### Getting started\n\n1. Add the `#flashcards` tag to any note to make it a deck\n2. Create cards using the `---card---` separator for basic cards or `==c1::text==` syntax for cloze deletions\n3. Open the Lemma dashboard via the status bar or command palette\n4. Start reviewing — use 1 for Again, 2 for Hard, 3 for Good, 4 for Easy to rate cards\n\n### Installation\n\nDownload `main.js`, `manifest.json`, and `styles.css` from this release and place them in `.obsidian/plugins/lemma-flashcards/`. Community plugin listing coming soon."
+  }
+ ]
+}

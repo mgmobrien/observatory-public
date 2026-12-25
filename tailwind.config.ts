@@ -50,6 +50,8 @@ const config: Config = {
 					DEFAULT: 'hsl(var(--popover) / <alpha-value>)',
 					foreground: 'hsl(var(--popover-foreground) / <alpha-value>)'
 				},
+				/* What a mark stands on: the page, or the pane around it */
+				ground: 'hsl(var(--ground) / <alpha-value>)',
 				card: {
 					DEFAULT: 'hsl(var(--card) / <alpha-value>)',
 					foreground: 'hsl(var(--card-foreground) / <alpha-value>)'

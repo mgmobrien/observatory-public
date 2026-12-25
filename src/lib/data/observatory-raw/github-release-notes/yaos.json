@@ -1,0 +1,141 @@
+{
+ "repo": "kavinsood/yaos",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1787860225000,
+ "releases": [
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1",
+   "publishedAt": "2026-08-27T19:50:25Z",
+   "prerelease": false,
+   "notes": "Hotfix for some bugs.\n\nClient-side update only, no server redeploy required!"
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2026-08-18T19:28:19Z",
+   "prerelease": false,
+   "notes": "Fixed issues that Obsidian's plugin reviewer found!"
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0 🎉",
+   "publishedAt": "2026-08-18T09:43:28Z",
+   "prerelease": false,
+   "notes": "## Breaking upgrade notice\n\n**YAOS 2.0.0 is a breaking release and is not an in-place upgrade from 1.6.1.**\n\nIf you use YAOS 1.6.1, please uninstall it before installing 2.0.0.\n\n## What's Changed\n\nTL;DR - This is a massive upgrade with a lot of fixes and performance upgrades. We fixed all the bugs that early users helped find.\n\n* feat(snapshots): major rewrite with CAS in https://github.com/kavinsood/yaos/pull/50\n* runtime split: Engine/Observer/Puppeteer, schema-v3 restored, P4C liveness proven in https://github.com/kavinsood/yaos/pull/54\n* Relax server schema gate to unblock sync with older YAOS plugin schemas in https://github.com/kavinsood/yaos/pull/60\n* fix(server): migrate persistence from KV to native DO SQLite in https://github.com/kavinsood/yaos/pull/51\n* feat(sync): schema v3 nested Y.Map metadata — lazy migration in https://github.com/kavinsood/yaos/pull/52\n* Perf/crdt memory footprint in https://github.com/kavinsood/yaos/pull/65\n\n**Full Changelog**: https://github.com/kavinsood/yaos/compare/1.6.1...2.0.0"
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2026-04-16T17:49:23Z",
+   "prerelease": false,
+   "notes": "Fixed a sync edge case where bulk re-imported notes on previously deleted paths could stay hidden on iOS by treating local file-create intent as authoritative and reviving tombstoned markdown paths automatically."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-04-15T21:07:41Z",
+   "prerelease": false,
+   "notes": "This release hardens YAOS against frontmatter corruption, based on real incident traces and follow-up stress testing.\n\n### Fixed\n- Stopped recovery-path amplification where stale editor content could be re-applied after disk-authority repair.\n- Added containment guards for unsafe frontmatter transitions on both disk->CRDT ingest and CRDT->disk flush.\n- Reduced repeated frontmatter pause-notification churn.\n- Hardened handling of transient Obsidian file-metadata race rejections.\n\n### Reliability\n- Added regressions for bound recovery non-amplification, frontmatter guard/quarantine behavior, external edit policy decisions, and inline task icon + adjacent-line boundary diff safety.\n- Added a manual Obsidian vault stress harness for frontmatter/inline-task race scenarios.\n\n### Compatibility\n- Migration required: no\n- Schema compatibility: unchanged"
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-04-08T14:13:38Z",
+   "prerelease": false,
+   "notes": "Small quality-of-life patch.\n\n## Highlights\n\n  - Added a one-time in-app notice when you add an image, PDF, or other attachment without R2 configured, so the gap is visible instead of silent.\n  - Added a callout in YAOS settings explaining attachment sync isn't active yet, with a direct link to the 1-minute R2 setup video."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-03-31T04:01:07Z",
+   "prerelease": false,
+   "notes": "This release hardens the Durable Object hot path, reduces reconnect overhead, and fixes a real production crash caused by observability storage. For large vaults and reconnect-heavy usage, especially on mobile or unstable networks, the server should feel more stable and cheaper to wake.\n\n## Highlights\n\n  - Added lightweight room metadata for schema admission, so websocket compatibility checks no longer need to decode the full vault document in the common case.\n  - Added single-flight room loading, so concurrent cold-start requests share one startup load instead of duplicating work.\n  - Moved trace and debug handling off the hydration-critical path, so observability requests no longer wake the full room unnecessarily.\n  - Serialized daily snapshot “maybe” creation inside the room, preventing duplicate work under concurrency.\n  - Replaced the old single-value debug trace ring with bounded per-entry trace storage.\n  - Made trace persistence fail-open, so observability failures cannot take down the sync engine.\n\n##  Fixes\n\n  - Fixed the SQLITE_TOOBIG crash loop caused by the old trace-ring storage model.\n  - Added bounded trace-entry sizing so oversized trace payloads are truncated safely.\n  - Added regression coverage for trace sizing, cold-start concurrency, and serialization behavior.\n\n##  Upgrade\n  If you already use the GitHub Actions update flow introduced in 1.4.0, update normally through the YAOS server update path. No manual data migration is required."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-03-25T20:58:50Z",
+   "prerelease": false,
+   "notes": "This release turns server updates into a first-class workflow. YAOS now has a cleaner zero-ops update pipeline, better server capability and update-metadata wiring, safer plugin-side metadata hydration, and clearer compatibility/update errors.\n\n## Highlights\n\n  - Added reusable GitHub Actions workflows for YAOS server update and revert operations\n  - Wired update metadata through the server capabilities surface\n  - Improved plugin-side metadata hydration and provider inference, with safer legacy behavior\n  - Added explicit compatibility floors and clearer updater error messages\n  - Documented the canonical deploy/update flow and the zero-ops update pipeline"
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2026-03-24T09:45:37Z",
+   "prerelease": false,
+   "notes": "This release carries the marketplace review fixes on top of the 1.3.0 startup work. It keeps the fast local-first startup path, the attachment startup gate, and the stale queued-download cleanup, and additionally clears the remaining required ObsidianReviewBot findings.\n\n## Fixes\n\n- Cleared the remaining required review-bot findings in the worker and plugin code\n- Removed unnecessary async signatures from synchronous code paths\n- Simplified blob reconcile typing and its call sites\n- Tightened the worker CORS response typing around websocket upgrade responses"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-03-21T18:16:35Z",
+   "prerelease": false,
+   "notes": "This release fixes the slow startup path that could trigger Obsidian’s “plugin is taking too long to load” warning on cold or flaky\n  networks. Core sync startup now begins immediately, while server capabilities are refreshed in the background and cached for later\n  boots.\n\n  Attachment startup is also more conservative and reliable. YAOS now waits until both Obsidian’s layout and YAOS startup are ready\n  before draining startup-time attachment downloads, which avoids false attachment downloads and create races during early boot.\n\n  ## Fixes\n\n  - Removed blocking server capability fetches from the plugin load path\n  - Cached last-known server capabilities locally and reused them on startup\n  - Deferred the initial debug server-trace fetch so it no longer competes with boot\n  - Added startup timing traces for capability refresh and sync initialization\n  - Gated startup attachment downloads until the vault model is warm enough to trust\n  - Added a narrow filesystem race fallback for attachment create collisions\n  - Pruned stale queued attachment downloads at gate-open when local cached hashes already match\n\n  ## Notes\n\n  - This release keeps the intentional sync-core hard-delete behavior used for replicated deletes and conflict cleanup\n  - Existing startup and worker validation passed before release:\n    - `npm run build`\n    - `npm run lint` with `0 errors, 3 warnings`\n    - `npm run test:regressions`\n    - `npm run test:integration:worker`\n\n  ## Full Changelog\n\n  **Full Changelog**: https://github.com/kavinsood/yaos/compare/1.2.1...1.3.0"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-03-21T12:17:17Z",
+   "prerelease": false,
+   "notes": "Beta release focused on marketplace review fixes.\n\nBreaking change for beta users: command IDs were normalized to remove the plugin prefix. Rebind any custom hotkeys once after updating.\n\nAlso includes the Obsidian review cleanup, UI/settings compliance fixes, configDir-aware exclusions, and plugin-side requestUrl hardening."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-03-11T22:07:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/kavinsood/yaos/compare/1.1.6...1.2.0"
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6",
+   "publishedAt": "2026-03-07T12:13:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/kavinsood/yaos/compare/1.1.5...1.1.6"
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2026-03-06T22:12:53Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/kavinsood/yaos/compare/1.1.0...1.1.5"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-03-06T19:16:36Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/kavinsood/yaos/compare/1.0.0...1.1.0"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0 🎉",
+   "publishedAt": "2026-03-06T15:50:05Z",
+   "prerelease": false,
+   "notes": "This release marks the transition of YAOS from a PartyKit prototype to a hardened, native Cloudflare Worker system with an MVCC-inspired storage engine. It represents a complete rewrite of the underlying server infrastructure, the data persistence layer, and the user onboarding experience.\n\nIt is now faster, vastly more scalable, and requires absolutely zero terminal interaction to deploy and configure.\n\n- **Zero-Terminal Deployment & Claim Flow:** Self-hosting usually dies at the onboarding step. We have completely eliminated the need for CLI tools, OpenSSL secret generation, and `.env` files.\n\t- **1-Click Deploy:** The server can now be deployed directly from the browser using Cloudflare's \"Deploy to Cloudflare\" button.\n\t- **Browser Claim Flow:** The Worker boots in an \"Unclaimed\" state. Visiting the URL provides a secure, single-use setup page that generates a hashed token on the edge.\n\t- **Deep-link Pairing:** The setup page generates an `obsidian://yaos` URI that instantly configures the plugin and boots the sync engine. No copy-pasting required.\n- **Checkpoint & Journal Persistence**: We have replaced the persistence layer with a true database engine model.\n\t- **MVCC Architecture:** The Durable Object now utilizes a chunked Checkpoint + Delta Journal storage engine.\n\t- **The Math:** Instead of writing a 5MB payload to disk every time you type a character, YAOS now appends a tiny, coalesced delta segment to a sequential journal.\n\t- **Hibernation Safety:** The baseline state vector is now cryptographically anchored (via SHA-256) into the checkpoint manifest, ensuring that the Durable Object reconstructs exact, mathematically sound state upon waking from hibernation.\n\t- **Fail-Closed Integrity:** Any gap, missing chunk, or hash mismatch during journal replay immediately halts the load, preventing partial state corruption.\n- **Native Cloudflare Workers:** We have ripped out the PartyKit framework wrapper and ported the entire transport layer to native Cloudflare Workers using `y-partyserver`.\n\t- The \"Deploy to Cloudflare\" button now flawlessly targets the server subdirectory, meaning you can spin up the backend directly from the GitHub repository in 15 seconds.\n\t- **Native R2 Proxy:** Deleted the complex two-phase S3 presigned-URL flow. The client now authenticates via `Bearer` token and `PUT`s bytes directly to the Worker, which natively proxies them to the bucket.\n\t- **Graceful Degradation:** Because Cloudflare requires a credit card to provision R2, the default 1-click deployment is now text-only. The server performs capability negotiation (`GET /api/capabilities`) and the plugin gracefully disables attachment UI if R2 is unbound.\n- **Architectural & Performance Hardening**\n\t- **Hot-Start Attachments:** The plugin now dynamically hot-starts the attachment engine if it detects capability changes, without requiring a full reload.\n\t- **DOM-Containment Editor Binding:** Replaced private CodeMirror access with safer DOM-containment resolution for editor stability.\n\t- **Rename Chains:** Hardened rename-batch chain resolution and pending-target tracking to survive complex directory restructures.\n\t- **Fail-Closed Integrity:** Journal replays now strictly enforce sequential ordering and SHA-256 hash validation. If a chunk is missing or tampered with, the system fails closed to protect the CRDT graph.\n\t- **State Vector Anchoring:** The CRDT state vector is now safely persisted alongside checkpoints, allowing the Durable Object to hibernate and wake up without losing its delta-sync baseline.\n\t- **Optimized Chunking:** Subarray-based chunking now batches payload writes for significantly lower CPU overhead during persistence.\n- **Architecture Documentation:** Added a comprehensive `engineering/` documentation hub detailing the mathematical and operational tradeoffs of the system, including the monolithic vs. sharded CRDT debate, the filesystem bridge invariants, and the queue pool behavior.\n\n[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/kavinsood/yaos/tree/main/server)"
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-03-02T08:52:44Z",
+   "prerelease": false,
+   "notes": "This release is the first major hardening pass since `0.1.2`, covering 24 commits focused on sync correctness, editor stability, server hardening, and regression coverage.\n\n  ### Reliability and correctness\n\n  - Replaced the old quadratic diff implementation with `fast-diff`, removing a major large-file performance and memory risk.\n  - Hardened disk self-write suppression so local file events are acknowledged by observed content, not just timing windows.\n  - Serialized plugin persistence writes to prevent saved-state races between settings, disk index, and blob queue updates.\n  - Switched markdown filesystem ingest to a coalescing dirty-set drain loop, so bursty local file events are processed with natural backpressure instead of per-event churn.\n\n  ### Collaboration and editor stability\n\n  - Hardened editor binding lifecycle and recovery to better handle stale or broken live bindings.\n  - Improved degraded-mode handling if Obsidian changes its internal editor API, with clearer user-visible warnings instead of silent failure.\n  - Reduced cursor and awareness glitches, including hiding inline remote device-name labels that could look like inserted text.\n\n  ### Server and security hardening\n\n  - Moved HTTP sync requests to `Authorization: Bearer` authentication.\n  - Added a server-side 10 MB blob upload limit to match the default attachment policy.\n  - Bounded Cloudflare-side R2 and snapshot fan-out concurrency for safer operation under Workers limits.\n  - Hardened snapshot ID generation and replaced regex-based XML parsing with a proper parser.\n\n  ### Tooling and test coverage\n\n  - CI now runs the local regression suite and server typecheck instead of build-only verification.\n  - Added focused regression coverage for:\n    - diff behavior\n    - disk mirror suppression and locking\n    - markdown ingest coalescing\n    - closed-file mirroring\n    - folder rename handling\n  - Pinned build inputs for more reproducible builds."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-02-22T05:46:56Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: stale remote cursors in https://github.com/kavinsood/yaos/pull/1\n* fix: skip disk-sync for editor-bound files unconditionally — previously, files open in the editor could still be synced from disk under the always policy, causing cursor jumps during fast typing\n* fix: treat y-codemirror object origins as local in DiskMirror — y-codemirror passes its YSyncConfig instance (not a string) as the transaction origin, which bypassed the local-origin check and triggered spurious disk writes\n* ci: attach zip bundle to GitHub releases — adds vault-crdt-sync.zip alongside loose files for easier manual installs\n\n**Full Changelog**: https://github.com/kavinsood/yaos/compare/0.1.1...0.1.2"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-02-17T13:43:14Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/kavinsood/yaos/commits/0.1.1"
+  }
+ ]
+}

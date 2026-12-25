@@ -262,7 +262,7 @@
 
 	<h2>You can use both</h2>
 	<p>
-		Jan Bergholz, a freelance engineer and project manager, <a
+		<a href="/makers/janb987">Jan Bergholz</a>, a freelance engineer and project manager, <a
 			href="https://nosy.science/2026/09/03/checkbox-or-task-note-how-to-choose-in-obsidian/"
 			>starts by listing the steps</a
 		>

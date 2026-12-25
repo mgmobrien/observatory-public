@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowRight } from 'lucide-svelte';
+	import ArrowRight from 'lucide-svelte/icons/arrow-right';
 	import { sourceDate, type Change, type Source } from './people';
 
 	export let change: Change;
@@ -8,7 +8,7 @@
 	export let person: { id: string; name: string } | undefined = undefined;
 </script>
 
-<div class="rounded-lg border bg-card p-5">
+<div class="border-t py-5">
 	<p class="text-sm text-muted-foreground">
 		{#if person}<a class="font-medium text-foreground underline-offset-4 hover:underline" href="/loadouts/{person.id}">{person.name}</a> · {/if}{change.job}
 	</p>

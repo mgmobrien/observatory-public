@@ -1,0 +1,36 @@
+{
+ "repo": "ssidimoto/Obsidian-Outline-Plus",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797008816000,
+ "releases": [
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-12-11T17:06:56Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Font size parameter** (#5): a new **Font size (px)** row in the outline's parameters menu sets the size of the outline text, from 6 to 64 px. `0`, the default, keeps your theme's size.\n\n## Fixes\n\n- Lines starting with `#` inside fenced code blocks (```` ``` ```` and `~~~`) and YAML comments in the properties block are no longer shown as headings (#4, #6). The outline still updates live as you type. Thanks to @gautambhetanabhotla for the report and the pull request."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-09-13T11:21:44Z",
+   "prerelease": false,
+   "notes": "Release 1.0.2"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-09-12T09:47:29Z",
+   "prerelease": false,
+   "notes": "# Changes & Fixes\n\n## 1. Outline now follows Reading Mode\n\n**Files:** `src/views/ScrollTracker.ts`, `src/views/PreviewScroll.ts` *(new)*\n\nThe outline previously listened only to CodeMirror’s scroll events, which are not available in Reading Mode.\n\nIt now relies on Obsidian’s `markdown-scroll` event — the same event used by the native outline. This event works in both Editor and Reading modes and provides the relevant view.\n\n### Reading Mode tracking\n\nThe active heading is determined by walking through the renderer’s sections and selecting:\n\n> **The last section whose bounding rectangle is above the center of the viewport.**\n\nUsing the viewport **center** rather than its top keeps the behavior consistent with the editor. It also ensures that when clicking a heading — which centers the target — that heading remains active.\n\nThe implementation includes:\n\n* Runtime guards for safer integration\n* A fallback to the public `previewMode.getScroll()` API\n* A capture-phase `scroll` listener as a last-resort fallback\n* The fallback listener is enabled **only if `markdown-scroll` never fires**\n\n---\n\n## 2. HTML & Markdown are now rendered in the Outline\n\n**File:** `src/UI/HeadingRenderer.ts` *(new)*\n\nHeadings are now rendered through Obsidian’s `MarkdownRenderer.render`, providing proper support for:\n\n* **Bold / italic / inline code**\n* Inline HTML\n* Wikilinks\n* Tags\n* Highlights\n* LaTeX\n\nEverything is handled in a single rendering pass.\n\n### Block-marker escaping\n\nOne subtle issue is headings that begin with Markdown block syntax, for example:\n\n```text\n## 1. Introduction\n- Overview\n> Note\n```\n\nThese markers are escaped before rendering. Otherwise, the Markdown parser could interpret them as an `<ol>`, `<ul>`, or `<blockquote>` instead of rendering the heading as text.\n\nThe rendered output is then unwrapped and flattened with CSS so that each outline entry remains **on a single line**.\n\n### Click behavior\n\nRendered content uses:\n\n```css\npointer-events: none;\n```\n\nThis prevents links inside a heading from intercepting the click. Clicking anywhere on the outline entry still performs the normal jump-to-heading action.\n\n---\n\n## 3. Parameter block font size is now fixed\n\nThe root cause was confirmed in Obsidian’s bundle.\n\n`updateFontSize()` applies:\n\n```js\ndocument.documentElement.style.setProperty(\n  \"font-size\",\n  baseFontSize + \"px\"\n);\n```\n\nAs a result, any `rem`-based value inside the popup followed Obsidian’s global font-size setting.\n\n### Fix\n\nThe popup now pins:\n\n```css\n--fop-font-size: 16px;\n```\n\nThis matches Obsidian’s default font size.\n\nAll other sizes are derived from it using `calc()`.\n\n**Result:**\n\n* At Obsidian’s default font size → behavior is unchanged\n* With a custom Obsidian font size → the popup keeps its intended sizing\n\nThe same approach is applied to:\n\n```css\n--checkbox-size\n```\n\nsince Obsidian defines that value from the checkbox-size slider."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "First release of my Plugin !",
+   "publishedAt": "2026-08-11T09:46:45Z",
+   "prerelease": false,
+   "notes": "Minified version of the plugin with main.js, style.css and the manifest"
+  }
+ ]
+}

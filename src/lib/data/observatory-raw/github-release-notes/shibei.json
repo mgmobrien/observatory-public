@@ -1,0 +1,267 @@
+{
+ "repo": "mizuka-wu/obsidian-shibei",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797382317000,
+ "releases": [
+  {
+   "tag": "0.30.0",
+   "name": "0.30.0 常驻 agent 面板：把本地 coding agent 当队友使",
+   "publishedAt": "2026-12-16T00:51:57Z",
+   "prerelease": false,
+   "notes": "## C-055 · 2026-12-16 · 常驻 agent 面板（本地 coding agent 全链路进侧栏）\n\n- **新能力**：侧栏双 Tab（聊天｜Agent）——本地 coding agent 常驻面板：多轮持续对话（--session-id 跨进程续接）、工具活动行流式可见（运行中→完成/失败）、**工具调用进审批弹窗**（Approve / 会话级放行 / Deny——写回必过确认）、写前自动存快照可回滚、重启后历史重放+上下文续接、关面板即收进程。\n- **引擎选型（实测定案）**：omp（oh-my-pi）`--mode rpc-ui` NDJSON 协议（对齐官方 docs/rpc.md + rpc-types.ts）——prompt 以 prompt_result 终帧收口、审批走 extension_ui_request(select, approval)、超大帧 rpc_chunk 重组；codex exec resume 留作第二后端（adapters/agent-backends/ 判别联合）。\n- **审批策略（三轮实测定案）**：`--approval-mode always-ask` 兜底 + `tools.approval` config overlay 白名单放行只读工具（read/glob/grep/todo/web_search/wait）。坑：approvalMode 是问不问的总开关（用户全局默认 yolo 会全放行）；记录表只认 allow（'ask' 无效）；`--approval-mode=write` 会把 write 工具直放（实测 bash 拦、write 放）。\n- **实现**：`adapters/agent-backends/omp-rpc.ts`（协议层：ready 等待/命令关联/事件转译/审批应答/关 stdin 优雅退出+强杀兜底）、`adapters/agent-sessions-store.ts`（agent-sessions.json 会话壳）、`ui/agent-panel.ts`（面板+审批 Modal+快照钩子）；view.ts 双 Tab 用 CSS 类切换零手术嵌入。\n- **坑**：Obsidian Modal 跟 activeDocument 走——游离弹出窗（忘关的设置窗）会把审批弹窗整扇吸走（sameDoc:false 实锤），开弹窗前先聚焦面板自家窗口；omp 的 tmpdir 在 /var/folders 不是 /tmp。\n- **A58 五连绿**：多轮上下文接地（真模型逐字复答 ANCHOR-731）/工具行流式（bash→TOOL-MARK-91 接地）/审批写回（弹窗三选项→批准→落地+快照 21→22）/断点续接（历史重放+跨 reload 暗号召回）/dispose 清进程（pgrep 0）；面板+审批弹窗截图目验过关。\n\n**Full changelog**: https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.29.3",
+   "name": "0.29.3 选区快捷键可配置 + 发布元数据补全",
+   "publishedAt": "2026-12-15T15:57:53Z",
+   "prerelease": false,
+   "notes": "## C-054 · 2026-12-15 · 选区快捷键可配置（扫描警告清零）+ 发布元数据补全\n\n- **快捷键可配置（用户拍板「改为可配置」）**：`Mod+Shift+L` 不再写死——设置页「高级与条目」新增「选区入聊天快捷键」文本项（格式 Mod+Shift+L，Mod=⌘/Ctrl，键名大小写不限），留空即停用、改键即时生效，也可停用后在 Obsidian 快捷键设置里自选键位。实现从 addCommand 静态 hotkeys 改为 activeDocument 动态 keydown（Platform.isMacOS 分平台），社区扫描器 `no-default-hotkeys` 警告清零——`npx eslint src` **0 problems**（同款扫描满分）。A57 三断言：默认触发进胶囊 / 留空停用 / 自定义组合即时生效且旧键失效。\n- **发布元数据补全（GitHub 两条推荐）**：①release 自动带发布说明（提取本文件顶部条目全文走 `--notes-file`），历史空说明版回填变更记录链接；②`.github/workflows/release-attest.yml`：release 发布后 CI 从同 tag 源码重建三件套、与 release 资产逐字节比对一致才签发 artifact attestation（actions/attest-build-provenance），资产可 `gh attestation verify` 验证出自本仓源码；不一致=构建不可复现，拒绝签发并红。\n\n**Full changelog**: https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.29.2",
+   "name": "0.29.2 社区 error 根因修复：静态样式旧账 + 同款扫描本地化",
+   "publishedAt": "2026-12-15T15:36:18Z",
+   "prerelease": false,
+   "notes": "变更记录见 docs/CHANGES.md：https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.29.1",
+   "name": "0.29.1 社区同款扫描进 CI + 目录监控雷达",
+   "publishedAt": "2026-12-15T15:09:59Z",
+   "prerelease": false,
+   "notes": "变更记录见 docs/CHANGES.md：https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.29.0",
+   "name": "0.29.0 定时触发器（自动化）+ 设置页回归修复",
+   "publishedAt": "2026-12-15T12:50:08Z",
+   "prerelease": false,
+   "notes": "变更记录见 docs/CHANGES.md：https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.28.0",
+   "name": "0.28.0 「/」技能与命令菜单（Claude Code 式）+ 冷启动 loading",
+   "publishedAt": "2026-12-15T12:10:01Z",
+   "prerelease": false,
+   "notes": "变更记录见 docs/CHANGES.md：https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.27.1",
+   "name": "0.27.1 C-049 社区化四件套 · 补全护栏（前文过短不建议）",
+   "publishedAt": "2026-12-15T01:05:18Z",
+   "prerelease": false,
+   "notes": "变更记录见 docs/CHANGES.md：https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.27.0",
+   "name": "0.27.0 C-047/048 Mod+Shift+L 选区入聊 · 编辑器内联补全（Tab 采纳幽灵建议）",
+   "publishedAt": "2026-12-15T00:59:43Z",
+   "prerelease": false,
+   "notes": "变更记录见 docs/CHANGES.md：https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.26.0",
+   "name": "0.26.0 C-038~046 原子胶囊 · ACP 派活 · note_data · 管理器拆分 · 沙箱收束 · lint 0 problems",
+   "publishedAt": "2026-12-15T00:54:01Z",
+   "prerelease": false,
+   "notes": "变更记录见 docs/CHANGES.md：https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.25.0",
+   "name": "0.25.0 C-032~035 @补全 / 技能·MCP 管理器 / mcp.json 真源 / 类型适配表单 / 工具输出引用折叠",
+   "publishedAt": "2026-12-14T16:29:16Z",
+   "prerelease": false,
+   "notes": "变更记录见 docs/CHANGES.md：https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.24.0",
+   "name": "0.24.0 C-030 交互整改/设置入口/记忆系统 + C-031 @引用 tag 胶囊",
+   "publishedAt": "2026-12-14T15:47:12Z",
+   "prerelease": false,
+   "notes": "变更记录见 docs/CHANGES.md：https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.23.0",
+   "name": "0.23.0 C-028 MCP 客户端全能化 + C-029 assistant-ui 式交互还原（Obsidian 原生）",
+   "publishedAt": "2026-12-14T15:36:22Z",
+   "prerelease": false,
+   "notes": "变更记录见 docs/CHANGES.md：https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.22.1",
+   "name": "0.22.1 C-027 消息动作条常驻（去 hover 跳版）",
+   "publishedAt": "2026-12-14T14:35:58Z",
+   "prerelease": false,
+   "notes": "变更记录见 docs/CHANGES.md：https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.22.0",
+   "name": "0.22.0 C-026 打字机光标收尾 + 内置笔记工具（WorkBuddy 方向第一步）",
+   "publishedAt": "2026-12-13T15:00:13Z",
+   "prerelease": false,
+   "notes": "变更记录见 docs/CHANGES.md：https://github.com/mizuka-wu/obsidian-shibei/blob/main/docs/CHANGES.md"
+  },
+  {
+   "tag": "0.21.0",
+   "name": "0.21.0 设置页 Tab 化 + 右轨常驻",
+   "publishedAt": "2026-12-02T03:44:35Z",
+   "prerelease": false,
+   "notes": "设置分组导航六 Tab；启动自动挂右轨图标（可关）。"
+  },
+  {
+   "tag": "0.20.0",
+   "name": "0.20.0 magpie 托管接入",
+   "publishedAt": "2026-12-02T03:01:39Z",
+   "prerelease": false,
+   "notes": "拾贝成为 magpie 的 Agents 页一等公民：模型在 magpie 里选，请求走网关；Obsidian 内命令「拾贝：重新载入 magpie 接入」热切换，断开自动回退本地配置。适配插件在本仓库 magpie-agent/ 子目录。"
+  },
+  {
+   "tag": "0.19.2",
+   "name": "0.19.2",
+   "publishedAt": "2026-12-01T15:32:00Z",
+   "prerelease": false,
+   "notes": "Typed microsandbox addon surface; community lint gate down to 5 intentional warnings"
+  },
+  {
+   "tag": "0.19.1",
+   "name": "0.19.1",
+   "publishedAt": "2026-12-01T13:51:37Z",
+   "prerelease": false,
+   "notes": "Community directory compliance: lint gate clear, minAppVersion 1.9"
+  },
+  {
+   "tag": "0.19.0",
+   "name": "v0.19.0 宿主常态化：launchd 常驻 + 动态开关",
+   "publishedAt": "2026-12-01T06:35:10Z",
+   "prerelease": false,
+   "notes": "自建云扩展宿主从\"手动跑\"升级成\"常驻服务\"：\n\n- **配置外置**：~/.config/shibei/worker-host.json（0600）管端口/密钥/数据目录/开关，`/api/admin/reload` 热重读\n- **动态开关**：拾贝 设置 → 云扩展 →「宿主服务」行——实时状态+扩展数+暂停/恢复按钮（暂停=业务 503、cron 停，状态持久化；跨机可用）\n- **launchd 样例**：RunAtLoad+KeepAlive，实测 kill -9 约 2 秒自拉起；NAS 用 systemd 同理\n- 管理 API：status / enabled / reload，Bearer 全鉴权\n- 实测：GUI 按钮点暂停 → 宿主 health enabled=false、业务 503；点恢复即回\n\nlaunchd plist 样例与运维说明见 docs/features/cloud-ext.md「常态化」节"
+  },
+  {
+   "tag": "v0.18.0",
+   "name": "v0.18.0 云扩展平台可插拔：CF 或自建类 Worker 宿主",
+   "publishedAt": "2026-12-01T06:01:01Z",
+   "prerelease": false,
+   "notes": "像 magpie 一样可拓展——skills/MCP 本就插拔，这版把云扩展的部署平台也抽象了：\n\n- **设置可切平台**：Cloudflare Workers（默认）/ 自建宿主平台（地址+Token，仅存本机）\n- **随仓零依赖宿主** `host/worker-host.mjs`：NAS/第二台 Mac 起 Node 就跑（部署 API+Bearer、/ext 路由、极简 cron、<名字>.env.json 密钥注入），建议 launchd/systemd 常驻\n- **代码跨平台**：两平台同一套 `fetch(req, env, ctx)` 接口，index.js 与 index.ts 只差形态，随时互搬\n- 想接别家类 Worker 平台：协议就一条 `POST /api/deploy {name,files}`→`{ok,url}`，照着写个适配即可\n- 实测全绿：CDP 创建 index.js 脚手架→custom 部署→路由返回；协议级 401/cron 准点触发验证\n\n教程见 docs/features/cloud-ext.md「自建类 Worker 平台」节"
+  },
+  {
+   "tag": "v0.17.0",
+   "name": "v0.17.0 云扩展：AI 写 Cloudflare Worker 代码 + 一键部署",
+   "publishedAt": "2026-12-01T05:34:31Z",
+   "prerelease": false,
+   "notes": "形态学自 Notion Workers：一个单文件 TS + 一条部署命令。两条路都要——\n\n- **AI 生成主路**：内置技能「云扩展开发」（第 15 个）——命令面板「创建云扩展」出脚手架，侧栏 @index.ts 说场景，AI 按 TODO 占位块走审阅写回生成实现，「部署云扩展」一键上 Cloudflare\n- **向导辅路**：设置页「云扩展」段=六步指路（wrangler login → 创建 → AI 写 → 部署 + 网页备用路 + KV/cron 进阶）\n- 安全口径：密钥只走 wrangler secret put（写-only），代码/计划/日志零明文\n- 实测：真实部署到 CF 成功，CF API 复核在列；演示资源已清理\n\n教程见 docs/features/cloud-ext.md"
+  },
+  {
+   "tag": "v0.16.0",
+   "name": "v0.16.0 沙箱出海：sandboxd + Cloudflare Worker 网关",
+   "publishedAt": "2026-12-01T05:02:28Z",
+   "prerelease": false,
+   "notes": "规范 P2 收官：SandboxPort 第四后端 remote。\n\n- 设置页选「远程后端」填地址+令牌，执行就能挪到 NAS/第二台 Mac/云主机上跑\n- sandboxd 参考计算端（npm run sandboxd）：断连即撤杀、密钥只认引用名、闲置 15 分钟回收\n- CF Worker 网关：入口鉴权 + 密钥引用名白名单 + 内网上游拦截说人话（已部署 shibei-sandbox.mizuka-wu.workers.dev）\n- npm run parity 一致性套件：direct 与 remote 同套断言双端全绿；A29 对真实 workerd 七断言全绿\n- Workers 跑不了 microVM 是物理事实，架构按规范 §11.6：网关+计算端分层"
+  },
+  {
+   "tag": "v0.15.0",
+   "name": "v0.15.0 多会话：聊不完，真的聊不完",
+   "publishedAt": "2026-12-01T03:11:15Z",
+   "prerelease": false,
+   "notes": "侧栏顶部会话栏：新建 / 切换 / 删除，标题自动取首问；历史落盘重启不丢，重开自动回到上次会话。\n\n- 会话存 .obsidian/plugins/shibei/sessions.json（vault 隐藏目录，不进正文；密钥红线照旧不相干）\n- 上限 30 会话 × 200 条防失控；删除带确认\n- 修掉热重载后历史重绘空白的竞态（视图等灌回就绪再画）\n- 差距清单第二条追平，A28 活体断言全绿"
+  },
+  {
+   "tag": "v0.14.0",
+   "name": "v0.14.0 — 跨文件多目标 patch（锚文本精确替换）",
+   "publishedAt": "2026-12-01T00:26:16Z",
+   "prerelease": false,
+   "notes": "写回第四形态 replace-anchor：用原文唯一片段当锚做精确替换，一条计划可跨多篇笔记同时落位。\n\n- 锚必须唯一：找不到/出现多次都整计划拒绝、零写入（宁可不写也不猜位置）\n- 打开中的笔记走 editor（Ctrl+Z 保留），未打开走 vault.process + 快照兜底\n- 新权限档 write-notes；计划卡显示锚文本预览\n- 对标 Glossa 差距清单第一条，A27 八断言全绿"
+  },
+  {
+   "tag": "v0.13.1",
+   "name": "v0.13.1 — 浮动菜单动作逐项修",
+   "publishedAt": "2026-11-30T16:55:23Z",
+   "prerelease": false,
+   "notes": "浮动菜单四项动作逐项实测后修的三处：\n- 冷启动点「摘要」时侧栏视图还没建完 → sidebarView() 轮询等待\n- 用户点掉菜单后迟到的 sync 会让它复活 → 记住被关掉的选区 + 600ms 静默窗\n- 「问拾贝」现在会清掉「原地改写」勾选（提问不该带改写态）"
+  },
+  {
+   "tag": "v0.13.0",
+   "name": "v0.13.0 — 技能可选安装 + 交互重做（浮动菜单/卡片交互窗）",
+   "publishedAt": "2026-11-30T16:46:48Z",
+   "prerelease": false,
+   "notes": "内置技能改「管理页可选安装」（C-016）：14 个内置技能降级为目录，设置页技能管理逐个开关，默认零生效。\n\n交互层按 assistant-ui 模式重做（C-017）：气泡 Markdown 渲染、hover 动作条（复制/重新生成/重填，重新生成走 core 会话回退）、自动检索来源可点 chips → 笔记速览窗 + 就地追问；编辑器选中文字浮出工具条（问拾贝/原地改写/摘要/翻译）；独立页面同步获得动作条与速览弹层（新端点 /api/note、/api/rewind）。"
+  },
+  {
+   "tag": "v0.12.0",
+   "name": "v0.12.0 — 令牌改为可选，页面错误不再沉默",
+   "publishedAt": "2026-11-30T15:22:45Z",
+   "prerelease": false,
+   "notes": "Page access token is now OPTIONAL (user: 不一定要密钥的). Empty token = open on loopback (server still binds 127.0.0.1). Settings page gets an optional token field; ACP bridge no longer hard-requires SHIBEI_TOKEN. Silent failures fixed: page now reports connectivity errors in plain language instead of swallowing fetch rejections. A23 green."
+  },
+  {
+   "tag": "v0.11.0",
+   "name": "v0.11.0 — 密钥离家出走（不再进 iCloud）",
+   "publishedAt": "2026-11-30T12:29:21Z",
+   "prerelease": false,
+   "notes": "Secrets (apiKey/pageToken/mcpServers/sandboxSecrets) now live in ~/.config/shibei/secrets.json (0600) instead of the iCloud-synced vault data.json. One-time auto-migration + vault copy sanitized. Provider config now points at the local magpie gateway. A22 green."
+  },
+  {
+   "tag": "v0.10.0",
+   "name": "v0.10.0 — ACP 编辑器接入（P2 第四件）",
+   "publishedAt": "2026-11-30T12:06:36Z",
+   "prerelease": false,
+   "notes": "Agent Client Protocol agent-side bridge (acp/shibei-acp.cjs): stdio JSON-RPC <-> /api/run SSE. Zed-ready snippet in settings. A21 green. Security: loopback + token, read-only, writeback stays in Obsidian."
+  },
+  {
+   "tag": "v0.9.0",
+   "name": "v0.9.0 逐块回退（P2 第三件）",
+   "publishedAt": "2026-11-30T11:39:06Z",
+   "prerelease": false,
+   "notes": "回滚不再全有或全无：差异切成带行号的改动块，逐块勾选还原，未选块字节不动；预览过期哈希守卫防误覆盖，还原前自动快照保 Ctrl+Z。验收 A20 全绿。"
+  },
+  {
+   "tag": "v0.8.0",
+   "name": "v0.8.0 agent-wiki 目录导航检索",
+   "publishedAt": "2026-11-30T11:20:32Z",
+   "prerelease": false,
+   "notes": "语义检索引擎换内核：全库自动生成目录页（路径+一行摘要），模型当导航员挑页（≥60 分 ≤8 篇）整页注入；大库先 BM25 剪枝。零 embedding 零向量库零外部依赖。验收 A19 全绿。"
+  },
+  {
+   "tag": "v0.7.0",
+   "name": "v0.7.0 自动语义检索（P2 第二件）",
+   "publishedAt": "2026-11-30T11:04:51Z",
+   "prerelease": false,
+   "notes": "整库自动搜相关笔记补上下文：BM25（中文双字切分）候选 + 本地模型重排（≥55 分前 5 篇注入），回复下方透明列出注入了哪些；失败静默降级不断对话；设置可关。验收 A18 全绿。"
+  },
+  {
+   "tag": "v0.6.0",
+   "name": "v0.6.0 结构化条目（P2 首件）",
+   "publishedAt": "2026-11-30T10:43:14Z",
+   "prerelease": false,
+   "notes": "任务/会议/资料卡三模板：选中或整篇笔记→模型提取字段→可编辑确认→落盘带 frontmatter；条目清单命令支持 status:进行中 式字段过滤。修 vault.create 父目录与 frontmatter 顺序两坑。验收 A17 全绿。"
+  },
+  {
+   "tag": "v0.5.0",
+   "name": "v0.5.0 —— 微 VM 沙箱",
+   "publishedAt": "2026-11-30T09:57:42Z",
+   "prerelease": false,
+   "notes": "P1 达成：技能工具执行默认进 microsandbox 微 VM（macOS Apple Silicon，无需管理员），限额/超时/取消/断网 VM 层强制；设置页可切后端、换镜像、调资源、管沙箱密钥。装法升级为 pnpm install:vault（原生运行时进本机共享目录）。"
+  },
+  {
+   "tag": "v0.4.0",
+   "name": "v0.4.0 —— 内置技能小仓库",
+   "publishedAt": "2026-11-30T07:58:56Z",
+   "prerelease": false,
+   "notes": "随包 14 个纯文本技能（头脑风暴/灵感放大/邮件草稿/工作报告/视频脚本/创意提案/日程规划…）；对外技能包仓库 shibei-skills 同步发布。"
+  },
+  {
+   "tag": "v0.3.0",
+   "name": "v0.3.0 —— MCP 工具调用",
+   "publishedAt": "2026-11-30T07:41:09Z",
+   "prerelease": false,
+   "notes": "模型可在对话中调用 MCP stdio 工具（懒启动+权限门控）；侧栏/页面 Skill 显式选择；tool 事件可视化。"
+  },
+  {
+   "tag": "v0.2.0",
+   "name": "v0.2.0",
+   "publishedAt": "2026-11-30T07:13:27Z",
+   "prerelease": false,
+   "notes": "P0 全量 + 历史回放 + Notion 风格独立页面（浏览器/内嵌标签双入口，localhost+令牌）。手动安装：把三个文件放进 vault/.obsidian/plugins/shibei/"
+  }
+ ]
+}

@@ -6,6 +6,7 @@
  * smaller than 22 pixels here, and there are few words.
  */
 import widths from './fonts/widths.json';
+import { DOME } from '../dome';
 
 export const WIDTH = 1200;
 export const HEIGHT = 630;
@@ -105,6 +106,10 @@ export function wrap(value: string, width: number, size: number, weight: Weight,
 			continue;
 		}
 		if (lines.length === most - 1) {
+			// A sentence that ends early says more than one that breaks off
+			const whole = weight === 'Medium' && value.replace(/(, (and|but|while) [^,.]*|(?<=\.) [^.]*)\.?$/, '');
+			if (whole && whole !== value && whole.length > value.length * 0.45)
+				return wrap(`${whole.replace(/\.$/, '')}${/[.]$/.test(value) || whole.endsWith('.') ? '.' : ''}`, width, size, weight, most);
 			line = [line, ...words.slice(i)].join(' ');
 			break;
 		}
@@ -115,11 +120,11 @@ export function wrap(value: string, width: number, size: number, weight: Weight,
 }
 
 /** The same number of lines in the least width, so that no word is left alone on the last line */
-function balance(value: string, width: number, size: number, lines: string[]): string[] {
+export function balance(value: string, width: number, size: number, lines: string[], weight: Weight = 'Bold'): string[] {
 	let best = lines;
 	for (let narrow = width * 0.96; lines.length > 1 && narrow > width / 2; narrow *= 0.96) {
-		const next = wrap(value, narrow, size, 'Bold', lines.length);
-		if (next.join(' ') !== value || next.some((line) => textWidth(line, size, 'Bold') > narrow)) break;
+		const next = wrap(value, narrow, size, weight, lines.length);
+		if (next.join(' ') !== value || next.some((line) => textWidth(line, size, weight) > narrow)) break;
 		best = next;
 	}
 	return best;
@@ -169,17 +174,21 @@ function sky(seed: string, glow: string, stars: number): string {
 <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#aurora)"/>`;
 }
 
-/** The telescope of the site's header */
-const TELESCOPE = `<g fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.44"/><path d="m13.56 11.747 4.332-.924"/><path d="m16 21-3.105-6.21"/><path d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z"/><path d="m6.158 8.633 1.114 4.456"/><path d="m8 21 3.105-6.21"/><circle cx="12" cy="13" r="2"/></g>`;
+/** The site's mark, as in its header. Every picture and embed takes it from here. */
+export const MARK = `<g fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DOME.map((d) => `<path d="${d}"/>`).join('')}</g>`;
 
 export interface Card {
 	/** Decides where the stars are */
 	seed: string;
 	title: string;
+	/** Used in place of the title where the chart can't do what the title says */
+	still?: string;
 	/** One line under the title that says what the chart shows, or the finding */
 	line: string;
 	/** A number worth the most room, at the right */
 	stat?: { value: string; label: string };
+	/** What a calm chart counts, where that differs from `corner` */
+	unit?: string;
 	/** Beside the name of the site, such as the day the numbers run through */
 	corner?: string;
 	/** The main color of the chart, which lights the sky */
@@ -201,7 +210,7 @@ export function drawCard(card: Card): string {
 	const parts = [sky(seed, glow, stars), card.behind ?? ''];
 
 	parts.push(
-		`<g transform="translate(${MARGIN} 46) scale(1.42)">${TELESCOPE}</g>`,
+		`<g transform="translate(${MARGIN} 46) scale(1.42)">${MARK}</g>`,
 		text(MARGIN + 46, BRAND_BASE, 'Observatory', {
 			size: 29,
 			weight: 'Bold',

@@ -1,0 +1,149 @@
+name: "Check"
+# already-checked.sh reads the tested commit from the end of this name
+run-name: "${{ github.event.pull_request.title || 'Check' }} (${{ github.sha }})"
+
+# The checks every change must pass. Runs on each pull request, and again before
+# publishing (called from release.yml) unless a pull request passed on that version.
+on:
+  pull_request:
+    # A draft is checked once it's marked ready
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      all_addresses:
+        description: "Request every existing address instead of a sample (slow)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces the check of the one before. Releases never cancel each other.
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# One job builds the site, then several test that same build side by side. "check" at the end is the
+# one main requires, and passes only when all of them did.
+jobs:
+  build:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      site: ${{ steps.changes.outputs.site }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      # main requires "check", so it can't be left out for documents. They can't change the site,
+      # so it passes without the rest. already-checked.sh doesn't count that as a check.
+      - name: Look for changes to more than documents
+        id: changes
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet --no-renames HEAD^1 HEAD -- . ':!docs' ':(exclude,glob)*.md'; then
+            echo "Only documents changed"
+          else
+            echo "site=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.changes.outputs.site == 'true'
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+        if: steps.changes.outputs.site == 'true'
+
+      # VERCEL=1 builds as Vercel does. Without it the adapter refuses Node 24.
+      - name: Build
+        if: steps.changes.outputs.site == 'true'
+        env:
+          VERCEL: "1"
+        run: npm run build
+
+      # A cache and not an artifact, because artifacts count towards the account's storage
+      - name: Hand the site to the other jobs
+        if: steps.changes.outputs.site == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .svelte-kit
+          key: site-${{ github.run_id }}-${{ github.sha }}
+
+  numbers:
+    name: numbers, types and addresses
+    needs: build
+    if: needs.build.outputs.site == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/built-site
+
+      # The nightly update does the same with Obsidian's own daily files before it sends anything here
+      - name: Numbers match the counts
+        run: python3 scripts/gate/check-numbers.py
+
+      - name: No new type errors
+        if: ${{ !cancelled() }}
+        run: node scripts/gate/check-types.mjs
+
+      - name: Existing addresses still work
+        if: ${{ !cancelled() }}
+        run: |
+          node scripts/gate/check-addresses.mjs http://localhost:5180 \
+            ${{ inputs.all_addresses && '--all' || '' }}
+
+      - name: Tests of the data scripts
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q -r requirements.txt
+          "$RUNNER_TEMP/venv/bin/python" -m unittest discover -s tests
+
+      - name: Site log
+        if: failure()
+        run: tail -n 100 "$RUNNER_TEMP/preview.log" "$RUNNER_TEMP/keeper.log" || true
+
+  tests:
+    name: tests (${{ matrix.group }} of 4)
+    needs: build
+    if: needs.build.outputs.site == 'true'
+    runs-on: ubuntu-24.04 # Playwright 1.58 cannot install a browser on 26.04
+    timeout-minutes: 30
+    strategy:
+      # The others go on after a failure, so one run shows everything that is wrong
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/built-site
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Tests
+        run: node scripts/gate/run-tests.mjs ${{ matrix.group }}/4
+      - name: Site log
+        if: failure()
+        run: tail -n 100 "$RUNNER_TEMP/preview.log" "$RUNNER_TEMP/keeper.log" || true
+
+  check:
+    # GitHub counts a skipped job as passed, and main requires "check", so a draft's has another name
+    name: ${{ github.event.pull_request.draft && 'check (draft)' || 'check' }}
+    needs: [build, numbers, tests]
+    # Also runs after a failure, because GitHub would count a skipped "check" as passed
+    if: ${{ always() && !github.event.pull_request.draft }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Everything passed
+        env:
+          BUILD: ${{ needs.build.result }}
+          SITE: ${{ needs.build.outputs.site }}
+          NUMBERS: ${{ needs.numbers.result }}
+          TESTS: ${{ needs.tests.result }}
+        run: |
+          echo "build: $BUILD, numbers: $NUMBERS, tests: $TESTS"
+          [ "$BUILD" = success ] || exit 1
+          # Only when documents are all that changed may the others be left out
+          if [ "$SITE" != true ]; then exit 0; fi
+          [ "$NUMBERS" = success ] && [ "$TESTS" = success ]

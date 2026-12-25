@@ -1,0 +1,211 @@
+{
+ "repo": "rogerdigital/document-exporter",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1795086684000,
+ "releases": [
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-11-19T11:11:24Z",
+   "prerelease": false,
+   "notes": "# Document Exporter 1.1.2\n\n## Fixed\n\n- Word exports now convert supported inline and display LaTeX into editable equations. An inline equation and an embedded image can share the same line (#103).\n- EPUB and the fallback renderer for HTML and PDF now export supported formulas as MathML.\n- Wiki-link rewriting and note-embed expansion preserve square brackets inside formulas. Unsupported formulas are kept as source text and reported as export warnings.\n\n## Validation\n\n- 468 automated tests, production build, lint, version consistency checks, and 8 version-validation tests passed.\n- Verified equation markup in DOCX and EPUB exports and visually checked the fallback HTML in Chrome."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-11-05T16:17:07Z",
+   "prerelease": false,
+   "notes": "# Document Exporter 1.1.1\n\n## Fixed\n\n- Desktop output paths starting with `~/` now resolve to the home directory. Pasted leading and trailing whitespace is removed, and unsupported system-path syntax produces an actionable error instead of being treated as a vault folder (#100).\n- Existing empty output folders are reused. With **Overwrite existing exports** off, conflicting documents and shared assets are protected in a timestamped child folder inside the selected output folder, rather than moving single-note or merged exports to a sibling folder.\n- The export confirmation now shows the resolved destination, including conflict handling. The destination is checked again when export starts to preserve files created in the meantime.\n- External folder checks now distinguish directories from ordinary files and report when a file occupies the selected output location.\n\n## Validation\n\n- 461 automated tests, production build, lint, version consistency checks and 8 version-validation regression tests passed.\n- Desktop acceptance in Obsidian 1.14.5 on macOS verified the native folder picker, home paths, empty vault folders, repeated PDF exports, unchanged original files and attachment bytes, and invalid-path feedback."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-10-25T11:35:23Z",
+   "prerelease": false,
+   "notes": "# Document Exporter 1.1.0\n\n## Merge batch exports into a single file\n\n- Folder and selected-files exports now offer **Merge into a single file** in the export dialog (#97). Every source note is rendered into one output document, in any of the five formats: PDF, Word, EPUB, Markdown, or HTML.\n- Each note keeps its title as a section heading; the merged file name becomes the document title. PDF and HTML exports gain a table of contents, and EPUB exports gain one chapter per note.\n- The merged file lands directly in the chosen output folder as `<file name>.<ext>`, with referenced images and attachments collected across all notes into `assets/` (deduplicated).\n- Links between merged notes resolve to in-document anchors — the same anchors the table of contents and document sections use — so they keep working after export. EPUB keeps omitting cross-note links, as before.\n- With \"Overwrite existing exports\" off, an existing destination folder relocates the whole merged export to a timestamped folder, matching single-note export behavior.\n\n## Fixed\n\n- Exported PDF files now carry the document title as their metadata title instead of a generic \"Export\"."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-09-30T08:21:25Z",
+   "prerelease": false,
+   "notes": "# Document Exporter 1.0.2\n\n## Word document compatibility fixes\n\n- DOCX exports now include document settings required by Microsoft Word for iPad to enable editing (#94). The reporter verified that the corrected candidate opens, displays its embedded image, allows editing, and preserves edits after saving and reopening through both iCloud Files and OneDrive in Word for iPad.\n- Links to headings inside a DOCX now point to matching bookmarks, including duplicate headings and headings containing punctuation or non-Latin text. Unresolved heading links remain plain text.\n- Embedded SVG images now use the correct SVG content type.\n\nExisting DOCX files are not modified. Export your notes again after updating to create documents with these fixes."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-09-22T16:08:20Z",
+   "prerelease": false,
+   "notes": "# Document Exporter 1.0.1\n\n## Markdown backslash escapes now export correctly\n\nFixed a bug where escaped punctuation (`\\*`, `\\|`, `\\[`, …) was not recognized during export (#91).\n\n- **EPUB books with escaped asterisks open again.** In tables, two `\\*` in the same row used to pair into an `<em>` crossing cell boundaries, producing invalid XHTML that Apple Books refuses to open (`Opening and ending tag mismatch`). Escaped asterisks now render as the literal `*` character everywhere — no spurious italics, no leaked backslash.\n- **Escaped pipes stay inside the table cell.** `a \\| b` was previously split into two cells (`a \\` and `b`); it now stays one cell containing `a | b`.\n- **Escaped brackets don't become links.** `\\[not a link\\](url)` now exports as literal text instead of a rendered link.\n- **All escapes render as the literal character.** `\\_`, `\\\\`, `\\#` and friends no longer keep their backslash in the exported document.\n- **Word exports fixed too.** The DOCX converter had the same emphasis-pairing and pipe-splitting behavior and is fixed in this release. PDF and HTML use Obsidian's own renderer and were only affected in rare fallback cases.\n- **Bare multiplication stays plain.** `3 * 4 * 5` no longer renders `4` in italics — emphasis now follows CommonMark whitespace rules.\n\nEscapes inside code blocks and inline code are untouched."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-09-18T04:35:53Z",
+   "prerelease": false,
+   "notes": "# Document Exporter 1.0.0\n\n## Protecting your previous exports\n\nThis release makes exports non-destructive by default.\n\n- **No more silent overwrites.** With \"Overwrite existing exports\" off (the default), an export never modifies an existing file. When the destination already exists — including an empty folder — the whole export (documents, attachments, and report) moves to a new timestamped folder instead. Nothing you exported before is moved, changed, or deleted.\n- **Attachments are protected too.** The protection covers every output file, not just the main document. A second export of a different note can no longer replace the first export's images, even when both use the same image filename.\n- **Reports never overwrite anything.** Export reports always get a fresh, conflict-free name — even with overwrite enabled — and a note named `export-report.md` keeps its own file.\n\n## Clearer export results\n\n- Exports now finish with an explicit status: **complete**, **partially complete**, **cancelled**, or **failed**, with completed and possibly-incomplete file counts.\n- Cancelling preserves everything already exported and says exactly what may be incomplete — no more \"success\" messages for half-finished runs.\n- The export report lists status, completed paths, possibly-incomplete paths, warnings, and errors.\n\n## Destination layout change\n\nWhen overwrite is off and the destination exists, the new export lands in a sibling timestamped folder (for example `exports/2026-09-17T10-30-00/`). This applies to single-note exports (destination = the selected output root) and batch exports (destination = the batch leaf folder).\n\n## Fixes for task lists and nested batch exports\n\n- Notes containing task lists (`- [ ]` / `- [x]`) now export as valid EPUB and HTML: task items are grouped into a proper list. Previously such notes produced an EPUB that failed strict readers.\n- Batch HTML exports now reference copied images relative to each document's own folder, so images load correctly from documents in nested folders, not just from the batch root.\n\n## Formats and platforms\n\nPDF, Word (.docx), EPUB, Markdown bundles, and HTML on desktop and mobile Obsidian. PDF requires the desktop app. See the README's format capability table for rendering paths, attachment handling, and per-format limitations.\n\n## Limitations\n\nUnchanged from 0.7.4: block-reference embeds are not expanded; EPUB packages images only (other attachments and cross-note links are omitted); Dataview queries are not executed; Canvas files are not supported."
+  },
+  {
+   "tag": "0.7.4",
+   "name": "0.7.4",
+   "publishedAt": "2026-08-26T14:44:43Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: preserve PDF attachment embed boundaries by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/80\n* chore: release 0.7.4 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/81\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.7.3...0.7.4"
+  },
+  {
+   "tag": "0.7.3",
+   "name": "0.7.3",
+   "publishedAt": "2026-08-25T11:52:40Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix attachment embed block boundaries by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/77\n* fix: preserve note transclusion block boundaries by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/78\n* chore: prepare 0.7.3 release by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/79\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.7.2...0.7.3"
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2026-08-22T15:01:21Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: list export warnings in the completion notice by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/75\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.7.1...0.7.2"
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-08-22T09:28:58Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* docs: implementation plans for v0.5.0-v0.7.0 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/70\n* fix: warn when note embeds are skipped because expansion is off by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/74\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.7.0...0.7.1"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-08-21T03:08:48Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: EPUB e-book export by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/73\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.6.0...0.7.0"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-08-21T02:55:08Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: expand note embeds inline during export by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/72\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.5.0...0.6.0"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-08-21T02:42:16Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* ci: use native Node 24 actions by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/69\n* feat: declarative settings for Obsidian 1.13+ settings search by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/71\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.4.10...0.5.0"
+  },
+  {
+   "tag": "0.4.10",
+   "name": "0.4.10",
+   "publishedAt": "2026-07-31T02:11:22Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* docs: add export reliability hardening plan by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/66\n* Harden export reliability across formats by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/67\n* chore: release 0.4.10 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/68\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.4.9...0.4.10"
+  },
+  {
+   "tag": "0.4.9",
+   "name": "0.4.9",
+   "publishedAt": "2026-06-25T04:38:39Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* docs: sync CLAUDE.md with current architecture by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/63\n* chore: archive completed plan and clean up docs structure by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/64\n* fix: clear scorecard warnings for 0.4.9 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/65\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.4.8...0.4.9"
+  },
+  {
+   "tag": "0.4.8",
+   "name": "0.4.8",
+   "publishedAt": "2026-06-25T03:44:26Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n### PDF export\n- **Page top margin**: images no longer stick to the top of continuation pages. Fixed a conflict where non-zero `printToPDF` margins overrode the CSS `@page` top margin, zeroing it on every page after the first. (#59)\n- **Image spacing**: excessive vertical gaps between consecutive images fixed — Obsidian merges adjacent image embeds into one paragraph, and the spacing collapse now correctly handles multi-media paragraphs. (#59)\n- **Soft line breaks**: text lines without blank lines between them now render on separate lines again (a prior CSS rule hiding `<br>` was silently merging them). (#59)\n\n### Attachment handling\n- **Assets folder location**: when exporting a folder as Markdown or HTML, the `assets` folder now lands under the target folder (matching PDF/Word), instead of appearing a second time at the export root. (#60)\n- **Cross-file deduplication**: attachments sharing a name across different notes are now correctly deduplicated across the whole export. The collector previously reset its state per file. (#62)\n\n### Content consistency across formats\n- **Document title**: the title no longer duplicates the body's first heading. When a note starts with a `# Heading`, it is now used as the document title and removed from the body. (#61)\n- **Markdown image alt text**: images in Markdown exports now include alt text. Empty alt (`![](...)`) caused images to not render in Obsidian and many viewers. (#61)\n- **Word soft line breaks**: adjacent text lines in DOCX no longer become separate paragraphs with large spacing — they now stay in one paragraph separated by line breaks. (#61)\n- **Word source-path comments**: `<!-- source: ... -->` comments no longer appear as literal visible text in DOCX output. (#61)\n\n---\n\n**Full changelog**: https://github.com/rogerdigital/document-exporter/compare/0.4.7...0.4.8"
+  },
+  {
+   "tag": "0.4.7",
+   "name": "0.4.7",
+   "publishedAt": "2026-05-23T11:43:24Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: avoid btoa in PDF attachment encoding by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/57\n* chore: bump version to 0.4.7 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/58\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.4.6...0.4.7"
+  },
+  {
+   "tag": "0.4.6",
+   "name": "0.4.6",
+   "publishedAt": "2026-05-20T16:53:25Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Add README demo GIF by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/52\n* feat: add Notebook Navigator context menu integration by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/53\n* fix: resolve bugs, complete DOCX images, remove HTML print-ready, sync versions by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/54\n* fix: export quality and non-intrusive behavior by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/55\n* release: 0.4.6 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/56\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.4.5...0.4.6"
+  },
+  {
+   "tag": "0.4.5",
+   "name": "0.4.5",
+   "publishedAt": "2026-05-16T16:52:21Z",
+   "prerelease": false,
+   "notes": "## Demo\n\n![Document Exporter selected files to PDF](https://raw.githubusercontent.com/rogerdigital/document-exporter/main/docs/images/document-exporter-selected-files-pdf.gif)\n\nDocument Exporter exports selected Obsidian notes, folders, or query results into shareable document outputs. This demo highlights choosing specific files and exporting them as PDF.\n\n## What's Changed\n* Run workflows on Node 24 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/48\n* Fix plugin review findings by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/49\n* Release 0.4.5 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/50\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.4.4...0.4.5"
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4",
+   "publishedAt": "2026-05-16T10:38:08Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix Obsidian lint violations by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/46\n* Release 0.4.4 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/47\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.4.3...0.4.4"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-05-15T11:13:33Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: resolve Obsidian plugin review warnings by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/44\n* chore: bump version to 0.4.3 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/45\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.4.2...0.4.3"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-05-15T10:35:36Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* docs: update CLAUDE.md to reflect current project state by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/41\n* fix: resolve ESLint import/no-nodejs-modules errors in PDF export by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/42\n* chore: bump version to 0.4.2 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/43\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.4.1...0.4.2"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-05-15T09:25:51Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: resolve all lint errors and warnings in format renderers by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/39\n* chore: bump version to 0.4.1 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/40\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.4.0...0.4.1"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-05-15T07:32:35Z",
+   "prerelease": false,
+   "notes": "## New features\n\n- **Per-file export with directory structure preservation** — batch exports now create individual files maintaining the original folder hierarchy instead of combining into a single document\n- **Batch export uses folder name** — the output folder name field replaces the file name field for folder and multi-file exports\n- **Visual progress bar with cancel support** — a progress indicator appears during every export showing the current step or file; click Cancel to stop and keep already-exported files\n\n## Improvements\n\n- **Aligned source fields in export modal** — source type fields are now consistently positioned\n\n## Breaking changes\n\n- **Removed sort feature** — the sort mode setting and related UI have been removed from the export pipeline"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-05-14T15:52:41Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* chore: add CONTRIBUTING.md and sync versions.json by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/24\n* feat: add native Obsidian rendering and single-file HTML export by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/25\n* feat: add PDF and DOCX export, remove print-html/single-file-html by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/26\n* fix: use BrowserWindow for PDF export, reorder format options by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/27\n* Fix PDF export rendering by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/28\n* docs: update README for current plugin state by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/29\n* docs: update export dialog screenshot by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/30\n* chore: release 0.3.0 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/31\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/commits/0.3.0"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-05-13T09:14:21Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Bug Fixes\n\n- Fix export modal form fields layout alignment (#22)\n- Replace control characters in code block placeholders (#19)\n\n### Chores\n\n- Add artifact attestation to release workflow (#20)\n- Update README with new screenshot and optimize for community guidelines (#23)"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-05-13T08:29:42Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: resolve community plugin review errors by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/18\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.2.0...0.2.1"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-05-13T07:44:08Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: address fourth round of Obsidian eslint review feedback by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/12\n* feat: add mobile platform support by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/13\n* fix: resolve eslint errors in OutputWriter by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/14\n* fix: address 17 pre-release defects from plugin audit by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/15\n* fix: prepare metadata and release workflow for community plugin submission by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/16\n* chore: bump version to 0.2.0 by @rogerdigital in https://github.com/rogerdigital/document-exporter/pull/17\n\n\n**Full Changelog**: https://github.com/rogerdigital/document-exporter/compare/0.1.0...0.2.0"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-05-12T13:13:58Z",
+   "prerelease": false,
+   "notes": "Initial release of Document Exporter.\n\n## Features\n- Export notes, folders, and query results into Markdown bundles, HTML documents, and print-ready exports\n- Multiple source types: current file, folder, selected files, filter by tag\n- Sort by file path, file name, or frontmatter field\n- Configurable output folder (vault-relative or system path)"
+  }
+ ]
+}

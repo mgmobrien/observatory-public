@@ -1,0 +1,155 @@
+{
+ "repo": "unterrainerinformatik/safeLearn-Obsidian-plugin",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1795367880000,
+ "releases": [
+  {
+   "tag": "1.0.23",
+   "name": "1.0.23 — Nested permission blocks",
+   "publishedAt": "2026-11-22T17:18:00Z",
+   "prerelease": false,
+   "notes": "Permission blocks can now be nested: an `@@@` line inside a block opens a block inside it, and each `@@@` on its own closes the innermost one. A nested block is read only by those who would read every block around it (`@@@ teacher` inside `@@@ 4bhif` means the teachers of 4BHIF).\n\n- Each nesting level gets its own frame, inset in the one around it; the shade alternates from level to level.\n- A block that is never closed is drawn with heavy yellow edges and no floor down to the end of the document, until its closing `@@@` is written. A forgotten inner closing line shows up this way."
+  },
+  {
+   "tag": "1.0.22",
+   "name": "1.0.22",
+   "publishedAt": "2026-11-22T16:01:56Z",
+   "prerelease": false,
+   "notes": "- A time window SafeLearn cannot read - in whole or in part, e.g. `4bhif[2026-11-01T08:00:00 to nächste Woche]` - is now marked as closing its entry: the entry admits nobody (it used to mean \"permanently active\"). Tooltips say so.\n- A directive whose roles are all closed (`@@@ 4ahif[gestern], #optional`) is marked as withheld from every reader, as the server now does.\n- `#variant-private` and `#variant-public` in the same directive are marked as an error: the server hides such a block from everyone.\n- `#variant-private, #optional` is two working switches (the teacher-only revealable solution)."
+  },
+  {
+   "tag": "1.0.21",
+   "name": "1.0.21 — view switches renamed",
+   "publishedAt": "2026-11-22T10:54:30Z",
+   "prerelease": false,
+   "notes": "**Breaking:** the view switches follow SafeLearn's rename (mechanism first, audience second):\n\n| Old (retired) | New |\n| --- | --- |\n| `#exam` | `#variant-private` |\n| `#practice` | `#variant-public` |\n| `#answer` | `#optional` |\n\nSafeLearn now hides a block whose directive names an unknown `#` switch from **everyone**, an admin included — a typo, or one of the old names. The plugin marks such an entry as an error (red, dotted, ⛔ in the heading, tooltip on hover) so you see it while writing instead of as missing content after publishing.\n\nContent written with the old names has to be renamed; SafeLearn ships `tools/rename-view-markers.mjs <dir> [--write]` for that."
+  },
+  {
+   "tag": "1.0.20",
+   "name": "1.0.20",
+   "publishedAt": "2026-11-18T09:07:08Z",
+   "prerelease": false,
+   "notes": "Syntax examples in code blocks are shown as code: a `@@@` marker line inside a ``` or ~~~ fence no longer opens or closes a framed block, and the reading view leaves it standing. A fence that is never closed protects nothing, exactly as on the server, so what the plugin frames is always what the server hides."
+  },
+  {
+   "tag": "1.0.19",
+   "name": "1.0.19 — Invitation list",
+   "publishedAt": "2026-10-10T14:23:51Z",
+   "prerelease": false,
+   "notes": "**New: Invitation list…** — pick people from the directory (a whole class with *Add visible*) and write them as a list in the format the tool you invite from reads: choose given name, surname, class and e-mail address and their order, and the text between fields, before and after each entry, and between entries (line break, comma or custom; `\\n` and `\\t` work everywhere). A preview shows the first entries; *Insert* writes at the cursor, *Copy* puts the list on the clipboard. The format you used last is remembered. Entries missing a field are written with it empty, and you are told how many.\n\nNeeds a safeLearn instance that sends e-mail addresses (updated alongside this release); against an older one the address field stays empty and the notice says so."
+  },
+  {
+   "tag": "1.0.18",
+   "name": "1.0.18 — Sections in surname order, with a shared start",
+   "publishedAt": "2026-10-10T09:11:45Z",
+   "prerelease": false,
+   "notes": "- **Restricted section per name…** now writes the people you chose in the directory picker in **surname order**, then first name — umlauts beside their base letter, case ignored, a double surname under its first word. The picker itself keeps the directory's order, so a class you take over still stands together while you pick.\n- The same dialog has a new, optional field for **content every section starts with**: paste a grading grid, a feedback table or a checklist once, and every student's section is created holding it. Left empty, nothing changes. A line starting with `@@@` is refused there, because it would end the section early.\n- Names typed or pasted into the text area keep the order you gave them and follow the chosen people.\n\nSurname order needs a safeLearn server that sends first and last names separately (from today's server update on). With an older server, the chosen people are ordered by their display name instead."
+  },
+  {
+   "tag": "1.0.17",
+   "name": "1.0.17 — a login that waits for you",
+   "publishedAt": "2026-09-19T10:41:39Z",
+   "prerelease": false,
+   "notes": "Logging in could stop working, permanently, on a realm whose sessions are configured a certain way — and it stopped before you had typed anything. The browser opened on the sign-in page, the status bar said *Logging in since …*, and the plugin immediately reported that nothing came back. When the sign-in did complete, the answer was *a login already given up on*. Both messages pointed at the browser, which had done nothing wrong.\n\nThe plugin was giving a login in progress as long as the realm's last token response said a refresh token would live. That figure is not a measure of how long a person takes at a login page — near the end of a session Keycloak answers it with the seconds that are left, and one installation ended up storing `1`. Every login was then over on the first tick after the browser opened, and nothing could overwrite the figure, because only a successful login would have.\n\nA login now gets ten minutes, decided by the plugin and by nothing else: enough for a password, a second factor, and a moment of finding the phone the second factor is on.\n\n**If logging in had stopped working for you, updating is the whole fix.** There is nothing to reset and nothing to configure — the stored figure is no longer consulted at all.\n\nAlso in this release: with **Debug logging** switched on, the login itself now shows up in the developer console — a login starting and the deadline it was given, a login ending at that deadline, and a callback arriving with what became of it. Enough to read the next problem of this shape off the log instead of reconstructing it. The values that tie a callback to its login are truncated, so a log stays safe to send to somebody while a login may still be in flight."
+  },
+  {
+   "tag": "1.0.16",
+   "name": "1.0.16",
+   "publishedAt": "2026-09-14T07:17:43Z",
+   "prerelease": false,
+   "notes": "## Semester table: the brackets, and a column of one weekday\n\nTwo things the **Semester table…** dialog asked for that it now writes itself.\n\n- **The teacher half of a subject heading is written in parentheses.** `0WMC` and `UNTEG` become `0WMC<br>(UNTEG)`, the form every heading in the corpus has. Typing the brackets yourself still works — a half that already carries them is left as it stands, so nobody ends up with `((UNTEG))`. The field's placeholder now reads `UNTEG` to say so.\n- **A class that meets on one weekday gets no `Day` column.** It repeated the same three letters down the whole semester, costing width in a table that is already wide and saying nothing the `Date` column beside it did not. With two or more weekdays ticked the column is written as before.\n\nWhich of the two you get follows from what you ticked, not from the weekdays the range happens to contain: a table for Mondays and Thursdays keeps its column even over a span too short to hold a Thursday. So it is decided in the dialog, before you press Generate, rather than by the end date."
+  },
+  {
+   "tag": "1.0.15",
+   "name": "1.0.15",
+   "publishedAt": "2026-09-14T06:32:22Z",
+   "prerelease": false,
+   "notes": "## Semester table\n\nA new authoring command, **Semester table…**, in the command palette and the editor's context menu.\n\nIt asks for the span the semester covers, the weekdays the class meets, and the subject columns — one row of two fields per column, the subject and who takes it — and writes the table: a marker column, `Day`, `Date`, the subject columns, and `Info`, with one row for every date in the range whose weekday was ticked and the `x` already standing in the first row.\n\n- Holidays are not skipped. The break in the teaching is written *into* the row it falls on, by the person who knows what it is, and an unbroken run of weeks is the overview the table exists to give.\n- The dates are built from local components and walked by calendar day, so the same span writes the same table on every machine — across both daylight-saving switches, and west or east of UTC alike.\n- The `<br>` the corpus headings carry is written by the plugin rather than typed.\n- The table is written aligned, in the form Obsidian's own table editor leaves alone."
+  },
+  {
+   "tag": "1.0.14",
+   "name": "1.0.14 — pick people by moving them",
+   "publishedAt": "2026-09-13T07:16:16Z",
+   "prerelease": false,
+   "notes": "The directory picker no longer uses checkboxes.\n\n- **Click a person to choose them.** They move into a *chosen* list below the results. Click them there to take them back out.\n- **\"Add visible\"** replaces \"Add selected\": it takes over everybody the result list is currently showing in one action — which is how you add a whole class, however many people are in it.\n- **What you have chosen stays visible.** Somebody you chose under a class filter that no longer shows them remains on the list and counted, instead of being carried along invisibly. Choosing the same person twice leaves them on it once.\n\nWhere the picker is shown, the free-text field is gone and the chosen list takes its place; anybody the directory has no entry for — a guest, or a student not yet enrolled — is written into the document afterwards. With no instance configured, no login held, or a directory that cannot be reached, the dialog is unchanged: the plain text area, one name per line.\n\nCtrl/Cmd+Enter still confirms the dialog."
+  },
+  {
+   "tag": "1.0.13",
+   "name": "1.0.13 — a directory fetch you can watch",
+   "publishedAt": "2026-09-12T15:34:58Z",
+   "prerelease": false,
+   "notes": "When the safeLearn server has no directory data yet it fetches the whole realm, which on a school-sized directory takes minutes. Until now the person picker, **Show directory info** and **List classes** simply sat there empty while that happened, with no way to tell a slow fetch from a broken feature.\n\n**What you will notice**\n\n- All three now say that the directory is being fetched and how far along it is — which phase, and a percentage — and keep that figure moving while you wait.\n- When the fetch finishes, what you were waiting for appears on its own. No reopening the dialog, no running the command again.\n- A fetch in progress is no longer worded as a failure. \"Could not be reached\" and \"the search failed\" now mean only what they say.\n- The plugin's settings gained a **Show directory info** button, so the view is reachable without the command palette, with a line beside it saying how many entries the server holds and how long ago they were built — or the progress of a fetch while one is running.\n- **Directory info** gained a \"Directory data\" section with the same figures, including how many records had to be skipped while the data was built.\n\n**Compatibility**\n\nWorks against an older safeLearn server as before: the progress endpoint is simply absent there, the state reads as unknown, and the plugin waits the way it always did."
+  },
+  {
+   "tag": "1.0.12",
+   "name": "1.0.12",
+   "publishedAt": "2026-09-11T19:55:21Z",
+   "prerelease": false,
+   "notes": "- Directory info now shows a total user count and class count as soon as the directory fetch succeeds, instead of only the scrollable Teachers/Classes/Users lists.\n- \"Insert sections per name\" no longer writes a redundant heading into each generated section - the reading view already shows the addressed name as one."
+  },
+  {
+   "tag": "1.0.11",
+   "name": "1.0.11",
+   "publishedAt": "2026-09-11T15:06:58Z",
+   "prerelease": false,
+   "notes": "Fixes the settings hint for a missing directory role to point at the Server client id setting first. Adds an optional \"Debug logging\" setting (off by default) that logs login and directory-search detail to the developer console when troubleshooting."
+  },
+  {
+   "tag": "1.0.10",
+   "name": "1.0.10",
+   "publishedAt": "2026-09-10T15:04:21Z",
+   "prerelease": false,
+   "notes": "Fixes the plugin's own \"logged in\" / \"logged in without role\" check: it looked for the teacher/admin role under the wrong Keycloak client and could never see a role granted as a direct client role. It now reads a new \"Server client id\" setting (Settings, next to Keycloak URL and Realm) - defaults to `safeLearn`, so most installs need no change.\n\nNew: a \"Show directory info\" command gives teachers/admins a read-only overview - every teacher, every class, and a searchable per-person role lookup - in one dialog."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2026-09-10T13:03:21Z",
+   "prerelease": false,
+   "notes": "Fixes a false \"this account carries neither the teacher nor the admin role\" message on any safeLearn deployment whose Keycloak client isn't literally named `safeLearn` (e.g. a fork registered under its own name), and on accounts that only hold the teacher/admin role via LDAP group membership rather than an explicit Keycloak client role."
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-09-10T08:50:19Z",
+   "prerelease": false,
+   "notes": "Two independent pieces of work landed together in this release:\n\n**Directory picker: multi-class filter and multi-select**\nThe class filter is a searchable checkbox list instead of a single dropdown, so results can be drawn from more than one class at once. Each result row has a checkbox, and \"Add selected\" appends everything checked in one action. The search strip also shows a status line when the directory can't be reached or a search fails on the server, rather than looking like an empty match.\n\n**Login state: five named states, always readable**\nThe login now reads as one of five states — not logged in, logging in, logged in, logged in without the directory role, or login failed — each shown from a status-bar item and the settings tab, so a login that already succeeded (e.g. a still-valid session) no longer looks stuck on \"Log in\". Notices announce a state change once, and retrying is reachable from every state."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-08-18T22:39:30Z",
+   "prerelease": false,
+   "notes": "Logged-in teachers/admins can now search the school directory and filter by class right from the name picker, with a \"List classes\" command alongside it. Both stay inert unless a safeLearn instance is configured and logged in via the new settings tab."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5 — A block that closes on a blank line",
+   "publishedAt": "2026-08-17T21:26:17Z",
+   "prerelease": false,
+   "notes": "The marker that closes a permission block no longer stands in the editor as its own characters.\n\n```markdown\n@@@ teacher\nThis block is for teachers only.\n@@@              ← was shown; is now the blank line the frame closes on\n```\n\nIt was the last of the plugin's markings to show its own text, and it had nothing to add — the frame drawn around the block already says where the block ends.\n\nIt now behaves exactly like the directive line that opens the block: put the cursor in that blank line, or run a selection across it, and the `@@@` is back to be edited or deleted. Nothing is written into your file either way — the characters that come back are the ones that were always there.\n\nA block you never closed is left alone: its last line is your text, not punctuation."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4 — Quieter tags, and a frame that closes",
+   "publishedAt": "2026-08-17T21:11:45Z",
+   "prerelease": false,
+   "notes": "Everything since 1.0.2. Version 1.0.3 was set in the repository but never released, so its work is in here too.\n\n### A tag is no longer shown as its characters\n\nA directive line — `@@@ 4bhif, teacher[2026-01-15T08:00:00]` — now stands in the editor as a heading built from what it says: one chip per entry, each marked for what it is. Permanent, timed, a window the server will throw away, a view switch, a switch that resolves to nothing, an entry the server discards entirely. A time window is reproduced exactly as you wrote it rather than restated, because a restatement claims a reading the server does not share. Put the cursor in the line, or run a selection across it, and the characters are back and editable. Nothing is written into your document to make either state happen.\n\nIn the reading view the tags are gone entirely, and a side-by-side block is rebuilt as the columns the server makes of it.\n\n### A fragment is now an icon\n\n`##fragment` is shown as `🔀`, with no frame and no background. What it says is small, and ten characters in a box dominated the sentence they stood in. The tag comes back as its own characters as soon as the cursor rests in it or a selection crosses it — the same rule as the directive line, asked per tag, so editing one fragment leaves the other one on the line quiet.\n\n### The block frame closes around tables, callouts and diagrams\n\nA permission block holding a table used to read as two boxes that do not close: the frame stopped above the table and started again below it. It now runs unbroken across every element live preview renders in place of lines — a table, a callout, a Mermaid diagram, a `$$…$$` block, an embedded note — with its edges in one vertical line, and it appears around a table you type into an existing block without reopening the document. The side-by-side block is drawn the same way. What the element brings with it is left alone: a callout keeps its colours, a table its borders and its scrolling.\n\n### Both directive frames are yellow\n\nThe frame around a block and the frame around a document were drawn in two different colours, and the document one read as orange. They are one yellow now, and lighter than either was. What tells them apart is what it always was: the document frame has heavier edges and no lower edge, because what it governs does not end.\n\n### Writing the tags instead of typing them\n\nFive commands, in the command palette and in the editor's right-click menu out of one list: a two-column block, a block with a chosen number of columns, a fragment marker, one restricted section per name from a pasted class list, and restricting the current selection to named readers. Markers are always written on a line of their own, and no command pushes a directive off the first line of a document."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2 — Editor decorations repaired",
+   "publishedAt": "2026-08-17T14:31:46Z",
+   "prerelease": false,
+   "notes": "Repairs the editor half of the plugin. Thirteen confirmed defects, fixed at the four properties that produced them.\n\n**What you will notice**\n\nThe rule for what counts as a tag is now the rendering server's own rule, written once and used by the editor and the reading view alike. `##fragment` counts where whitespace or the end of the line follows it, case-sensitively, at every occurrence in a line — so `- ##fragment two` is highlighted where it was not before, and `##FRAGMENT` and `##fragment.` are no longer highlighted, because the server does not act on them either. The highlight also covers the tag alone; the space after it is no longer part of it.\n\n**What was broken**\n\n- A decoration at the end of a line reached one character too far, and markings drifted off their tags while typing. Every extent now comes from what actually matched.\n- The whole decoration set could be rejected by the editor at once, leaving a document with no marking at all. The set is now handed over in a form the ordering contract accepts.\n- Marking was rebuilt only on an edit. It is now also rebuilt when the viewport changes and when the cursor moves, so a tag scrolled into view is marked without typing first.\n- A `/g` regex used with `.test()` answered falsely on every second call — tags that appeared and disappeared for no reason.\n- An unterminated block suppressed the marking of everything after it. A malformed or unrecognized tag now costs only itself.\n- A first line beginning with `@@@` is the file-level form and opens no block, as the server treats it.\n- Five decoration branches were dead code behind a view-mode test against a class Obsidian does not set; they are gone, along with the editor's habit of rewriting the rendered reading view on every keystroke.\n\nHiding tags in the reading view is a separate mechanism and is not part of this release.\n\n**Verified** by `npm run test:obsidian` in the [SafeLearn](https://github.com/UnterrainerInformatik/safeLearn) repository: 26 checks driving a real Obsidian against that repository's Markdown corpus."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "Initial Release",
+   "publishedAt": "2025-05-29T14:53:29Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

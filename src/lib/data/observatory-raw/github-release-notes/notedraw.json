@@ -1,0 +1,1905 @@
+{
+ "repo": "arias007/notedraw",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1796301567000,
+ "releases": [
+  {
+   "tag": "5.2.0",
+   "name": "5.2.0",
+   "publishedAt": "2026-12-24T02:28:11Z",
+   "prerelease": false,
+   "notes": "NoteDraw 5.2.0"
+  },
+  {
+   "tag": "5.1.10",
+   "name": "5.1.10",
+   "publishedAt": "2026-12-24T02:05:39Z",
+   "prerelease": false,
+   "notes": "NoteDraw 5.1.10"
+  },
+  {
+   "tag": "5.1.9",
+   "name": "5.1.9",
+   "publishedAt": "2026-12-24T01:50:23Z",
+   "prerelease": false,
+   "notes": "NoteDraw 5.1.9"
+  },
+  {
+   "tag": "5.0.4",
+   "name": "5.0.4",
+   "publishedAt": "2026-12-03T12:39:27Z",
+   "prerelease": false,
+   "notes": "## 5.0.4\n\n### 修复：两个魔法棒 / 涂鸦钉在屏幕上不跟笔记滚动\n\n设备实测把原因钉死了 —— 两个按钮都挂在同一篇 markdown 笔记的 `view-actions` 上，\n其中一个属于 `player.bilibili.com__xxx.md` 的 webview 控制器，而那篇笔记早已关闭。\n\n- **iframe 是否算独立绘图表面**：原来只看它是否在 `.markdown-preview-view` 内。\n  笔记里内嵌的播放器可能挂在属性面板或别的容器，仍会被选中，于是给它装了第二个魔法棒，\n  画布也固定在该元素上（涂鸦不跟笔记滚动）。现在改为**看它所属 leaf 的类型**，\n  只有 `webview / web-view / browser / iframe / mobile-webviewer` 才算。\n- **按钮挂到哪里**：`installSurfaceButton` 直接拿 `view-actions` 当宿主，没检查这个\n  工具栏是否属于控制器自己的视图。现在要求 `controller.view.containerEl.contains(actions)`。\n- 另外把按钮安装做成幂等：复用同宿主已有按钮、清掉残留，并在每次\n  `syncWebviewControllers` 前按视图去重。\n\n### 5.0.3（同日）\n上面第一条的初版：排除笔记内容区的 iframe。\n\n505 项测试全过。\n\n**Full Changelog**: https://github.com/arias007/notedraw/compare/5.0.2...5.0.4"
+  },
+  {
+   "tag": "5.0.2",
+   "name": "5.0.2",
+   "publishedAt": "2026-12-03T06:48:16Z",
+   "prerelease": false,
+   "notes": "## 5.0.2\n\n### 修复\n\n- **画笔 / 水彩笔工具无法双指上下滑动**。缩放门槛加在了 `canZoomReadingSurface()`，\n  而平移滚动也走 `setReadingZoom()`（`calculatePinchPanScroll` 就在里面），\n  门槛把滚动一起挡掉了。现在门槛搬到 `canChangeReadingZoom()`：不能缩放时目标锁回\n  当前比例，**平移照常计算**。\n- **重新打开文件后涂鸦整体偏移**。开屏先按实测高度渲染，数据到位后切到存值，\n  `preserveAbsoluteStrokePlacement` 按高度比把 `y` 缩了一遍。分母固定后 `y` 本来就是\n  最终值 —— 现在纵向原样保留，只有横向仍按宽度比例补偿（旋转/分屏确实改变可用宽度）。\n\n### 5.0.1（同日）\n\n- 渲染分母改为**只读绘图文件里的 `documentHeight`**，不再用 DOM 测量 +\n  `estimateStableElementLayoutExtent` 两条来源（两者每次加载差几十像素 → 整体偏移）。\n- `documentHeight` 加进 `normalizeDrawingData` 白名单，否则保存时会被丢掉。\n- 双指缩放只在「选择」工具下生效，其他工具下第二根手指只做滚动与移动画布。\n\n### 5.0.0\n以 4.1.3 为基线重建：恢复选中 / 二次编辑 / 双击防转编辑，只保留 4 项稳定性补丁\n（冻结自动投影、冻结高亮跟随、禁止自动删除、落盘前拒绝毁坏快照）。\n\n501 项测试全过。\n\n**Full Changelog**: https://github.com/arias007/notedraw/compare/5.0.0...5.0.2"
+  },
+  {
+   "tag": "5.0.0",
+   "name": "5.0.0",
+   "publishedAt": "2026-12-03T06:12:07Z",
+   "prerelease": false,
+   "notes": "## 5.0.0\n\n### 以 4.1.3 为基线重建：交互恢复，稳定性保留\n\n4.1.3 是最后一个「选中、就地编辑、双击防转编辑」都正常的版本。之后的每一版都在\n追稳定性时牺牲了其中之一，所以这一版**从 4.1.3 重新出发**，只把稳定性需要的东西加回去。\n\n全部增量就是 4 个补丁，交互路径一行未改：\n\n| 补丁 | 原因 |\n|---|---|\n| 冻结自动投影 | 布局 pass 不许重算笔迹位置 |\n| 冻结文字高亮跟随 | 不再按猜到的行重算几何 |\n| 禁止自动删除笔迹 | 改文字不再删掉涂鸦 |\n| 落盘前拒绝毁坏快照 | 坏测量存不进缓存和磁盘 |\n\n原实现保留为 `...Unfrozen` 方法以备对照。4.1.3 自带测试套件（492 项）原样通过，\n另外 5 项测试锁住这 4 个补丁。\n\n### 为什么重建比继续修更划算\n连续修复几轮后，代码库里积累了一批互相不兼容的坐标改动，每打一个补丁就修好一条路径、\n弄坏另一条。交互代码在 4.1.3 里本来就是对的，从来不需要改 —— 是稳定性改造把它弄坏的。\n\n### 同时合入\n- PR #8（CWE-915 原型键加固）：`recordId` 现在会拒绝 `__proto__` / `constructor` / `prototype`\n  作为记录 id。实测该漏洞在修复前并不可利用（Map 用这些键是安全的，对象展开也不会污染原型），\n  但白名单本身没有成本，作为纵深防御保留。\n\n**Full Changelog**: https://github.com/arias007/notedraw/compare/4.8.6...5.0.0"
+  },
+  {
+   "tag": "4.8.6",
+   "name": "4.8.6",
+   "publishedAt": "2026-12-02T19:35:43Z",
+   "prerelease": false,
+   "notes": "## 4.8.6\n\n### 修复：通过社区审核\n\n上次自动审核在 4.8.5 上失败，两条错误都出自我在 4.8.0 冻结几何时留下的注释：\n\n- `Unexpected undescribed directive comment` —— 一个没有说明文字的 `// eslint-disable-next-line`\n- `Requires 'eslint-enable' directive for 'no-unreachable'` —— `/* eslint-disable */` 没有配对的 enable\n\n**修法是删掉被屏蔽的死代码**（而不是补上说明）：v1 行匹配回退和旧的文字锚点恢复自 4.8.0 冻结以来根本不会执行，\n删掉比屏蔽更干净。\n\n### 同时清理的未使用变量\n写入守卫三件套（`GEOMETRY_WRITE_ALLOWED` / `GEOMETRY_WRITE_LOG` / `withGeometryWrite`）、\n`drawingPathHash` 导入、`blockCaretOffsetFromPoint`、`derived`、`previewVisible`、\n`markdownCandidateSelected`、`draggedClientBounds`。\n\n现在源码里只剩两条**带说明、正确配对**的 `eslint-disable` / `eslint-enable`\n（TypeScript interop 规则）。构建仍然可复现（byte-for-byte）。\n\n604 项测试全过。\n\n**Full Changelog**: https://github.com/arias007/notedraw/compare/4.8.5...4.8.6"
+  },
+  {
+   "tag": "4.8.5",
+   "name": "4.8.5",
+   "publishedAt": "2026-12-02T19:21:23Z",
+   "prerelease": false,
+   "notes": "NoteDraw 4.8.5"
+  },
+  {
+   "tag": "4.3.0",
+   "name": "4.3.0",
+   "publishedAt": "2026-12-02T00:54:23Z",
+   "prerelease": false,
+   "notes": "## 4.3.0\n\n### 修复：涂鸦不再自己变\n\n**移除「段落锚点」** —— 它是第 4 个写位置的机制，自带闭环（锚点→平移→新位置→新锚点），\n是自由笔迹重开后漂移的原因。自由涂鸦现在只有绝对坐标，一个来源。\n\n**移除自动删除** —— 原先文字被改掉时会自动删除对应高亮并写盘，造成「涂鸦自己消失」。\n现在涂鸦失去文字后原地保留，只能由用户手动删除。\n\n**新增保存闸门** —— 几何只有真实用户操作才能落盘。每次提交记录几何指纹，\n非用户操作且会改变几何的写入被直接拒绝，布局 pass 永远无法把重投影结果写进磁盘。\n\n**修复元素投影的比例反推** —— `projectElementPoints` 原用 `anchor.y * documentHeight`\n反推源位置（第二处同样的闭环），改用实测 docX / docY。\n\n配合 4.2.2 的幂等重捕与 4.2.1 的单调画布高度，现在的保证是：\n**投影、重捕、重新打开都是不动点。**\n\n575 项测试全过，新增 6 项专盯「数据不会自己变」。\n\n**Full Changelog**: https://github.com/arias007/notedraw/compare/4.1.3...4.3.0"
+  },
+  {
+   "tag": "4.1.3",
+   "name": "4.1.3",
+   "publishedAt": "2026-10-25T19:55:28Z",
+   "prerelease": false,
+   "notes": "Fixes the three open reports (#5, #6, #7) and cuts the bundle by 34%.\n\nChanges:\n- **#6 floating toolbars off-screen when a sidebar or split is open**: floating controls (toolbar, palette, pen/text panels, selection menu) now mount to `document.body` for both preview and source mode. Obsidian's `.workspace-leaf { contain: strict !important }` makes the leaf a containing block for `position: fixed` children, so window-based coordinates were being offset a second time by the leaf position.\n- **#7 edit-md drag selection did nothing**: pressing still places the cursor, but pointer movement now extends a CodeMirror selection (`posAtCoords` + `dispatch({anchor, head})`) instead of being discarded. Movement under 3px is still treated as a click.\n- **#7 floating format toolbar blocked note text**: placement now prefers the empty gutter beside the note column, then above the block, then below it — it no longer covers the block being edited.\n- **#5 Vim cursor invisible**: the overlay rule that raised children of the drawing shell no longer matches CodeMirror's `.cm-*` nodes, which was breaking the cursor layer's positioning.\n- **bundle size**: the two bundled donation QR images were inlined at full resolution (184 KB + 166 KB) while the settings page renders them at 128px. They are re-encoded at 256px with 8/4 colours and verified decodable with `zbarimg` (identical payloads). `main.js` goes from 1,306,329 to 863,886 bytes (-34%), parse ~3.5 ms -> ~2.1 ms.\n\nTests: 492/492 pass, including the new issue-regression suites (toolbar placement, edit-md drag threshold, floating-control mount target).\n\nAssets below are the three plugin files to drop into `.obsidian/plugins/notedraw/`."
+  },
+  {
+   "tag": "4.1.2",
+   "name": "4.1.2",
+   "publishedAt": "2026-10-25T19:50:37Z",
+   "prerelease": false,
+   "notes": "Floating elements stay where you put them.\n\nRoot cause: `projectCorner()` preferred a Markdown line anchor (`lineToCanvasY`) for positioning and scaled with `documentHeight`/`viewportHeight`. Any reflow — a taller block, a split view, switching reading/source mode, the keyboard opening — therefore dragged elements nobody had touched. Measured on a real note with two elements: pushing the body down 120 px moved them **+111.8 px** and **+143.5 px**; 4.1.2 moves them **0 px**.\n\nChanges:\n- **element layout**: new options `allowLineAnchor`, `sizeFollowsContentWidthOnly`, `absoluteDocumentY`. Floating elements use absolute document coordinates (`corner.y * sourceFrame.documentHeight`) and scale only with the note-column width; document/viewport height no longer participates.\n- **re-anchoring**: text anchors are recomputed only when the note text really changed (FNV hash of the content, not mtime/size — the plugin writes hidden blocks into the note itself) or when the column width moved more than 8%. Once computed, the result is stored as absolute geometry.\n- **transient frames**: `captureElementLayoutForStroke` and `needsLayoutRepair` skip unstable frames (split resize, keyboard animation), so half-applied layouts are never baked into the drawing.\n- **anchors**: normalised anchors keep `docY`/`docWidth`, so a point in the same column stays on its absolute line instead of being rescaled by document height.\n\nTests: 481/481 pass, including the new element-stability suite."
+  },
+  {
+   "tag": "4.1.1",
+   "name": "4.1.1",
+   "publishedAt": "2026-10-25T19:50:36Z",
+   "prerelease": false,
+   "notes": "Restores every drawing tool — 4.1.0 shipped a fatal scope bug.\n\nRoot cause: `selectionFrameVisible()` was defined on `NoteDrawPlugin`, but its only caller is `PreviewDrawingController`, which calls it in the first line of `onPointerDown`. On the controller the method was `undefined`, so each press threw `TypeError: this.selectionFrameVisible is not a function` and nothing drew, selected or typed.\n\nChanges:\n- the method now lives on the controller, where the caller resolves it;\n- `tests/controller-scope.test.mjs` statically parses both classes and fails the build if the controller ever calls a method that only exists on the plugin class (re-verified against the 4.1.0 sources: it reports `selectionFrameVisible`);\n- runtime probe confirms `typeof controller.selectionFrameVisible === \"function\"` and `frameVisible === false` in pen mode on a real device.\n\nEverything from 4.1.0 is unchanged: hashed drawing-file identity, legacy `sourcePath` ownership, rename migration, `*.bak` atomic writes, selection frame only for the selection tool.\n\nTests: 474/474 pass."
+  },
+  {
+   "tag": "4.1.0",
+   "name": "4.1.0",
+   "publishedAt": "2026-10-25T19:50:29Z",
+   "prerelease": false,
+   "notes": "Doodles no longer appear on the wrong note.\n\nRoot cause: drawing files were named by replacing every character outside `[a-zA-Z0-9._/-]` with `_`, so every Chinese/维吾尔 title collapsed to the same run of underscores. In a 1363-note vault that produced 825 unique names, **122 collision groups covering 660 notes**; 118 of the 33 notes that had ink shared just 6 files, so the last writer won and both notes showed the same strokes.\n\nChanges:\n- **drawing-file identity**: file names are now `prefix-<14-char hash>.json` (two 32-bit mixes over the normalised path). Measured on the same vault: 1363 notes -> 1363 unique names, 0 collisions.\n- **legacy files**: still readable, but only when the record's `sourcePath` matches the current note and no hashed file exists; adopted files are copied to the new name (the old file is left untouched).\n- **rename**: `vault.on(\"rename\")` flushes pending saves, moves the drawing file and rewrites `sourcePath` — renaming a note used to drop its ink.\n- **atomic writes**: each save keeps a `*.json.bak` sibling, and deleting a note removes both.\n- **selection frame**: the dashed frame and handles only appear for the selection tool; pressing empty space while the pen is active clears the selection first, then draws.\n\n**Known issue** (fixed in 4.1.1): `selectionFrameVisible()` was added to the wrong class, so every pointer-down threw and no tool responded. Use 4.1.1 or newer.\n\nTests: 474/474 pass, including the new drawing-identity suite."
+  },
+  {
+   "tag": "4.0.6",
+   "name": "4.0.6",
+   "publishedAt": "2026-09-21T22:07:33Z",
+   "prerelease": false,
+   "notes": "Fixes the two instability reports: reading-view doodles drifting and re-settling, and parallel elements jittering when a parallel todo is ticked.\n\nRoot cause: a Markdown block record could bind to the wrong element. Task list items carry a synthesised 0-based `data-line` from the task renderer (the third task in a note reports line 4 while its real source line is 6), so any matching path that trusted a bare line range could hand one element another element's record, and then overwrite that record's identity (text, line range, render kind) with the wrong data. Successive layout passes then disagreed about which span a row should use — which is what the eye sees as jitter, and why the display could look correct for a moment and then break.\n\nChanges:\n- **markdown block records**: duplicate detection is now bucketed by line range AND hint compatibility, so two distinct blocks that happen to share a range are no longer folded into one; merging overlapping hints keeps the tightest range instead of unioning it.\n- **identity trust model**: only a confident match may rewrite a record's text or line metadata; task items are never matched by the bare line-range fallback; new records adopt the live inline span instead of defaulting to full width; render kind is derived from the element type so a stale kind is cleared; list reconciliation no longer demands an exact count match.\n- **tests**: 467/467 pass, including the new identity-trust (14 cases) and parallel-stability (6 cases) suites.\n\nSame base as 4.0.2 (3.9.7 source with the minified UTF-8 build); the 3.9.9/3.9.10 C1/C2 projection-gate and C3 hit-selection changes are still intentionally not included."
+  },
+  {
+   "tag": "3.9.9",
+   "name": "3.9.9",
+   "publishedAt": "2026-09-21T19:30:26Z",
+   "prerelease": false,
+   "notes": "- 修复部分元素选中后不出现选择框（再点一次才能编辑）的问题\n- 修复 Markdown 同步等待标志滞留导致后续选择框全部失效\n- 修复撤销/重做后索引越界造成的幽灵选中\n- 发布资产补全：main.js + manifest.json + versions.json 三件套\n- SHA-256 (main.js): 54a799c3d53e22c54efa096b65e1dc9aba18ade26482a86eee41d3a567a39b7f"
+  },
+  {
+   "tag": "4.0.2",
+   "name": "4.0.2",
+   "publishedAt": "2026-09-21T12:16:09Z",
+   "prerelease": false,
+   "notes": "Stable release chosen after A/B testing: 3.9.7 source with only the minified UTF-8 build (no C1/C2 projection gate/C3 hit-selection changes). No reading-view doodle drift on overlapping floating doodles."
+  },
+  {
+   "tag": "4.0.1",
+   "name": "4.0.1",
+   "publishedAt": "2026-09-21T11:15:47Z",
+   "prerelease": false,
+   "notes": "- 并列待办勾选完成后自动恢复并列布局：勾选时渲染器替换节点导致并列行塌陷的，现在由恢复阶梯在检测到塌陷的当拍直接借用魔法棒关闭路径（全量阅读重置：等稳定布局→修复分区→重新应用并列样式），不再需要手动开关魔法棒；一次点击只触发一次恢复\n- 其余与 4.0.0 一致（3.9.8 内容减 C3 命中选中改动）\n- SHA-256 (main.js): 4c13fa5bbdf11caf144c341b841cfc5d3ecb8155c6701625b980899a3228c0c2"
+  },
+  {
+   "tag": "4.0.0",
+   "name": "4.0.0",
+   "publishedAt": "2026-09-21T10:31:05Z",
+   "prerelease": false,
+   "notes": "- 基于 3.9.8 构建，但移除 C3 命中选中改动：findStrokeAt 的 padding/fringe 命中逻辑与 clientPointInRect 的 padding 参数（该改动疑似与阅读视图悬浮涂鸦漂移相关，暂缓）\n- 保留 3.9.8 其余全部内容：视图切换投影闸门、拖拽期并列行 identity 保留、块组模板 base 与 span 保留、esbuild minify + UTF-8（bundle 1.30MB）\n- SHA-256 (main.js): 17693cf13af7ebbe3352c024235efa71159636fe284c83c239ee28f3cd91e489"
+  },
+  {
+   "tag": "3.9.8",
+   "name": "3.9.8",
+   "publishedAt": "2026-09-20T15:26:44Z",
+   "prerelease": false,
+   "notes": "- 稳定视图转换时的涂鸦几何：转换/进出编辑期间锁定权威布局，转换结束后一次性重投影，消除涂鸦乱飘\n- 修复阅读视图并列元素（如并列待办）操作时并列关系短暂失效乱闪\n- 修复部分元素无法选中：嵌入/富文本命中加入容差，边缘笔画命中不再抢走文字/嵌入元素的点击\n- 体积与启动优化：esbuild minify + UTF-8，1.96MB → 1.30MB（代码部分约 -44%），加快 Obsidian 启动解析\n- SHA-256: 66bddcd273dd1d3042192f177f65903b462c75b482673a5c311782a0bbe13004"
+  },
+  {
+   "tag": "3.9.7",
+   "name": "3.9.7",
+   "publishedAt": "2026-09-12T20:11:03Z",
+   "prerelease": false,
+   "notes": "3.9.7"
+  },
+  {
+   "tag": "3.9.6",
+   "name": "3.9.6",
+   "publishedAt": "2026-09-12T09:52:01Z",
+   "prerelease": false,
+   "notes": "3.9.6"
+  },
+  {
+   "tag": "3.9.5",
+   "name": "3.9.5",
+   "publishedAt": "2026-09-12T09:22:18Z",
+   "prerelease": false,
+   "notes": "3.9.5"
+  },
+  {
+   "tag": "3.9.4",
+   "name": "3.9.4",
+   "publishedAt": "2026-09-12T08:51:31Z",
+   "prerelease": false,
+   "notes": "3.9.4"
+  },
+  {
+   "tag": "3.9.1",
+   "name": "3.9.1",
+   "publishedAt": "2026-09-12T05:54:36Z",
+   "prerelease": false,
+   "notes": "3.9.1"
+  },
+  {
+   "tag": "3.9.0",
+   "name": "3.9.0",
+   "publishedAt": "2026-09-12T05:17:28Z",
+   "prerelease": false,
+   "notes": "3.9.0"
+  },
+  {
+   "tag": "3.8.9",
+   "name": "3.8.9",
+   "publishedAt": "2026-09-11T18:08:18Z",
+   "prerelease": false,
+   "notes": "3.8.9"
+  },
+  {
+   "tag": "3.8.8",
+   "name": "3.8.8",
+   "publishedAt": "2026-09-11T16:38:10Z",
+   "prerelease": false,
+   "notes": "3.8.8"
+  },
+  {
+   "tag": "3.8.7",
+   "name": "3.8.7",
+   "publishedAt": "2026-09-11T16:16:33Z",
+   "prerelease": false,
+   "notes": "3.8.7"
+  },
+  {
+   "tag": "3.8.6",
+   "name": "3.8.6",
+   "publishedAt": "2026-09-11T15:22:04Z",
+   "prerelease": false,
+   "notes": "3.8.6"
+  },
+  {
+   "tag": "3.8.5",
+   "name": "3.8.5",
+   "publishedAt": "2026-09-11T14:17:28Z",
+   "prerelease": false,
+   "notes": "3.8.5"
+  },
+  {
+   "tag": "3.8.3",
+   "name": "3.8.3",
+   "publishedAt": "2026-09-11T14:05:22Z",
+   "prerelease": false,
+   "notes": "3.8.3"
+  },
+  {
+   "tag": "3.8.2",
+   "name": "3.8.2",
+   "publishedAt": "2026-09-11T12:58:22Z",
+   "prerelease": false,
+   "notes": "3.8.2"
+  },
+  {
+   "tag": "3.8.0",
+   "name": "3.8.0",
+   "publishedAt": "2026-09-09T12:27:46Z",
+   "prerelease": false,
+   "notes": "修复 Ctrl +/- 缩放后的残余小幅返祖：缩放稳定窗口内锁定响应式投影，异步 Markdown/ResizeObserver 回调只确认最终布局签名，避免旧锚点将笔画拉回缩放前位置。\n\n同时保留 3.7.x 的并列布局、Undo/Redo 延迟和文档修复。"
+  },
+  {
+   "tag": "3.7.10",
+   "name": "3.7.10",
+   "publishedAt": "2026-09-09T08:28:45Z",
+   "prerelease": false,
+   "notes": "Hardens the 3.7.9 fixes for GitHub issues #2 and #3 and keeps the #4 contribution docs.\\n\\n- #2: during Ctrl+/- viewport zoom, suppress responsive projection and stale absolute-placement compensation while still measuring the canvas size, keeping marks aligned with Markdown at the final scale.\\n- #3: retain immediate live history application, cached Markdown reads, frame-batched refreshes, and serialized undo/redo navigation.\\n- #4: retain CONTRIBUTING.md and docs/architecture.md.\\n\\nValidation: 418 tests passed; build, syntax check, and diff check passed."
+  },
+  {
+   "tag": "3.7.9",
+   "name": "3.7.9",
+   "publishedAt": "2026-09-09T08:13:15Z",
+   "prerelease": false,
+   "notes": "Fixes GitHub issues #2 and #3 and completes #4.\\n\\n- #2: preserve NoteDraw-to-Markdown alignment during Obsidian Ctrl+/- viewport zoom and skip stale absolute-placement compensation during the resize burst.\\n- #3: apply drawing history immediately, use cached Markdown reads, batch post-history refreshes on the next animation frame, and serialize rapid undo/redo navigation.\\n- #4: add CONTRIBUTING.md and docs/architecture.md with project structure, coordinate contracts, development, testing, and release guidance.\\n\\nValidation: 418 tests passed; build, syntax check, and diff check passed."
+  },
+  {
+   "tag": "3.7.8",
+   "name": "3.7.8",
+   "publishedAt": "2026-09-09T07:23:23Z",
+   "prerelease": false,
+   "notes": "3.7.8"
+  },
+  {
+   "tag": "3.7.7",
+   "name": "3.7.7",
+   "publishedAt": "2026-08-29T22:09:01Z",
+   "prerelease": false,
+   "notes": "3.7.7"
+  },
+  {
+   "tag": "3.7.2",
+   "name": "3.7.2",
+   "publishedAt": "2026-08-27T03:21:58Z",
+   "prerelease": false,
+   "notes": "3.7.2"
+  },
+  {
+   "tag": "3.7.0",
+   "name": "3.7.0",
+   "publishedAt": "2026-08-23T10:25:22Z",
+   "prerelease": false,
+   "notes": "3.7.0"
+  },
+  {
+   "tag": "3.6.33",
+   "name": "3.6.33",
+   "publishedAt": "2026-08-23T09:08:17Z",
+   "prerelease": false,
+   "notes": "3.6.33"
+  },
+  {
+   "tag": "3.6.31",
+   "name": "3.6.31",
+   "publishedAt": "2026-08-23T08:44:14Z",
+   "prerelease": false,
+   "notes": "3.6.31"
+  },
+  {
+   "tag": "3.6.30",
+   "name": "3.6.30",
+   "publishedAt": "2026-08-23T08:36:31Z",
+   "prerelease": false,
+   "notes": "3.6.30"
+  },
+  {
+   "tag": "3.6.29",
+   "name": "3.6.29",
+   "publishedAt": "2026-08-23T07:09:31Z",
+   "prerelease": false,
+   "notes": "3.6.29"
+  },
+  {
+   "tag": "3.6.28",
+   "name": "3.6.28",
+   "publishedAt": "2026-08-23T03:12:26Z",
+   "prerelease": false,
+   "notes": "3.6.28"
+  },
+  {
+   "tag": "3.6.27",
+   "name": "3.6.27",
+   "publishedAt": "2026-08-20T10:10:25Z",
+   "prerelease": false,
+   "notes": "3.6.27"
+  },
+  {
+   "tag": "3.6.26",
+   "name": "3.6.26",
+   "publishedAt": "2026-08-19T19:47:11Z",
+   "prerelease": false,
+   "notes": "3.6.26"
+  },
+  {
+   "tag": "3.6.22",
+   "name": "3.6.22",
+   "publishedAt": "2026-08-19T15:44:22Z",
+   "prerelease": false,
+   "notes": "3.6.22"
+  },
+  {
+   "tag": "3.6.21",
+   "name": "3.6.21",
+   "publishedAt": "2026-08-19T09:55:08Z",
+   "prerelease": false,
+   "notes": "3.6.21"
+  },
+  {
+   "tag": "3.6.20",
+   "name": "3.6.20",
+   "publishedAt": "2026-08-19T08:56:43Z",
+   "prerelease": false,
+   "notes": "- Stabilize side-by-side drag preview and preserve one shared width allocation through release.\n- Improve independent horizontal movement and floating Markdown dragging.\n- Add selectable connector endpoints that can reconnect to another frame or free position.\n- Move adjacent frame boundaries left to keep task controls visible."
+  },
+  {
+   "tag": "3.6.19",
+   "name": "3.6.19",
+   "publishedAt": "2026-08-19T08:21:07Z",
+   "prerelease": false,
+   "notes": "3.6.19"
+  },
+  {
+   "tag": "3.6.17",
+   "name": "3.6.17",
+   "publishedAt": "2026-08-19T04:09:08Z",
+   "prerelease": false,
+   "notes": "3.6.17"
+  },
+  {
+   "tag": "3.6.15",
+   "name": "3.6.15",
+   "publishedAt": "2026-08-18T15:20:31Z",
+   "prerelease": false,
+   "notes": "3.6.15"
+  },
+  {
+   "tag": "3.6.12",
+   "name": "3.6.12",
+   "publishedAt": "2026-08-18T08:17:37Z",
+   "prerelease": false,
+   "notes": "3.6.12"
+  },
+  {
+   "tag": "3.6.11",
+   "name": "3.6.11",
+   "publishedAt": "2026-08-18T07:52:12Z",
+   "prerelease": false,
+   "notes": "3.6.11"
+  },
+  {
+   "tag": "3.6.4",
+   "name": "3.6.4",
+   "publishedAt": "2026-08-17T20:27:26Z",
+   "prerelease": false,
+   "notes": "3.6.4"
+  },
+  {
+   "tag": "3.6.3",
+   "name": "3.6.3",
+   "publishedAt": "2026-08-17T15:57:16Z",
+   "prerelease": false,
+   "notes": "3.6.3"
+  },
+  {
+   "tag": "3.6.0",
+   "name": "3.6.0",
+   "publishedAt": "2026-08-17T09:49:17Z",
+   "prerelease": false,
+   "notes": "3.6.0"
+  },
+  {
+   "tag": "3.5.47",
+   "name": "3.5.47",
+   "publishedAt": "2026-08-17T09:25:41Z",
+   "prerelease": false,
+   "notes": "3.5.47"
+  },
+  {
+   "tag": "3.5.46",
+   "name": "3.5.46",
+   "publishedAt": "2026-08-17T09:01:11Z",
+   "prerelease": false,
+   "notes": "3.5.46"
+  },
+  {
+   "tag": "3.5.45",
+   "name": "3.5.45",
+   "publishedAt": "2026-08-17T08:30:01Z",
+   "prerelease": false,
+   "notes": "3.5.45"
+  },
+  {
+   "tag": "3.5.44",
+   "name": "3.5.44",
+   "publishedAt": "2026-08-17T04:24:32Z",
+   "prerelease": false,
+   "notes": "3.5.44"
+  },
+  {
+   "tag": "3.5.43",
+   "name": "3.5.43",
+   "publishedAt": "2026-08-17T01:52:07Z",
+   "prerelease": false,
+   "notes": "3.5.43"
+  },
+  {
+   "tag": "3.5.38",
+   "name": "3.5.38",
+   "publishedAt": "2026-08-16T23:37:03Z",
+   "prerelease": false,
+   "notes": "3.5.38"
+  },
+  {
+   "tag": "3.5.37",
+   "name": "3.5.37",
+   "publishedAt": "2026-08-16T22:03:11Z",
+   "prerelease": false,
+   "notes": "3.5.37"
+  },
+  {
+   "tag": "3.5.34",
+   "name": "3.5.34",
+   "publishedAt": "2026-08-16T15:09:19Z",
+   "prerelease": false,
+   "notes": "3.5.34"
+  },
+  {
+   "tag": "3.5.33",
+   "name": "3.5.33",
+   "publishedAt": "2026-08-16T14:43:34Z",
+   "prerelease": false,
+   "notes": "3.5.33"
+  },
+  {
+   "tag": "3.5.32",
+   "name": "3.5.32",
+   "publishedAt": "2026-08-16T14:05:36Z",
+   "prerelease": false,
+   "notes": "3.5.32"
+  },
+  {
+   "tag": "3.5.31",
+   "name": "3.5.31",
+   "publishedAt": "2026-08-16T13:59:45Z",
+   "prerelease": false,
+   "notes": "3.5.31"
+  },
+  {
+   "tag": "3.5.30",
+   "name": "3.5.30",
+   "publishedAt": "2026-08-16T12:25:52Z",
+   "prerelease": false,
+   "notes": "3.5.30"
+  },
+  {
+   "tag": "3.5.29",
+   "name": "3.5.29",
+   "publishedAt": "2026-08-16T10:22:06Z",
+   "prerelease": false,
+   "notes": "3.5.29"
+  },
+  {
+   "tag": "3.5.28",
+   "name": "3.5.28",
+   "publishedAt": "2026-08-16T05:47:18Z",
+   "prerelease": false,
+   "notes": "3.5.28"
+  },
+  {
+   "tag": "3.5.27",
+   "name": "3.5.27",
+   "publishedAt": "2026-08-16T04:36:53Z",
+   "prerelease": false,
+   "notes": "3.5.27"
+  },
+  {
+   "tag": "3.5.26",
+   "name": "3.5.26",
+   "publishedAt": "2026-08-16T02:36:52Z",
+   "prerelease": false,
+   "notes": "3.5.26"
+  },
+  {
+   "tag": "3.5.22",
+   "name": "3.5.22",
+   "publishedAt": "2026-08-15T22:38:35Z",
+   "prerelease": false,
+   "notes": "3.5.22"
+  },
+  {
+   "tag": "3.5.21",
+   "name": "3.5.21",
+   "publishedAt": "2026-08-15T22:21:49Z",
+   "prerelease": false,
+   "notes": "3.5.21"
+  },
+  {
+   "tag": "3.5.20",
+   "name": "3.5.20",
+   "publishedAt": "2026-08-15T17:48:50Z",
+   "prerelease": false,
+   "notes": "3.5.20"
+  },
+  {
+   "tag": "3.5.15",
+   "name": "3.5.15",
+   "publishedAt": "2026-08-15T15:54:48Z",
+   "prerelease": false,
+   "notes": "3.5.15"
+  },
+  {
+   "tag": "3.5.14",
+   "name": "3.5.14",
+   "publishedAt": "2026-08-15T13:52:14Z",
+   "prerelease": false,
+   "notes": "3.5.14"
+  },
+  {
+   "tag": "3.5.13",
+   "name": "3.5.13",
+   "publishedAt": "2026-08-15T10:49:43Z",
+   "prerelease": false,
+   "notes": "3.5.13"
+  },
+  {
+   "tag": "3.5.12",
+   "name": "3.5.12",
+   "publishedAt": "2026-08-15T08:42:30Z",
+   "prerelease": false,
+   "notes": "3.5.12"
+  },
+  {
+   "tag": "3.5.11",
+   "name": "3.5.11",
+   "publishedAt": "2026-08-15T08:07:31Z",
+   "prerelease": false,
+   "notes": "3.5.11"
+  },
+  {
+   "tag": "3.5.10",
+   "name": "3.5.10",
+   "publishedAt": "2026-08-15T07:23:14Z",
+   "prerelease": false,
+   "notes": "3.5.10"
+  },
+  {
+   "tag": "3.5.9",
+   "name": "3.5.9",
+   "publishedAt": "2026-08-15T07:03:15Z",
+   "prerelease": false,
+   "notes": "3.5.9"
+  },
+  {
+   "tag": "3.5.8",
+   "name": "3.5.8",
+   "publishedAt": "2026-08-15T04:23:46Z",
+   "prerelease": false,
+   "notes": "3.5.8"
+  },
+  {
+   "tag": "3.5.7",
+   "name": "3.5.7",
+   "publishedAt": "2026-08-15T04:05:56Z",
+   "prerelease": false,
+   "notes": "3.5.7"
+  },
+  {
+   "tag": "3.5.6",
+   "name": "3.5.6",
+   "publishedAt": "2026-08-15T03:43:35Z",
+   "prerelease": false,
+   "notes": "3.5.6"
+  },
+  {
+   "tag": "3.5.5",
+   "name": "3.5.5",
+   "publishedAt": "2026-08-15T00:45:07Z",
+   "prerelease": false,
+   "notes": "3.5.5"
+  },
+  {
+   "tag": "3.5.4",
+   "name": "3.5.4",
+   "publishedAt": "2026-08-15T00:07:51Z",
+   "prerelease": false,
+   "notes": "3.5.4"
+  },
+  {
+   "tag": "3.5.3",
+   "name": "NoteDraw 3.5.3",
+   "publishedAt": "2026-08-14T23:06:49Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.5.3\n\n基于 3.1.34 稳定代码线发布的版本号升级版。"
+  },
+  {
+   "tag": "3.5.1",
+   "name": "NoteDraw 3.5.1",
+   "publishedAt": "2026-08-14T14:55:03Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.5.1\n\n本轮拖动体验修复汇总：\n- 并排/竖排拖动预览实时跟手、不闪烁：拖动期间就地增量移动元素，不再先还原回原点再重放。\n- 放手提交=预览位置（所见即所得），不再放手后再变。\n- 并排捕获带加宽、进入后更惰性（不易退出）。\n- 拖回原位不再累积空白区域（no-op 检测 + 源码行兜底）。\n- 双击选中框右下角恢复最适合大小（整行宽+最小高度）。\n- 选择框能完整包住标题/待办复选框（含并列项）。"
+  },
+  {
+   "tag": "3.4.100",
+   "name": "NoteDraw 3.4.100",
+   "publishedAt": "2026-08-14T07:56:29Z",
+   "prerelease": false,
+   "notes": "修复：\n- 移除并排防抖滞后：此前防抖让预览落后于指针，停止时追补触发闪、放手提交了旧位置（预览/放手不一致、并列与竖排互串）。现在立即增量应用，无滞后。\n- 滞回改用冻结矩形判定：静止指针落点确定，不再抖动切换 → 无振荡无闪，预览实时跟手。\n- 拖回原位 no-op 检测加源码行兜底（容忍空行/元素类型差异），可靠判为无操作 → 不再累积空白区域。"
+  },
+  {
+   "tag": "3.4.99",
+   "name": "3.4.99",
+   "publishedAt": "2026-08-14T07:00:35Z",
+   "prerelease": false,
+   "notes": "3.4.99"
+  },
+  {
+   "tag": "3.4.98",
+   "name": "NoteDraw 3.4.98",
+   "publishedAt": "2026-08-14T04:55:22Z",
+   "prerelease": false,
+   "notes": "修复并排预览缓慢闪跳：\n- 并排区域内落点切换加防抖：落点不稳定（并排行↔下一行交替）期间保持上一个稳定位置，不再每次切换都重建 → 不再缓慢闪。\n- 切换需连续稳定 250ms 且距上次重建 ≥400ms 才提交；竖排进入并排仍即时生效（无延迟）。\n- 放手时强制应用最终落点，提交位置与指针一致。"
+  },
+  {
+   "tag": "3.4.97",
+   "name": "NoteDraw 3.4.97",
+   "publishedAt": "2026-08-14T04:38:19Z",
+   "prerelease": false,
+   "notes": "修复并排适配：\n- 并排捕获带加宽：指针只需接近块的纵向范围（0.85×高，28-72px），边缘排除区缩小，小块也容易触发。\n- 右移触发阈值 0.5→0.45，最小列宽要求放宽（180/32→160/28），窄窗格/密集行也能并排。\n- 进入并排后更惰性：保持带加大到 max(48, 1.1×高)，指针左移不再退出并排，只有明显离开捕获带才回到竖排。"
+  },
+  {
+   "tag": "3.4.96",
+   "name": "NoteDraw 3.4.96",
+   "publishedAt": "2026-08-14T04:28:17Z",
+   "prerelease": false,
+   "notes": "修复并排预览疯狂闪跳：\n- 根因：指针移动每帧给被拖块设置原始位移的 CSS translate，但 NoteFlow 预览已把块移入目标网格，transform 叠在新位置之上 → 元素在原位置与目标位置间疯狂闪。\n- 现在只有悬浮块用 translate 跟手；流内块在 NoteFlow 拖动期间 translate 恒为 0。\n- 滞回候选刷新失败时回退到已存候选，避免瞬时几何缺失触发每帧重建循环。"
+  },
+  {
+   "tag": "3.4.95",
+   "name": "NoteDraw 3.4.95",
+   "publishedAt": "2026-08-14T04:14:58Z",
+   "prerelease": false,
+   "notes": "新功能与修复：\n- 双击选中框右下角 → 恢复最适合大小：md 块回到整行宽(span 12)+自然最小高度，悬浮块回流入行，并列变回单列；多选框同样适用。\n- 选择框左端修复：现在能包住待办复选框、左缘标题/标记等；并列成员也全部包住（映射失效时回退到 DOM 查找）。"
+  },
+  {
+   "tag": "3.4.94",
+   "name": "NoteDraw 3.4.94",
+   "publishedAt": "2026-08-14T04:06:27Z",
+   "prerelease": false,
+   "notes": "修复：\n- 拖回原位=真正无操作：不再重写源码、不再把块的 span 重置为 12，并排行不再被拆散，不再出现空隙/不紧凑；预览与放手状态一致（不再出现预览竖排、放开变并列）。\n- 并排模式粘滞：进入并排后，指针仍在目标捕获带内就保持并排，不再因指针偏左而闪回竖排；只有明确离开才退出。"
+  },
+  {
+   "tag": "3.4.93",
+   "name": "NoteDraw 3.4.93",
+   "publishedAt": "2026-08-14T03:43:59Z",
+   "prerelease": false,
+   "notes": "修复：\n- 拖回原位不再出现空隙，反复拖放不再一次多一个空隙（提交布局以干净基线重算预留）。\n- 拖动排序预览更稳定：垂直拖动加入滞回，停在两个相邻块之间不再来回闪动。\n- 拖动时用紫色框（实线+浅填充）区分被拖元素；蓝色指示条与蓝色目标高亮已彻底关闭。\n- Obsidian 卡顿修复：拖动期间跳过 MutationObserver 的重型同步、普通变更合并为一次防抖处理、embed 修复单次限量、拖动帧 drop 缓存。"
+  },
+  {
+   "tag": "3.4.92",
+   "name": "NoteDraw 3.4.92",
+   "publishedAt": "2026-08-14T03:15:12Z",
+   "prerelease": false,
+   "notes": "修复三处拖动问题：\n- 并排（side-by-side）拖动预览不再闪烁：只有真正切换目标/模式时才全量重建预览 DOM，跨行中点移动指针不再触发整页闪动。\n- 拖动后元素不再消失：提交后 250/900/2200ms 多级复查，Obsidian 异步重建完成后仍缺块则强制重渲染 section 并刷新块标注。\n- 所见即所得：预览预留空隙与提交布局完全一致（同一 CSS 属性 + 同一 gap），放手后不再出现空隙变大的上下偏差。"
+  },
+  {
+   "tag": "3.4.91",
+   "name": "NoteDraw 3.4.91",
+   "publishedAt": "2026-08-14T01:11:13Z",
+   "prerelease": false,
+   "notes": "fix: stable drag preview, WYSIWYG placement, stronger missing-element repair\n\n- Drag preview only restores/rebuilds when the placement intent changes (no per-frame flicker back to the original spot).\n- Reservation gap 12 -> 6 to match the markdown grid: the preview gap now equals the committed gap (WYSIWYG).\n- Side-by-side drag threshold unified to 0.5 in the NoteFlow path too.\n- Widespread detached sections after a move commit are force re-rendered so blocks never vanish."
+  },
+  {
+   "tag": "3.4.90",
+   "name": "NoteDraw 3.4.90",
+   "publishedAt": "2026-08-14T00:57:39Z",
+   "prerelease": false,
+   "notes": "fix: generic embed/wikilink repair + drag source-edit guard\n\n- repairUnloadedEmbeds renders unhydrated markdown embeds (stale detached span after plugin reload / tab restore) generically across notes.\n- repairUnrenderedWikilinks converts leftover raw [[path|alias]] text into internal links.\n- scheduleEmbedRepair runs 1.2s after mount / markdown mutations (skipped while dragging); cleared on destroy.\n- reorderTextBlocks refuses moves with out-of-bounds source ranges or invalid insertion points, so stale Obsidian incremental render can never truncate the note file.\n- Side-by-side drag threshold 0.6 -> 0.5 with wider hysteresis for stabler inline placement."
+  },
+  {
+   "tag": "3.4.89",
+   "name": "NoteDraw 3.4.89",
+   "publishedAt": "2026-08-14T00:27:37Z",
+   "prerelease": false,
+   "notes": "fix: drag stability, side-by-side alignment, selection frame visibility\n\n- Blue drop-indicator bar removed (element follows pointer + target box-shadow highlight).\n- Side-by-side headings now share the same baseline (normalized heading margin in packed grid items).\n- Side-by-side drag threshold loosened (0.82->0.6) with hysteresis so inline placement holds instead of flickering to vertical.\n- Main drawing canvas always visible when the shell has one, so the purple selection frame shows and follows dragged elements.\n- Stalled Obsidian sections are repaired after a markdown move commit so moved blocks never vanish."
+  },
+  {
+   "tag": "3.4.88",
+   "name": "NoteDraw 3.4.88",
+   "publishedAt": "2026-08-14T00:10:05Z",
+   "prerelease": false,
+   "notes": "fix: keep selection frame flush with elements and tangent to neighbours\n\n- Task-checkbox expansion is clamped inside the element bounds (checkbox sits in the list-marker zone left of the li; unchecked expansion pushed the frame 28px outside and overlapped neighbours).\n- Selection frame padding shrinks to half the gap to the nearest sibling block (NoteFlow grid gap is 6px; fixed 8px padding made adjacent blocks' frames overlap). Applied to selection, drag and resize."
+  },
+  {
+   "tag": "3.4.87",
+   "name": "NoteDraw 3.4.87",
+   "publishedAt": "2026-08-13T22:14:51Z",
+   "prerelease": false,
+   "notes": "fix: restore embedded content and heading collapse after re-render\n\n- Rebuilt from official 3.4.86 source (local modified build skipped embeds and broke heading collapse).\n- isMarkdownContentMutation now ignores embed-internal mutations so Obsidian's async embed render queue is never interrupted.\n- Re-injects heading-collapse-indicator arrows when Obsidian's incremental re-render drops them; click collapses/expands via section.headingCollapsed.\n- Diary embeds should use wikilink syntax (![[...]]) instead of image syntax (![...](...md)), which Obsidian stops re-loading after re-render."
+  },
+  {
+   "tag": "3.4.86",
+   "name": "NoteDraw 3.4.86",
+   "publishedAt": "2026-08-13T20:35:01Z",
+   "prerelease": false,
+   "notes": "## NoteDraw 3.4.86\n\n### 修复：NoteFlow 拖拽重排产生大量空白换行\n\n**问题**：在 NoteFlow 布局中拖拽 markdown 块（如任务卡片）时，`reorderTextBlock` / `reorderTextBlocks` 移动块只清理行尾空格、不清空行，每次拖拽都在原位置和插入点累积空行。多次拖拽后文件出现大量空白换行，NoteDraw 布局把空行解析为空白块，挤乱布局并导致嵌入内容（`![]()` 嵌入）被挤出视口。\n\n**修复**：新增 `collapseRunawayBlankLines`——删除移动块后折叠代码围栏外的连续空行（保留 1 个空行分隔），并同步修正插入点偏移。\n\n### 变更\n- 3.4.85：空行累积修复（`collapseRunawayBlankLines`）\n- 3.4.86：正式发布（含 versions.json 兼容 1.5.0+）\n\n### 安装\n- Obsidian 社区插件安装或 BRAT 均可\n- 支持 Obsidian 1.5.0 及以上"
+  },
+  {
+   "tag": "3.4.84",
+   "name": "3.4.84",
+   "publishedAt": "2026-08-13T19:44:39Z",
+   "prerelease": false,
+   "notes": "3.4.84"
+  },
+  {
+   "tag": "3.4.83",
+   "name": "3.4.83",
+   "publishedAt": "2026-08-13T19:08:43Z",
+   "prerelease": false,
+   "notes": "3.4.83"
+  },
+  {
+   "tag": "3.4.76",
+   "name": "3.4.76",
+   "publishedAt": "2026-08-13T12:15:19Z",
+   "prerelease": false,
+   "notes": "3.4.76"
+  },
+  {
+   "tag": "3.4.75",
+   "name": "3.4.75",
+   "publishedAt": "2026-08-13T11:16:04Z",
+   "prerelease": false,
+   "notes": "3.4.75"
+  },
+  {
+   "tag": "3.4.74",
+   "name": "3.4.74",
+   "publishedAt": "2026-08-13T10:53:18Z",
+   "prerelease": false,
+   "notes": "3.4.74"
+  },
+  {
+   "tag": "3.4.73",
+   "name": "3.4.73",
+   "publishedAt": "2026-08-13T07:09:55Z",
+   "prerelease": false,
+   "notes": "3.4.73"
+  },
+  {
+   "tag": "3.4.72",
+   "name": "3.4.72",
+   "publishedAt": "2026-08-13T06:34:00Z",
+   "prerelease": false,
+   "notes": "3.4.72"
+  },
+  {
+   "tag": "3.4.71",
+   "name": "3.4.71",
+   "publishedAt": "2026-08-13T04:26:35Z",
+   "prerelease": false,
+   "notes": "3.4.71"
+  },
+  {
+   "tag": "3.4.70",
+   "name": "NoteDraw 3.4.70",
+   "publishedAt": "2026-08-13T03:42:22Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.70 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.69",
+   "name": "NoteDraw 3.4.69",
+   "publishedAt": "2026-08-13T01:59:34Z",
+   "prerelease": false,
+   "notes": "Fixes in NoteDraw 3.4.69:\n\n- Paragraph text and inline links now participate in drag placement preview.\n- Side-by-side drag previews keep a stable semantic slot and no longer flicker on pointer jitter.\n- NoteFlow resizing remeasures and pushes surrounding content once per animation frame.\n- Saved side-by-side Markdown layout remains applied after leaving the NoteDraw tool.\n\nRelease assets are built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.67",
+   "name": "NoteDraw 3.4.67",
+   "publishedAt": "2026-08-12T13:46:10Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.67 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.66",
+   "name": "NoteDraw 3.4.66",
+   "publishedAt": "2026-08-12T13:22:53Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.66 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.65",
+   "name": "NoteDraw 3.4.65",
+   "publishedAt": "2026-08-12T11:46:48Z",
+   "prerelease": false,
+   "notes": "- Selection frames follow live element bounds.\\n- Drag preview remains visible without a second blue drop marker.\\n- Markdown block identity survives rendered text edits.\\n- Source Markdown editing includes a CodeMirror-backed formatting toolbar.\\n- Tests: 310 passing."
+  },
+  {
+   "tag": "3.4.64",
+   "name": "NoteDraw 3.4.64",
+   "publishedAt": "2026-08-12T09:33:31Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.64 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.63",
+   "name": "NoteDraw 3.4.63",
+   "publishedAt": "2026-08-12T05:57:11Z",
+   "prerelease": false,
+   "notes": "Adds adaptive same-row NoteFlow sizing, shrinks newly inserted inline drawing elements when necessary, and makes heading-adjacent Markdown insertion preview displace downstream content before release."
+  },
+  {
+   "tag": "3.4.62",
+   "name": "NoteDraw 3.4.62",
+   "publishedAt": "2026-08-12T05:21:33Z",
+   "prerelease": false,
+   "notes": "Improves NoteFlow drag preview stability so Markdown order, wrapping, reservations, and final placement remain aligned through drop settlement."
+  },
+  {
+   "tag": "3.4.61",
+   "name": "NoteDraw 3.4.61",
+   "publishedAt": "2026-08-12T00:11:24Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.61 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.56",
+   "name": "NoteDraw 3.4.56",
+   "publishedAt": "2026-08-11T23:36:20Z",
+   "prerelease": false,
+   "notes": "选择框改良：紫色主题、细腻密集虚线、左端完整显示、四角小方框保持在角上"
+  },
+  {
+   "tag": "3.4.55",
+   "name": "3.4.55",
+   "publishedAt": "2026-08-11T01:41:19Z",
+   "prerelease": false,
+   "notes": "## What's new in 3.4.55\n\n- Restore editing of embedded/transcluded content in Edit view with the Edit MD tool (descend into embed surfaces when the matched block wraps a `![[note]]`).\n- Enable selecting and editing embedded content in Reading view (embedded controllers can now participate in markdown-block selection).\n- Anchor hand-drawn NoteFlow elements below tall blocks (headings, callouts) to the block's *after* side so multiple elements on the same row pack side-by-side for ALL markdown block types, not just short paragraphs.\n\n### 3.4.53-3.4.54 recap\n- One NoteFlow row can hold multiple elements side-by-side (horizontal packing with wrap).\n- Stabilized NoteFlow blockers, mixed Markdown rows, and compact frames after drag."
+  },
+  {
+   "tag": "3.4.54",
+   "name": "NoteDraw 3.4.54",
+   "publishedAt": "2026-08-10T12:47:17Z",
+   "prerelease": false,
+   "notes": "修复 NoteFlow 移动后产生大片空白的问题。\\n\\n- 插入元素之间允许重叠，不再在放手后的二次整理中互相推开。\\n- Markdown 块之间继续保持互斥。\\n- Markdown 块与插入元素继续保持互斥。\\n- 行模式由 Markdown 流间距负责向下压后续内容，避免把当前 DOM 阻挡区域重复累计成空白。\\n- 同行横向布局仍保留 Markdown 阻挡检查。"
+  },
+  {
+   "tag": "3.4.53",
+   "name": "NoteDraw 3.4.53",
+   "publishedAt": "2026-08-10T12:13:41Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.53 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.52",
+   "name": "NoteDraw 3.4.52",
+   "publishedAt": "2026-08-10T07:56:28Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.52 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.51",
+   "name": "NoteDraw 3.4.51",
+   "publishedAt": "2026-08-10T01:33:05Z",
+   "prerelease": false,
+   "notes": "Stabilize NoteFlow insertion, vertical reflow, ordering, and non-overlapping inline layout. Measure concrete Markdown blocks for horizontal packing so MD blocks and NoteFlow elements stay compact without overlap. Release assets were built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.49",
+   "name": "NoteDraw 3.4.49",
+   "publishedAt": "2026-08-09T22:00:34Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.49 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.48",
+   "name": "NoteDraw 3.4.48",
+   "publishedAt": "2026-08-09T21:23:56Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.48 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.47",
+   "name": "NoteDraw 3.4.47",
+   "publishedAt": "2026-08-09T20:17:44Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.47 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.46",
+   "name": "NoteDraw 3.4.46",
+   "publishedAt": "2026-08-09T14:20:20Z",
+   "prerelease": false,
+   "notes": "- Unify NoteFlow placement around complete Markdown semantic blocks.\n- Prevent startup, deselection, and reload drift, overlap, and cumulative blank space.\n- Restore frozen NoteFlow rows reliably while Obsidian is in the background.\n- Cover headings, paragraphs, tasks, lists, tables, quotes, code, math, media, and embeds.\n\nRelease assets were built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.45",
+   "name": "NoteDraw 3.4.45",
+   "publishedAt": "2026-08-09T11:03:26Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.45 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.44",
+   "name": "NoteDraw 3.4.44",
+   "publishedAt": "2026-08-09T08:32:17Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.44 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.43",
+   "name": "3.4.43",
+   "publishedAt": "2026-08-09T07:56:41Z",
+   "prerelease": false,
+   "notes": "Separate NoteFlow drag settlement from responsive scaling. Row insertion now preserves the element's original width and height, moves the complete geometry before clearing the old reservation, and only translates elements during operation settlement."
+  },
+  {
+   "tag": "3.4.42",
+   "name": "3.4.42",
+   "publishedAt": "2026-08-09T07:41:03Z",
+   "prerelease": false,
+   "notes": "Prevent NoteFlow elements from collapsing into vertical lines during unstable layout frames. Settle all NoteFlow rectangles together so intersecting elements never overlap, side-by-side elements remain inline, and reserved rows stay compact and idempotent."
+  },
+  {
+   "tag": "3.4.41",
+   "name": "3.4.41",
+   "publishedAt": "2026-08-09T07:03:20Z",
+   "prerelease": false,
+   "notes": "Fix NoteFlow elements drifting downward or collapsing left after dropping near tasks. Resolve inherited section line metadata to concrete Markdown blocks before targeting, ignore unstable transition frames, settle current geometry into one stable row box, and defer persistence until NoteFlow geometry and reservation are canonical."
+  },
+  {
+   "tag": "3.4.40",
+   "name": "3.4.40",
+   "publishedAt": "2026-08-09T06:41:11Z",
+   "prerelease": false,
+   "notes": "Fix NoteFlow elements drifting below their reserved Markdown row after restore. Preserve stable element width and left position by reprojecting the full saved box after frozen and drop layout settlement. Avoid alignment work during drag and resize interactions."
+  },
+  {
+   "tag": "3.4.39",
+   "name": "NoteDraw 3.4.39",
+   "publishedAt": "2026-08-09T06:23:28Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.39 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.38",
+   "name": "NoteDraw 3.4.38",
+   "publishedAt": "2026-08-09T04:45:08Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.38 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.37",
+   "name": "NoteDraw 3.4.37",
+   "publishedAt": "2026-08-09T04:37:08Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.37 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.36",
+   "name": "NoteDraw 3.4.36",
+   "publishedAt": "2026-08-09T04:17:47Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.36 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.35",
+   "name": "NoteDraw 3.4.35",
+   "publishedAt": "2026-08-09T03:54:02Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.35 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.34",
+   "name": "NoteDraw 3.4.34",
+   "publishedAt": "2026-08-09T03:06:46Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.34 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.33",
+   "name": "NoteDraw 3.4.33",
+   "publishedAt": "2026-08-09T02:21:36Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.33 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.32",
+   "name": "NoteDraw 3.4.32",
+   "publishedAt": "2026-08-09T00:50:59Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.32 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.31",
+   "name": "NoteDraw 3.4.31",
+   "publishedAt": "2026-08-09T00:05:06Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.31 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.30",
+   "name": "NoteDraw 3.4.30",
+   "publishedAt": "2026-08-08T12:48:56Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.30 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.29",
+   "name": "NoteDraw 3.4.29",
+   "publishedAt": "2026-08-08T11:24:13Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.29 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.28",
+   "name": "NoteDraw 3.4.28",
+   "publishedAt": "2026-08-08T10:46:30Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.28 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.27",
+   "name": "NoteDraw 3.4.27",
+   "publishedAt": "2026-08-08T09:51:04Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.27 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.26",
+   "name": "NoteDraw 3.4.26",
+   "publishedAt": "2026-08-08T08:01:06Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.26 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.25",
+   "name": "NoteDraw 3.4.25",
+   "publishedAt": "2026-08-08T06:59:44Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.25 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.24",
+   "name": "NoteDraw 3.4.24",
+   "publishedAt": "2026-08-08T06:12:39Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.24 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.23",
+   "name": "NoteDraw 3.4.23",
+   "publishedAt": "2026-08-08T02:02:32Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.23 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.22",
+   "name": "NoteDraw 3.4.22",
+   "publishedAt": "2026-08-08T01:04:06Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.22 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.21",
+   "name": "NoteDraw 3.4.21",
+   "publishedAt": "2026-08-08T00:35:39Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.21 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.20",
+   "name": "3.4.20",
+   "publishedAt": "2026-08-07T17:52:53Z",
+   "prerelease": false,
+   "notes": "- Smooth selection dragging by removing duplicate pointermove handling.\\n- Defer bound connector synchronization to the interaction frame and reuse cached connector geometry.\\n- Make left-edge Markdown drops magnetic row-start insertion.\\n- Require a deeper right-side drag before showing inline arrangement."
+  },
+  {
+   "tag": "3.4.19",
+   "name": "NoteDraw 3.4.19",
+   "publishedAt": "2026-08-07T17:32:02Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.19 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.18",
+   "name": "NoteDraw 3.4.18",
+   "publishedAt": "2026-08-07T16:35:29Z",
+   "prerelease": false,
+   "notes": "Stabilizes Markdown blocks and drawing elements across startup, scrolling, zoom, and view changes. Prevents background layout refreshes and stale controllers from overwriting drawing data. Recovers empty first-open previews without destructive renderer calls. Merges element copy and link copy into one action and removes the confusing return-to-note-flow action."
+  },
+  {
+   "tag": "3.4.17",
+   "name": "NoteDraw 3.4.17",
+   "publishedAt": "2026-08-07T13:44:46Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.17 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.16",
+   "name": "NoteDraw 3.4.16",
+   "publishedAt": "2026-08-07T13:34:21Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.16 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.15",
+   "name": "NoteDraw 3.4.15",
+   "publishedAt": "2026-08-07T13:00:39Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.15 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.14",
+   "name": "NoteDraw 3.4.14",
+   "publishedAt": "2026-08-07T12:37:14Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Add a long-press menu filter for overlapping selections: all elements, floating elements only, Markdown and inserted elements only, then all again.\n- Keep the filter cycle selection-only: it does not rewrite drawing data, groups, positions, or NoteFlow anchors.\n- Make Markdown selection and NoteFlow layout operate on concrete blocks instead of outer embed containers or visual lines.\n- Add block-edge insertion previews, selection stability fixes, and regression coverage for mixed selections.\n\nRelease assets were built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.13",
+   "name": "3.4.13",
+   "publishedAt": "2026-08-07T06:27:43Z",
+   "prerelease": false,
+   "notes": "- Add stable pointer sorting, resizing, side-by-side layout, and floating mode for Markdown blocks.\n- Add mixed Markdown/drawing selection, lock groups, and configurable box groups with drag-in and drag-out behavior.\n- Add edge insertion plus zoom-safe Markdown block movement and rendering fixes.\n- Preserve existing Markdown source, NoteFlow heading spacing, and NoteDraw user data."
+  },
+  {
+   "tag": "3.4.12",
+   "name": "NoteDraw 3.4.12",
+   "publishedAt": "2026-08-07T03:26:16Z",
+   "prerelease": false,
+   "notes": "- Keep H1-H6 text and collapse indicators aligned when inserted NoteDraw elements reserve Markdown space.\n- Restore frozen NoteFlow spacing after reading/editing view reconstruction without writing note or drawing data.\n- Rebuild missing heading line anchors from visible rendered text and clean duplicate or runaway heading spacers."
+  },
+  {
+   "tag": "3.4.11",
+   "name": "NoteDraw 3.4.11",
+   "publishedAt": "2026-08-06T20:35:51Z",
+   "prerelease": false,
+   "notes": "Open a uniquely named portable NoteDraw copy in Obsidian reading view and finish its first drawing frame before system sharing. Add a placement-neutral, read-only drawingData read/parse/serialize API for integrations."
+  },
+  {
+   "tag": "3.4.10",
+   "name": "NoteDraw 3.4.10",
+   "publishedAt": "2026-08-06T03:33:30Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.10 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.9",
+   "name": "NoteDraw 3.4.9",
+   "publishedAt": "2026-08-06T02:19:01Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.9 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.8",
+   "name": "NoteDraw 3.4.8",
+   "publishedAt": "2026-08-06T01:02:28Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.8 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.7",
+   "name": "NoteDraw 3.4.7",
+   "publishedAt": "2026-08-05T17:37:41Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.7 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.6",
+   "name": "NoteDraw 3.4.6",
+   "publishedAt": "2026-08-05T14:57:45Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.6 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.5",
+   "name": "NoteDraw 3.4.5",
+   "publishedAt": "2026-08-05T14:00:59Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.5 stabilizes drawing lifecycle and note-flow behavior.\\n\\n- Recomputes Markdown avoidance only during explicit NoteFlow editing operations.\\n- Keeps reading, scrolling, ordinary zoom, and DOM refresh stable by restoring saved layout.\\n- Supports reading zoom up to 100x with bounded canvas backing stores and steadier two-finger gestures.\\n- Releases canvas backing stores, decoded image caches, DOM layers, and stale asynchronous drawing loads when surfaces are destroyed.\\n- Includes lifecycle, zoom, viewport, and note-flow regression coverage."
+  },
+  {
+   "tag": "3.4.2",
+   "name": "NoteDraw 3.4.2",
+   "publishedAt": "2026-08-05T08:18:14Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.2 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.1",
+   "name": "NoteDraw 3.4.1",
+   "publishedAt": "2026-08-05T06:33:04Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.1 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.4.0",
+   "name": "NoteDraw 3.4.0",
+   "publishedAt": "2026-08-05T04:23:58Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.4.0 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.27",
+   "name": "NoteDraw 3.3.27",
+   "publishedAt": "2026-08-04T19:37:45Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.27 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.26",
+   "name": "3.3.26",
+   "publishedAt": "2026-08-04T18:54:31Z",
+   "prerelease": false,
+   "notes": "Stabilize visual reading zoom around a fixed unscaled origin, defer virtual Markdown and NoteFlow reflow until gestures settle, and keep inserted note elements below Markdown across canvas and DOM rendering."
+  },
+  {
+   "tag": "3.3.25",
+   "name": "NoteDraw 3.3.25",
+   "publishedAt": "2026-08-04T18:01:11Z",
+   "prerelease": false,
+   "notes": "图片类文件现可稳定显示 NoteDraw 魔法棒，并使用图片路径独立保存涂鸦数据；不修改原图片。补充图片视图回归测试，保留 Markdown、Graph、WebView 和其他 workspace 现有行为。"
+  },
+  {
+   "tag": "3.3.24",
+   "name": "NoteDraw 3.3.24",
+   "publishedAt": "2026-08-04T17:03:22Z",
+   "prerelease": false,
+   "notes": "修复文字编辑撤回/重做竞态，选区清除格式，网页文字/API文字/思维导图复合历史记录。"
+  },
+  {
+   "tag": "3.3.23",
+   "name": "NoteDraw 3.3.23",
+   "publishedAt": "2026-08-04T12:53:20Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.23 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.22",
+   "name": "NoteDraw 3.3.22",
+   "publishedAt": "2026-08-04T11:53:55Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.22 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.21",
+   "name": "NoteDraw 3.3.21",
+   "publishedAt": "2026-08-04T10:52:24Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.21 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.20",
+   "name": "NoteDraw 3.3.20",
+   "publishedAt": "2026-08-04T07:19:46Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.20 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.18",
+   "name": "NoteDraw 3.3.18",
+   "publishedAt": "2026-08-03T14:29:38Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.18 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.17",
+   "name": "NoteDraw 3.3.17",
+   "publishedAt": "2026-08-03T13:10:59Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.17 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.16",
+   "name": "NoteDraw 3.3.16",
+   "publishedAt": "2026-08-03T10:34:30Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.16 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.15",
+   "name": "NoteDraw 3.3.15",
+   "publishedAt": "2026-08-03T07:37:34Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.15 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.14",
+   "name": "NoteDraw 3.3.14",
+   "publishedAt": "2026-08-03T06:03:21Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.14 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.13",
+   "name": "NoteDraw 3.3.13",
+   "publishedAt": "2026-08-03T05:16:07Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.13 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.12",
+   "name": "NoteDraw 3.3.12",
+   "publishedAt": "2026-08-03T04:03:12Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.12 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.11",
+   "name": "NoteDraw 3.3.11",
+   "publishedAt": "2026-08-03T03:37:46Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.11 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.10",
+   "name": "NoteDraw 3.3.10",
+   "publishedAt": "2026-08-03T02:59:57Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.10 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.9",
+   "name": "NoteDraw 3.3.9",
+   "publishedAt": "2026-08-03T01:21:58Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.9 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.7",
+   "name": "NoteDraw 3.3.7",
+   "publishedAt": "2026-08-02T17:44:54Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.7 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.6",
+   "name": "NoteDraw 3.3.6",
+   "publishedAt": "2026-08-02T17:01:19Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.6 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.5",
+   "name": "NoteDraw 3.3.5",
+   "publishedAt": "2026-08-02T16:30:19Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.5 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.4",
+   "name": "NoteDraw 3.3.4",
+   "publishedAt": "2026-08-02T16:12:32Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.4 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.3",
+   "name": "NoteDraw 3.3.3",
+   "publishedAt": "2026-08-02T15:46:43Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.3 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.2",
+   "name": "NoteDraw 3.3.2",
+   "publishedAt": "2026-08-02T14:33:32Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.2 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.1",
+   "name": "NoteDraw 3.3.1",
+   "publishedAt": "2026-08-02T13:17:24Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.1 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.3.0",
+   "name": "NoteDraw 3.3.0",
+   "publishedAt": "2026-08-02T12:08:08Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.3.0 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.2.12",
+   "name": "NoteDraw 3.2.12",
+   "publishedAt": "2026-08-02T11:21:27Z",
+   "prerelease": false,
+   "notes": "- Render fountain strokes as one continuous variable-width fill, eliminating sparse joints and fast-stroke gaps.\\n- Measure speed over a local time window and preserve a visible fast-stroke minimum while expanding slow-to-fast width contrast.\\n- Expand the palette brush-size range to 0.25-96 px with logarithmic control for both fine and very large strokes.\\n- Use a perceptual opacity curve so low-opacity values have much more usable adjustment space while retaining the full 0-100% range."
+  },
+  {
+   "tag": "3.2.11",
+   "name": "NoteDraw 3.2.11",
+   "publishedAt": "2026-08-02T11:00:56Z",
+   "prerelease": false,
+   "notes": "- Anchor pen and watercolor variant menus directly below their toolbar buttons on desktop and mobile.\\n- Prevent hidden embedded-note controllers from closing the active toolbar menus.\\n- Make palette, brush, and text-menu controls reliable for touch input and allow palette use with selected elements.\\n- Increase fountain-pen speed-to-width contrast for a clearer slow-thick and fast-thin stroke."
+  },
+  {
+   "tag": "3.2.10",
+   "name": "NoteDraw 3.2.10",
+   "publishedAt": "2026-08-02T10:24:59Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.2.10 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.2.9",
+   "name": "NoteDraw 3.2.9",
+   "publishedAt": "2026-08-02T09:06:14Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.2.9 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.2.8",
+   "name": "NoteDraw 3.2.8",
+   "publishedAt": "2026-07-30T03:04:06Z",
+   "prerelease": false,
+   "notes": "- Reveal the current note's drawings whenever the magic-wand toolbar is opened.\n- Load the note's latest drawing state before restoring visibility.\n- Preserve drawing visibility when the toolbar is closed.\n- Keep long press and right click available for explicit visibility toggling."
+  },
+  {
+   "tag": "3.2.7",
+   "name": "NoteDraw 3.2.7",
+   "publishedAt": "2026-07-30T01:43:52Z",
+   "prerelease": false,
+   "notes": "- Make Clear formatting replace formatted DOM with plain text, including collapsed-caret whole-block clearing.\n- Prevent embedded drawing controllers from exposing duplicate floating toolbars.\n- Remove exactly one generated terminal br per source line when an edit ends.\n- Preserve older and inline br markup instead of deleting all existing breaks."
+  },
+  {
+   "tag": "3.2.6",
+   "name": "NoteDraw 3.2.6",
+   "publishedAt": "2026-07-30T01:14:04Z",
+   "prerelease": false,
+   "notes": "- Make long press use the same persistent visibility toggle as right click.\n- Load the latest per-file drawing state before changing visibility.\n- Suppress the follow-up click after a completed long press.\n- Ignore non-primary pointer buttons when starting the long-press timer."
+  },
+  {
+   "tag": "3.2.5",
+   "name": "NoteDraw 3.2.5",
+   "publishedAt": "2026-07-30T00:52:17Z",
+   "prerelease": false,
+   "notes": "- Preserve each note's final hidden or visible drawing state when reopening it.\n- Route selection and drag gestures across outer-note and embedded-note drawing controllers.\n- Keep the active toolbar controller available when switching reading and editing views.\n- Collapse generated embedded editor breaks to single Markdown line breaks without blank spacer lines.\n- Verify the installed runtime version after plugin reload."
+  },
+  {
+   "tag": "3.2.4",
+   "name": "NoteDraw 3.2.4",
+   "publishedAt": "2026-07-30T00:32:38Z",
+   "prerelease": false,
+   "notes": "- Detect embedded edits by their resolved target file and DOM location, even when the outer note controller handles the click.\n- Strip generated br markers from every embedded save path.\n- Watch dynamically rendered reading-view embeds and mount editable controllers immediately.\n- Allow embedded Markdown editing directly in reading view without opening editing view first."
+  },
+  {
+   "tag": "3.2.3",
+   "name": "NoteDraw 3.2.3",
+   "publishedAt": "2026-07-30T00:21:57Z",
+   "prerelease": false,
+   "notes": "- Restore hidden NoteDraw effects when opening the toolbar.\n- Toggle persistent drawing visibility from the magic-wand context menu.\n- Convert generated embedded-editor br markers to Markdown line breaks before every save.\n- Replace edited embedded blocks with cleaned source so accumulated line-end br markers are removed."
+  },
+  {
+   "tag": "3.2.2",
+   "name": "NoteDraw 3.2.2",
+   "publishedAt": "2026-07-30T00:06:42Z",
+   "prerelease": false,
+   "notes": "- Prevent stale text autosaves from reverting completed block reorders.\n- Wait for text saves to settle before sorting and discard obsolete save state.\n- Remove generated terminal br markers from every editable Markdown block.\n- Clean previously accumulated trailing br markers during the next edit."
+  },
+  {
+   "tag": "3.2.1",
+   "name": "NoteDraw 3.2.1",
+   "publishedAt": "2026-07-29T23:50:09Z",
+   "prerelease": false,
+   "notes": "- Remove recurring terminal br placeholders from embedded Markdown edits.\\n- Make text-block sorting reliable on the first drag.\\n- Unify drawing, floating-text, Markdown-edit, and block-sort undo/redo by actual operation order.\\n- Keep drawings visible across reading/editing view and file switches.\\n- Load, display, edit, and create NoteDraw content directly inside embedded Markdown using the embedded file's own storage."
+  },
+  {
+   "tag": "3.2.0",
+   "name": "NoteDraw 3.2.0",
+   "publishedAt": "2026-07-29T23:00:05Z",
+   "prerelease": false,
+   "notes": "- Persist each Markdown file's NoteDraw visibility across view changes and Obsidian restarts.\\n- Honor the embedded file's saved NoteDraw visibility in Markdown embeds.\\n- Make long-pressing the magic wand the only way to show or hide NoteDraw effects.\\n- Keep short-press editing and text operations from changing visibility."
+  },
+  {
+   "tag": "3.1.52",
+   "name": "NoteDraw 3.1.52",
+   "publishedAt": "2026-07-29T22:49:00Z",
+   "prerelease": false,
+   "notes": "- Prevent repeated trailing <br> insertion after embedded Markdown text edits.\\n- Route undo and redo controls to the active text editor.\\n- Add a top-left drag handle for reordering Markdown text blocks in reading view.\\n- Keep drawing, layout, and existing data behavior unchanged."
+  },
+  {
+   "tag": "3.1.51",
+   "name": "NoteDraw 3.1.51",
+   "publishedAt": "2026-07-15T09:41:51Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.51 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.50",
+   "name": "NoteDraw 3.1.50",
+   "publishedAt": "2026-07-15T00:47:51Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.50 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.49",
+   "name": "NoteDraw 3.1.49",
+   "publishedAt": "2026-07-14T23:23:37Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.49 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.48",
+   "name": "NoteDraw 3.1.48",
+   "publishedAt": "2026-07-14T22:39:13Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.48 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.47",
+   "name": "NoteDraw 3.1.47",
+   "publishedAt": "2026-07-14T17:02:00Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.47 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.46",
+   "name": "NoteDraw 3.1.46",
+   "publishedAt": "2026-07-14T16:23:20Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.46 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.45",
+   "name": "NoteDraw 3.1.45",
+   "publishedAt": "2026-07-14T15:51:12Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.45 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.44",
+   "name": "NoteDraw 3.1.44",
+   "publishedAt": "2026-07-14T15:33:46Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.44 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.43",
+   "name": "NoteDraw 3.1.43",
+   "publishedAt": "2026-07-14T14:49:22Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.43 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.42",
+   "name": "NoteDraw 3.1.42",
+   "publishedAt": "2026-07-14T14:22:03Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.42 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.41",
+   "name": "NoteDraw 3.1.41",
+   "publishedAt": "2026-07-14T12:39:59Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.41 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.40",
+   "name": "NoteDraw 3.1.40",
+   "publishedAt": "2026-07-14T11:01:55Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.40 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.39",
+   "name": "NoteDraw 3.1.39",
+   "publishedAt": "2026-07-14T09:28:45Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.39 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.38",
+   "name": "NoteDraw 3.1.38",
+   "publishedAt": "2026-07-14T08:45:10Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.38 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.37",
+   "name": "NoteDraw 3.1.37",
+   "publishedAt": "2026-07-14T04:03:58Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.37 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.34",
+   "name": "NoteDraw 3.1.34",
+   "publishedAt": "2026-06-29T06:45:27Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.34 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.33",
+   "name": "NoteDraw 3.1.33",
+   "publishedAt": "2026-06-29T03:31:16Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.33 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.32",
+   "name": "NoteDraw 3.1.32",
+   "publishedAt": "2026-06-29T00:42:30Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.32 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.31",
+   "name": "NoteDraw 3.1.31",
+   "publishedAt": "2026-06-29T00:21:21Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.31 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.30",
+   "name": "NoteDraw 3.1.30",
+   "publishedAt": "2026-06-28T17:20:36Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.30 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.29",
+   "name": "NoteDraw 3.1.29",
+   "publishedAt": "2026-06-28T16:46:03Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.29 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.28",
+   "name": "NoteDraw 3.1.28",
+   "publishedAt": "2026-06-28T15:59:50Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.28 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.24",
+   "name": "NoteDraw 3.1.24",
+   "publishedAt": "2026-06-28T15:11:47Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.24 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.23",
+   "name": "NoteDraw 3.1.23",
+   "publishedAt": "2026-06-19T13:36:00Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.23 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.22",
+   "name": "NoteDraw 3.1.22",
+   "publishedAt": "2026-06-19T10:42:26Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.22 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.20",
+   "name": "NoteDraw 3.1.20",
+   "publishedAt": "2026-06-16T23:42:28Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.20 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.16",
+   "name": "NoteDraw 3.1.16",
+   "publishedAt": "2026-06-15T18:10:11Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.16 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.13",
+   "name": "NoteDraw 3.1.13",
+   "publishedAt": "2026-06-15T13:58:53Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.13 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.12",
+   "name": "NoteDraw 3.1.12",
+   "publishedAt": "2026-06-15T13:26:49Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.12 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.11",
+   "name": "NoteDraw 3.1.11",
+   "publishedAt": "2026-06-15T13:19:50Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.11 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.6",
+   "name": "NoteDraw 3.1.6",
+   "publishedAt": "2026-06-15T11:57:57Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.6 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.5",
+   "name": "NoteDraw 3.1.5",
+   "publishedAt": "2026-06-15T05:56:32Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.5 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "3.1.0",
+   "name": "NoteDraw 3.1.0",
+   "publishedAt": "2026-06-15T01:47:05Z",
+   "prerelease": false,
+   "notes": "NoteDraw 3.1.0 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "0.2.38",
+   "name": "NoteDraw 0.2.38",
+   "publishedAt": "2026-06-13T17:34:41Z",
+   "prerelease": false,
+   "notes": "NoteDraw 0.2.38 release assets built and attested by GitHub Actions."
+  },
+  {
+   "tag": "0.2.37",
+   "name": "NoteDraw 0.2.37",
+   "publishedAt": "2026-06-13T17:06:28Z",
+   "prerelease": false,
+   "notes": "Aligns the published release with the newer Obsidian API level expected by community review while keeping the directive-comment fix."
+  },
+  {
+   "tag": "0.2.36",
+   "name": "NoteDraw 0.2.36",
+   "publishedAt": "2026-06-13T16:53:25Z",
+   "prerelease": false,
+   "notes": "Restores compatibility with Obsidian 1.12.7 by avoiding the newer activeDocument API import while keeping the community-review directive-comment fix."
+  },
+  {
+   "tag": "0.2.35",
+   "name": "NoteDraw 0.2.35",
+   "publishedAt": "2026-06-13T16:35:46Z",
+   "prerelease": false,
+   "notes": "Fixes the community automated review directive-comment error by adding a description to the ESLint enable comment."
+  },
+  {
+   "tag": "0.2.34",
+   "name": "NoteDraw 0.2.34",
+   "publishedAt": "2026-06-13T16:15:17Z",
+   "prerelease": false,
+   "notes": "Reduces automated community review warnings by using activeDocument/window timers, removing deprecated caretRangeFromPoint fallback, removing unused catch placeholders, and documenting scoped ESLint disables for JavaScript dynamic Obsidian/DOM integration warnings."
+  },
+  {
+   "tag": "0.2.33",
+   "name": "NoteDraw 0.2.33",
+   "publishedAt": "2026-06-13T15:50:11Z",
+   "prerelease": false,
+   "notes": "Fixes remaining automated community review errors by raising minAppVersion to 1.13.1 and renaming the settings heading so it does not include the plugin name."
+  },
+  {
+   "tag": "0.2.32",
+   "name": "NoteDraw 0.2.32",
+   "publishedAt": "2026-06-13T15:34:33Z",
+   "prerelease": false,
+   "notes": "Fixes Obsidian community review blockers: adds LICENSE, removes redundant wording from the manifest description, raises minAppVersion to match used APIs, removes CSS !important rules, replaces direct source style assignments where practical, and updates source modules to ESM."
+  },
+  {
+   "tag": "0.2.31",
+   "name": "NoteDraw 0.2.31",
+   "publishedAt": "2026-06-13T15:00:26Z",
+   "prerelease": false,
+   "notes": "NoteDraw 0.2.31 release for Obsidian community plugin distribution. Includes the standard Obsidian plugin assets: manifest.json, main.js, and styles.css."
+  },
+  {
+   "tag": "v0.2.9",
+   "name": "NoteDraw v0.2.9",
+   "publishedAt": "2026-06-12T19:00:39Z",
+   "prerelease": false,
+   "notes": "Hotfixes reading-view controller mounting and magic-wand fallback after embedded-note scope changes. Root reading views now always bind to the active note file, while embedded previews can still scope drawings to their source path."
+  },
+  {
+   "tag": "v0.2.8",
+   "name": "NoteDraw v0.2.8",
+   "publishedAt": "2026-06-12T18:47:48Z",
+   "prerelease": false,
+   "notes": "Improves text tool interactions: text elements can be double-clicked to edit again, selected text elements remain selected when clicked without moving, Markdown rendered text can still be edited while the text tool is active, B/I/U style commands apply to the active rendered Markdown editor when possible, and the Text panel is smaller with fewer categories."
+  },
+  {
+   "tag": "v0.2.7",
+   "name": "NoteDraw v0.2.7",
+   "publishedAt": "2026-06-12T18:31:40Z",
+   "prerelease": false,
+   "notes": "Text and shape tools now select existing drawing elements before creating new ones. Clicking an existing element with the text tool selects it like the pen/select workflow; clicking the selected element can start dragging it."
+  },
+  {
+   "tag": "v0.2.6",
+   "name": "NoteDraw v0.2.6",
+   "publishedAt": "2026-06-12T18:22:42Z",
+   "prerelease": false,
+   "notes": "Moves text, title, code, file, text style, box, line, and arrow tools into a categorized Text panel instead of spreading them across the main toolbar. Keeps the main toolbar compact while preserving the new text and shape capabilities."
+  },
+  {
+   "tag": "v0.2.5",
+   "name": "NoteDraw v0.2.5",
+   "publishedAt": "2026-06-12T18:11:43Z",
+   "prerelease": false,
+   "notes": "Adds first-pass floating text, button-style text boxes, rectangles, straight lines, and arrows. Text supports bold, italic, underline, and boxed style toggles. Drawing inside embedded note previews is stored against the embedded note path so opening that note shows the same drawing layer."
+  },
+  {
+   "tag": "v0.2.4",
+   "name": "NoteDraw v0.2.4",
+   "publishedAt": "2026-06-12T17:55:03Z",
+   "prerelease": false,
+   "notes": "Fixes toolbar drift while scrolling by anchoring the floating toolbar below the Obsidian view header instead of the scrolling note container."
+  },
+  {
+   "tag": "v0.2.3",
+   "name": "NoteDraw v0.2.3",
+   "publishedAt": "2026-06-12T17:52:51Z",
+   "prerelease": false,
+   "notes": "Adds common color swatches to the pen and watercolor palette plus an advanced color picker entry. Swatches update the current brush immediately and keep separate pen/watercolor settings."
+  },
+  {
+   "tag": "v0.2.2",
+   "name": "NoteDraw v0.2.2",
+   "publishedAt": "2026-06-12T17:33:45Z",
+   "prerelease": false,
+   "notes": "Active pen and watercolor toolbar buttons now use their current brush color as the button background, with automatic icon contrast for readability."
+  },
+  {
+   "tag": "v0.2.1",
+   "name": "NoteDraw v0.2.1",
+   "publishedAt": "2026-06-12T16:47:47Z",
+   "prerelease": false,
+   "notes": "Adds a real source build structure with src/ source files and esbuild. The Obsidian runtime remains a standard root main.js build artifact. No behavior changes intended from v0.2.0."
+  },
+  {
+   "tag": "v0.2.0",
+   "name": "NoteDraw v0.2.0",
+   "publishedAt": "2026-06-12T15:46:38Z",
+   "prerelease": false,
+   "notes": "Full rename to NoteDraw with plugin id notedraw. Adds migration from the previous local drawing data folder, public API hooks for AI/plugin automation, settings, circular toolbar buttons, lazy drawing-data loading, and improved text caret behavior."
+  },
+  {
+   "tag": "v0.1.24",
+   "name": "Note Doodle Preview v0.1.24",
+   "publishedAt": "2026-06-12T12:49:28Z",
+   "prerelease": false,
+   "notes": "Release v0.1.24. Includes local source updates from v0.1.23 and v0.1.24: toolbar/canvas scrolling fixes, simplified watercolor controls, better selection clearing, improved reading preview caret targeting, and source/edit view CodeMirror tap forwarding. SHA256: 806E879D7B288645DFCFB41F9C3CA01E8F13966B666BF74AE2F213C19A0EFE36"
+  },
+  {
+   "tag": "v0.1.22",
+   "name": "v0.1.22",
+   "publishedAt": "2026-06-11T08:09:27Z",
+   "prerelease": false,
+   "notes": "Adds the same packaged support QR codes used by the user's other plugins to the settings page. Includes the latest drawing, toolbar, source-mode, resize, and performance improvements."
+  },
+  {
+   "tag": "v0.1.12",
+   "name": "v0.1.12",
+   "publishedAt": "2026-06-10T22:37:26Z",
+   "prerelease": false,
+   "notes": "Fix duplicate magic-wand action buttons when multiple notes or embedded previews render. Keeps the v0.1.9 drawing and toolbar baseline."
+  },
+  {
+   "tag": "v0.1.9",
+   "name": "v0.1.9",
+   "publishedAt": "2026-06-10T21:46:57Z",
+   "prerelease": false,
+   "notes": "Prototype baseline v0.1.9: preview text editing, doodle drawing, stroke selection/move/delete, two-finger scroll support, and Obsidian header magic-wand entry."
+  }
+ ]
+}

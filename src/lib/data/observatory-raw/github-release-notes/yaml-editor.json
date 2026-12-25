@@ -1,0 +1,64 @@
+{
+ "repo": "idheitmann/obsidian-yaml-editor",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1793923238000,
+ "releases": [
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-11-06T00:00:38Z",
+   "prerelease": false,
+   "notes": "## [1.1.1] — 2026-11-05\n\n### Added\n\n- **Folds are remembered** in standalone `.yaml` files: when you close a file,\n  switch files or restart, and when the file changes on disk. A fold is saved\n  as the node it collapses (its full path, like `tasks[1].sub`, plus a\n  fingerprint), not a line number, so it follows a list item after items are\n  inserted above it or the list is reordered. A fold that can't be placed with\n  confidence is dropped rather than guessed. Nothing is written into the YAML.\n\n### Fixed\n\n- **The plugin loads on iOS before 16.4.** The rendered view's inline-markdown\n  tokenizer used regex lookbehinds, which older Safari can't parse; since the\n  regex is compiled at load, the whole plugin failed there. The same matching\n  is now done without them.\n- Cleared Obsidian review warnings: Obsidian's `createEl` helpers instead of\n  `document.createElement`, no console logging on load/unload, and no\n  redundant type assertions."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-11-04T20:25:11Z",
+   "prerelease": false,
+   "notes": "## [1.1.0] — 2026-11-04\n\n### Added\n\n- **Rendered view for standalone `.yaml` files.** A header button (or \"YAML:\n  Toggle rendered view\") switches a file between the editor and a read-only\n  report: headings, label tables, records, legends and summary tables, laid out\n  from the data's shape with no schema needed. A top-level `_view:` block can\n  steer it (title, intro, section order, labels, record headlines and\n  narrative, pivot tables); see [RENDER.md](RENDER.md). Colours follow the\n  theme, vault paths are clickable, and the view updates as the file changes.\n  Files with a `_view:` block open rendered by default (setting \"Open reports\n  in rendered view\"); a mode picked with the toggle is remembered by the pane.\n- **YAML: Render to HTML file** writes a static page next to the YAML, with\n  fixed colours and only paste-safe markup, so it pastes cleanly into Word or\n  Google Docs or opens in Drive as a Google Doc. `npm run render` does the same\n  from the terminal, with `--docx` for a Word file.\n\n- **Structural editing.** Every command below changes only the lines it\n  restructures; comments, blank lines and formatting elsewhere are untouched.\n  A node's subtree and the comments directly above it move with it.\n  - **Move node up/down** (`Alt+↑` / `Alt+↓`, or the \"Move node\" commands):\n    swaps a key or list item with its sibling instead of the neighboring line.\n  - **Tab / Shift+Tab on a key or list item** indents or outdents its whole\n    subtree. Elsewhere (block-scalar text, comments) it still moves one line.\n    Outdenting is logical: when siblings follow the node, it moves to just\n    after its parent's block instead of capturing them as children, and an\n    outdent that wouldn't parse is refused with a notice.\n  - **Sort keys at this level**: case-insensitive, comments kept with their\n    keys. Refuses if the parsed data would change.\n  - **Shape conversions**: value → block list, list → map (plain values become\n    keys; a list holding one map is unwrapped), map → list of maps.\n  - **Right-click menu** in YAML, in notes and in standalone `.yaml` files:\n    insert sibling or child key (opens the palette on a new line at the right\n    indent), the conversions, sort keys, quote/unquote, extract anchor, link to\n    alias. Only the entries that apply at the cursor are shown."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-11-03T00:39:35Z",
+   "prerelease": false,
+   "notes": "## [1.0.5] — 2026-11-02\n\n### Added\n\n- **Hanging indent for wrapped YAML lines.** Soft-wrapped lines now continue\n  under the start of their own content instead of the left margin, so a long\n  wrapped value no longer looks like a new top-level key. Leading spaces and\n  `- ` sequence markers count as structural, so a wrapped list item aligns\n  under its own text. Scoped to YAML regions; toggleable via the \"Align wrapped\n  lines\" setting.\n\n### Fixed\n\n- **\"Toggle quotes\" quotes values starting with `[` again.** A regression in\n  1.0.1 dropped `[` from the leading-indicator check, so such a value was left\n  bare and YAML read it as an unclosed flow list.\n- **Multi-document files are no longer flagged as errors.** A standalone file\n  with several `---`-separated documents (e.g. Kubernetes manifests) is valid\n  YAML; it no longer reports \"Source contains multiple documents,\" and every\n  document now contributes to the inferred schema.\n- **Fresh installs work.** `obsidian` was pinned to `latest`, which drifted into\n  a peer conflict with the CodeMirror packages and broke `npm ci`. It is now\n  pinned to 1.12.3, with `@codemirror/state` and `@codemirror/view` pinned to\n  the versions it expects.\n\n### Changed\n\n- Tests, typecheck and build run in CI on every push and pull request."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-07-03T19:30:49Z",
+   "prerelease": false,
+   "notes": "## [1.0.4] — 2026-07-03\n\n### Fixed\n\n- **Autocomplete no longer suggests keys in value position.** Key completions\n  (inferred schema, explicit schema, and snippets) are now suppressed when the\n  cursor is in value position (`key: |`) or on a sequence item line (`  - |`).\n- **Autocomplete value suggestions now reflect the key being edited.** The\n  inferred-schema value suggestions were looking up the most-frequent key at the\n  current path level and showing *its* examples regardless of what key the cursor\n  was on. Now they look up examples for the actual key: scalar-value position\n  (`related: |`) fetches observed examples for `related`; sequence-item position\n  (`  - |` inside a list) fetches examples for the parent key's `[]` items.\n- **Autocomplete no longer triggers on bare `:`** — value completions now only\n  appear after `key: ` (colon + space), or on an explicit Ctrl+Space. The\n  completion `from` offset is set to the start of the value token so that\n  accepting a suggestion inserts cleanly and typing narrows the list rather than\n  dismissing it.\n- **Path detection for compact-notation sequences.** `probeAt` previously\n  mis-attributed sequence items to the wrong parent when the `- ` indicator sat\n  at the same indent level as its parent key (e.g. `users:\\n- item`). The indent\n  stack now keeps the same-indent key frame as the compact parent instead of\n  popping it, so inferred-schema lookups resolve to the correct path\n  (`everhour.users[].email` rather than `everhour[].email`).\n- **Tab now indents instead of replacing indent.** The `yamlTab` handler was\n  replacing the entire leading whitespace with 2 spaces, which outdented any line\n  already indented more than 2 levels. Tab now inserts 2 spaces at the line start;\n  Shift+Tab removes up to 2."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "v1.0.3",
+   "publishedAt": "2026-06-28T18:28:46Z",
+   "prerelease": false,
+   "notes": "Remove settings heading that triggered scanner error."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "v1.0.2",
+   "publishedAt": "2026-06-28T17:52:33Z",
+   "prerelease": false,
+   "notes": "Fixes remaining community scanner warnings:\n- Remove plugin name from settings heading\n- Remove remaining unnecessary type assertions\n- Replace text-decoration CSS with border-bottom for compatibility"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "v1.0.1",
+   "publishedAt": "2026-06-28T17:32:21Z",
+   "prerelease": false,
+   "notes": "Fixes for Obsidian community plugin scanner compliance.\n\n- Remove 'Obsidian' from manifest description\n- Replace HTML headings with Setting.setHeading()\n- Add MIT LICENSE\n- Replace builtin-modules with node:module\n- Use activeDocument for popout window compatibility\n- Remove unnecessary type assertions\n- Use Vault#configDir instead of hardcoded .obsidian\n- Type loadData() result properly\n- Clean up unnecessary regex escapes\n- Remove unused imports\n- Fix CSS text-decoration compatibility"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "v1.0.0",
+   "publishedAt": "2026-06-28T08:54:46Z",
+   "prerelease": false,
+   "notes": "## YAML Editor 1.0.0\n\nInitial community release. A structured YAML editor for Obsidian.\n\n### Features\n- **Schema-aware completions** — learns from your vault's YAML usage, plus optional explicit JSON Schema support\n- **Standalone .yaml/.yml editor** — dedicated editing surface with syntax highlighting, line numbers, and all editor features\n- **Smart indentation** — Enter/Tab/Shift-Tab inside YAML regions\n- **Folding** — map and sequence blocks\n- **Snippet palette** — insert structured YAML elements by command\n- **Value quoting** — toggle correct minimal quoting on demand\n- **Diagnostics** — parse error underlines with hover messages\n- **Anchors & aliases** — keyboard shortcuts for &anchor/\\*alias\n- **Breadcrumb navigation** — status bar shows YAML path at cursor\n\n### Install\nDownload the attached artifacts (, , ) and place them in ."
+  }
+ ]
+}

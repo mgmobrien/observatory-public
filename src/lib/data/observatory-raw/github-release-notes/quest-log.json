@@ -1,0 +1,50 @@
+{
+ "repo": "mothball-studios/Quest-Log",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1796548948000,
+ "releases": [
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-12-06T09:22:28Z",
+   "prerelease": false,
+   "notes": "Addresses the community directory's CSS lint. No behavior change.\n\n- All 117 `!important` flags are gone. Each rule that used one now wins by selector weight (its last class repeated, or the plugin container as a prefix), which is what the flag was buying.\n- `text-decoration-color` dropped; the underline keeps its inherited colour.\n- The slider thumb's star is drawn as the same glyph the track markers use, instead of a `clip-path` polygon, so no clip or mask support is required.\n\nVerified in a real vault: unit checks 20/20 out of tree, DevTools E2E 11/11, screenshots of the list, shop and create modal reviewed after the change."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-12-05T18:34:14Z",
+   "prerelease": false,
+   "notes": "No behavior change. The repository stops shipping test code.\n\n- Removed `test/` and the E2E script. Test code is authoring tooling, not a deliverable: it reads as scaffold to anyone opening the repo, costs maintenance on every later change, and the regression it catches is caught better by one pass through the real app before the tag.\n- Removed the `test` script, the CI test step and the test run in the release workflow. CI now installs and builds.\n- The README's develop section is a three-step release gate instead of a suite to run.\n\nFull history in [CHANGELOG.md](https://github.com/Mothball-Studios/Quest-Log/blob/main/CHANGELOG.md)."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-12-05T18:28:43Z",
+   "prerelease": false,
+   "notes": "Right-sized the repo. No behavior change in the plugin.\n\n- Removed `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, the issue forms and the pull request template. One maintainer, no community, no network surface: those were promises with no process behind them. Contribution guidance is one paragraph in the README.\n- Removed the jsdom DOM suite. It re-proved flows the real-app E2E already walks, and jsdom cannot see layout. The 20 unit tests on merge, save path and XP stay.\n- The E2E is now `scripts/obsidian-e2e.py`, one script with `--shot` and `--shots`.\n- README rewritten for someone installing the plugin; two screenshots instead of four.\n\nFull history in [CHANGELOG.md](https://github.com/Mothball-Studios/Quest-Log/blob/main/CHANGELOG.md)."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-12-05T08:06:24Z",
+   "prerelease": false,
+   "notes": "First public release.\n\n**Export markdown sidecars.** Settings → Export writes a note per quest, habit, skill and completed quest, plus a user profile note, into the folders you choose, with YAML frontmatter (id, type, XP, the three stats, timestamps, attached skills, tags). Filenames are sanitized and de-duplicated; existing notes are updated in place.\n\n**Reset All Data.** Now real, behind a confirm modal.\n\n**Fixed:** both settings buttons had been inert since the modular split, because the settings tab called `plugin.exportMarkdown` and `plugin.resetAllData` and neither existed.\n\n**Live sync** (0.6.52 and up): external `data.json` changes are adopted without a plugin reload, and a save mid-edit three-way merges instead of clobbering the other device.\n\n**Compatibility:** Obsidian 1.5.7 or newer, desktop and mobile. No network calls, no telemetry; data stays in `data.json` inside the plugin folder.\n\nFull history in [CHANGELOG.md](https://github.com/Mothball-Studios/Quest-Log/blob/main/CHANGELOG.md)."
+  },
+  {
+   "tag": "0.6.54",
+   "name": "0.6.54",
+   "publishedAt": "2026-11-21T23:00:54Z",
+   "prerelease": false,
+   "notes": "Metadata cleanup, no code change.\n\n`authorUrl` in the manifest was still the template placeholder (`https://obsidian.md`), which is the link the public listing shows for the author. It now points at the repo owner.\n\nSame plugin binary as 0.6.53, version bumped so the release assets match the manifest."
+  },
+  {
+   "tag": "0.6.53",
+   "name": "0.6.53",
+   "publishedAt": "2026-11-21T22:42:22Z",
+   "prerelease": false,
+   "notes": "Lean pass and guardrails. No feature change, no data migration, `data.json` untouched.\n\n**Fixed.** The clobber guard was disarmed until the poll loop started, so a save landing during hydration wrote memory over a newer `data.json` with no merge. Armed at baseline now.\n\n**Removed.** The markdown-sidecar corpse (dead since the modular split): seven no-op writers, a `retireNote` that always returned false, four note-path helpers. Also the deprecated storage writers, verified with zero callers across the tree.\n\n**One source of truth for XP.** The curves lived in three places plus a precomputed 125-entry table, with a fourth regeneration in `calcQuestXp`. All of it now delegates to the modules. Both level curves checked identical across all 125 stat combinations before the switch.\n\n**Guardrails.** 20 tests on `node:test` with zero dependencies, covering the XP table, both curves, all five merge rules, additive counters, and the save path against a fake adapter. `scripts/ship.sh` refuses to ship when `manifest.json`, `package.json`, and `package-lock.json` disagree, and runs the suite first."
+  }
+ ]
+}

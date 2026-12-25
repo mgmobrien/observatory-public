@@ -39,7 +39,7 @@ test("A plugin's page shows who uses it", async ({ page }) => {
   expect(usesOfPlugin("dataview").length).toBeGreaterThan(0);
   await page.goto("/plugins/dataview");
   await expect(
-    page.getByRole("heading", { name: "How people use Dataview" }),
+    page.getByTestId("who-uses-it").getByRole("link", { name: "Eleanor Konik" }).first(),
   ).toBeVisible();
 });
 

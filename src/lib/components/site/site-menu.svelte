@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
-	import { Menu, X } from 'lucide-svelte';
+	import Menu from 'lucide-svelte/icons/menu';
+	import X from 'lucide-svelte/icons/x';
 	import { navGroups } from '$lib/navigation';
 
 	/** The address of the menu page that the visitor is on or below */
@@ -34,7 +35,7 @@
 <!-- A details element, so that the menu opens before the scripts have loaded, or without them -->
 <details bind:this={menu} bind:open on:focusout={closeOnLeave}>
 	<summary
-		class="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-md border px-2.5 font-medium text-foreground transition-colors hover:bg-accent [&::-webkit-details-marker]:hidden"
+		class="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-md px-2.5 font-medium text-foreground transition-colors hover:bg-accent [&::-webkit-details-marker]:hidden"
 	>
 		<svelte:component this={open ? X : Menu} class="h-4 w-4" aria-hidden="true" />
 		Menu

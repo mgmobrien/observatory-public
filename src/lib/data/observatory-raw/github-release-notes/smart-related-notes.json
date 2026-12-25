@@ -1,0 +1,631 @@
+{
+ "repo": "saiki77/smart-related-notes",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1794846166000,
+ "releases": [
+  {
+   "tag": "4.2.0",
+   "name": "4.2.0",
+   "publishedAt": "2026-11-16T16:22:46Z",
+   "prerelease": false,
+   "notes": "4.2.0: plain rows in the panel, and a choice of layouts\n\nThe related notes panel has a new default look: plain rows. Each note\nshows its title, a muted similarity score and its summary, with no boxes\nand no pills. Hover the score to see why the note is related and which\nfolder it is in. A small link icon marks notes you already link to.\n\nThe new Layout setting under Results panel offers three other looks:\nCards, a box per note with one faint line for the reason and the folder;\nCards with pills, the same as outline pills; and Classic, the 4.0 cards\nwith filled pills.\n\nThe note count now sits next to \"Based on\", so the header is one line\nshorter. The status line below it shows only while the index builds,\nwhile a model downloads, or when indexing fails."
+  },
+  {
+   "tag": "4.1.0",
+   "name": "4.1.0",
+   "publishedAt": "2026-11-16T15:54:23Z",
+   "prerelease": false,
+   "notes": "4.1.0: a cleaner settings page and tighter download checks\n\nSettings now use Obsidian's own settings pages. Setup and the results\npanel stay on the main page; Reader, Linking, Scope, Engine and Advanced\nmatching each open as their own page, with a short summary of their\nstate. Every setting appears in Obsidian's settings search, and a\nsetting that depends on another one is greyed out while that one is off.\n\nThe ONNX runtime the plugin downloads must now match a pinned SHA-256\ndigest, not only its size, whichever server delivers it. The reader\ndownloads its model through Obsidian's own network path in pieces, so a\nmulti-gigabyte file never sits in memory at once. Dependencies with\nknown advisories are updated, and the reader's bundle no longer carries\na git client it never used.\n\nThis version needs Obsidian 1.13.1 or newer. Older versions keep 4.0.22."
+  },
+  {
+   "tag": "4.0.22",
+   "name": "4.0.22",
+   "publishedAt": "2026-10-30T15:17:32Z",
+   "prerelease": false,
+   "notes": "4.0.22: the note count shows what is actually indexed\n\nThe status line and the settings page counted every note the indexer\nlooked at, so a build in which most notes failed to embed still read as\ncomplete (5,306 notes indexed where 96 were). Ready now reports the\nnotes actually in the index, and notes that could not be read or\nembedded are counted apart as skipped, during the build and after it.\nThe skipped set follows later edits, renames and deletions; it is not\npersisted, so after a reload only the indexed notes are counted.\nHovering the line points to the developer console, which names each\nskipped note. Raised in #4."
+  },
+  {
+   "tag": "4.0.21",
+   "name": "4.0.21",
+   "publishedAt": "2026-10-30T15:01:31Z",
+   "prerelease": false,
+   "notes": "4.0.21: indexing recovers after oversized CJK notes\n\nShips #4 by @yhang. On a large Chinese vault with jina-v5-nano\nwhole-note embedding on WASM, one oversized note raised std::bad_alloc\nand the worker then failed on every smaller input as well, so the build\nskipped most notes. The engine now drops the worker after a capacity\nerror, so retries and later notes start on a fresh heap, and the\nwhole-note prefix is cut by a weighted budget in which CJK characters\ncount 2.5 units, so CJK-heavy notes stay within what the WASM runtime\ncan embed. Notes without CJK text are cut exactly as before."
+  },
+  {
+   "tag": "4.0.20",
+   "name": "4.0.20",
+   "publishedAt": "2026-09-23T11:44:09Z",
+   "prerelease": false,
+   "notes": "4.0.20: a progress bar for the embedding model download\n\nThe embedding model download had no feedback: build() never received a\nprogress callback, so the panel sat on a generic status while hundreds\nof megabytes transferred. The store now bridges the model-file progress\nevents into its progress state, and the panel status line shows the\nfile, percentage, size, and the same bar the reader settings use, both\non first launch and after a model switch. Only whole-percent changes\nemit, and small config files are skipped."
+  },
+  {
+   "tag": "4.0.19",
+   "name": "4.0.19",
+   "publishedAt": "2026-09-23T11:31:36Z",
+   "prerelease": false,
+   "notes": "4.0.19: embedding works on outdated Obsidian installers\n\nOn runtimes from old installers (which in-app updates never replace),\nthe worker scope can lack the Fetch API globals, and every note failed\nto embed with ReferenceError: Headers is not defined, once per spawned\nworker.\n\nThree layers of fix. The worker installs standards-shaped Headers,\nRequest and Response stand-ins when the realm has none. When fetch\nitself is missing, model downloads are bridged to the renderer over\nthe worker channel; the renderer fetches with its own networking\n(system proxy included) and transfers the bytes back, and the model\ncache is skipped where the Cache API is also absent. And if the engine\nstill cannot start for this reason, it says so once, with the fix\n(reinstall from a fresh obsidian.md installer), instead of respawning\na worker per note.\n\nOn current runtimes none of this activates. Reported from a corporate\nWindows machine on installer 1.6.7, app 1.13.7, matching an equivalent\nreport against Smart Connections."
+  },
+  {
+   "tag": "4.0.18",
+   "name": "4.0.18",
+   "publishedAt": "2026-09-18T19:05:12Z",
+   "prerelease": false,
+   "notes": "4.0.18: the vault map draws hidden clusters again\n\ncreateSvg does not split space-separated class strings the way\ncreateEl does, so dots of a hidden cluster threw InvalidCharacterError\ninstead of rendering dimmed. The classes are passed as a list now."
+  },
+  {
+   "tag": "4.0.17",
+   "name": "4.0.17",
+   "publishedAt": "2026-09-18T18:30:06Z",
+   "prerelease": false,
+   "notes": "4.0.17: default click target for cards is a setting\n\nOpen cards in a new tab, under Results panel, decides where a plain\nclick opens a note. Cmd or ctrl click does the opposite of the setting,\nmiddle click always opens a new tab, and the right click menu keeps\nevery choice."
+  },
+  {
+   "tag": "4.0.16",
+   "name": "4.0.16",
+   "publishedAt": "2026-09-18T18:24:38Z",
+   "prerelease": false,
+   "notes": "4.0.16: tag pills get their own toggle, linked notes can sort first\n\nShow tag pills controls the shared-tag pill on cards separately from\nthe other reason pills, which keep their own toggle. A new Put linked\nnotes on top option sorts directly linked cards above everything else,\nleaving the order inside each group to the ranker. Both live under\nResults panel; sorting is off by default.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "4.0.15",
+   "name": "4.0.15",
+   "publishedAt": "2026-09-18T18:19:17Z",
+   "prerelease": false,
+   "notes": "4.0.15: the reader counter stops saying 0 of 0\n\nThe count was taken once at enable, which at startup often runs before\nthe vault has finished loading, and it was only refreshed after a note\nwas read, so a fully read vault never corrected it. The counter now\nrefreshes on every reader tick, emitting only when it changed.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "4.0.14",
+   "name": "4.0.14",
+   "publishedAt": "2026-09-18T18:15:42Z",
+   "prerelease": false,
+   "notes": "4.0.14: the first-card fade is fixed, and card metadata is optional\n\nThe first setting of a section looked faded or cut at the top in\nthemes that render rows as cards: an old rule removed its top border\nto avoid a doubled divider in the default theme, and in card themes\nthat border is the card's own edge. The rule is gone; the default\ntheme shows a normal divider there instead. Found by the user in\ndevtools.\n\nTwo new toggles under Results panel: Show folder on cards, and Show\nwhy-related pills (the shared-tag, co-cited, similar-text chip). Both\non by default; the Linked and Related chips are not affected.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "4.0.13",
+   "name": "4.0.13",
+   "publishedAt": "2026-09-18T18:00:33Z",
+   "prerelease": false,
+   "notes": "4.0.13: styles.css heals itself after partial updates\n\nUpdating by replacing only main.js left styles.css stale, so CSS-only\nfixes (including the recent settings and card polish) never arrived.\nmain.js now carries the stylesheet it was built with and rewrites\nstyles.css when the on-disk copy differs, with a one-time notice to\nreload. The intro line about picking a model also only shows while no\nmodel is chosen.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "4.0.12",
+   "name": "4.0.12",
+   "publishedAt": "2026-09-18T17:56:52Z",
+   "prerelease": false,
+   "notes": "4.0.12: folder path on the pills row\n\nThe folder sits right-aligned on the second card row, level with the\nLinked/Related and tag pills, below the similarity pill. Cards without\npills still show it there on its own row.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "4.0.11",
+   "name": "4.0.11",
+   "publishedAt": "2026-09-18T17:53:18Z",
+   "prerelease": false,
+   "notes": "4.0.11: the settings clipping fix for real, and pill plus folder on one row\n\n4.0.10 claimed the first-setting clipping fix but shipped without it:\nthe styles edit in that release silently failed to apply. This release\ncontains the actual change. The first row of a section keeps its top\npadding (only the doubled border is removed), and the row-padding and\nmargin overrides added in 4.0.5 are gone, so themes size their own\ncards; those overrides were the clipping's cause.\n\nOn scored cards the folder now sits on one row with the similarity\npill, to its left, instead of stacked under it.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "4.0.10",
+   "name": "4.0.10",
+   "publishedAt": "2026-09-18T17:49:38Z",
+   "prerelease": false,
+   "notes": "4.0.10: stop clipping the first setting in a section\n\nObsidian zeroes the top padding of a container's first setting row,\nwhich clipped the first card inside the collapsible sections in themes\nthat render settings as cards. The padding is restored there, and the\nblanket row-padding override from 4.0.5 is gone, so themes size their\nown cards again.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "4.0.9",
+   "name": "4.0.9",
+   "publishedAt": "2026-09-18T17:45:56Z",
+   "prerelease": false,
+   "notes": "4.0.9: folder path sits under the score pill\n\nThe scored cards' right column is now pill over folder path, so the\nleft column reads title, pills, summary without the path interrupting.\nRecent and linked cards keep the path where it was; they have no pill\nto anchor it under.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "4.0.8",
+   "name": "4.0.8",
+   "publishedAt": "2026-09-17T13:51:33Z",
+   "prerelease": false,
+   "notes": "4.0.8: review-report housekeeping\n\nREADME documents the four capabilities an automated review flags and\nwhy each exists (out-of-vault model storage, llama.cpp's bundled\nself-test, whole-vault ranking, the copy-links button). Settings code\nuses createDiv for the rows the reviewer's createEl heuristic flags.\nThe adm-zip advisory does not apply: it is a development-tree\ndependency of the engine's CLI and is not part of the shipped bundle."
+  },
+  {
+   "tag": "4.0.7",
+   "name": "4.0.7",
+   "publishedAt": "2026-09-15T21:00:58Z",
+   "prerelease": false,
+   "notes": "4.0.7: run the engine check on every enable\n\n4.0.6's restage-on-change fix sat behind a gate that skipped the whole\nasset step when everything was already on disk, so existing installs\nnever reached it and kept loading the stale engine. The asset check now\nruns on every enable; with everything present and current it is an\noffline no-op in milliseconds, and when a plugin update changes the\nengine bundle it restages it before the engine loads."
+  },
+  {
+   "tag": "4.0.6",
+   "name": "4.0.6",
+   "publishedAt": "2026-09-15T19:57:23Z",
+   "prerelease": false,
+   "notes": "4.0.6: restage the engine bundle when its content changes\n\n4.0.5 reworked the engine bundle but the staging step only re-copies it\nwhen the node-llama-cpp version changes, so existing installs kept\nloading the stale pre-rework copy and failed with 'Failed to resolve\nmodule specifier os'. The staging stamp now carries a hash of the\nbundle alongside the engine version, so any content change restages it.\n\nAlso shims electron in the engine bundle: one of node-llama-cpp's\nbinary checks imports it dynamically, which a blob module cannot\nresolve on its own."
+  },
+  {
+   "tag": "4.0.5",
+   "name": "4.0.5",
+   "publishedAt": "2026-09-15T19:39:19Z",
+   "prerelease": false,
+   "notes": "4.0.5: the engine actually starts, reader settings actually save\n\nThree fixes from the first real run:\n\nThe engine failed to start with 'Not allowed to load local resource':\nObsidian's renderer refuses to import() modules from file paths. The\nengine bundle is now compiled for a blob-module load: node builtins and\nthe optional reflink dependency route through an injected require, and\nimport.meta.url is compiled to the staged file's real URL, so llama.cpp\nstill finds its data and binaries on disk. Verified outside Obsidian by\nimporting the bundle from a data: URL with no module identity and\nrunning a full generate on Metal.\n\nReader settings never reached disk: the section saved through\nDebouncer.run(), which only flushes an already-scheduled save and is a\nno-op otherwise. They now schedule a real save, so they survive\nrestarts and updates.\n\nThe offline dialog's Downloads watcher crashed with EPERM when macOS\nhad not granted Obsidian access to the folder; it now stops cleanly and\nsays how to grant access or import by hand. A failing engine load also\nsurfaces in the status row instead of retrying silently while the\ncounter sits at zero.\n\nAlso: hover tooltips with the default value on every slider, toggle and\nmain dropdown, and more padding inside settings sections."
+  },
+  {
+   "tag": "4.0.4",
+   "name": "4.0.4",
+   "publishedAt": "2026-09-15T19:19:47Z",
+   "prerelease": false,
+   "notes": "4.0.4: one value per slider\n\nSliders were showing their value twice: Obsidian now renders it inline\nnatively, and the settings tab was adding its own readout next to it.\nThe custom readout is gone, along with a section indent that fought\nthemed card layouts."
+  },
+  {
+   "tag": "4.0.3",
+   "name": "4.0.3",
+   "publishedAt": "2026-09-15T19:12:37Z",
+   "prerelease": false,
+   "notes": "4.0.3: three-file installs again, a real status indicator, settings polish\n\nThe reader engine bundle is now inlined into main.js the same way the\nembed worker is, and written to the reader's asset folder at first\nenable. reader-bundle.mjs is gone from the release, so installs are\nback to the classic three files and the engine can no longer be missing\nafter a manual install or a store download, which skips extra files.\n\nThe reader section shows a real status row: a progress bar with\npercentage while the engine or a model downloads, a live counter and\nsoft bar while notes are being read, and a clear line when everything\nis read or when it is off.\n\nSettings polish: shorter model labels that fit the dropdown, section\nheaders with hover and more room, and copy cleanup throughout.\n\nPlugin-review pass: the prefer-active-doc and no-deprecated disables\nare gone (activity heartbeats bind to activeDocument, the settings tab\nre-renders through render()), the reader modules use static node\nimports instead of require(), the engine loads through a real dynamic\nimport() instead of a Function constructor, and registry and pointer\nlookups go through requestUrl. The two model and tarball downloads\nstay on fetch, which streams and honors the system proxy."
+  },
+  {
+   "tag": "4.0.2",
+   "name": "4.0.2",
+   "publishedAt": "2026-09-15T19:05:18Z",
+   "prerelease": false,
+   "notes": "4.0.2: put the reader settings where they can be found\n\nThe reader's settings were rendering at the bottom of the collapsed\nAdvanced matching group, a leftover from merging the beta branch into\nthe collapsible settings layout. They are now their own Reader section\nbetween Results panel and Linking, collapsed like every group except\nSetup, with the stale beta heading removed."
+  },
+  {
+   "tag": "4.0.1",
+   "name": "4.0.1",
+   "publishedAt": "2026-09-15T19:04:00Z",
+   "prerelease": false,
+   "notes": "4.0.1: what's-new popup after feature updates\n\nAfter updating to a feature release, a one-time popup presents the\nhighlights, with a button straight to the reader settings. It never\nshows twice, never on a fresh install, and never for small fixes: it\nonly appears when the bundled highlights change. A toggle in Setup\nturns it off entirely."
+  },
+  {
+   "tag": "4.0.0",
+   "name": "4.0.0",
+   "publishedAt": "2026-09-15T18:59:41Z",
+   "prerelease": false,
+   "notes": "4.0.0: the reader\n\nA small local text model joins the embeddings. It reads notes in the\nbackground while Obsidian is idle and writes a one-line summary for\nevery note (shown under card titles, fuller summary on hover) and\nverified tag suggestions for the active note, offered as one-click\nchips. Off by default.\n\nThe engine is llama.cpp, loaded inside the plugin itself through its\nNode bindings. No second app, no server, no cloud. Weights are Qwen3\nGGUFs sized to the machine by a memory probe (8B, 4B or 1.7B), stored\noutside the vault, downloaded on first enable and checksum-verified.\nAbilities are gated per model size by measurement; the small rung\nlabels notes but does not judge.\n\nFor networks that block downloads, a guided offline setup (command\npalette: Reader: offline setup) opens every needed file in the browser,\nthen watches the Downloads folder and imports and verifies each file\nas it lands.\n\nRemoved: the surprising-connections section of the insights report.\nThe link-graph machinery behind it stays in the ranking itself.\n\nAlso carried in from 3.1.1 and 3.1.2: new-tab and split navigation on\ncards, the pin for the ranking source, and optional pin persistence."
+  },
+  {
+   "tag": "3.1.2",
+   "name": "3.1.2",
+   "publishedAt": "2026-09-15T18:56:26Z",
+   "prerelease": false,
+   "notes": "3.1.2: optional pin persistence\n\nNew toggle under panel settings: Remember the pin across restarts. Off\nby default, so the pin keeps clearing on startup as before. On, the\npanel starts pinned to the note it was pinned to when Obsidian closed.\nThe stored path follows renames, and a path that no longer resolves is\nskipped rather than pinning a dead reference.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "3.1.1",
+   "name": "3.1.1",
+   "publishedAt": "2026-09-15T18:52:32Z",
+   "prerelease": false,
+   "notes": "3.1.1: open cards your way, and pin the panel\n\nCards now open like Obsidian's own panes: cmd/ctrl click opens a new\ntab (add alt for a split), middle click opens a new tab, and right\nclick offers the same choices as a menu. All three card kinds behave\nthe same. (#2)\n\nA pin button in the panel header freezes the ranking source to the\ncurrent note, so opening a result no longer re-anchors the panel and\nyou can check candidates against one fixed note. The subtitle names the\npinned note, the pin survives renames, and it clears itself if the note\nis deleted. (#3)\n\nBoth requested by dr-tony, with writeups precise enough to build from\ndirectly.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "4.0.0-beta.3",
+   "name": "4.0.0-beta.3",
+   "publishedAt": "2026-09-11T13:25:27Z",
+   "prerelease": true,
+   "notes": "4.0.0-beta.3: offline setup runs itself, and gets out of the settings pane\n\nThe offline flow is now a guided dialog instead of a settings section:\none button opens every missing file in the browser, and the dialog then\nwatches the Downloads folder and imports each file the moment it\nfinishes, verified as before. Renamed downloads are fine, in-progress\nbrowser downloads are ignored until complete, and a wrong file is\nrefused once rather than retried every poll. A manual picker remains for\nfiles kept elsewhere.\n\nThe settings pane carries none of this any more: the dialog opens from\nthe command palette (Reader: offline setup) or from a single button on a\nfailed-download error.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "4.0.0-beta.2",
+   "name": "4.0.0-beta.2",
+   "publishedAt": "2026-09-11T13:07:13Z",
+   "prerelease": true,
+   "notes": "4.0.0-beta.2: offline setup for restricted networks\n\nOn networks that block the plugin's downloads (corporate proxies, domain\nblocklists), the reader can now be set up entirely from files downloaded\nin a browser. Settings gains an Offline setup section listing the exact\nfiles this machine and model need, with copyable links and an import\nbutton.\n\nImported files are identified by content, not filename, and verified\nagainst checksums pinned in the plugin (npm registry sha512 for the\nengine, upstream sha256 for the models), so renamed downloads are fine\nand a wrong or altered file is refused with a message naming the fix.\nOnce files are imported, enabling completes without any network access.\nDownload failures caused by proxies or TLS interception now point at\nOffline setup instead of surfacing a bare fetch error.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "4.0.0-beta.1",
+   "name": "4.0.0-beta.1",
+   "publishedAt": "2026-08-31T11:31:38Z",
+   "prerelease": true,
+   "notes": "4.0.0-beta.1: the reader\n\nAn optional local reader model now works through the vault in the\nbackground. It writes a one-line summary and a short gist for every note,\nand suggests tags for the active note, picked only from tags the vault\nalready uses.\n\nThe engine is llama.cpp through its Node bindings, loaded in-process from\na self-contained bundle (reader-bundle.mjs, built here and shipped with\nthe release). Enabling the reader downloads the engine binaries (~50 MB,\nchecksum-pinned npm artifacts) and a Qwen3 GGUF sized to the machine's\nmemory (1.1 to 4.8 GB, sha256-verified against the upstream LFS pointer),\nall stored outside the vault so nothing ever hits sync.\n\nInvisibility is the design law: the reader runs only while Obsidian is\nidle, pauses for typing and indexing, unloads after idle minutes (memory\nverified to return), re-reads a note only when its content changes, and\nevery output passes a validator or is dropped. The small rung is barred\nfrom judgment tasks; that gate is measured, not guessed (see\nlab/results/REPORT-reader-spike.md in the workspace).\n\nNew settings section: Reader (beta), off by default. Panel cards show the\none-liner under the title with the gist on hover; ghost tag chips write\nfrontmatter on click via processFrontMatter.\n\nCo-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "3.1.0",
+   "name": "3.1.0",
+   "publishedAt": "2026-07-28T12:53:53Z",
+   "prerelease": false,
+   "notes": "3.1.0\n\n- The map view builds its SVG with Obsidian's createSvg helper instead of raw\n  document.createElementNS.\n- Inline link suggestions draw their underline with a bottom border instead of\n  text-decoration-color, -thickness and text-underline-offset, which are only\n  partially supported on the Electron that older Obsidian builds ship.\n- No known dependency vulnerabilities. adm-zip, protobufjs and sharp arrived only\n  as transitive dependencies of @huggingface/transformers, through code paths this\n  plugin does not use: adm-zip via onnxruntime-node, where src/ort-shim.ts forces\n  the web runtime instead, and sharp as an image pipeline for a text-only model.\n  None of them were in the shipped bundle. They are pinned to patched versions\n  regardless, along with the lint-toolchain transitives.\n- Build moves to esbuild 0.28.\n- Adds npm run lint:strict, advisory only and not part of npm test.\n\nNo behaviour changes.\n\nStill outstanding: PluginSettingTab does not implement getSettingDefinitions, so\nsettings do not appear in Obsidian's settings search on 1.13.0 and later. That is\na migration rather than a small fix, and gets its own change."
+  },
+  {
+   "tag": "3.0.1",
+   "name": "3.0.1",
+   "publishedAt": "2026-07-28T11:55:15Z",
+   "prerelease": false,
+   "notes": "3.0.1 — plugin-review warnings\n\nObsidian's review tooling flagged a batch of warnings. Three were real.\n\nSVG in the map view was built with doc.createElementNS plus setAttribute plus\nappendChild. Obsidian's createSvg does namespace, class, attributes and parenting\nin one call, so the map now uses it and there is no raw createElementNS left in\nsrc.\n\nThe inline link suggestion underline used text-decoration-color, -thickness and\ntext-underline-offset, which are only partially supported on the Electron that\nolder Obsidian builds ship. It is a bottom border now: same slim rule, no\npartially-supported longhands.\n\nDependencies report 0 vulnerabilities. adm-zip, protobufjs and sharp arrive only\nas transitive deps of @huggingface/transformers, through code paths this plugin\nnever takes: adm-zip comes via onnxruntime-node, and src/ort-shim.ts deliberately\nforces the web runtime instead; sharp is an image pipeline and this is a text-only\nmodel. None of the three appear anywhere in the shipped bundle, which is why users\nwere never exposed. They are pinned to patched versions anyway, along with the\nlint-toolchain transitives, and esbuild moves to 0.28.\n\nAdds npm run lint:strict, advisory only and not part of npm test, so the next\nreview pass can be reproduced locally rather than guessed at.\n\nTwo reported classes were not fixed because they are not in this source. The\nunsafe-member-access and unsafe-assignment counts, and the document.createElement\ncount, do not reproduce under typescript-eslint strictTypeChecked over src: the\nmatches are in main.js, the built bundle, which contains transformers.js and the\nONNX runtime. Linting a bundle reports its dependencies' code, not ours.\n\nStill outstanding: PluginSettingTab does not implement getSettingDefinitions, so\nsettings will not appear in Obsidian's settings search on 1.13.0 and later. That\nis a real gap and a real migration, not a warning to silence, so it is left for\nits own change."
+  },
+  {
+   "tag": "3.0.0",
+   "name": "3.0.0",
+   "publishedAt": "2026-07-28T09:39:37Z",
+   "prerelease": false,
+   "notes": "<p align=\"center\">\n  <img src=\"https://raw.githubusercontent.com/Saiki77/smart-related-notes/main/docs/demo.gif\" alt=\"Smart Related Notes 3.0 in 47 seconds\" width=\"820\">\n</p>\n\n3.0.0\n\nPromotes the beta. Install section drops the pre-release caveat, since the store\nnow serves this."
+  },
+  {
+   "tag": "3.0.0-beta.2",
+   "name": "3.0.0-beta.2",
+   "publishedAt": "2026-07-27T17:10:45Z",
+   "prerelease": false,
+   "notes": "fix(view): say when the link graph, not the number, decided a card's place\n\nRunning the panel on a daily note showed 20, 16, 13, 15, 21 down the list. The\norder fuses wording with the link graph; the pill shows wording alone, so the two\ncan disagree and the reader has no way to tell that is intended. Mark the pill on\nany card whose number beats the one above it and name the reason in its label.\n\nrank() now records graphLift, the graph's contribution in z-units of the fused\norder. It makes the placement checkable: of 36 inversions across 120 notes, 33\nare graph lifts and 3 come from the structural boost, which counts toward the\ndisplayed score but is deliberately kept out of the fused order so structure is\nnot weighed twice. None are unexplained.\n\nThe integration test asserts that directly instead of comparing an inversion RATE\nto 0.25, which passed without distinguishing a justified reorder from a broken\nsort. It also exits explicitly: pending label timers kept the event loop alive,\nso the passing path hung forever while only the failing path exited.\n\nRelease 3.0.0-beta.2."
+  },
+  {
+   "tag": "3.0.0-beta.1",
+   "name": "3.0.0-beta.1",
+   "publishedAt": "2026-07-27T15:48:29Z",
+   "prerelease": false,
+   "notes": "Ranking now reads your link graph, not only your wording. Beta.\n\nThis is a beta: the changes below are measured on a test vault but have not yet\nbeen run against a large real one. Install it with BRAT if you want to try it,\nand keep an eye on the first index of a big vault.\n\nWHAT CHANGED\n\nThe panel could only ever answer \"do these two notes say similar things\". It now\nalso weighs \"do these two notes belong together\", read from the shape of the\nlinks you have already made. That matters because about a third of the links\npeople actually make point at a note that is not among their note's closest\nmatches by wording, and similarity ranking cannot reach those at all.\n\nOn a 494-note bilingual test vault with a fifth of the links hidden, the share of\nreal links found in the top ten rose from 0.66 to 0.75, and about 60% of the\nconnections that similarity structurally cannot see were recovered. When a card\nis there because of the link graph it now says so, naming the note that bridges\nthe two, instead of showing an unexplained low score.\n\nKNOWN ISSUE, added after testing this build in a real vault: template de-crowding did not reach the vectors the panel ranks with, so daily notes still crowded each other. FIXED in 3.0.0-beta.2, which supersedes this build. The de-crowding figures below were measured on note-level vectors and did not reflect the shipped ranker; the corrected end-to-end measurement is 8.17 -> 3.35 of 10.\n\nTwo new surfaces. SURPRISING CONNECTIONS, in the Vault insights report, lists\npairs your links connect through shared context whose wording is too different\nfor similarity to ever pair them; because each note must sit outside the other's\ntop matches to qualify, the list cannot fill up with things you already knew. And\na VAULT MAP, on a new command, draws every note as a point with each cluster\nnamed automatically.\n\nLink-graph influence is a new setting. Set it to 0 for the previous behaviour.\n\nWHAT IS NOT HERE, AND WHY\n\nThree things were measured and left out rather than shipped on faith. Hubness\ncorrection of the content channel helped the smaller model by 0.005 and cost the\nlarger one 0.030. Calibrating scores by mutual proximity cost recall and was\nworse than plain cosine at the very thing it was meant to fix. A keyword channel\nmade results worse, and a personal similarity metric learned from your own links\ndid not improve with more of them and was redundant once the graph channel\nexisted. Link suggestions with receipts is still to come."
+  },
+  {
+   "tag": "2.1.6",
+   "name": "2.1.6",
+   "publishedAt": "2026-07-27T00:35:53Z",
+   "prerelease": false,
+   "notes": "2.1.6"
+  },
+  {
+   "tag": "2.1.5",
+   "name": "2.1.5",
+   "publishedAt": "2026-07-26T19:19:09Z",
+   "prerelease": false,
+   "notes": "2.1.5"
+  },
+  {
+   "tag": "2.1.4",
+   "name": "2.1.4",
+   "publishedAt": "2026-07-26T16:42:46Z",
+   "prerelease": false,
+   "notes": "2.1.4"
+  },
+  {
+   "tag": "2.1.3",
+   "name": "2.1.3",
+   "publishedAt": "2026-07-26T15:48:28Z",
+   "prerelease": false,
+   "notes": "2.1.3"
+  },
+  {
+   "tag": "2.1.2",
+   "name": "2.1.2",
+   "publishedAt": "2026-07-06T11:25:14Z",
+   "prerelease": false,
+   "notes": "## Streamlined install + community-review fixes\n\nReleases now ship exactly the three files Obsidian installs (`main.js`, `manifest.json`, `styles.css`) — the runtime zip is gone. Instead, the plugin **downloads the pinned ONNX runtime once (~24 MB) into its own folder on first use** and serves it locally from then on, so **every** install method (community directory, BRAT, manual) now works offline after first run — previously only the full-zip install did.\n\n- The cached runtime is **integrity-checked against byte sizes pinned at build time**: interrupted downloads, leftovers from older installs, or a proxy serving garbage are detected and cleanly re-downloaded instead of causing cryptic startup errors.\n- Runtime download tries jsdelivr first, then unpkg — one blocked CDN no longer breaks first-run setup.\n- Existing installs that already have the runtime folder (e.g. from the 2.1.x zips) keep using it — no re-download.\n- Internal changes for the community-plugin automated review (no `fetch` in plugin code; assets are read through the vault API / `requestUrl`).\n\nSee [2.1.1](https://github.com/Saiki77/smart-related-notes/releases/tag/2.1.1) and [2.1.0](https://github.com/Saiki77/smart-related-notes/releases/tag/2.1.0) for the idle memory-release feature this builds on."
+  },
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1",
+   "publishedAt": "2026-07-05T18:11:48Z",
+   "prerelease": false,
+   "notes": "## More aggressive memory release\n\nNew choices for **\"Unload model when idle\"**:\n\n- **Right after use (30 seconds)** — the embedding engine is torn down half a minute after its last piece of work, so it effectively only exists *during* indexing/search bursts.\n- **After 1 minute**\n\n30 seconds is the floor rather than \"instant\" because a respawn costs a few seconds of background CPU and note edits are re-indexed on a 20-second pause — anything shorter would tear the engine down between consecutive edits and immediately respawn it.\n\nWith the aggressive settings, the first search or `[[` suggestion after a pause shows the keyword/recency fallback for a few seconds while the engine reloads (the panel says \"Loading the embedding model…\"), then results upgrade.\n\nSee [2.1.0](https://github.com/Saiki77/smart-related-notes/releases/tag/2.1.0) for the underlying change (engine in a terminable worker, memory actually returned to the OS, offline/CDN fix, detailed error messages).\n\n**Installing manually?** Use `smart-related-notes.zip` (it includes the bundled ONNX runtime). Installs of just `main.js` fall back to the CDN."
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2026-07-05T17:57:49Z",
+   "prerelease": false,
+   "notes": "## Memory: the plugin now frees its RAM when idle\n\nThe embedding engine (transformers.js + ONNX runtime) now runs in its own worker and is **shut down after 15 minutes without indexing or searching** (configurable via the new **\"Unload model when idle\"** setting), returning its memory — previously hundreds of MB to several GB held until Obsidian quit — to the system. It reloads automatically in a few seconds on next use, with no re-download. Ranking when switching notes never needs the engine and is unaffected.\n\nAlso in this release:\n\n- **Fixed: model/device/speed changes leaked memory** — each change stacked another copy of the engine's memory on top of the old one.\n- **Fixed: offline use & CDN dependency** — 2.0.x silently ignored its bundled ONNX runtime and always fetched it from jsdelivr's CDN. Full installs now use the shipped copy (works offline; fixes *\"could not load the embedding model\"* on networks that block the CDN).\n- **Fixed: changing the model mid-index** could save an index mixing old- and new-model vectors; the rebuild now restarts cleanly.\n- **Better errors**: model-load failures now say *what* failed (ONNX runtime fetch vs. model download, with the URL/model named) right in the notice — please include it when reporting issues.\n- Search shows \"Loading the embedding model…\" while the engine warms up instead of waiting silently; smoother typing during rebuilds (inference left the main thread).\n\n**Installing manually?** Use `smart-related-notes.zip` (it includes the bundled ONNX runtime). Installs of just `main.js` fall back to the CDN."
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2026-06-27T21:22:45Z",
+   "prerelease": false,
+   "notes": "2.0.1"
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2026-06-27T18:32:11Z",
+   "prerelease": false,
+   "notes": "2.0.0"
+  },
+  {
+   "tag": "1.19.0-beta.3",
+   "name": "1.19.0-beta.3",
+   "publishedAt": "2026-06-27T17:00:19Z",
+   "prerelease": true,
+   "notes": "v1.19.0-beta.3: close first-run gate leaks (flushDirty, [[ suggester) + cap/doc fixes\n\nAdversarial review (verdict fix-then-ship; hybrid verified correct, EOS-truncation false\npositive dropped). Fixes:\n- HIGH: flushDirty() now returns early (clears dirty) while !modelChosen — editing a note\n  on a fresh gated install no longer silently downloads the default model.\n- HIGH: link-suggester computeContextVec() early-returns while !modelChosen — typing [[\n  no longer pulls model weights before a model is picked (falls back to recency).\n- LOW: rebuildIndex() gated with a Notice; WHOLE_NOTE_CHARS 14000->10000 with a corrected\n  comment (no tokenizer truncation on the single-input path); whole-note cap now counts\n  IDEAS (parity with MiniLM's body-chunk cap)."
+  },
+  {
+   "tag": "1.19.0-beta.2",
+   "name": "1.19.0-beta.2",
+   "publishedAt": "2026-06-27T16:41:34Z",
+   "prerelease": true,
+   "notes": "v1.19.0-beta.2: jina-v5 opt-in (whole-note + idea hybrid), first-run gate, model manager\n\n- embeddings.ts: per-model ModelSpec (prefix/pooling/wholeNote); jina-v5-nano uses a\n  'Document: ' prefix + LAST-TOKEN pooling (single-input, no padding) via embed/embedBatch.\n- index-store.ts: whole-note + idea-unit hybrid (chunkNoteWholeNote). For jina the note\n  MEAN is one embed of the whole note (its winning signal) and each IDEA is embedded\n  whole as a stored chunk (idea extractor preserved, fed by jina). assembleEntry splits\n  the isMean chunk off as meanVector; storage is dimension-agnostic (384 MiniLM / 768 jina).\n  MiniLM path unchanged.\n- main.ts: jina in MODEL_OPTIONS (opt-in, ~250MB, CC-BY-NC labelled); FIRST-RUN GATE\n  (modelChosen: fresh installs don't index until a model is picked; existing installs\n  migrated to chosen); settings intro blurb; MODEL MANAGER (list + remove cached models).\n- Model switch re-embeds via the existing modelId/dims invalidation (no mixed-dim mixing).\n- Build + lint green. In-Obsidian jina behavior (pooling/whole-note ranking) is the test."
+  },
+  {
+   "tag": "1.19.0-beta.1",
+   "name": "1.19.0-beta.1",
+   "publishedAt": "2026-06-27T16:11:16Z",
+   "prerelease": true,
+   "notes": "ci: verify the asyncify wasm assets (v4) instead of the removed jsep ones"
+  },
+  {
+   "tag": "1.18.0",
+   "name": "1.18.0",
+   "publishedAt": "2026-06-27T13:44:36Z",
+   "prerelease": false,
+   "notes": "v1.18.0: isolated areas (self-contained tag-namespace partitions)\n\nA new \"Isolated areas (tag namespaces)\" setting lets you activate areas by tag\nnamespace (one per line, e.g. goa). A note whose tags include an activated namespace\n(matching goa AND goa/character) belongs to that area; ranking then partitions the\nvault:\n\n- A note in an isolated area only relates to notes in the SAME area, and never appears\n  in the cards of any note outside it (a self-contained novel/world stays self-\n  contained -- \"doesn't appear anywhere else\").\n- Notes in no activated area share one common pool.\n- Tag suggestions scope for free: an isolated note's neighbours are all same-area, so\n  e.g. goa/* tags are only ever suggested to goa notes, never to math/study notes.\n\nImplementation: rank()'s Stage-1 shortlist drops candidates failing areaMatch(); area =\ntop-level tag namespace intersected with options.isolatedAreas. noteAreas()/areaMatch()\nhelpers; computeInsights (links + tag suggestions) inherits the filter via rank().\nRank-time only -> NO re-embed; changing the setting re-ranks live."
+  },
+  {
+   "tag": "1.17.0",
+   "name": "1.17.0",
+   "publishedAt": "2026-06-26T12:21:35Z",
+   "prerelease": false,
+   "notes": "v1.17.0: semantic tag suggestions (the plugin finds missing tags itself)\n\nAdds a \"Suggested tags\" section to the Vault insights report: for each note, the tags\na MAJORITY of its semantic neighbours carry but it lacks -- restricted to DISCRIMINATIVE\ntags (document-frequency between MIN_TAG_DF and 50% of notes, so a near-universal tag\nlike \"goa\" is never proposed) and to notes with enough tagged neighbours\n(MIN_TAG_NEIGHBORS) to be trustworthy. Pure label-propagation over the existing\nsimilarity graph -- no rules, no body heuristics.\n\nValidated live on the user's vault: it independently inferred Whispering Shadow and\nVulcan -> #goa/character (10/20 neighbours each) from similarity to the already-tagged\ncharacter cluster, and math notes clustering to #bio/#analysis; the min-neighbours guard\ndrops sparse-note noise (e.g. a 1/2-neighbour false positive).\n\nIndexStore.computeInsights now also returns suggestedTags; rendered in the report. No\nindex format change -> no re-embed."
+  },
+  {
+   "tag": "1.16.0",
+   "name": "1.16.0",
+   "publishedAt": "2026-06-26T12:00:23Z",
+   "prerelease": false,
+   "notes": "v1.16.0: linked-notes (MOC) mode in the panel\n\nA new link icon in the panel header toggles \"linked notes\" mode: instead of the notes\nmost SIMILAR to the active note, the cards show the notes the active note LINKS TO --\ni.e. a map-of-content's members. Closes the category gap from the other side: open\n\"GoA Characters\" and the panel lists every character it links to, as clickable cards.\n\n- view.ts: linksMode toggle (mutually exclusive with search), renderLinks() reads\n  metadataCache.resolvedLinks for the active note and renders resolved md targets as\n  \"Linked\" cards; empty state when the note links to nothing.\n- Active toggle reads as accent (styles.css). No index change -> no re-embed."
+  },
+  {
+   "tag": "1.15.0",
+   "name": "1.15.0",
+   "publishedAt": "2026-06-26T11:51:33Z",
+   "prerelease": false,
+   "notes": "v1.15.0: Vault insights command (link-building + graph hygiene)\n\nA new command \"Vault insights (suggested links, orphans, duplicates)\" generates a\nreport note over the whole vault from the live semantic index -- aimed at growing a\nsparse link graph and cleanup:\n\n- Suggested links: strongest related-but-UNLINKED pairs (>= 0.5 similarity, top 50),\n  the fastest way to connect notes that belong together.\n- Orphan notes: notes with no resolved links in or out, each paired with its closest\n  relative as a starting point.\n- Possibly duplicate: near-identical pairs (>= 0.68), merge/cross-link candidates.\n- Stale: oldest-edited notes.\n\nIndexStore.computeInsights(ignore) reuses the same rank() the panel uses; the report\nnote ignores ITSELF as a link source so re-runs stay accurate. Thresholds tuned to the\nobserved score distribution (a real 113-note vault: 48 orphans, top unlinked pairs\n0.64-0.75). No index format change -> no re-embed. Rank-time only."
+  },
+  {
+   "tag": "1.14.0",
+   "name": "1.14.0",
+   "publishedAt": "2026-06-26T11:20:24Z",
+   "prerelease": false,
+   "notes": "v1.14.0: embed note tags + aliases (restore the frontmatter signal)\n\nChunking strips YAML frontmatter, which silently DISCARDED each note's tags and\naliases -- exactly the \"this is a GoA character\" context the user expects search and\nrelated-notes to use. Now the title chunk's EMBED input folds in aliases + tags\n(display text stays the bare basename), via the existing normalizeTag/addFrontmatterTags\nhelpers plus a new addAliases. So a note matches on its alternate names and category\ntags, not just its prose.\n\nNote on behavior: a tag present on nearly every note (e.g. \"goa\") is absorbed into the\ncorpus centroid and centered out at rank time, so the lift comes from DISTINCTIVE tags\nand aliases; a universal tag is neutral, not harmful. A per-type tag (e.g. #character)\nwould make that category razor-sharp.\n\nINDEX_VERSION 7->8 (one-time re-embed).\n\nAlso adds bench/ab-eval.mjs: an offline link-recall A/B harness (ground truth = the\nuser's wikilinks). Result on the user's real vault (24 linked notes): MiniLM/windows+\nbiMax (current) R@10=0.429 BEATS BGE-M3/windows 0.351 and BGE-M3/whole-note 0.212 --\nso the 568MB long-context model is a measurable REGRESSION here, and the small\nparaphrase model + MaxSim-over-windows stays the right call. Path A confirmed by data."
+  },
+  {
+   "tag": "1.13.0",
+   "name": "1.13.0",
+   "publishedAt": "2026-06-26T11:05:17Z",
+   "prerelease": false,
+   "notes": "v1.13.0: better semantic search — best-passage match + title boost\n\nSearch ranked notes purely by the note AVERAGE, so a query like \"goa character\"\nsurfaced notes whose whole topic is \"characters\" (list/idea notes) and buried both the\nindividual character notes and even the note literally named \"GoA Characters\". Two\nfixes, both rank-time only (NO re-embed, no index change):\n\n- Best-passage re-rank: after the mean-cosine shortlist, score each candidate by the\n  best-matching passage (max cosine of the query to any of the note's chunk vectors),\n  blended 0.4 mean / 0.6 passage. A note that discusses the query in ONE section now\n  surfaces even if its overall gist is something else.\n- Lexical title/path boost: + up to 0.25 for query words present in the note path, so\n  searching \"goa characters\" puts the note literally named that near the top instead\n  of below an unrelated template.\n\nNote: a category query (\"list all X\") is still bounded by semantic similarity — to\nenumerate members of a MOC, following its outgoing links is the structural answer\n(a candidate future mode)."
+  },
+  {
+   "tag": "1.12.0",
+   "name": "1.12.0",
+   "publishedAt": "2026-06-26T10:53:38Z",
+   "prerelease": false,
+   "notes": "v1.12.0: idea-level grouping + idea-aware ranking (semantic chunking)\n\nParagraph boundaries are a poor unit for \"an idea\" (a paragraph is often one\nsentence). This groups adjacent passages into coherent IDEAS (~200-500 words) and\nblends idea-level matching into ranking, so a note related by one whole idea spanning\nseveral paragraphs surfaces, not just on a single lucky passage hit.\n\n- assignIdeas() (index-store.ts): groups the body windows into ideas on the FULL\n  pre-cap stream (true text adjacency) at heading transitions + adaptive lexical-\n  cohesion valleys, bounded by size rails (MAX_IDEA_WINDOWS) and a word floor\n  (MIN_IDEA_WORDS, coalesced by mergeSmallIdeas so bullet-heavy notes reach the target\n  instead of leaving 40-word fragments). Atomic-note guard keeps short math/technical\n  notes as one idea. Pure text -> deterministic + model-independent (ideas don't shift\n  when the model is swapped, keeping a future model A/B clean).\n- Each note persists a small ideaOf[] (one idea id per row) in the JSON manifest only\n  -- the binary blob layout is UNCHANGED. ideaMaxSim() aggregates the centered window\n  rows into per-idea vectors and runs the existing directionalMax (same geometry as\n  biMax, title idea weighted). rank() blends ((1-w)*biMax + w*ideaMaxSim).\n- \"Idea influence\" w is a LIVE rank-time knob (default 0.3): it re-ranks instantly\n  with NO re-embed, so it can be A/B'd by sliding 0..0.6. 0 == byte-identical to v1.11.\n- INDEX_VERSION 6->7 (one-time re-embed to populate ideaOf).\n\nVerified: research+design+adversarial workflow (verdict fix-then-ship; fixes applied)\nplus a live run of the algorithm against the user's real notes (atomic notes -> 1\nidea; long prose -> ~200-360-word ideas; no fragments). A higher-quality long-context\nmodel (BGE-M3) remains a measured A/B before adoption -- this idea layer is the shared\nfoundation either way."
+  },
+  {
+   "tag": "1.11.1",
+   "name": "1.11.1",
+   "publishedAt": "2026-06-25T23:56:58Z",
+   "prerelease": false,
+   "notes": "v1.11.1: clean heading breadcrumbs in structure-aware chunking\n\nLive verification (running the new chunker against real notes in Obsidian's console)\nconfirmed the rewrite works end to end — whole-note coverage with the longest notes\npreviously losing ~96% of their content to the 1500-char cap, real headings detected\n(19 sections in one note), every chunk within the token budget (0 over 480). It also\nsurfaced one cosmetic issue, fixed here:\n\n- splitIntoSections now strips inline markdown (**bold**, _italic_, `code`, [[links]])\n  from heading text, so a heading like `# **Stage A — Ethereal Artificer:**` yields the\n  breadcrumb \"Stage A — Ethereal Artificer:\" instead of carrying the literal ** markers\n  into the heading-context embed prefix. Cleaner context for the embedder.\n- INDEX_VERSION 5 -> 6 so any index already built on 1.11.0 re-embeds once with the\n  cleaned prefixes."
+  },
+  {
+   "tag": "1.11.0",
+   "name": "1.11.0",
+   "publishedAt": "2026-06-25T23:40:12Z",
+   "prerelease": false,
+   "notes": "v1.11.0: whole-note structure-aware chunking (foundational embedding overhaul)\n\nNotes are no longer truncated to 1500 chars and chunked by blind sentence windows.\nThe whole note is now split at LOGICAL boundaries into coherent idea-chunks, so a note\nis an overall embedding PLUS a set of section-level chunks other notes/queries align\nwith section-by-section.\n\n- splitIntoSections(): parse the raw note into sections at ATX headings (code-fence +\n  frontmatter aware), carrying a heading breadcrumb; headings are the primary idea\n  boundary, paragraphs the secondary one. A window never crosses a section/paragraph.\n- splitToBudget(): hard char guard (MAX_CHUNK_CHARS=480 ≈ 120 tokens) splitting any\n  window at sentence then whitespace boundaries so the model never silently truncates\n  a chunk (EN + DE). TARGET_WORDS 60->80.\n- Whole-note coverage: removed embedCharLimit truncation entirely; chunk-count cap\n  16->48 (adaptive tiers raised), over-cap keeps every section's first window.\n- Heading context (new setting, default on): the first chunk of each section embeds\n  with a \"Note > H1 > H2:\" breadcrumb prefix (embed input only; raw text kept for\n  snippets), the LLM-free contextual-retrieval trick, scoped to avoid embedding\n  collapse. The window is clamped so prefix+window stays within the token budget.\n- INDEX_VERSION 4->5: one-time full re-embed on update. meanVector + biMax unchanged\n  (better inputs). Both build() and embedFile() embed via a shared chunkEmbedInput()\n  helper so the full and incremental paths can't diverge.\n\nVerified by a research-backed design pass + an adversarial review (fixed a high-sev\nincremental-path regression and a prefix-budget truncation before shipping)."
+  },
+  {
+   "tag": "1.10.0",
+   "name": "1.10.0",
+   "publishedAt": "2026-06-25T22:59:41Z",
+   "prerelease": false,
+   "notes": "v1.10.0: semantic search box in the panel\n\nA magnifier in the panel header (next to the rebuild icon) opens a search box that\nranks the whole vault by meaning against a typed query (e.g. \"goa characters\",\n\"proofwork\"), on the same mean-centered scale as the related-notes cards.\n\n- store.rankByQuery(query): embeds the query, centers it with the corpus centroid,\n  ranks entries by cosine to their centered means (floor = min(minSimilarity, 0.12),\n  topK). Keyword fallback (query tokens vs note paths, excludes respected) when the\n  engine can't embed or the index is empty, and on an embedding-dim mismatch.\n- view: toggle search input; debounced; async results guarded against stale runs;\n  render() yields to an active search; debouncers cancelled on close.\n\nVerified by an adversarial review (verdict: ship)."
+  },
+  {
+   "tag": "1.9.1",
+   "name": "1.9.1",
+   "publishedAt": "2026-06-25T21:58:21Z",
+   "prerelease": false,
+   "notes": "v1.9.1: fix cards showing through the panel header while scrolling\n\nThe header was position:sticky inside a single scrolling view, which let cards\nrender over/through it during scroll momentum. Switch to a flex column: a fixed\nheader (flex:0 0 auto) plus the card list as its own scroll area\n(flex:1; min-height:0; overflow-y:auto), so cards can never paint outside the list."
+  },
+  {
+   "tag": "1.9.0",
+   "name": "1.9.0",
+   "publishedAt": "2026-06-25T21:29:33Z",
+   "prerelease": false,
+   "notes": "v1.9.0: recent notes in the empty panel + link-suggestion folder exclusion\n\n- When no note is open, the panel now lists recent notes (recently opened, falling\n  back to recently modified) as clickable cards instead of \"No active note.\"\n- New setting \"Folders excluded from link suggestions\": notes in these folders stay\n  indexed and ranked in the panel but are never offered as inline [[link]] targets.\n  The TitleIndex now skips the union of the index-excluded folders and this list, so\n  \"Excluded folders\" also implies no link suggestions (an excluded folder is fully\n  excluded). Changing either list marks the TitleIndex dirty so the glow updates."
+  },
+  {
+   "tag": "1.8.5",
+   "name": "1.8.5",
+   "publishedAt": "2026-06-25T18:15:39Z",
+   "prerelease": false,
+   "notes": "v1.8.5: docs-only release (remove em dashes from the README)\n\nNo code changes; version bump to ship the README formatting cleanup."
+  },
+  {
+   "tag": "1.8.4",
+   "name": "1.8.4",
+   "publishedAt": "2026-06-25T15:06:11Z",
+   "prerelease": false,
+   "notes": "v1.8.4: rename plugin id + repo to smart-related-notes\n\nThe plugin id was `related-notes`, which is already taken by another community\nplugin of the same id (\"Related Notes\" by mrboxtobox). Obsidian requires globally\nunique plugin ids, so the directory submission was rejected with \"An entry with this\nID already exists.\" The display name \"Smart Related Notes\" was never the problem.\n\nRename the id and the GitHub repo to `smart-related-notes` (display name unchanged).\nAlso updated to match: the runtime plugin-folder path (self-hosted wasm lookup), the\nsidebar view type (avoids clashing if both plugins are installed), the release zip /\npackaged folder, the package name, and the manual-install docs. Internal console log\nprefixes and CSS class names are intentionally left as-is (no conflict).\n\nExisting BRAT installs should be removed and re-added from Saiki77/smart-related-notes;\nbecause the plugin folder changes, settings and the index rebuild fresh."
+  },
+  {
+   "tag": "1.8.3",
+   "name": "1.8.3",
+   "publishedAt": "2026-06-25T14:09:12Z",
+   "prerelease": false,
+   "notes": "v1.8.3: revert auto->WebGPU (memory crash) + add Indexing speed setting\n\nThe 70GB memory crash returned: 1.7.0 made \"auto\" prefer WebGPU again, and onnxruntime\n-web's WebGPU backend still accumulates GPU/unified memory across reindexes (and plugin\nreloads) until Obsidian dies — per-pass tensor disposal wasn't enough. Revert: \"auto\"\n(and \"wasm\") resolve to multi-threaded WASM, which is memory-stable (verified flat at\n~9GB across 3 back-to-back reindexes, no growth). WebGPU stays available only as an\nEXPLICIT pin, with a clear warning in the setting + README.\n\nMulti-threaded WASM is fast (~28s) but its shared heap holds several GB while loaded,\nand that cost is roughly the same at 4 or 8 threads (it's the model's working set, not\nper-thread) — only single-threaded is light (~2GB) but slow (~2.5min). Since there's no\nfast-AND-light option, expose the trade-off: a new \"Indexing speed\" setting\n(Light = 1 thread / Balanced = ~cores/3 / Fast = cores-2 capped 8), default Balanced,\nwired via setEmbedThreads(); changing it recreates the engine (configureEnv re-applies\nnumThreads) and rebuilds, exactly like a device change. Incremental per-note updates\nstay fast at any setting. No INDEX_VERSION change."
+  },
+  {
+   "tag": "1.8.2",
+   "name": "1.8.2",
+   "publishedAt": "2026-06-25T13:34:00Z",
+   "prerelease": false,
+   "notes": "v1.8.2: glow gate — only suppress off-topic CONTENT-RICH notes, let stubs glow\n\n1.8.1 gated ALL empty stubs (glow only if structurally tied), which left notes with\nNOTHING highlighted — e.g. an on-topic but empty \"LLM\" stub stopped glowing in an\nessay about LLMs. Now that off-topic notes with real content (a math \"Analysis\" full\nof calculus) are caught by the centered semantic test, the blunt stub rule is no\nlonger needed.\n\nNew glowAllowed: gate ONLY a content-rich target (chunkCount > 1) that is both\noff-topic (centered similarity < GLOW_CONTEXT_FLOOR) AND not structurally tied (no\nlink either direction, no shared tag). Everything else glows — empty stubs (concept\nplaceholders to link/build out), on-topic notes, and linked/tagged notes. Extracted\nthe structural test into structurallyTied(). No re-embed.\n\nVerified live: in the security essay, \"analysis\" (now a content-rich math note) stays\ngated, while \"llm\" (empty stub) glows again — highlighting is back without the\noff-topic noise."
+  },
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2026-06-25T12:53:52Z",
+   "prerelease": false,
+   "notes": "v1.8.1: context-gate the glow — don't link a common word where it doesn't fit\n\nThe inline glow linked any exact title match, so \"analysis\" in a security note glowed\nthe unrelated math \"Analysis\" note. Gate each glow (and Link-all / auto-link) by\nwhether the target fits the active note's CONTEXT, via IndexStore.glowAllowed:\n  - Content-rich target: keep only when its centered (topical) similarity to the\n    active note clears GLOW_CONTEXT_FLOOR (0.15) — reuses the 1.8.0 mean-centering, so\n    an off-topic note scores ~0 and is dropped.\n  - Empty stub target: it carries no topic to judge (the title may be an ambiguous\n    word), so glow only when there's an explicit structural tie — a link either\n    direction or a shared tag. An isolated empty stub (bare \"Analysis\") has none, so it\n    no longer glows off-topic.\nWired via glowBridge.contextGate (set from main.ts), checked in buildGlow and\ndetectMentions after resolve. Verified live: \"analysis\" no longer underlines in the\nsecurity note (its math target is an isolated empty stub). Note: this also gates other\nisolated empty stubs (e.g. an empty \"LLM\" note) until they gain content or a link —\ninherent, since an empty note's topic can't be inferred; it self-heals as notes mature."
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2026-06-25T12:31:21Z",
+   "prerelease": false,
+   "notes": "v1.8.0: topic-focused ranking — mean-centering to remove the anisotropy noise floor\n\nUnrelated notes scored a high baseline (~40-50%) purely from embedding-space\nanisotropy: every note shares a common direction, so cosine never approaches 0 even\nfor unrelated topics (a biology note matched a security essay at 41%). Researched the\nliterature (Mu & Viswanath all-but-the-top, Su et al. BERT-whitening, BERTopic\nc-TF-IDF, Hämmerl et al.) and MEASURED it live on the vault: mean anisotropy 0.494,\nand simple common-mean removal drives it to -0.037 while keeping real matches high\n(security-vs-Proofwork 0.86, security-vs-Bio 0.52 -> -0.06).\n\nImplementation (src/vector-math.ts + src/index-store.ts): compute the corpus centroid\n(L2-normalized mean of all note mean-vectors) whenever entries change, and subtract it\n(+ re-normalize) from BOTH the Stage-1 mean vectors and the Stage-2 chunk vectors (the\nDequantCache centers rows on dequant; centered means feed the stub-grounding path).\nCentroid recomputed on load/build/update/remove; no re-embed (reads stored vectors).\nSimple common-mean removal is the safe form of isotropy correction — on an already-\nisotropic corpus the centroid norm is tiny, so it's a near-no-op, never harmful.\n\nCentering removes the floor, so scores now sit on a lower, floor-free scale: default\nminSimilarity 0.45 -> 0.2 (+ profiles), Stage-1 coarse floor goes slightly negative\nwhen centered to preserve recall, and a one-time settings migration lowers any pre-\n1.8.0 minSimilarity onto the new scale. Verified live on the security essay: panel went\nfrom 10 noisy results (math/bio stubs at 40-52%) to a clean Proofwork 51 / Projects 35\n/ UNI Themen 23, with Bio and all unrelated stubs gone."
+  },
+  {
+   "tag": "1.7.2",
+   "name": "1.7.2",
+   "publishedAt": "2026-06-25T11:37:00Z",
+   "prerelease": false,
+   "notes": "v1.7.2: glow style — slim blue underline instead of a highlight\n\nThe inline glow used a filled highlight background + accent box-shadow, which is\nvisually heavy. Replace it with a slim 1px blue underline (var(--color-blue),\n3px offset; 2px on hover) and no background — a subtle, non-distracting hint that a\nconcept has a note, and visually distinct from a real wikilink (which the theme\ncolours differently). Verified live."
+  },
+  {
+   "tag": "1.7.1",
+   "name": "1.7.1",
+   "publishedAt": "2026-06-25T11:29:46Z",
+   "prerelease": false,
+   "notes": "v1.7.1: content-confidence — stop near-empty notes ranking high on unrelated notes\n\nEmpty/stub notes surfaced at ~40-52% under unrelated notes (e.g. the math stubs\n\"Ableiten\", \"Integrieren\", \"Lineare Algebra\" under an AI-security essay). Root cause\nis embedding-space anisotropy: a short/empty note embeds to a non-distinctive vector\nnear the corpus centroid, so it scores a moderate ~0.5 cosine against EVERYTHING. The\nv1.4.1 title-vs-mean stub grounding wasn't enough — even the grounded title cosine is\n~0.5 for an unrelated one-word title.\n\nFix: scale the SEMANTIC score by a content-confidence factor derived from the note's\nbody size (chunkTexts when summaries are on, else body chunk count) — full trust at\nCONFIDENT_BODY_CHARS (220), down to MIN_CONTENT_CONFIDENCE (0.4) for a title-only\nnote. Applied to the semantic part only and SKIPPED for directly-linked notes, so a\nnote you explicitly linked (e.g. an on-topic \"LLM\" stub) still surfaces via its link\nwhile spurious unlinked stubs drop below minSimilarity.\n\nNo re-embed needed (reads existing chunkTexts/chunkCount). Verified live: math stubs\ndropped out, content notes unchanged (Proofwork 61/Projects 53/Bio 41), linked-but-\nempty LLM kept at 43%."
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-06-25T11:07:34Z",
+   "prerelease": false,
+   "notes": "v1.7.0: GPU acceleration + multi-threaded WASM — reindex from minutes to seconds\n\nIndexing was single-threaded WASM on one core with the Best/mpnet model, so a full\nreindex took minutes and felt laggy on an otherwise idle, powerful machine. Measured\nlive on a 14-core Mac with an Apple GPU (per-text on real note chunks):\n\n  single-thread WASM (old)   ~130ms  -> full reindex ~2.5-3 min\n  multi-threaded WASM         ~22ms  -> full reindex ~28s\n  WebGPU (Apple GPU)           ~6ms  -> full reindex ~6.5s\n\nThree changes:\n\n1. MULTI-THREADED WASM. The renderer isn't cross-origin isolated, but Electron\n   exposes SharedArrayBuffer anyway, so ort-web threaded WASM runs. configureEnv now\n   sets numThreads = min(cores-2, 8) instead of 1 (~6x faster; verified threads\n   actually engage). This is the CPU fallback.\n\n2. WebGPU LEAK FIXED, so \"auto\" prefers the GPU again. The old leak (a reindex\n   ballooned to ~70GB, the reason 1.6.2 forced auto->wasm) is gone: embedBatch now\n   runs fixed-size sub-batches AND disposes each output tensor, releasing GPU buffers\n   every pass. Verified live: 3 back-to-back reindexes held memory flat (~10GB,\n   trending down via GC), zero growth. \"auto\" => webgpu when an adapter is present,\n   else multi-threaded wasm.\n\n3. dispose() on every embed output (the leak fix above; harmless on WASM).\n\nThe 1.6.4 MessageChannel yield + 1.6.3 sub-batching/label-gating/persist-mutex all\nremain. ort/glue loading untouched. Settings + README copy updated. No INDEX_VERSION\nchange. Validated end to end in the live vault: auto picks webgpu, full reindex ~6.5s,\nUI responsive, memory stable."
+  },
+  {
+   "tag": "1.6.5",
+   "name": "1.6.5",
+   "publishedAt": "2026-06-25T09:56:08Z",
+   "prerelease": false,
+   "notes": "v1.6.5: fix glow click — resolve by coordinates, convert via the CM6 view directly\n\nClicking a glowing mention never converted it to a link. Two causes:\n- The mousedown guard checked e.target.classList.contains(\"srn-glow\"), but in live\n  preview the glow <span> is routinely wrapped by (or wraps) other CM/Obsidian spans,\n  so the clicked node is usually a CHILD without the glow class — the check failed and\n  the handler bailed immediately.\n- Insertion round-tripped through the Obsidian editor (offsetToPos translation + an\n  active-editor lookup), each a silent-failure point.\n\nFix: resolve the click to a document offset from pointer COORDINATES\n(view.posAtCoords) instead of e.target, look up the glow range covering that offset,\nre-validate the surface against the live doc, and apply the wikilink with the CM6\nview DIRECTLY (view.dispatch with the same offsets, cursor placed after the link).\nLeft-click only. No model/ort/index changes."
+  },
+  {
+   "tag": "1.6.4",
+   "name": "1.6.4",
+   "publishedAt": "2026-06-25T09:42:41Z",
+   "prerelease": false,
+   "notes": "v1.6.4: fix reindex crawling for minutes — yield via MessageChannel, not setTimeout\n\nv1.6.3 made embedBatch yield between sub-batches via window.setTimeout(0). Chromium\nclamps nested setTimeout to >=4ms and throttles timers to ~1/second when the window\nis unfocused or the renderer is busy (this vault also runs Dataview, Excalidraw,\nCalendar, Charts). A reindex does many yields, so on a loaded window the timer\nthrottling turned a few-second index into MINUTES of waiting — CPU and RAM idle, the\nwhole app laggy. Classic \"stuck on throttled timers\" signature.\n\nFix: a shared src/async-yield.ts yieldToUI() built on a MessageChannel message — a\nmacrotask that still lets the renderer paint/handle input but is NOT subject to\nsetTimeout's clamping/throttling (the technique React's scheduler uses). Both\nembedBatch (sub-batch yields) and build() (between-batch yields) now use it. embedBatch\nalso yields on a ~20ms TIME BUDGET rather than after every sub-batch, so a fast machine\nyields rarely (near full throughput) while a slow one stays responsive. Vector order/\nvalues unchanged (ranking identical); ort/device loading untouched; no INDEX_VERSION\nchange."
+  },
+  {
+   "tag": "1.6.3",
+   "name": "1.6.3",
+   "publishedAt": "2026-06-24T23:57:14Z",
+   "prerelease": false,
+   "notes": "v1.6.3: responsive reindex, defer labels off the load path, fix persist ENOENT race\n\nAfter v1.6.2 moved indexing to WASM (CPU, main thread), three issues surfaced live:\n\n1. Reindex FROZE the UI. embedBatch ran one pipe() over a whole outer batch\n   (~130+ chunk texts) — a single uninterruptible synchronous WASM pass of several\n   seconds. Now embedBatch sub-batches inputs in slices of EMBED_SUB_BATCH (12) and\n   yields a macrotask between slices, so the renderer keeps painting. Rows are\n   concatenated in input order, so the returned vectors are byte-identical and\n   ranking output is unchanged (embed()/1-text batches skip the extra yield).\n\n2. Lazy keyphrase labels embedded DURING load/reindex (render -> getSummary ->\n   scheduleLabel -> drainLabels -> embedBatch -> model init), piling blocking\n   inference onto the reindex. Added labelsAllowed() — false while building/loading\n   or a vector write is in flight — gating both scheduleLabel (skips queueing) and\n   drainLabels (defers + re-arms). Labels resume once indexing settles; getSummary\n   still returns its snippet fallback immediately.\n\n3. Uncaught ENOENT: rename 'index.json.tmp' -> 'index.json'. persist() and the\n   label drain's persistManifestOnly() could run concurrently, both writing the same\n   index.json.tmp; the first swapInto renamed it away, the second threw on a missing\n   tmp — and it was an uncaught rejection. All persists now funnel through a\n   persistChain mutex (persistSerial) with .catch logging, so only one write+swap\n   runs at a time and a failure never rejects unhandled. swapInto also no-ops if tmp\n   is already gone (defence-in-depth).\n\nort/wasm/glue/device loading untouched. No INDEX_VERSION change. Build + lint green."
+  },
+  {
+   "tag": "1.6.2",
+   "name": "1.6.2",
+   "publishedAt": "2026-06-24T23:32:31Z",
+   "prerelease": false,
+   "notes": "v1.6.2: fix massive memory leak on reindex — \"auto\" no longer uses WebGPU\n\nA full reindex spiked to ~70GB of RAM and crashed Obsidian. Root cause: the\n\"auto\" compute device (the default) preferred WebGPU whenever an adapter was\npresent, and onnxruntime-web's WebGPU backend accumulates GPU buffers across the\nmany embed() calls of a (re)index. On a unified-memory Mac that GPU memory IS\nsystem RAM, so indexing a whole vault ballooned without bound until the process\ndied — disproportionate to the tiny vault, the signature of per-call accumulation\nrather than data size.\n\nFix: \"auto\" now resolves to the memory-stable WASM (CPU) backend, same as \"wasm\".\nWebGPU stays available only as an EXPLICIT pin for users who accept the cost and\nmainly want single-query speed; the setting + README now warn about the reindex\nmemory spike. WASM is plenty fast for note-sized inputs and reuses its heap across\ncalls, so a reindex stays flat.\n\nNo INDEX_VERSION change; the reindex simply runs on WASM now."
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2026-06-24T22:44:38Z",
+   "prerelease": false,
+   "notes": "v1.6.1: fix index persist — adapter.rename throws over an existing destination\n\n1.6.0's binary persist wrote to .tmp then `adapter.rename(tmp, dest)`, but\nObsidian's adapter.rename throws \"Destination file already exists!\" when dest\nexists. So the FIRST write (after the v4 rebuild discarded the old index) worked,\nbut every later persist failed — breaking lazy-label persistence AND incremental\nindex saves on edit. Caught live in the vault.\n\nFix: a swapInto(tmp, dest) helper that removes dest before renaming (the complete\nnew data is already in tmp; load()'s totalBytes check self-heals the brief\nremove→rename window). Used by both persist() and persistManifestOnly().\n\nVerified live: reload + switch through several notes → no \"already exists\" error,\nlazy labels persist, rankings intact. Benchmark still bit-identical (max diff 0)."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-06-24T22:37:40Z",
+   "prerelease": false,
+   "notes": "v1.6.0: scale to 1000+ notes — lazy dequant, binary index, lazy labels (ranking unchanged)\n\nRanking latency was already flat via the 2-stage funnel; this pass kills the\nat-rest vector costs. Verified by benchmark (1000 notes, 384d): index 16.4MB→8.2MB,\ncold-load 49ms→1.1ms (~43x), chunk RAM 24.9MB→6.2MB (4x), and a bit-identical\nassert over 1200 pairs reports MAX SCORE DIFF = 0 — ranking results are provably\nunchanged.\n\n- Lazy chunk dequant: chunks stay int8 in RAM (4x less); Stage 1 uses only mean\n  vectors; a note's chunks are dequantized to fp32 only when it enters the Stage-2\n  shortlist, behind an LRU. New src/vector-math.ts holds the dependency-free math\n  (also importable by the node benchmark); embeddings re-exports cosineSimilarity.\n- Binary index format: a small JSON manifest + one binary blob (adapter.writeBinary)\n  instead of base64-in-JSON. Crash-safe (blob before manifest; totalBytes self-heals).\n- Lazy keyphrase labels: computed on first card view (snippet shown meanwhile,\n  debounced async, persisted, targeted re-render) — not for all notes at build time.\n- Scale-aware: adaptive maxChunks for >2000-note vaults; yield-to-UI between embed\n  batches so indexing never freezes.\n- INDEX_VERSION 3->4: one clean one-time rebuild on upgrade; old JSON index discarded.\n\nbench/at-rest.mjs reproduces the numbers with plain `node`."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-06-24T21:58:41Z",
+   "prerelease": false,
+   "notes": "v1.5.0: link-building — inline glow + 1-click link, and a semantic [[ suggester\n\nTwo precision-first linking features, fully self-contained (reuse the existing\nembeddings; no new model), working WITH and WITHOUT the easy-links plugin.\n\nFeature A — inline glow + 1-click link (src/link-glow.ts, src/title-index.ts):\n  the FIRST unlinked mention of a concept that already has a note (matched by\n  EXACT title/alias text via a longest-first, Unicode-boundary alternation over a\n  title+alias index — so a hit is always a real note) glows in live preview; click\n  converts it to [[Note]] (or [[Note|Alias]]). A \"Link all unlinked mentions\"\n  command and an opt-in idle auto-link-of-subsequent-mentions setting. Skips\n  existing links/code/frontmatter and the note's own title; per-view scoped for\n  split panes; no rebuild on selection moves.\nFeature B — smart [[ suggester (src/link-suggester.ts): ranks existing notes by\n  SEMANTIC relevance to the cursor's paragraph (blended 60/40 with the typed-query\n  fuzzy match), excludes the active note, and offers clearly-labelled \"create new\n  note\" rows for strongly-relevant concepts that don't exist yet. Coexists with\n  easy-links (take-over defaults OFF when easy-links' smart suggester is on, honours\n  an explicit user toggle) and works standalone.\n\nCodeMirror 6 (@codemirror/view, @codemirror/state) added as externalized devDeps.\nValidated live: title index resolves, glow decorations render (llm/analysis), 12\nsuggesters registered, no load errors."
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2026-06-24T21:04:54Z",
+   "prerelease": false,
+   "notes": "v1.4.1: ground empty/stub notes in their title; stop labels echoing the title\n\nLive-measured: a title-only note (empty body) ranked off the single luckiest\nchunk match — directionalMax takes a MAX, so a one-word title (e.g. \"Ableiten\")\nspuriously aligned with some passage and surfaced under an unrelated topic.\n\n- biMax: a stub (chunkCount === 1) is now scored by the cosine of its title to the\n  OTHER note's normalized mean vector (its overall topic) instead of the best\n  single chunk. So an empty note's relevance comes mainly from its title vs the\n  active note's overall meaning, as it should. Notes with any body use full\n  bidirectional MaxSim unchanged. (No re-embed needed — works on stored vectors.)\n- Summary label: empty/stub notes (and any label that just echoes the title) now\n  leave the line blank instead of repeating the card name. Suppressed at display\n  time too, so older indexes that stored the basename are fixed on reload without\n  a rebuild.\n\nVerified live: empty math stubs dropped ~11 points and several fell off; the\ndirectly-related notes hold the top; no more title-echo label lines."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-06-24T20:47:57Z",
+   "prerelease": false,
+   "notes": "v1.4.0: concise 3-7 word topic labels + drop the same-folder signal\n\n- Summary line is now a tight KeyBERT-style topic LABEL instead of a full\n  sentence: candidate 1-3-gram phrases (sentence-bounded, DE+EN stopword/number\n  filtered, German mid-sentence-capitalised-noun preference) are embedded in one\n  pass with the existing model, ranked by cosine to the note mean, MMR-diversified\n  (λ=0.6), and assembled into a 3-7 word label. Computed at index time, persisted,\n  cached by mtime. No new model/download. Falls back to the title for tiny notes.\n- Removed the \"same folder\" structural signal + \"Same folder\" pill: in an atomic\n  vault with a handful of folders it fired for almost everything. SIGNAL_NORM\n  re-derived from links + shared tags + co-citation + frontmatter.\n- INDEX_VERSION 2 -> 3: one automatic full rebuild on upgrade, then labels load\n  from disk."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-06-24T20:13:04Z",
+   "prerelease": false,
+   "notes": "v1.3.0: chunk-level embeddings + BiMax ranking + structural boost (real quality fix)\n\nDiagnosed live: whole-note mean-pooling made long notes blur together —\ncosine(security essay, unrelated German Bio note)=0.808 OUTRANKED cosine(security\nessay, directly-related Proofwork)=0.714, because averaging a long varied note\nregresses to a generic centroid. Paraphrase models are trained on sentences;\nfeeding them whole essays misuses them.\n\nRedesign (schema v1 -> v2, forces a one-time full reindex on upgrade):\n- Each note is now embedded as a TITLE chunk (weighted 2x) + capped sentence-window\n  body chunks, not one mean vector.\n- Ranking is a 2-stage funnel: Stage 1 a cheap mean-vector shortlist (low recall\n  floor only); Stage 2 a symmetric Bidirectional-MaxSim over the two notes' chunk\n  sets — two notes match on their BEST-matching chunks, so topical overlap wins and\n  the centroid blur is gone. (Verified to invert the measured case.)\n- Bounded hybrid structural boost (direct links, shared tags, co-citation/shared\n  links, same folder, frontmatter) with an interpretable why-related pill +\n  linked/related connection type; tunable \"structure influence\" (can't promote\n  unrelated notes).\n- minSimilarity now applies to the FINAL displayed score (Stage 2), not the\n  unreliable mean cosine.\n- Centroid-sentence summary line (reuses the chunk vectors — no extra download),\n  cached per note.\n- int8-quantized chunk persistence to keep the index small.\n\nFully self-contained/offline; existing features (incremental updates, keyword\nfallback, model/device swap, profiles, force rebuild) intact."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-06-24T19:31:17Z",
+   "prerelease": false,
+   "notes": "v1.2.1: \"Rebuild index\" now forces a full re-embed (no more instant no-op)\n\nThe manual Rebuild reused vectors whose mtime was unchanged, so with the same\nmodel it finished instantly and changed nothing — confusing when a user clicks it\nexpecting fresh embeddings. build() now takes a `force` flag; rebuildIndex() sets\nit so every note is re-embedded with the current model/settings. (A model change\nstill rebuilds automatically via setEngine clearing the vectors.)"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-06-24T19:24:13Z",
+   "prerelease": false,
+   "notes": "v1.2.0: default to symmetric similarity models (much better related-note ranking)\n\nThe embeddings ranked poorly (e.g. an English security essay scoring 0.81 with\nGerman biology notes, above its own topic siblings) because the default model,\nmultilingual-e5-small, is a RETRIEVAL model: trained for short-query → document\nsearch, asymmetric, with a compressed/anisotropic passage space that doesn't\ndiscriminate note-to-note similarity. It was also prefixed \"passage:\" on both\nsides; e5's guidance is to use \"query:\" for non-retrieval tasks.\n\nChanges:\n- Default + Balanced model -> paraphrase-multilingual-MiniLM-L12-v2, a SYMMETRIC\n  sentence-similarity model purpose-built for \"are these two texts alike\". Best\n  quality stays paraphrase-multilingual-mpnet-base-v2 (stronger, larger). e5 kept\n  as an option, relabelled as retrieval/weaker-for-similarity.\n- e5 prefix: \"passage:\" -> \"query:\" on both sides (symmetric; no-op for the\n  prefix-free paraphrase models).\n- Updated Model setting copy + README accordingly.\n\nExisting installs keep their saved model until the user switches; applying a\nprofile or picking a model rebuilds the index."
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6",
+   "publishedAt": "2026-06-24T19:11:27Z",
+   "prerelease": false,
+   "notes": "v1.1.6: patch BOTH Node checks in the served ort glue (the real worker_threads fix)\n\n1.1.5 served a patched glue via Blob but only patched ONE of the glue's two Node\nchecks. Proof it was actually loaded: the 1.1.5 error was `import('worker_threads')`\n(the worker-bootstrap check) and NOT `import('module')` (the process.type check's\npath) — so the process.type patch HAD taken effect; a second, separate check was\nstill firing.\n\nThe bundled ort-web loads its jsep glue EXTERNALLY (not inlined), and that glue has\ntwo independent Node gates, each importing the Node-only 'worker_threads' at module\nload:\n  1. n = ... && \"renderer\" != process.type        -> import(\"module\") + require(\"worker_threads\")\n  2. typeof globalThis.process?.versions?.node == 'string'  -> await import('worker_threads')\n\ngen-ort now forces BOTH false in the patched glue we serve via Blob URL\n(wasmPaths = { mjs: blob, wasm: <local-or-CDN .wasm> }), so the glue loads clean on\nthe main thread and takes the pure-web path. Reverted the brief main.js post-build\npatch attempt (the glue isn't inlined, so the needle wasn't there)."
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2026-06-24T18:41:58Z",
+   "prerelease": false,
+   "notes": "v1.1.5: serve a web-patched ort glue so it never imports worker_threads\n\nprocess.type is read-only in Electron, so v1.1.4's attempt to set it to\n\"renderer\" silently no-op'd and onnxruntime-web's glue kept taking the Node path:\n`n = ... && \"renderer\" != process.type` was true, so it did\n`await import(\"module\")` + `require(\"worker_threads\")` → \"Failed to resolve module\nspecifier 'worker_threads'\" / \"no available backend found\".\n\nFix that doesn't depend on the environment at all: gen-ort.mjs now emits a PATCHED\ncopy of the jsep glue with that one check replaced by `!1`, so its\nENVIRONMENT_IS_NODE is always false and the worker_threads / node-fs branches are\ndead. embeddings serves this patched glue to ort via a Blob URL\n(wasmPaths = { mjs: blobURL, wasm: <local-or-CDN .wasm> }); the glue then takes\nthe pure-web path — fetch the wasm, instantiate, run single-threaded on the main\nthread. Works for BRAT installs (CDN .wasm) and zip installs (local .wasm) alike."
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2026-06-24T18:28:06Z",
+   "prerelease": false,
+   "notes": "v1.1.4: set process.type=\"renderer\" so ort's wasm glue takes the web path\n\nLive console diagnosis: crossOriginIsolated=false (so threading was never on, and\nnumThreads was a red herring), yet onnxruntime-web's Emscripten glue still\nimported the Node-only 'worker_threads' on the MAIN thread.\n\nThe glue decides node-vs-web with `process.versions.node && process.type\n!= \"renderer\"`. In Obsidian's renderer process.type is NOT \"renderer\", so the\nglue concluded Node and `import()`ed 'worker_threads' → \"Failed to resolve module\nspecifier 'worker_threads'\" / \"no available backend found\". This is a SECOND,\nindependent Node check from transformers' IS_NODE_ENV (which we already handle via\nprocess.release.name), it runs at session-create time, and it reads process.type.\n\nFix: ort-shim sets process.type = \"renderer\" (its correct value in an Electron\nrenderer) persistently, before any embedding runs, so the glue takes the web path\nand loads the wasm via fetch — no worker_threads, no Node module resolution."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-06-24T18:21:37Z",
+   "prerelease": false,
+   "notes": "v1.1.3: set wasm numThreads=1 on the object ort actually reads (fixes worker_threads)\n\nAfter the web backend started loading, ort spawned a pthread worker that tried to\n`import('worker_threads')` (a Node-only module) → \"Failed to resolve module\nspecifier 'worker_threads'\" / \"no available backend found\".\n\nCause: ort reads its wasm flags from ort.env.wasm, which the WEB runtime exposes\nas `env.backends.onnx.env.wasm`. configureEnv only set `env.backends.onnx.wasm`\n(undefined in the web build), so numThreads=1 never applied — and because\nObsidian's renderer is cross-origin isolated, ort defaulted to multi-threading\nand spawned the worker. (In the Node build the shape is the opposite:\nenv.backends.onnx.wasm exists, env.backends.onnx.env does not.)\n\nFix: set wasmPaths + numThreads=1 + proxy=false on BOTH env.backends.onnx.wasm\nand env.backends.onnx.env.wasm, so the object ort reads is always hit. Single\nthreaded, no proxy worker → no worker_threads, runs inline on the main thread\n(process.type === \"renderer\", so the glue uses the web path)."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-06-24T18:04:59Z",
+   "prerelease": false,
+   "notes": "v1.1.2: take the real web backend by flipping IS_NODE_ENV (not a symbol shim)\n\nLive diagnosis in Obsidian's devtools showed the true cause. transformers.js\nv3 builds its backend exactly once, at import time:\n\n    if (Symbol.for(\"onnxruntime\") in globalThis) ONNX = globalThis[that]   // sets runtime, NEVER fills the device list\n    else if (IS_NODE_ENV) { ...push(\"cpu\") }                               // node: only cpu\n    else { ...push(\"webgpu\"?, \"wasm\") }                                    // web: the correct list\n\nThe previous Symbol.for(\"onnxruntime\") shim made transformers use ort-web (so\n\"create of undefined\" went away) but took the FIRST branch, which leaves\nsupportedDevices empty — hence every device failed with \"Should be one of: .\".\n\nIS_NODE_ENV is `process?.release?.name === \"node\"`, evaluated once at import.\nort-shim.ts now flips process.release.name to a non-\"node\" value just before\ntransformers imports, then restores it on the next microtask. transformers then\ntakes the real WEB branch: bundled onnxruntime-web AND a populated device list\n(webgpu when available, else wasm). No global symbol left behind.\n\nRemoved the now-dead onnxruntime-web.d.ts and the Symbol.for install.\n\nNOTE: upgrading from 1.0.x/1.1.0/1.1.1 requires a full Obsidian restart once —\nthe old build's globalThis symbol persists in the renderer across plugin\nreloads, so a fresh window is needed to clear it."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-06-24T17:43:46Z",
+   "prerelease": false,
+   "notes": "v1.1.1: fall back to CDN wasm when the ort/ folder isn't installed\n\nBRAT and manual installs copy only main.js + manifest.json + styles.css from\nthe release assets — NOT the ort/ folder (that ships only inside\nrelated-notes.zip). configureWasmPaths() derived the wasm URL with\ngetResourcePath(), which returns an app:// URL whether or not the file exists,\nthen set it unconditionally. So on a BRAT install the wasm path 404'd, ORT\nregistered zero execution providers, and every embed failed with\n\"Unsupported device: wasm. Should be one of: .\" — never falling back to the CDN.\n\nFix: check adapter.exists() for the probe wasm first; only self-host when it's\nactually present. When absent, leave the base unset so the engine uses its\nversion-pinned jsdelivr fallback (verified reachable through Obsidian's CSP:\nHTTP 206). The full zip still self-hosts and runs offline."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-06-24T17:36:26Z",
+   "prerelease": false,
+   "notes": "v1.1.0: rename to Smart Related Notes + fix on-device embeddings init\n\nThe real root cause of \"Cannot read properties of undefined (reading\n'create')\": in the Electron renderer, transformers.js detects a Node env\n(process.release.name === \"node\") and takes the onnxruntime-NODE branch, but\nthat package is externalized, so InferenceSession is undefined and webgpu/wasm\nare rejected as unsupported (only the Node [\"cpu\"] provider list was built).\n\nFix: src/ort-shim.ts installs our bundled onnxruntime-web under\nSymbol.for(\"onnxruntime\") BEFORE @huggingface/transformers is imported (it's\nimported first in main.ts). transformers checks that symbol ahead of its\nNode/Web detection, so the renderer now uses the real web runtime —\nInferenceSession is defined and the device list is rebuilt as [webgpu?, wasm].\n\n- Remove the invalid \"cpu\" device (wasm IS the CPU path for ort-web);\n  DevicePref is now auto|webgpu|wasm and every order ends in wasm.\n- Self-host the ort .wasm via an app:// URL from the plugin folder, with a\n  version-pinned jsdelivr fallback, so it runs offline and the glue/wasm match.\n- Rename to \"Smart Related Notes\" (id stays \"related-notes\"); view title and\n  ribbon now read \"Smart related notes\".\n- Rewrite README to lead with the on-device / private / offline story.\n\nFully self-contained: no server, no second app."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-06-24T16:57:07Z",
+   "prerelease": false,
+   "notes": "v1.0.1: fix device error (native CPU), slider values, 20s re-embed, profiles\n\n- Device: Electron loads onnxruntime-node, which rejects webgpu/wasm (the\n  'Unsupported device' error). Route to native CPU there (fast); every device\n  order ends in 'cpu' so init can't dead-end. Added a 'cpu' option.\n- Settings sliders now show their numeric value.\n- Re-embed a changed note only after 20s of edit-idle (not while typing).\n- Add Balanced / Best quality one-click performance profiles."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-06-24T16:08:47Z",
+   "prerelease": false,
+   "notes": "ci: fix wasm-verify step (onnxruntime-web blocks require of its package.json)\n\nRead the pinned ORT version from the generated src/ort-version.ts instead."
+  }
+ ]
+}

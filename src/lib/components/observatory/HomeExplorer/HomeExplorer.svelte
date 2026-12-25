@@ -5,7 +5,7 @@
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import { onMount } from 'svelte';
 	import { replaceState } from '$app/navigation';
-	import { dateTicks, formatCompact, formatCount, formatDate, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
+	import { dateTicks, formatCount, formatRounded, formatDate, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
 	import { changeOf, compareText, percentText } from '$lib/downloads/change';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import ChartKey from '$lib/downloads/ChartKey.svelte';
@@ -277,16 +277,24 @@
 		const { downloads, change, added } = periods[range];
 		if (view === 'new') return formatCount(added);
 		if (view === 'growing') return change === null ? '' : percentText(change);
-		return formatCompact(downloads);
+		return formatRounded(downloads);
 	}
+
+	/** What the bar behind a category measures. A change can be a fall, so that view has no bars. */
+	function sizeOf({ id, periods }: ExplorerCategory, view: View, range: ExplorerRange): number {
+		// All of them together would leave every other bar a sliver
+		if (id === ALL || view === 'growing') return 0;
+		return view === 'new' ? periods[range].added : periods[range].downloads;
+	}
+	$: largest = Math.max(1, ...categories.map((item) => sizeOf(item, view, range)));
 </script>
 
 <section
 	bind:this={explorer}
 	aria-labelledby="explorer-title"
-	class="flex scroll-mt-4 flex-col lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:pane"
+	class="flex scroll-mt-4 flex-col lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-10"
 >
-	<nav aria-label="Categories" class="order-last mt-10 lg:order-none lg:mt-0 lg:border-r lg:p-3">
+	<nav aria-label="Categories" class="order-last mt-10 lg:order-none lg:mt-0">
 		<p class="flex items-baseline justify-between px-2.5 pb-1.5 text-xs text-muted-foreground">
 			<span class="text-xl font-semibold tracking-tight text-foreground lg:text-sm">Categories</span>
 			{LIST_LABELS[view]}
@@ -294,17 +302,28 @@
 		<ul>
 			{#each categories as item (item.id)}
 				{@const isShown = item.id === wanted.category}
+				{@const size = sizeOf(item, view, range)}
 				<li>
 					<a
 						href={item.id === ALL ? '/plugins' : `/categories/${item.id}`}
 						aria-current={isShown ? 'true' : undefined}
-						class="flex items-baseline justify-between gap-2 rounded-md px-2.5 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring lg:py-2 {isShown
+						class="relative flex items-baseline justify-between gap-2 rounded-md px-2.5 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring lg:py-2 {isShown
 							? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-zinc-950'
 							: 'text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40'}"
 						on:click={(event) => pick(event, item.id)}
 					>
-						<span class="truncate {isShown ? 'font-medium' : ''}">{item.name}</span>
-						<span class="shrink-0 text-xs tabular-nums {isShown ? '' : 'text-muted-foreground'}"
+						{#if size}
+							<span
+								aria-hidden="true"
+								data-size-bar
+								class="absolute inset-y-0.5 left-0 min-w-[3px] rounded transition-[width] duration-300 motion-reduce:transition-none {isShown
+									? 'bg-white/20 dark:bg-zinc-950/20'
+									: 'bg-emerald-600/15 dark:bg-emerald-400/20'}"
+								style:width="{(size / largest) * 100}%"
+							></span>
+						{/if}
+						<span class="relative truncate {isShown ? 'font-medium' : ''}">{item.name}</span>
+						<span class="relative shrink-0 text-xs tabular-nums {isShown ? '' : 'text-muted-foreground'}"
 							>{listValue(item, view, range)}</span
 						>
 					</a>
@@ -313,7 +332,7 @@
 		</ul>
 	</nav>
 
-	<div class="min-w-0 lg:p-6 lg:pt-4" aria-busy={wanted !== shown}>
+	<div class="min-w-0" aria-busy={wanted !== shown}>
 		<label class="mb-4 block text-sm text-muted-foreground lg:hidden">
 			Category
 			<select
@@ -376,8 +395,6 @@
 					{/if}
 				</div>
 				<ChartFrame
-					glow={LINE_COLORS[0].glow}
-					pane="max-lg:pane max-lg:chart-pane"
 					label="Line chart: {title} {during}. The table below lists the same plugins."
 					{count}
 					{max}

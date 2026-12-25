@@ -1,0 +1,64 @@
+{
+ "repo": "zaemyung/yunseul",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1793314822000,
+ "releases": [
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-10-29T23:00:22Z",
+   "prerelease": false,
+   "notes": "Maintenance release for the community directory's automated review. No user-facing changes.\n\n- Node built-ins (`child_process`, `fs`, `os`, `path`, `process`) now go through typed views in `src/util/node.ts`. This clears the review's 31 \"unsafe any\" findings, which came from linting without Node typings.\n- `createEl('span')` / `createEl('div')` calls use Obsidian's `createSpan` / `createDiv` shorthands.\n- Local lint runs the same `eslint-plugin-obsidianmd` 0.4.2 preset as the review.\n\nStill reported by design: the two raw `fetch` calls in the LM Studio client (streaming needs a readable body, and the connection probe tells a CORS block from an offline server), and the settings tab's pending move to the declarative settings API."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-10-29T21:50:38Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Codex CLI provider.** A third backend next to LM Studio and Claude Code: `codex exec --json` with thread resume for follow-ups, a read-only sandbox unless \"Enable file writes\" is on, approvals disabled, and your existing `codex login`. Settings gain a Codex section (binary, default model, default effort, writes) and a connection test.\n- **Claude Code slash commands.** Type `/` for a popover of the CLI's headless commands. Custom commands under `<vault>/.claude/commands/`, skills, `/compact` (with a \"Conversation compacted\" notice), `/context`, and `/usage` work as in the terminal.\n- **Per-chat `/model` and `/effort` on every backend,** with option pickers: Claude Code's documented aliases, Codex's own model catalog with each model's supported effort levels (including `max` and `ultra`), and LM Studio's loaded models. The choice is stored with the chat and shown in the status strip; `default` resets. `/clear` starts a new chat.\n\n## Changed\n\n- The empty state drops the quick-start suggestion chips; UI chrome follows Obsidian's interface font.\n- Each CLI subprocess inherits only its own provider's environment variables (`CLAUDE_*`/`ANTHROPIC_*`/… for Claude Code, `OPENAI_*`/`CODEX_*` for Codex) on top of the common PATH, locale, and proxy allowlist.\n- The plugin description now names all three backends.\n\n## Notes\n\n- On first launch, `data.json` gains `claudeCode.effort`, `claudeCode.knownSlashCommands`, and a `codex` group. Existing chats keep working.\n- The Codex model picker reads two local Codex files read-only: `~/.codex/models_cache.json` and the `model` key of `~/.codex/config.toml`. See the README's privacy section.\n- Verified against claude 2.1.308 and codex-cli 0.165.0."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-07-06T07:14:47Z",
+   "prerelease": false,
+   "notes": "Restores availability on the Obsidian **stable** channel.\n\n0.1.2–0.1.4 required Obsidian 1.13.0 (still beta-only; stable is 1.12.7), which pinned stable users to 0.1.1 in the in-app browser. This release lowers `minAppVersion` to 1.8.7 by dropping the single 1.13-only API (`ButtonComponent#setDestructive`) in favor of the built-in `mod-warning` styling. No feature or behavior changes.\n\nUsers on the 1.13 beta are unaffected."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-07-04T23:08:01Z",
+   "prerelease": false,
+   "notes": "Maintenance release addressing the Obsidian community plugin review.\n\n## Fixed\n\n- **Multi-byte text in the Claude Code connection test** — the `claude --version` probe now decodes subprocess output with streaming UTF-8 decoders, so a multi-byte character split across output chunks can no longer garble the reported version or error message.\n\n## Improved\n\n- **Community review readiness** — the Claude Code subprocess modules no longer depend on Node.js type definitions: the subprocess surface is declared structurally inside the plugin, and nonce generation uses Web Crypto's `randomUUID()` instead of Node's `crypto` module. This clears roughly 70 automated \"unsafe type\" warnings from the plugin review and keeps the code fully type-checked regardless of the lint environment.\n- **Privacy documentation** — the README now spells out that the Claude Code subprocess inherits only an allowlist-filtered environment (no hostname, username, or hardware identifiers are read, and no environment data leaves your machine) and that clipboard access is write-only and user-initiated.\n\n## Changed\n\n- **Dropped deprecated Obsidian API calls** — removed `setDynamicTooltip()` from the two settings sliders; slider values are always shown inline since Obsidian 1.13, which Yunseul already requires."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-07-04T22:40:48Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Open-chat ribbon** — a sparkles icon in the left sidebar opens Yunseul, matching the chat view's tab icon.\n- **Delete conversation** — clear the current chat and return to the start page from the chat header, with a confirmation prompt.\n- **Empty-state hero** — the start page now shows the Yunseul brand mark, embedded so it renders identically across every install method (community loader, BRAT, or dev symlink).\n\n## Improved\n\n- **Dark-mode readability** — load-bearing text (role labels, token counts, source scores, empty-state copy, and settings labels) now meets WCAG AA contrast in both dark and light themes. Previously several of these sat on the faint text tier and were hard to read in dark mode.\n- **Refreshed brand logo.**\n\n## Changed\n\n- **Removed the per-message cost readout** — the `$x.xxxx` figure after each reply is gone. Cost is still tracked internally."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-06-07T04:53:36Z",
+   "prerelease": false,
+   "notes": "Patch release that clears the remaining deprecated-API warnings from the [community.obsidian.md](https://community.obsidian.md) review of 0.1.1.\n\n### Changed\n\n- **Minimum Obsidian version bumped to 1.13.0** (was 1.7.2). Reasonable for a brand-new plugin in mid-2026; most active users are on a more recent build.\n- Internal API swaps to use the current rather than the deprecated forms:\n  - \\`Notice#noticeEl\\` → \\`Notice#messageEl\\` (since 1.8.7)\n  - \\`ButtonComponent#setWarning()\\` → \\`ButtonComponent#setDestructive()\\` (since 1.13.0)\n\n### Retained as designed (with explicit justification at each call site)\n\n- Two \\`fetch()\\` usages in \\`src/lmstudio/client.ts\\`:\n  - **Streaming SSE** needs \\`ReadableStream\\`; \\`requestUrl\\` buffers the body and would defeat token streaming.\n  - **The \"Test connection\" probe** compares \\`fetch\\` (CORS-aware) against \\`requestUrl\\` (CORS-bypassing) so the failure mode \"server up but CORS off in LM Studio\" can be surfaced specifically. Substituting \\`requestUrl\\` here would silently degrade error messages to a generic \"offline\".\n\n- \\`PluginSettingTab#display()\\` as a re-render seam in the settings tab. The replacement \\`getSettingDefinitions\\` API (1.13.0+) would require rewriting the settings tab from imperative DOM-building to a declarative description — tracked as a future refactor.\n\n### No behavioral changes\n\n278 / 278 tests pass; build clean; lint clean. Both backends behave identically to 0.1.1.\n\n### Release artifacts signed\n\nProvenance attestations continue via \\`actions/attest-build-provenance@v1\\`. Verify with \\`gh attestation verify <file> --repo zaemyung/yunseul\\`.\n\n---\n\n*Where your notes catch the light.*"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-06-07T04:32:12Z",
+   "prerelease": false,
+   "notes": "Patch release that clears every finding from the [community.obsidian.md](https://community.obsidian.md) automated review of 0.1.0.\n\n### Changed\n\n- Manifest description rewritten to drop the redundant plugin name and the word \"Obsidian\" prefix per submission rules.\n\n### Cleaned up\n\n- All `eslint-disable` directives either carry a written justification or are replaced with scoped config overrides (`no-restricted-globals` for the SSE-streaming layer; `@typescript-eslint/no-deprecated` for the two settings-tab seams that intentionally use `noticeEl`/`messageEl`/`display()`/`setWarning()`/`setDestructive()`).\n- All unused catch bindings (`_e`, `_err`, `_renameErr`) removed — parameterless `catch {}` throughout.\n- All CSS `!important` rules removed in favour of higher selector specificity.\n- Inline justification comments added at every system-identity, filesystem, child-process, vault-enumeration, and clipboard call site so the reviewer can verify each use is intentional.\n\n### Releases\n\n- Release artifacts are now signed with GitHub artifact attestations via [`actions/attest-build-provenance@v1`](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds). Verify with `gh attestation verify <file> --repo zaemyung/yunseul`.\n\n### No behavioral changes\n\n278 / 278 tests pass; both backends (LM Studio, Claude Code subprocess) behave identically to 0.1.0.\n\n---\n\n*Where your notes catch the light.*"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-06-07T02:11:30Z",
+   "prerelease": false,
+   "notes": "First public release.\n\nYunseul (윤슬) is an Obsidian plugin for chatting with your vault. Two backends out of the box:\n\n- **LM Studio** (and any OpenAI-compatible local server — Ollama, llama.cpp, vLLM, LocalAI). Fully offline; prompts and vault content never leave your machine.\n- **Claude Code subprocess.** Rides your existing Claude Code authentication (Pro/Max OAuth, Console, Bedrock, Vertex). No API key managed by the plugin.\n\n### Highlights\n\n- Vault-aware retrieval (optional on-device BM25 search; clickable wikilinks back to retrieved notes).\n- Streaming responses with a Stop button; multi-turn conversations persist locally per session.\n- Each chat session binds to the active note so Append always lands where you started.\n- Provider-aware diagnostics (Test Connection + offline banner tell you exactly what went wrong).\n- Sanitized streaming render and sanitized writes to disk. External images, \\`data:\\` URIs, embed transclusions, and unsafe URL schemes in assistant output never silently fetch.\n\n### Installation\n\n**Manual install (until the community store listing is approved):**\n\n1. Download \\`main.js\\`, \\`manifest.json\\`, and \\`styles.css\\` from this release.\n2. Drop them into \\`<vault>/.obsidian/plugins/yunseul/\\`.\n3. Enable in **Settings → Community plugins → Yunseul**.\n\nAlternatively, use **BRAT** and add this repo URL to install the latest release automatically.\n\n### Compatibility\n\n- Obsidian **1.7.2** or newer.\n- Desktop only (the Claude Code provider spawns a subprocess; mobile is on the roadmap).\n\n### Privacy\n\n- **LM Studio path:** fully local; nothing leaves your machine.\n- **Claude Code path:** prompts + vault excerpts + retrieved chunks are sent to Anthropic via your authenticated \\`claude\\` CLI. See [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy).\n- See README for full data-flow disclosure.\n\n---\n\n*Where your notes catch the light.*"
+  }
+ ]
+}

@@ -1,0 +1,197 @@
+{
+ "repo": "faizulahasun-cloud/agentic-dashboard",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797004336000,
+ "releases": [
+  {
+   "tag": "1.9.9",
+   "name": "Agentic Dashboard 1.9.9",
+   "publishedAt": "2026-12-11T15:52:16Z",
+   "prerelease": false,
+   "notes": "# Agentic Dashboard 1.9.9\n\n## Highlights\n\n### Mobile modal scrolling\n- Dashboard modals now size to the visible mobile viewport and keep the form body scrollable.\n- The action row (Cancel/Save, Send, Close) stays pinned at the top of every modal, so it remains reachable while the form scrolls.\n- Focused fields scroll into view when the mobile keyboard opens.\n- Horizontal overflow removed: inputs, selects, inline rows and long labels are constrained and wrap instead of pushing the modal wider than the screen.\n- Applies across all dashboard forms: Project, Book, Movie, Article, Tool, Skill, Memory, Prompt, Task, Meeting, Briefing, Chat, Thought, Idea, Reflection, To Do and Table.\n\n### Consistency\n- Internal plugin classes and constants renamed to the Agentic naming; no user-facing behavior change.\n\n## Validation\n- Full installed-build UI matrix: core pass, artifacts/full pass.\n- Canonical CLI and URI action surface rechecked: all per-button commands pass.\n- Mobile viewport checks at 390x844 and 390x500 (keyboard-height): modal stays within the viewport, the form scrolls to the last field, the top action row stays visible, and there is no horizontal overflow.\n\n## Compatibility\n- Minimum Obsidian version: 1.4.0.\n- Upgrade directly from 1.9.8; no settings migration required."
+  },
+  {
+   "tag": "1.9.8",
+   "name": "Agentic Dashboard 1.9.8",
+   "publishedAt": "2026-12-11T11:47:22Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n### Canonical CLI/URI command surface\n- Per-button canonical commands: `daily:open`, `meeting:create|update`, `task:create|update|toggle`, `briefing:create|update`, `thought:create|toggle-read`, `idea:create|toggle-read`, `chat:send|participant:add|participant:remove|participant:list|read`, `book:create|update`, `movie:create|update`, `reflection:create|update`, `todo:create|attach|update`, `table:add|update`, `project:create|update`, `article:create|update`, `tool:create|update`, `skill:create|update`, `memory:create|update`, `prompt:create|update`.\n- Discovery: `agentic-dashboard:help`, `agentic-dashboard:map`, and base `agentic-dashboard` to open the dashboard.\n- URI actions use `op=` (not `action=`).\n- Legacy command IDs removed; the canonical per-button surface is the only supported API.\n\n### Book/Movie vault file attachments\n- Vault file picker (recursive, searchable) with removable chips in Book and Movie forms.\n- Attachments stored as `[[...]]` links under `## Attachments`; section removed when empty.\n- CLI/URI: `files=` (aliases `attachments=`, `file=`, `attachment=`); comma or newline separated vault paths; `files=none` clears.\n\n### Folder/subfolder support in dashboard forms\n- Infinite-depth subfolder create/select for Project, Book, Movie, Article, Tool, Skill, Memory and Prompt forms.\n- Create nested paths such as `A/B/C`, and create directly under the selected subfolder.\n- Move existing notes to a selected subfolder or type root on save (link-safe rename).\n\n### Briefing modal fields\n- Writable name, date, time and repeat controls (none/daily/weekly/monthly/yearly/weekday/interval/specific weekdays) plus custom cadence and name.\n\n### Linking and validation\n- Article requires Tool + Device; Skill requires Tool when an Article is linked; Memory requires Agent, Environment, Tool, Skill and Article.\n- Multi-note link picker for Article, Tool, Skill, Memory and Prompt forms, folder-scoped by settings. Links stored as canonical JSON arrays and rendered as wiki links.\n\n### Mobile modal UX\n- Keyboard-aware modals: visible-viewport sizing, scrollable form body, sticky actions, and focused field scroll-into-view.\n\n## Fixes\n- Meeting modal old-mode picker row reference fixed.\n- Project edit preloads the correct `## Instructions / goal` heading.\n- Task modal \"New To Do\" attach flow fixed; meeting modal uses the same pattern.\n- Prompt/Skill modal existing-note preload fixed.\n- Section readers fixed for final-section preload (8 readers).\n- `updateCapture` no longer moves edited rich notes back to the type root after a subfolder move.\n- Daily is open/render only (`daily:open`); stale `daily:task:add` removed.\n- README and Chinese README rewritten for the canonical 1.9.8 command surface.\n- `manifest.json` description encoding fixed.\n\n## Assets\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "1.9.7",
+   "name": "Agentic Dashboard 1.9.7",
+   "publishedAt": "2026-12-02T20:55:23Z",
+   "prerelease": false,
+   "notes": "# Agentic Dashboard 1.9.7\n\n## What's Changed\n\n### New Features\n- **Chat participant management (CLI + URI):** `chat-add-participant`, `chat-remove-participant`, `chat-list-participants`, with URI actions and aliases (`chat-participant-add/remove`, `chat-participants`, `add/remove/list-chat-participant`). Names are case-insensitive and deduplicated.\n- **`read-note` action (read-only):** resolves a note by `path`, `query`, or `date` + `type=chat|daily`, and returns `{name, path, url, exists, type, date, content, messages?}`; chat notes include parsed messages. Available as CLI `agentic-dashboard:read-note` and URI `op=read-note`.\n- **Chat card shows messages:** the dashboard \"Chat today\" card now lists the day's messages with time, sender and text.\n\n### Changes\n- **`update-*` defaults to replace:** all typed update actions now replace the targeted section by default; pass `mode=append` (or `merge`/`add`) to append. This matches the documented agent workflow and makes repeated agent runs idempotent.\n- **Note-link fields are optional:** Memory (article/skill/tool), Skill (prompt/tool/article) and Tool (prompt/article) note pickers are optional, folder-scoped selectors instead of required text fields.\n\n### Bug Fixes\n- **Chat parser literal arrow:** messages written with `→` now parse on every load (previous regex could break plugin load).\n- **Chat card always empty:** the dashboard view called `this.readTodayChatMessages` instead of `this.plugin.readTodayChatMessages`, so every refresh threw and the card stayed at zero.\n- **Task text leaked metadata:** emoji character-class regexes were missing the `u` flag, so task rows showed `📅 2026-11-29` and repeat rules inside the title. Fixed for date, priority and recurrence parsing.\n- **Old-task picker labels:** the picker now shows the cleaned task text instead of the raw markdown line.\n- **Invalid dates rejected:** `add-task date=12/03/2026` or `date=2026-02-31` now returns `error: Invalid date \"…\" — use YYYY-MM-DD` instead of silently writing to today.\n- **Chat sender/target validation:** `chat` requires registered participants (`from` and `to`, or `To all`) and writes canonical casing; unknown names return a clear error with the register command.\n- **Capture type validation:** `capture type=<unknown>` returns an error listing the 12 valid types instead of creating a note with a bogus type.\n- **Update body/frontmatter sync:** `update-tool/skill/memory/prompt` now update the generated body sections (`Links`, `Execution`, `Metadata`, `When / Where`, legacy `## Agent`) so notes no longer contradict themselves.\n- **x-callback payloads:** object/array values are JSON-serialised, so `read-note` callbacks return parseable `messages=[{…}]` instead of `[object Object]`.\n- **Cleaner error codes:** `invalid_parameter` and `ambiguous_target` no longer get an `action failed:` prefix.\n- **Open dashboard robustness:** `activateView` reuses an existing dashboard leaf and retries when no tab group exists (fixes `No tab group found` after a reload).\n- **Encoding repair:** removed all double-encoded UTF-8 (mojibake) from `main.js` and `hd-block.css`; UI chrome, emoji and arrows render correctly again.\n\n### Review / Safety\n- **Vault enumeration scoped:** folder pickers, modal note selectors and note resolution now use folder-scoped traversal (`markdownFilesIn`) instead of full-vault `getMarkdownFiles()` scans. Two vault-wide reads remain by design: the dashboard's cross-vault stats/task scan and explicit user searches (`find-note`, `read-note` query), both only reading markdown files.\n- **No new permissions or elevated APIs:** all access stays on the standard Obsidian vault/metadata API.\n\n## Compatibility\n\n- minAppVersion remains 1.4.0\n- No settings migration required\n- Existing CLI commands and `obsidian://agentic-dashboard` URIs continue to work\n- Do not add `vault=` to `obsidian://agentic-dashboard` URIs (Obsidian 1.15.x shows a \"Vault not found\" dialog); keep the target vault focused instead\n\n## Testing\n\n- Full installed-build CLI matrix: 132/132 cases passed (all commands, flags, aliases, success and error paths) on Obsidian 1.15.1.\n- URI / x-callback matrix: 10 actions with `x-success`/`x-error`, alternate spellings, and callback bases that already contain a query string.\n- Visual verification of the dashboard after each change (desktop, 12h clock): no layout break, no mojibake, chat and task cards correct.\n\n## Contact\n\nFor support, use GitHub Issues."
+  },
+  {
+   "tag": "1.9.6",
+   "name": "Agentic Dashboard 1.9.6",
+   "publishedAt": "2026-11-30T03:51:27Z",
+   "prerelease": false,
+   "notes": "# Agentic Dashboard 1.9.6\n\n## What's Changed\n\n### New Features\n- **Clock format (12h/24h):** Added `timeFormat` setting (`24h` default, `12h` option) in plugin settings. Hero clock and dashboard meeting time displays/daily-link writes follow the selected format. `normalizeTime` accepts `h:mm AM/PM` input while canonical storage remains `HHmm`/`HHmmss`.\n- **Chatbox:** Added append-only chatbox for agent/user messages. Includes standalone chatbox participant registry (settings + modal), Row 2 Quick `Chat` modal, per-day notes in `Chat/YYYY-MM-DD.md` (newest entries on top), `From/To/message` required fields, `To all` target (all registered names except sender), dashboard chat card refreshed by existing dashboard refresh/timer, and CLI/URI `chat` action (`chat-send`/`send-chat`/`chatbox` aliases). Chat is separate from daily showcase and does not reuse Tool/Skill/Memory/Prompt agent tags.\n\n### Bug Fixes\n- **update-skill canonicalization:** `update-skill` now maps `agent/purpose/prerequisites` to body sections (`## Agent/## Purpose/## Prerequisites`) while keeping `agent` JSON-stringified in frontmatter and removing non-canonical `purpose/prerequisites` frontmatter keys on update. Applied in CLI artifact registration and URI dispatch; clear-sentinel section handling added.\n- **Chat parser plugin-load fix:** Fixed invalid chat message regex (`(?:?|\\?|->)`) that caused plugin load failure; parser now accepts `→`, `?`, and `->`.\n- **URI chat aliases:** Added missing URI alias normalization for `chat-send`, `send-chat`, and `chatbox` to `chat`, and included `chat` in the unknown-action list.\n\n## Compatibility\n\n- minAppVersion remains 1.4.0\n- No settings migration required\n- Existing CLI commands and `obsidian://agentic-dashboard` URIs continue to work\n\n## Contact\n\nFor support, use GitHub Issues."
+  },
+  {
+   "tag": "1.9.5",
+   "name": "Agentic Dashboard 1.9.5",
+   "publishedAt": "2026-11-29T18:17:50Z",
+   "prerelease": false,
+   "notes": "# Agentic Dashboard 1.9.5\n\n## What's Changed\n\n### Review / Safety\n- **Vault enumeration scoped:** reduced full-vault markdown enumeration by scoping file scans to configured plugin folders where possible (tasks, meetings, inbox, to-do, captures, artifacts, etc.), addressing Obsidian community plugin review recommendation.\n\n## Compatibility\n\n- minAppVersion remains 1.4.0\n- No settings migration required\n- Existing CLI commands and `obsidian://agentic-dashboard` URIs continue to work\n\n## Contact\n\nFor support, contact the OpenCode team via GitHub Issues."
+  },
+  {
+   "tag": "1.9.4",
+   "name": "Agentic Dashboard 1.9.4",
+   "publishedAt": "2026-11-29T17:48:07Z",
+   "prerelease": false,
+   "notes": "# Agentic Dashboard 1.9.4\n\n## What's New\n\n### Phase 2 Workflow Commands & Actions\n- Expanded Agentic Dashboard CLI/URI action surface for Phase 2 workflows: daily notes, tasks, to-do, meetings, briefings, captures, typed updates, table append, and note navigation.\n- Added/standardized actions including `task`, `todo`, `update-todo`, `daily-briefing`, `inbox-toggle-read`, `table-add`, and typed update actions for reflection/book/movie/to-watch/article/tool/skill/memory/prompt/project.\n- URI actions support `op=` with `x-success`/`x-error` callbacks.\n\n### To Do / Task Boundary\n- To Do is treated as checklist/inventory in its own folder; Task remains scheduled work.\n- `update-todo` supports status/title/items/mode updates; completing sets `finished_date`, reopening clears it.\n- `update-capture` rejects todo/task/meeting/briefing/daily/table boundaries and directs to dedicated commands.\n\n### Inbox Quick Capture Behavior\n- Thought/Idea quick captures remain inbox read/unread items.\n- `inbox-toggle-read` toggles read/unread; quick captures are not edited through thought/idea update commands.\n\n### Documentation\n- Rewrote `README.md` as a standalone current GitHub README.\n- Added `README.zh-CN.md` (Simplified Chinese) with aligned feature coverage.\n\n## Fixes\n\n- **findEntityNote cache-lag fallback:** falls back to raw frontmatter read when metadata cache type/tag is not yet available after file creation.\n- **findEntityNote empty-tag filter:** empty tag now means no type filter (fixes inbox lookups such as idea toggle).\n- **URI todo create:** includes date/time frontmatter fields.\n- **update-todo:** sets/clears `finished_date` on done/reopen.\n- **update-capture boundary:** rejects non-capture note types with clear guidance.\n- **Case-insensitive internal IDs:** command/action/internal param key handling normalized for cross-platform compatibility; user-visible note/folder names preserved.\n\n## Compatibility\n\n- minAppVersion remains 1.4.0\n- No breaking settings migration expected\n- Existing CLI commands and `obsidian://agentic-dashboard` URIs continue to work\n- README and README.zh-CN.md included in repository\n\n## Known Issues\n\n- In some Obsidian dev/reload environments, CLI flag-bearing command registration or URI protocol handler may appear stale until a fresh Obsidian session; verify on a clean installed build.\n\n## Contact\n\nFor support, contact the OpenCode team via GitHub Issues."
+  },
+  {
+   "tag": "1.9.3",
+   "name": "Agentic Dashboard 1.9.3",
+   "publishedAt": "2026-11-22T23:06:30Z",
+   "prerelease": false,
+   "notes": "# Agentic Dashboard 1.9.3\n\n## What's New\n\n### Link Reference Fix (linkFor function)\n- Changed `linkFor()` to use filename basename instead of full vault path for wiki links\n- Links now reference notes by date (basename) not by folder path\n- Fixes issue where `()` links trailed all inbox notes on daily notes\n\n### Release Notes Cleanup\n- Removed local vault path references (`D:\\opencode\\...`) from release body\n- Release description now clean for public GitHub release\n\n## Fixes\n\n- `linkFor()` now uses basename for wiki links — resolves notes by filename date\n- Release notes no longer expose local file paths in public releases\n\n## Compatibility\n\n- minAppVersion remains 1.4.0\n- No settings or dashboard changes\n- All existing CLI commands and obsidian:// URIs continue to work\n- `useMarkdownLinks` setting continues to work as before\n\n## Known Issues\n\n- None\n\n## Contact\n\nFor support, contact the OpenCode team via GitHub Issues."
+  },
+  {
+   "tag": "1.9.2",
+   "name": "Agentic Dashboard 1.9.2",
+   "publishedAt": "2026-11-22T19:52:03Z",
+   "prerelease": false,
+   "notes": "# Agentic Dashboard v1.9.2 Release Notes\n\n## What's New\n\n### Bug Fix: Quick Capture Journal Linking\n- Fixed `linkFor()` function in `main.js` to use vaultPath basename for wiki links\n- Capture links now correctly resolve: `[[2026-11-21 204700 - Zeta Article]]`\n- Meeting links now correctly resolve: `[[2026-11-20 2130 - Release 1.8.6 smoke test]]`\n- Both capture and meeting journal links now resolve to existing notes instead of creating new ones\n\n### New Features\n\n### Self-Improve Skill Adaptation\n- Adapted `self-improve` skill from agent-bank repository to OpenCode project\n- Added documentation for quick capture journal linking fix\n- Included examples for iPhone testing with mounted external folder\n- Added project-specific knowledge about key file locations\n\n### Agent Capabilities\n- Added `dashboard-reviewer` agent example for plugin code review\n- Enhanced plugin testing documentation\n\n### Key Changes\n\n### Code Fix\n- Modified `linkFor()` function in `main.js` (lines 2770-2775) to use vaultPath basename\n- Fix ensures wiki links resolve to existing notes instead of creating new ones\n\n### Files Modified\n- `D:\\opencode\\hermes-dashboard-plugin\\main.js` - linkFor() function fix\n- `D:\\opencode\\.opencode\\skill\\self-improve\\SKILL.md` - adapted self-improve skill documentation\n\n### Testing Completed\n- All tests passed: 5/5 test cases for linkFor() fix verification\n- Obsidian relaunch test completed successfully\n- All test cases passed with proper wiki link resolution\n\n## Release Notes\n\nThis release includes bug fixes, documentation improvements, and skill adaptations. The main code fix resolves the journal link resolution issue that was preventing quick capture notes from properly linking to existing inbox notes.\n\n## Release Assets\n\n- Release assets created for: `manifest.json`, `main.js`, `styles.css`\n\n## Known Issues\n\n- None\n\n## Contact\n\nFor support, contact the OpenCode team via GitHub Issues."
+  },
+  {
+   "tag": "1.9.2-beta.1",
+   "name": "Agentic Dashboard 1.9.2-beta.1",
+   "publishedAt": "2026-11-22T11:58:55Z",
+   "prerelease": true,
+   "notes": "Beta prerelease for BRAT iPhone testing. Carries the read-note agent action (phase 5). Version bumped from stable 1.9.1 to 1.9.2-beta.1. Desktop CLI read-note tests were green. For iPhone testing via BRAT."
+  },
+  {
+   "tag": "1.9.1",
+   "name": "Agentic Dashboard 1.9.1",
+   "publishedAt": "2026-11-21T17:39:03Z",
+   "prerelease": false,
+   "notes": "# Release 1.9.1\n\nPatch release on top of 1.9.0. No new dashboard UI — the changes add per-entity\nediting commands for agents/Shortcuts and fix two small layout/docs issues.\n\n## Agent editing is now per entity\n\nInstead of generic note append/edit, each entity has its own update command that\nedits the note in that entity's own format (frontmatter fields, canonical\nsections, action-item tasks):\n\n- `update-meeting` — `new-title=`, `date=`, `time=`, `agenda=`, `notes=`,\n  `decisions=`, `actions=`; `mode=replace` rewrites a section.\n- `update-thought`, `update-idea`, `update-reflection`, `update-to-watch`,\n  `update-book`, `update-article` — `text=`, `date=`, `time=`, `source=`,\n  `author=`, `status=`, `context=`, `takeaway=`, `body=` (`none` clears a field).\n- `update-capture&type=<slug>` — generic alias for the six above.\n\n`append-note` and `edit-note` were removed: per-entity editing is safer (it\ncannot break a note's format) and the generic text rewrite added nothing the\nentity-specific commands do not already do.\n\nGuards: every update requires `query=` or `path=` and refuses an ambiguous\nmatch; `update-<type>` only looks in the Inbox with a matching `tag:` and\nfails with `type_mismatch` when pointed at the wrong entity. Renaming keeps\nlinks intact.\n\n## Fixes\n\n- Capture footer `— captured from Agentic dashboard` stays at the end of the\n  note when appending to a section.\n- Meeting `actions=` no longer collides with the `action=` protocol parameter.\n- No double blank lines between sections.\n- `body=` works on captures that have no `## Notes` section yet (it is\n  created).\n- URI `op=...` with no selector returns `missing_parameter` instead of\n  silently editing the only matching note.\n\n## iPhone / Shortcuts\n\n- `manifest.json` description now mentions iPhone Shortcuts support.\n- README gained \"### iPhone & Apple Shortcuts (how it actually runs)\": URIs run\n  inside Obsidian, iOS launches/switches to Obsidian, x-success/x-error return\n  control to the caller, plus a 3-step Shortcut recipe and a phone-failure\n  checklist.\n\n## Layout\n\n- Weather now stacks above the clock on both desktop and narrow panes instead of\n  pushing the clock off-screen.\n\n## Compatibility\n\n- minAppVersion remains 1.4.0. No settings or dashboard changes; only\n  agent/Shortcut callers are affected."
+  },
+  {
+   "tag": "1.9.0",
+   "name": "Agentic Dashboard 1.9.0",
+   "publishedAt": "2026-11-21T11:46:29Z",
+   "prerelease": false,
+   "notes": "# Agentic Dashboard 1.9.0\n\nExisting notes and tasks are now editable — not just creatable — from agents, scripts and iOS Shortcuts.\n\n## New actions (URI + CLI)\n\n| Action | What it does |\n|---|---|\n| `toggle-task` | Ticks/unticks an existing task in any note. `text=` substring, `line=` exact line, `path=`/`date=` to narrow, `index=` for duplicate matches. Recurring tasks still generate their next occurrence; re-opening drops the ✅/❌ stamp. |\n| `update-task` | Rewrites a task in place: `new-text=`, `append=`, `status=open\\|done\\|cancelled`, `due=` / `scheduled=` / `start=` (`none` clears), `priority=high\\|medium\\|low\\|none`, `recurrence=` (`none` clears). Created/done stamps and recurrence are preserved. |\n| `append-note` | Appends to an existing note: end of file by default, `heading=\"Section\"` for the end of that section, `position=top` after YAML frontmatter. `date=` targets the daily note. |\n| `edit-note` | Replaces text in an existing note. Unique match by default; `all=true` or `occurrence=N` for multiple; `regex=true` for patterns. Refuses YAML frontmatter unless `frontmatter=true`. Replacement is literal (no `$1` backreferences). |\n\n## Safety and feedback\n\n- Ambiguous task or note matches fail loudly instead of guessing: `ambiguous_match`, with file:line candidates in the message.\n- Missing targets return `task_not_found` / `match_not_found`; no-op edits return `no_change`.\n- All new errors reach `x-error` callbacks, so Shortcuts get a real failure instead of a false success.\n- The dashboard's task toggle no longer claims success when the underlying line changed since render.\n- Success callbacks now include `task` and `line` for task edits.\n\n## Examples\n\n```powershell\nobsidian agentic-dashboard:toggle-task text=\"Call plumber\"\nobsidian agentic-dashboard:update-task text=\"Call plumber\" due=2026-11-25 priority=high\nobsidian agentic-dashboard:update-task text=\"Water plants\" status=done\nobsidian agentic-dashboard:append-note path=\"Notes/Ideas.md\" heading=\"Ideas\" text=\"- New idea\"\nobsidian agentic-dashboard:edit-note path=\"Notes/Ideas.md\" find=\"old line\" replace=\"new line\"\n```\n\n```\nobsidian://agentic-dashboard?op=toggle-task&text=Call%20plumber\nobsidian://agentic-dashboard?op=edit-note&path=Notes/Ideas.md&find=old&replace=new\n```\n\nNo changes to existing actions or settings. Requires Obsidian 1.4.0+."
+  },
+  {
+   "tag": "1.8.7",
+   "name": "Agentic Dashboard 1.8.7",
+   "publishedAt": "2026-11-20T06:26:33Z",
+   "prerelease": false,
+   "notes": "# Agentic Dashboard 1.8.7\n\n## The URI bug behind \"agent can't create a meeting\"\n\nEvery `obsidian://agentic-dashboard?action=…` link has been broken since the first release, on desktop and iPhone alike — and 1.8.6 did not fix it.\n\n**Cause:** Obsidian overwrites the `action` parameter with the protocol handler id before a plugin sees it. A live probe of `obsidian://agentic-dashboard?action=meeting&title=Probe` hands the plugin exactly this:\n\n```json\n{ \"action\": \"agentic-dashboard\", \"title\": \"Probe\", \"x-success\": \"…\", \"x-error\": \"…\" }\n```\n\nThe requested action is gone. Agents and Shortcuts that dutifully sent `action=meeting` got *unknown action \"agentic-dashboard\"* and nothing was created.\n\n**Fix:** the requested action is now read from `op` (also accepts `do`, `command`, `intent`, `mode`), and when none is supplied it is inferred from the parameters — `path` → open-note, `query` → find-note, `title`/`time`/`agenda` → meeting, `type` → capture, `priority`/`recurrence` or `text` → add-task, a bare `date` → new-daily, nothing at all → open-dashboard. Old links keep working; new ones should use `op=`.\n\n```\nobsidian://agentic-dashboard?op=meeting&title=Design%20review&date=2026-11-20&time=14%3A30\n```\n\n## Also in this build\n\n- **Action and parameter aliases** — `create-meeting`, `new_meeting`, `schedule-meeting` → `meeting`; `name`/`subject` for `title`; `start`/`at` for `time`; `day`/`when` for `date`; the same aliasing for tasks, captures, daily notes, open/find and the dashboard.\n- **x-callback-url replies** — `x-success` / `x-error` are opened back to the caller with `action`, `title`, `name`, `file`, `path`, `url` on success, and `action`, `errorCode`, `errorMessage` on failure (`unknown_action`, `missing_parameter`, `note_not_found`, `action_failed`). Existing query parameters on the callback URL are preserved.\n- **iOS-proof folder writes** — case-insensitive folder resolution (`meetings` vs `Meetings`), nested path creation, and `Journal` / `Inbox` / `Meetings` fallbacks when a setting is empty.\n- **Repeat-safe filenames** — an identical request creates `… (2).md` instead of failing with *File already exists*.\n- Clearer unknown-action notices that name the action received.\n\n## Verified in a running vault (Obsidian 1.15.1, this machine)\n\n| Test | Result |\n| --- | --- |\n| `?op=meeting&title=Release 1.8.6 smoke test&date=2026-11-20&time=21:30` | `Meetings/2026-11-20 2130 - Release 1.8.6 smoke test.md` created; `x-success` received `action=meeting&title=…&file=…&path=…&url=obsidian%3A%2F%2Fopen…` |\n| `?action=create-meeting&title=Legacy action probe&time=22:00` (legacy form) | `Meetings/2026-11-20 2200 - Legacy action probe.md` created; `x-success` received the same field set |\n| `?op=meeting` with no title | `x-error` received `errorCode=missing_parameter`; no file written |\n\n## Notes\n\n- No changes to the dashboard UI, weather, settings schema or theme hooks.\n- Remember to percent-encode values on iOS: `%20` space, `%0A` newline, `%26` for `&`.\n- Supersedes 1.8.6, whose release notes still recommended `action=`."
+  },
+  {
+   "tag": "1.8.6",
+   "name": "Agentic Dashboard 1.8.6",
+   "publishedAt": "2026-11-20T05:54:40Z",
+   "prerelease": false,
+   "notes": "# Agentic Dashboard 1.8.6\n\n## iPhone / agent fixes\n\nActions sent as `obsidian://agentic-dashboard?...` from iOS Shortcuts or an on-device agent now work the way people expect.\n\n- **Action names are forgiving.** `create-meeting`, `new-meeting`, `add_meeting`, `schedule-meeting` and `meeting-note` all resolve to `meeting`. The same aliasing covers tasks (`create-task`, `new-task`, `add-todo`, `task`, `todo`), captures (`quick-capture`, `create-note`, `new-note`, `inbox`, `note`), daily notes (`daily-note`, `daily`, `today`), note opening (`open`, `find`, `search`) and the dashboard (`dashboard`, `home`).\n- **Parameter names are forgiving.** `name` or `subject` work in place of `title`, `start`/`at` in place of `time`, `day`/`when` in place of `date`.\n- **Folder writes survive iOS.** A vault that already contains a differently-cased folder (`meetings` vs `Meetings`) or an empty folder setting used to fail or write to a path like `/2026-11-21.md`. Folders now resolve case-insensitively, nested paths are created segment by segment, and empty settings fall back to `Journal` / `Inbox` / `Meetings`.\n- **Repeated requests no longer collide.** A second identical meeting request creates `… (2).md` instead of failing with *File already exists*.\n- **Unknown actions are reported clearly**, including the action name that was received.\n\n## New: x-callback-url replies\n\n`x-success` and `x-error` are now honoured, so a Shortcut can wait for a real result instead of timing out.\n\n```\nobsidian://agentic-dashboard?action=meeting&title=Design%20review&time=14%3A30\n  &x-success=shortcuts%3A%2F%2Frun-shortcut%3Fname%3DAfterMeeting\n```\n\n- Success carries `action`, `name`, `file`, `path`, `url` (an `obsidian://open` link), plus `title` for meetings, `date` for tasks and daily notes, `type` for captures.\n- Errors carry `action`, `errorCode` and `errorMessage`; `errorCode` is `unknown_action`, `missing_parameter`, `note_not_found` or `action_failed`.\n- Existing query parameters on your callback URL are preserved.\n\n## Notes\n\n- No changes to the dashboard UI, weather, theme hooks or settings schema.\n- Desktop and mobile share the same build (`isDesktopOnly: false`).\n- Remember to percent-encode values on iOS: `%20` space, `%0A` newline, `%26` for `&`."
+  },
+  {
+   "tag": "1.8.5",
+   "name": "Agentic Dashboard 1.8.5",
+   "publishedAt": "2026-11-19T23:07:45Z",
+   "prerelease": false,
+   "notes": "# Agentic Dashboard 1.8.5\n\n## Bug fix\n\n- **Weather settings now appear in Settings → Agentic Dashboard.** In 1.8.4 the weather chip worked, but **Show weather**, **Weather city** and **Weather units** were only registered on the legacy settings path, so on mobile (and any build using the declarative settings list) the page stopped at **Auto refresh**.\n  - The three weather settings are now part of `getSettingDefinitions()`, so they render for every user.\n  - Changing any of them clears the cached weather reading, saves the setting, and refreshes the dashboard immediately.\n\n## Settings\n\n| Setting | Default | Description |\n| --- | --- | --- |\n| Auto refresh | `60` s | Background refresh interval for the dashboard and weather (`0` = off) |\n| Show weather | off | Live weather chip beside the clock (Open-Meteo, no API key) |\n| Weather city | *(empty)* | City name to fetch weather for |\n| Weather units | `Celsius` | Celsius (°C) or Fahrenheit (°F) |\n\n## Notes\n\n- No changes to weather fetching, defaults or hero rendering — only the settings UI.\n- Weather remains optional (off by default) and uses Open-Meteo (no API key)."
+  },
+  {
+   "tag": "1.8.4",
+   "name": "Agentic Dashboard 1.8.4",
+   "publishedAt": "2026-11-19T08:59:17Z",
+   "prerelease": false,
+   "notes": "# Agentic Dashboard 1.8.4\n\n## Features & improvements\n\n- **Weather follows plugin auto-refresh:** Weather updates now use the plugin’s **Auto refresh** interval (one timer for the whole dashboard). The separate **Weather refresh (minutes)** setting has been removed.\n  - When Auto refresh is on, weather refreshes on the same interval.\n  - When Auto refresh is off (`0`), there is no timer and weather updates on the next dashboard render (vault/settings events, reopen/reload), matching the rest of the plugin.\n- **Weather icons:** Replaced emoji condition icons with **[Basmilius Meteocons](https://github.com/basmilius/weather-icons)** (filled, animated SVG, MIT) icons mapped from Open-Meteo WMO `weather_code` values (based on currently fetched data).\n\n## Bug fixes / UX\n\n- **Offline & cached weather states:** If a weather refresh fails, the chip now clearly indicates status instead of failing silently:\n  - **Cached:** shows the last successful reading with a `· cached` indicator and tooltip noting data is offline/cached (in-memory for the current session).\n  - **Offline (no data):** shows an offline indicator when weather can’t be fetched and no cached data is available.\n\n## Notes\n\n- Weather remains optional (off by default), uses Open-Meteo (no API key), and requires an internet connection to fetch updates.\n- Day/night icon variants are not yet used (current fetch uses `weather_code`/temperature only); richer weather data is planned for future releases.\n\n## Settings\n\n| Setting | Default | Description |\n| --- | --- | --- |\n| Auto refresh | `60` s | Background refresh interval for the dashboard and weather (`0` = off) |\n| Show weather | off | Live weather chip beside the clock (Open-Meteo, no API key) |\n| Weather city | *(empty)* | City name to fetch weather for |\n| Weather units | `Celsius` | Celsius (°C) or Fahrenheit (°F) |"
+  },
+  {
+   "tag": "1.8.3",
+   "name": "Agentic Dashboard 1.8.3",
+   "publishedAt": "2026-11-17T08:17:18Z",
+   "prerelease": false,
+   "notes": "Quick-capture fixes reported from mobile:\n- capture chips are now standalone: tapping a chip always selects that type (no toggle-off), and the selection survives saves — consecutive captures of the same type no longer silently fall back to the thought tag\n- tapping a capture chip after the Task chip no longer leaves you stuck in task mode\n- typed text and focus are preserved when the dashboard refreshes mid-entry (timer, vault changes)\n- placeholders are consistent across the default and all chip types\nNo functional changes outside the capture row."
+  },
+  {
+   "tag": "1.8.2",
+   "name": "Agentic Dashboard 1.8.2",
+   "publishedAt": "2026-11-16T10:01:42Z",
+   "prerelease": false,
+   "notes": "Attribution cleanup:\\n- The author is now MD Fizul Ahasun in the manifest, LICENSE and README (was listed as \\\"Hermes\\\", which read like a company name)\\n- README example updated: the central dashboard note is called Agentic Dashboard\\nNo functional changes. The hero video ships as a separate optional asset below."
+  },
+  {
+   "tag": "1.8.1",
+   "name": "Agentic Dashboard 1.8.1",
+   "publishedAt": "2026-11-15T07:20:13Z",
+   "prerelease": false,
+   "notes": "Cleanup release — publishing polish, no behavior changes:\n- New optional **Dashboard note** setting: daily notes link to your dashboard note instead of a hardcoded one (empty = no link)\n- Ships a `Dashboard.md` starter template in the repo (glass styling + a button that opens the dashboard)\n- README and CLI help no longer contain personal vault paths\n- Task quick-capture chip in the capture row: type one line, press Enter — lands in today's daily note with created/due stamps (the ＋ Task button remains for the full form)\nThe hero video ships as a separate optional asset below."
+  },
+  {
+   "tag": "1.8.0",
+   "name": "Agentic Dashboard 1.8.0",
+   "publishedAt": "2026-11-15T05:09:56Z",
+   "prerelease": false,
+   "notes": "Rich task form (the ＋ Task button): name, due date, priority (⏫ 🔼 🔽) and recurrence rule — the same fields the Tasks plugin uses, no extra plugin needed.\n- CLI and URI `add-task` accept the same options: `priority=high|medium|low`, `repeat=\"every week\"`\n- Quick one-line task entry also remains available in the dashboard capture row\nThe hero video ships as a separate optional asset below."
+  },
+  {
+   "tag": "1.7.0",
+   "name": "Agentic Dashboard 1.7.0",
+   "publishedAt": "2026-11-15T04:51:16Z",
+   "prerelease": false,
+   "notes": "New optional setting: Link notes together (off by default). When on:\n- the daily note gains a Meetings and a Captures section linking to that day's meeting and capture notes\n- meeting notes link back to their day\n- links follow your Obsidian Files and links format preference (wikilinks or markdown links)\n- capturing or creating a meeting creates the daily note for that day if missing\nGives you real graph connections and backlinks across your daily workflow. The hero video ships as a separate optional asset below."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "Agentic Dashboard 1.6.0",
+   "publishedAt": "2026-11-15T03:48:17Z",
+   "prerelease": false,
+   "notes": "Task features from the Tasks ecosystem, so a daily workflow no longer needs a separate tasks plugin:\n- Completing a task stamps a done date (✅); completing it again removes the stamp\n- New tasks get a created date (➕)\n- Recurring tasks (🔁): every day/week/month/year, every N days/weeks/months/years, every weekday, weekday lists, and `when done` variants — completing a recurring task inserts the next occurrence above the completed line, with all dates shifted (month/year edge dates clamp back like Tasks)\n- Priorities (⏫ 🔼 🔽) are preserved, visible, and sort tasks within the same due date\n- Cancelled tasks (- [-]) are excluded from open/done counts\n- Star (*) and numbered (1.) checkbox lines are recognized\nThe full Tasks query language remains out of scope. The hero video ships as a separate optional asset below."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "Agentic Dashboard 1.5.0",
+   "publishedAt": "2026-11-15T03:25:36Z",
+   "prerelease": false,
+   "notes": "Rich captures: thought, idea and article stay one-line quick captures; the reflection, to-watch and book chips now open a structured form. Reflection asks for context and takeaway; to-watch asks for a link and notes; book asks for author, reading status (want-to-read / reading / finished) and notes. Everything lands in the inbox note as proper frontmatter (author, status, source) and body sections. CLI and obsidian:// capture actions accept the same fields (context, takeaway, source, author, status, body). The hero video ships as a separate optional asset below."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "Agentic Dashboard 1.4.0",
+   "publishedAt": "2026-11-14T20:37:39Z",
+   "prerelease": false,
+   "notes": "Proper meeting creation: the Meeting button now opens a full form — meeting name, date, time, plus agenda, notes, decisions and action items fields — and builds a complete meeting note with all sections filled (action items become checkbox tasks dated to the meeting). Also: CLI and obsidian:// meeting actions accept date/agenda/notes/decisions/actions parameters, and literal \\n in those values becomes real newlines. The hero video ships as a separate optional asset below."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "Agentic Dashboard 1.3.0",
+   "publishedAt": "2026-11-14T20:26:17Z",
+   "prerelease": false,
+   "notes": "At a glance reveals what is behind the numbers: every stat is now clickable. Open tasks, completed tasks, inbox notes, today's meetings and files modified in the last 7 days each open a list you can click through to the notes; the notes stat opens the file explorer. The hero video ships as a separate optional asset below."
+  },
+  {
+   "tag": "1.2.2",
+   "name": "Agentic Dashboard 1.2.2",
+   "publishedAt": "2026-11-14T17:10:15Z",
+   "prerelease": false,
+   "notes": "Fixes automated review findings (manifest description wording)."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "Agentic Dashboard 1.2.1",
+   "publishedAt": "2026-11-14T15:59:00Z",
+   "prerelease": false,
+   "notes": "Fixes automated review findings (manifest description wording)."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "Agentic Dashboard 1.2.0",
+   "publishedAt": "2026-11-13T11:11:53Z",
+   "prerelease": false,
+   "notes": "First public release. Crystal-glass startup dashboard: video hero, tasks, calendar, quick capture, meetings, stats, recents, inbox. Agent-ready via Obsidian CLI commands and obsidian:// URI actions."
+  }
+ ]
+}

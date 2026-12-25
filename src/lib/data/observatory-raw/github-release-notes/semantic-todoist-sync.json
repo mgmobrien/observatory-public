@@ -1,0 +1,1240 @@
+{
+ "repo": "neurocloud-activate/semantic-todoist-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1795783955000,
+ "releases": [
+  {
+   "tag": "0.9.50",
+   "name": "0.9.50",
+   "publishedAt": "2026-11-27T12:52:35Z",
+   "prerelease": false,
+   "notes": "﻿### Changed\n- **Chat answers keep their short, helpful prose and add bullets only for distinct points.** 0.9.49 briefly made every sentence of a Todoist answer its own bullet; that is reverted. A summary or lead-in reads as normal connected prose, and when the answer lists separate items (each proposed task or change, options, decisions, people or steps) each item is its own bullet. Key names such as task titles, projects, people, dates and priorities are picked out in **bold**."
+  },
+  {
+   "tag": "0.9.49",
+   "name": "0.9.49",
+   "publishedAt": "2026-11-26T22:45:56Z",
+   "prerelease": false,
+   "notes": "﻿### Changed\n- **The Todoist review window is organised.** Each new task shows a bold title, labelled Where / Due / Priority / Labels / Note line lines, and a collapsed Description whose note links show the note's name instead of a raw obsidian:// address. Rows wrap, so the window no longer scrolls sideways. Other kinds of change keep their one-line summary.\n- **Todoist chat answers are bullet points.** When the assistant answers in plain prose, each sentence becomes its own bullet instead of one long paragraph, and it is asked to give one point per proposed change.\n- **New tasks drafted from chat use wider vault context.** The Todoist look-up now also suggests up to three broad searches about the projects, initiatives and people in your request, and the notes they find are given to the assistant alongside the normal search (same overall limit, no extra AI call), so descriptions reflect what your notes say about the work. The activity log records the searches and how many notes each found.\n\n### Fixed\n- **No raw evidence ids in answers.** An internal reference such as (ev:1ceuuay:10qojjt:0) can no longer appear in a chat answer.\n- **Note names with brackets link correctly.** A note such as \"October 22, 2025 (BEAP)\" no longer produces a truncated link in task descriptions and answers.\n\n### Notes\n- Verified in a test vault in Obsidian: bulleted answer, review window layout (no raw links, no horizontal scroll), and background searches returning real hits."
+  },
+  {
+   "tag": "0.9.48",
+   "name": "0.9.48",
+   "publishedAt": "2026-11-25T21:07:16Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **Questions are a numbered list under a subheading per project.** The top section groups questions under each project's name instead of tagging every line, and the numbers run 1 to 8 across the whole section so a question can be referred to by number. Questions under each project are numbered from 1.\n- **The settings note in the Supervisor template is readable.** The one-paragraph block is now a short hidden list, one line per setting with its options beside it (for example `triage: ai | off`).\n\n### Fixed\n- **Ticking a project no longer scrolls the list back to the top.** Ticking or unticking a project in \"Projects for this meeting\" leaves the list where you scrolled it.\n- **Template upgrade.** An unedited 0.9.48 Supervisor template is replaced quietly; an edited one is backed up and keeps your settings, as before.\n\n### Live check (Nov 25, 2026, test vault)\n- **Scroll:** with the list scrolled 400 px, three ticks left it at 400 px and the same list element stayed in place.\n- **Questions:** a real run produced 8 top questions numbered 1-8 under 7 project subheadings, and each project's questions numbered from 1.\n- **Template:** the edited Supervisor template was backed up, upgraded to 0.9.49 with `ignoreLabels: Notes` kept, and the settings note shows one line per setting.\n- Tests: `npm test` passes 84/87. The three failing files (chat-note-companion, duplicate-review-box, duplicate-store) fail identically on earlier releases and are unrelated."
+  },
+  {
+   "tag": "0.9.47",
+   "name": "0.9.47",
+   "publishedAt": "2026-11-25T20:45:27Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **Supervisor meeting prep is triaged and written in point form.** One AI pass suggests which projects are worth discussing, and a checkbox list lets you change the list before anything is written. Each project now shows short **Updates**, **Status**, **Left to do** and **Questions** bullets instead of paragraphs.\n- **Questions lead the document.** The top lists at most 8 questions for the supervisor, each starting with its project or topic, and questions also stay under each project. Placement is a template setting: `questions: top`, `project`, or `both`.\n- **Active projects come first.** Projects are ordered by the latest task or linked-note activity instead of open-task count, and tasks carry their last-updated date, so a quiet project no longer outranks one with recent work.\n- **Recent context is used.** Long linked notes are read from the start and the end, recently edited notes are read first, and project searches use the newest tasks.\n- **Caps are configurable.** `maxTasks` sets Left to do items; `maxQuestions` (new, default 2) sets questions per project. The template body uses `{maxTasks}` and `{maxQuestions}` placeholders.\n\n### Fixed\n- **Supervisor template upgrades keep your settings.** An edited Supervisor template is backed up byte-for-byte, then moved to the new layout with your own front-matter settings carried over. Upgrade backups no longer appear in the meeting template list.\n- **Triage cannot silently drop a project.** A malformed or partial triage reply leaves every project ticked; cancelling the list writes nothing.\n- **Newer note context survives long notes.** Updates appended below the first 4,000 characters of a linked note now reach the assistant.\n\n### Live check (Nov 25, 2026, test vault)\n- **Real sidebar:** the triage list showed 18 projects with 12 pre-ticked, reasons, activity and counts; \"Prepare selected\" produced a draft and opened the review dialog; cancelling wrote nothing. Todoist was unchanged.\n- **Final run:** 13 projects, 25,290 characters, 8 top questions, at most 2 questions per project, no empty question headings, about 41 s. The pre-fix run was 17 projects, 33,563 characters and 21 top questions.\n- **Template upgrade:** the real 0.9.46 Supervisor with `ignoreLabels: Notes` was backed up byte-for-byte, upgraded to the point-form body, and kept the setting. A second start changed nothing.\n- Tests: `npm test` passes 84/87. The three failing files (chat-note-companion, duplicate-review-box, duplicate-store) fail identically on 0.9.46 and are unrelated to this change."
+  },
+  {
+   "tag": "0.9.46",
+   "name": "0.9.46",
+   "publishedAt": "2026-11-12T20:22:49Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **A reviewed duplicate can always be cleared.** Once a duplicate is merged, kept, or otherwise answered, its box keeps the outcome word and offers an enabled **Dismiss** instead of two dead Merge/Keep both buttons. Dismiss removes the box, and it does not come back when the sidebar reopens.\n- **A crash left mid-merge no longer strands the box.** If Obsidian closed while a merge was running, the restored box now offers Dismiss too; a merge that is genuinely still running keeps its two buttons greyed only for those seconds.\n- **Failures behave as before.** A failed merge or keep returns the box to waiting with both choices clickable and the plain failure words.\n\n### Live check (Nov 12, 2026, test vault)\n- Real sidebar, synthetic review records: a waiting box kept Merge/Keep both clickable; a merged box showed its outcome with one working Dismiss, the click removed it, and a sidebar restore did not bring it back; a stale resolving box showed the greyed pair plus a working Dismiss; an in-flight resolving box had no Dismiss and gained it when the flight ended. No notes changed; the test store was restored afterwards.\n- Tests: `npm test` passes 87/87, including 21/21 duplicate-review-box checks."
+  },
+  {
+   "tag": "0.9.45",
+   "name": "0.9.45",
+   "publishedAt": "2026-11-12T12:31:29Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **Release packages attach the plugin files.** The GitHub release now carries `main.js`, `manifest.json` and `styles.css` as assets, so Obsidian can install the update.\n\n### Note\n- 0.9.45 carries the same plugin code as 0.9.44; the natural-tone changes, the live-validated sidebar paths and the 87/87 test result are unchanged."
+  },
+  {
+   "tag": "0.9.44",
+   "name": "0.9.44",
+   "publishedAt": "2026-11-12T03:01:35Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **Collaborate and Ask lead with what is known.** Answers no longer open with what the notes lack; a gap is mentioned once in a short plain clause, and only when it matters.\n- **Ask answers general questions.** When a question is not about your own work, Ask answers it from its own knowledge and says so; facts about your notes still come from the vault and link back to the note.\n- **Suggestions and general knowledge stay marked, in ordinary words.** The assistant's own additions read naturally, and a claim that cites no evidence can no longer carry a note link.\n- **\"Sources searched\" shows only what ran.** The footer lists the sources that were actually searched, or says a source was unavailable; switched-off sources no longer appear.\n\n### Unchanged\n- Citation styles and their output are unchanged.\n- Todoist preview/Apply/Undo is unchanged, and every anti-invention guard stays: facts about your own work come only from evidence, planned work is never upgraded to done, and real conflicts are still surfaced.\n\n### Live check (Nov 11, 2026, test vault)\n- Real sidebar: Collaborate draft → Review draft → Apply inserted the draft with footnotes and the \"Sources searched\" footer; Ask answered a general question with no note link; right-click Check against my notes flagged the two-week vs six-month contradiction and left the note unchanged.\n- Eight-prompt live comparison: 0 hedge phrases (old build 4); 7 of 8 pass.\n- Tests: `npm test` passes 87/87.\n\n### Known issue\n- The natural question \"who were the Mitacs reps we met recently?\" still does not name Chris Lannon. The attendee chunk is indexed, but the six-companion retrieval budget is consumed by higher-scored notes before that meeting note. This is pre-existing retrieval ranking, unrelated to this release; a plan for a future release is recorded."
+  },
+  {
+   "tag": "0.9.43",
+   "name": "0.9.43",
+   "publishedAt": "2026-11-04T19:37:44Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **Collaborate writes in the style you ask for.** Drafts and rewrites follow your instruction instead of an evidence-report layout, and no longer says \"based on the supplied evidence\". Typed rewrite requests are passed through as-is instead of being reworded.\n- **Knowledge, suggestions and corrections are marked as such.** The assistant connects related notes, offers next steps, and flags conflicting or doubtful information, each clearly marked as suggestion or general knowledge. Claims about your own work still come only from your notes.\n- **Citation style None.** No citation markers, references or \"Sources searched\" footer are written.\n- **Todoist pull.** With Todoist ticked, Collaborate pulls a project, section or task into the open note from a pasted link or exact name — all its tasks, subtasks included — as plain linked bullets appended through Review draft. Completed tasks are pulled only when you ask and when Todoist reports where they belong.\n- **Todoist change.** With Todoist ticked, Collaborate can create, update, move, complete or reschedule tasks from what you write, with the same preview, Apply and Undo as Ask. Nothing reaches Todoist until you approve.\n- **Todoist tick covers rewrites and Check.** The Todoist tick now also applies to rewrites of a selection and to Check against my notes. Presets that turn evidence off still skip it.\n### Fixed\n- **Ask keeps the names, titles and dates from a note it cites.** When a note is retrieved, its attendee section and opening lines now travel with it, so \"who were the Mitacs reps we met recently?\" names both people and their roles instead of saying they are not established.\n- **Undo reopens a completed task again.** Undo sent a Todoist command the API rejects, so undoing a completion failed; it now reopens the task and unchecks its task line.\n- Live check (Nov 4, 2026, test vault, real Todoist): the same Mitacs question answered by the older build named nobody, and by this build named Joanne Tejeda (Strategic Partnership Advisor) and Chris Lannon (Director of Strategic Partnerships); a section pulled by link and by exact name gave 13 bullets with its 8 subtasks, plain and not linked to sync; ambiguous and unknown names stopped with a clear message; a create applied to a scratch project and Undo removed it and its task line, a completion applied and Undo reopened it; citation style None wrote no markers, footnotes, references or \"Sources searched\" footer; a wrong due date was corrected against the note's date.\n- Tests: `npm test` passes 87/87."
+  },
+  {
+   "tag": "0.9.42",
+   "name": "0.9.42",
+   "publishedAt": "2026-10-31T01:16:15Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **Todoist task citations are numbered.** A cited task now shows as its own number, **[T1]**, [T2]…, linked to the task, instead of a bare ↗. Tasks are numbered in the order they first appear; the same task keeps the same number everywhere in the note, including across later drafts applied to it, and new tasks continue from the highest number already there. Tasks still never appear in footnotes or References and never use up a note's footnote number.\n\n### Fixed\n- **Apply in Reading view no longer loses the draft.** With the note open in Reading view, Apply in \"Review draft\", Apply on a rewrite and \"Insert at current cursor\" used to report success while nothing reached the file. They now write to the note as it is on disk at that moment, so text added meanwhile (by sync, another app, or this plugin) is never overwritten. Because Reading view has no visible cursor, the draft goes at the end of the note after a blank line, or just above an existing \"## References\"/\"## Bibliography\" section. A rewrite whose passage changed is not applied: a notice explains why and the rewritten text stays in the sidebar, with its footnotes. Notes with Windows line endings keep them. The status says \"complete\" only after the save; a failed save says so and keeps the draft in the sidebar. Editing and Live Preview behave exactly as before.\n- Live checks (Oct 30, 2026, test vault, real Todoist read-only): Supervisor on all projects gave 232 task citations numbered [T1]–[T153] by first appearance with no number reused for a different task, rendered as clickable links (not note links) in Reading view and Live Preview; Reading-view Apply saved the draft in footnote and APA styles, kept lines changed on disk before or during the write, kept note properties intact, placed two successive APA drafts above one reference list without losing either; Live Preview still inserted at the cursor. Todoist, notes and settings were unchanged.\n- Tests: `npm test` passes 85/85."
+  },
+  {
+   "tag": "0.9.41",
+   "name": "0.9.41",
+   "publishedAt": "2026-10-30T20:10:36Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Leave out Todoist tasks by label or project.** Collaborate templates can set `ignoreLabels` (for example `ignoreLabels: Notes`) and `ignoreProjects` (a project also leaves out its sub-projects). Matching tasks, open or completed, are dropped before anything is written, so they never appear in the text, the task list or the citations. Both settings are explained in the template's settings comment; the Supervisor template gets them blank. An unedited 0.9.40 Supervisor is upgraded automatically; an edited one is first saved as \"Prepare for meeting – Supervisor (before 0.9.41)\".\n- **A Tasks heading** above each project's task list in meeting prep.\n\n### Changed\n- **Todoist task citations are links in the text.** A cited task shows as a small ↗ link that opens it in Todoist, in every citation style and in normal Collaborate drafts. Tasks no longer fill the footnotes or the References list; notes and other sources stay there.\n- **Conflicting evidence is settled, not asked about.** When notes or tasks disagree, meeting prep goes with the most recent one and says so; it only raises a question when the evidence can't settle it. Notes now carry their last-modified date so the newest can be told apart.\n\n### Fixed\n- **No raw evidence numbers in the text.** Phrases like \"E232 shows…\" or a stray \"[74]\" no longer reach the page: a bare evidence number becomes a proper citation, or is removed when it doesn't belong to that section.\n- Live check (Oct 30, 2026, test vault, real Todoist read-only): the Supervisor document went from 57 KB with 180 footnotes (121 of them tasks) to 40 KB with 23 note footnotes and tasks linked inline; no raw evidence numbers; every task list headed; tasks labelled Notes left out; \"Check against my notes\" with APA listed no tasks. Todoist and notes were unchanged.\n- Tests: `npm test` passes 85/85."
+  },
+  {
+   "tag": "0.9.40",
+   "name": "0.9.40",
+   "publishedAt": "2026-10-30T18:02:07Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **An edited \"Prepare for meeting – Supervisor\" template now gets the new shorter layout too.** 0.9.39 only upgraded unedited copies, so an edited one kept the old long layout. On first load, an edited copy is saved exactly as it was as \"Prepare for meeting – Supervisor (before 0.9.40)\" in the Collaborate folder (numbered \" 2\", \" 3\" if that name exists), then replaced with the new template, and a notice names the backup. The backup stays in the meeting preset list, so the old version can still be run. If the backup can't be saved, the template is left untouched and the upgrade is tried again on the next load. This happens once; later edits are never changed.\n- Live check (Oct 30, 2026, test vault): an already-current template was left alone; an edited copy was backed up byte-for-byte and replaced with one notice, and further reloads changed nothing; a second upgrade with an existing backup saved \" 2\". Notes, Todoist and settings were otherwise unchanged.\n- Tests: `npm test` passes 85/85."
+  },
+  {
+   "tag": "0.9.39",
+   "name": "0.9.39",
+   "publishedAt": "2026-10-30T17:40:08Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **Meeting prep documents are much shorter, and the template note decides the layout.** The plugin no longer forces a heading and paragraph per theme or a questions list for every project, so the wording in your Collaborate template (paragraph length, number of questions, overview length) now takes effect. The plugin keeps only its safety rules: use only the evidence and cite it, never invent anything, and never write checkboxes.\n- **New template settings for the Todoist task list.** A Collaborate template's front matter can set `subprojects` (`merge` folds sub-projects into their main project, `separate` keeps them as their own sections), `taskList` (`cited` lists only the tasks the text mentions, or `all`, or `none`), `maxTasks` (most tasks listed per project) and `overview` (`yes` or `no`), alongside `completedDays` and `projects`. A short comment under the settings explains each one. Vault, context folder, research and web sources still follow the sidebar's Evidence menu.\n- **Shorter Supervisor template.** \"Prepare for meeting – Supervisor\" now asks for an overview of at most 3 sentences and one paragraph of at most 5 sentences per project with at most 3 questions, and to skip a project when nothing in it needs discussion. An unedited 0.9.37 or 0.9.38 copy is upgraded automatically; an edited copy is never changed. The Generate button's template uses the same settings and sections (Meeting, Overview, For each project, Rules).\n- **Projects with nothing to discuss can be skipped.** When the template asks for it, a project the AI judges quiet is left out entirely: no heading, task list or footnotes.\n\n### Fixed\n- Naming a project in `projects:` includes its sub-projects, and naming a sub-project directly works too.\n- Each project's paragraph no longer repeats its own overview and heading.\n- Live check (Oct 30, 2026, test vault, real Todoist read-only): the Supervisor run went from 117 KB with 23+ sections and 269 references to 57 KB with 18 sections and 180 references, with at most 3 questions and 5 listed tasks per project and no checkboxes; the unedited Supervisor upgraded on load; merge, separate and single sub-project templates all ran; Todoist and notes were unchanged.\n- Tests: `npm test` passes 85/85."
+  },
+  {
+   "tag": "0.9.38",
+   "name": "0.9.38",
+   "publishedAt": "2026-10-29T20:32:45Z",
+   "prerelease": false,
+   "notes": "### Added\n- **A Collaborate folder for Collaborate prompts.** Every note in `Semantic Todoist Sync/Prompts/Collaborate` is a Collaborate prompt: it appears in Collaborate's preset list and never in the Run menu, with no settings needed in the note. The list updates within about half a second when you add, rename, edit or delete a note there.\n- **Generate meeting prep template.** Settings → Collaborate has a new Generate button. It creates \"New meeting template\" (then \"New meeting template 2\", and so on) in the Collaborate folder and opens it. The note has the scope settings at the top (days of completed tasks, which Todoist projects) and four sections (Meeting, For each project, Task list, Rules), each with a short instruction saying what to write. Instructions written as Obsidian comments (`%% … %%`) are removed before the prompt is used.\n\n### Changed\n- **The Supervisor meeting template moved into the Collaborate folder.** \"Prepare for meeting – Supervisor\" now lives in `Prompts/Collaborate` and is laid out in the same four sections as a generated template, with the same wording. On first load it is moved there from the top of the Prompts folder; if you had edited it, your edits are kept.\n\n### Fixed\n- **A prompt renamed or removed just before you run it is not run.** Run and Write first check the selected prompt. If it was renamed or removed, a message names it and asks you to pick it again; if it was only edited, the latest version runs.\n- **The Run menu keeps your selection when the prompt list changes.** Adding or renaming a prompt no longer switches the selected prompt or shows it twice.\n- Error messages from the Run button now show as a notice.\n- Live check (Oct 29, 2026, test vault, real Todoist read-only): the Supervisor moved into the Collaborate folder on 8 of 8 fresh starts with exactly one copy; Generate, auto-refresh, the renamed-prompt check and a one-project meeting run all passed; Todoist and notes were unchanged.\n- Tests: `npm test` passes 85/85."
+  },
+  {
+   "tag": "0.9.37",
+   "name": "0.9.37",
+   "publishedAt": "2026-10-29T17:48:11Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Prepare for a meeting from your Todoist tasks.** In Collaborate, a new preset list next to Features offers meeting templates. The built-in \"Prepare for meeting – Supervisor\" fills the prompt box; edit it if you like, then press Write. The draft covers every open task and tasks completed in the last 14 days, grouped by project and then by theme, each theme with short prose and a short task list. Follow-ups of recently completed tasks are highlighted. Each task title links to the task in Todoist. Task lines are plain list lines, never checkboxes, so they never create or duplicate synced tasks. The draft reuses what is already written on the tasks: their descriptions and the notes they link to. It opens in the Review draft window like other drafts.\n- **Your own meeting templates.** Templates are notes in the Prompts folder (`Semantic Todoist Sync/Prompts`). Duplicate the Supervisor template, edit it, and your copy appears in the preset list automatically.\n- **Todoist tasks evidence switch.** Collaborate's Evidence menu has a new \"Todoist tasks\" switch, off by default. With it off, Collaborate works exactly as before. Privacy: with it on, the titles and descriptions of your Todoist tasks (open, and completed in the last 14 days, across all projects) are sent to your AI provider with each Collaborate request.\n\n### Fixed\n- **Duplicate detection uses your AI provider's models.** With LiteLLM, duplicate detection asked for a model LiteLLM doesn't offer; it now uses your LiteLLM model. The model menu lists your provider's models and remembers your choice with the provider. A saved model that no longer matches your provider (for example, settings synced from another device) is ignored, shown as \"Automatic\", and cleared on reload. Open WebUI password sign-in is no longer treated as \"no key\". The model setting's help text is corrected.\n- **Unchecking a task that changed in Todoist.** A task deleted in Todoist and then unchecked in the note is re-created once, in its original project, keeping its details and its link to the note. A task completed in Todoist and then unchecked is reopened. Neither is re-checked any more.\n- **No duplicate task when Todoist's reply is lost.** If Todoist creates a task but the reply never arrives, the retry no longer creates a second one, and no leftover record can relink a retyped line to an old task.\n- **Sync no longer redoes finished work.** A second sync with nothing new does nothing.\n- Live check (Oct 29, 2026, test vault, real Todoist): meeting prep for 21 projects took 51–77 s on the first run and 7 s within 5 minutes; Cancel wrote nothing; the draft had no checkboxes or sync markers; a follow-up after a meeting run searched fresh; Todoist and notes were unchanged afterwards. The sync fixes passed against a scratch Todoist project, which was cleaned up.\n- Tests: `npm test` passes 85/85."
+  },
+  {
+   "tag": "0.9.36",
+   "name": "0.9.36",
+   "publishedAt": "2026-10-28T19:05:27Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **Collaborate drafts are reviewed before they go into your note.** A draft written without a selected passage used to be inserted at the cursor straight away. It now opens in a Review draft window where you can read and edit it, see the references it will add, and then Apply, Copy or Cancel. Apply inserts your edited version where your cursor was; Cancel writes nothing and leaves the draft in the sidebar. Rewrites of a selected passage and Check against my notes are unchanged.\n- Live check (Oct 28, 2026): the window opened with the draft, the note stayed unchanged while it was open, Cancel wrote nothing, and Apply inserted the edited text.\n- Tests: `npm test` passes 79/79, including draft review Apply, Cancel, closed-note fallback and check mode."
+  },
+  {
+   "tag": "0.9.35",
+   "name": "0.9.35",
+   "publishedAt": "2026-10-28T17:05:14Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **Follow-up questions keep the conversation's scope.** After \"what tasks do I have to do today?\", asking \"what's specific to Jim?\" now answers with Jim's tasks due today instead of starting a fresh search of your notes. The Todoist look-up narrows the previous answer to the tasks that match the new words, and the chat is told to read a short follow-up in the light of the previous question.\n- **Collaborate now continues the sidebar conversation.** Earlier questions and answers in the same sidebar chat (from Ask or Collaborate) go with each Collaborate request and help its search, so \"which of those involve Jim?\" works. The conversation resets on New chat or when Obsidian reloads.\n- **Every message is checked on its own, with the conversation in view.** For each Ask or Collaborate message the look-up writes a notes search that carries the conversation's subject (for example \"Jim tasks due today\"), reuses the previous answer's evidence when the message only reworks that answer, and keeps the previous Todoist scope (dates, words such as a name) on a follow-up even when the model forgets it.\n- **Collaborate builds on notes, never on tasks.** When a message needs your tasks, Collaborate uses the note each task was written from (skipping the monthly task list and missing notes) and, on a follow-up, the notes behind the previous answer. Stored task copies are filtered out of its evidence.\n- **Todoist stays current in the background with small downloads.** After the first full download, the plugin fetches only what changed every 5 minutes, whether or not the sidebar is open. A failed refresh (such as a rate limit) waits 5 minutes before retrying, and changing the Todoist token starts fresh. Live check: a changes-only refresh was about 0.2 KB against about 257 KB for a full download of 230 tasks, with the same task list.\n- Live check (Oct 28, 2026): the Jim follow-up linked 6 of Jim's tasks due today (before: no tasks, only older note excerpts); a Collaborate follow-up listed the Jim tasks from the earlier answer; after New chat no earlier turns were sent.\n- Tests: `npm test` passes 79/79, including tests for changes-only Todoist updates and backoff, per-message search and reuse, task source notes as Collaborate evidence, and the follow-up scope guard."
+  },
+  {
+   "tag": "0.9.34",
+   "name": "0.9.34",
+   "publishedAt": "2026-10-28T15:49:10Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **Asking what is due today (or tomorrow, this week, overdue) now finds those Todoist tasks.** The chat's Todoist look-up was never told today's date, so it ignored the date and showed 40 tasks picked regardless of their due date. It now gets the date, and when more tasks match than fit in the answer it is told the real total.\n- Live check (Oct 28, 2026): \"what tasks do I have to do today\" went from 1 of 40 tasks due today (answer said nothing was due) to 40 of 40, and the answer gave the real total of 62.\n- **When many tasks match equally, the most important come first.** If the words in a question don't separate the tasks (as with \"what's due today\"), they are ranked by priority, then by earliest due date (overdue first), before the answer's 40-task limit. Before, the order was whatever Todoist returned. In the live check, all 15 P1 tasks due today made the list (4 were left out before) and no P3 task displaced a P1 or P2.\n- Tests: `npm test` passes 77/77, including tests that the look-up gets today's date, the real total is passed on, and ties rank by priority then due date."
+  },
+  {
+   "tag": "0.9.33",
+   "name": "0.9.33",
+   "publishedAt": "2026-10-28T11:44:45Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **Tasks and notes named in a chat answer are linked right where they are named.** The answer no longer lists a task as a link and then names it again in the next sentence. Sources used only for background still appear once, as a link after the sentence that used them.\n- Live check (Oct 28, 2026): a Todoist question named each STS Test task once, as a link inside its sentence; a notes question linked the notes it named inline; a change request still opened its preview, which was cancelled.\n- Tests: `npm test` passes 77/77, including tests that a link the model invents, or a fake internal link marker, stays plain text."
+  },
+  {
+   "tag": "0.9.32",
+   "name": "0.9.32",
+   "publishedAt": "2026-10-28T11:02:28Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Ask about your Todoist tasks in the sidebar chat.** Questions such as \"what is due this week?\" are answered from your Todoist tasks, with a link to each task named.\n- **Change Todoist tasks by asking.** In the sidebar chat you can create, edit, move, label, prioritise, complete and delete tasks, and make a task a subtask of another.\n- **Every change is previewed first, and nothing is written until you press Apply.** The preview lists each change as a row you can tick or untick, in plain words, and only ticked rows are applied. Priorities are shown as P1 to P4, the way Todoist shows them, and the chat is told to use the same names in its answers.\n- **Deletes are kept apart and need two steps.** They appear in a separate red section, unticked, and need a second confirmation before they run. A delete cannot be undone, and the chat says so.\n- **One-step Undo of your last Apply.** An \"Undo last Todoist change\" button appears after an Apply that can be undone, and puts back what that Apply changed. It only appears when there is something to undo, so a delete-only Apply never offers it. An older Undo button turns off once its change is undone or a later Apply replaces it.\n- **Tasks made in chat that are not tied to a note go into a monthly \"Miscellaneous Tasks\" note.** Each task is a line under its project's heading. A project heading appears only when it is used, and disappears again when Undo or a task deleted in Todoist leaves it empty. Headings and text you typed yourself are left alone.\n- **Possible duplicates are held for you to decide.** When a new task (from a note, an email or the sidebar chat) looks like a task you already have open in Todoist, it is held and a box in the sidebar asks Merge or Keep both. Nothing is merged without your click. Other tasks in the same run are created straight away; the check is quick and never holds them up.\n- **Merge updates the existing task instead of making a new one.** The new task is not created. The existing task gains the new labels (labels are only added), any new due date, deadline or priority, the new note or email in its source list, and one short dated sentence saying what changed and why. Nothing already in the task is removed. The note gets a line pointing at the existing task.\n- **Keep both creates the new task as normal.**\n- **An unanswered box is not lost.** A box still unanswered when Obsidian closes is created as a separate task the next time the plugin loads.\n- **A slow or unavailable AI check does not hide the box.** The box still shows, and a one-time notice says the duplicate check is degraded.\n- **New setting \"Record duplicate answers\" (on by default).** It keeps your Merge and Keep both answers and their context so matching can be tuned later. Turn it off to stop recording.\n### Changed\n- **The old automatic duplicate merge is gone, along with the separate strictness and AI sensitivity settings.** The existing duplicate AI check is now the stricter check behind the box.\n- **Asking the chat to find duplicates now answers \"I can't search existing tasks for duplicates; new tasks are checked when they're created.\"** This replaces the earlier \"switched off\" answer.\n- **Fixed: a task generated from a note was never matched against your existing top-level tasks.** It has no id yet, so the check wrongly skipped them.\n- **New installs default to the embeddinggemma-2 embedding model** for an OpenAI-compatible (LiteLLM) host; you still enter your host's address. A model you have already saved is kept.\n- **The sidebar status box is a fixed three lines tall.** It no longer jumps in height as status messages change; longer messages scroll inside it.\n- **A task line written into a note by Merge or Keep both is already in its final form.** The note's next sync no longer rewrites it (adding the section or reordering its markers).\n- **Chat answers read as short, helpful prose.** Answers are written in a warmer, natural tone and shown as paragraphs instead of one bullet per sentence, and each source link appears once instead of after every sentence that uses it.\n### Notes\n- Tests: `npm test` passes 77/77, including the fixed status-box height test, the new Todoist test files for planning, preview, apply, look-up, the monthly note, and the chat and monthly-note wiring, and the new duplicate review test files.\n- Live check in the dev vault: only the \"STS Test\" project was changed, and tasks in other projects were left unchanged. A create with a priority and due date, a due-date edit, a move to subtask and a delete each showed a preview first and wrote nothing until Apply. Undo restored the earlier state each time, and in the sidebar the red delete section, the second confirmation and the Undo button were seen working. The chat asked for \"priority 1\" and the preview showed P1. The repeatable check script (search, create, organize, undo) passed every step.\n- Live check of the duplicate review box in the dev vault: only STS Test changed. Held duplicates from a note showed the box; Keep both created exactly one task and one note line; Merge updated the existing task in place with no new task; syncs afterwards changed nothing.\n- Live check of 0.9.32 in the dev vault (Oct 27, 2026), with the 0.9.31 fixes merged in: the check script, sidebar create / edit / delete / Undo clicks, the monthly note, Merge and Keep both all passed, and a note line written by Merge or Keep both stayed the same through two later syncs. Clicking an older Undo button changed nothing; after Undo or a delete-only Apply every Undo button was off. The status box stayed one height through a real task run. Answers to a Todoist question, a notes question and a change request (Oct 28) showed as prose with no bullets and each link once; the change preview still opened and was cancelled.\n- Known limits of the duplicate box: if Obsidian crashes between Keep both creating the task and saving the answer, the task can be created twice. A box can point at a task deleted in Todoist since the last refresh; Merge then refuses and the box stays.\n- Known limits: Undo covers only the last Apply. A task deleted in Todoist has its monthly-note line removed at the next Todoist check, not at once. Removing a task line while syncing leaves its project heading in place; only Undo and a Todoist delete remove an emptied heading."
+  },
+  {
+   "tag": "0.9.31",
+   "name": "Release 0.9.31",
+   "publishedAt": "2026-10-26T15:50:58Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **Notes without a #todo marker get tasks again.** Creating tasks from a note that has no marked line stopped with \"Task creation blocked before the AI step: protected-workflow-evidence-closure-unresolved (action-source-mismatch ... why=markers=0)\". A safety check expected exactly one marked line, which can never be found in an unmarked note. Markers now only confirm tasks; the whole note is read for actions and questions whether or not it has a marker. The other safety checks are unchanged: the evidence must still come from the note itself.\n- **A new or just-edited unmarked note is no longer blocked while it is being indexed.** A marked note already fell back to its own text when the search index did not have it yet; an unmarked note now does the same instead of stopping with \"action-or-self-missing\" or \"ranked corpus is empty\".\n### Notes\n- New tests cover an unmarked note, an unmarked note not yet in the index, and that evidence from a different note is still refused. Marked-note results are unchanged. `npm test` passes 55/55. Checked live in Obsidian on real meeting notes before and after the fix."
+  },
+  {
+   "tag": "0.9.30",
+   "name": "Release 0.9.30",
+   "publishedAt": "2026-10-20T20:59:45Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **Emails are no longer blocked when processed back to back.** When one email finished, the plugin added its log note to the vault search index, which briefly reset the search lookup. An email already in progress could search during that reset, find no supporting notes, and be blocked with \"protected provider evidence was unresolved\". The email now waits for vault search to be ready again before its second search.\n- **Supporting notes found for an email are recorded like a note's.** The step that records which task found which supporting note now runs for emails too, so a note an email's task really found is no longer refused. The safety check is unchanged: a note found by a different task, or for a different email, is still refused.\n### Changed\n- **Email task descriptions show the email first.** The description now ends with a bold **Email Source:** block, with From, Subject and Date each on their own line, then a blank line and a bold **Context Notes:** list numbered from 1. Note tasks keep their plain \"Sources:\" list. Older descriptions are still read correctly, and the email details survive if Todoist removes the bold marks.\n- **Email log notes keep their details as Obsidian properties.** Date processed, Original email received, Forward received by Cloudflare (when known), From, Email subject and Todoist section are now written as front matter at the top of each new email note, so they show in the Properties panel. Existing notes are not rewritten and still work.\n### Notes\n- New tests cover the back-to-back email case, the email evidence recording (including that a different task's note stays refused), the new description layout and the note properties. `npm test` passes 55/55."
+  },
+  {
+   "tag": "0.9.29",
+   "name": "Release 0.9.29",
+   "publishedAt": "2026-10-20T17:41:18Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **The semantic index repairs itself.** If an index file is missing or damaged, the plugin no longer loads an empty index. It keeps every good part, so vault search works at once, and re-indexes in the background only the notes that lost passages, reusing every other embedding. The log reads \"Semantic index repaired: kept N of M shards, re-indexing K of A affected notes\".\n- **An unreadable index rebuilds automatically.** If the main index file or its note list cannot be read, the plugin rebuilds the index by itself once Obsidian has finished loading (\"Semantic index unreadable; rebuilding automatically\").\n- **No repair loops or surprise costs.** Each kind of damage is repaired automatically once. If it comes back, in the same or a later session, the plugin shows one message asking you to run \"Rebuild semantic vault index\" instead of repairing again. An automatic rebuild only runs when index files exist on disk and automatic indexing is on; otherwise you get the message. A file that is briefly locked (for example by OneDrive or antivirus) is read again before it counts as damaged.\n- **Saves no longer carry a lost file forward.** Before reusing an unchanged index file, the plugin checks it is still on disk and rewrites it from memory if it is missing.\n- **No more false save warning.** A successful save no longer records \"Destination file already exists!\". A save that really fails is still reported and the previous index is kept.\n### Notes\n- Two new test files cover the load and save repair (19 and 8 cases). `npm test` passes 55/55.\n\n# Changelog"
+  },
+  {
+   "tag": "0.9.28",
+   "name": "Release 0.9.28",
+   "publishedAt": "2026-10-20T15:01:52Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **Email tasks now use the same evidence pathway as note tasks.** An email's tasks and descriptions are built from the same vault search, the same evidence selection (one passage per note plus the keyword window) and the same description and citation steps as a note. The note-only safety checks that assume the source is a note in your vault are skipped for email on purpose. Note tasks are unchanged.\n- **The whole email chain is read, and the noise is removed before the vault search.** The AI that drafts tasks now sees the full chain, the newest message and every earlier reply with its sender and date, instead of only the lines with action words. The text used to search your vault has headers, signatures, \"Sent from my iPhone\" lines, legal disclaimers, external-email banners, contact and address footers and separator lines removed. Signatures go however they are written: with or without \"--\", a sign-off (\"Thanks\", \"Thank you\", \"Cheers\", \"Regards\", in any case) followed by a name, the sign-off and name on one line (\"Thanks, Alex\"), or a name, title, organisation and phone block with no sign-off at all. A short line after a signature, such as \"Meeting is Thursday\" or \"Report Due Friday\", is kept, so those words no longer pull in unrelated notes. Request lines are kept, including a request in a quoted earlier reply after a \"--\" signature.\n- **Email log notes get a short summary and are now searchable.** Each new log note has a 2–4 sentence \"Email summary\" (who asked for what, by when, and how the request changed through the chain), with email addresses, phone numbers and links removed. Log notes are now part of the semantic index, so Ask and chat can find past emails and the tasks made from them. A past email's log note is not used as evidence when new tasks or descriptions are drafted, so an earlier email's request can't come back as a duplicate task. The full email text is not stored. A failed summary never holds the email.\n### Fixed\n- **The first email after Obsidian starts no longer misses the vault.** An email processed while the vault search was still being prepared got no vault notes; email processing now waits for pending index updates and retries the preparation up to three times, and logs \"Email semantic routing readiness failed\" if it still can't. The email is never held.\n- **An email with no usable AI task no longer hands the whole vault to the AI as evidence.** The fallback task is still created, with only the email itself as evidence.\n### Notes\n- **Excluded folders:** email log notes stay searchable unless you list the log folder itself (or a folder inside it) in Excluded folders. The Indexed folders list does not apply to them.\n- **One extra AI call per email** for the summary. Existing log notes are indexed once at the next start, in the normal batches.\n- **Known, not changed here:** the saved vault-search routing file never reloads, so it is rebuilt after every start (as in 0.9.27).\n- **Removed four stale tests** (cleanup-equivalence, exact-search-equivalence, routing-artifact-serialize, task-lexical-fusion). They compared against one-off local copies of older builds that no longer exist, so they could only fail. `npm test` now passes 53/53.\n- **Only if you tested a pre-release build** that already indexed email log notes: run \"Rebuild semantic vault index\" once so those notes get the new rule. It reuses existing embeddings. 0.9.27 never indexed log notes, so a normal upgrade needs nothing."
+  },
+  {
+   "tag": "0.9.27",
+   "name": "Release 0.9.27",
+   "publishedAt": "2026-10-19T22:10:23Z",
+   "prerelease": false,
+   "notes": "## 0.9.27 - 2026-10-19\n### Added\n- **Rewrite any selection from the right-click menu.** With Collaborate mode on, right-click selected text to get presets: fix spelling and grammar, improve, plain language, make concise, expand, continue writing, a Grant & policy submenu (strengthen for funders, policy wording, numbered steps), change tone (Formal, Neutral, Persuasive, Casual), check against my notes, and rewrite with your own instruction. Every change opens a Before | After preview with an editable After and Apply / Copy / Cancel buttons. Nothing in your note is replaced until you press Apply, and a single undo restores the original text. The sidebar chip pins a selection so you can type an instruction for it.\n- **Citation styles: Footnotes (default), APA 7 and Nature.** References are built from the real source metadata, so no author, year or title is invented, and they are merged into an existing References or Bibliography section of the note.\n- **A Collaborate settings tab.** Durable settings (citation style, context folder plus rescan, describe images) now live in a new Collaborate tab in settings, while the choices you swap per request (draft length, evidence sources) stay in the sidebar Features menu. The context folder keeps the vault-only check introduced in 0.9.25.\n### Fixed\n- **Email tasks now cite the original email.** In Context Notes the email source reads \"From <original sender> on <date> — <subject>\". For a forwarded email this names the original sender rather than the person who forwarded it, and the \"Fw:\"/\"Fwd:\" prefix is dropped. The email text the model receives names the original sender as well, with a \"Forwarded by\" line for the forwarder.\n- **Email source lists are numbered 1..k per task.** Only the cited sources are listed, so the numbers used to jump (for example (1) and (18)). The rows and the inline markers now both read 1..k from the same list. Note tasks are unchanged.\n- **The email source line no longer shows a broken dash.** A double-encoded em dash appeared in the \"From ... on ... — subject\" line.\n### Notes\n- `npm test` 48/52. The four failures are equivalence tests whose local baseline files are missing (cleanup-equivalence, exact-search-equivalence, routing-artifact-serialize, task-lexical-fusion), not a code regression.\n- Validated live in an Obsidian test vault: the Collaborate presets, the Before | After preview with apply and undo, the settings tab and the three citation styles; the email changes were checked on a real forwarded email.\n- Built `main.js` SHA-256 `7D1BC76B61AF52CE2164E6C15FA1B34AB3526A776DFEF84C0EBA157E16FC5F23`. The bundle greps clean for `createElement(\"script\")`, `require(\"fs\")` and `sprintf-js` (0 hits each)."
+  },
+  {
+   "tag": "0.9.26",
+   "name": "Release 0.9.26",
+   "publishedAt": "2026-10-16T18:23:08Z",
+   "prerelease": false,
+   "notes": "## 0.9.26 - 2026-10-16\n### Fixed\n- **Obsidian CSS lint warnings cleared.** The settings toggle rows no longer use `:has()` (performance warning) or `column-gap` (partially-supported multicolumn warning). The rows are now tagged with a `semantic-todoist-toggle-setting` class applied where the toggle is built, and the row spacing uses the `gap` shorthand. Layout is unchanged.\n- **Dependency advisory cleared.** `sprintf-js` (CVE-2026-97058 / GHSA-hp3w-g68c-fv3c, no patched release exists) is gone from the install tree: it entered only through mammoth's CLI tooling (`mammoth -> argparse 1.0.10 -> sprintf-js 1.0.3`), so `argparse` is pinned to `2.0.1` via npm `overrides`, which has no dependencies at all. Neither package was ever in the built plugin, so runtime behavior is unchanged.\n### Notes\n- `npm test` 50/50, including the new `scripts/styles-lint-contract-test.js` that keeps `:has`, `column-gap` and `sprintf-js` from coming back.\n- Built `main.js` (SHA-256 1161cc82f4cf60e3a01dc3ef9bd502e6d01a61879ac0c0325a189c0dcbdf6696) greps clean for `sprintf-js`, `argparse`, `createElement(\"script\")` and `require(\"fs\")`.\n- `package-lock.json` root version fields are now in sync with the package (they were stale at 0.9.16)."
+  },
+  {
+   "tag": "0.9.25",
+   "name": "Release 0.9.25",
+   "publishedAt": "2026-10-16T14:51:35Z",
+   "prerelease": false,
+   "notes": "## 0.9.25 - 2026-10-16\n### Changed\n- **Writing context folder is now vault-only.** An absolute folder path outside the vault is no longer read from disk: the setting rejects it on save and a path already saved is resolved to the in-vault context folder (`Semantic Todoist Sync/Context`). This clears the Obsidian review finding \"Direct Filesystem Access\".\n### Fixed\n- **No Node filesystem access outside the vault API.** `src/context/source.js` lists and reads context files through the vault adapter only; its `fs`/`path` requires are gone.\n- **Built `main.js` no longer creates script elements at runtime.** The async polyfill that did `document.createElement(\"script\")` and `new Function` is replaced by a MessageChannel shim, and the spreadsheet library's Node `fs` fallback with an inert stub, both wired as esbuild aliases. Clears the review findings \"Code creates script elements at runtime\" and the bundled `require(\"fs\")`.\n- `.docx`, `.xlsx`, `.csv` and `.pdf` context extraction is unchanged: mammoth, jszip and SheetJS are still bundled and their tests still pass.\n### Notes\n- `npm test` 49/49. Built `main.js` (SHA-256 0067a96e241d76836627332d260d0b8f5af6c16c1a8f36733e80e4d7dff31c82) greps clean for `createElement(\"script\")`, `require(\"fs\")` and `require(\"fs/promises\")`.\n- Kept by design and reported as recommendations only: vault file enumeration (the plugin's index), the \"Copy token\" clipboard write behind a user click, and `new Function` inside mammoth's bundled template helper (removing it would drop `.docx` support)."
+  },
+  {
+   "tag": "0.9.24",
+   "name": "Release 0.9.24",
+   "publishedAt": "2026-10-15T17:39:39Z",
+   "prerelease": false,
+   "notes": "## 0.9.24 - 2026-10-15\n### Added\n- Ask answers group related claims under **Topic:** headings; subset merge reunites per-item labels. New scripts/structured-chat-evidence-test.js.\n### Fixed\n- Ask follow-up/action answers omit completed items unless asked; flag open items older than 6 months (as of 2026-10-15) as possibly stale.\n### Notes\n- npm test 49/49. Built main.js SHA-256 8d0050d4d33d5def893a064b808e64d8145c7f6679a2c556f3ed6ea471e223b7."
+  },
+  {
+   "tag": "0.9.23",
+   "name": "0.9.23",
+   "publishedAt": "2026-10-15T14:51:11Z",
+   "prerelease": false,
+   "notes": "﻿## 0.9.23 - 2026-10-15\n### Added\n- **Write and Collaborate mode in the sidebar.** A Collaborate toggle and a Write button draft text straight into the open note from your vault notes, saved research notes, optional web search and a context folder, with footnote links to every source and a \"Sources searched\" list. A Features menu sets draft length, evidence sources and image description; Internet Search has its own toggle.\n- **Context folder** under the plugin folder (created automatically), indexed as its own store, with external folder and image support.\n- **Relevant notes toggle** in settings (on by default), and separate **Note Tasks** and **Email Tasks** settings tabs.\n### Fixed\n- Task headings that start with \"Task\" are no longer stripped.\n- A `#todo` action can sit before, after or on both sides of the tag.\n- Email task creation accepts existing Todoist task rows as read-only reference evidence.\n- Completing a task in Todoist updates the checkbox in the real note instead of a stale cached path.\n- Task creation no longer fails with `action-source-mismatch` when the top-ranked passage has no markers.\n### Notes\n- Validated live in Obsidian on a copy of the vault with Claude Haiku 5.5: Write, Tasks, Ask, Collaborate, Schedule Today preview, Index and email to Todoist. Test suite: 48 of 48 pass; 11 stale tests updated or removed."
+  },
+  {
+   "tag": "0.9.22",
+   "name": "0.9.22",
+   "publishedAt": "2026-10-14T00:19:10Z",
+   "prerelease": false,
+   "notes": "﻿### Fixed\n- **\"Index: Load failed (semantic-index-no-validated-generation)\" no longer sticks after a rebuild.** On a device with no saved semantic index yet, such as a phone or tablet where Obsidian Sync does not copy the plugin's index files, the startup load reports this failure. A successful rebuild built and saved the index but never cleared the message, so the status kept showing the failure. It now clears as soon as a rebuild saves a new index.\n- The local log line for this load failure now includes the underlying reason, so a failed load can be diagnosed."
+  },
+  {
+   "tag": "0.9.21",
+   "name": "0.9.21",
+   "publishedAt": "2026-10-13T22:17:54Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **\"Ranked corpus is empty\" no longer appears when a note changes during task creation.** The plugin checked its note index against a live revision that an edit had already moved past, so it rejected its own evidence and returned no tasks. The same rejection could follow the automatic task-reference repair, which swapped in rebuilt task rows without clearing cached search results; that cache is now cleared too.\n### Notes\n- Live check in Obsidian on disposable copies of the test vault, Claude Haiku 5.5 through the provider, 9 test notes: released 0.9.20 had 3 of 9 notes blocked on their first attempt by this error (each recovered on retry); this build had 0 of 9. Task counts were 8.6 per run for 0.9.20 and 9.0 for this build.\n- A keyword boost for the task search was tested offline against the gold sets and lowered the share of correct notes delivered to the model by 4.4 points (confidence interval -9.0 to -0.2), so it is not included.\n- A low \"Maximum subtasks per main task\" setting of 2 was briefly suspected during testing; it was not the cause."
+  },
+  {
+   "tag": "0.9.20",
+   "name": "0.9.20",
+   "publishedAt": "2026-10-13T12:11:07Z",
+   "prerelease": false,
+   "notes": "﻿### Improved\n- **Task creation and descriptions now see more of the right notes.** The step that picks which note passages go to the model used to take its top 30 passages by meaning score, and often spent about 11 of those slots on repeats from the same few notes. It now takes at most one passage per note from that list and looks at 30 keyword matches instead of 20. On our three hand-checked test sets (80, 154 and 164 task lines) the share of correct notes that reach the model rose by 8 to 13 points (59.7% to 68.3% on the main set, confidence interval 5.9 to 11.6), at about 10 more passages per task (46 to 56, roughly 22% more prompt text). In a live Obsidian run on 12 of those task lines, 30 of 49 correct notes reached the model instead of 23.\n### Fixed\n- **Subtasks no longer repeat their parent task.** A subtask whose wording is already contained in its parent task, or in an earlier subtask, is dropped. A subtask that repeats a different main task in the same plan (for example a \"work through the priority list\" task whose children restate the other tasks) is dropped too. Subtasks that add any new wording, already exist in Todoist, or have their own date are always kept, and so are split marked actions. Replaying 35 saved real task plans from two models, 7 of 245 subtasks were dropped and none restated anything afterwards.\n### Notes\n- In live Obsidian runs on 8 test notes with at least four marked tasks each, using two different models (DeepSeek v4.1 flash on low reasoning and Claude Haiku 5.5 on medium reasoning), released and new builds found the same number of main tasks on every note and the descriptions cited real notes. Differences between the two builds were no larger than the differences between two runs of the same build, so this release is not claiming better descriptions, only that more of the right notes reach the model and that duplicated subtasks are gone. Task titles agreed 0.50 to 0.91 between builds against 0.64 to 0.86 between two runs of the same build.\n- Our test gateway cached repeated identical requests, which made some earlier repeat runs look more alike than they were. The comparison above sent every request with the gateway's cache bypass on, so repeated runs are genuinely independent.\n- A very low \"Maximum subtasks per main task\" setting (2) made task creation fail on one test note with a \"ranked corpus is empty\" message about one time in three on the released version too; it is not fixed here, so leave the setting at its default of 4.\n- Measured and not included: keyword scoring in the task search, link and date signals, and several ways of reordering the note list. The first two helped in offline checks but have not been tested inside the plugin yet; reordering did nothing, because the model receives a selected set rather than the ordered list."
+  },
+  {
+   "tag": "0.9.19",
+   "name": "0.9.19",
+   "publishedAt": "2026-10-12T11:47:31Z",
+   "prerelease": false,
+   "notes": "Faster searches and lighter startup preparation, with identical results.\n- Searching your notes takes about half as long on a large vault (about 98 ms to about 55 ms per search on our 4,376-passage test vault); all 120 test searches returned exactly the same notes in the same order.\n- Search lookup data is now prepared in the background instead of while the plugin loads; the first search waits for it if it is not ready yet. Saved files are unchanged, so nothing is re-indexed.\n- About 300 lines of unused or repeated code were removed, and several internal caches were made stricter so a changed note can never be served a stale answer.\n- Checked in a live Obsidian session on a scratch copy of the test vault.\nNo settings changes."
+  },
+  {
+   "tag": "0.9.18",
+   "name": "0.9.18",
+   "publishedAt": "2026-10-10T02:01:45Z",
+   "prerelease": false,
+   "notes": "Emails can now cite related notes from your vault, plus a settings fix and safer duplicate handling.\n\n- Email task descriptions can now cite related notes from your vault (one small extra embedding request per task; needs the embedding model reachable, otherwise unchanged)\n- Internet Search settings: the Search model list now follows the Search provider and updates immediately\n- Possible-duplicate flags when the semantic index is unavailable (nothing is linked or merged on its own)\n- Descriptions start faster on retries (the warm-up request is skipped when the same model and prompt ran in the last 4.5 minutes)\n- Index rebuilds send 3 embedding batches at a time\n- README rewritten around the main features\n- Semantic search stays on Exact by default (Routed measured and stays opt-in)\n\nNo settings changes."
+  },
+  {
+   "tag": "0.9.17",
+   "name": "0.9.17",
+   "publishedAt": "2026-10-09T18:41:46Z",
+   "prerelease": false,
+   "notes": "Fixes two causes of a forwarded email being blocked or producing a vague task.\n\n- Forwarded emails with attachments or images (nested email parts, e.g. Outlook forwards) are now read correctly. The plugin previously handed the model undecoded raw text instead of the message.\n- A task whose description the model could not support no longer blocks the whole email. Every task now gets at least one source-grounded sentence.\n\nNo settings changes."
+  },
+  {
+   "tag": "0.9.16",
+   "name": "0.9.16",
+   "publishedAt": "2026-10-09T17:00:37Z",
+   "prerelease": false,
+   "notes": "﻿Adds a Validate connection button and fixes Anthropic models not appearing after Refresh Models.\n- **Validate connection** (Settings, AI Providers): checks the shown provider's credentials by loading its model list, and reports how many models loaded or why it failed. Never runs automatically.\n- **Fixed:** Anthropic models now appear in the model pickers after Refresh Models. The refresh already saved them; the pickers had no Anthropic group.\n- **Fixed:** an Anthropic setup with only an Anthropic key now counts as set up, and a rejected key (401/403) says so.\n- Verified in Obsidian against the live Anthropic API: 13 models loaded, bad and missing keys report clearly.\nSee CHANGELOG.md for details."
+  },
+  {
+   "tag": "0.9.15",
+   "name": "0.9.15",
+   "publishedAt": "2026-10-09T00:41:54Z",
+   "prerelease": false,
+   "notes": "Adds Anthropic as a direct AI provider and as a web search provider.\n\n- **Anthropic provider** (Settings, AI Providers): paste an Anthropic API key and Claude models run directly against Anthropic. The model list and reasoning levels (low to max) come from Anthropic; Automatic uses medium for Haiku 5.5 and Sonnet 5.5. Prompt caching and structured answers work as for the other providers. Anthropic has no embedding models, so the semantic index keeps using your embedding provider.\n- **Anthropic web search** for Internet Search and Deep Research.\n- Existing setups are unchanged; nothing is migrated.\n\nSee CHANGELOG.md for details."
+  },
+  {
+   "tag": "0.9.14",
+   "name": "0.9.14",
+   "publishedAt": "2026-10-08T19:50:19Z",
+   "prerelease": false,
+   "notes": "﻿Claude prompt caching, a fix for a repeating warning in settings, and a fix for a quiet status line.\n\nAdded: Prompt caching for Claude models (Settings, AI models; on by default). Requests to any model whose name contains \"claude\" or starts with \"anthropic/\" mark the repeated part of each task description request so the provider can cache it. It works for Claude models reached through OpenRouter, a custom OpenAI-compatible endpoint or Open WebUI; other models are unchanged. In our tests about 43 percent of description input was served from cache, which cuts the cost of that input by roughly a third on Claude, at the price of about one extra request time per note because the first description request is sent on its own so the cache is warm. If an endpoint rejects the setting, the plugin retries once without it, remembers that model for the session, and shows a sidebar note naming the model so you can turn the option off for a model that was misidentified as Claude.\n\nFixed: Settings no longer shows \"An unreadable or unclaimed semantic-index file is present\" over and over after updating to 0.9.13. Each index shard is stored as two files, and the check that protects inactive indexes from deletion did not recognise the second one. Both are now recognised, the active index is never offered for deletion, deleting an inactive index removes both files, and a file the plugin cannot account for still blocks deletion.\n\nFixed: The sidebar status line no longer goes quiet while a task is being worked on. Background index preparation could take the place of the live activity item, so the running seconds disappeared and the line sat unchanged for 10 seconds or more. The live activity now stays visible.\n\nFull details are in CHANGELOG.md."
+  },
+  {
+   "tag": "0.9.13",
+   "name": "0.9.13",
+   "publishedAt": "2026-10-08T14:56:45Z",
+   "prerelease": false,
+   "notes": "﻿Optional System One decision model with a Max efficiency switch (both off by default), smaller requests with the series labels removed, a one-time background re-embed with better related-note matching, much less freezing on large vaults, lower memory, and a settings file that only changes when you change a setting.\n\nAdded: System One decision model (own server, automatic Check connection and calibration, live status); Max efficiency (top 8 passages in full, one-line pointers for the next 16); Require model due dates (on by default); Semantic search mode (Exact by default, Routed for very large vaults); reasoning levels that follow what your endpoint reports, with Haiku 5.5 defaulting to medium.\n\nChanged: requests no longer carry per-note series or superseded labels (about 15 percent less input, no quality gain in our tests); notes are embedded with title, date and heading path, so the first start queues one resumable background re-embed (free with local models, charged once with paid ones); the index opens, rebuilds and saves in small slices, uses less memory, and writes only what changed; the settings file holds only what you chose.\n\nFixed: a failed description for the first task of a note is retried like the others.\n\nFull details are in CHANGELOG.md."
+  },
+  {
+   "tag": "0.9.12",
+   "name": "0.9.12",
+   "publishedAt": "2026-10-07T14:15:47Z",
+   "prerelease": false,
+   "notes": "Email descriptions are written again: a task labelled with the wrong scope is resolved to the email single scope so its evidence is kept. Sidebar chat about the active note no longer marks correct answers as unsupported, and the Not established label is removed; claims show as written with links only for matching citations."
+  },
+  {
+   "tag": "0.9.11",
+   "name": "0.9.11",
+   "publishedAt": "2026-10-07T00:59:04Z",
+   "prerelease": false,
+   "notes": "An email citing its own source text no longer fails the post-generation reference scope check, so email processing no longer stops with a protected-evidence error after generation. Other foreign-reference checks are unchanged."
+  },
+  {
+   "tag": "0.9.10",
+   "name": "0.9.10",
+   "publishedAt": "2026-10-06T23:53:05Z",
+   "prerelease": false,
+   "notes": "Email-to-Todoist works from the email itself when an email has no related indexed notes. The status line always shows its label and no longer duplicates text. A successful index rebuild clears a stale compatibility-rebuild status. The activity log and provider model caches moved out of the settings file, so sync no longer stores a full-size version on every step. Settings rows show the name and description on one line with the control and its button below."
+  },
+  {
+   "tag": "0.9.9",
+   "name": "0.9.9",
+   "publishedAt": "2026-10-06T16:28:40Z",
+   "prerelease": false,
+   "notes": "Stops rewriting the settings file when nothing changed so Obsidian Sync no longer stores a new version every minute, adds a 4.5 or 10 MB index shard size, lists and removes orphaned index files, and moves the Check model capabilities button to the AI model section."
+  },
+  {
+   "tag": "0.9.8",
+   "name": "0.9.8",
+   "publishedAt": "2026-10-06T15:15:38Z",
+   "prerelease": false,
+   "notes": "Descriptions use Todoist-compatible bold and italics for key points with a 1000 character target, and the description status line no longer repeats wording or shows a mismatched counter."
+  },
+  {
+   "tag": "0.9.7",
+   "name": "0.9.7",
+   "publishedAt": "2026-10-06T14:54:05Z",
+   "prerelease": false,
+   "notes": "Fixes note task creation stopping with a protected evidence error when a note has a properties block whose values look like a Tasks or Projects heading."
+  },
+  {
+   "tag": "0.9.6",
+   "name": "0.9.6",
+   "publishedAt": "2026-10-06T14:47:20Z",
+   "prerelease": false,
+   "notes": "Fixes the status area showing the description counter twice and hiding its status text, and makes the blocked task creation message name which check failed so the cause can be diagnosed."
+  },
+  {
+   "tag": "0.9.5",
+   "name": "0.9.5",
+   "publishedAt": "2026-10-06T14:20:04Z",
+   "prerelease": false,
+   "notes": "Task descriptions are shorter and more focused, no longer name the source note or repeat the task title, and content from older notes is asked to carry its citation."
+  },
+  {
+   "tag": "0.9.4",
+   "name": "0.9.4",
+   "publishedAt": "2026-10-06T14:10:10Z",
+   "prerelease": false,
+   "notes": "Fixes task descriptions failing with omitted-index when the model leaves out or mislabels the task number in its reply."
+  },
+  {
+   "tag": "0.9.3",
+   "name": "0.9.3",
+   "publishedAt": "2026-10-06T13:49:40Z",
+   "prerelease": false,
+   "notes": "Fixes note task creation stopping with no actionable tasks found when an indexed note contributes only front matter or tags, and shows the reason when task creation is blocked."
+  },
+  {
+   "tag": "0.9.2",
+   "name": "0.9.2",
+   "publishedAt": "2026-10-05T22:45:20Z",
+   "prerelease": false,
+   "notes": "Bug-fix release. See [CHANGELOG.md](https://github.com/NeuroCloud-Activate/semantic-todoist-sync/blob/main/CHANGELOG.md) for details."
+  },
+  {
+   "tag": "0.9.1",
+   "name": "0.9.1",
+   "publishedAt": "2026-10-05T18:45:15Z",
+   "prerelease": false,
+   "notes": "## What's new in 0.9.1\n\n- **Much faster:** the plugin's own work on a typical real note dropped from about 12 minutes to about 1.5 minutes, and a real 10-task run finished in about 3.5 minutes.\n- **Much lighter:** peak memory is down about a third, and leftover memory now frees itself when idle.\n- **No more UI freezes:** long steps now share time with Obsidian, so scrolling and typing stay responsive while the plugin works.\n- **You control how hard models think, on any provider.** The reasoning setting now works on OpenRouter, gateways, Open WebUI, and custom endpoints. The new **Automatic** default uses the model's recommended level: DeepSeek V4.1 Flash now runs at Low reasoning, which took a full 10-task run from about 25 minutes to about 4 with about 57% fewer tokens and the same task quality. If an endpoint turns a setting down, the plugin finishes your task without it and tells you.\n- **Live status everywhere:** every step shows what it is doing with a running timer, and the status area is no longer duplicated.\n- **Better answers from the web:** Ask, Internet Search, and Deep Research answers now actually use the pages they found.\n- **Open WebUI works again** as a provider, including sign-in and streamed replies.\n- **Smarter duplicate control:** the deduplication toggle now also decides whether new tasks may link to existing Todoist tasks with the same title. Off means your existing tasks are never touched.\n- **Tidier settings and sidebar:** rows and dropdowns line up, buttons are more compact, and narrow layouts no longer overflow.\n\nThe README includes a rough model comparison (one real note, one run per model, scored by AI reviewers).\n\nIf you had assigned a hotkey to \"Sync note tasks with Todoist\", set it again in Settings > Hotkeys (its internal id changed). A stored \"Provider default\" reasoning setting is moved to \"Automatic\" once; choose \"Provider default\" again if you want nothing sent.\n\nSee [CHANGELOG.md](https://github.com/NeuroCloud-Activate/semantic-todoist-sync/blob/main/CHANGELOG.md) for the full list."
+  },
+  {
+   "tag": "0.8.46",
+   "name": "0.8.46",
+   "publishedAt": "2026-09-25T10:09:23Z",
+   "prerelease": false,
+   "notes": "## What changed\n\n- Task generation keeps supported priorities, labels, due dates, and deadlines from the selected action and its evidence.\n- Task descriptions carry useful context and citations through note sync and Todoist updates.\n- Semantic scoring uses a small local worker pool where available. Index preparation gives Obsidian time to respond between batches.\n\nDesktop validation covered task generation, a scoped Todoist update, and semantic-index parity in the populated testing vault. Manual iPhone and iPad validation remains pending."
+  },
+  {
+   "tag": "0.8.45",
+   "name": "0.8.45",
+   "publishedAt": "2026-09-24T01:50:42Z",
+   "prerelease": false,
+   "notes": "## 0.8.45\n\n### Task descriptions\n- Descriptions now state the materially relevant facts supplied by a task's\n  evidence bundle instead of compressing them away, so a task can be understood\n  and actioned without reopening the notes.\n- Context notes that supply a stated fact are cited in the prose and listed in\n  the appended source list. The primary note is `(1)` and at most six cited\n  context notes follow from `(2)`.\n- Citation markers are placed inside the sentence they support, before the\n  terminal punctuation, and numbering is sequential per description.\n- The description-phase evidence budget now scales with the number of generated\n  tasks, eight rows per task up to a hard maximum of 160, instead of sharing one\n  fixed budget across the whole batch. Each task now receives a usable slice of\n  its supporting evidence.\n\n### Model selection\n- Fixed the generation provider being forced to OpenAI whenever a model without\n  a Gemini-style prefix was selected. That made OpenRouter models such as\n  `deepseek/deepseek-v4.1-flash` unroutable and reverted on reload. Provider\n  selection is now catalog aware, and the primary model and provider survive a\n  settings reload."
+  },
+  {
+   "tag": "0.8.44",
+   "name": "0.8.44",
+   "publishedAt": "2026-09-23T19:50:49Z",
+   "prerelease": false,
+   "notes": "## 0.8.44\n\n### Note sync\n- Fixed note-to-Todoist sync failing outright when one of a note's tasks\n  already existed in Todoist. A relinked parent task kept its temporary batch\n  id, so Todoist rejected the whole creation batch with `PARENT_NOT_FOUND` and\n  no tasks were created. Subtasks now reference the parent's real Todoist id.\n- Note sync now stops with a clear message when a subtask's parent resolves to\n  neither the current batch nor an existing Todoist task, instead of sending an\n  invalid batch to Todoist.\n\n### Settings\n- The Activity log now updates live while the Activity tab is open, instead of\n  waiting for a manual refresh."
+  },
+  {
+   "tag": "0.8.43",
+   "name": "0.8.43",
+   "publishedAt": "2026-09-23T18:40:57Z",
+   "prerelease": false,
+   "notes": "## 0.8.43\n\n### Settings\n- Split provider connections into a dedicated **AI Providers** tab, separate\n  from the primary, fallback, and embedding model choices in **AI Models**.\n- Added an explicit **Validate embedding provider** button that runs one small\n  request against the saved embedding provider and model without changing\n  settings, refreshing catalogs, or touching the index.\n- Preserved the settings scroll position when changing dropdown values, and\n  stopped the settings tab strip from overlaying controls while scrolling.\n\n### Semantic index and embeddings\n- Changing the AI model or provider no longer rewrites the configured embedding\n  model or unloads its index; embedding identity changes only through an\n  explicit embedding-model selection.\n- Refreshing a provider's model list no longer silently replaces the configured\n  embedding model when it is absent from the refreshed catalog.\n- Legacy semantic-index data is adopted only when its stored chunks match the\n  configured embedding identity.\n- A deterministic index-integrity failure now reports\n  `Integrity failed (N pending)` instead of retrying indefinitely.\n\n### Note sync\n- The sidebar **Notes** status now refreshes when a queued note sync finishes.\n- A note whose sync is already running no longer requeues without limit.\n- A pending queued note sync is cleared when the plugin unloads.\n- Note sync aborts with a clear message when a note's local task identities are\n  ambiguous, instead of creating duplicate Todoist tasks.\n\n### Task references\n- The local Todoist reference snapshot is no longer written before startup\n  hydration completes, so an interrupted startup cannot replace a good\n  generation with an empty one."
+  },
+  {
+   "tag": "0.8.42",
+   "name": "0.8.42",
+   "publishedAt": "2026-09-22T10:49:33Z",
+   "prerelease": false,
+   "notes": "### Task-reference and semantic-index integrity\n- Added authoritative active-and-completed Todoist task-reference inventory reconciliation while preserving pending payloads and same-identity multi-location records.\n- Added metadata-only integrity repair with fail-closed validation, bounded automatic retry, and content-free repair telemetry.\n- Improved semantic-index readiness, repair coordination, and empty-account reconciliation behavior.\n\n### Provider settings and model choice\n- Reorganized provider connection and operation controls into a dedicated AI Models settings section without implicit network requests.\n- Added searchable model controls, custom connection labels, and clearer provider endpoint guidance."
+  },
+  {
+   "tag": "0.8.41",
+   "name": "0.8.41",
+   "publishedAt": "2026-09-21T00:19:13Z",
+   "prerelease": false,
+   "notes": "Adds opt-in Internet Search and Deep Research modes with provider-native web search, validated citations, local fallback behavior, and sanitized Research-note saving."
+  },
+  {
+   "tag": "0.8.39",
+   "name": "0.8.39",
+   "publishedAt": "2026-09-15T15:33:15Z",
+   "prerelease": false,
+   "notes": "## Provider choice and compatibility\n- Added Custom OpenAI-compatible endpoints and OpenCode Go generation routing.\n- Improved provider capability handling, bounded recovery, request accounting, and provider settings navigation.\n\n## Grounded context and task reliability\n- Improved evidence delivery, citations, batched task-title generation, recovery, semantic views, and content-free diagnostics.\n\n## Publishing compliance\n- Updated public account, cost, network, credential, and privacy disclosures.\n- Renamed the Sync Notes internal command ID to follow Obsidian guidance; existing custom hotkeys for that command may need reassignment.\n- Removed the obsolete separate publication-staging workflow.\n\nSee CHANGELOG.md for details."
+  },
+  {
+   "tag": "0.8.38",
+   "name": "0.8.38",
+   "publishedAt": "2026-09-04T14:23:45Z",
+   "prerelease": false,
+   "notes": "Diagnostics-guided relative optimization and privacy-safe changelog maintenance. See CHANGELOG.md for details."
+  },
+  {
+   "tag": "0.8.37",
+   "name": "0.8.37",
+   "publishedAt": "2026-08-20T18:20:06Z",
+   "prerelease": false,
+   "notes": "## 0.8.37\n\n### Semantic evidence delivery in descriptions\n- Added a semantic-fill pass so task-description generation receives the complete positive task-local semantic evidence union (the 16,000-token preflight remains the sole size bound). Verified by live OpenRouter GPT-5.6 Luna runs (54/54 eligible rows delivered).\n- Fixed unscoped vault evidence admission so broad semantic-search chunks without marker scope IDs are retained as task-local evidence.\n- Preserved evidence excerpts and restored the shared `factsById` table in the provider context envelope so the model receives full fact/evidence text.\n- Removed artificial 8-item candidate shortlist clamps and relaxed material-closure pruning.\n\n### Description generation quality and validation\n- Added an explicit system-prompt instruction forbidding title-echo (repeating the task title in a description). Live validation confirmed a fully green run (6/6 descriptions accepted, zero title-echo rejections).\n- Aligned sentence validation with advisory execution details: a description must select at least one execution detail rather than every candidate.\n- Pinned the primary source note to citation (1) with supporting sources from (2), and made the source list resilient to citation-number collisions.\n\n### Task generation and Todoist attributes\n- Associated marker-scope due dates, deadlines, and priorities with the owning marker scope so they survive singleton scope filtering.\n- Relaxed over-constraining `safe_fields`/system instructions so the model may apply configured date, priority, and label instructions.\n- Fixed label-instruction allowlist normalization so plain-language label settings no longer strip all model-generated labels.\n- Surfaced non-ISO natural timing phrases (e.g. \"by end of August\", \"before the July meeting\", \"next week\", \"ASAP\") as content-only guidance so the model applies the user's configured date instructions, while the plugin never infers an ISO date itself.\n\n### Docs & packaging\n- Updated AGENTS.md and requirements.md to name `Testing/[redacted-private-value]` as the live Obsidian testing vault.\n- Bumped version to 0.8.37."
+  },
+  {
+   "tag": "0.8.36",
+   "name": "0.8.36",
+   "publishedAt": "2026-08-18T03:16:31Z",
+   "prerelease": false,
+   "notes": "Repairs missing canonical semantic-context fact and evidence links, strengthens narrative/source-attribution validation and repair, and documents the rules at the start of description prompts. Live-tested in Obsidian Testing with OpenRouter openai/gpt-5.6-luna and the rebuilt semantic index against the July 6, 2026 note."
+  },
+  {
+   "tag": "0.8.35",
+   "name": "Semantic Todoist Sync 0.8.35",
+   "publishedAt": "2026-08-18T02:34:16Z",
+   "prerelease": false,
+   "notes": "## Description validation and narrative guidance\n\n- Narrows source-reference rejection to explicit source attribution, so legitimate working-artifact prose such as “review the document” is accepted.\n- Automatically repairs explicit attribution lead-ins and preserves source references only in the final Sources/Context Notes citation list.\n- Places the narrative-prose, actionable-context, source-reference, semantic-context, and independent validation/repair rules at the start of the description-generation prompt.\n- Adds regression coverage for the reported Research Team task descriptions.\n\nCompatibility: Obsidian 1.5.0+"
+  },
+  {
+   "tag": "0.8.34",
+   "name": "Semantic Todoist Sync 0.8.34",
+   "publishedAt": "2026-08-18T02:07:08Z",
+   "prerelease": false,
+   "notes": "## Semantic task-generation validation\n\n- Repairs generated root-task section metadata so synced tasks use one Todoist section while subtasks retain parent inheritance.\n- Rejects or repairs title-echo and direct source-note prose; source references remain in the Sources/Context Notes citation list.\n- Requires selected material and execution-critical semantic-context evidence in descriptions with provider-neutral validation and regression coverage.\n\nCompatibility: Obsidian 1.5.0+"
+  },
+  {
+   "tag": "0.8.33",
+   "name": "Semantic Todoist Sync 0.8.33",
+   "publishedAt": "2026-08-18T01:31:13Z",
+   "prerelease": false,
+   "notes": "## Fix provider-neutral task generation context closure\n\n- Repair incomplete task-generation context catalogs from the immutable source contract before provider projection.\n- Prevent stale task-local diagnostic references from becoming provider-protected evidence.\n- Preserve fail-closed behavior for unresolved external protected references.\n- Add deterministic regression coverage across OpenAI, Gemini, OpenRouter, and OpenWebUI.\n\nObsidian release assets: main.js, manifest.json, and styles.css."
+  },
+  {
+   "tag": "0.8.32",
+   "name": "0.8.32",
+   "publishedAt": "2026-08-17T20:15:34Z",
+   "prerelease": false,
+   "notes": "Preserve the AI & Search settings scroll position when changing settings."
+  },
+  {
+   "tag": "0.8.31",
+   "name": "0.8.31",
+   "publishedAt": "2026-08-17T19:07:51Z",
+   "prerelease": false,
+   "notes": "Repair semantic-index partition validation for unconstrained dimensions, preserve provider-free routing across cache revisions, and automatically recover a loaded index when sidecar persistence or encoder settings temporarily prevent routing warmup."
+  },
+  {
+   "tag": "0.8.30",
+   "name": "0.8.30",
+   "publishedAt": "2026-08-17T18:23:43Z",
+   "prerelease": false,
+   "notes": "Raise Open WebUI chat and prompt-response output ceilings to 4,096 tokens, explicitly carry bounded output budgets to llama-server and Ollama transports, and add live-validation/project rule coverage."
+  },
+  {
+   "tag": "0.8.29",
+   "name": "Semantic Todoist Sync 0.8.29",
+   "publishedAt": "2026-08-17T14:00:41Z",
+   "prerelease": false,
+   "notes": "Automatically self-heal semantic-index queues and align Open WebUI model limits.\\n\\n- Schedules and retries pending semantic-index flushes so compatibility rebuilds and transient failures cannot strand vault evidence retrieval.\\n- Coalesces large pending bursts into one rebuild instead of hundreds of serial per-file embedding jobs.\\n- Reads nested Open WebUI/llama-server context metadata and uses the discovered model window for chat and task preflight budgets.\\n- Extends the bounded generic Open WebUI execution deadline for evidence-rich local prompts.\\n- Adds regression coverage for queue scheduling, nested model context discovery, and adaptive input budgets.\\n\\nValidated with \node --check main.js, \node --check scripts/openwebui-carrier-recovery-local-test.js, 114 local assertions, git diff --check, and an Obsidian smoke reload."
+  },
+  {
+   "tag": "0.8.28",
+   "name": "Semantic Todoist Sync 0.8.28",
+   "publishedAt": "2026-08-17T02:43:25Z",
+   "prerelease": false,
+   "notes": "Improve hybrid semantic chat retrieval for Open WebUI-backed models.\n\n- Combines the live query embedding with bounded lexical keyword seeds from the local semantic index.\n- Reserves up to four distinctive keyword/person matches while preserving semantic ranking.\n- Carries note temporal/source metadata and relevant Todoist task-reference metadata through evidence admission.\n- Adds regression coverage for named-person, general-keyword, deduplication, and reservation behavior.\n\nValidated with `node --check main.js` and 109 local Open WebUI regression assertions."
+  },
+  {
+   "tag": "0.8.27",
+   "name": "Semantic Todoist Sync 0.8.27",
+   "publishedAt": "2026-08-17T01:55:09Z",
+   "prerelease": false,
+   "notes": "Fix llama-server-backed OpenWebUI chat failures. OpenWebUI may return Responses API SSE events (response.output_text.delta and response.completed) through its OpenAI-compatible route; the plugin now parses that completed envelope while retaining existing Chat Completions SSE and Ollama NDJSON handling. Validated against the live connected model in Obsidian and with 104 local regression assertions."
+  },
+  {
+   "tag": "0.8.26",
+   "name": "Semantic Todoist Sync 0.8.26",
+   "publishedAt": "2026-08-17T01:42:50Z",
+   "prerelease": false,
+   "notes": "Fix Open WebUI model-not-found errors by preserving the callable API model id from /api/models instead of the display name. Refresh also migrates previously saved display-name selections to matching /models/ identifiers. Validated in Obsidian against the connected Open WebUI catalog and with 102 local regression assertions."
+  },
+  {
+   "tag": "0.8.25",
+   "name": "Semantic Todoist Sync 0.8.25",
+   "publishedAt": "2026-08-17T01:22:56Z",
+   "prerelease": false,
+   "notes": "Preserve the selected OpenWebUI primary model when refreshing live model discovery. Unknown capability metadata no longer causes a live selected model to be replaced; explicit generation-ineligible models are still excluded. Includes a regression test and Obsidian validation."
+  },
+  {
+   "tag": "0.8.24",
+   "name": "Semantic Todoist Sync 0.8.24",
+   "publishedAt": "2026-08-17T01:10:17Z",
+   "prerelease": false,
+   "notes": "## 0.8.24\n\n### Open WebUI model discovery fix\n- Treat live Open WebUI model endpoints as authoritative instead of retaining removed or renamed model IDs from persisted catalogs.\n- Repair stale generation references to an available live model after refresh.\n- Keep explicitly configured manual model IDs as the intentional exception.\n- Improve model-not-found guidance so users are directed to refresh discovery and choose an installed model.\n\n### Validation\n- Validated the updated 0.8.24 build in Obsidian 1.13.7 against the live Open WebUI endpoint.\n- Model refresh completed successfully with 15 Open WebUI models loaded.\n- Targeted regression suite passed 99 assertions."
+  },
+  {
+   "tag": "0.8.23",
+   "name": "Semantic Todoist Sync 0.8.23",
+   "publishedAt": "2026-08-17T00:26:26Z",
+   "prerelease": false,
+   "notes": "## 0.8.23\n\n### Obsidian installation fix\n- Published `main.js`, `manifest.json`, and `styles.css` as separate release assets, as required by the Obsidian installer.\n- Synchronized `manifest.json` and `versions.json` to `0.8.23`.\n\n### Plugin fixes retained\n- Primary and fallback model pickers remain provider-scoped, searchable by substring (minimum three characters), and scrollable across the full provider catalog.\n\nThis release supersedes 0.8.22, whose ZIP-only packaging did not satisfy Obsidian's release asset contract."
+  },
+  {
+   "tag": "0.8.22",
+   "name": "0.8.22",
+   "publishedAt": "2026-08-17T00:21:03Z",
+   "prerelease": false,
+   "notes": "## 0.8.22\n\n### ✅ Fixes\n- Fixed the primary and fallback model pickers in Obsidian settings so the provider catalog opens reliably.\n- Kept the model picker popup attached to each control so long provider lists stay visible and scrollable.\n- Preserved active search text while provider/model catalogs refresh.\n- Matching now supports substring search (minimum 3 chars) across provider name, model ID, and display label.\n\n### Release package\n- Bumped plugin release metadata to version 0.8.22.\n- Files updated: `main.js`, `manifest.json`, `styles.css`, `versions.json`, `CHANGELOG.md`.\n\n### Compare\n- https://github.com/NeuroCloud-Activate/semantic-todoist-sync/compare/0.8.21...0.8.22"
+  },
+  {
+   "tag": "0.8.21",
+   "name": "Semantic Todoist Sync 0.8.21",
+   "publishedAt": "2026-08-16T23:57:43Z",
+   "prerelease": false,
+   "notes": "### What's fixed in 0.8.21\n- Fixed searchable model pickers so typing does not get overwritten by the selected label.\n- Preserved query state in primary/fallback selectors and kept minimum-3-character matching across provider/model text.\n- Kept provider-grouped model lists scrollable on long catalogs.\n- Bumped plugin metadata to version 0.8.21."
+  },
+  {
+   "tag": "0.8.20",
+   "name": "Semantic Todoist Sync 0.8.20",
+   "publishedAt": "2026-08-16T23:47:38Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- Fixed settings primary/fallback model pickers so both provider-scoped selectors are searchable and reliably include the full filtered provider catalog with visible scrolling for long lists.\n- Preserved search state while opening via typing/arrow navigation to avoid dropped queries and improve keyboard interaction.\n- Kept Obsidian release metadata aligned by bumping `manifest.json` and `versions.json` to `0.8.20` and updating release notes.\n\n### Files in release\n- `main.js`\n- `manifest.json`\n- `versions.json`\n- `styles.css`\n- `CHANGELOG.md`\n- `README.md`\n\n### Compatibility\n- Minimum Obsidian version: 1.5.0"
+  },
+  {
+   "tag": "0.8.19",
+   "name": "Semantic Todoist Sync 0.8.19",
+   "publishedAt": "2026-08-16T23:38:30Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- Added provider-scoped operation model pickers in settings so the primary and fallback selectors only show models from their selected provider family.\n- Made primary/fallback model selectors searchable from the provider-selected list, improving discovery and selection reliability.\n- Set model dropdown lists to bounded-height scrolling surfaces so long model catalogs remain accessible and keyboard/mouse navigable.\n- Kept Obsidian release metadata in sync with this patch by aligning `manifest.json` and `versions.json` to version `0.8.19`.\n\n### Files in release\n- `main.js`\n- `manifest.json`\n- `versions.json`\n- `styles.css`\n\n### Compatibility\n- Minimum Obsidian version: 1.5.0"
+  },
+  {
+   "tag": "0.8.18",
+   "name": "Semantic Todoist Sync 0.8.18",
+   "publishedAt": "2026-08-15T14:37:13Z",
+   "prerelease": false,
+   "notes": "Improves OpenWebUI Gemma4 E4B compatibility with model-specific native JSON schema and thinking-disabled generation, rejects HTTP-200 provider error envelopes safely, strengthens adaptive provider profiles, keeps OpenRouter Text Embedding 3 Small as the embedding default, and documents the top five quality models from completed testing."
+  },
+  {
+   "tag": "0.8.17",
+   "name": "0.8.17",
+   "publishedAt": "2026-07-29T19:51:13Z",
+   "prerelease": false,
+   "notes": "## 0.8.17\n\n- Scheduling stays out of the past automatically, while deliberate drag, arrow, swap, add-at-time, and restore moves can use up to one hour of earlier grid time; automatic adds and duration-only edits cannot, and stale or out-of-window previews write nothing."
+  },
+  {
+   "tag": "0.8.16",
+   "name": "0.8.16",
+   "publishedAt": "2026-07-29T17:41:24Z",
+   "prerelease": false,
+   "notes": "## 0.8.16\n\n- Made Schedule Today's Tasks safer and easier to scan: movable work cannot be placed before the current local time, stale previews write nothing, and the Desktop timeline defaults to a five-hour scrollable window with a readable time gutter, compact long titles, and visible time/duration metadata."
+  },
+  {
+   "tag": "0.8.15",
+   "name": "0.8.15",
+   "publishedAt": "2026-07-29T15:07:28Z",
+   "prerelease": false,
+   "notes": "## 0.8.15\n\n- Internet Search and Deep Research now use numbered inline citations with a final deduplicated References list and sentence-level traceability."
+  },
+  {
+   "tag": "0.8.14",
+   "name": "0.8.14",
+   "publishedAt": "2026-07-29T14:19:28Z",
+   "prerelease": false,
+   "notes": "## 0.8.14\n\n- Added a searchable Internet Search model picker that filters models by their configured provider.\n- Improved Open WebUI web research prompts with phase- and mode-specific instructions and exact evidence relationships in the required response schema."
+  },
+  {
+   "tag": "0.8.13",
+   "name": "0.8.13",
+   "publishedAt": "2026-07-29T05:39:59Z",
+   "prerelease": false,
+   "notes": "## What’s new\n\n- Internet Search and Deep Research now check whether the gathered evidence actually answers the question before writing the final response.\n- Research calls reuse a smaller, citation-safe context projection to reduce repeated token use while keeping every presented fact grounded.\n- One global prompt-caching setting now enables each cloud provider’s native caching behavior for OpenAI, Gemini, and OpenRouter.\n- Open WebUI now distinguishes a model missing from the active backend from schema or request-shape failures.\n\nInternet Search stays concise, while Deep Research searches more broadly and returns a fuller two- to three-paragraph answer."
+  },
+  {
+   "tag": "0.8.12",
+   "name": "0.8.12",
+   "publishedAt": "2026-07-28T20:09:30Z",
+   "prerelease": false,
+   "notes": "## Semantic Todoist Sync 0.8.12\n\n- Compact globe-only Internet Search control in the Run row with explicit `Internet Search OFF`, `Internet Search ON`, and `Deep Research ON` tooltips and accessible labels.\n- Compact Active note row with Index and New chat actions, smaller desktop Run selector text, and safe coarse/mobile touch targets."
+  },
+  {
+   "tag": "0.8.11",
+   "name": "0.8.11",
+   "publishedAt": "2026-07-28T19:37:19Z",
+   "prerelease": false,
+   "notes": "## 0.8.11\n\n- Added a compact labeled Internet Search globe modifier above the chat input; Ask, Tasks, and Run remain the action controls.\n- Added calm event-boundary status stages in plain language with stable completion summaries for local Ask, web search, Deep Research, and research saving."
+  },
+  {
+   "tag": "0.8.10",
+   "name": "0.8.10",
+   "publishedAt": "2026-07-28T18:55:15Z",
+   "prerelease": false,
+   "notes": "## What's new\n- Adds opt-in Internet Search and Deep Research that combine grounded web evidence with vault context in cited narrative answers.\n- Adds phased Deep Research with provider-cache-compatible evidence reuse and one bounded request for additional vault or web evidence, including compact Open WebUI/local-model handling.\n- Saves successful cited research by default as safe dated Research notes, with an independent setting to disable saving.\n- Improves the responsive, accessible globe and touch controls and expands provider, privacy, and validation coverage.\n\n## Validation\n- Full provider-free suite: 50 checks across 17 functional areas.\n- Independent concise and Deep live Gemini validation completed with bounded calls and no Todoist mutations."
+  },
+  {
+   "tag": "0.8.9",
+   "name": "0.8.9",
+   "publishedAt": "2026-07-28T13:55:15Z",
+   "prerelease": false,
+   "notes": "# Semantic Todoist Sync 0.8.9\n\n- Chat now handles general, mixed, and vault-aware questions naturally, with citations only for claims drawn from vault sources.\n- Chat remains read-only and stays helpful when the local search index is unavailable.\n- Task and description prompts now share one provider-neutral contract, with obsolete branded settings removed during upgrade.\n- A missing local semantic index can recover automatically during startup."
+  },
+  {
+   "tag": "0.8.8",
+   "name": "0.8.8",
+   "publishedAt": "2026-07-28T08:13:21Z",
+   "prerelease": false,
+   "notes": "## Semantic Todoist Sync 0.8.8\n\nThis release makes AI chat and generated task descriptions feel more natural while keeping them grounded in the right vault evidence.\n\n- Adds a built-in Open WebUI EmbeddingGemma profile for efficient, compatible local semantic indexing without learned model memory.\n- Improves concise narrative chat and detailed task-description prompts across supported providers.\n- Keeps task evidence, duplicate handling, and pending references tied to the correct source scope.\n- Makes semantic-index and task-reference persistence safer during concurrent Obsidian activity.\n- Improves bounded Gemini recovery and exact-model Open WebUI structured output.\n- Polishes concurrent activity status, settings layout, and desktop/mobile compatibility.\n\nValidated with the plugin's full offline suite, privacy checks, and live Obsidian workflows using Open WebUI EmbeddingGemma, Open WebUI Qwen, and Gemini 3.5 Flash Lite."
+  },
+  {
+   "tag": "0.8.7",
+   "name": "0.8.7",
+   "publishedAt": "2026-07-27T16:03:14Z",
+   "prerelease": false,
+   "notes": "Model pickers now show only accessible configured providers, with clearer shared and advanced settings. Embedding fallback is independent and off by default; when enabled, fallback rebuilds remain atomic and index-safe."
+  },
+  {
+   "tag": "0.8.6",
+   "name": "0.8.6",
+   "publishedAt": "2026-07-27T14:00:41Z",
+   "prerelease": false,
+   "notes": "Unified default models now apply across operations, with opt-in per-operation model choices. Provider credential and base-URL model-list refreshes are coalesced, compact native toggles use reliable mobile geometry, and Gemini capability handling omits unsupported schema/thinking fields to avoid HTTP 400 errors."
+  },
+  {
+   "tag": "0.8.5",
+   "name": "0.8.5",
+   "publishedAt": "2026-07-27T00:45:57Z",
+   "prerelease": false,
+   "notes": "## Semantic Todoist Sync 0.8.5\n\n- Added exact-model Open WebUI profiles for:\n  - `hf.co/DavidAU/Qwen3.5-9B-The-Defiant-Fable-Uncensored-Heretic-NEO-IMATRIX-MAX-MTP-GGUF:IQ3_M`\n  - `gemma4:e4b`\n  - `hf.co/yuxinlu1/gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2-GGUF:Q3_K_M`\n- Added strict raw-preserving citation-reference alignment for the exact agentic Gemma path.\n- Updated the benchmark table with historical and optimized rows, full model IDs, completion rates, timing, input totals, and sanitized quality notes.\n\nValidated with provider-free regression, manifest-reader regression, syntax checks, release privacy checks, and byte-safe release asset preparation."
+  },
+  {
+   "tag": "0.8.4",
+   "name": "0.8.4",
+   "publishedAt": "2026-07-26T19:42:32Z",
+   "prerelease": false,
+   "notes": "- Restored iPad and mobile settings toggles with native touch targets, unified capability-aware Embeddings settings, and an editable global unknown-model context fallback while exact and provider-discovered metadata remain higher precedence.\n- Removed the obsolete default-sidebar-mode setting; the existing chat and task sidebar functions remain available."
+  },
+  {
+   "tag": "0.8.3",
+   "name": "0.8.3",
+   "publishedAt": "2026-07-26T05:39:21Z",
+   "prerelease": false,
+   "notes": "Semantic Todoist Sync 0.8.3 improves self-hosted Open WebUI reliability with one exact-model call lane by default, a 240-second local timeout, and durable exact-model carrier learning. It also refreshes the model comparison snapshot with the completed 30K-context local matrix, including qwen3.5:4b."
+  },
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2026-07-25T21:16:08Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n- Use OpenAI, Gemini, OpenRouter, or a private self-hosted OpenWebUI/Ollama setup for chat, task generation, descriptions, and semantic search.\n- Keep retrieved vault evidence focused and provider-neutral before the selected model sees it.\n- Learn reliable response and concurrency behavior for each exact OpenWebUI model, announce new memories in chat, and manage them from a compact settings list.\n- Coordinate provider-specific work with configurable workers, bounded retries, and plain-language errors.\n- Improve responsive settings and sidebar controls across narrow desktop, phone, and tablet-sized layouts.\n\nSee the changelog for the full details."
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2026-07-24T20:41:20Z",
+   "prerelease": false,
+   "notes": "## 0.8.1\n\n- Finalized adaptive Gemini and OpenRouter handling with bounded compatibility retries, request-sized output budgets, and 20-calls-per-minute free-router pacing.\n- Added model-affine OpenWebUI concurrency and allocation-first context-window discovery.\n- Made response application and semantic-index persistence safe across concurrent autosaves.\n- Refined compact responsive provider/model settings and sidebar controls.\n- Documented a sanitized cross-provider validation snapshot covering quality, completion, timing, and input-budget observations."
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-07-24T12:10:33Z",
+   "prerelease": false,
+   "notes": "0.8.0 brings a clearer multi-provider workflow, with per-operation model choices and optional fallbacks for OpenAI, Gemini, OpenRouter, and OpenWebUI. Context stays grounded and task-local, settings/persistence are more resilient, and the responsive UI is easier to use on narrow panes. See the README and CHANGELOG for the full list of changes."
+  },
+  {
+   "tag": "0.7.19",
+   "name": "0.7.19",
+   "publishedAt": "2026-07-20T21:40:21Z",
+   "prerelease": false,
+   "notes": "• Keeps semantic evidence bounded with one shared batch-wide pool of up to 48 unique records while preserving protected current, mandatory, and material facts.\n• Preserves task-local associations while serializing repeated evidence only once.\n• Limits Sources and Context lists to evidence actually used or cited.\n• Retains independently relevant same-note source-thread facts when selector, task-scope, and materiality checks pass.\n• Rebuilds stale or mismatched semantic-routing sidecars locally from the current semantic index."
+  },
+  {
+   "tag": "0.7.18",
+   "name": "0.7.18",
+   "publishedAt": "2026-07-20T19:26:46Z",
+   "prerelease": false,
+   "notes": "## 0.7.18\n\n- Raised the default task-context allowance to 24 relevant chunks, with adaptive selection so richer evidence is available without padding every request.\n- Reused stable evidence IDs during final task/description deduplication, cutting repeated context while keeping task-local facts, references, and history intact.\n- Refreshed the local semantic router schema and compatibility metadata while preserving Todoist IDs/OIDs and parent/subtask relationships through index upgrades.\n- Kept current instructions, relevant history, and source-thread evidence attached to the right task so descriptions stay detailed and task-specific.\n- Started compatible index upgrades immediately and removed a duplicate old-shard cleanup pass that could report a false persistence error.\n- Kept settings and sidebar layouts responsive across desktop and mobile."
+  },
+  {
+   "tag": "0.7.17",
+   "name": "0.7.17",
+   "publishedAt": "2026-07-20T15:09:02Z",
+   "prerelease": false,
+   "notes": "## 0.7.17\n\n- Detailed task descriptions now retain direct selected facts alongside reliable current and historical evidence.\n- Citation identity is canonical and source rendering is idempotent, avoiding duplicate primary sources.\n- Semantic-index compatibility changes automatically rebuild the index, preserve the last-good version, and pause retrieval until the replacement is ready.\n- Settings layouts are more responsive on mobile and narrow screens."
+  },
+  {
+   "tag": "0.7.16",
+   "name": "0.7.16",
+   "publishedAt": "2026-07-20T12:38:15Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- Preserves task-focused semantic signals through context deduplication, keeping exact-scope historical review decisions and handoffs available for grounded descriptions.\n- Produces detailed, task-specific descriptions with all materially useful local evidence instead of merely repeating task titles.\n- Blocks persistence when a description is blank and allows one bounded retry only when a parseable model response is at fault after the plugin validates its prepared evidence.\n- Fresh production-equivalent checks accepted 6/6 descriptions without retry or cross-task evidence leakage."
+  },
+  {
+   "tag": "0.7.15",
+   "name": "0.7.15",
+   "publishedAt": "2026-07-19T06:16:04Z",
+   "prerelease": false,
+   "notes": "Semantic context now separates note content from provenance metadata, keeping scoped task references eligible without letting paths dominate matching.\n\nDescriptions retain exact task-scoped history when it materially supports the current work, while competing optional history is omitted after selection. This reduces repeated context while preserving grounded decisions, handoffs, and execution detail."
+  },
+  {
+   "tag": "0.7.14",
+   "name": "0.7.14",
+   "publishedAt": "2026-07-19T03:25:37Z",
+   "prerelease": false,
+   "notes": "## What's new\\n\\n- Same-line marker context stays authoritative and grounded for its task, while neighboring lines are included only when semantic evidence admits them.\\n- Task and description generation now offers Default, Luna, and Terra prompt profiles with Auto or Manual selection; these profiles only adjust prompt guidance.\\n- Irrelevant history stays optional, so descriptions focus on the named artifact, action, recipient, dependency, and other useful execution detail.\\n\\nProvider-equivalent validation produced six accepted descriptions from six generated tasks."
+  },
+  {
+   "tag": "0.7.13",
+   "name": "0.7.13",
+   "publishedAt": "2026-07-18T23:51:58Z",
+   "prerelease": false,
+   "notes": "- Added adaptive, request-relative trimming for weak optional semantic evidence after protected context is reserved, preserving fused retrieval telemetry without lexical or note-specific rules.\n- Tightened description acceptance so each description must bind at least one exact-scope execution detail beyond the title or requested action; action-only descriptions now fail safely rather than being accepted.\n- Provider-equivalent Luna and Terra validation generated six tasks and six accepted descriptions with zero failures."
+  },
+  {
+   "tag": "0.7.12",
+   "name": "0.7.12",
+   "publishedAt": "2026-07-18T19:53:53Z",
+   "prerelease": false,
+   "notes": "Task-scoped semantic evidence prevents cross-task context mixing.\n\nStructurally verified current-note context can enrich the matching task without lexical heuristics.\n\nSelected task-local facts and citations now survive description generation, and source lists include only cited evidence.\n\nREADME summarizes cumulative 0.7.x improvements."
+  },
+  {
+   "tag": "0.7.11",
+   "name": "0.7.11",
+   "publishedAt": "2026-07-18T17:21:48Z",
+   "prerelease": false,
+   "notes": "- Task-reference snapshot and manifest publication now handles Obsidian adapters that reject rename-over-existing using verified stable writes with rollback, preventing destination-already-exists failures during task creation and note sync.\n- Incremental semantic note updates atomically replace the complete task-reference projection so multi-note moves and swaps converge without incremental-integrity retries while preserving Todoist IDs, OIDs, subtask parent edges, and unchanged embeddings."
+  },
+  {
+   "tag": "0.7.10",
+   "name": "0.7.10",
+   "publishedAt": "2026-07-18T16:03:25Z",
+   "prerelease": false,
+   "notes": "## 0.7.10\n\n- Task descriptions now serialize only the facts and evidence referenced by each task, with a conservative full-table fallback when closure is uncertain.\n- Prompt field contracts and sentence-end citations are clearer, with duplicate numeric citations removed.\n- Already-selected semantic reviewer and handoff history can remain attached when it materially changes the current action; every material fact is validated in the resulting description.\n- Independent semantic source reservations survive final evidence fusion, preserving distinct task context without adding provider calls."
+  },
+  {
+   "tag": "0.7.9",
+   "name": "0.7.9",
+   "publishedAt": "2026-07-17T15:02:00Z",
+   "prerelease": false,
+   "notes": "Obsidian publishing compatibility correction.\\n\\n- Removes the partially supported `scrollbar-width` declaration flagged for Obsidian 1.4.5.\\n- Removes the custom artifact-attestation workflow that produced bundles rejected by Obsidian validation.\\n- Retains exact tag-to-release asset verification.\\n- No plugin runtime behavior changed."
+  },
+  {
+   "tag": "0.7.8",
+   "name": "0.7.8",
+   "publishedAt": "2026-07-17T12:49:51Z",
+   "prerelease": false,
+   "notes": "## 0.7.8\n\n- Unified task and description rules across AI models while preserving each model's small automatic tuning.\n- Passed selected task-local context directly into descriptions so useful, evidence-bound details remain in natural task narratives.\n- Validated with Terra/Medium and Luna/High: 6 tasks and 6 accepted descriptions, embedding-only network use, and zero Todoist writes."
+  },
+  {
+   "tag": "0.7.7",
+   "name": "0.7.7",
+   "publishedAt": "2026-07-17T00:41:06Z",
+   "prerelease": false,
+   "notes": "Made section titles default to deterministic local generation from already-loaded frontmatter, note title, containing folder, and generated task context, while retaining configurable AI mode and the existing section-title syntax. The default workflow removes the separate section-title model call and its context cost."
+  },
+  {
+   "tag": "0.7.6",
+   "name": "0.7.6",
+   "publishedAt": "2026-07-16T20:25:20Z",
+   "prerelease": false,
+   "notes": "Improves semantic task-context selection for current source statements, exact terminology, historical note threads, and task-local evidence. Reduces description-request serialization by 8.06% without dropping useful task details."
+  },
+  {
+   "tag": "0.7.5",
+   "name": "0.7.5",
+   "publishedAt": "2026-07-16T16:08:12Z",
+   "prerelease": false,
+   "notes": "Removes fixed output-token ceilings from task and description generation, keeps one ordinary strict-schema provider request, and improves task-local evidence prioritization so descriptions retain current requirements and relevant semantic history."
+  },
+  {
+   "tag": "0.7.4",
+   "name": "0.7.4",
+   "publishedAt": "2026-07-16T13:14:16Z",
+   "prerelease": false,
+   "notes": "Corrects version alignment across the plugin release metadata and removes Obsidian-flagged CSS compatibility and performance warnings. Runtime task, semantic-index, provider, and Todoist logic is unchanged."
+  },
+  {
+   "tag": "0.7.3",
+   "name": "0.7.3",
+   "publishedAt": "2026-07-16T12:54:40Z",
+   "prerelease": false,
+   "notes": "Corrective Obsidian release packaging for the 0.7.2 runtime. This release publishes the version-matched main.js, manifest.json, and styles.css assets required by Obsidian. No runtime behavior changed from 0.7.2."
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-07-16T02:56:55Z",
+   "prerelease": false,
+   "notes": "## What's changed\\n\\n- Reworked task and description generation around semantic-index evidence, current-source authority, task history, recency, and open-work continuity.\\n- Preserved exact current/open task-reference identity while keeping same-title and historical references isolated behind independent evidence support.\\n- Reduced repeated prompt context through stable-ID evidence reuse, bounded retrieval, deduplication, caching, and mobile-safe yielding.\\n- Strengthened source-grounded narrative descriptions, citation accuracy, duplicate handling, and task-local failure isolation.\\n- Updated the default OpenAI model path to GPT-5.6 Terra at Medium reasoning with GPT-5.6 Luna fallback at Medium reasoning.\\n\\nValidation completed successfully: 38/38 release gates passed, including semantic retrieval A9, release/privacy checks, runtime parity, and testing/shareable parity."
+  },
+  {
+   "tag": "0.6.39",
+   "name": "0.6.39",
+   "publishedAt": "2026-07-14T12:05:07Z",
+   "prerelease": false,
+   "notes": "## 0.6.39 — Complete marked note actions\n\n- Add configurable required-action hashtags, defaulting to `#todo`, with one task tree per distinct marked action while allowing repeated references to group.\n- Preserve subtle unmarked work from the full note and semantic index, while isolating task-specific evidence.\n- Restructure generation around one retained context bundle, concurrent section-title and batched description phases, and shared workflow/cache settings.\n- Make blocking description-quality failures fatal before Todoist mutation; remove AI repair and deterministic fabrication for unsafe descriptions.\n- Keep descriptions as standalone, source-grounded execution briefs with current artifact, audience/reviewer needs, criteria, dependencies, timing, and supported links.\n\n## Validation\n\n- Offline project gate: 29/29 checks passed.\n- Named-function coverage: 930/1182 (78.7%).\n- Functional areas covered: 17.\n- Root/testing/shareable parity passed.\n- Artifact Attestation passed on the merged pull request."
+  },
+  {
+   "tag": "0.6.38",
+   "name": "0.6.38",
+   "publishedAt": "2026-07-13T15:26:55Z",
+   "prerelease": false,
+   "notes": "Improves task-title specificity and generates richer, task-specific descriptions from bounded source and semantic-index evidence. Source lists now include only the primary note and context notes actually used, while local validation preserves safe narrative fallbacks and avoids source-only output when useful evidence remains."
+  },
+  {
+   "tag": "0.6.37",
+   "name": "0.6.37",
+   "publishedAt": "2026-07-13T13:52:52Z",
+   "prerelease": false,
+   "notes": "## What changed\n\n- Same-batch duplicate screening now requires real task-title and actionable-scope identity instead of shared note, person, section, label, or semantic context alone.\n- Conflicting program identifiers and sequential actions remain separate, including BEAP, ESTMTA, GFP/PDF, Performance Goals delivery, and meeting booking.\n- Book and Develop are recognized as valid task actions, preventing malformed title repair.\n- A grounded task is retained when only its description is unsafe; unsupported narrative is removed while verified source links remain.\n- The July 9 multi-topic regression keeps all five main tasks and the ESTMTA subtask with zero same-batch flags or AI duplicate calls."
+  },
+  {
+   "tag": "0.6.36",
+   "name": "0.6.36",
+   "publishedAt": "2026-07-13T13:34:20Z",
+   "prerelease": false,
+   "notes": "## What changed\n\n- Valid generated tasks now continue when another item in the same batch fails a task-local quality check.\n- Unsupported description sentences and unambiguous noun-only titles are repaired locally without another AI request.\n- Irreparable generated items are omitted individually with a concise notice instead of cancelling the whole batch.\n- Supported Markdown link labels and generic Office document artifacts are no longer misclassified as unsupported people or entities."
+  },
+  {
+   "tag": "0.6.35",
+   "name": "0.6.35",
+   "publishedAt": "2026-07-13T13:16:10Z",
+   "prerelease": false,
+   "notes": "- Rewrites generated Todoist descriptions as concise task-specific narratives without prompt or completion boilerplate.\\n- Uses matching semantic-index notes to fill sparse source context without adding an AI request.\\n- Removes duplicate evidence locally while preserving stable-prefix prompt caching and bounded task evidence."
+  },
+  {
+   "tag": "0.6.34",
+   "name": "0.6.34",
+   "publishedAt": "2026-07-13T11:58:33Z",
+   "prerelease": false,
+   "notes": "- Reduces repeated AI context and quality-repair calls while preserving primary-model task descriptions.\\n- Defaults AI duplicate checks to Medium reasoning on the configured fallback model.\\n- Enables stable-prefix OpenAI prompt caching and token-use diagnostics by default."
+  },
+  {
+   "tag": "0.6.33",
+   "name": "0.6.33",
+   "publishedAt": "2026-07-13T02:41:53Z",
+   "prerelease": false,
+   "notes": "## 0.6.33\\n\\n- Reflow settings tabs on desktop so categories remain visible instead of being clipped.\\n- Keep narrow mobile panes touch-scrollable while widening desktop dropdown controls and removing project-select ellipsis clipping.\\n- Preserve full-width stacked controls for mobile and iPadOS settings layouts."
+  },
+  {
+   "tag": "0.6.32",
+   "name": "0.6.32",
+   "publishedAt": "2026-07-13T02:30:40Z",
+   "prerelease": false,
+   "notes": "Added independent primary and fallback reasoning controls for configured AI chat models. OpenAI reasoning models use reasoning.effort, Gemini 3 models use thinkingConfig.thinkingLevel, and unsupported model families preserve provider defaults."
+  },
+  {
+   "tag": "0.6.31",
+   "name": "0.6.31",
+   "publishedAt": "2026-07-13T01:19:26Z",
+   "prerelease": false,
+   "notes": "## 0.6.31\\n\\n- Pass task-specific local action, object, recipient, condition, and decision requirements into the first description-generation call.\\n- Reduce worst-case serial AI work with focused task-tree and description repair limits while preserving deterministic grounded fallback quality.\\n- Add a local latency regression benchmark for request-signal extraction and coverage validation."
+  },
+  {
+   "tag": "0.6.30",
+   "name": "0.6.30",
+   "publishedAt": "2026-07-12T23:53:23Z",
+   "prerelease": false,
+   "notes": "- Expanded local task-request analysis for passive requests, staged work, decision details, requested outputs, and deliverable-recipient bindings.\n- Strengthened task hierarchy and description grounding with task-specific semantic-index evidence, constraints, exclusions, dependencies, purpose, and observable outcomes.\n- Improved local-first duplicate handling and unified Email-To-Todoist and Notes-To-Todoist accuracy safeguards.\n- Preserved configurable provider-aware defaults for OpenAI and Gemini primary/fallback models."
+  },
+  {
+   "tag": "0.6.29",
+   "name": "0.6.29",
+   "publishedAt": "2026-07-11T23:39:35Z",
+   "prerelease": false,
+   "notes": "## 0.6.29\\n\\n- Improved project-aware semantic context retrieval, duplicate-context collapse, and safe embedding-content refreshes.\\n- Grounded generated task descriptions in task-specific source evidence while preserving concise citations.\\n- Made task deduplication faster and more conservative, with local resolution for clear matches and chat review for credible ambiguities."
+  },
+  {
+   "tag": "0.6.28",
+   "name": "0.6.28",
+   "publishedAt": "2026-07-10T14:09:52Z",
+   "prerelease": false,
+   "notes": "Preserved note and email link wording in Todoist descriptions as descriptive Markdown hyperlinks, removed the duplicate opening H1 from Email-To-Todoist notes, and validated the workflows against the live testing vault."
+  },
+  {
+   "tag": "0.6.27",
+   "name": "0.6.27",
+   "publishedAt": "2026-07-09T14:11:35Z",
+   "prerelease": false,
+   "notes": "- Updated Email-To-Todoist so forwarded emails are treated as intentional task-capture requests and soft review language can still create a useful review or follow-up task.\\n- Added an email-only empty-result fallback for draft/document, feedback, reply, and follow-up threads so the workflow does not silently create no tasks when the AI returns an empty task list.\\n- Fixed duplicate email log note titles by matching the visible note title to the unique filename, and normalized email workflow timestamps to YYYY-MM-DD - HH:MM:SS (TZ) in the user's device timezone."
+  },
+  {
+   "tag": "0.6.26",
+   "name": "0.6.26",
+   "publishedAt": "2026-07-09T13:44:00Z",
+   "prerelease": false,
+   "notes": "- Fixed generated Todoist description formatting so source lists stay as multiline Source List, Primary Note, and Context Notes blocks instead of collapsing into one line.\\n- Protected raw URLs, Obsidian/Todoist links, and Markdown links during context citation insertion so numbered citations are added outside links instead of splitting link targets."
+  },
+  {
+   "tag": "0.6.25",
+   "name": "0.6.25",
+   "publishedAt": "2026-07-09T00:23:24Z",
+   "prerelease": false,
+   "notes": "Validated Email-To-Todoist and Notes-To-Todoist generation, semantic context use, descriptions, citations, subtasks, live Todoist candidate checks, and the live-vault MCP bridge manifest. Release assets are the root Obsidian plugin files."
+  },
+  {
+   "tag": "0.6.24",
+   "name": "0.6.24",
+   "publishedAt": "2026-07-07T20:01:38Z",
+   "prerelease": false,
+   "notes": "Hardened automatic same-provider fallback selection so the fallback model is never the same model as the primary, including migrated settings and AI-mediated deduplication defaults."
+  },
+  {
+   "tag": "0.6.23",
+   "name": "0.6.23",
+   "publishedAt": "2026-07-07T13:24:40Z",
+   "prerelease": false,
+   "notes": "Set OpenAI defaults to GPT 5.4 primary with GPT 5.4 Mini fallback, documented Gemini defaults as Gemini 3.5 Flash primary with Gemini 3.1 Flash Lite fallback, and kept settings model selectors scoped to the preferred AI provider."
+  },
+  {
+   "tag": "0.6.22",
+   "name": "0.6.22",
+   "publishedAt": "2026-07-07T13:14:49Z",
+   "prerelease": false,
+   "notes": "Refreshed README release notes so What's New summarizes the latest three updates and the README captures deduplication and task-generation improvements since 0.6.14."
+  },
+  {
+   "tag": "0.6.21",
+   "name": "0.6.21",
+   "publishedAt": "2026-07-07T13:07:21Z",
+   "prerelease": false,
+   "notes": "Calibrated task deduplication using live review labels so richer same-action tasks, parent/subtask restatements, and same-title cross-parent tasks can be AI-reviewed while distinct progress steps, component subtasks, and different-project tasks stay separate."
+  },
+  {
+   "tag": "0.6.20",
+   "name": "0.6.20",
+   "publishedAt": "2026-07-07T12:43:59Z",
+   "prerelease": false,
+   "notes": "Fixed email and note task generation so polite draft/document review requests for comments, tracked changes, accuracy verification, or gap confirmation are treated as actionable tasks even when sent to multiple recipients."
+  },
+  {
+   "tag": "0.6.19",
+   "name": "0.6.19",
+   "publishedAt": "2026-07-07T12:23:48Z",
+   "prerelease": false,
+   "notes": "- Kept duplicate matching local-first, required AI-mediated confirmation for all task merges, defaulted automatic dedupe model selection to the chat fallback model, and made AI-off dedupe post possible duplicate candidates to chat for manual review without merging tasks."
+  },
+  {
+   "tag": "0.6.14",
+   "name": "0.6.14",
+   "publishedAt": "2026-06-21T11:41:20Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- Removed the separate strong-model gate so AI requests follow the selected primary model and use the configured same-provider fallback only for transient overload or rate-limit failures.\n- Added a preferred AI provider selector in Setup so OpenAI and Gemini API keys can both be saved without mixed-provider model choices.\n- Fixed the References tab rebuild action layout so the Rebuild and Recover IDs buttons wrap cleanly instead of overlapping the explanatory text.\n\n## Validation\n\n- Passed syntax checks for root, testing, shareable, and live audit plugin copies.\n- Passed focused live May 20 IRGP task-generation validation with task planning, descriptions, source/context handling, local OIDs, and zero Todoist API writes.\n- Passed task deduplication, scheduler triage, and completed-task preservation harnesses.\n- Confirmed root/testing/shareable parity for release files and scanned staged GitHub-bound content for private paths or secret-like values."
+  },
+  {
+   "tag": "0.6.13",
+   "name": "0.6.13",
+   "publishedAt": "2026-06-21T00:33:30Z",
+   "prerelease": false,
+   "notes": "Semantic Todoist Sync 0.6.13\n\n- Adds local-first task deduplication for Notes-To-Todoist and Email-To-Todoist so confident matches reuse existing open Todoist tasks instead of creating duplicates.\n- Adds a Task Deduplication settings tab with conservative matching controls, editable merge policy, optional AI-assisted ambiguous matching, and separate chat policy history while keeping runtime logs in Activity.\n- Hardens local OID/reference-table mapping so multiple note OIDs can point to the same Todoist task without extra Todoist API calls.\n\nValidation:\n- Syntax checks passed for root, testing, shareable, and the live audit vault plugin copy.\n- Completed-task preservation harness passed.\n- Scheduler triage harness passed.\n- Task deduplication harness passed.\n- Live test vault read-only dedupe audit passed with zero API calls."
+  },
+  {
+   "tag": "0.6.12",
+   "name": "0.6.12",
+   "publishedAt": "2026-06-20T05:13:25Z",
+   "prerelease": false,
+   "notes": "## 0.6.12\n\n- Rebalanced sidebar chat answers so vault note content is treated as the primary evidence, with existing Todoist tasks shown as supporting action links instead of driving every response.\n- Tightened the mobile sidebar so relevant notes can show four compact chips across two rows without clipping and the main controls take up less vertical space."
+  },
+  {
+   "tag": "0.6.11",
+   "name": "0.6.11",
+   "publishedAt": "2026-06-20T04:42:50Z",
+   "prerelease": false,
+   "notes": "## Semantic Todoist Sync 0.6.11\n\n- Defaults new AI setup to OpenAI with GPT 5.4 Mini primary, GPT 5.4 fallback/strong model, and text-embedding-3-large embeddings.\n- Adds an off-by-default local strong-model gate for broad, recency/conflict-heavy, multi-project, and action-heavy requests.\n- Keeps routine scheduler duration estimation on the primary model unless the local gate is explicitly enabled and strongly justified.\n- Hardens the Todoist References settings table so wide columns scroll instead of collapsing."
+  },
+  {
+   "tag": "0.6.10",
+   "name": "0.6.10",
+   "publishedAt": "2026-06-20T02:45:01Z",
+   "prerelease": false,
+   "notes": "- Improved dark-mode sidebar chat links so embedded note and task links are easier to read while still standing apart from normal response text.\n- Updated relevant-note chips to show up to four notes in a compact two-column layout that adapts to the sidebar width.\n- Cleaned up settings tabs so the selected tab stays visible while scrolling and AI model controls live in one Setup section instead of being duplicated across Basic and API Access.\n- Tightened the Todoist References table so all columns have stable widths, long cells use ellipsis, and Path/Status no longer collapse into vertical text."
+  },
+  {
+   "tag": "0.6.9",
+   "name": "0.6.9",
+   "publishedAt": "2026-06-19T20:10:39Z",
+   "prerelease": false,
+   "notes": "- Hardened Todoist sync reconciliation so completed tasks are preserved as checked tasks in Obsidian instead of being removed when they disappear from Todoist's active-task snapshot.\n- Split completed-task preservation, active-task deletion, note-side removal, and Todoist metadata updates into separate sync outcomes for clearer activity reporting."
+  },
+  {
+   "tag": "0.6.8",
+   "name": "0.6.8",
+   "publishedAt": "2026-06-19T18:06:50Z",
+   "prerelease": false,
+   "notes": "## 0.6.8\n\n- Kept the Schedule Today's Tasks preview from jumping while shortening, lengthening, or resizing a task by preserving the modal and timeline scroll position around the edited task."
+  },
+  {
+   "tag": "0.6.7",
+   "name": "0.6.7",
+   "publishedAt": "2026-06-19T17:31:34Z",
+   "prerelease": false,
+   "notes": "## 0.6.7\n\n- Hardened Schedule Today's Tasks drag-and-drop so moved tasks snap to the configured time grid and only displace nearby blocking tasks instead of repacking the day from the top.\n- Folded swapped-out tasks into the existing Removed from today section so displaced and manually removed tasks can be restored from one place."
+  },
+  {
+   "tag": "0.6.6",
+   "name": "0.6.6",
+   "publishedAt": "2026-06-19T17:10:58Z",
+   "prerelease": false,
+   "notes": "Release 0.6.6 updates Schedule Today's Tasks suggestions so tasks can be added directly into nearby open preview windows when space exists, while Swap in remains available when a lower-priority scheduled task needs to move out. It also adds a configurable Add-in flex window setting."
+  },
+  {
+   "tag": "0.6.5",
+   "name": "0.6.5",
+   "publishedAt": "2026-06-19T16:58:26Z",
+   "prerelease": false,
+   "notes": "Release 0.6.5 tightens the Schedule Today's Tasks preview controls by stacking the move and duration button groups vertically while keeping the remove action separate."
+  },
+  {
+   "tag": "0.6.4",
+   "name": "0.6.4",
+   "publishedAt": "2026-06-19T16:54:36Z",
+   "prerelease": false,
+   "notes": "Release 0.6.4 polishes the Schedule Today's Tasks preview controls by grouping movement arrows, grouping duration adjustments, and separating the remove action as a round button."
+  },
+  {
+   "tag": "0.6.3",
+   "name": "0.6.3",
+   "publishedAt": "2026-06-19T16:47:43Z",
+   "prerelease": false,
+   "notes": "Release 0.6.3 preserves completed Todoist tasks in their source Obsidian notes by syncing completion as checked markdown instead of deleting the record. It also keeps completed tasks out of Schedule Today's Tasks planning and fuzzy relinking, and includes the latest scheduler preview/performance refinements."
+  },
+  {
+   "tag": "0.6.2",
+   "name": "0.6.2",
+   "publishedAt": "2026-06-19T15:08:24Z",
+   "prerelease": false,
+   "notes": "Release 0.6.2 highlights the integrated Schedule Today workflow: semantic-index-aware task prioritization and duration estimates, top-ten preview suggestions, 15-minute duration stepping above the configured minimum, Todoist duration writeback, and refreshed scheduler documentation."
+  },
+  {
+   "tag": "0.5.23",
+   "name": "0.5.23",
+   "publishedAt": "2026-06-13T15:44:26Z",
+   "prerelease": false,
+   "notes": "Release 0.5.23\n\n- README is friendlier and focuses What's New on the three biggest functional changes.\n- Semantic context can use note frontmatter created times to prefer newer same-topic guidance.\n- Sidebar task links now use task titles, and chat can note when the fallback AI model answered."
+  },
+  {
+   "tag": "0.5.22",
+   "name": "0.5.22",
+   "publishedAt": "2026-06-12T12:38:15Z",
+   "prerelease": false,
+   "notes": "Release 0.5.22 updates the Activity settings log console.\n\n- Removes the duplicate Recent log summary.\n- Makes the Activity Log Console selectable and keyboard-focusable.\n- Shows the full retained local activity log.\n- Adds workflow-start entries for AI activity, indexing, email processing, note sync, reference rebuilds, and semantic index purges.\n\nAssets are the Obsidian plugin release files: main.js, manifest.json, and styles.css."
+  },
+  {
+   "tag": "0.5.21",
+   "name": "0.5.21",
+   "publishedAt": "2026-06-12T03:18:23Z",
+   "prerelease": false,
+   "notes": "Release 0.5.21 updates semantic indexing performance.\n\n- Reuses unchanged chunk embeddings during full rebuilds and changed-note updates.\n- Prioritizes the active note, open notes, and recently modified notes during rebuilds.\n- Keeps rebuild work in RAM until the refreshed index is ready.\n- Uses bounded concurrent Gemini embedding requests for faster indexing.\n\nAssets are the Obsidian plugin release files: main.js, manifest.json, and styles.css."
+  },
+  {
+   "tag": "0.5.20",
+   "name": "0.5.20",
+   "publishedAt": "2026-06-12T00:47:49Z",
+   "prerelease": false,
+   "notes": "- Deferred full semantic-index RAM hydration until idle or first use, while loading a small path-metadata snapshot at startup so Obsidian can open without parsing every shard.\n- Rebuilt semantic index shard bodies from pre-serialized chunk strings, reducing repeated index-save serialization from multi-second CPU work to short yielded batches.\n- Restored the semantic index shard ceiling to 4.5 MB while keeping sync-safe sharding and idle legacy-shard optimization.\n- Improved context-result diversity so chat and task-description context prefer relevant unique notes before adding multiple chunks from the same note.\n- Added distinct status reporting for semantic index loading and shard optimization instead of labeling all background index work as vault indexing."
+  },
+  {
+   "tag": "0.5.19",
+   "name": "0.5.19",
+   "publishedAt": "2026-06-11T15:29:34Z",
+   "prerelease": false,
+   "notes": "- Reduced vault-indexing UI freezes by yielding during full semantic-index reads, queued note re-indexing, and embedding batches while showing indexing progress.\n- Aligned inline context-note citations with the rendered Todoist description source list, skipped primary-source duplicates, and added a conservative fallback citation when the AI omits a matching `(N)` marker."
+  },
+  {
+   "tag": "0.5.18",
+   "name": "0.5.18",
+   "publishedAt": "2026-06-11T01:18:31Z",
+   "prerelease": false,
+   "notes": "- Harmonized Email-To-Todoist log notes with the standard note sync workflow by caching full Todoist reference metadata for email-created tasks and immediately reconciling the generated note through note sync.\n- Preserved email-created task project, section, label, parent, description, and completion metadata so later Todoist API updates can update the generated note task lines like normal note-created tasks."
+  },
+  {
+   "tag": "0.5.17",
+   "name": "0.5.17",
+   "publishedAt": "2026-06-11T00:50:04Z",
+   "prerelease": false,
+   "notes": "- Reduced semantic-index startup and save overhead by tracking loaded shard files and cleaning stale shards from the known manifest instead of listing the plugin directory on each save.\n- Loaded semantic index shards with bounded concurrency and skipped redundant semantic-index writes when the generated manifest and shard contents have not changed.\n- Reduced automatic Email-To-Todoist poll IO by queueing the poll timestamp save instead of forcing an immediate settings write for empty background checks.\n- Reduced startup blocking IO by loading task-reference snapshot files in parallel and deferring prompt-template folder seeding until after plugin startup.\n- Reduced semantic-index warmup CPU and memory pressure by delaying lighter cache warmups, avoiding duplicate warmups for unchanged index files, avoiding duplicate startup index loads after embedding migrations, and dropping raw shard bodies after parsing."
+  },
+  {
+   "tag": "0.5.16",
+   "name": "0.5.16",
+   "publishedAt": "2026-06-10T20:21:32Z",
+   "prerelease": false,
+   "notes": "- Reduced sync/index IO by debouncing local activity-log settings writes.\\n- Skipped semantic re-embedding when queued file chunks and local Todoist reference chunks are unchanged.\\n- Prevented automatic background polling, sync, and reference rebuild from starting while another plugin workflow is already active.\\n- Centralized Todoist task field selection so task creation and update payloads follow the same subtask include/exclude settings."
+  },
+  {
+   "tag": "0.5.15",
+   "name": "0.5.15",
+   "publishedAt": "2026-06-10T20:00:46Z",
+   "prerelease": false,
+   "notes": "## 0.5.15\n\n- Fixed Email-To-Todoist task notes so the Email-To-Todoist log folder remains eligible for note sync and local reference rebuilds even when the plugin data folder is excluded from semantic indexing.\n- Kept Email-To-Todoist log notes excluded from AI indexing/search while allowing Todoist sync-back updates to reach the generated note.\n- Added clearer local logging for generated email task notes, including cached task count and sync eligibility."
+  },
+  {
+   "tag": "0.5.14",
+   "name": "0.5.14",
+   "publishedAt": "2026-06-10T17:44:43Z",
+   "prerelease": false,
+   "notes": "- Updated the artifact attestation workflow to use actions/checkout@v6 to avoid the GitHub Actions Node 20 deprecation warning."
+  },
+  {
+   "tag": "0.5.13",
+   "name": "0.5.13",
+   "publishedAt": "2026-06-10T17:43:08Z",
+   "prerelease": false,
+   "notes": "- Added a GitHub Actions artifact attestation workflow for the Obsidian release assets main.js, manifest.json, and styles.css on pushes, releases, and manual runs.\n- Added workflow validation that rejects leading-v manifest versions and confirms the manifest version is present in versions.json before generating attestations."
+  },
+  {
+   "tag": "0.5.12",
+   "name": "0.5.12",
+   "publishedAt": "2026-06-10T17:32:15Z",
+   "prerelease": false,
+   "notes": "- Added a separate Todoist task reference snapshot file so normal plugin settings saves no longer rewrite the full local task reference table.\n- Added an in-memory task reference index and compact persistent OID/index cache for OID, path, section, child-task, and pending-reference lookups used by sync, chat task context, subtask indentation repair, and semantic task-reference chunks.\n- Added lightweight task-reference de-duplication for duplicate note references, labels, pending OID references, and same-note duplicate OIDs before snapshotting.\n- Reduced sync overhead by using the RAM index for per-file deleted-task checks and empty-section cleanup instead of scanning the full local reference table."
+  },
+  {
+   "tag": "0.5.11",
+   "name": "0.5.11",
+   "publishedAt": "2026-06-10T17:15:55Z",
+   "prerelease": false,
+   "notes": "## 0.5.11\n\n- Reduced startup and task-generation lag by deferring background maintenance, warming semantic-index caches in smaller idle batches, and avoiding the extra prompt-response pass for task-generating prompts.\n- Prevented duplicate inserted task lists by routing prompts with createTasks enabled directly through the structured task-generation workflow.\n- Removed local due-date/deadline autofill so customizable Dates and Deadlines instructions control whether due dates and deadlines are created.\n- Made section names model-generated from the Section Title settings, with the previous plugin-derived name used only as a fallback.\n- Stopped stripping model-generated labels when label settings are written in plain language without #Label syntax."
+  },
+  {
+   "tag": "0.5.10",
+   "name": "0.5.10",
+   "publishedAt": "2026-06-10T15:56:38Z",
+   "prerelease": false,
+   "notes": "## 0.5.10\n\n- Kept Todoist description context-note citations aligned with the plugin-generated context source list.\n- Stopped numbering extra vault context chunks during description generation so the AI cannot cite a context number that is not present in the final source list.\n- Added local cleanup for out-of-range context-note citations before source lists are appended to Todoist descriptions."
+  },
+  {
+   "tag": "0.5.9",
+   "name": "0.5.9",
+   "publishedAt": "2026-06-10T15:36:31Z",
+   "prerelease": false,
+   "notes": "## 0.5.9\n\n- Added same-provider AI model fallback for transient overload, rate-limit, and temporary 5xx model errors.\n- Added settings to enable or disable fallback and choose the fallback model, with Automatic using the next available model from the same provider."
+  },
+  {
+   "tag": "0.5.8",
+   "name": "0.5.8",
+   "publishedAt": "2026-06-10T03:59:03Z",
+   "prerelease": false,
+   "notes": "Fixes sidebar layout across desktop and mobile by replacing the persistent active-note search field with a compact selector, hiding the included active-note summary on mobile, and cleaning up Obsidian CSS lint warnings."
+  },
+  {
+   "tag": "0.5.7",
+   "name": "0.5.7",
+   "publishedAt": "2026-06-03T00:06:24Z",
+   "prerelease": false,
+   "notes": "Improves the iPhone/iOS sidebar layout so the chat transcript remains visible by compacting the header, active-note controls, relevant-note chips, prompt field, and action buttons."
+  },
+  {
+   "tag": "0.5.6",
+   "name": "0.5.6",
+   "publishedAt": "2026-06-02T23:34:08Z",
+   "prerelease": false,
+   "notes": "Restores the GitHub repository source layout so plugin files are published at the repository root instead of inside the local staging mirror. Keeps the mobile/iOS usability updates from 0.5.5 and publishes Obsidian release assets from root files."
+  },
+  {
+   "tag": "0.5.5",
+   "name": "0.5.5",
+   "publishedAt": "2026-06-02T23:17:26Z",
+   "prerelease": false,
+   "notes": "Mobile usability update for iPadOS and iOS: improves sidebar, settings tabs, prompt modals, reference table scrolling, touch targets, safe-area spacing, and iOS input behavior. Also formalizes the shareable/testing mirrored project layout."
+  },
+  {
+   "tag": "0.5.4",
+   "name": "0.5.4",
+   "publishedAt": "2026-05-29T20:10:55Z",
+   "prerelease": false,
+   "notes": "Hardened Todoist-to-Obsidian sync-back for synced subtasks. This release keeps #STSubSync indentation stable across activity updates and note reconciliation, adds a retroactive indentation repair path, and prevents plugin-generated note writes from queuing automatic note sync or semantic index updates."
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-05-29T19:21:52Z",
+   "prerelease": false,
+   "notes": "Fixes Todoist-to-Obsidian sync-back so #STSubSync subtasks keep or regain the configured indentation even if a prior sync flattened the note line. Includes the 0.5.2 manifest/versions update and release assets for Obsidian."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "Semantic Todoist Sync 0.5.1",
+   "publishedAt": "2026-05-29T16:41:10Z",
+   "prerelease": false,
+   "notes": "- Changed automatic Email-To-Todoist polling to a 420-second minimum so open Obsidian sessions stay well below Cloudflare KV Free tier list-operation limits.\n- Updated automatic email polling so failed background checks record the attempted poll time before contacting Cloudflare, preventing rapid retry loops.\n- Updated Email-To-Todoist setup language, generated Cloudflare setup notes, and settings descriptions to explain the 420-second poll floor and the compatible Worker's `state/pending.json` queue-state behavior.\n- Deployed and audited the Cloudflare Worker queue optimization so empty `/pending` checks use a lightweight KV read path instead of repeatedly using `KV.list()`."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "Semantic Todoist Sync 0.5.0",
+   "publishedAt": "2026-05-29T15:02:07Z",
+   "prerelease": false,
+   "notes": "- Updated Todoist-to-Obsidian sync so Todoist task title, completion state, labels, priority, dates, deadlines, section, and project changes refresh the note task line from the local reference cache/snapshot instead of only updating project markers.\n- Added section marker reconciliation so Todoist section moves update the `///Section` marker in Obsidian and the local reference table.\n- Preserved subtask indentation during Todoist-to-Obsidian sync, including re-indenting synced subtasks that would otherwise be written at the parent-task level.\n- Aligned indentation parsing with the configured subtask indent width so one-space collapsed subtasks still retain parent relationships and are repaired to the configured indentation during sync.\n- Standardized task-generation requests into separate Main task and Subtask requirement sections so the AI model consistently decides labels, priorities, dates, and deadlines from the configured settings, with validation guardrails still applied before note insertion or Todoist sync.\n- Added a built-in requirement for task and description generation to use relevant ranked vault context when available, and trimmed each context excerpt to the most relevant lines before sending it to the AI model.\n- Updated sidebar chat to consider generated/synced tasks from the local Todoist reference table alongside note context and to surface supplied Todoist task links when existing tasks are referenced.\n- Improved sidebar chat task lookup so questions about dated meetings or people can find OID-backed tasks from matching note titles/paths even when semantic vault retrieval does not select that note, while sending only a small set of the most relevant task references to reduce prompt size.\n- Added compact local Todoist reference-table task chunks to the semantic index so synced task content, labels, dates, sections, projects, descriptions, and OIDs can be retrieved through semantic search without flattening every task into one prompt line.\n- Rendered sidebar chat links as descriptive markdown links so AI responses do not display full raw Todoist, Obsidian, or web URLs.\n- Excluded the plugin's `Semantic Todoist Sync` vault folder from semantic embedding and AI sidebar context by default, including runtime filtering of older indexed chunks from that folder.\n- Updated the sidebar status line so it reflects queued and active plugin work without duplicating the detail row for a single activity; detail items now appear only when multiple distinct activities are running.\n- Normalized stored note paths for semantic index entries, local Todoist reference-table rows, pending references, and source lists so they remain vault-relative when a vault folder moves.\n- Kept Todoist description source lists plugin-generated, with separate Primary Note and Context Notes sections that show only vault-relative note paths.\n- Saved semantic embedding indexes as a small manifest plus sync-safe shard files under the Obsidian Sync Standard 5 MB file-size ceiling, while still loading and automatically converting older single-file indexes.\n- Deleted empty Todoist sections after all generated tasks from a note are removed, while keeping sections that still have local or live Todoist tasks.\n- Simplified the sidebar status line so it uses one concise local summary of all active plugin work instead of generic activity counts or duplicated detail rows.\n- Added in-memory semantic keyword scoring cache for indexed chunks to reduce repeated text parsing during chat and vault search, especially on mobile.\n- Warmed the semantic index's in-memory keyword cache in small background batches after plugin load so first searches are faster without extra AI/API calls.\n- Added explicit AI activity status during chat, task generation, and task-description writing, and renamed description quality follow-up from repair language to calmer improvement language.\n- Tightened the first-pass task-description prompt with the local quality criteria so the model is less likely to trigger an extra description-improvement call.\n- Updated task-description prompting and cleanup so descriptions begin with actionable context instead of naming the active note, source title, or filename.\n- Enforced the configured subtask indentation width during note insertion and sync normalization so subtasks do not collapse to one-space indentation.\n- Added per-workflow settings to include or omit plugin-generated source lists and matching context-note sentence citations like `(1)` in Todoist descriptions, enabled by default.\n- Removed legacy note-generation insert/sync and Obsidian Tasks ordering controls from settings because prompt templates and default plugin formatting now own that behavior.\n- Updated Activity settings to show sharded semantic index files and separate AI model summaries by provider.\n- Reworked excluded-folder settings so the add control is a searchable folder text box and the selected excluded folders appear below it.\n- Preserved AI-generated subtask metadata after task generation so subtask settings are primarily enforced through the model request instead of generation-stage field stripping.\n- Made Email-To-Todoist and Notes-To-Todoist instruction fields more compact so prompt customization stays concise and the settings pages are shorter.\n- Normalized inserted prompt and task sections so new headings are separated from existing note content by exactly one blank line."
+  },
+  {
+   "tag": "0.4.3",
+   "name": "Semantic Todoist Sync 0.4.3",
+   "publishedAt": "2026-05-27T19:34:10Z",
+   "prerelease": false,
+   "notes": "**AI vibecoded project disclosure:** This plugin was created with AI-assisted development and should be reviewed, tested, and configured carefully before use with private vaults or external services.\n\n- Fixed semantic index rebuilds so full rebuilds run exclusively and clear queued incremental folder-change updates before starting.\n- Prevented empty or no-text rebuild attempts from overwriting an existing usable semantic index with a tiny empty index file.\n- Changed automatic incremental indexing so it triggers a full rebuild when no complete semantic index exists, avoiding partial indexes after folder rearrangements.\n- Improved Activity index status text when an index file exists but contains no chunks.\n- Made vault folder creation tolerate already-existing folders during Obsidian Sync races.\n\n### Obsidian release assets\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "Semantic Todoist Sync 0.4.2",
+   "publishedAt": "2026-05-27T17:25:32Z",
+   "prerelease": false,
+   "notes": "**AI vibecoded project disclosure:** This plugin was created with AI-assisted development and should be reviewed, tested, and configured carefully before use with private vaults or external services.\n\n- Fixed the local reference table layout so all 17 columns have explicit widths after adding Project and Project ID in v0.4.1.\n- Moved Last email poll and Process pending email tasks under the Email-To-Todoist Automation heading.\n- Audited Todoist sync paths to confirm project-move, delete, and reconcile checks continue to prefer the Todoist snapshot plus local OID reference table to minimize API calls.\n\n### Obsidian release assets\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "Semantic Todoist Sync 0.4.1",
+   "publishedAt": "2026-05-27T16:14:36Z",
+   "prerelease": false,
+   "notes": "**AI vibecoded project disclosure:** This plugin was created with AI-assisted development and should be reviewed, tested, and configured carefully before use with private vaults or external services.\n\n- Changed the default Email-To-Todoist note folder to `Semantic Todoist Sync/Email-To-Todoist`.\n- Changed Email-To-Todoist logging so each processed email creates a separate note titled `YYYY-MM-DD - Email Subject`, using the original email received date rather than the processing date.\n- Preserved Todoist project IDs and project names in the local OID reference table for newly created note and email tasks.\n- Updated Todoist activity handling so project moves are confirmed against the all-project Todoist snapshot before a removed/deleted activity can remove a task from Obsidian.\n- Added Project and Project ID columns to the reference table view.\n\n### Obsidian release assets\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "Semantic Todoist Sync 0.4.0",
+   "publishedAt": "2026-05-27T14:53:59Z",
+   "prerelease": false,
+   "notes": "**AI vibecoded project disclosure:** This plugin was created with AI-assisted development and should be reviewed, tested, and configured carefully before use with private vaults or external services.\n\n- Added a sidebar chat option to include or exclude the active note from vault search context.\n- Added configurable subtask criteria for labels, priority, due dates, and deadlines.\n- Made sidebar chat text selectable.\n- De-duplicated the Relevant Notes tabs so each note appears only once.\n- Added Todoist task links to AI task context from the local OID reference table, using either web URLs or Todoist app URLs based on settings.\n- Added automatic prompt folder creation with a default note-summary prompt.\n- Migrated the default task-generation prompts into the prompt folder so default and custom prompts appear the same way.\n- Added concise prompt run choices showing whether the selected prompt creates tasks, inserts into the active note, and syncs to Todoist.\n- Expanded prompts so custom prompts can insert normal AI responses into notes, while task-generation prompts can still create and sync Todoist tasks.\n- Defaulted custom prompt files without frontmatter to plain AI responses unless they explicitly set `createTasks: true`.\n- Aligned Gemini structured JSON requests with the v1beta response-schema shape and normalized nullable/date/array-limit constraints to reduce unnecessary retry calls, while keeping a schema-free fallback for provider-side 400 errors.\n- Added cleanup for Gemini JSON responses that include accidental trailing text after a valid structured payload.\n- Reduced repeated active-note citations in prompt responses while preserving citations for supporting context notes.\n- Moved generated task-list headings into task prompt frontmatter with `taskHeading`.\n- Changed prompt-template action indicators to use `Generate tasks` and made insert/sync behavior read from the template instead of modal toggles.\n- Added mixed prompt handling so prompts with `createTasks: true` can insert their original prompt response, then run a separate configurable task-generation prompt.\n- Added `taskGenerationTemplate` frontmatter and a settings dropdown for the default task-generation prompt used by mixed summary-plus-task prompts.\n- Added a `Tasks` button to the sidebar to run the configured default task-generation prompt directly.\n- Renamed visible prompt-template UI language to `Prompts`/`Prompt` for clearer wording.\n- Improved migration and relinking so existing Todoist tasks can be matched across all Todoist projects and preserve their project context instead of being recreated in the default project.\n- Added more granular sidebar status messages during task description writing and source-context finalization.\n- Preserved the v0.3 Obsidian community release metadata while bumping the working version to 0.4.0.\n\n### Obsidian release assets\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "Semantic Todoist Sync 0.3.0",
+   "publishedAt": "2026-05-25T13:49:27Z",
+   "prerelease": false,
+   "notes": "Initial public BYOK release prepared for Obsidian community plugin submission. Includes semantic vault search, notes-to-Todoist sync, and optional email-to-Todoist processing."
+  }
+ ]
+}

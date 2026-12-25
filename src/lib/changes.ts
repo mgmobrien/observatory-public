@@ -60,6 +60,8 @@ export interface ChangesPageData {
 	id: string;
 	name: string;
 	author: string;
+	/** GitHub login in lowercase, when the maker has a page */
+	maker?: string;
 	repo: string;
 	/** The last day of the site's data */
 	dataDate: string;

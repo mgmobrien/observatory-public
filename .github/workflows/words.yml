@@ -1,0 +1,32 @@
+name: "Words"
+
+# Looks for passwords, private links and addresses in the files, the commits and the pull request's
+# own text. Apart from Check, because it also runs when only the title or the text changes.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: words-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  words:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          filter: blob:none
+      - name: Nothing private
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/gate/check-words.mjs "$BASE"

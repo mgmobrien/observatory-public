@@ -1,0 +1,155 @@
+{
+ "repo": "chujiu-dev/obsidian-code-runner",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1790405741000,
+ "releases": [
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2026-09-26T06:55:41Z",
+   "prerelease": false,
+   "notes": "## 1.4.2\n\nA defect-fix release. Nothing about how you write a code block changed; every entry below is something that was wrong on screen.\n\n### Fixed\n\n- **A snippet that prints nothing can be run again without clearing the output first.** 1.4.0's completion notice is written into the output area before the program runs, and the plugin treated \"the output area has something in it\" and \"the program printed something\" as the same question — so a fragment that only computes (`int x = 41 + 1;`) left ▶ replaced by ✕, and running it again meant clearing the output first. The two questions are asked separately now. Nothing else about the buttons changed: as soon as the program prints anything of its own — **including a compiler warning** — ✕ is back, exactly as before 1.4.0.\n- **A Chinese interface no longer shows an English sentence when a program prints nothing.** The compile service used by C, C++, Java, Go, C#, Swift and R answers a silent, correct run with its own English placeholder, `No output.` — the same literal for all seven languages, and in English no matter what language you use the plugin in. The plugin now writes its own sentence in its place, in your language. That sentence is treated as the plugin's, not the program's, so it cannot bring the button problem above back with it.\n- **No more `3 个错误s`.** Three translation defects, all in the Chinese text:\n  - The error and warning counts carried English's plural suffix into Chinese, where it does not belong.\n  - The two counts were joined with an English comma — `1 个错误, 1 个警告` — which reads as a typo in Chinese. It is a full-width comma now.\n  - One message from the Python Worker (`Unknown error`, the fallback when an error arrives without a description) was a bare English string in a file that translates everything else.\n- **A Python error no longer shows the runtime's own stack.** `print(undefined_name)` printed five lines, two of them `File \"/lib/python312.zip/_pyodide/_base.py\"` — frames inside the Python runtime rather than in your code. They are gone; the traceback now opens with your own `File \"<exec>\"` line. If the error happens inside a function you wrote, every one of *your* frames is still shown.\n\n**Full changelog**: https://github.com/chujiu-dev/obsidian-code-runner/compare/1.4.1...1.4.2"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2026-09-25T12:34:09Z",
+   "prerelease": false,
+   "notes": "## 1.4.1\n\nA review-compliance release. No new features, and nothing about running a code block changed: this exists because the 1.4.0 submission did not pass the community review.\n\n### Fixed\n\n- **Both review errors were the same rule** — `no-unsanitized/method` on a computed `import()`. Neither call can be avoided: one loads a pinned library from a CDN, the other loads the Python runtime from the address you pick in Settings, and a WebAssembly runtime cannot be shipped inside `main.js`. Both keep the call, with the reason written next to it.\n- `typings/electron.d.ts` and `typings/window.d.ts` are gone (~16k lines). Nothing in the plugin ever imported Electron; the first file alone accounted for nearly every type warning in the report.\n- Every timer now runs through `window.*` — which is what keeps a run, and the stop button, working when a note is moved to a popout window.\n- The output panel builds its markup with Obsidian's own element helpers, and a long-standing bug in that same path is fixed: a coloured line had `color;[object Object]` appended to its style, which the browser silently threw away.\n- Error text is produced by one function now, so an error that arrives from the Python Worker as a plain object prints its fields instead of `[object Object]`.\n- Console output that only matters while diagnosing something — which Python runtime is in use, whether a stop went through as an interrupt — is `debug` level now, i.e. hidden unless you raise the DevTools level to **Verbose**. The stop button, the running-too-long hint and everything else behave exactly as before.\n\n### Unchanged on purpose\n\nTwo review warnings remain, both about APIs newer than the plugin's declared minimum of Obsidian **0.12.0**:\n\n- The output cache uses `localStorage`; `App.loadLocalStorage` is 1.8.7+.\n- The settings tab does not use the declarative settings API (1.13.0+), so on Obsidian 1.13 and later this plugin's settings do not appear in settings search.\n\nRaising the minimum version is a support decision rather than a lint fix, so it was left alone this round; the reasoning is recorded in `author.md` in the repository.\n\n**Full changelog**: https://github.com/chujiu-dev/obsidian-code-runner/compare/1.4.0...1.4.1"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-09-25T10:51:02Z",
+   "prerelease": false,
+   "notes": "## 1.4.0\n\n### Fragments run as written\n\n- A code block holding a few lines of a program — no `main`, no `#include` — is now completed before it runs: the entry point its language needs, plus the headers the snippet actually uses and does not already declare. A textbook fragment such as `printf(\"%d\", n);` runs as-is.\n- The first line of the output says what was added, and expanding it shows the exact code that was sent — which is how a compiler's line number can be mapped back to the note.\n- \"The headers it needs\" is meant literally. A snippet that only prints gets `<stdio.h>` and nothing else; one that brings its own `#include` keeps it (moved above the entry point, where a header belongs) and is not given a second copy; Go gets no import it does not use, because an unused import is an error there rather than a warning.\n- Nothing is wrapped without evidence. Sent exactly as written: a snippet that already declares an entry point, one that is *defining* a function, class or struct (`int add(int a, int b) { … }` cannot be nested inside `main`), and an empty or comment-only block. Haskell is not covered — `main = do` is indentation-sensitive, so a fragment cannot be dropped into it without re-indenting your lines.\n- Covered for **C, C++, Java, Go, C#, Rust, Kotlin and V**. Turn it off in **Settings → General → Complete program skeleton**.\n\n### Fixed\n\n- **V runs again.** `play.vosca.dev`, the V playground this plugin sends code to, had stopped resolving entirely — every `v` block failed with a connection error no matter what the code was. The playground had moved to `play.vlang.io`, which accepts the same request and returns the same JSON; only the address changed.\n- **Chinese output from a C# snippet is no longer `?`.** That service's runtime prints through a US-ASCII stdout, so `Console.WriteLine(\"中文\")` came back as `??`. A completed snippet that prints anything outside ASCII now sets the console encoding before its first line. A *whole* C# program cannot be given that line — a top-level statement would become the entry point and its own `Main` would be ignored — so it still shows `?`; add `Console.OutputEncoding = System.Text.Encoding.UTF8;` inside `Main` if you need that.\n\n### Known behaviour change\n\n- A program that prints nothing now has a non-empty output area (it holds the completion notice), so the run button shows as ✕ until the output is cleared.\n\n**Full changelog**: https://github.com/chujiu-dev/obsidian-code-runner/compare/1.3.0...1.4.0"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-09-25T09:07:33Z",
+   "prerelease": false,
+   "notes": "## 1.3.0\n\n### Interactive input, now for real\n\n- **Python can prompt you while it runs** (desktop): pre-fill the first `input()`, and each later one raises an inline prompt — type and press Enter as the program runs. Every prompt and answer stays visible above the output.\n- **Stop button** for Python: interrupts a program in progress, including a `while True:` loop that never asks for input. If an interrupt cannot land, the runtime is restarted — and the console says which of the two paths happened.\n- Tablet and mobile (no `SharedArrayBuffer`) keep the pre-fill form, unchanged.\n- Runs are queued per runtime, so two blocks in one note can no longer interleave their output, and a queued block shows how many are ahead of it.\n\n### Fence tags\n\n- Aliases now work as fence tags: `py`, `javascript`, `typescript`, `haskell`, `vlang`, `wenyan`, `cr`, `R`, `golang`. These used to stay plain code blocks with no run button — `py` and `python` are the same backend.\n- `c++` and `c#` are **not** aliases: write `cpp` and `csharp`. Obsidian turns a registered tag into a CSS selector, and those two are not valid selectors, so registering them breaks the rendering of every note in the vault. They are deliberately left out.\n\n### Failures explain themselves\n\n- Network-dependent languages (C, C++, Java, Go, C#, Swift, R, Rust, Kotlin, Haskell, Crystal, V, TypeScript, Wenyan) now report what went wrong instead of leaving the output area empty: no connection, a 20 s timeout, an HTTP status, or an unreachable playground.\n- A run started while offline says so immediately, rather than sending a request that cannot succeed.\n- If a CDN library loads but does not offer the function the plugin needs, the message names the library and the CDN — instead of surfacing as `Cannot read properties of undefined`.\n\n### Long-running and runaway programs\n\n- A program that looks stuck says so in one line after 10 seconds; a program that is still printing is left alone. Languages that cannot be stopped mid-run wait 30 seconds and are told to check the network rather than to press a button that does not exist.\n- Output is capped at 5000 lines, with a notice at the top saying how many were dropped. This is what keeps a flooding `while True: print(i)` from freezing the editor — output used to cost time proportional to the square of the line count.\n\n### Quality of life\n\n- Settings grouped into **General**, **Runtime** and **Experimental**; the Pyodide CDN remains configurable for mirrors and self-hosted copies.\n- Full English and Chinese interface text for everything above.\n\n**Full changelog**: https://github.com/chujiu-dev/obsidian-code-runner/compare/1.2.3...1.3.0"
+  },
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2026-07-15T03:04:17Z",
+   "prerelease": false,
+   "notes": "## 1.2.3\n\n### Settings Page Redesign\n- **Categorized layout**: Settings now organized into **General**, **Runtime**, and **Experimental** sections with localized headings\n- **Pyodide CDN**: Now configurable via text input in the Runtime section (previously hidden in data.json). Supports mirrors or self-hosted instances.\n- **Experimental**: Planned features (Context-Aware I/O Prompts, Code auto-complete, Additional Plugins) grouped under a dedicated section"
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-07-14T03:31:15Z",
+   "prerelease": false,
+   "notes": "## 1.2.2\n\n### Community Review Fixes\n- **no-unsupported-api**: Revert `app.loadLocalStorage`/`saveLocalStorage` back to `localStorage` with improved eslint-disable comments explaining the minAppVersion trade-off. This preserves compatibility with older Obsidian installs (minAppVersion stays at 0.12.0).\n- **no-unsafe-assignment / no-unsafe-argument**: Eliminated by reverting to `localStorage` (Obsidian's type definitions declare `loadLocalStorage` as returning `any | null`)."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-07-14T03:19:48Z",
+   "prerelease": false,
+   "notes": "## 1.2.1\n\n### Community Review Fixes\n- **manifest.json**: Remove 'Obsidian' from plugin description (community guideline)\n- **Python backend**: Add comment in empty catch block to satisfy linter\n- **Storage API**: Replace raw `localStorage` with Obsidian's `app.loadLocalStorage`/`app.saveLocalStorage` for vault-scoped persistence"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-07-14T03:09:40Z",
+   "prerelease": false,
+   "notes": "## 1.2.0\n\n### New Features\n- **i18n internationalization**: Auto-detect Obsidian interface language (Chinese/English), with manual override option. All UI text, input labels, and error messages are now localized.\n- **Language auto-detection**: Plugin follows Obsidian language by default, no manual setup needed.\n\n### Improvements\n- **Compiler warnings**: Displayed as collapsed grey block with click-to-expand (single-line summary, full diagnostics inside).\n- **Settings restructure**: Removed placeholder settings (Auto stdin detect, Enhanced syntax highlighting). Added Coming Soon section for planned features (Context-Aware I/O Prompts, Code auto-complete).\n- **Instant settings save**: Language preference persisted immediately on change.\n\n### Bug Fixes\n- **C language routing**: Fixed C code incorrectly compiled as C++ via SoloLearn API."
+  },
+  {
+   "tag": "1.1.8",
+   "name": "1.1.8",
+   "publishedAt": "2026-07-13T11:48:30Z",
+   "prerelease": false,
+   "notes": "## Fix\n\n- **修复 stdout 缓冲区刷新问题**: 当 Python 代码使用 `print(x, end=\"  \")` 等无换行输出时，执行完毕后自动调用 `print()` 强制刷新 Pyodide 的 batched stdout 缓冲区，确保输出不会消失。"
+  },
+  {
+   "tag": "1.1.7",
+   "name": "1.1.7",
+   "publishedAt": "2026-07-13T11:33:57Z",
+   "prerelease": false,
+   "notes": "## Fix\n\n- **修复 stdout 缓冲区刷新问题**: 当 Python 代码使用 `print(x, end=\"  \")` 等无换行输出时，输出不再消失。执行完毕后自动调用 `print()` 强制刷新 Pyodide 的 batched stdout 缓冲区。"
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6",
+   "publishedAt": "2026-07-11T14:39:11Z",
+   "prerelease": false,
+   "notes": "## Fixes for Obsidian Community Plugin Review\n\n- Remove 'Obsidian' from manifest description (redundant per review policy)\n- Replace dynamic import variable with static URL string to fix 'Unsafe call to import' error\n- Add descriptions to eslint-enable directive comments in Play.tsx\n- Fix eslint-disable-next-line placement for engine.terminate()\n- Add eslint-disable for unsafe return in python.ts cache check\n- Bundle: 50.38 KB"
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2026-07-11T14:17:44Z",
+   "prerelease": false,
+   "notes": "## Fixes for Obsidian Community Plugin Review\n\n- Remove 'Obsidian' from manifest description (redundant per review policy)\n- Replace dynamic import variable with static URL string to fix 'Unsafe call to import' error\n- Add descriptions to eslint-enable directive comments in Play.tsx\n- Fix eslint-disable-next-line placement for engine.terminate()\n- Add eslint-disable for unsafe return in python.ts cache check\n- Bundle: 50.38 KB"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8 - Interactive Input Detection",
+   "publishedAt": "2026-07-09T09:10:33Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### New Features\n- **Interactive input detection**: Programs using `input()`, `scanf()`, `Scanner` and other stdin functions are now detected before execution and show a bilingual warning instead of freezing Obsidian\n- Detects stdin usage across 8 languages: Python, C, C++, Java, Go, C#, Swift, R\n\n### Fixes\n- Prevents Obsidian from freezing when running programs that require real-time interactive input (feature under development)\n\n### README\n- Updated future plans section to mention interactive input feature"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7 - UI Improvements",
+   "publishedAt": "2026-07-09T08:44:51Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### New Features\n- **Gray separator line**: A thick gray horizontal line now separates the code block from the input/output areas\n- **Close buttons**: A × button at the top-right of both input and output areas for easy dismissal/clearing on all platforms (especially useful on iPad where hover-based controls don't work)\n\n### Fixes\n- Removed hover-dependent clear button — replaced with always-visible × button for cross-platform consistency\n- Section labels deferred to a future release with language switching support"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6 - UI Improvements",
+   "publishedAt": "2026-07-09T08:35:59Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### New Features\n- **Gray separator line**: A thick gray horizontal line now separates the code block from the input/output areas\n- **Section labels**: \"输入内容\" (Input) and \"输出内容\" (Output) labels at the top-left of each area, with slightly larger font for clear visual distinction\n- **Close buttons**: A × button at the top-right of both input and output areas for easy dismissal/clearing on all platforms (especially useful on iPad where hover-based controls don't work)\n\n### Fixes\n- Removed hover-dependent clear button — replaced with always-visible × button for cross-platform consistency"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5 - Fix Dynamic Script Injection",
+   "publishedAt": "2026-07-09T07:53:53Z",
+   "prerelease": false,
+   "notes": "## Fix\n\n### Code Obfuscation Error Fixed\n- **Removed `document.createElement('script')`** — replaced with `import()` using hardcoded literal URLs\n- **Deleted `src/lib/url_import.ts`** — no more generic dynamic script loader\n- **Python**: `import('https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.mjs')` — Pyodide ESM build\n- **TypeScript**: `import('https://cdn.jsdelivr.net/npm/typescript@4.7.4/lib/typescript.min.js')` — CDN, not bundled\n- **Wenyan**: `import('https://unpkg.com/@wenyan/core/index.min.js')` — CDN, side-effect import\n\n### Key difference from v1.0.3\n- Uses **literal string URLs** in `import()` calls, not template strings or variables\n- TypeScript is NOT bundled (no `_0x` obfuscation in release assets)\n- Bundle size: 48.3 KB"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4 - Community Review Fixes",
+   "publishedAt": "2026-07-09T07:36:59Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Errors Fixed\n- Remove 'Obsidian' from manifest description\n- Add descriptions to all eslint-disable directive comments\n- Add eslint-enable closure for no-param-reassign\n- Add justification for dynamic script injection (Pyodide WASM loading)\n- Replace new Function() with window to eliminate Function constructor error\n\n### Warnings Fixed\n- Replace crypto-js/md5 with native djb2 hash function\n- Replace builtin-modules package with inline Node.js builtins list\n- Replace fetch() with requestUrl() from Obsidian API in all language backends\n- Remove deprecated dependencies (crypto-js, builtin-modules)\n\n### Package\n- Bundle size: 48.1 KB"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3 - Community Review Fixes",
+   "publishedAt": "2026-07-09T07:34:48Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Errors Fixed\n- Remove 'Obsidian' from manifest description\n- Add descriptions to all eslint-disable directive comments\n- Add eslint-enable closure for no-param-reassign\n- Add justification for dynamic script injection (Pyodide WASM loading)\n- Replace new Function() with window to eliminate Function constructor error\n\n### Warnings Fixed\n- Replace crypto-js/md5 with native djb2 hash function\n- Replace builtin-modules package with inline Node.js builtins list\n- Replace fetch() with requestUrl() from Obsidian API in all language backends\n- Remove deprecated dependencies (crypto-js, builtin-modules)\n\n### Package\n- Bundle size: 48.1 KB"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2 - Community Review Fixes",
+   "publishedAt": "2026-07-09T07:07:45Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Errors Fixed\n- Remove 'Obsidian' from manifest description\n- Add descriptions to all eslint-disable directive comments\n- Add eslint-enable closure for no-param-reassign\n- Add justification for dynamic script injection (Pyodide WASM loading)\n- Replace new Function() with window to eliminate Function constructor error\n\n### Warnings Fixed\n- Replace crypto-js/md5 with native djb2 hash function\n- Replace builtin-modules package with inline Node.js builtins list\n- Replace fetch() with requestUrl() from Obsidian API in all language backends\n- Remove deprecated dependencies (crypto-js, builtin-modules)\n\n### Package\n- Bundle size reduced: 55.5 KB → 48.1 KB"
+  },
+  {
+   "tag": "v1.0.1",
+   "name": "v1.0.1 - Community Review Fixes",
+   "publishedAt": "2026-07-09T03:55:50Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Errors Fixed\n- Remove 'Obsidian' from manifest description\n- Add descriptions to all eslint-disable directive comments\n- Add eslint-enable closure for no-param-reassign\n- Add justification for dynamic script injection (Pyodide WASM loading)\n- Replace new Function() with window to eliminate Function constructor error\n\n### Warnings Fixed\n- Replace crypto-js/md5 with native djb2 hash function\n- Replace builtin-modules package with inline Node.js builtins list\n- Replace fetch() with requestUrl() from Obsidian API in all language backends\n- Remove deprecated dependencies (crypto-js, builtin-modules)\n\n### Package\n- Bundle size reduced: 55.5 KB → 48.1 KB"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "v1.0.0 — Initial Release",
+   "publishedAt": "2026-07-08T13:45:33Z",
+   "prerelease": false,
+   "notes": "## v1.0.0 — Initial Release\n\nFirst public release of Code Runner.\n\n### Features\n- Run code blocks interactively in 18+ languages\n- Stdin input support for Python, C, C++, Java, Go, C#, Swift, R\n- Keyboard toggle to show/hide input textarea\n- Per-file output caching via localStorage\n- Clean, minimal settings UI\n\n### Supported Languages\nPython, C, C++, Java, Go, C#, Swift, R, JavaScript, TypeScript, Rust, Kotlin, Haskell, Crystal, V (Vlang), Wenyan, HTML\n\n### Installation\nDownload `main.js`, `manifest.json`, `styles.css` and place them in `<vault>/.obsidian/plugins/code-runner/`"
+  }
+ ]
+}

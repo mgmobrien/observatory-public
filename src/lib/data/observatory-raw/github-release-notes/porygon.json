@@ -1,0 +1,365 @@
+{
+ "repo": "iuga/obsidian-porygon",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1796394375000,
+ "releases": [
+  {
+   "tag": "0.35.1",
+   "name": "0.35.1",
+   "publishedAt": "2026-12-04T14:26:15Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.35.0",
+   "name": "0.35.0",
+   "publishedAt": "2026-12-04T13:13:14Z",
+   "prerelease": false,
+   "notes": "### What's new\n\n- **One `ask_user` call can now ask a whole set of related questions.** Instead of a single question with up to four plain labels, the assistant can send up to eight related questions at once, each with a short header, a complete question, and up to eight options written as a label plus an optional one-sentence description. Porygon presents them one at a time in the same popover, with a progress strip you can click to jump between questions, **Back** and **Next** controls, and **Submit** on the last one. Arrow keys move between options, Left and Right move between questions, and Enter on a single-select option answers it and advances.\n\n- **Answers are no longer limited to one label.** Questions can be multi-select, so several options can be combined into one answer, and every question accepts a free-form reply through the always-present **Type your own answer** row. Typing while hovering that row focuses it and inserts the character. A question with no options starts with the text field already active, so a pure free-text prompt needs no extra click.\n\n- **Skipping and dismissing are first-class.** Moving past an unanswered question marks it skipped and leaves it empty in the reply; go back and answer it later if you change your mind. Closing the prompt with the close button or Escape dismisses the whole set, and the assistant is told that explicitly instead of receiving a blank answer. Progress segments distinguish the current question, answered questions, and skipped ones.\n\n### Fixes\n\n- **Typing in the prompt no longer submits or steals focus.** Digit keys and other ordinary keystrokes are never treated as option shortcuts, and blur no longer submits. A parked prompt can also no longer pull focus back to the composer while you are typing in the custom answer field.\n\n- **Option styling now behaves inside Obsidian themes.** Selected options use a lighter hover-based tone, keyboard focus matches hover, and single-class button styles are reinforced against Obsidian's base button rules.\n\n### Under the hood\n\n- Replaced the single inline popover implementation with focused modules: `ask-user-types.ts` for shared types, payload normalization, and model-facing formatting; `ask-user-state.ts` for pure wizard state and answer-building rules; and dedicated UI modules for the panel, wizard, approval prompt, option list, custom row, progress, and keyboard handling.\n\n- Payload normalization accepts the new questions and approval shapes plus the legacy `{ question, options }` shape, so pending interrupts from older payloads still render. Malformed payloads are ignored instead of breaking the stream, and the limits are enforced defensively (8 questions, 8 options, header/label/description lengths).\n\n- Added Node unit tests for payload normalization and formatting (`test/ask-user-payload.test.ts`) and wizard state (`test/ask-user-state.test.ts`), and updated the system prompt to describe the batched-questions contract, custom answers, and skipped or dismissed questions."
+  },
+  {
+   "tag": "0.34.0",
+   "name": "0.34.0",
+   "publishedAt": "2026-11-25T18:00:31Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.33.0",
+   "name": "0.33.0",
+   "publishedAt": "2026-11-24T15:44:48Z",
+   "prerelease": false,
+   "notes": "### What's new\n\n- **The assistant now has an explicit sense of \"now\".** The context Porygon sends with every request spells the date out in words — **today**, **yesterday**, **tomorrow**, and the current week's Sunday-to-Saturday bounds — next to the local and UTC timestamps (no more seconds), your timezone with its abbreviation, and your locale. It also reports the platform (desktop, phone, tablet), the Porygon version, and the Obsidian API version, so questions about dates, deadlines, and \"this week\" are grounded instead of guessed.\n\n### Fixes\n\n- **Fewer wrong weekdays and stale dates.** Small local models were doing date arithmetic in their head from a single ISO timestamp, which made them answer the wrong weekday or keep using an old date deep into a long conversation. With the weekday, the neighbouring days, and the week boundaries written out, they no longer have to.\n\n### Under the hood\n\n- Moved the date arithmetic into `src/agent/datetime-context.ts`, free of Obsidian imports, with unit tests covering today/yesterday/tomorrow, Sunday-to-Saturday week bounds, and the DST-safe noon anchor used when computing week starts."
+  },
+  {
+   "tag": "0.32.0",
+   "name": "0.32.0",
+   "publishedAt": "2026-11-19T15:12:01Z",
+   "prerelease": false,
+   "notes": "### What's new\n\n- **Mermaid diagrams (experimental).** Ask Porygon to diagram a note — a flowchart, sequence, state, class, ER, mind map, Gantt, or timeline — and it reads the source first, picks the diagram type that fits, and answers with a single `mermaid` block that Obsidian renders right in the chat. It stays faithful to the note, keeps diagrams small, and never invents steps. Off by default: turn on **Mermaid diagrams** under **Settings → Porygon → Experimental**. While it's off, the skill file isn't created and the assistant never sees it; turning it on seeds the skill immediately, with no reload.\n- **An Experimental section in settings.** Experimental capabilities now sit behind a small feature-flag registry that drives the settings section, the stored settings type, and the runtime checks. A flag can also gate a bundled skill, so the diagrammer is declared once and both skill seeding and prompt visibility follow it.\n\n### Fixes\n\n- **Slash commands no longer leave a stray `/` behind.** Typing `/` opened the command popover but kept the character in the composer, so running `/new` left a lonely `/`, hid the placeholder, and kept the send button enabled. Selecting a command now removes exactly the slash that opened the popover and leaves the rest of your draft untouched; slashes typed normally are never affected."
+  },
+  {
+   "tag": "0.31.0",
+   "name": "0.31.0",
+   "publishedAt": "2026-11-17T14:48:46Z",
+   "prerelease": false,
+   "notes": "### What's new\n\n- **Independent tool calls now run at the same time.** When a request needs several notes read, several searches run, or several unrelated edits made, Porygon no longer works through them one by one. Calls that don't depend on each other execute concurrently, so research-heavy turns finish noticeably faster. Conflicting calls are still kept safe: a note lock follows every spelling of the same file (path, `.md`, wikilink, heading, or case), folder-level operations such as rename, copy, and create folder take an exclusive vault lock, and a queued call stops immediately if you press stop. The system prompt now also teaches the agent when to batch calls — keeping approval queues small, and never mixing `ask_user` or a folder operation with anything else.\n\n- **Every tool call shows how long it took.** While a tool is running, its row counts up in whole seconds and the intent text glows. When it finishes, the duration settles to rounded milliseconds under a second, whole seconds up to a minute, then `Xm Ys`. Timing starts after Porygon acquires its locks, so queue wait and time spent waiting for your approval are not counted as execution time. At the end of a turn, a tool still in flight keeps the elapsed time it had reached, while a tool that never ran shows `0ms`. Timing is display-only and is never saved to your session files.\n\n- **Reasoning is always accounted for, even when it stays collapsed.** Reasoning models now always show an indicator: **Reasoning...** while the stream is live, then **Reasoned for Xs** once the answer starts. The old **Show thinking** setting is now **Show reasoning by default** — on streams the reasoning text expanded, off keeps it collapsed with the icon pulsing while the phase is active. You can still open or close the bubble yourself for any turn, and finished turns always settle collapsed with their duration frozen.\n\n### Fixes\n\n- **Manual reasoning toggles now stick.** Opening or closing a reasoning bubble is respected for the rest of that turn instead of being overridden by the next streamed chunk, and a collapsed live bubble no longer renders Markdown in the background — long threads stay responsive.\n\n- **Reasoning titles and durations no longer get stuck.** The label switches from **Reasoning...** to **Reasoned for Xs** even when the bubble was already collapsed, including turns that end through cancellation or an error.\n\n### Under the hood\n\n- Added a unit-test suite for the tool lock and target-resolution layer, with `npm test`, a `make check` target, a pre-commit hook, and a CI step that runs before publishing a release.\n- Pinned LangGraph's tool dispatch to `v2`, where each tool call gets its own checkpoint and interrupt. That is what lets concurrent approvals and `ask_user` calls pause individually instead of sharing a single task."
+  },
+  {
+   "tag": "0.30.0",
+   "name": "0.30.0",
+   "publishedAt": "2026-11-11T12:31:08Z",
+   "prerelease": false,
+   "notes": "### What's new\n\n- **The agent now reads and writes highlighted text.** When you highlight something in a note — with `==text==` or a `<mark>…</mark>` tag — Porygon's agent treats it as your emphasis, weighing highlighted passages more heavily when it reasons and acts. Going the other direction, the agent can now underline a genuinely critical point in its own reply by wrapping it in a highlight, so the most important takeaways stand out at a glance. Highlights are used sparingly — at most one or two per response — and never inside code blocks.\n\n  Porygon works with the [Highlightr](https://community.obsidian.md/plugins/highlightr-plugin) plugin when it's installed: it picks up Highlightr's full color palette, and Highlightr's own styles win so colors stay consistent. Without Highlightr, four built-in colors (blue, red, yellow, and green) render on their own, so highlights always look right.\n\n### Fixes\n\n- **Cleaner CSS.** The user-message bubble no longer declares its `background` twice, which was producing a spurious \"duplicate property\" warning in Obsidian's CSS checker. The translucent accent bubble is unchanged for normal use; the solid fallback it relies on still renders on engines that don't support `color-mix`."
+  },
+  {
+   "tag": "0.29.0",
+   "name": "0.29.0",
+   "publishedAt": "2026-11-04T19:07:25Z",
+   "prerelease": false,
+   "notes": "### What's new\n\n- **Open a past conversation by double-clicking its file.** Porygon now saves each conversation as a dedicated `.session` file in your Porygon folder — one clean file per session instead of a Markdown note. Double-click that file in the file explorer to reopen the conversation; it resumes in the current Porygon tab or opens a new one. Your existing conversations are migrated to `.session` automatically the first time the plugin loads, and the `/resume` command keeps working on any older `.md` files in the meantime.\n\n### Fixes\n\n- **User messages are easier to read.** The bubble behind your messages now uses a 50% translucent accent so the page background shows through, with text in the same color as Porygon's responses — near-black in light themes, near-white in dark. This fixes readability on themes such as AnuPpuccin, where the old solid accent was hard to read.\n- **Token usage is hidden by default.** The context-window usage display next to the send button is now off for new installs. Existing installs keep whatever you had set; turn it back on with the **Token usage stats** toggle in **Settings → Porygon**."
+  },
+  {
+   "tag": "0.28.0",
+   "name": "0.28.0",
+   "publishedAt": "2026-10-29T19:40:26Z",
+   "prerelease": false,
+   "notes": "### What's new\n\n- **Model pickers are now dropdown-only on Obsidian 1.13+.** Instead of typing a model name, the chat and embeddings fields now show a dropdown of your installed models, filtered by what each capability supports. When nothing matches, it reads **No models available** instead of a dead input.\n\n### Fixes\n\n- **Dropped free-text model entry.** The \"Enter a model name…\" field for the chat and embedding pickers is gone — model selection is now dropdown-only on both the legacy and 1.13+ settings tabs.\n- **Thinking effort now auto-pins on the 1.13+ tab.** Switching the chat model to a non‑thinking one now forces **Thinking effort** to **off** and re‑renders the row in place, matching the behavior that previously only worked on the legacy tab.\n- **Reload button placement.** The **Reload model list** button now sits to the right of the Ollama host input instead of floating in the section header, so it reads as connected to the field it refreshes. Pressing **Enter** in that input also refreshes the model list, and a debounced refresh still fires as you type.\n\n### Under the hood\n\n- Updated runtime dependencies to the latest LangChain 1.6.x family (LangGraph 1.5.x, Ollama 1.3.x, and related peers), with no duplicate `@langchain/core`.\n- Bumped dev dependencies to the latest working versions (esbuild 0.28.x, TypeScript 6, typescript-eslint 8.72.x, eslint-plugin-obsidianmd 0.4.2, and peers)."
+  },
+  {
+   "tag": "0.27.0",
+   "name": "0.27.0",
+   "publishedAt": "2026-10-28T14:04:00Z",
+   "prerelease": false,
+   "notes": "### Fixes\n\n- **The semantic index status is back on Obsidian 1.13+.** Obsidian 1.13 renders settings declaratively and skips `display()`, so the **Index status** row — live indexing progress and its **Reprocess index** button — disappeared on newer versions while still working on 1.12 and below. It is now part of the **Semantic search** group in the declarative settings, with the legacy row kept for older versions and both sharing the same wiring so they can't drift apart."
+  },
+  {
+   "tag": "0.26.0",
+   "name": "0.26.0",
+   "publishedAt": "2026-10-27T17:51:10Z",
+   "prerelease": false,
+   "notes": "### HotFixed\n- Prevented a renderer crash when sending a chat message in newer Obsidian versions.\n- Restored async context propagation for LangGraph, keeping `ask_user` prompts and their resume flow working."
+  },
+  {
+   "tag": "0.25.0",
+   "name": "0.25.0",
+   "publishedAt": "2026-07-24T13:50:37Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- Fixed the AI assistant's edit tool repeatedly failing with \"old_string not found\" when adding content to a note that was empty or contained only whitespace. The assistant can now fill empty notes directly instead of getting stuck.\n- Fixed a rare case where a note edited while an edit was awaiting approval could be silently overwritten. Empty-note writes are now re-checked at the moment of saving, so your changes are never clobbered.\n- The assistant no longer prompts for approval when an edit would make no actual change to a note."
+  },
+  {
+   "tag": "0.24.0",
+   "name": "0.24.0",
+   "publishedAt": "2026-07-21T13:27:18Z",
+   "prerelease": false,
+   "notes": "### What's Changed\n- **Improved settings integration**: Plugin settings now appear in Obsidian's built-in settings search on Obsidian 1.13.0 and later, making them easier to find. Also includes internal fixes to comply with Obsidian's plugin review guidelines."
+  },
+  {
+   "tag": "0.23.0",
+   "name": "0.23.0",
+   "publishedAt": "2026-07-20T12:42:00Z",
+   "prerelease": false,
+   "notes": "### What's Changed\n- **Manual semantic index reprocessing**: When indexing failed (for example, because the embeddings host was unreachable), the index stayed stuck in an error state until you restarted the app. A new reprocess button next to the index status re-runs indexing on demand."
+  },
+  {
+   "tag": "0.22.0",
+   "name": "0.22.0",
+   "publishedAt": "2026-07-14T12:54:43Z",
+   "prerelease": false,
+   "notes": "### What's Changed\n- **Context window usage meter**: A new indicator beside the send button shows how much of the chat model's context window your conversation is using (\"x% - used / total\"), so you can start a fresh session before the model runs out of room and answer quality drops. The meter reads the model's actual effective window (including Ollama's `num_ctx` limit) and can be toggled with the new \"Token usage stats\" setting under Chat Experience (on by default).\n\n### Bug Fixes\n- Fixed the usage meter overstating available space. It now reflects the real prompt limit instead of the model's theoretical maximum, and it recovers the window size automatically if the embeddings host was unreachable at startup."
+  },
+  {
+   "tag": "0.21.0",
+   "name": "0.21.0",
+   "publishedAt": "2026-07-01T15:29:54Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- Fixed the chat getting stuck when you switched sessions mid-reply. Using `/resume` or `/new` while the assistant was still responding could leave the loading indicator spinning forever, block new messages, and even save the abandoned reply into the wrong session. Switching now cleanly stops the in-flight response.\n- Fixed the resume screen showing an empty, broken-looking list on startup. The session picker now opens instantly with a loading bar and fills in your sessions from newest to oldest as they load.\n\n### Performance Improvements\n- Opening `/resume` is now noticeably smoother in large vaults. The session list fills in without the janky, repeated redraws that previously slowed it down."
+  },
+  {
+   "tag": "0.20.2",
+   "name": "0.20.2",
+   "publishedAt": "2026-06-30T16:17:33Z",
+   "prerelease": false,
+   "notes": "The TypeScript toolchain upgrade (typescript-eslint, then TypeScript 6.0) surfaced 49 type-aware lint errors and broke the build. The root cause was configuration, not code: the compiler targeted an outdated standard-library level, so modern JS built-ins were treated as untyped.\nSo...\nUpgrade the lint/type toolchain and fix the configuration it exposed, so lint and build pass cleanly again. Also resolves three pre-existing type errors the old build was silently skipping."
+  },
+  {
+   "tag": "0.20.1",
+   "name": "0.20.1",
+   "publishedAt": "2026-06-30T13:13:14Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- Fixed the `/resume` command not working on some vaults. The session picker would silently fail to open with nothing in the console to explain why; it now logs a clear error so the problematic saved session can be identified.\n- Fixed all command popups (slash commands, file mentions, session resume, prompts, and notifications) failing silently when they couldn't open. Failures are now logged to the console, and a popup that fails to open no longer blocks the next one from appearing."
+  },
+  {
+   "tag": "0.20.0",
+   "name": "0.20.0",
+   "publishedAt": "2026-06-30T12:21:31Z",
+   "prerelease": false,
+   "notes": "### What's Changed\n- **Smarter memory**: The assistant now recognizes durable preferences on its own and saves them the moment you mention them standing instructions like \"always flag critical info\" stick around instead of being forgotten after the session.\n- **Focused note suggestions**: Responses now highlight a single key note to open at the end, instead of stacking multiple file widgets. When several notes are relevant, they appear as inline links you can click.\n\n### Bug Fixes\n- Fixed wikilinks inside callout widgets showing as plain text. Links like `[[Some Note]]` are now clickable and resolve correctly.\n- Fixed the assistant occasionally emitting unsupported widget types that silently rendered nothing. It now falls back to readable prose or a wikilink instead of leaving blank output."
+  },
+  {
+   "tag": "0.19.0",
+   "name": "0.19.0",
+   "publishedAt": "2026-06-29T12:34:29Z",
+   "prerelease": false,
+   "notes": "### What's Changed\n- **Unified note search**: Keyword and semantic search are now a single search tool, giving the assistant one consistent way to find your notes. Results combine exact keyword matches (BM25) and meaning-based matching at once, so you get faster and more relevant answers. Search activates once you've configured an embeddings model and run indexing.\n- Note retrieval now uses a hybrid search index instead of scanning every note in memory, making searches noticeably faster and more relevant on larger vaults."
+  },
+  {
+   "tag": "0.18.0",
+   "name": "0.18.0",
+   "publishedAt": "2026-06-26T10:51:54Z",
+   "prerelease": false,
+   "notes": "### What's Changed\n- **Inline file links in replies**: When the assistant references, creates, or updates a note, it can now drop a rich file card right in the chat. The card shows the note's name and a short preview of its content, so you can jump straight to the source in one click instead of hunting for a plain link.\n- **Callout highlights**: The assistant can now spotlight an important passage as a colored callout with a matching icon, picked to fit the message, an idea, a key insight, a note, a success, a hot topic, a warning, a danger, or a quotation. When the highlight comes from one of your notes, the whole callout becomes clickable and opens that note. Quotations preserve the original wording."
+  },
+  {
+   "tag": "0.17.1",
+   "name": "0.17.1",
+   "publishedAt": "2026-06-25T15:50:27Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- Fixed note citations that appeared as plain, unclickable text. In some answers the assistant referenced a note but the link rendered as raw text, so you couldn't open the cited note. Citations now render as clickable links that take you straight to the note."
+  },
+  {
+   "tag": "0.17.0",
+   "name": "0.17.0",
+   "publishedAt": "2026-06-25T15:12:27Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- Fixed note citations rendering as plain, unclickable text. When the assistant referenced a vault note whose name contained spaces (e.g. \"Weekly Team Notes\"), the link was broken and could not be opened. Citations now render as clickable links that take you straight to the note. External links are left untouched."
+  },
+  {
+   "tag": "0.16.0",
+   "name": "0.16.0",
+   "publishedAt": "2026-06-12T14:10:00Z",
+   "prerelease": false,
+   "notes": "### What's Changed\n- **Configurable Porygon folder**: You can now choose where Porygon keeps its internal notes (chat sessions and skills) instead of being locked to the `porygon/` folder. Set a custom path under **Settings → Porygon → Advanced** to match your vault's organization. Existing vaults keep working unchanged — the default stays `porygon`.\n  - Applying a new path **moves your existing folder and all its contents** to the new location, and internal links are updated automatically.\n  - Your current folder is protected: Porygon won't overwrite a note or a folder that already has files in it, so you can't accidentally clobber existing content."
+  },
+  {
+   "tag": "0.15.0",
+   "name": "0.15.0",
+   "publishedAt": "2026-06-09T15:07:44Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- **Fixed a cross-vault data leak in semantic search.** The RAG index was stored in a single database shared by every vault in the same Obsidian install, so opening one vault could expose another vault's indexed note content and embeddings. Each vault now gets its own isolated, schema-versioned index database, closing the leak. Any previously shared index is deleted automatically on first launch.\n- **Internal Porygon notes are no longer indexed or surfaced in search.** Porygon's own managed files under `porygon/` (sessions, skills) were being embedded and could appear in semantic search results. They are now excluded unconditionally, and any already-indexed internal notes are purged automatically.\n\n### Notes ( Breaking Changes )\n- After upgrading, each vault rebuilds its index once on next launch. Semantic search may be briefly incomplete while re-indexing finishes — no action needed."
+  },
+  {
+   "tag": "0.14.0",
+   "name": "0.14.0",
+   "publishedAt": "2026-06-08T13:14:20Z",
+   "prerelease": false,
+   "notes": "### What's Changed\n- **Markdown in your messages**: Your own chat messages now render as full markdown — headings, lists, tables, links, and code blocks all display formatted instead of raw text. This applies both when you send a message and when you resume a saved session, so past conversations look right too."
+  },
+  {
+   "tag": "0.13.1",
+   "name": "0.13.1",
+   "publishedAt": "2026-06-05T14:54:09Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- Fixed chat rendering in pop-out windows. Messages and Markdown content now display correctly when the assistant is opened in a separate Obsidian window.\n\n### Performance Improvements\n- Reduced style-recalculation overhead when hovering or focusing message actions, for smoother interaction in long conversations.\n\n### Breaking Changes\n- **Minimum Obsidian version**: This release now requires Obsidian 1.8.7 or newer. Update Obsidian before upgrading.\n\n**Full Changelog**: https://github.com/iuga/obsidian-porygon/compare/0.13.0...0.13.1"
+  },
+  {
+   "tag": "0.13.0",
+   "name": "0.13.0",
+   "publishedAt": "2026-06-05T13:26:48Z",
+   "prerelease": false,
+   "notes": "### What's Changed\n- **Copy agent responses**: Finished answers now show a hover-revealed actions bar with a one-click copy-to-clipboard button, so you can grab a reply without selecting text by hand.\n- **Automatic conversation saving**: Conversations now persist automatically after every completed, cancelled, or failed turn, closing Obsidian no longer loses your work. The manual `/save` command has been removed, and switching with `/new` or resuming is now silent.\n\n### Breaking Changes\n- **`/save` removed and `/sessions` renamed to `/resume`**: Saving is now automatic, so `/save` no longer exists. Use `/resume` to load and open a previous conversation.\n\n**Full Changelog**: https://github.com/iuga/obsidian-porygon/compare/0.12.0...0.13.0"
+  },
+  {
+   "tag": "0.12.0",
+   "name": "0.12.0",
+   "publishedAt": "2026-06-04T12:40:33Z",
+   "prerelease": false,
+   "notes": "### What's Changed\n- **Stop a streaming reply**: You can now cancel an in-flight response while the assistant is replying. The send button turns into a stop button during streaming. Cancel while it's still connecting and the placeholder disappears; cancel mid-reply and the partial text is kept so you can continue the conversation from there.\n\n**Full Changelog**: https://github.com/iuga/obsidian-porygon/compare/0.11.0...0.12.0"
+  },
+  {
+   "tag": "0.11.0",
+   "name": "0.11.0",
+   "publishedAt": "2026-06-03T12:52:53Z",
+   "prerelease": false,
+   "notes": "Version 0.11.0 brings a more reliable and consistent in-app experience. Saving sessions is now hardened: the new feedback popover surfaces save results (error, info, or hint) so `/save` no longer fails silently, falling back to an empty title when generation fails and retrying on a stale-cache create race. Under the hood, all five popovers (mention, slash, session, ask, and feedback) are now unified behind a shared `PopoverHost` that owns a single open popover and enforces mutual exclusion automatically, eliminating the stacking-popover bug class and manual cross-close bookkeeping. Finally, the assistant's `ask_user` prompts now surface decision criteria and priorities rather than pre-baked outcomes, so choices better reflect your own preferences.\n\n**Full Changelog**: https://github.com/iuga/obsidian-porygon/compare/0.10.0...0.11.0"
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2026-06-02T12:17:11Z",
+   "prerelease": false,
+   "notes": "### Features\n*   **UI/UX**: Updated the composer input placeholder message in `src/view.ts` to improve clarity and user guidance: `\"How can I help you today? • / for commands • @ for mentions\"`.\n*   `feat(settings):` Added support for \"graded thinking effort with capability gating\" in settings.\n\n### Fixes\n*   **`feat(composer):`** Fixed the mention popover to close correctly when clicking outside the component.\n*   **`style(popover):`** Applied an accent border style on filter input when it gains focus."
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-06-01T13:06:17Z",
+   "prerelease": false,
+   "notes": "### Refactors\n- **Split agent module and decoupled from Ollama** via a provider registry, enabling support for additional model providers.\n\n### Fixes\n- **Composer:** Close the mention popover when clicking outside (composer loses focus).\n- **Composer:** Show the accent shadow only on focus.\n\n### Chores\n- Added pre-commit hooks to run lint and build before each commit, preventing CI/CD failures."
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-05-29T12:50:20Z",
+   "prerelease": false,
+   "notes": "When the user sends a message, the chat must smooth-scroll so the new user message sits at the very top of the chat container, with mentions + user message + thinking + tools + answer visible below it; the thinking block is just an inline (non-scrolling) collapsible component that expands freely as part of the message; if the streamed reply grows beyond the viewport the scroll naturally bottom-follows the new content with no empty space below; any explicit user scroll input cancels the auto-scroll and hands control fully back to the user.\n\nThe chat view must keep the UI responsive while the agent streams a reply, even on long threads: streamed content and thinking tokens have to render into the active bubble as markdown in real time, without ever re-rendering past messages, with live markdown updates coalesced per animation frame and serialized so the async `MarkdownRenderer.render` never races on the same target. \n\nThe \"Thinking...\" placeholder must appear immediately when the user sends, without waiting on the Ollama health check, and historical thinking bubbles must not pay markdown-render cost while collapsed. \n\nThe LangChain agent must be built once for the plugin lifetime (with per-turn system prompt injected dynamically) and rebuilt only when the user changes the Ollama host, chat model, or thinking setting, while preserving existing per-conversation checkpointing.\n\nWhen the thinking block was taller than the viewport, collapsing it on first answer delta shrank the message and left the streaming answer above the viewport. Re-pin the user message to the top so the answer fills the freed space below.\n\nPinned `uuid` to `^11.1.1` via npm `overrides` to remediate GHSA-w5hq-g745-h8pq (silent out-of-bounds writes in `v3`/`v5`/`v6`), since `@langchain/langgraph`, `langgraph-checkpoint`, and `langgraph-sdk` still pull vulnerable `uuid` versions transitively and no patched upstream release is available yet."
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-05-26T19:03:29Z",
+   "prerelease": false,
+   "notes": "Each onboarding step now shows a muted inline hint under the question (default URL for the host step, `ollama run` commands for the chat and embedding steps), and going back to a completed step re-shows its question instead of the saved value so the guidance stays visible. A new fourth step, **Experience**, exposes a single dropdown that derives `ollamaThinking`, `showToolUsage`, and `yolo` from a preset — Minimal, Balanced, Verbose (default), or YOLO — persisted in a new `experience` setting, and the default embedding model is now `qwen3-embedding`. Two bugs are also fixed: `RagIndexer` and `RagSemanticSearchService` compared settings against the same live reference and never detected post-onboarding changes, so the index never ran (they now snapshot the watched fields and short-circuit when no embedding model is set); and `save_memory` rejected `id: null` because its schema only allowed `string | undefined`, which now accepts `null` and treats it as \"append a new memory.\""
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-05-26T17:46:45Z",
+   "prerelease": false,
+   "notes": "Porygon now remembers things about you across sessions through a file-backed long-term memory stored in plugin settings. Entries live in a user-editable **Memories** textarea wrapped in `<memories>` tags, sorted by importance (high, medium, low) and recency, and the block is injected into the system prompt every turn (capped at the top 50 entries, with a note when older entries are skipped). A `save_memory` agent tool appends, replaces, or deletes entries by id; saves are silent. Timestamps are stored in UTC and the system prompt also exposes a `<context>` block with local datetime, UTC datetime, IANA timezone, and operating system. Memories are sanitized on every save and load so malformed lines never reach disk, and the textarea persists through Obsidian's debouncer to coalesce keystrokes. The chat and embedding model fields in settings are now dropdowns populated from the live Ollama model list, refreshed when the host changes and matching the onboarding UX. The legacy `current_timestamp` tool is removed since the same information now lives in the context block."
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2026-05-22T13:34:45Z",
+   "prerelease": false,
+   "notes": "## QoL improvements\nPorygon's chat now communicates its state more honestly. While the agent is working, a subtle loading indicator at the top of the panel makes it clear whether it's your turn or Porygon's. The placeholder bubble shown right after you hit send is renamed from `Thinking...` to `Connecting...`, since the agent hasn't actually started thinking yet. The tool-usage panel is leaner too: each entry now shows just the intent, dropping the redundant tool name so the list reads like a clean activity log."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-05-21T17:07:04Z",
+   "prerelease": false,
+   "notes": "Porygon can now pause mid-task and ask you a focused question when it genuinely needs your input, instead of guessing or producing a half-relevant answer. A small popover appears in the chat composer with the question and 2–4 short options; you can click an option, pick one with number keys or arrow keys plus Enter, type a free-form reply, or press Escape to let Porygon continue on its own. Once you answer, Porygon resumes exactly where it left off.\n\nThe same pause-and-ask flow also gates destructive vault actions: creating a folder, creating or editing a note, and renaming or moving files now prompt for **Approve** or **Deny**, and you can type a short free-form reason to deny with feedback so Porygon adjusts its next step. A new **YOLO mode** setting auto-approves these prompts when you want Porygon to move without interruptions, and the setting is read live so you can toggle it mid-conversation.\n\nThe `list` tool now returns folders alongside notes, so Porygon can find and act on folders by name. The selected option in the prompt uses your theme's accent color for clear contrast on both light and dark themes."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-05-20T20:12:45Z",
+   "prerelease": false,
+   "notes": "Porygon now uses a LangGraph `MemorySaver` checkpointer keyed by a per-session UUID so the agent remembers prior turns within a session without resending full history each call. Saved sessions store their metadata as Obsidian-native YAML frontmatter (`id`, `title`, and a flat `mentions:` list of vault paths) instead of a custom comment block, making it queryable through the Properties panel, Dataview, and Bases; on load, mentioned notes and folders are auto-resolved from their paths and re-injected as file context. **Breaking change:** session files saved before 0.5.0 (custom `%%porygon:metadata%%` blocks and timestamp-based filenames) are no longer readable — start fresh or migrate manually."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-05-19T16:48:16Z",
+   "prerelease": false,
+   "notes": "Porygon introduces a skills system that lets the agent extend its capabilities through Markdown files with YAML frontmatter (`name`, `description`) stored under `porygon/skills/` in the vault. Bundled skills shipped with the plugin are copied into the vault on first launch, parsed once at startup via a new `SkillsService` (after `onLayoutReady` so the vault is fully scanned) and cached, refreshing only when vault create/modify/delete/rename events touch the skills folder. The list is injected into the system prompt as an `<available_skills>` block, and a new `load_skill` agent tool reads the full skill body (without frontmatter) on demand using the exact location advertised in that block."
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-05-19T13:13:34Z",
+   "prerelease": false,
+   "notes": "Porygon adds four vault-aware agent tools: `create_folder` for creating folders with Obsidian `Vault.createFolder`, `copy` for duplicating files or folders with `Vault.copy`, `active_file` for resolving the currently focused Obsidian file when users refer to “this note,” and `backlinks` for listing notes that link to a target note from Obsidian `MetadataCache.resolvedLinks`. These tools extend the assistant from note search/editing into vault organization and graph-aware navigation while preserving exact path validation, no filename guessing, and JSON tool results for transparent agent behavior."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-05-19T11:58:24Z",
+   "prerelease": false,
+   "notes": "Porygon fixes a startup double-counting bug in the semantic index, prevents re-embedding of unchanged notes on launch and on stray re-enqueues, and makes the settings status row always reflect the real number of indexed and total notes."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-05-18T16:19:58Z",
+   "prerelease": false,
+   "notes": "## v0.3.0: Local semantic search over the vault\nPorygon adds a local RAG foundation for semantic vault search using the same Ollama provider as chat: Markdown notes are chunked with LangChain text splitters, embedded with the configured Ollama embeddings model, and persisted in an IndexedDB-backed index under `src/rag/*`. The index is maintained in the background through startup reconciliation and Obsidian vault create/modify/delete/rename events, supports ignored-path settings and model/host freshness checks, exposes index status in settings, and adds a `semantic_search` agent tool that returns matching note paths, wikilinks, scores, and snippets for contextual note discovery while keeping existing exact `list`, `search`, and `view` tools as fallbacks."
+  },
+  {
+   "tag": "0.2.9",
+   "name": "0.2.9",
+   "publishedAt": "2026-05-14T13:05:10Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.8",
+   "name": "0.2.8",
+   "publishedAt": "2026-05-13T17:46:32Z",
+   "prerelease": false,
+   "notes": "Polishing the linting and release process to be approved by the Obsidian team"
+  },
+  {
+   "tag": "0.2.7",
+   "name": "0.2.7",
+   "publishedAt": "2026-05-13T14:02:22Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.6",
+   "name": "0.2.6",
+   "publishedAt": "2026-05-13T13:30:38Z",
+   "prerelease": false,
+   "notes": "`0.2.6` improved responsiveness by immediately showing a `Thinking...` Porygon answer bubble until the first streamed token, reasoning delta, or tool intent arrives; added a centered deterministic daily empty-chat quote and a clearer composer placeholder for `/` commands and `@` mentions; introduced a safe `rename(intent, source_path, destination_path)` agent tool that uses Obsidian `FileManager.renameFile` and documents its privacy impact; and addressed Obsidian community plugin publishing feedback by removing interval-based Ollama polling, using event-based health checks, replacing newer APIs that exceeded `minAppVersion`, fixing UI construction warnings, and adding an attested GitHub Actions release workflow for `main.js`, `manifest.json`, and `styles.css`."
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2026-05-11T14:41:31Z",
+   "prerelease": false,
+   "notes": "Linting the code to be approved by Obsidian"
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-05-08T19:09:22Z",
+   "prerelease": false,
+   "notes": "This release improves Porygon’s context and command workflow with a redesigned mention popup that supports filtering, keyboard navigation, icons, active-note mentions, folder mentions, and direct child Markdown file attachment for folder context. It also adds slash commands with a searchable popup, including `/new` for starting a new conversation with an optional save prompt and `/save` for writing the current visible conversation to `porygon/conversation_{timestamp}.md`. Bug fixes include using the first message timestamp instead of message text for saved conversation filenames, overwriting saved conversations on repeated saves to match the current UI state, and improving mention chip layout so chips render horizontally, wrap cleanly, and use smaller text."
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-05-08T13:11:25Z",
+   "prerelease": false,
+   "notes": "- Marks Porygon as desktop-only to better reflect current dependency support.\n- Improves release guideline alignment by removing production console logging from the edit tool.\n- Updates warning and onboarding hint styles to use Obsidian theme variables instead of hardcoded colors.\n- Makes thinking and tool-usage sections use Obsidian’s small UI font size while keeping chat message text unchanged.\n- Fixes the view close lifecycle method to satisfy TypeScript without an unnecessary `async`.\n- Polishes the plugin description and bumps release metadata to `0.2.3`."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-05-07T20:10:36Z",
+   "prerelease": false,
+   "notes": "Manifest and package.json version management to add the plugin in the registry"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-05-07T19:51:16Z",
+   "prerelease": false,
+   "notes": "Porygon is a privacy-first Obsidian chat plugin powered by local Ollama models, with guided setup, streamed Markdown responses, selectable chat content, optional thinking output, and explicit note mentions for grounded context. This release adds a LangGraph/LangChain agent architecture, vault-aware tools for listing, searching, viewing, and safely editing notes, transparent tool usage reporting, split system/personal prompts stored as readable Markdown, a larger personal prompt editor, improved stability, lint-clean builds, and a complete product rename from The Obsidian Assistant to Porygon."
+  }
+ ]
+}

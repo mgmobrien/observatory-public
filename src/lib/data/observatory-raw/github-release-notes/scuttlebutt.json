@@ -1,0 +1,57 @@
+{
+ "repo": "qkm2000/Scuttlebutt",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:32:40Z",
+ "obsidianUpdated": 1788948350000,
+ "releases": [
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0 - Safe Harbor",
+   "publishedAt": "2026-09-09T10:05:50Z",
+   "prerelease": false,
+   "notes": "Safe harbor: everything secured and stowed. This release stores your API keys in the OS keychain, reorganizes settings into tabs, and adds a few conveniences.\n\n## Added\n- Tabbed settings (General, Transcription, Summary, Capture, Output) that switch instantly.\n- Configurable token budgets: set the summary length limit and the per-level reasoning headroom that used to be fixed. Tucked into an advanced section, collapsed by default.\n- Note filename template with {{date}} and {{title}} tokens, plus a live preview.\n- Built-in update check: once a day Scuttlebutt checks GitHub for a newer release and, if there is one, shows a notice with a jump to Community plugins. The new General tab shows your version and a toggle to turn checks off.\n- A reset-to-default button on every free-text and numeric setting.\n\n## Changed\n- Default transcription language is now \"auto\" (the server detects the spoken language).\n- Bumped the CI and release GitHub Actions off the deprecated Node 20 runtime.\n\n## Security\n- API keys are now stored in Obsidian's secret storage, backed by your operating system's keychain, instead of the plugin's data.json. Any key saved by an earlier version is migrated automatically on first launch and removed from data.json.\n\n## Fixed\n- Settings dropdowns keep a consistent width instead of resizing to the selected option.\n\nRequires Obsidian 1.13.0 or newer."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1 - Careened",
+   "publishedAt": "2026-09-09T05:37:30Z",
+   "prerelease": false,
+   "notes": "A standards and polish release: the settings tab now uses Obsidian's declarative settings API (so every setting is searchable), the full plugin-review checklist is cleared, and a streaming-related flicker is fixed.\n\n## Changed\n\n- **Declarative settings.** The settings tab now uses Obsidian's declarative settings API (1.13+), so every setting is indexed by Obsidian's settings search, and the four sections (Transcription, Summary, Capture, Output) are navigable pages. Recording, transcription, and summarizing are unchanged.\n- Raised the minimum Obsidian version to 1.13.0, required by the declarative settings and sidebar reveal APIs. Users on older Obsidian continue to receive 1.1.0.\n- Releases now run ESLint (Obsidian's plugin-review ruleset) in CI, and a new CI workflow lints, typechecks, and tests on every push and pull request, so review issues are caught before a release is cut.\n\n## Fixed\n\n- Switching to the Transcript or Memo tab while a summary was streaming made the whole sidebar flicker (it re-rendered on every token). Streaming now updates in place only on the Summary tab.\n- Cleared every Obsidian plugin-review finding, with no change in behavior: CSS classes instead of inline element styles, no APIs newer than the declared minimum version, tighter types around network and JSON data, tidied redundant regex escapes, and explicit handling of intentionally un-awaited promises."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0 - Squared Away",
+   "publishedAt": "2026-09-09T02:51:49Z",
+   "prerelease": false,
+   "notes": "Pause and resume recordings, plus a broad hardening and polish pass: safer transcribe/summarize behavior, a tabbed settings page, and a fully modularized codebase.\n\n## Added\n\n- **Pause and resume a recording.** A split control in the sidebar (Pause/Resume and Stop) and a \"Pause / resume recording\" command (bindable to a hotkey) let you pause an in-progress recording and pick it back up later. The audio is captured as one continuous file and transcribed as a single clip.\n\n## Improved\n\n- **Tabbed settings.** The settings page is now split into Transcription, Summary, Capture, and Output tabs, so it is far easier to scan than one long scroll.\n- **Summary language** has a reset-to-English button and a note that language support depends on your LLM backend (English is recommended for the most reliable results).\n- A warning now appears if you set a request timeout below 20 seconds, and a corrupt or blank timeout falls back to a safe default instead of failing instantly.\n\n## Fixed\n\n- Recording duration (timer, status bar, and saved filename) now excludes paused time, so it reflects the actual recorded audio length.\n- Saving is blocked while a transcription or summary is still running, so a partial summary can no longer be saved as a finished note.\n- \"New\" during a running job now asks for confirmation and cancels the job cleanly instead of silently discarding it.\n- Cancelling a job and immediately starting another no longer shows a phantom error or breaks the new job's Cancel button.\n- Starting a recording twice in quick succession no longer leaves the microphone captured in the background.\n- \"Save again\" now offers to replace the existing note in place instead of always creating a numbered copy.\n- Frontmatter values containing backslashes are escaped correctly, so notes with such titles or participants stay valid.\n- A slow but healthy streaming summary is no longer cut off by the request timeout; only a genuine stall (no output for the timeout window) times out.\n- Editing settings no longer rebuilds the sidebar and its audio player on every keystroke.\n\n## Under the hood\n\n- Releases are now built and published by GitHub Actions with build provenance attestations for main.js, manifest.json, and styles.css, so you can verify the assets were built from this repository.\n- Added a strict TypeScript typecheck to the build and pinned the Obsidian API version for reproducible builds.\n- Split the single large source file into focused modules (types, recorder, ai, modals, view, settings-tab) with no change in behavior.\n- Added a Data and privacy section to the README covering what the plugin accesses locally and what it sends to your configured servers."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4 - Loose Lips",
+   "publishedAt": "2026-09-07T10:15:08Z",
+   "prerelease": false,
+   "notes": "## Loose Lips\n\n### Added\n- **Streaming summaries**: the summary now streams in token by token instead of appearing all at once, so there's far less waiting on slower local models. Toggle it globally (Settings → Summary, on by default) or per recording. Falls back to a single request automatically on servers that can't stream.\n- **Model thinking, shown separately**: for reasoning models (e.g. Qwen3), the `<think>` reasoning is captured and shown in a collapsible \"Model thinking\" section under the summary. Hidden by default, streamed live when enabled, and never written into the saved note.\n- **Reasoning effort**: a new setting (Off / Low / Medium / High / Extra high / Max), also available per recording. \"Off\" disables thinking; higher levels enable it and reserve token headroom so the reasoning never crowds out the answer.\n- **Regenerate title or tags on their own**: small refresh buttons beside the Title and Tags fields re-run just that piece.\n- **Run options**: the per-recording controls (Identify speakers, Thinking, Stream summary) now live in one collapsible section in the sidebar. They seed from your settings and stick until you press \"New\".\n\n### Changed\n- Default request timeouts are now 300s for both Transcription and Summary.\n- Dropdowns are a consistent width that no longer resizes with the selected option, and shrink to fit a narrow pane instead of squishing labels.\n- Your selected input devices are cached, so they show immediately after a reload without re-detecting.\n\n### Fixed\n- **Thinking models no longer return a blank summary, title, and tags.** Models like Qwen3 spent the whole token budget on `<think>` and returned nothing; their reasoning is now handled and given its own headroom."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3 - All Hands",
+   "publishedAt": "2026-08-12T07:36:31Z",
+   "prerelease": false,
+   "notes": "## All Hands\n\n### Added\n- **Mix in system audio** — a new \"System audio device\" picker records a loopback input (e.g. BlackHole on macOS) alongside the mic, mixed into one track. Screen-share capture remains as an alternative.\n- **Cancel a running job** — transcription and summarization can be cancelled mid-flight from a button beside the progress bar; your audio and existing work are kept.\n- **Configurable request timeouts** per server (Transcription, Summary), where `0` = wait indefinitely, each with a reset-to-default button.\n- **Per-recording \"Identify speakers\"** toggle in the sidebar, seeded from the global default.\n\n### Fixed\n- Tag/participant inputs keep focus after pressing Enter.\n- Settings reset buttons and \"Detect input devices\" no longer scroll the page to the top.\n- Device/model dropdowns no longer stretch the settings row."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2 - Roll Call",
+   "publishedAt": "2026-07-27T08:13:30Z",
+   "prerelease": false,
+   "notes": "All about knowing who's aboard the conversation.\n\n### New\n- **Speaker identification (diarization).** Flip on **Identify speakers** (Settings → Transcription, off by default). With a diarizing endpoint, your transcript splits into `Speaker 1:` / `Speaker 2:` turns. If the endpoint can't diarize, it falls back to a flat transcript and tells you why — nothing breaks.\n- **Reset-to-default buttons** on the Transcription and Summary endpoint URLs — one click to restore the default.\n\n### Notes\n- Diarization needs an endpoint that supports it (e.g. a self-hosted WhisperX server). Plain Whisper/vLLM keep working exactly as before."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1 - Maiden Voyage",
+   "publishedAt": "2026-07-24T10:15:49Z",
+   "prerelease": false,
+   "notes": "Scuttlebutt — record, transcribe, and summarize meetings right in your Obsidian sidebar. Local-first: everything runs against your own Whisper/vLLM + LLM endpoints. No cloud, no accounts. Inspired by anarlog.\n\n**Highlights**\n- Sidebar workflow: record (or import) → transcribe → auto-summarize → review Summary / Transcript / Memo → save one tidy note\n- Two configurable OpenAI-compatible endpoints (transcription + summary), each with a connection test and model dropdown\n- LLM-generated title and tags that reuse your existing vault tags first\n- In-sidebar audio player, re-transcribe, context-file picker, participant chips\n- Notes: an overview + `##` sections, with \"date created\" / tags / participants frontmatter, a collapsible transcript & memo, and a configurable date format\n\nRequires Obsidian 1.4.0+. Desktop only."
+  }
+ ]
+}

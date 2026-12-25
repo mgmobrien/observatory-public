@@ -1,0 +1,267 @@
+{
+ "repo": "gibsonchan-5/fleur-annotation",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797669895000,
+ "releases": [
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2026-12-19T08:44:55Z",
+   "prerelease": false,
+   "notes": "## 1.5.2\n\n### 修复\n- **移动端 AI 请求无法连接**：移动端 WebView 的原生 `fetch` 可能被同源策略/网络栈拦截，现增加 Obsidian `requestUrl` 兜底通道：\n  - 原生 `fetch` 失败（包括移动端伪装成 `AbortError` 的失败）或无法读取流式响应时，自动改用 `requestUrl` 非流式请求并解析正文；\n  - 桌面端原生 `fetch` 成功时仍保持逐字流式输出，行为不变。\n- **「测试连接」改用 `requestUrl`**：走宿主网络栈，移动端不再显示笼统的「网络错误」；失败时通过 Notice 显示真实 HTTP 状态码与服务端错误信息（例如 `401 invalid_api_key`），便于区分网络、密钥区域或模型问题。\n- **API Key 归一化**：录入与出网前自动去除首尾空格/换行（移动端剪切板粘贴常见），避免非法 `Authorization` 头；未配置 Key 时给出明确提示（说明系统钥匙串不会跨设备同步）。\n\n### 其他\n- 新增 `ai-mobile-transport` 15 项回归测试；版本号统一为 `1.5.2`。\n- 无新增网络目的地，无遥测；API Key 仍只发往用户配置并校验通过的 Base URL。"
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-12-19T07:57:49Z",
+   "prerelease": false,
+   "notes": "## 1.5.1\n\n### 改进\n- **移动端选区工具条改为贴近选中文本显示**：此前工具条固定从屏幕底部居中弹出，现在改为按选区位置就近悬浮。\n  - 优先出现在选中文本**下方**（避开多数手机系统浮在选区上方的原生选区菜单）；\n  - 下方空间不足时自动翻到选区**上方**；\n  - 左右按选区中心对齐并钳制在视口内，上下结合安全区（`--safe-area-inset-top/bottom`）钳制；\n  - 拖动选区手柄改变选区时同步更新落位；\n  - 拿不到选区几何信息时回退到底部居中兜底。\n\n### 版本\n- 版本号统一为 `1.5.1`（manifest / package / versions）；无新增网络请求、无遥测。"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-12-19T07:22:18Z",
+   "prerelease": false,
+   "notes": "## 1.5.0\n\n### 新增\n- **移动端批注侧边栏**：移动端新增右下角「批注」悬浮入口（带批注数角标），点按从右侧滑出批注抽屉；平板宽度封顶 400px 不遮满整屏，手机全宽；点按批注卡片定位原文时先收起抽屉；与桌面侧边栏共用同一套卡片渲染、原位编辑、AI 批注、删除与导出逻辑。\n- **移动端与桌面端批注同步**：新增独立「同步设置」分组。开启「移动端与桌面端批注同步」后，批注数据写入 Vault 内可见目录（默认 `FleurAnnotation/data`，可自定义），随 Obsidian Sync / iCloud / Remotely Save 等同步工具在桌面端与移动端之间流转；保存采用合并写（同 id 按修改时刻后写者胜、删除使用 30 天墓碑），两端同时改动不会互相覆盖丢数据。\n  - 开启即把本机存量批注并入同步目录，无需重启；关闭时把同步目录最新数据并回本机、Vault 内副本保留不动；修改同步目录立即合并迁移。\n  - 新增「立即同步」按钮与命令「立即同步批注（移动端 / 桌面端）」；同步副本变更、窗口重新聚焦或移动端切回前台时自动刷新侧边栏与气泡。\n- **AI 翻译 → AI 详解**：翻译结果新增「AI 详解」按钮，按原文语言（中/英）切换词汇、搭配与句法精讲提示词。\n\n### 修复\n- **批注单行契约**：批注内容中的换行与 `%%` 在落盘前统一归一，修复多行批注导致内联注释标记泄漏进正文、以及删除/更新匹配不上的问题。\n- **嵌套高亮**：修复整段高亮内新增字词高亮/批注导致外层高亮消失、气泡不出现的问题；删除整段高亮或字词批注时可正确拆段与复原。\n- **阅读模式同文本多处定位**：以选区所在渲染块文本为锚点换算 occurrence，修复导语与结尾段落近似时高亮写进错误段落的回归问题。\n- **重复文本删除定位**：修复同文本多处批注按 occurrence 删除时只删掉批注标记、残留高亮的问题。\n- 修复 AI 写入批注后气泡不出现、阅读模式建完标注选区残留致整段变灰等问题。\n\n### 安全与隐私\n- **Base URL 回环校验加固**：127/8 回环判定由前缀匹配改为严格 IPv4 匹配，拒绝 `127.0.0.1.evil.com` 这类伪装成回环段的外域走明文 HTTP。\n- **同步迁移路径校验**：同步 sidecar 的 `fileId` 与同步目录均做路径规范化与越界校验，拒绝 `..`、绝对路径与 `.obsidian` 配置目录。\n- **测试夹具全面脱敏**：全部测试夹具改为虚构占位文本，移除真实笔记内容、个人标记与设备型号；旧探针构建产物清理。\n- 无遥测、无远程代码、无自更新；API Key 默认存系统钥匙串并按主机绑定；所有外联仅在用户主动触发 AI 查词/翻译/批注时发生，已在 README 披露。"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-10-18T09:26:52Z",
+   "prerelease": false,
+   "notes": "## 1.4.0\n\n### 新增\n- **AI 写入批注保留原始 Markdown**：侧边栏卡片与气泡按 Markdown 渲染并限高滚动；手工编辑批注后回落为纯文本。\n- **「写入批注」按出现次序落点**：透传 occurrence，把 `==包裹==` 写到你当时所选的那一处，不再错配同文本的其它位置。\n- 新增阿里百炼 DeepSeek 预设；默认模型名改为 `deepseek-flash`（官方已停用旧名 `deepseek-chat` / `deepseek-reasoner`）。\n\n### 修复\n- **重开长笔记后批注气泡丢失**：注入调度由「尾随 debounce」改为「前沿节流 + 尾随补一次」。此前打开长笔记时阅读视图的连续 DOM 变更会把定时器无限顺延，导致高亮已渲染、气泡却始终不出现。\n- 阅读模式建完标注后整段变灰（现在会清掉浏览器原生选区）。\n- 批注标记边界导致的孤儿记录与重复记录。\n- 提供商下拉名称改写，避免被误读为「联合模型」。\n\n### 安全\n- **API Key 与主机绑定**：每个主机在钥匙串里各占一条。若同步进来的 `data.json` 指向一个你从未绑定过的主机，插件不会把已有密钥交给它，而是清空并要求重新输入；切回曾绑定的主机时密钥自动恢复。\n- **Base URL 出网前校验**：必须使用 HTTPS，明文 `http` 仅对本机回环地址放行（Ollama / LM Studio 等本地代理照常可用），并拒绝内嵌凭据与非 http(s) 协议。\n- **联网搜索按端点分流**：仅向确实支持的端点附加搜索字段（百炼 `enable_search`、智谱 `web_search`），DeepSeek 自有端点、OpenAI、Moonshot 不发额外字段。\n\n默认完全离线：不点 AI 就不有任何外发；词典查词只发被查的单词本身。无遥测、无远程代码加载、无自更新。"
+  },
+  {
+   "tag": "1.3.10",
+   "name": "1.3.10",
+   "publishedAt": "2026-10-10T06:05:40Z",
+   "prerelease": false,
+   "notes": "## 1.3.10\n\n### 修复\n- 图标构建改用 DOMParser + importNode,消除 CodeQL「Unsafe assignment to innerHTML」扫描告警(图标内容仍为硬编码常量,渲染结果与行为完全不变)"
+  },
+  {
+   "tag": "1.3.9",
+   "name": "1.3.9",
+   "publishedAt": "2026-10-10T05:12:57Z",
+   "prerelease": false,
+   "notes": "## 1.3.9\n\n### 修复\n- AI「写入批注」到已有高亮后,批注气泡不出现的问题(修复后即时补气泡,含 jsdom 探针回归)\n\n### 改进\n- 阅读模式右键菜单改为自绘菜单,补齐图标(高亮/划线/批注/复制/AI),适配明暗主题\n- 查词/翻译整合为智能入口:选中单词/短语(≤4 词)→「查词 + 详解」(FleurDict 或内置词典),选中句子→「AI 翻译」;移动端选词栏同步整合\n- 阅读助手视觉升级:统一 lucide 图标系统(发送/停止/复制/写入批注/记入笔记),加大关闭按钮点击区,修正停止图标基线偏移\n- README 补齐词典查词功能说明与出网点披露(有道词典 / Free Dictionary API)"
+  },
+  {
+   "tag": "1.3.8",
+   "name": "1.3.8",
+   "publishedAt": "2026-10-05T12:37:46Z",
+   "prerelease": false,
+   "notes": "- Fix reading-mode highlight/underline/comment failing (\"could not locate text\") when the frontmatter description duplicates the first paragraph: occurrence counting now skips the properties panel, with a clamp fallback so annotations always land on the correct body occurrence."
+  },
+  {
+   "tag": "1.3.7",
+   "name": "1.3.7",
+   "publishedAt": "2026-10-05T09:24:50Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- **Alibaba Qwen / DashScope provider**: the provider dropdown now offers 阿里 · 千问（通义千问 / 百炼）. Selecting it auto-fills the OpenAI-compatible Base URL (`https://dashscope.aliyuncs.com/compatible-mode/v1`) and the recommended model (`qwen-plus`), exactly like the other presets. The entry matches the one already used in FleurEpub and FleurDict.\n- **Optional web search (Qwen only)**: a new \"Web search\" toggle adds `enable_search` with the cheapest `turbo` strategy to AI requests, so time-sensitive questions (current affairs, recent events) are answered from live retrieval rather than the model's training cutoff. It only appears for Qwen, and the field is only sent when the provider is Qwen or the Base URL points at DashScope — other OpenAI-compatible endpoints reject unknown fields. Note that Alibaba bills an extra per-call search fee on top of tokens.\n- **Privacy disclosure in the README**: new bilingual sections state precisely which remote services are contacted, what text leaves the device (only the selected passage you ask about, never the whole note), where the API key lives (system keychain by default, `data.json` only if you opt in), and that there is no telemetry, remote code, ads or self-update.\n\nNothing about annotation storage or existing DeepSeek/OpenAI/Zhipu/Moonshot configurations changes; the web search toggle defaults to off."
+  },
+  {
+   "tag": "1.3.6",
+   "name": "1.3.6",
+   "publishedAt": "2026-09-29T03:43:05Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- **Escape-tolerant text matching**: highlights, underlines and comments now reliably locate their text in notes whose footers or symbols are written in escaped form (e.g. `\\[1\\]`), which previously caused the annotation to appear in the sidebar without rendering in the note body.\n- **Guarded silent failures**: when the selected text cannot be located in the source file, the plugin now shows a notice and skips creating the annotation, instead of storing an entry that never renders.\n- Added regression tests for the matching pipeline (occurrence handling, cross-line and escaped-text cases).\n\n**Full changelog**: https://github.com/gibsonchan-5/fleur-annotation/compare/1.3.5...1.3.6"
+  },
+  {
+   "tag": "1.3.5",
+   "name": "1.3.5",
+   "publishedAt": "2026-09-27T06:53:26Z",
+   "prerelease": false,
+   "notes": "## 改进\n- 同步数据目录对齐导出文件夹：批注数据默认存放于 `FleurAnnotation/data`（与导出的批注笔记共用同一文件夹，与 FleurEpub 目录结构同款），不再在库根目录单独建立「FleurAnnotation 数据」顶层文件夹。旧目录中的数据会在启动时自动并入新目录，迁移完成后自动清理，无需手动操作。\n- 移动端批注侧边栏现在会跟随当前笔记：切换笔记后自动刷新为新笔记的批注列表，标签页标题同步更新，不再停留在旧笔记。\n- 新增目录迁移与数据合并的安全保护：按批注 id 并集合并、损坏文件保守保留不删除，可重复执行。\n\n## 说明\n- 升级后首次启动会自动完成数据目录迁移，并弹出迁移结果提示。\n- 「跨设备同步批注数据」开关默认保持关闭，开启方式不变。\n\n---\n\n## Changes\n- The sync data directory now defaults to `FleurAnnotation/data` (shared with the export folder, same structure as FleurEpub) instead of a separate top-level folder. Existing data in the old directory is merged into the new location automatically on startup.\n- On mobile, the annotations sidebar now follows the active note and refreshes its list when you switch notes.\n- The migration merges by annotation id, keeps corrupted files untouched, and is safe to re-run."
+  },
+  {
+   "tag": "1.3.4",
+   "name": "FleurAnnotation 1.3.4",
+   "publishedAt": "2026-09-27T06:04:11Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Added\n- New command \"Sync diagnose (current note)\": a read-only report showing the active storage mode, the data directory, the expected sidecar paths for both storage modes, whether each file exists, live annotation and tombstone counts, and the total number of sidecar files under the sync directory (recursive).\n- The report opens in a modal with selectable, copyable plain text, so it can be pasted into an issue or a chat when troubleshooting cross-device annotation sync, where a missing sidecar file is by design indistinguishable from an empty one.\n\n### Notes\n- The command is read-only: no settings or data files are modified.\n- Behavior is identical on desktop and mobile.\n\n**Installation**: download `main.js`, `manifest.json` and `styles.css` into `.obsidian/plugins/fleur-annotation/`, then reload the plugin."
+  },
+  {
+   "tag": "1.3.3",
+   "name": "FleurAnnotation 1.3.3",
+   "publishedAt": "2026-09-27T02:51:42Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Fixed\n- Deleting an annotation in reading mode now refreshes the view: the reading-mode editor instance exists but is dormant, so writing to it changed the source without re-rendering, leaving the highlight visible on screen despite the deletion notice. Reading-mode deletion now goes through a file write plus a view-state reload that forces the reading view to re-render.\n- Live Preview and source mode keep the instant editor path; desktop behavior is unchanged there.\n\n**Installation**: download `main.js`, `manifest.json` and `styles.css` into `.obsidian/plugins/fleur-annotation/`, then reload the plugin."
+  },
+  {
+   "tag": "1.3.2",
+   "name": "FleurAnnotation 1.3.2",
+   "publishedAt": "2026-09-27T00:46:45Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Fixed\n- Clearing a highlight now removes its own markup: deletion resolves the exact occurrence instead of always unwrapping the first match, so the second highlight of identical text no longer stays behind while the wrong one is cleared.\n- Selections spanning paragraphs or inline markdown boundaries are wrapped as multiple ==segment== pairs at creation; the single-pair removal could never match them. Consecutive segment windows whose combined text equals the annotation are now unwrapped as a whole.\n- The mobile selection toolbar records the occurrence at snapshot time (while the selection is still alive) and passes it through creation, closing the create/delete positioning loop.\n- Annotation ids are stamped on marks in document order, pairing the k-th repeated text with its k-th annotation record.\n- The notice now states clearly when the document markup could not be located after the record was deleted.\n\n### Desktop\n- Deletion benefits from the same corrections; no other desktop behavior changes.\n\n**Installation**: download `main.js`, `manifest.json` and `styles.css` into `.obsidian/plugins/fleur-annotation/`, then reload the plugin."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "FleurAnnotation 1.3.1",
+   "publishedAt": "2026-09-26T14:39:40Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Mobile\n- Fixed action card buttons not responding to taps: the clear button and the expand/collapse toggle are now routed through the document capture click path, which is reliably delivered on touch screens. Target-level click listeners on the card were unreachable after synthetic touch events on mobile WebViews.\n- Outside-tap dismissal now uses pointerdown capture (fleurEpub semantics), fully decoupled from button handling.\n- Stale cards are cleared before opening to prevent double-card races.\n- Deletion failures are now surfaced via a notice for easier on-device diagnosis.\n- Added user-select: none and touch-action: manipulation to the card for touch reliability.\n\n### Desktop\n- No behavior change: all fixes are mobile-only.\n\n**Installation**: download `main.js`, `manifest.json` and `styles.css` into `.obsidian/plugins/fleur-annotation/`, then reload the plugin."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "FleurAnnotation 1.3.0",
+   "publishedAt": "2026-09-26T13:20:22Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Mobile\n- Added tap-to-clear: tapping a highlight, underline or annotation now opens a compact action card, aligned with the fleurEpub annotation sheet.\n- Plain highlights and underlines show a single clear button; annotations also show their comment text with expand/collapse for long content.\n- The action uses explicit per-type wording (clear highlight / clear underline / clear annotation) instead of erasing directly on tap, preventing accidental removals.\n- Tapping outside the card or pressing Escape closes it; deletion goes through the tombstone-aware sync pipeline, so removed annotations stay removed across devices.\n- Annotation ids are now stamped on all injected marks for instant tap resolution, with a text-matching fallback (including occurrence disambiguation) for freshly rendered content.\n\n### Desktop\n- No behavior change: the tap handling is mobile-only and all new styles are scoped to the mobile environment.\n\n**Installation**: download `main.js`, `manifest.json` and `styles.css` into `.obsidian/plugins/fleur-annotation/`, then reload the plugin."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "FleurAnnotation 1.2.1",
+   "publishedAt": "2026-09-26T12:24:12Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Sidebar\n- Fixed in-document order sorting: annotations in the same paragraph (identical line numbers, common in docx-converted Markdown) are now sorted by in-line character offset, so the sidebar order matches the reading flow.\n- File content is read through the vault cache; existing annotations require no migration.\n\n### Mobile\n- Custom context menus no longer appear on mobile devices (both the Live Preview editor menu and the reading-mode context menu), preventing stacked menu windows from covering the selection handles.\n- The bottom selection toolbar remains the single mobile entry point for highlight, comment, AI and translate actions.\n\nDesktop behavior is unchanged.\n\n**Installation**: download `main.js`, `manifest.json` and `styles.css` into `.obsidian/plugins/fleur-annotation/`, then reload the plugin."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-09-25T08:58:34Z",
+   "prerelease": false,
+   "notes": "New: mobile support and cross-device annotation sync.\n\n- Adds mobile-friendly UI following the Fleur product line conventions: a bottom selection toolbar (highlight, underline, comment, AI, translate) after text selection, and a bottom-sheet AI panel that expands between card and half-screen states.\n- Enlarges touch targets and adapts modals and the sidebar for small screens; desktop behavior is unchanged.\n- Adds optional cross-device sync of annotation data: annotations are stored inside the vault when enabled, so iCloud, Obsidian Sync and Remotely Save can carry them across devices.\n- Concurrent edits merge by annotation id and update time; deletions use tombstones so a delete on one device is not undone by a merge; corrupt data files are backed up instead of overwritten.\n- When sync mode is on, sidecar files mirror the note path in plain folder names instead of hashed names."
+  },
+  {
+   "tag": "1.1.10",
+   "name": "1.1.10",
+   "publishedAt": "2026-09-25T03:20:59Z",
+   "prerelease": false,
+   "notes": "Fix: annotations are now migrated automatically when a note is renamed or moved.\n\n- File and folder renames/moves now carry highlight, underline, comment and AI result data to the new path.\n- If annotations already exist at the destination, old and new data are merged by id without overwriting recent annotations.\n- Adds a notice and sidebar refresh after a successful migration."
+  },
+  {
+   "tag": "1.1.9",
+   "name": "1.1.9",
+   "publishedAt": "2026-09-22T10:21:49Z",
+   "prerelease": false,
+   "notes": "Make sidebar locate reliable in reading mode\n\n- Sidebar locate now considers visible views and annotated elements only, matching by annotation text with punctuation/quote normalization and graded fallbacks (exact, contains, prefix, similarity, block-level). Lazy-rendered previews previously left nothing to match.\n- Reading mode scrolls via a measured scroll container and a fraction-based jump instead of setEphemeralState, which triggered Obsidian's built-in block flash over the whole section.\n- The locate indicator is drawn as per-line rectangles in a fixed overlay instead of a CSS outline, so multi-line annotations get a proper box. Repeated reveals are debounced.\n- Sidebar: clicking the quote or comment area locates the annotation; expand/collapse moved to double click and a toggle button.\n- Editor mode resolves the target line within +-10 rows of the recorded line by text verification, tolerating edits made after annotation.\n- Restored the card color bar (hidden since 1.0.6 for review compliance) using a CSS variable instead of inline style assignment."
+  },
+  {
+   "tag": "1.1.8",
+   "name": "1.1.8",
+   "publishedAt": "2026-09-21T08:29:52Z",
+   "prerelease": false,
+   "notes": "Fix reading-mode annotations targeting the wrong occurrence and sidebar sorting\n\n- Sidebar now refreshes immediately when the annotation sort setting changes, and document-order sorting works for legacy annotations (line backfilled during migration).\n- Reading-mode highlight/underline/comment target the exact occurrence the user selected instead of the first match; sidebar line numbers stay consistent.\n- Selections crossing bold/strikethrough boundaries no longer produce unparseable **==...==** nesting."
+  },
+  {
+   "tag": "1.1.7",
+   "name": "1.1.7",
+   "publishedAt": "2026-09-20T05:37:06Z",
+   "prerelease": false,
+   "notes": "Fix: highlights, underlines and comment markers are no longer written into the YAML frontmatter. Clipped notes whose frontmatter description duplicates the lead paragraph caused the first-match search to wrap text inside the frontmatter, leaving the body text unhighlighted while the sidebar still recorded the annotation. Matching now skips the frontmatter region and targets the note body only."
+  },
+  {
+   "tag": "1.1.6",
+   "name": "FleurAnnotation 1.1.6",
+   "publishedAt": "2026-09-17T03:23:48Z",
+   "prerelease": false,
+   "notes": "## 中文说明\n\n**修复：设置页「导出文件夹」下拉现在会列出空文件夹。**\n\n- **问题**：旧实现是「从已加载条目的路径反推祖先目录」——先 `getAllLoadedFiles()` 取全部条目，再按 `/` 切分、只取前缀部分作为文件夹名。这意味着**一个文件夹只有在被某个条目路径引用时才会出现**，因此任何还没有内容的空文件夹都永远进不了下拉；用户新建一个文件夹后，在放入文件之前根本无法在设置里选中它。\n- **修复**：改为直接枚举 `vault.getAllFolders()`（`@since 1.6.6`，低于本插件的 `minAppVersion` 1.8.0），空文件夹与非空文件夹一视同仁。原有的 `FleurAnnotation` 预置项与「Vault 根目录」选项保持不变。\n- **实测对照**：在一个含 258 个文件夹（其中 27 个为空）的库中，旧实现只列出 231 项，漏掉的 27 个恰好等于全部空文件夹；新实现 258 项齐全。\n- **影响范围**：仅改动设置页的文件夹枚举逻辑，不涉及导出、标注、高亮、AI 解释等任何运行时行为；已保存的 `noteFolder` 取值与 `data.json` 均不受影响。\n- 同步 `package.json` / `package-lock.json` / `versions.json` 至 1.1.6。\n\n## English\n\n**Fix: the \"export folder\" dropdown in the settings tab now lists empty folders.**\n\n- **Problem**: the previous implementation derived folders from the paths of already-loaded entries — it called `getAllLoadedFiles()` and split each path on `/`, keeping only the ancestor prefixes as folder names. A folder could therefore appear only if its path was referenced by some entry, so **an empty folder could never show up**; a freshly created folder was unselectable until a file was placed inside it.\n- **Fix**: enumerate `vault.getAllFolders()` directly (`@since 1.6.6`, below this plugin's `minAppVersion` of 1.8.0), so empty and non-empty folders are treated alike. The pre-seeded `FleurAnnotation` entry and the \"Vault root\" option are unchanged.\n- **Measured**: in a vault with 258 folders (27 of them empty), the old implementation listed 231 — the 27 missing ones were exactly the empty set; the new one lists all 258.\n- **Scope**: the change is confined to folder enumeration in the settings tab. Export, annotation, highlight and AI behaviour are untouched, and the saved `noteFolder` value and `data.json` are unaffected.\n- Synced `package.json` / `package-lock.json` / `versions.json` to 1.1.6.\n\n## Assets\n\n`main.js` · `manifest.json` · `styles.css`"
+  },
+  {
+   "tag": "1.1.5",
+   "name": "FleurAnnotation 1.1.5",
+   "publishedAt": "2026-09-16T13:13:48Z",
+   "prerelease": false,
+   "notes": "## 中文说明\n\n**维护版本：`main.js` 与 `styles.css` 与 1.1.4 完全相同（逐字节一致），插件运行时行为无任何变化。** 本版只修正仓库内的发布工具链，正常使用无需升级。\n\n- **修复 `version-bump.mjs` 的硬编码兜底**：官方模板原本写 `process.env.npm_package_min_app_version || '1.0.0'`，而 `package.json` 并不存在该字段，导致执行 `npm version` 时会把 `versions.json` 写成 `\"新版本\": \"1.0.0\"`，把「最低 Obsidian 版本」记成 1.0.0。现改为以 `manifest.minAppVersion` 为准，取不到目标版本或最低版本时直接中止（退出码 1），不再静默写入错误值。\n- **写入格式保持一致**：脚本重写 `manifest.json` / `versions.json` 时补回结尾换行，与仓库既有格式（2 空格缩进 + 尾随换行）一致，避免无意义 diff。\n- **`.gitignore` 增加 `data.json`**：Obsidian 会把插件设置（含明文 AI API Key）写入该文件，禁止其进入仓库。\n- 同步 `package.json` / `package-lock.json` 版本号至 1.1.5。\n\n## English\n\n**Maintenance release — `main.js` and `styles.css` are byte-identical to 1.1.4, so there is no change in plugin behaviour.** This version only fixes the release tooling in the repository; no upgrade is required for normal use.\n\n- **Hardened `version-bump.mjs`**: the upstream template used `process.env.npm_package_min_app_version || '1.0.0'`, but `package.json` has no such field, so running `npm version` would record `\"<new version>\": \"1.0.0\"` in `versions.json` — a wrong minimum Obsidian version. It now falls back to `manifest.minAppVersion` and aborts with a non-zero exit code when the target or minimum version cannot be determined, instead of silently writing a bad value.\n- **Preserved file formatting**: the script now keeps the trailing newline when rewriting `manifest.json` / `versions.json`, matching the repository's existing 2-space indented, newline-terminated format.\n- **`.gitignore` now ignores `data.json`**: Obsidian stores plugin settings there, including plaintext AI API keys.\n- Synced `package.json` / `package-lock.json` to 1.1.5.\n\n## Assets\n\n`main.js` · `manifest.json` · `styles.css`"
+  },
+  {
+   "tag": "1.1.4",
+   "name": "FleurAnnotation 1.1.4",
+   "publishedAt": "2026-09-16T13:02:32Z",
+   "prerelease": false,
+   "notes": "## 1.1.4\n\n### 新功能\n\n- 🪟 **批注窗口可拖拽、宽度可调**：按住「添加批注」标题栏即可拖动窗口（首次拖动脱离居中定位，位置限制在窗口范围内）；右下角手柄可横向调整宽度（380px 起，最大至屏幕宽度 - 40px）。窗口高度固定，批注输入框自动填满剩余空间，内容多时在输入框内部滚动。\n- 🤖 **AI 解释 / 翻译结果可直接写入批注**：AI 回复的操作按钮新增「写入批注」，位于「复制」与「记入笔记」之间。回复内容按纯文本（剥离 Markdown）写入当前选中原文对应的批注：已有批注则更新，并同步替换文件中的 `%% … %%` 标记；没有对应批注则按现有「添加批注」逻辑新建 `==原文==%% 批注 %%`。\n\n### 修复\n\n- ⌨️ **修复中文输入法组词时输入框底色灰白闪烁**：根因在 Obsidian 核心 CSS——全局 `textarea:hover` 会切换背景底色，中文输入法首次进入组词状态时 Chromium 的 `:hover` 伪类短暂抖动，底色随之反复跳变。现在插件内所有输入框（批注弹窗、AI 面板、侧边栏批注编辑框、设置面板）在常态 / hover / active / focus 下均锁定背景与边框，且不再依赖主题的变量取值，换任何主题都不会再出现该闪烁。\n- 🎨 批注窗口输入框去掉边框过渡与聚焦光晕，输入观感更稳定。\n\n### 说明\n\n- 桌面端与移动端通用，升级后无需任何额外配置；重载插件或重启 Obsidian 即可生效。\n\n---\n\n## English\n\n### New\n\n- 🪟 **Draggable and resizable comment modal**: drag the modal by its title bar (it leaves the centered position on the first drag and stays inside the viewport), and adjust its width with the handle in the bottom-right corner (from 380px up to viewport width minus 40px). The height stays fixed and the textarea fills the remaining space, scrolling internally.\n- 🤖 **Write AI replies straight into an annotation**: every AI reply (explain and translate) now offers a \"write to annotation\" action between \"copy\" and \"save to note\". The reply is written as plain text into the annotation of the selected text — an existing annotation is updated and its `%% … %%` marker in the file is replaced, otherwise a new `==text==%% comment %%` annotation is created through the regular add-annotation path.\n\n### Fixes\n\n- ⌨️ **Fixed the grey/white background flicker while composing Chinese with an IME**: the root cause is Obsidian's core CSS rule that swaps the textarea background on `:hover`; when an IME starts a composition, Chromium briefly toggles `:hover`, so the background kept jumping between two colours. All plugin inputs (comment modal, AI panel, sidebar comment editor, settings) now lock their background and border across base, hover, active and focus states, and no longer depend on how a theme defines these variables, so the flicker is gone on every theme.\n- 🎨 Removed the border transition and the focus glow from the comment textarea for steadier typing.\n\n### Notes\n\n- Works on desktop and mobile with no extra configuration; reload the plugin or restart Obsidian to update."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "FleurAnnotation 1.1.3",
+   "publishedAt": "2026-09-12T12:23:12Z",
+   "prerelease": false,
+   "notes": "## 1.1.3\n\n### 新功能\n\n- 🔑 **密钥保存位置可切换**：设置面板新增「密钥保存位置」选项，可在 **系统钥匙串（推荐）** 与 **data.json（可随 vault 同步）** 之间切换\n- 🔁 切换时密钥自动搬迁，任意时刻只保存一份：切到 data.json 会先落盘再清除钥匙串条目；切回钥匙串会写入并回读校验通过后才抹掉明文\n- ⚠️ 选择 data.json 模式时设置页显示明文警告：密钥将以明文保存并随 vault 同步上传云端\n\n### 多设备使用说明\n\n- 🔒 **钥匙串模式下，密钥不随 Obsidian Sync / iCloud 等同步工具走**（密钥存于系统钥匙串与应用数据目录，均在 vault 之外）——换设备后需在设置中重新粘贴一次\n- 🔄 需要多设备共用密钥的用户，可在设置中切换为 data.json 模式，密钥将随 vault 同步（接受明文代价）\n- ℹ️ 密钥保护功能需要 **Obsidian 1.11.4 或更高版本**；更早版本的 Obsidian 将继续使用明文 data.json 存储，密钥不会丢失\n\n### 升级说明\n\n- 从旧版本升级**无需重新粘贴密钥**：data.json 中的明文密钥会在插件加载时自动迁入系统钥匙串\n- 升级后请重载插件或重启 Obsidian\n\n---\n\n## English\n\n### New\n\n- 🔑 **Switchable secret storage**: a new \"Secret storage location\" option in settings lets you choose between the **system keychain (recommended)** and **data.json (syncs with the vault)**\n- 🔁 The key migrates automatically on switch and only one copy exists at any time: switching to data.json writes the file first and then clears the keychain entry; switching back writes to the keychain, verifies by read-back, and only then blanks the plain-text field\n- ⚠️ data.json mode shows a warning in settings: the key is stored in plain text and will be uploaded to your sync cloud with the vault\n\n### Multi-device notes\n\n- 🔒 **In keychain mode the key does not travel with Obsidian Sync / iCloud** (it lives in the system keychain and the app data directory, outside the vault) — paste it once on each new device\n- 🔄 Users who need the key on multiple devices can switch to data.json mode so it syncs with the vault (accepting the plain-text tradeoff)\n- ℹ️ Keychain protection requires **Obsidian 1.11.4 or later**; older Obsidian versions keep using plain-text data.json storage and no key is lost\n\n### Upgrade notes\n\n- Upgrading from older versions requires **no re-pasting of keys**: plain-text keys in data.json migrate to the system keychain automatically on plugin load\n- Please reload the plugin or restart Obsidian after upgrading"
+  },
+  {
+   "tag": "1.1.2",
+   "name": "v1.1.2 — Locate Annotations from Sidebar",
+   "publishedAt": "2026-09-08T08:28:24Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Locate annotations from the sidebar (aligned with FleurPDF)\n- New **pin button** on each sidebar card (\"Locate in source\"), plus click-anywhere-on-card to jump\n- Scrolls the source view smoothly so the annotation sits in the center, then flashes it twice with an accent outline that does not cover the original highlight color or underline style\n- Three-step locating strategy:\n  1. Exact match by `data-fleur-annotation` attribute (annotations with a comment bubble)\n  2. Text match against rendered `mark` / `.cm-highlight` / `u` elements — works in both Reading mode and Live Preview\n  3. Falls back to the recorded line number with `setCursor` + `scrollIntoView` in source mode\n- Shows a notice if the annotation cannot be found in the source file\n- Inline comment editor and \"add comment\" hint no longer bubble clicks to the card, so typing in the editor never triggers an accidental jump"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "v1.1.1 — Export Styling Alignment & Copy in Reading Mode",
+   "publishedAt": "2026-09-07T05:48:04Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Export formatting aligned with FleurPDF\n- Highlights are now exported as inline HTML with their original background color: `<span style=\"background-color:…;color:…;padding:0 2px;border-radius:2px\">`\n- Underlines keep their original color and line style: `<span style=\"text-decoration:underline;text-decoration-color:…;text-decoration-style:…\">`\n- Text color is picked automatically for contrast against the highlight color, so light highlights stay readable\n- Line styles `solid` / `dashed` / `dotted` / `wavy` are exported as-is\n- Color falls back to the plugin default, then to #FFD43B (highlight) / #E8590C (underline)\n- Existing export structure (frontmatter tags, callout metadata, highlight / underline / comment groups, timestamps) is unchanged\n\n### Copy in Reading Mode context menu\n- Added a **Copy** item at the top of the reading-mode right-click menu (the custom menu replaces the native one, so the native Copy was previously unavailable)\n- Uses the Clipboard API with an `execCommand` fallback, and shows a confirmation notice\n- Fixed a stale-selection issue: the cached selection is now cleared when the selection is dismissed, so the menu always acts on the current selection\n\n### Notes\n- Both changes are visual / interaction only; no data migration is required."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "v1.1.0 — AI Prompt Presets & Annotation Length Limit",
+   "publishedAt": "2026-09-06T05:00:06Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### AI Prompt Presets (7 built-in + 3 custom)\n- **Default** — general reading assistant (same as previous default system prompt)\n- **Encyclopedia** — explains concepts: what / origin / why it matters\n- **English Reading** — vocabulary, grammar & sentence analysis\n- **Classical Chinese** — glosses, syntax and cultural background for classical texts\n- **Academic Literature** — thesis, methodology, evidence & limitations\n- **STEM Assistant** — for math / physics / chemistry / biology: concepts → formulas → derivation → applicability\n- **Humanities Assistant** — philosophy / history / literature / social science: concepts → context → schools of thought\n- **Custom 1 / 2 / 3** — three user-defined prompt slots (empty slots fall back to Default)\n\n### Sidebar Annotation Length Limit\n- New slider (100–600, default 250) controlling the max length of AI-generated annotations in the sidebar\n- Longer source texts automatically relax the limit (capped at 600)\n- **Ask-AI conversations in the note body are NOT limited**\n- Custom prompts that already specify a length are respected (no double constraint)\n\n### Settings UI\n- Prompt-mode dropdown with live preview and \"edit as custom\" action, aligned with FleurPDF\n- Legacy systemPrompt settings are automatically migrated to Custom 1"
+  },
+  {
+   "tag": "1.0.9",
+   "name": "v1.0.9 — AI Prompt Presets & Annotation Length Limit",
+   "publishedAt": "2026-09-06T04:51:50Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### AI Prompt Presets (7 built-in + 3 custom)\n- **Default** — general reading assistant (same as previous default system prompt)\n- **Encyclopedia** — explains concepts: what / origin / why it matters\n- **English Reading** — vocabulary, grammar & sentence analysis\n- **Classical Chinese** — glosses, syntax and cultural background for classical texts\n- **Academic Literature** — thesis, methodology, evidence & limitations\n- **STEM Assistant** — for math / physics / chemistry / biology: concepts → formulas → derivation → applicability\n- **Humanities Assistant** — philosophy / history / literature / social science: concepts → context → schools of thought\n- **Custom 1 / 2 / 3** — three user-defined prompt slots (empty slots fall back to Default)\n\n### Sidebar Annotation Length Limit\n- New slider (100–600, default 250) controlling the max length of AI-generated annotations in the sidebar\n- Longer source texts automatically relax the limit (capped at 600)\n- **Ask-AI conversations in the note body are NOT limited**\n- Custom prompts that already specify a length are respected (no double constraint)\n\n### Settings UI\n- Prompt-mode dropdown with live preview and \"edit as custom\" action, aligned with FleurPDF\n- Legacy systemPrompt settings are automatically migrated to Custom 1"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "v1.0.8",
+   "publishedAt": "2026-09-02T06:07:36Z",
+   "prerelease": false,
+   "notes": "## v1.0.8\n\n- 仅版本号升级（社区审核后台提示 1.0.7 已扫描过，升 1.0.8 重新触发扫描）\n- 无功能性改动"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "v1.0.7",
+   "publishedAt": "2026-09-02T04:10:24Z",
+   "prerelease": false,
+   "notes": "## v1.0.7 更新\n\n- **修复**：侧边栏窗口缩小时，顶部批注栏与内容卡片视觉重叠；改为 sticky 置顶，独立背景与边界。\n- **排序**：批注默认按笔记上下文（行号）顺序排列，而非时间顺序；旧设置自动迁移。\n- **合规**：补齐 versions.json 中 1.0.5 / 1.0.6 的 minAppVersion 映射，符合社区审核要求。"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-09-01T03:59:41Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Export redesign\n- **New export format**: Callout-based layout with metadata card (source wikilink, export time, annotation counts), numbered quote blocks, nested comment quotes — clean Linear/Notion style\n- **Removed duplicate H1**: Export file now uses only the filename-rendered title\n- **Filename prefix**: `批注 · {original-name}.md` instead of `{original-name}-批注.md`\n- **Auto frontmatter tags**: Configurable export tags (default `fleur-annotation, 批注导出`), plus `source` and `exported` properties\n- **Export reliability**: Overwrites existing files via `vault.modify()` instead of silently failing; success/failure notifications\n\n### Sidebar improvements\n- **Annotation sorting**: Default by document order (line number); switchable to time order in settings\n- **Line number tracking**: `line` field now written for highlight/underline/comment annotations\n- **No category grouping**: Annotations listed flat with type icons only (highlight/underline/comment), avoiding ambiguous semantics for highlighted text with AI comments\n- **Restored AI comment button** on annotation cards\n\n### Community review compliance\n- **Masked API key input**: API key field now uses `type='password'` input"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-08-29T05:01:05Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- **Tooltip expand/collapse**: Long annotation tooltips (120+ chars) now show truncated text with '展开全文 ›' hint; click to expand full text, click again to collapse\n- **Tooltip hover delay**: Tooltip now stays visible for 600ms after mouse leaves the bubble icon, giving users time to interact with the expand hint\n- **Sidebar inline edit**: Double-click or click edit icon to edit comments in-place with textarea; Enter to save, Shift+Enter for newline, Esc to cancel\n- **Fix no-static-styles-assignment**: Replaced all `.style.display = ...` with Obsidian's `setCssStyles()` API to pass community review"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-08-28T15:20:42Z",
+   "prerelease": false,
+   "notes": "Fix remaining no-static-styles-assignment errors: replace all .style. assignments with setCssStyles or CSS class toggles."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-08-28T15:03:30Z",
+   "prerelease": false,
+   "notes": "## 修复内容\n\n### 移除所有 innerHTML 使用\n- 改用 DOM API (createEl / createElementNS) 构建 SVG 图标\n- 覆盖 sendBtn、exportBtn、typeIcon、aiBtn、delBtn、bubble 等全部图标\n\n### 修复 registerView 内存泄漏\n- 不再将 view 实例存储在插件属性上\n- 改为通过 workspace.getLeavesOfType() 动态获取\n\n### 移除动态创建 style 标签\n- 删掉运行时注入 keyframes 的代码\n- 动画统一写入 styles.css\n\n### 修复 createEl('h3') 不规范使用\n- settings.ts 中全部改为 new Setting().setHeading().setName()\n\n### 修复 no-static-styles-assignment (50+ 处)\n- 所有静态内联样式提取为 CSS class\n- hover / focus 效果改用 CSS 伪类，删除冗余 JS 事件处理器\n- 保留拖拽坐标、缩放尺寸、tooltip 定位等真正动态的内联值\n\n## 安全审查\n- 无硬编码密钥 / token，API Key 默认为空由用户自行配置\n- 无 eval、new Function 等动态代码执行\n- 无 innerHTML 直接赋值\n\n## 影响\n- 功能与视觉零影响，纯代码规范重构以满足 Obsidian 社区插件审核要求"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-08-28T14:12:39Z",
+   "prerelease": false,
+   "notes": "## 修复内容\n\n- 移除所有 innerHTML 使用，改为 DOM API 创建 SVG 图标\n- 修复 registerView 内存泄漏问题\n- 移除动态创建 style 标签，改用 CSS class 切换\n- 优化事件监听器绑定方式，避免重复绑定\n\n## 改进\n\n- 代码符合 Obsidian 社区审核规范\n- 提升插件性能和稳定性"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-08-28T13:34:02Z",
+   "prerelease": false,
+   "notes": "FleurAnnotation v1.0.1\n\nMarkdown 智能阅读与标注插件\n\n## 功能特性\n- 高亮标注（==text==）\n- 下划线标注\n- AI 批注与翻译\n- 侧边栏批注管理\n- 多模型支持（DeepSeek/OpenAI/智谱/Moonshot）\n\n## 兼容性\n- Obsidian 1.8.0+\n- 桌面端和移动端"
+  }
+ ]
+}

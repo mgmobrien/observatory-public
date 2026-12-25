@@ -1,0 +1,113 @@
+{
+ "repo": "svm0n/datadeck",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1789922350000,
+ "releases": [
+  {
+   "tag": "1.12.1",
+   "name": "DataDeck 1.12.1",
+   "publishedAt": "2026-09-20T16:39:10Z",
+   "prerelease": false,
+   "notes": "Build-verification release — no functional changes from 1.12.0.\n\n1.12.0's assets were built from their own tag and are byte-reproducible from it, but a commit landed on `main` afterwards (a one-line `package.json` version sync). The build stamps each bundle with the checked-out commit's timestamp — deliberately, so any given commit always builds byte-identically — so once `main` moved past the tag, a build of the default branch no longer matched the released `main.js`, and Obsidian's release-review build verification flagged it. This release puts the tag back on `main`'s head.\n\nIf you're already on 1.12.0 there is nothing new here: the row filtering added in 1.11.0 (`csv-view` blocks) and 1.12.0 (the ⧩ button in any view) is unchanged.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below into `<vault>/.obsidian/plugins/datadeck/`, then reload Obsidian."
+  },
+  {
+   "tag": "1.12.0",
+   "name": "DataDeck 1.12.0",
+   "publishedAt": "2026-09-20T16:09:49Z",
+   "prerelease": false,
+   "notes": "## New: filter rows in any view\n\n1.11.0 added a `filter:` directive to embedded `csv-view` blocks. This brings the same thing to a file's own tab, where there's no block source to write a directive in.\n\n- **⧩ in the toolbar** opens the filter editor. One condition per line, and all of them have to hold: `HSK == 2`, `Rating >= 7.5`, `Status in Watching, Queued`, `Notes not empty`. Same operators as the block directive — `==` `!=` on the whole cell (numbers compare as numbers, text ignores case), `>` `>=` `<` `<=` for numbers and ISO dates, `contains` / `!contains` for a substring, `in` / `not in` against a list, and `empty` / `not empty`.\n- **The editor previews as you type** — \"Shows 2 of 6 entries\", and it names any column your file doesn't have — so you can see what a filter does before you close the dialog rather than after.\n- **The filter is remembered per file**, so it survives closing the tab. Because it persists, it stays visible: the ⧩ button is never tucked into the ⋯ menu (the control that clears a filter has to be reachable on a phone), it lights up while active, and the row count reads `N of M` for as long as it's on.\n- **Every mode narrows with it** — Table, Cards, Kanban, Tasks, Timeline, Dashboard, Stats, Chart, Focus and Travel, along with each one's own \"N of M\" count and its group/status dropdowns.\n- **Nothing is hidden silently.** A filter that matches nothing explains itself and offers a Clear button instead of drawing an empty grid; a condition naming a column the file lacks is dropped and reported rather than quietly showing everything; and `+ add` tells you when the row it just saved isn't one the current filter will draw.\n- **It only changes what you see.** Filtered-out rows are still in the CSV, still written back when you edit a visible row, and still synced to Anki — a filter is a window on the file, never a way to prune it. Clearing it brings everything back.\n\n## Internal\n- View renderers now read a new `baseRows()` instead of `rows`, which is the single seam the filter hangs off. Column and mode detection, the Anki sync and every write path deliberately keep reading `rows`, so a filter can't make a view mode vanish or truncate what gets saved.\n- Conditions are compiled once per filter (memoised on the config and the file's headers) into one closure per condition, so the per-row cost is a property read and a comparison.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below into `<vault>/.obsidian/plugins/datadeck/`, then reload Obsidian."
+  },
+  {
+   "tag": "1.11.0",
+   "name": "DataDeck 1.11.0",
+   "publishedAt": "2026-09-20T15:57:34Z",
+   "prerelease": false,
+   "notes": "## New: filter a `csv-view` block by row\n\n- `filter: HSK == 2` on the block draws only the rows that match. One condition per line, and several `filter:` lines narrow together — all of them have to hold. Where `columns:`/`hide:` pick which columns a block shows, this picks which rows.\n- Operators: `==` and `!=` test the whole cell, numerically when both sides are numbers (`2` matches a cell holding `2.0`) and as case-insensitive text otherwise (`Status == done` matches `Done`); `>` `>=` `<` `<=` for numbers and ISO dates, where a blank cell is outside every range; `contains` / `!contains` for a case-insensitive substring, which is the one for multi-value cells like `Drama, Crime`; `in` / `not in` against a comma-separated list (`Status in Watching, Queued`); and `empty` / `not empty` for whether a cell has anything in it. The operator is the leftmost one on the line, so a value may itself contain one — `Status == in progress` is an `==`, not an `in`.\n- Display-only, per block, and never destructive: the block keeps the whole file in memory and writes the whole file back, so filtered-out rows survive every edit and a filtered block is a window on the CSV rather than a way to prune it. Two embeds of the same file can show different rows.\n- A filter that quietly did nothing would be worse than no filter at all, so the block is explicit about what it's doing: the toolbar count reads `N of M entries` whenever one is active, a filter that matches nothing says so instead of rendering an empty table, a condition naming a column the file doesn't have is dropped and named above the table (the rest still apply), and `+ add` tells you when the entry it just wrote to the file isn't one this block will draw.\n- Cards and Kanban honour it too — the genre and status dropdowns, the group sections, and the `Showing N of M` count are all built from the filtered set, so they agree with what's on screen.\n\n## Internal\n- The view renderers now start from a new `baseRows()` on the view surface instead of reading `rows` directly. It returns everything for a full tab and the filtered set inside a block, which is what keeps the Cards view's own filtering, the search scan, and every count consistent with the directive.\n- Conditions are parsed once per block and compiled to one closure each, so the per-row cost is a property read and a comparison: ~0.15ms over 5,000 rows for two conditions, against ~0.6ms for the substring search that already runs on every keystroke. A filtered block renders faster than an unfiltered one, since it draws fewer rows.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below into `<vault>/.obsidian/plugins/datadeck/`, then reload Obsidian."
+  },
+  {
+   "tag": "1.10.1",
+   "name": "DataDeck 1.10.1",
+   "publishedAt": "2026-09-12T18:17:36Z",
+   "prerelease": false,
+   "notes": "Bugfix release for a regression introduced in 1.10.0.\n\n## Fixed\n- **Theme colours were blank across the plugin in 1.10.0.** The surface, border, text, and accent variables (`--csv-surface`, `--csv-border`, `--csv-text`, `--csv-accent`, …) are references to Obsidian's theme variables, and 1.10.0 moved them to `:root` — but Obsidian defines its theme variables on `body.theme-dark` / `body.theme-light`, not on `<html>`, so every one of them resolved to nothing. Any rule that used them was voided: transparent table headers and toolbars, missing borders and dividers, and default text colours, in the full view as well as in `csv-view` / `csv-tasks` blocks. They now live on `body`, where the theme variables exist and which contains every place DataDeck draws. Verified against a live Obsidian install: header cells went from `rgba(0,0,0,0)` to the theme's surface colour.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below into `<vault>/.obsidian/plugins/datadeck/`, then reload Obsidian."
+  },
+  {
+   "tag": "1.10.0",
+   "name": "DataDeck 1.10.0",
+   "publishedAt": "2026-09-12T15:27:16Z",
+   "prerelease": false,
+   "notes": "## New: pick which columns a `csv-view` block shows\n\n- Two directives on the block: `columns: Title, Rating` shows only those columns, in that order, and `hide: Notes, Source` drops columns from what's left. Use either or both. Names match your CSV's headers case-insensitively, and names the file doesn't have are skipped, so a typo costs you that one entry rather than the whole table.\n- Display-only, and per block: a hidden column is still searched, still written back when you edit, and still editable in the entry expander — two embeds of the same CSV can show different columns. The list also drives that block's card/kanban fields.\n\n## Fixed\n- **Embedded views inherited Obsidian's markdown-table styling.** Obsidian styles every table inside a rendered note, and those rules outrank the plugin's: header cells in even-numbered columns were painted transparent (so scrolled rows showed through the column titles), header labels wrapped mid-word, cells picked up a full border grid, and zebra/alt-column fills overrode the row hover tint. All re-asserted now, for the `csv-view` table and the `csv-tasks` board.\n- **A block's table header is no longer frozen.** A sticky header has rows passing underneath it, and in a note those rows' images and buttons paint on top of the frozen titles. The header now scrolls with the content — a block is a screenful, so nothing is lost. The full view keeps its sticky header.\n- The `--csv-*` theme variables now live on `:root` instead of only on a full view's root element. Embedded blocks and pickers mounted outside a view could not see them, and an unresolved variable voids the whole declaration — which is how the header background became transparent in the first place.\n\n## Changed\n- Table mode inside a block uses a narrower column floor than a full tab (64px vs 160px), so a few-column sheet fits the note's text column instead of scrolling sideways. In a 463px-wide note the example sheet went from 634px wide (x-scrolling) to 439px.\n\n## Added\n- **Styling a column** is now documented in the README. Every table header and cell carries its column name as a `data-col` attribute, so a CSS snippet can target one column: `.csv-table td[data-col=\"Character\"] { font-family: \"Songti SC\", serif; }`.\n- Two CSS variables control table thumbnails: `--csv-img-h` caps the height (default 56px, width follows the aspect ratio) and `--csv-img-w` sets the width. Set `--csv-img-w: 100%; --csv-img-h: none` on a column to switch from fit-height to fit-width.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below into `<vault>/.obsidian/plugins/datadeck/`, then reload Obsidian."
+  },
+  {
+   "tag": "1.9.0",
+   "name": "DataDeck 1.9.0",
+   "publishedAt": "2026-09-12T08:07:01Z",
+   "prerelease": false,
+   "notes": "## New: images in the Table view\n\n- **Table view** now renders the image column as a thumbnail instead of the raw vault path, using the same resolution Cards and Kanban use — `![[wikilinks]]`, `![](path)`, bare vault paths, and `http(s)`/`data:` URLs all work, and the column is picked up automatically (Image/Cover/Poster/Thumbnail/Photo/…) or from the per-file image column in Config → Columns.\n- **Several images per cell**: separate values with `;` and they stack top-to-bottom inside the cell, which grows to fit them. A `data:` URI is never split, so base64 payloads stay intact. Cards and Kanban fall through to the first image that resolves rather than losing their thumbnail on a multi-image cell.\n- The cell stays editable — clicking it still opens the inline editor, and committing repaints the thumbnail rather than dropping back to the path text. Resize the column to size the thumbnails. A path that doesn't resolve, or an image that fails to load, shows as its own text so it stays visible and fixable.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below into `<vault>/.obsidian/plugins/datadeck/`, then reload Obsidian."
+  },
+  {
+   "tag": "1.8.4",
+   "name": "DataDeck 1.8.4",
+   "publishedAt": "2026-09-05T15:36:43Z",
+   "prerelease": false,
+   "notes": "## Internal\n- Build is now reproducible. `esbuild.config.mjs` stamped the \"Built: …\" debug-menu timestamp with wall-clock time at build invocation, so no two builds of the same commit ever produced byte-identical output — flagged by Obsidian's release-review build-verification check on 1.8.3. Now derived from the commit's own timestamp instead, so rebuilding a given commit always produces the same `main.js`. No functional or user-facing change.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below into `<vault>/.obsidian/plugins/datadeck/`, then reload Obsidian."
+  },
+  {
+   "tag": "1.8.3",
+   "name": "DataDeck 1.8.3",
+   "publishedAt": "2026-09-05T14:49:11Z",
+   "prerelease": false,
+   "notes": "## Fixed\n- Travel view: the world map rendered with zero height and never showed (legend and country list still worked, so it silently looked \"broken\" rather than erroring). Root cause: `world-map.svg`'s `<svg>` root tag had no `xmlns` attribute, and the map-injection code parses it as XML rather than via `innerHTML` — XML parsing has no implicit \"bare `<svg>` = SVG namespace\" rule the way HTML parsing does, so every shape came back with a null namespace and no intrinsic size. Added the missing `xmlns=\"http://www.w3.org/2000/svg\"` to the SVG asset.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below into `<vault>/.obsidian/plugins/datadeck/`, then reload Obsidian."
+  },
+  {
+   "tag": "1.8.2",
+   "name": "DataDeck 1.8.2",
+   "publishedAt": "2026-08-12T06:10:22Z",
+   "prerelease": false,
+   "notes": "## Internal\n- Releases are now built and attested in CI: `main.js`, `manifest.json`, and `styles.css` carry a signed [artifact attestation](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds) proving they were built from this repo, addressing the Obsidian plugin scorecard's provenance check. Verify with `gh attestation verify <file> -R SVM0N/datadeck`. No functional changes to the plugin.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below into `<vault>/.obsidian/plugins/datadeck/`, then reload Obsidian."
+  },
+  {
+   "tag": "1.8.1",
+   "name": "DataDeck 1.8.1",
+   "publishedAt": "2026-07-25T14:31:10Z",
+   "prerelease": false,
+   "notes": "## Fixed\n- Manifest description trimmed to fit Obsidian's 250-character plugin listing limit (was 259).\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below into `<vault>/.obsidian/plugins/datadeck/`, then reload Obsidian."
+  },
+  {
+   "tag": "1.8.0",
+   "name": "DataDeck 1.8.0",
+   "publishedAt": "2026-07-25T14:03:47Z",
+   "prerelease": false,
+   "notes": "## Added\n- **Timeline view**: a Gantt-lite horizontal chart for any file with a distinct Start and End/Due date pair — one bar per row, sorted earliest-first, with adaptive axis tick rollup (day/week/month/year depending on span) and a manual granularity override.\n- **Tasks view**: a done/open filter to narrow the board to just what's outstanding or just what's finished.\n- **Table view**: each cell now carries its column name as a `data-col` attribute, so custom CSS snippets can target specific columns.\n- **Anki export settings**: the 🎴 Anki button now opens a settings dialog before syncing — choose the destination deck (optionally nested as a subdeck), the Anki note type, and which column fills each of that note type's fields. Note types and fields are pulled live from AnkiConnect, with a manual fallback if Anki isn't running. Existing per-file setups keep working unchanged (no saved config = the previous Basic Front/Back behavior).\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below into `<vault>/.obsidian/plugins/datadeck/`, then reload Obsidian."
+  },
+  {
+   "tag": "1.7.1",
+   "name": "DataDeck 1.7.1",
+   "publishedAt": "2026-07-18T05:33:35Z",
+   "prerelease": false,
+   "notes": "Compliance/bugfix release ahead of the community-plugin submission — no user-facing feature changes.\n\n## Fixed\n- Resolved the automated review's `!important` warnings by rewriting selectors for higher specificity instead (mobile toolbar search, the ⚙ Config column table, a checkbox-column header/cell pairing, a couple of Kanban/select text-decoration rules). A handful of `!important` uses are kept deliberately — they override Obsidian's own core `.modal` chrome, which loads after the plugin and isn't ours to control via specificity alone.\n- Replaced a `:has()` selector (flagged for perf) with a JS-toggled class on the root element.\n- Rewrote two duplicate-property vh/dvh fallback chains using `@supports` instead, so mobile modal sizing degrades the same way on older browsers without tripping the \"duplicate declaration\" check.\n- `TFile` casts now go through a real `instanceof TFile` check first; the duck-typed fallback (needed for cross-bundle identity in the smoke tests) is unchanged but no longer flagged.\n\n## Internal\n- Bumped the `obsidian` devDependency to pick up current API types."
+  },
+  {
+   "tag": "1.7.0",
+   "name": "DataDeck 1.7.0",
+   "publishedAt": "2026-07-17T15:30:26Z",
+   "prerelease": false,
+   "notes": "## New: Budget view\n\nA tenth view mode. Items grouped by category with per-category subtotals and a grand total, tracked against a spending limit you set inline in the view — the total reads blue while under it, red once over.\n\n- Appears in the toolbar dropdown when a file has a `Price`/`Cost`/`Amount`/`Total`/`Spend`/`Value` column (or one assigned manually via ⚙ Config → Column functions → **Price**).\n- New **\"Create budget file\"** command in the palette scaffolds a `Date / Item / Type / Price / Notes` starter file, pinned straight into Budget mode.\n- Prices parse currency symbols and thousands separators (`$1,200.50`).\n- Tapping an item opens the same full entry view as Tasks/Kanban; editing the price or the spending limit opens a small prompt instead of an inline field, matching how Search already avoids a mobile-keyboard rendering issue in the main view.\n\n## Fixed\n\n- A picker's \"existing values\" list (category/type dropdowns, filters) could show the same value twice when rows differed only by trailing whitespace — the grouped views already trimmed and merged these, the pickers didn't. Now consistent everywhere.\n- Assorted mobile polish surfaced while building the above: row alignment in grouped tables, a column-name collision that misrouted a single-pick field into a multi-value tag picker, and category rollups going stale after an inline edit.\n\n## Internal\n\n- `eslint-plugin-obsidianmd` now runs in CI-equivalent form locally (`npm run lint`) before every release."
+  },
+  {
+   "tag": "1.6.1",
+   "name": "DataDeck 1.6.1",
+   "publishedAt": "2026-07-17T08:32:03Z",
+   "prerelease": false,
+   "notes": "Compliance/bugfix release ahead of the community-plugin submission — no user-facing feature changes.\n\n## Fixed\n- **Travel map now works on Community Plugins installs.** The world map was previously read from a separate `world-map.svg` file placed in the plugin's vault folder — but Obsidian's installer only ever downloads `main.js`, `styles.css`, and `manifest.json` from a release, so the map silently failed to load for anyone who didn't manually copy the extra file. It's now bundled directly into `main.js`. **Manual/BRAT installs only need the three standard files — `world-map.svg` is no longer required.**\n- Delete confirmation in the note expander no longer uses a native `confirm()` dialog (unreliable on mobile); it's the same two-click \"Confirm?\" pattern used elsewhere in the plugin.\n- A handful of internal fixes flagged by Obsidian's plugin review: inline style mutations moved to CSS classes, unsafe `innerHTML` writes replaced with safe DOM APIs, and a few async callbacks that could silently swallow errors are now handled properly.\n\n## Internal\n- Added `eslint-plugin-obsidianmd` as a dev dependency (`npm run lint`) so these checks run locally before every release."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "DataDeck 1.6.0",
+   "publishedAt": "2026-07-16T06:30:00Z",
+   "prerelease": false,
+   "notes": "First tagged release — BRAT-installable (`SVM0N/datadeck`).\n\n## Highlights\n- **Chart view + `csv-chart` blocks**: scatter/line, color-by (hue), size-by, per-series fits with R², formula overlays, smoothing, bucketing, bar aggregates, PNG export.\n- **`csv-tasks` cross-file board**: merge task rows from many CSVs into one editable board; edits write back to each source file.\n- **Sync-safe saves**: a file changed on disk mid-edit is stashed to `Archive/` instead of silently overwritten.\n- **Travel map fixed**: all 176 countries now keyed (55 were previously uncolorable).\n- Nine view modes, five embed blocks, no plugin dependencies, 114 automated tests.\n\n⚠️ Manual installs need all four assets — `world-map.svg` is loaded at runtime for the travel view."
+  }
+ ]
+}

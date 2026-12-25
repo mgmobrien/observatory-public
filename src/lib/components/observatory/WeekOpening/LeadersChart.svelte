@@ -68,7 +68,7 @@
 	}
 </script>
 
-<div class="pane chart-pane relative flex h-full min-h-[24rem] gap-2" style:--glow={LINE_COLORS[0].glow}>
+<div class="relative flex h-full min-h-[24rem] gap-2">
 	<div class="flex w-5 flex-col text-xs tabular-nums text-muted-foreground" aria-hidden="true">
 		{#each { length: LAST } as _, i}
 			<span class="flex flex-1 items-center">{i + 1 < LAST ? i + 1 : `${LAST}+`}</span>
@@ -114,7 +114,7 @@
 					on:blur={() => point(null)}
 				>
 					{#if active === id && activeWeek === week}
-						<span class="h-4 w-4 shrink-0 rounded-full ring-2 ring-card {LINE_COLORS[line].fill}"
+						<span class="h-4 w-4 shrink-0 rounded-full ring-2 ring-ground {LINE_COLORS[line].fill}"
 						></span>
 					{/if}
 				</a>

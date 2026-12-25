@@ -1,0 +1,78 @@
+{
+ "repo": "linxruan/Struct-LaTeX",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797940859000,
+ "releases": [
+  {
+   "tag": "1.2.4",
+   "name": "1.2.4",
+   "publishedAt": "2026-12-23T07:12:39Z",
+   "prerelease": false,
+   "notes": "### 新增：\n- **声明式 Raw 参数槽模型与标准命令补齐**：解析器引入统一的 `SlotMode`（`\"math\" | \"text\" | \"raw\"`）与有序参数签名，完整声明颜色（`\\textcolor` / `\\colorbox` / `\\fcolorbox` / `\\color`）、尺寸与盒模型（`\\hspace` / `\\vspace` / `\\rule` / `\\raisebox` / `\\smash`）、样式与 HTML 扩展（`\\class` / `\\style` / `\\cssId` / `\\bbox` / `\\href` / `\\enclose` / `\\unicode` / `\\require`）以及引用标签（`\\label` / `\\ref` / `\\eqref`）等 Raw 参数槽命令\n- **补齐标准文本槽命令**：新增 `\\texttt`、`\\textsf`、`\\textnormal`、`\\textsc`、`\\textsl`、`\\textup`、`\\textmd`、`\\hbox` 的文本槽声明与空格边界保护\n- **支持必填参数后的可选 `[...]` 参数**：升级 `CommandSignature` 为有序参数列表，支持 `\\enclose{circle}[padding:2px]{x}`、`\\raisebox{1pt}[2pt][3pt]{x}` 等带后置可选参数的命令结构解析\n- **独立 `\\lvert...\\rvert` 与 `\\lVert...\\rVert` 定界符识别**：纳入非对称定界符配对表，支持结构配对、彩虹着色与整体删除\n\n### 修复：\n\n#### GitHub Issue 专项修复（#3、#4）\n- 修复 **#3（光标会被挤出公式块）**：为 `\\hspace{2em}` 等含 Raw 参数命令的公式建立声明式 `raw` 槽语义，并将所见即所得报错回退改为同步 MathJax 预检 + 统一 `sourceRange` 机制（不再先挂载报错组件再微任务拆解抢焦），彻底消除每次键入后公式收起、光标被甩出 `$$` 外的问题，同时修复 `\\textcolor` / `\\colorbox` / `\\fcolorbox` / `\\style` / `\\href` / `\\smash[t]` 等样式与属性在可视化模式下静默丢失的问题\n- 修复 **#4（与 IMSwitch in Math Block 插件冲突）**：移除针对 Obsidian 私有原型 `Editor.prototype.hasFocus` 的猴补丁，重构为 `EditorView` 实例级单源焦点桥接与对称 10ms 失焦/复焦同步，配合 `transactionFilter` 阻断过期 DOM 选区覆写，并放宽 `input.type.compose` 微任务状态守卫（不再被无关 `StateEffect` 误吞），解决按 `￥` 或点击进入公式时无法自动切换英文输入法的问题，并完整兼容光标变色与外部切窗失焦\n\n#### 纯解析层修复（11 项）\n- 修复 `\\\\[4pt]`、`\\\\*[4pt]`、`\\\\ [4pt]`、`\\\\[4pt] =&` 等对齐换行可选行距被误解析成可见 `[4pt]` 括号对象、触发彩虹着色与结构删除，以及导致 MathJax 字面渲染 `[4pt]` 的问题\n- 修复 `\\left\\n(`、`\\right\\n)`、`\\middle\\n|`、`\\bigl\\n(`、`\\begin\\n{pmatrix}`、`\\end\\n{pmatrix}` 等命令后换行失去结构识别的问题（统一按空白语义跳过）\n- 修复独立 `\\lvert...\\rvert` / `\\lVert...\\rVert` 仅分词为普通命令词、不生成定界符括号对象的问题\n- 修复 `flalign` 被误列入带必填头参数环境表、吞掉正文首个 `{...}` 的问题\n- 修复缺少 `\\texttt` / `\\textsf` / `\\textnormal` 等文本槽声明导致空格被前实体吸收、缺失文本边界保护的问题\n- 修复 `\\enclose` / `\\raisebox` 等“必填槽之后带可选参数”的命令构建失败并退化为普通词与散落括号的问题\n- 修复 Raw 参数槽仍按数学内容递归解析，导致 `\\href{https://a.com/(x)}{y}`、`\\label{eq:(1)}` 内部 `(...)` 被整对删除、彩虹着色或拆分跳转的问题\n- 修复前向结构删除位于无花括号命令脚本（如 `a_\\frac{1}{2}`）子命令起点时只删子命令、留下悬空 `_` / `^` 的问题（现与反向删除对称提升）\n- 修复无花括号命令脚本在 `_` / `^` 后带空白（如 `a_ \\frac{1}{2}`、`a_ \\mathbb{R}`）时删除提升失效，以及彩虹括号误把该空白作为开界着色的问题\n- 修复带头参数环境（如 `\\begin{array} {cc}`）头部空白处缺失结构删除触发区、与无头环境（如 `\\begin{cases}`）行为不一致的问题\n- 修复括号自动缩小忽略 `\\middle` 与 `\\overbrace` / `\\underbrace`，导致 `\\left( a \\middle| b \\right)` 被缩小为 `( a \\middle| b )` 后触发 MathJax `Extra \\middle` 报错的问题\n\n#### 纯输入引擎与方言转换修复（14 项）\n- 修复零长度正则匹配（如 `a?`）未被拦截，导致每次按键反复触发插入的问题\n- 修复重复正则 flags（如 `ii`）配合空 `trigger` 的 hotkey 规则绕过校验、并在编译期抛 `SyntaxError` 污染已落盘规则的问题\n- 修复 hotkey 规则非字符串 `trigger`（如 `null`）绕过校验并在编译或运行期访问 `.length` 崩溃的问题\n- 修复规则与触发器校验未检查可选字段 `preview` / `exampleInput` 类型，导致非字符串值使预览直接抛 `TypeError` 的问题\n- 修复 JS 规则/触发器抛出 `null` / `undefined` 时，异常处理直接访问 `.message` 导致二次抛错逃逸的问题\n- 修复 JS 规则/触发器返回的 `replaceLength` / `deleteAfter` / `cursorOffset` 缺失 `Number.isFinite` 防护，导致 `NaN` 透传至编辑器事务的问题\n- 修复 5 条 `brk-*` 换行对齐规则显式设置 `excludeInCommand: false`，导致 `\\\\` 后键入 `\\e` / `\\=` / `\\~` / `\\>` / `\\<` 被误触发破坏控制序列的问题\n- 修复 `normalizeKeyCombo(\" \")` 提前拦截导致单个空格键 `Space` 别名分支不可达的问题\n- 修复方言转换在 `\\text` 与 `{` 之间出现空白（如 `\\text {\\alpha}` / `\\text {α}`）时丢失文本槽保护的问题\n- 修复方言转换未识别 Raw 参数槽、会改写 `\\label` / `\\href` / `\\textcolor` 等非数学原始内容的问题\n- 修复正则替换先代入捕获再执行 `$0` 光标模板展开，导致捕获内容中的字面 `$0` 被误当占位符删除的问题\n- 修复规则预览仅使用静态 `DEFAULT_HELPERS`、未注入规则集动态提取命令导致与运行期判定不一致的问题\n- 修复正则触发器预览在缺少 `exampleInput` 时将正则源码本身当作样例，导致合法正则误报“未命中”的问题\n- 修复规则/触发器预览按 UTF-16 码元切分 `exampleInput`，拆碎代理对字符（如 `𝔸`）导致与实际编辑运行不一致的问题\n\n#### 可视化纯模型与国际化修复（7 项）\n- 修复附着在 `&`、`\\\\`、`\\middle|`、`\\color{...}`、`\\displaystyle` 等无 DOM marker 宿主上的上下标产生不存在的 `hostMarker` 引用的问题\n- 修复无花括号上下标中的裸 `&`（如 `a_&b`、`\\begin{cases} a_&c \\end{cases}`）未做 TeX 转义导致 MathJax 报错 `Misplaced &` 的问题\n- 修复 `findUnsafeVisualCommand` 无差别扫描 `text` / `raw` 槽位内部对象，导致 `\\text{\\def}`、`\\frac{\\text{\\over}}{x}`、`\\label{\\def}` 误回退源码的问题\n- 修复无花括号命令上下标带尾随空格（如 `x_\\frac{1}{2} + y`）时左右方向键跳转不对称并跳过停靠点的问题\n- 修复前导不可见修饰符（如 `\\color{blue} x+y`、`\\displaystyle x+y`、`\\color{red}`）被选择模型丢弃、导致公式级全选与复制遗漏命令的问题\n- 修复 `extractSelectionLatex` 仅裁剪空格/Tab，导致多行矩阵中复制内容残留 `\\r` / `\\n` 换行符的问题\n- 修复国际化函数 `t()` 将变量值中的 `$`（如 `$&`、`$'`）当作正则替换模式，以及逐变量循环允许跨变量二次插值的问题\n\n#### CM6 编辑器集成与生命周期修复（12 项）\n- 修复 `collectVisibleMathRegions` 在视口起点落入未闭合数学区内部时直接 `continue`、跳过当前可视范围后续所有数学区的问题\n- 修复空公式快速判定未校验现有数学区与相邻定界符，导致 `$a$$b$` 边界或 `math` 内容内嵌 `$$` 被误判为空对误删的问题\n- 修复空 `$|$` / `$$|$$` 检测仅判断单个前导反斜杠、未按反斜杠奇偶判定转义（如 `\\\\$$`、`\\\\$$$$`）的问题\n- 修复超过 50 行的长 GFM 表格中 `isPosInMarkdownTable` 无法回溯至分隔行、导致多行规则单行展平失效的问题\n- 修复 IME 整词提交/多字符输入带 `extraBefore` 时 `buildContextPair` 未重建临时上下文且 `relPos` 未加偏移，导致 `inTextMode` / `currentSlot` / `prevObject` 错位的问题\n- 修复组合键（chord）前缀待处理状态在失焦、文档/选区变化及早退路径下未清理，导致旧前缀在新位置误触发的问题\n- 修复 IME 合成提交回退路径遗漏 jump/delete 触发器，以及触发器拒绝长度 >2 的批量输入的问题\n- 修复 MathJax 缓存 `flushed` 标记早于 `finishRenderMath()` 完成，以及行内预览命中缓存分支跳过重排定位的问题\n- 修复 `ensureMathJax()` 加载失败时吞掉错误返回 fulfilled Promise 的问题（并补齐各调用方拒绝兜底）\n- 修复插件 `onunload()` 未清理 `mathJaxCache` 定时器、模块级 DOM 缓存与加载态 Promise 的问题\n- 修复行内公式预览 `previewTooltipField.update` 未检测 `readOnly` 状态变化、切换只读后 tooltip 残留的问题\n- 修复 `onSpecialSettingsChanged` 无差别向所有编辑器派发全部四类刷新效果，以及 `saveSettings()` 并发写盘未串行化的问题\n\n#### 可视化编辑器输入、粘贴、几何、选区与触控修复（12 项）\n- 修复多行粘贴/替换将裸换行写入行内公式 `$...$`、破坏定界符的问题\n- 修复移动端 `beforeinput` / `input` 路径丢弃 `insertFromPaste` / `insertFromDrop` 来源、将粘贴文本当作键盘输入误触发规则且把粘贴换行误判为 Enter 的问题\n- 修复 IME 合成态在 `blur` 后未复位，导致部分 WebView 缺失 `compositionend` 时后续输入被永久忽略的问题\n- 修复操作胶囊/右键异步粘贴在 `await` 读取剪贴板后未校验活跃面板、文档/选区一致性与焦点意图，可能写入后台公式并抢回焦点的问题\n- 修复 `ViewPlugin` 销毁未清除 `view.dom` 上的 `sl-visual-active` / `sl-visual-block-active`，导致禁用或热重载后光标不可见的问题\n- 修复未消费修饰键组合冒泡至 Obsidian/CM 热键并误改隐藏公式源码的问题（同时保留常用全局快捷键、原生粘贴、纯修饰键、功能键与 `AltGr` / macOS `Option` 国际字符输入白名单）\n- 修复软换行断点处光标渲染矩形与点击命中位置不一致（点击第二行行首命中该停靠点但光标画在第一行末尾）的问题\n- 修复冷启动 MathJax 渲染超过 400ms 或按住鼠标等待首帧测量时原始点击落点被固定超时丢弃的问题\n- 修复宽公式横向滚动及窗口尺寸连续变化时每帧同步全量重测 DOM 几何造成性能热点的问题\n- 修复在已有选区外部右键仍沿用旧选区、导致 Cut / Paste 作用于错误内容的问题\n- 修复触控长按进入滑动选择后多指按下未取消滑动，以及拖拽会话未按 `touch.identifier` 追踪主触点、副指抬起误终止拖拽的问题\n- 修复 `hideTransientUi()` 未隐藏移动端选区起止手柄、且 CSS 未要求 `.is-focused` 导致失焦后旧手柄悬浮残留的问题\n\n#### 设置面板、持久化竞态、草稿与工具链修复（12 项）\n- 修复 `data.json` 中非字符串键位字段（如数字/布尔/对象）导致 `settingsNormalizer` 抛 `TypeError` 中断插件启动的问题\n- 修复 `settingsNormalizer` 通过对象展开原样透传未校验的 `language` / `outputDialect` 及未知历史脏键的问题\n- 修复 `RuleStore` / `TriggerStore` 采用旧快照读-改-写与异步写盘后延迟更新内存，导致并发修改互相覆盖丢失的问题\n- 修复新建内联草稿行 blur 自动保存与删除按钮 click 竞态，导致已删除草稿被在途保存复活写回的问题\n- 修复触发器分类 Reset / Import 以及规则列表 Import 后未清空未提交 `pendingNewTextDraft` 草稿行的问题\n- 修复移动端退出「智能输入」页未清空未提交草稿、重进后草稿行残留的问题\n- 修复键位输入框逐字符实时提交导致中间单键落盘，且失焦非法输入不回滚至上次有效值的问题\n- 修复 `LazyMathPreviewManager` 跳过已断开 DOM 节点时未从 `queuedSet` / `observer` 移除导致的强引用泄漏问题\n- 修复 JS 规则编辑器按 `Tab` 缩进及文本规则 `trigger` 输入后未调用预览刷新的问题\n- 修复确认重置弹窗（`ConfirmResetModal`）缺少异常捕获、错误展示与在途防重入禁用保护的问题\n- 修复调试工具 `obs-debug` 仓库守卫退化为只比对 basename 且 `act` / `shot` 等命令未覆盖完整路径守卫的问题\n- 修复测试脚本 `scripts/run-tests.mjs` 仅按 `basename` 输出临时产物，导致不同子目录同名测试可能静默互相覆盖的问题\n\n### 优化：\n- 统一 `CommandSignature` 有序参数声明与 `Slot.raw` 单一真相来源，移除 `RAW_FIRST_SLOT_COMMANDS`、`TEXT_MODE_COMMANDS`、`optionalBracket`、`slotModes` 等旧特例与硬编码集合\n- 合并 `failedBlockKey` 至统一的 `sourceRange` 临时源码回退模型，并收拢 `VisualEditSession` 三处重复的文本预处理逻辑；所见即所得激活态下隐藏 CM6 残影 `.cm-cursorLayer` 与 `.cm-selectionLayer`\n- 宽公式横向滚动改为 `rAF` 合并 + 纯坐标平移（零 DOM 查询与回流），块级公式跳过仅行内使用的原子盒采集；`isPosInMarkdownTable` 增加按不可变文档缓存与安全深度提升\n- 抽取 `mathJaxCacheCore`、`editorRefresh`、`storeUtils` 共享模块，实现按作用域精细刷新、FIFO 串行写盘队列、`RuleStore` / `TriggerStore` 原子 `mutate` API 与统一的 `InlineDraftRowGuard` / `ListDraftCoordinator` 草稿管理\n- 升级 `scripts/run-tests.mjs` 保留相对目录层级并使用隔离临时目录；补齐覆盖全部 68 项缺陷、单源焦点模型与并发/生命周期不变量的自动化回归测试（`359/359` 单测 + `9/9` 调试守卫单测全绿）\n\n**Full Changelog**: https://github.com/LinXruan/Struct-LaTeX/compare/1.2.3...1.2.4"
+  },
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2026-12-22T12:00:59Z",
+   "prerelease": false,
+   "notes": "### 新增：\n- 括号自动伸缩升级为双向模式（自动放大与自动缩小），设置页升级为四态下拉选项：自动伸缩（默认）/ 仅自动缩小 / 仅自动放大 / 关闭功能\n- 在「设置 → 关于」页（支持一键复制）与中英文 README 中添加反馈交流 QQ 群：`119852328`\n\n### 修复：\n- 修复安卓平板外接键鼠与 IME 场景下 `Tab` / `Space` 等手动确认键无反应或被智能跳转抢占的问题，并支持整词带尾随空格提交触发\n- 修复在行内公式（`$...$`）与 Markdown 表格行中输入矩阵（如 `mb12`）自动换行扯断公式的问题，改为自动压平为单行（保留空 `$|$` 升级 `$$\\n\\n$$`）\n- 修复输入 `\\displaystyle` 等标准命令后继续键入 `int` 粘连不自动补空格的问题，并支持从已启用规则中自动提取自定义宏命令反哺防打断词典\n- 修复所见即所得模式下 MathJax 分式内按 `ArrowDown` / `ArrowUp` 被外层高框或同行运算符拦截导致越界跳出分式的问题\n- 修复 YAML Frontmatter 内 `$|$` / `$$|` 被误当作空数学块删除、未闭合数学块向后吞并浅层引用/正文/兄弟公式、过期和弦误吞 `Escape`，以及嵌套无花括号上下标（如 `x_\\frac{a_1}{b^2}`）单遍归一化遗漏的问题\n- 修复 `math` 作用域规则在代码块内未拦截（缺失 `inCode` 守卫）及直接调用入口缺失非空选区护栏的问题\n- 修正 Unicode 输出方言映射，不再将 `\\|` / `\\Vert` / `\\parallel` 转换为在 MathJax 中渲染过矮的 `∥`\n\n### 优化：\n- 统一源码与可视化模式的按键与文本输入调度管线，移除非粘贴长文本提交限制\n- 补齐 Parser / Visual / Input 模糊测试、CM6 集成层多步状态与撤销栈不变量测试，以及 Obsidian 真机 CDP 回归剧本库（4 套剧本 143 步全绿）\n\n**Full Changelog**: https://github.com/LinXruan/Struct-LaTeX/compare/1.2.2...1.2.3"
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-12-20T13:32:26Z",
+   "prerelease": false,
+   "notes": "### 修复：\n- 修复 Obsidian Callouts 与引用块中公式编辑不兼容的问题（#1）：在 Callout、引用块与非独占块级公式中自动回退为源码编辑，避免代理抢焦折叠及双渲染、拉长光标异常；修复多行引用块/Callout 公式在真实 HyperMD 嵌套容器树下的扫描中断与惰性续行输入问题，保留智能输入、结构删除、四向跳转、行内预览、彩虹括号与奇数竖线能力\n- 修复闭合块级公式 `$$` 被误判为空行内公式 `$|$` 以及闭合块级公式开头被误删的问题\n- 修复可视化数学编辑激活态下的焦点竞态，避免连续快打时首字符倒序漏出公式外\n- 修复可视化行内数学末尾键入未转义 `$` 会破坏定界符的问题，改为顺滑跳出公式（保留 `\\$` 转义输入与空对 `$|$` 升级 `$$`）\n- 修复 Windows/Linux 平台 `Ctrl+` 快捷键以及 `+` 主键（如 `Ctrl++` / `Mod++`）匹配失灵的问题\n\n### 优化：\n- 统一可视化数学编辑左右方向键水平越界退出与智能跳转出口逻辑（行内自动补齐或跳过分隔空格，块级与文档首尾行自动换行退出）\n- 移除移动端工具栏未公开内部 API 读写与首启自动注入，改由标准命令注册供用户在 Obsidian 原生设置中自由配置\n- 关于页 Logo 改用 Obsidian 原生 `createSvg`（移除 `DOMParser` / `importNode`），并收拢 JS 规则编译至单点函数，将 Obsidian Scorecard 扫描告警由 12 条降至 4 条\n\n**Full Changelog**: https://github.com/LinXruan/Struct-LaTeX/compare/1.2.1...1.2.2"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-12-14T18:47:22Z",
+   "prerelease": false,
+   "notes": "### 修复：\n- 将所见即所得模块中的原生 `createElement` 调用统一替换为 Obsidian DOM 构造辅助方法（`createDiv` / `createSpan` / `createEl`），并消除冗余类型断言\n- 清理 `styles.css` 中的 `mjx-container` 未知标签选择器（改用 `.MathJax.MathJax`）及与 `overflow: hidden` 冗余的 `scrollbar-width: none` 属性，满足 Obsidian 社区自动扫描规范\n\n**Full Changelog**: https://github.com/LinXruan/Struct-LaTeX/compare/1.2.0...1.2.1"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-12-14T18:14:21Z",
+   "prerelease": false,
+   "notes": "### 新增：\n- 新增「所见即所得（Visual Math Editing）」公式编辑模式（提升为设置页一级核心功能，默认开启）：在实时预览模式下隐藏原始 TeX 源码并保持 MathJax 原地渲染态，支持类 MathType 原地输入、结构化删除、四向智能跳转、无花括号上下标自动标准化、环境空单元格占位框、层级光标缩放与点击/方向键导航\n- 新增「临时源码模式」与多端切换入口：桌面端右键菜单与移动端光标操作胶囊新增「源码」项，并接入 PC 端块级公式右上角 `</>` 源码按钮；切换后由完整源码编辑能力全权接管，光标离开公式区间自动恢复渲染态\n- 新增所见即所得公式选区与剪贴板交互体系：支持鼠标拖拽、双击选词、`Shift+方向键`、移动端长按滑动选区与双水滴手柄拖拽、单光标水滴拖拽移动及浮动操作胶囊（剪切 / 复制 / 粘贴 / 选择 / 源码）\n- 所见即所得设置页新增「方向键步入公式」与「禁用智能光标跳转触发」独立开关\n\n### 修复：\n- 修复移动端设置页进入一级子页时闪屏及二级重列表页面入场动画掉帧的问题（重构为单 Modal 内部页面栈与常驻合成层横向滑动过渡）\n- 修复行内所见即所得编辑框包含矩阵、分式或发生自动软换行时高度不自适应与换行错位的问题（改为几何驱动逐行自适应外框层）\n- 修复所见即所得移动端适配缺陷：解决单光标水滴单击闪退、内容编辑后水滴残留、删除公式块时软键盘失焦、快捷栏焦点保持、`\\sum`/`\\prod` 上下标与 `\\limits` 显示分叉、跨公式点击残影及显式公式末尾换行挂载异常\n- 修复向左单对象跳转边界、Unicode 数学符号代理对删除、`\\text{}` 空格导航与多处解析及排版对齐边界问题\n\n### 优化：\n- 系统重构纯视觉模型层、所见即所得编辑器层、编辑器触发管道、数学区缓存与设置页导航架构，精简冗余状态并大幅扩充自动化单元测试覆盖\n- 优化移动端切入临时源码模式与行内公式预览弹窗的渲染时机，减少主线程阻塞与键盘闪烁\n- 同步更新中英文 README 功能与亮点介绍\n\n**Full Changelog**: https://github.com/LinXruan/Struct-LaTeX/compare/1.1.0...1.2.0"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-12-08T15:51:02Z",
+   "prerelease": false,
+   "notes": "### 新增：\n- 新增基于嵌套解析树的「彩虹括号」着色功能：按公式解析树层级循环为配对括号着色，完整支持 `\\left...\\right`、多槽命令同层同色与配对竖线，自动排除 `\\begin...\\end` 环境与未配对定界符（保留奇数竖线标红提示）\n- 设置页「特殊设置」新增彩虹括号可视化配置卡片：支持逗号分隔 Hex 编码彩色词双层输入框（失焦自动规整）、动态等数量嵌套括号实时预览，以及可展开的拖拽式 HSV 取色盘（支持一键复制、追加颜色与恢复默认）\n\n### 修复：\n- 修复移动端设置子页触发系统侧滑返回时直接退出插件设置总页以及出现双顶栏的问题\n- 修复窄屏设备上按键绑定输入框文字截断与设置操作区按钮折行拥挤的问题\n\n### 优化：\n- 全面重构 PC 端与移动端设置界面交互与分层导航：首页与「光标跳转」二级页采用圆角分组卡片与整行可点击导航（移除「打开」按钮），规则区整合为 `+ 新增` 与 `⋮` 更多原生菜单及独立导入/导出/重置弹窗，搜索栏支持一键清除与柔和胶囊筛选\n- 移动端设置子页改为全屏单行 AppBar 并接入原生导航栈逐级返回，PC 端支持单行面包屑导航与 `Esc` 键逐级返回；移动端工具栏入口重构为标准开关\n- 同步更新中英文 README 功能与亮点介绍\n\n**Full Changelog**: https://github.com/LinXruan/Struct-LaTeX/compare/1.0.3...1.1.0"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-11-27T01:47:48Z",
+   "prerelease": false,
+   "notes": "### 新增：\n- 新增「向右多对象跳转」（默认快捷键 `Shift+Tab`，非数学区放行原生）：面对括号等嵌套边界时行为与单步一致，面对同层连续实心对象时直接跳至该实心序列末尾（不跨越嵌套）\n- 新增「向左单对象跳转」与「向左多对象跳转」：停靠点分别与向右单/多对象跳转严格互逆，支持从行内/块级公式左端退出数学块；默认不绑定快捷键，支持在设置页自由绑定或清空恢复\n- 「光标跳转」设置页升级为四向导航架构（向右单对象、向右多对象、向左单对象、向左多对象），均完整支持输入触发规则（`trigger.json`）、Obsidian 全局命令与移动端工具栏手动添加\n\n### 修复：\n- 修复行内公式源码跨多行（软换行或跨行）时，「在下方显示」实时渲染弹窗覆盖后续行源码的问题：弹窗改为按公式首尾行包络矩形定位，底部模式自动落于末行视觉行首下方\n\n### 优化：\n- 补充 README 功能截图展示及电脑与手机 ADB 一键部署脚本（`tools/deploy_pc.bat`、`tools/deploy_mobile.bat`、`tools/wifi_adb.bat`）\n- 清理 `triggerEngine.ts` 多余类型断言，保持与社区规范 ESLint 检查一致\n\n**Full Changelog**: https://github.com/LinXruan/Struct-LaTeX/compare/1.0.2...1.0.3"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-11-23T12:57:11Z",
+   "prerelease": false,
+   "notes": "### 新增：\n- 新增「小括号自动伸缩」开关：当普通小括号 `(...)` 或配对竖线定界符 `|...|`、`\\|...\\|`、`∥...∥` 内出现大符号、高结构、多行环境或嵌套可见括号时，自动以独立撤销步升级为 `\\left...\\right`（透明弥合 `\\mathbb`、`\\sqrt`、`{...}`、`_{}`/`^{}` 等扁平包装层，其中 `|...|` 与 `∥...∥` 联动「双竖线括号解析」开关）\n- 新增「行内公式实时渲染弹窗」开关：实时预览模式下编辑行内公式（`$...$` / `\\(...\\)`）时，自动在公式上方或下方展示 MathJax 实时渲染浮窗（支持「在下方显示」「在上方显示」「不显示」，视口边缘空间不足时自动翻转）\n\n### 修复：\n- 修复容器末尾结构删除时前驱悬空分隔空白未吞并的问题（如 `$\\sin \\sum|$` → `$\\sin|$`、`a + b|` → `a +|`），避免闭合 `$` 前残留空格导致行内公式不渲染\n- 修复行内公式实时渲染弹窗在超长公式与不同正文字号/缩放下的横向滚动条、对齐与高度同步问题\n- 修复社区插件页 README 图片裂图、多语言切换链接失效及社区展示页链接错误的问题\n\n### 优化：\n- 清理 Obsidian 社区自动扫描告警：消除 TypeScript `no-unsafe-*` 报错、移除 `localStorage` 语言探测与废弃 `execCommand(\"copy\")` 回退、统一使用 Obsidian DOM 构造辅助方法、消除 `styles.css` 中的 `!important` 与 `mjx-container` 选择器，并补充 GitHub Artifact Attestations 构建溯源证明\n\n\n**Full Changelog**: https://github.com/LinXruan/Struct-LaTeX/compare/1.0.1...1.0.2"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-11-22T18:36:21Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/LinXruan/Struct-LaTeX/compare/1.0.0...1.0.1\n\n**Full Changelog**: https://github.com/LinXruan/Struct-LaTeX/compare/1.0.0...1.0.1\n\n**Full Changelog**: https://github.com/LinXruan/Struct-LaTeX/compare/1.0.0...1.0.1"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-11-22T18:28:54Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

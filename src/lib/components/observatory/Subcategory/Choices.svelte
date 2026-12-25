@@ -31,7 +31,7 @@
 	<div class="mt-5" hidden={picked !== i}>
 		<h3 class="sr-only">{want}</h3>
 		{#if tip}<p class="mb-4 max-w-3xl text-muted-foreground">{tip}</p>{/if}
-		<ul class="grid gap-3 sm:grid-cols-2 {ids.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}">
+		<ul class="grid gap-x-8 gap-y-3 sm:grid-cols-2 {ids.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}">
 			{#each ids as id (id)}
 				{@const plugin = byId.get(id)}
 				{#if plugin}<li class="min-w-0"><PluginCard {plugin} {dataDate} /></li>{/if}

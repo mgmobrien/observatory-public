@@ -1,0 +1,64 @@
+{
+ "repo": "yoitsrdl/colloquy",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:32:40Z",
+ "obsidianUpdated": 1792688325000,
+ "releases": [
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-10-22T16:58:45Z",
+   "prerelease": false,
+   "notes": "- **Each provider keeps its own model.** One stored model was shared by all of them, so when\n  the stored provider had lost its key and another one answered, the first one's model went\n  with the question. Models are now kept per provider: switching back finds yours where you\n  left it, and nothing travels between them. Settings from before are moved to the provider\n  they were stored beside.\n- **Claude's default is a model that exists.** A fresh install defaulted to `claude-sonnet-5`,\n  which Anthropic does not list. It is now `claude-sonnet-5-5`."
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-10-22T16:49:08Z",
+   "prerelease": false,
+   "notes": "- **Anthropic works from a fresh install.** Its API refuses a request that comes from a\n  browser unless it says so with a header, and an Obsidian plugin is one. The header was\n  missing, so every Claude question and the model list failed until `main.js` was patched\n  by hand, which is why a clone seemed to be needed. Both calls now send it."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-09-07T18:38:06Z",
+   "prerelease": false,
+   "notes": "Three of these are one story: a vault cloned to a second machine arrives without its\nsettings, because the file holding them is gitignored to protect the keys, and the plugin\nthen answers with a provider and a model nobody chose. The rest were found while looking\nat that.\n\n- **The reading and the naming can run on their own model.** Both happen without you asking\n  — a conversation is read a few minutes after it goes quiet, and given a name once there\n  is something to name it after — and until now both ran on whatever the chips beside the\n  composer said. Reading only ever runs free, so a conversation held with a paid provider\n  was never read at all: the context folder stayed empty for exactly the conversations most\n  worth keeping. Settings → Colloquy now has one row for the model that does that work.\n  Leave it alone and nothing changes. Point it at a small local model and the record keeps\n  itself whatever you are talking to. See [ADR-0016](decisions/0016-the-unattended-work-can-run-on-its-own-model.md).\n\n- **The settings that are not secret now survive a clone.** They live in Obsidian's plugin\n  data, which is gitignored so the keys in it are never committed, and that rule does not\n  distinguish: a vault cloned to a second machine came back with the plugin and none of its\n  configuration. The non-secret half is now mirrored to `preferences.json` beside the store,\n  which carries no key and is safe to commit. What that cost, before it was fixed, is the\n  three entries below. See [ADR-0015](decisions/0015-preferences-survive-a-clone.md).\n\n- **Every question could go to a provider you had never chosen.** The chip beside the\n  composer fell back to a provider that had a key; a turn took the stored preference at\n  face value. With only Ollama configured the panel read \"Ollama\" while every question went\n  to Gemini and failed with \"no key\" for a provider nobody had picked. Both now ask the same\n  rule.\n\n- **The model menu offered a model you did not have.** The menu adds the model currently in\n  use whether or not the provider listed it, which is right for a hosted provider shipping\n  faster than it lists, and wrong for a local one whose listing is the disk. Ollama offered\n  `qwen3:4b`, a constant in this source and nobody's download, above the models that were\n  actually installed. A provider that keeps its models locally is now taken at its word, and\n  when no model has been chosen the first installed one is used rather than that constant.\n\n- **A greeting is no longer written up as a conversation.** Asked to write two to four\n  sentences about \"hello\", a small model writes two to four sentences: one such exchange\n  became a confident account of refining a project's initial parameters, which was then\n  handed to later conversations as background on somebody who had said nothing at all. The\n  prompt had always allowed an empty reply and it was never once taken. It is now stated\n  first, as the ordinary outcome, and a conversation shorter than a greeting is not sent to\n  be summarised at all.\n\n- **A dotted rule that some versions of Electron dropped.** The fallback label under the\n  provider chip was underlined with `text-decoration: underline dotted`, a shorthand older\n  Electron parses only partially. The longhand that replaced it in 1.0.4 was flagged by the\n  directory's own CSS lint for the same reason, so it is a border now, which draws the same\n  rule and predates every version of anything involved."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-08-29T14:14:52Z",
+   "prerelease": false,
+   "notes": "Everything here came out of the community directory's review, and the largest of it was\ninvisible from inside the project.\n\n**It no longer reads the path of every note you own.** Three things that wanted the\ncontents of one folder were getting there by listing every markdown file in your vault and\ndiscarding the rest. Same answer, far more reach. They ask the folder for its children now.\nThe attachment picker still sees everything, because offering you any file in the vault is\nwhat it is for, and it only looks when you open it.\n\n**The plugin's own entry point had never been committed.** `.gitignore` said `main.js`,\nmeaning any file of that name at any depth, which quietly included `src/main.js`. It built\nhere because the file was on disk, so nothing ever complained. Anyone cloning the\nrepository got something that could not build at all, and had since the first commit.\n\n**Eighty-eight lines of stylesheet for an interface that no longer exists**, left behind\nwhen the review modal was removed two decisions ago, shipped to everyone until now. Gone,\nalong with a selector flagged for performance and an underline shorthand older Electron\nquietly drops.\n\nUnder the surface: releases are built on GitHub and carry an attestation, so the bundle you\ninstall can be checked against the source it claims to come from rather than taken on\ntrust."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-08-29T12:17:20Z",
+   "prerelease": false,
+   "notes": "**It no longer remembers things the model made up.** A question about graphics cards\ndrew an answer naming a card this machine does not have. That went into the transcript,\nthe transcript was read a few minutes later, and a record was filed saying we owned one.\nThe next conversation was handed it as background and agreed with it. Four of twelve\nrecords ended up carrying it. Colloquy now reads your half of the conversation only, so\nsomething a model invented can no longer become something the plugin believes about you.\n\n**The memory keeps the part that lasts.** A record now separates what you were doing this\nweek from what you work under, and recall spends its budget on the second. It used to\nspend all of it on whichever conversations were most recent, which meant the memory got\nworse the longer you used it.\n\n**It works on a phone.** Controls sized for a thumb, a composer that no longer makes iOS\nzoom the page, and nothing hidden under the home indicator. A phone also stops claiming\nOllama is ready when there is nothing at `localhost` to reach.\n\n**Also:** paste a screenshot straight into the box, a link in your question is read and\nsent with it, and removing a local model no longer leaves it selected or throws away a\ndownload running at the time."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-08-23T14:07:04Z",
+   "prerelease": false,
+   "notes": "**A key you removed came back.** The Remove button on the key confirmation did\nnothing at all: it cleared the key in memory, never wrote that to disk, and left\nthe confirmation sitting on screen looking untouched. If you have ever deleted a\nkey and found it still there after a restart, this was why.\n\n**A local provider that is not running now says so.** The old message listed two\npossibilities and left you to work out which. It now names the likely one and\nprints the address it looked at — if your server *is* running, that address is\npointing somewhere else.\n\n**A way to say thanks**, if Colloquy has been useful: in settings, in the plugin\nbrowser, and on the repository. Entirely optional and always will be.\n\nUnder the surface, every module that talks to Obsidian is now tested — sixteen\nfiles with no coverage at all, and the layer both of the bugs above were living in."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-08-22T11:49:10Z",
+   "prerelease": false,
+   "notes": "Two fixes to what happens when a conversation gets its title, both found by\nrunning 1.0.0 against a real vault.\n\n**The automatic read never happened on time.** A conversation is renamed once\nthe first answer arrives, and the three-minute idle clock was left pointing at\nthe name the file had before. It fired on a path nothing lived at and returned\nsilently, so context notes were only ever written when Obsidian next started —\nwhile the note inside every conversation promised \"a few minutes after this\ngoes quiet\". It now says where the file went.\n\n**A title matching the working name renamed the file anyway.** The filename is\nmade from your question and the title from the answer, so the two agreeing is\nordinary rather than rare. It produced `hello-2.md`. It now leaves the file\nalone.\n\nIf you are on 1.0.0, your conversations are still being read — just on the next\nlaunch rather than a few minutes after. Nothing was lost."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-08-22T09:34:32Z",
+   "prerelease": false,
+   "notes": "First public release.\n\nColloquy adds an AI chat panel to Obsidian. Every conversation is written to your\nvault as markdown while it happens, and a few minutes after it goes quiet the plugin\nreads it back and files a short account of what you were working on — so later\nconversations start with that context.\n\n**Two things it does that you should know before installing:**\n\n- **It writes to your vault on its own**, into folders you pick in settings. Can be\n  turned off.\n- **It sends recent context with your question**, to whichever provider you selected,\n  including a paid one. Can be turned off, and the setting says where the text goes.\n\nThe automatic summarising only ever runs on a local model, so it can't quietly run up\nan API bill while you sleep.\n\n**Requirements** — either [Ollama](https://ollama.com) running locally (free, nothing\nleaves your machine), or an API key for OpenAI, Anthropic, Google or DeepSeek.\n\n**Manual install** — download the three files below into\n`<vault>/.obsidian/plugins/colloquy/` and enable it under Community plugins."
+  }
+ ]
+}

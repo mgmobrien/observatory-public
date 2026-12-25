@@ -1,0 +1,428 @@
+{
+ "repo": "uncore-gh/UNmemos",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797506470000,
+ "releases": [
+  {
+   "tag": "1.0.26",
+   "name": "UNmemos 1.0.26",
+   "publishedAt": "2026-12-17T11:21:10Z",
+   "prerelease": false,
+   "notes": "## 草稿会跨设备安全同步\n\n- 新建输入框和快速记录里的未发送文字现在保存在隐藏的 `UNmemos/Drafts/*.md` 草稿文件中，不再同时复制到 localStorage 或 data.json；多设备保存设置不会再把草稿冲掉。\n- 关闭输入框、快速记录窗口或 Memos 标签页时只是释放输入占用，文字仍留在草稿里；同一设备再次打开会继续恢复，多个窗口并行输入也不会互相覆盖。\n- 退出应用、切到后台或离开草稿页面时，草稿才会转成正式卡片并加上设置的草稿标签（默认「草稿」）；卡片写入成功后立即清空输入框和草稿文件，迟到的自动保存不会把文字又变回来。\n- 应用崩溃或异常退出后，下次启动会把本机遗留草稿转成卡片；其他设备看到关闭中的草稿会立即转卡，看到仍在编辑的草稿会等待约 10 秒没有更新后再转卡。\n- 同一段草稿重复触发退出不会生成多张卡片。若转卡时用的是较早的快照，而原设备之后写出更完整的正文，只有卡片还没被人改过才会原位更新；已经手动改过的卡片绝不覆盖，会另建一张保留新文字。\n- 旧版 data.json 草稿和上一版 version 1 草稿文件会在启动时安全迁移为卡片，失败时保留原内容并下次重试；编辑已有卡片仍使用原来的保存流程，不会自动新建草稿卡。\n\n本次改动相关自动化检查、类型检查、lint 和生产构建通过；实际跨设备同步与退出回收仍需在两台设备上继续验收。"
+  },
+  {
+   "tag": "1.0.25",
+   "name": "UNmemos 1.0.25",
+   "publishedAt": "2026-12-01T08:13:12Z",
+   "prerelease": false,
+   "notes": "## 普通笔记里的卡片引用直接显示卡片\n\n- 在普通笔记、Canvas 文本节点等位置用 `@` 选择已有卡片，或用 `@@` 新建卡片时，插入的内容改为嵌入卡片；保存后可以直接看到卡片正文，不用再点开链接。\n- Memos 内部用于建立卡片关系的引用仍保持普通链接，不改变已有关系和白板行为。\n\n本次改动相关自动化测试、类型检查、lint 和生产构建通过；实际插入效果仍需在 Obsidian 测试库中验收。"
+  },
+  {
+   "tag": "1.0.24",
+   "name": "UNmemos 1.0.24",
+   "publishedAt": "2026-11-26T15:25:33Z",
+   "prerelease": false,
+   "notes": "## 修复自定义年模板的存储路径识别\n\n- 存储路径里 `{year}` 前后带文字时（例如 `UNmemos/{year}Memos.canvas`），首页读取、文件变动识别、写入分卷和路径迁移现在都按完整文件名匹配。已有 `2026Memos.canvas` 记录更新后直接显示，不需要改设置或手动迁移。\n- 分卷仍按 `2026Memos.canvas → 2026Memos-2.canvas` 生成；同目录的 `2026.canvas`、`2026Other.canvas` 不会被误认。\n- 默认年模板、库根目录模板和固定文件名用法保持不变；主动在两个年模板之间切换时，主文件和分卷会按新模板迁移，同名冲突仍会整批中止。\n\n已在 Obsidian 测试库实际操作验证：旧记录可见，界面新建的 memo 能保存并立即显示；自动化测试、lint 和生产构建均通过。"
+  },
+  {
+   "tag": "1.0.23",
+   "name": "UNmemos 1.0.23",
+   "publishedAt": "2026-11-23T04:40:52Z",
+   "prerelease": false,
+   "notes": "## 关联 AI 结果格式统一\n\n- 「寻找关联卡片」的回答改为固定三行式：卡片链接独占一行（渲染成可折叠、可滑动的卡片）、空行、一句 30 字以内的关联描述；条与条之间空行，整体是「一张卡片、一句描述」交替排列，不再输出标题、序号或总结行。\n- 兼容路径（旧版 UNagent 的静态结果）本就是卡片 + 描述交替，与新版口径一致。"
+  },
+  {
+   "tag": "1.0.21",
+   "name": "1.0.21",
+   "publishedAt": "2026-11-19T18:04:59Z",
+   "prerelease": false,
+   "notes": "## 拖放更聪明、白板更流畅、关联 AI 可观察\n\n- **主时间线支持拖到卡片上直接建立关联。** 拖动文字、链接或文件到某张卡片上会弹出左右分半提示：左半\"引用\"、右半\"被引用\"，松手即新建卡片并建立对应关系；拖到输入框上同样分左右——左半插入草稿可继续编辑，右半直接建卡。空白区域不再误建卡片。\n- **白板拖拽重构为\"一次命中、一帧一画\"**：拖动过程中卡片位置只测一次，拖动事件按帧合并，高亮提示只在目标真正变化时才更新 DOM。修复了把文字拖过第二张卡片时卡顿 1–2 秒的问题。\n- **关联分析改为交给 UNagent 里的 AI 逐步执行。** UNagent 聊天窗实时显示每次读取卡片的工具调用与思考过程，结果按「卡片 ID + 标题 + 关联原因」给出；旧版 UNagent 自动回退到原方式。\n- **卡片特殊状态改为小徽标。** 已归档、引用损坏不再占一行文字，改为卡片头部一个感叹号，悬停/点按弹出浮层集中展示；状态正常时图标完全隐藏。\n- 缩小白板时远观卡片标题显示清洗后的纯文本；白板设置\"面板大小\"改为按设备本地保存，不随 Obsidian Sync 同步；已选中的折叠卡片点击正文不再意外收起。\n\n自动化检查通过（tsc、eslint、518 项脚本测试）。"
+  },
+  {
+   "tag": "1.0.20",
+   "name": "1.0.20",
+   "publishedAt": "2026-11-18T15:08:56Z",
+   "prerelease": false,
+   "notes": "## 白板更顺手：触屏拖拽建卡与渲染提速\n\n- **手机和平板上，按住卡片上的\"创建引用笔记 / 创建被引用笔记\"按钮，直接拖到另一张卡片上即可建立连线。** 拖动全程有明确提示：拖回原卡片取消，放到空白处新建卡片；桌面端继续沿用原有拖拽方式。\n- **平移、缩放不再重建卡片和连线**，只移动已画好的画面；卡片改为逐项增量更新并缓存尺寸，拖动时的掉帧明显减少。手势进行中不再保存整个布局文件，改为手势结束后一次性记录相机位置。\n- 卡片有了最小宽度下限：时间戳、置顶标记和一排操作按钮保证同一行显示，窄卡片不再裁剪按钮；\"统一尺寸\"按这个下限取默认值。\n- **白板设置面板修复并精简**：面板不再超出屏幕底部（按实际可见区域定位）；内部改为简洁文字排版，每行\"标签在左、开关在右\"，去掉多余说明文字，\"恢复默认\"收到底部。\n\n## Touch drag-to-link and a faster board\n\n- **On phones and tablets, press and hold a card's create-linked-note grip and drag it onto another card to connect them**, with live hints: release on the source card to cancel, drop on empty space to create. Desktop keeps the existing drag behaviour.\n- Panning and zooming no longer rebuild cards or connections — the painted frame just moves, card updates are incremental, and the camera is persisted once when the gesture ends.\n- Cards have a hard minimum width so the timestamp, pin mark and action buttons always share one row.\n- **The board settings panel is fixed and simplified** — anchored to the measured visible area so it can never spill past the screen, rewritten as plain text rows."
+  },
+  {
+   "tag": "1.0.19",
+   "name": "UNmemos 1.0.19 — 邀请码内测与移动端输入修复",
+   "publishedAt": "2026-11-15T16:17:36Z",
+   "prerelease": false,
+   "notes": "## 邀请码内测：关系白板、连线批注与嵌套筛选\n\n**UNmemos 1.0.19 新增凭邀请码开启的关系白板。** 基础功能继续免费，关系白板、连线批注和嵌套筛选默认关闭；邀请码离线验证，不绑定设备、不设到期，也不会上传笔记。\n\n- 设置页最下方新增邀请码入口。验证并保存后，重载 UNmemos 即可使用内测功能。\n- 关系白板嵌入 Memos 主界面，根据卡片引用生成关系图，支持拖动、缩放、布局调整和撤销。\n- 双击连线或点击连线中央标记可原地添加批注；批注独立保存，不改写卡片正文。\n- 已保存筛选器可以继续细分，或复制成不跟随父项的独立子筛选器。\n- 所有写入界面统一使用 Command/Ctrl/Alt+Enter 或 Shift+Enter 保存，Esc 取消，并避让中文输入法组词。\n- 手机和平板全屏编辑区会随软键盘、Obsidian 底部导航栏和快速编辑栏调整高度；快速编辑栏默认开启，可在设置中关闭。\n\n本版共通过 505 项自动测试、生产构建、ESLint 和样式等价检查。邀请码激活、白板、嵌套筛选与移动端布局仍需在真实 Obsidian 设备中继续验收。\n\n## Invitation-only board, edge notes and mobile input\n\n**UNmemos 1.0.19 adds an invitation-gated relationship board.** Core features remain free. The relationship board, edge notes and nested filters are off by default; invitations are verified offline with no device binding, expiry or note upload.\n\n- The relationship board is embedded in the Memos view and derives its graph from memo references, with dragging, zooming, layout adjustment and undo.\n- Double-click an edge or select its centre marker to edit a note in place. Notes are saved separately and never rewrite memo bodies.\n- Saved filters can be subdivided or copied as independent nested filters.\n- Every writing surface shares Command/Ctrl/Alt+Enter and Shift+Enter save shortcuts, respects IME composition, and supports Esc to cancel.\n- Full-screen mobile editors now follow the soft keyboard, Obsidian navigation bar and quick-edit toolbar. The toolbar is on by default and can be disabled in settings.\n\nThe release passed 505 automated tests, the production build, ESLint and stylesheet-equivalence checks. Invitation activation, the board, nested filters and mobile layouts still need ongoing physical-device acceptance."
+  },
+  {
+   "tag": "1.0.18",
+   "name": "UNmemos 1.0.18 — 微信 ClawBot 速记与安全编辑",
+   "publishedAt": "2026-11-15T14:45:42Z",
+   "prerelease": false,
+   "notes": "## 连接微信 ClawBot，在聊天里速记\n\n**UNmemos 1.0.18 现在可以连接微信 ClawBot 机器人进行速记。** 在桌面端绑定后，可以直接在微信聊天里发送文字、图片或文件，内容会保存成 Obsidian 里的闪念卡片，不必先打开笔记再输入。\n\n- ClawBot 是 UNmemos 的可选桌面功能，默认关闭。\n- UNmemos 可以单独连接 ClawBot，也可以和 UNagent 共用一个机器人，按消息开头的标签分流。\n- 编辑旧卡片时会重新核对磁盘内容；检测到外部改动时不会覆盖，并保留当前编辑文字。\n- 主输入框、快速记录和卡片编辑统一使用 Command/Ctrl/Alt+Enter 或 Shift+Enter 保存。\n\n本版不包含仍在测试中的白板、Plus、嵌套筛选器和邀请码功能。\n\n## Connect a WeChat ClawBot for chat capture\n\n**UNmemos 1.0.18 can now connect to a WeChat ClawBot, so you can capture memos by messaging it directly in WeChat.** Send text, images, or files in the chat and they are saved as Obsidian cards. This is an optional desktop feature and is off by default.\n\n- Keep a ClawBot connection dedicated to UNmemos, or share one bot with UNagent and route messages by their opening tag.\n- Existing card edits now reject stale or externally changed Canvas data instead of overwriting it.\n- Writing surfaces share Command/Ctrl/Alt+Enter and Shift+Enter save shortcuts.\n\nThis release excludes the whiteboard, Plus, nested filters, and invitation-code features that remain in beta."
+  },
+  {
+   "tag": "1.0.17",
+   "name": "UNmemos 1.0.17",
+   "publishedAt": "2026-11-13T00:23:39Z",
+   "prerelease": false,
+   "notes": "统一卡片流、正文引用和嵌入卡片的预览样式；悬停即可预览；修复嵌入卡片正文链接、短链接和自定义别名；支持按原 Canvas 解析相对引用；嵌入卡片右上角可打开卡片流并定位。正式包不包含白板、Plus 或邀请码内测功能。"
+  },
+  {
+   "tag": "1.0.16",
+   "name": "1.0.16",
+   "publishedAt": "2026-11-11T14:33:07Z",
+   "prerelease": false,
+   "notes": "## 卡片拖动与嵌入外观\n\n- 从卡片顶部或正文外空白处拖到笔记，插入单张卡片嵌入。\n- 按住 Command（Windows/Linux 使用 Ctrl）拖动到笔记，插入完整正文。\n- 提供卡片来源和正文，供支持此功能的 UNagent 构建生成引用卡片。\n- 嵌入保留圆角、边框、阴影、创建时间和星标样式。\n\n## Drag cards and preserve their appearance\n\n- Drag card chrome into notes to embed individual memos.\n- Hold Command (Ctrl on Windows/Linux) while dragging to insert memo text.\n- Supply source identity and full text to compatible UNagent reference inputs.\n- Preserve the card shell, creation time and starred appearance in memo embeds.\n\nThe experimental Plus whiteboard is excluded from this release."
+  },
+  {
+   "tag": "1.0.15",
+   "name": "1.0.15",
+   "publishedAt": "2026-11-09T05:49:25Z",
+   "prerelease": false,
+   "notes": "## 拖放记录与侧栏导航\n\n- 将文字或文件拖到卡片区域创建记录，拖到输入框则插入现有草稿；可为拖放创建的记录设置默认标签。\n- 侧栏默认保持常驻，也可选择随 Memos 页面切换；导航按钮支持在侧栏面板之间切换。\n- 导入文件时保留原有附件处理方式；无法导入的路径会尽可能保留并给出提示。\n\n## Drag capture and sidebar navigation\n\n- Drop text or files onto the feed to create a memo, or into the composer to add to the draft. Set an optional default tag for dropped content.\n- Keep the sidebar persistent by default or choose to follow the Memos view; use the navigation button to switch between sidebar panels.\n- File imports use the existing attachment handling; paths are retained where possible if import fails, with a notice."
+  },
+  {
+   "tag": "1.0.14",
+   "name": "1.0.14",
+   "publishedAt": "2026-11-06T04:15:59Z",
+   "prerelease": false,
+   "notes": "删除卡片后，可勾选清理不再被其他笔记或卡片引用的附件；确认前会再次检查引用。"
+  },
+  {
+   "tag": "1.0.13",
+   "name": "UNmemos 1.0.13",
+   "publishedAt": "2026-11-01T04:10:10Z",
+   "prerelease": false,
+   "notes": "## 随机回顾与卡片嵌入\n\n- 在当前筛选结果中随机抽看最多 10 条卡片，也可以重新抽取；退出后回到原列表，现有筛选条件保留。\n- 可以在 Obsidian 笔记中嵌入 Canvas 里的单条卡片，直接查看卡片正文。\n- 改善随机抽看时的卡片引用和定位：目标卡片不在当前抽样中时，仍可回到完整筛选结果并定位它。\n\n## Random review and memo embeds\n\n- Randomly review up to 10 memos from the current filtered results, and draw another group when you like. Exit to return to the full list with the existing filters preserved.\n- Embed an individual memo from a Canvas in an Obsidian note and read its content inline.\n- Improve memo references and navigation during random review: a target outside the current sample can still be revealed in the full filtered results and located."
+  },
+  {
+   "tag": "1.0.12",
+   "name": "UNmemos 1.0.12 — 白板定位与编辑弹窗修复",
+   "publishedAt": "2026-10-27T04:51:22Z",
+   "prerelease": false,
+   "notes": "## 白板定位与编辑弹窗修复\n\n- 「定位到源文件」在手机上不再只是把白板打开摆在那里：现在会直接滚动到那条 memo 所在的卡片，选中它并让它居中；卡片比屏幕还大时自动缩放到刚好完整显示。\n- 修复部分卡片用「在面板中打开」时只弹出空框、看不到正文的问题。这类卡片此前把空的编辑缓冲记成了草稿，打开时草稿把正文顶掉了；升级后会自动恢复，卡片列表里的内容一直没丢。\n- 编辑弹窗打开后若因加载时机没能填上正文，会自动补回，不会停在一个空输入框。\n\n## Canvas focus and edit-panel fixes\n\n- \"Locate source\" on mobile no longer just opens the canvas: it scrolls to that memo's card, selects it, and centres it. Oversized cards are zoomed to fit.\n- Fixed cards opening as an empty panel via \"Open in panel\". Those cards had an empty buffer saved as an edit draft, which shadowed the real content; the stale drafts are cleaned up automatically on upgrade and no content was lost.\n- If the edit panel opens before the buffer is filled, the memo text is now restored instead of leaving an empty box."
+  },
+  {
+   "tag": "1.0.11",
+   "name": "UNmemos 1.0.11 — 桌面侧边栏留白优化",
+   "publishedAt": "2026-10-26T16:27:33Z",
+   "prerelease": false,
+   "notes": "## 桌面侧边栏留白更均匀\n\n- 桌面左右侧边栏中的卡片流四周统一保留 8 像素留白，让卡片和输入框与侧边栏边框保持距离。\n- 侧边栏拉宽后仍保留这圈留白；中间主窗口、手机和平板继续沿用现有布局。\n\n## Consistent spacing in desktop sidebars\n\n- Keep an 8px inset on all four sides of the feed in the left and right desktop sidebars, separating cards and the composer from the pane edges.\n- Preserve this inset when the sidebar is widened. Main-pane, phone, and tablet layouts keep their existing spacing."
+  },
+  {
+   "tag": "1.0.10",
+   "name": "UNmemos 1.0.10 — 原生侧栏、附件与编辑体验更新",
+   "publishedAt": "2026-10-23T13:06:38Z",
+   "prerelease": false,
+   "notes": "## 原生侧栏、附件与图片体验更新\n\n这次更新把查找、记录和编辑串在了一起：侧栏可以独立使用，附件可以直接插入，编辑完成后也更容易回到原来的卡片。\n\n### 查找和浏览\n\n- 将导航、筛选与标签放入 Obsidian 原生侧栏，并与卡片页面联动。\n- 活动区域支持月历和近期热力图，可分别调整显示大小；热力图始终展示截至本周的近期记录。\n- 在普通笔记中悬停指向 Canvas 内单条 memo 的链接，可以预览对应卡片。\n\n### 记录和附件\n\n- 主输入框、快速记录浮窗和卡片编辑都支持添加库内附件或系统文件；手机提供照片图库和拍照入口。\n- 附件选择面板放在输入框下方，附件候选和 @ 卡片引用按相关程度、使用时间和位置排序。\n- 图片保留正文展示，并在卡片底部提供按正文顺序排列的缩略图，支持横向浏览和放大查看。\n- 输入框会根据图片内容调整高度；长卡片按实际显示高度决定是否折叠，并跟随图片加载重新判断。\n\n### 编辑和同步\n\n- 编辑保存后定位到对应卡片，减少长列表中找回原位置的操作。\n- 编辑已有卡片时，任务勾选可即时同步，同时保留尚未保存的正文草稿；外部写入也会刷新卡片。\n- 调整快速记录浮窗的按钮、居中拖动把手和缩放角，减少保存按钮与缩放区域互相干扰。\n- 改善手机软键盘弹出时输入框和浮窗的可见范围，按完整浮窗高度限制缩放。\n\n## Native sidebar, attachments, and editing improvements\n\n### Find and browse\n\n- Use navigation, filters, and tags in Obsidian's native sidebar, linked to the memo view.\n- Switch between a monthly calendar and a recent-activity heatmap, with independent sizing. The heatmap ends at the current week.\n- Hover a link to an individual Canvas memo in an ordinary note to preview that memo.\n\n### Capture and attachments\n\n- Add vault attachments or system files from the composer, quick capture, and card editor. Phones also offer photo-library and camera entry points.\n- Choose attachments below the editor. Attachment and @ mention suggestions consider relevance, recency, and location.\n- Keep embedded images in the body and browse ordered thumbnails at the bottom of the card, with horizontal scrolling and an enlarged preview.\n- Let image content influence editor height, and determine long-card collapse from rendered height, including delayed image loading.\n\n### Edit and sync\n\n- Return to the edited card after saving.\n- Sync task toggles while editing existing memos without saving unfinished prose, and refresh cards after external writes.\n- Refine quick-capture controls, the centered drag handle, and the resize corner to keep saving and resizing accessible.\n- Improve editor and floating-panel bounds around the mobile keyboard, including the complete action row when resizing.\n\n## 安装 / Installation\n\n通过 Obsidian 社区插件检查更新，或下载下方的 main.js、manifest.json、styles.css，放入插件目录。\n\nUpdate through Obsidian Community plugins, or install the three attached plugin files.\n\n## 验证 / Validation\n\n构建与 144 项回归测试通过；侧栏、浮窗、图片与编辑定位的浏览器检查通过。手机检查使用模拟环境，仍欢迎实际设备反馈。\n\nBuild and 144 regression tests passed, alongside browser checks for navigation, floating controls, images, and edit positioning. Mobile checks used emulation; device feedback is welcome."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "UNmemos 1.0.9 — Card loading and mobile resizing",
+   "publishedAt": "2026-10-23T00:10:15Z",
+   "prerelease": false,
+   "notes": "修复视图展开或变大时只显示首批卡片的问题；长列表仍按需加载。改善手机卡片编辑浮窗的缩放操作。最低要求 Obsidian 1.7.2。Fix card loading when a view expands and improve mobile card edit panel resizing. Mobile hardware acceptance remains pending."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "UNmemos 1.0.7",
+   "publishedAt": "2026-10-19T16:15:33Z",
+   "prerelease": false,
+   "notes": "桌面原生页首与 Memos 输入框之间保留 2px 间距，让输入区与页首有轻微分隔。\n\n- 普通桌面与窄窗口布局均保留总计 2px 间距。\n- 外层内容区不叠加额外顶部间距。\n- 手机和平板的侧边栏、钉住、标签、页首及布局切换规则保持原样。\n\nThe desktop composer now keeps a 2px gap below the native view header. Existing phone and tablet layout rules are unchanged.\n\nRequires Obsidian 1.7.2 or later."
+  },
+  {
+   "tag": "1.0.6",
+   "name": "UNmemos 1.0.6",
+   "publishedAt": "2026-10-19T15:32:42Z",
+   "prerelease": false,
+   "notes": "桌面 Memos 输入框上方存在两层额外间距，导致页首与输入区之间留有一条空白。本版清除信息流和外层内容容器的顶部间距，让输入框与原生页首下沿对齐，为卡片腾出更多显示空间。\n\n- 桌面普通布局与窄窗口布局均生效，保留左右和底部间距。\n- 手机、平板的侧边栏、钉住、标签、页首及布局切换逻辑沿用现有规则。\n- 已通过构建、lint 和独立代码审查，并在桌面 Obsidian 实际测量及确认效果；手机和平板未新增真机验收。\n\nThe desktop composer now sits directly below the native view header. Extra top padding is removed from both the feed and its content container, while horizontal and bottom spacing are preserved. Existing phone and tablet layout rules are unchanged.\n\nRelease files: main.js, manifest.json, styles.css. Requires Obsidian 1.7.2 or later."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "UNmemos 1.0.4 — More reliable stars and pins",
+   "publishedAt": "2026-10-19T05:29:41Z",
+   "prerelease": false,
+   "notes": "# UNmemos 1.0.4 — More reliable stars and pins\n\n## What’s new\n\n- Star and pin actions read the latest Canvas content before changing a flag, so repeated taps stay independent and stale cards do not overwrite newer text.\n- Card menus use a clean text-only style with a visible keyboard-focus treatment.\n- Resize handles are easier to spot and leave room for send and save controls.\n\n---\n\n# UNmemos 1.0.4 — 星标和置顶更可靠\n\n## 更新内容\n\n- 星标和置顶操作会先读取 Canvas 最新内容再切换标记，连续点击时两个标记保持独立，旧卡片不会覆盖新正文。\n- 卡片菜单改为简洁的纯文字样式，并提供清楚的键盘焦点提示。\n- 缩放手柄更容易发现，也为发送和保存按钮留出了空间。"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "UNmemos 1.0.3 — Safer saving and flexible Enter behavior",
+   "publishedAt": "2026-10-18T07:42:12Z",
+   "prerelease": false,
+   "notes": "# UNmemos 1.0.3 — Safer saving and flexible Enter behavior\n\n## What’s new\n\n- **Safer Canvas saves:** UNmemos checks that a Canvas file still matches the version it read. If the file changed elsewhere or is malformed, the save stops instead of overwriting the other content.\n- **Safer migration:** existing Canvas targets and mismatched backups are preserved. UNmemos does not automatically merge conflicting copies.\n- **Optional Enter-to-send:** the setting is off by default. When enabled, Enter sends and Shift+Enter inserts a new line. IME composition is respected.\n- **Safer temporary editor files:** occupied names are skipped, and cleanup only removes a file created by that editor.\n- The native Obsidian theme integration from 1.0.1 remains in place.\n\n## Still needs reproduction\n\nCursor spacing, input text contrast in the reported themes, and brief temporary-file visibility in the file tree have not been reproduced on the affected Obsidian setups. This release does not claim those reports are fully resolved. Native mobile input and multi-device sync behavior also have not been manually verified.\n\n---\n\n# UNmemos 1.0.3 — 保存更安全，回车方式可选\n\n## 更新内容\n\n- **Canvas 保存更安全：**保存前会核对 Canvas 文件是否仍与读取时一致。如果文件被其他操作修改或格式损坏，会停止写入，避免覆盖其他内容。\n- **迁移更安全：**已有 Canvas 目标和内容不匹配的备份会保留下来，不会自动合并冲突副本。\n- **可选按 Enter 发送：**此设置默认关闭。开启后 Enter 发送，Shift+Enter 换行，并兼顾输入法组合输入。\n- **临时编辑文件更安全：**遇到重名会跳过，只清理当前编辑器实际创建的文件。\n- 1.0.1 加入的 Obsidian 原生主题适配继续保留。\n\n## 仍待复现\n\n反馈中的光标留白、特定主题下输入文字对比度以及临时文件在文件树中的短暂显示，尚未在反馈对应的 Obsidian 环境中复现。本版本不宣称这些问题已全部解决。移动设备输入法和多设备同步也未完成手动验证。"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "UNmemos 1.0.1",
+   "publishedAt": "2026-10-16T15:11:29Z",
+   "prerelease": false,
+   "notes": "适配 Obsidian 原生界面，让 UNmemos 在不同主题下更好地融入 Obsidian。界面背景默认透明，显示 Obsidian 的底色；卡片和浮层继续使用主题适配的底色，保持内容清晰。"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "UNmemos 1.0.0",
+   "publishedAt": "2026-10-16T00:08:10Z",
+   "prerelease": false,
+   "notes": "# UNmemos 1.0.0\n\n统一发布 1.0.0，整合近期记录体验与界面优化。\n\n- 改进编辑器创建、显示与聚焦时序，完善异步回调和销毁清理。\n- 统一记录、筛选、侧边栏与卡片操作的双语文字和按钮提示。\n- 桌面合成环境验证创建编辑、标签筛选、星标归档恢复、快速记录草稿恢复、快捷键焦点和重载数据一致性。\n\n验证：生产构建、类型检查、ESLint 通过；5 组合成 Canvas 读写及异常恢复测试通过。\n\n测试边界：手机/平板真机和真实同步未在本轮覆盖；旧性能预热模拟的缺失接口属于测试夹具问题。最低 Obsidian 版本保持 1.7.2。\n\n安装或手动更新请使用本 Release 的 main.js、manifest.json、styles.css；保留原 data.json。"
+  },
+  {
+   "tag": "0.5.153",
+   "name": "0.5.153",
+   "publishedAt": "2026-10-13T17:38:59Z",
+   "prerelease": false,
+   "notes": "Release v0.5.153"
+  },
+  {
+   "tag": "0.5.147",
+   "name": "0.5.147",
+   "publishedAt": "2026-10-11T05:38:49Z",
+   "prerelease": false,
+   "notes": "编辑器临时文件不再散落库根。\n\n- 原来 graft 到原生编辑器时在 vault 根目录生成的 `memos-temp-editor-*.md`、`memos-inline-edit-pool.md`，统一收进插件存储目录并改名为 `UNmemos-<N>.md`，不再污染文件列表、搜索与图谱。\n- 落点跟随设置里的存储目录动态解析，更改存储文件夹后，下一个编辑器自动落到新目录。\n- 多视图/浮窗/内联池并存时路径全局唯一，互不删除对方的临时文件。\n- 启动清理只删除数据目录内的**空**临时文件，非空的同名用户笔记绝不触碰。\n\n外观方面，近期版本（0.5.139 侧栏与阅读区背景统一、0.5.146 图标按钮静息态去底色描边）已让界面在不同主题（深色/浅色及第三方主题）下更克制统一，本版在此基础上保持。"
+  },
+  {
+   "tag": "0.5.146",
+   "name": "0.5.146",
+   "publishedAt": "2026-10-09T15:45:17Z",
+   "prerelease": false,
+   "notes": "图标按钮静息态去掉底色与外框，只保留图标，界面更清爽。"
+  },
+  {
+   "tag": "0.5.141",
+   "name": "0.5.141",
+   "publishedAt": "2026-09-23T17:18:47Z",
+   "prerelease": false,
+   "notes": "编辑器 iPad 初始化兜底与诊断增强：\n\n- iPad 上编辑器初始化不再因缺少 Obsidian DOM 扩展而中断，失败时保留兜底输入并继续建完整界面。\n- 诊断命令补充视口、编辑器挂载状态、兜底原因和关键元素尺寸，方便定位问题。"
+  },
+  {
+   "tag": "0.5.139",
+   "name": "0.5.139",
+   "publishedAt": "2026-09-23T16:55:46Z",
+   "prerelease": false,
+   "notes": "侧栏与阅读区背景统一：\n\n- 侧栏与阅读区共用同一背景，不再各自取色。\n- 深色主题下两个面板保持一致，切换主题不再出现色差。"
+  },
+  {
+   "tag": "0.5.138",
+   "name": "0.5.138",
+   "publishedAt": "2026-09-21T16:59:42Z",
+   "prerelease": false,
+   "notes": "移动端侧边栏与增量刷新优化：\n\n- 抽屉顶栏不再压进系统状态栏，按钮完整落在安全区内。\n- 勾选、置顶、编辑后只重读被改动的一卷。\n- 计数未变化时跳过侧边栏重建，数据较多时操作回弹更快。"
+  },
+  {
+   "tag": "0.5.135",
+   "name": "0.5.135",
+   "publishedAt": "2026-09-21T06:30:34Z",
+   "prerelease": false,
+   "notes": "本次更新：\n\n- 优化移动端快速记录的拖拽与窗口尺寸交互\n- 输入框高度改为按真实文字层测量，输入与删除更稳定\n- 完善移动端搜索栏及多处界面适配"
+  },
+  {
+   "tag": "0.5.126",
+   "name": "0.5.126",
+   "publishedAt": "2026-09-20T22:45:00Z",
+   "prerelease": false,
+   "notes": "**输入框自动增高**\n- 高度改以 CM6 的真实文字层（.cm-content）为准，不再量 .cm-sizer —— Obsidian 核心给它 min-height:100%，会被当前可用区拉伸，表现就是「输入一点就增高、删字不回缩」\n- textarea 阶段先扣掉自身 padding 再补 wrapper 的 padding，避免重复计算\n- 高度回落到基线时移除内联 height 交回 CSS，上限仍 268px\n- 紧凑输入框静止基线 134px → 110px（约两行）\n\n**CSS 审核 lint 清理**：源样式表 299 处 !important 去掉 —— 兜底值与覆盖值分居两块（dvh / color-mix 的覆盖版进 @supports，兜底留在基础规则），压主题规则改为抬高特异性，并移除冗余的 :has(.cm-focused) 变体选择器。"
+  },
+  {
+   "tag": "0.5.123",
+   "name": "0.5.123",
+   "publishedAt": "2026-09-20T11:15:21Z",
+   "prerelease": false,
+   "notes": "v0.5.123 更新：\n\n**快速记录**\n- 快速记录快捷键改为用户自行配置，插件不再默认注册，避免与现有快捷键冲突。\n- 保留选中文字摘录与静默记录的快速捕捉路径。\n\n**编辑器与诊断**\n- 补充编辑器诊断能力，方便定位快捷键与输入行为问题。\n- 整理键盘工具、破坏性操作按钮及相关交互，降低误操作风险。\n\n**设置与界面**\n- 设置页与多语言文案同步更新。"
+  },
+  {
+   "tag": "0.5.115",
+   "name": "0.5.115",
+   "publishedAt": "2026-09-19T16:36:44Z",
+   "prerelease": false,
+   "notes": "v0.5.115 更新：\n\n**存储目录改名**\n- 默认存放位置由 `Memos/{year}.canvas` 改为 **`UNmemos/{year}.canvas`**（目录名 = 插件名，与 UNreader / UNagent 统一）。升级后启动时自动改名，改名后空掉的旧目录一并清理——你的 memo 不会丢。\n- 设置页改「存储路径」时会自动把已有 memo 搬到新位置：只搬插件自己的文件（canvas 主文件与分卷，以及一次性迁移留下的 `.md` 及其备份），不认识的文件一律不碰；目标已有同名文件则**整批中止**并提示先处理冲突，移动失败会回滚；搬完把空掉的旧目录层永久删除（走 `adapter.rmdir`，避免只进回收站时其他设备还显示旧骨架）。\n- 改名走 `fileManager.renameFile`，Obsidian 开着「自动更新内部链接」时 `[[UNmemos/2026.canvas#<id>]]` 这类引用会一并改写。\n- 设置页的路径输入改为「失焦 / 回车才提交」，输入过程中不会让写盘目标改到一半。\n\n**首屏更跟手**\n- 列表渲染从「固定 30 张一块」改为「**按时间预算切块**」：首块只渲染 6 张先把视图画出来，之后每块最多占用主线程 10ms 就让出。单张卡片成本从 2ms 到 40ms+ 不等，固定张数等于把一块的长度交给数据去决定——大卡片多的库里，打开清单后「界面出来了但滑不动」应该明显减少。\n- 快速记录的预热编辑框改为分片构造：一个空闲时段只造一个实例，不再三个挤在同一个任务里卡住首帧。\n\n**文案**\n- 空状态收敛为「记录你的第一个想法」，去掉副提示行。\n- README 与集成文档里的路径示例同步到新目录名。"
+  },
+  {
+   "tag": "0.5.113",
+   "name": "0.5.113",
+   "publishedAt": "2026-09-18T15:06:13Z",
+   "prerelease": false,
+   "notes": "v0.5.113 更新：\n\n**草稿不再丢**\n- 快速记录浮窗：并行浮窗各有自己的草稿槽，关掉后草稿仍在，下次新开浮窗优先复用它；插件重载也不丢。\n- 编辑既有 memo：没保存的内容按 memo 保存，切卡片、切视图、重载插件后回来接着写；刻意清空也算一种状态，同样会被恢复。\n- 设置写入改为「串行 + 最新一份赢」的队列：磁盘慢时，旧快照不会再盖掉新清空。\n\n**输入体验**\n- `#` 标签联想由插件接管：默认候选只来自 memo 自身的标签（含归档），并避开 iPad IME 与核心候选的 composition 竞态；关闭该设置即切换为全库候选。\n- 正按标签筛选时，新写的 memo 自动继承当前标签，发送后直接落在筛选视野里。\n- 卡片里普通点击 `#tag` 只在本 Memos 视图内筛选；按住修饰键点击仍走系统的全库标签搜索。\n\n—— UNmemos 完全离线、零遥测，你的每一条 memo 始终是库里的原生 canvas 文件。"
+  },
+  {
+   "tag": "0.5.108",
+   "name": "0.5.108",
+   "publishedAt": "2026-09-14T14:39:33Z",
+   "prerelease": false,
+   "notes": "v0.5.108 更新：\n\n- 修复上架检查报出的 Error：设备判定不再读取 `navigator.userAgent` / `navigator.platform`，改用 Platform API + 物理屏幕短边\n- 判定结果不变：iPad 全屏 / 分屏、iPhone、Android 手机 / 平板、桌面端仍与上一版一致（iPad 分屏时仍判为平板设备）\n- 「编辑器诊断」弹窗首行新增一条设备信息，反馈问题时不必再单独说明设备型号"
+  },
+  {
+   "tag": "0.5.107",
+   "name": "0.5.107",
+   "publishedAt": "2026-09-14T13:28:46Z",
+   "prerelease": false,
+   "notes": "v0.5.107 更新：\n\n- 修复 iPad 侧边栏（Obsidian 自带的浮层抽屉）里展开编辑时，输入框连同右下角按钮被原生界面遮住的问题：展开基线现在会取「容器可见底边」并留 5px 间距\n- 手机 / 平板满屏下「输入框下边框与原生栏严格重合、不留缝」的表现保持不变"
+  },
+  {
+   "tag": "0.5.106",
+   "name": "0.5.106",
+   "publishedAt": "2026-09-13T04:51:35Z",
+   "prerelease": false,
+   "notes": "v0.5.106 更新（自 v0.5.86 起累积 20 个版本一并发布）：\n\n**修复**\n\n- 二次编辑时页首被挤掉：光标定位会沿祖先滚动链把整个标题栏顶出可视区，现在改为止于最近可见位置 + 祖先滚动量复位\n- 勾选复选框后阅读位置跳一下：一次写入只改写真正变化的那张卡，不再整列表重建（旧逻辑让 scrollHeight 瞬间塌缩、scrollTop 被归零，滚得越深被拉回越多）\n- 平板判定改按物理屏幕短边：iPad 进分屏 / 台前调度不再被误判成手机布局\n- 移动端输入框：恢复展开，底部避让改由安全区承担；展开态常驻低频校正（快速编辑栏比键盘晚约 2 秒出现也能追上）；修复滚动位置持续跳动\n\n**更快**\n\n- 启用插件不再等待「临时编辑器清理」的库目录列举——那是启动路径上最慢、也是唯一的一次库读取\n- 快速记录编辑器预热推迟到首屏绘制之后，移动端打开面板不再卡一下\n\n**更小**\n\n- 样式表改为「源 → 产物」构建链：205.0 KB → 110.7 KB（−48.7%），解析更快\n\n**清理**\n\n- 移除页首排查期的整条临时诊断链（黑匣子采样、事件落盘、定时 watch、强制可见判定，约 900 行），收敛成一条直接的滚动复位\n\n—— UNmemos 完全离线、零遥测，你的 memo 始终是库里的原生 canvas 文件。"
+  },
+  {
+   "tag": "0.5.86",
+   "name": "0.5.86",
+   "publishedAt": "2026-09-10T05:28:22Z",
+   "prerelease": false,
+   "notes": "v0.5.86 更新：\n\n- 卡片菜单/打开按钮尺寸改为纯 CSS 弹性控制（手机端更大、桌面端紧凑），移除内联写死尺寸\n- 修复此前内联样式压过 CSS、移动端弹性按钮尺寸不生效的问题\n- 清理约 200 行冗余样式"
+  },
+  {
+   "tag": "0.5.83",
+   "name": "0.5.83",
+   "publishedAt": "2026-09-09T15:24:28Z",
+   "prerelease": false,
+   "notes": "v0.5.83 更新：\n\n- 修复 Android 关闭全屏（设置→外观→全屏）后输入框被浮动标题栏遮挡\n- 标题栏几何变化（系统状态栏出现/消失、安全区注入）即时自愈输入框偏移\n- 移动端全屏/悬浮导航/滚动隐匿导航开关切换时自动重测布局基准线"
+  },
+  {
+   "tag": "0.5.81",
+   "name": "0.5.81",
+   "publishedAt": "2026-09-06T14:58:54Z",
+   "prerelease": false,
+   "notes": "优化输入框自动高度与展开/收起逻辑：收起时正确重置自适应高度，展开与紧凑态切换更流畅。"
+  },
+  {
+   "tag": "0.5.80",
+   "name": "0.5.80",
+   "publishedAt": "2026-08-29T03:40:30Z",
+   "prerelease": false,
+   "notes": "UNmemos v0.5.80\n\n- 保存快捷键扩展：Cmd/Ctrl/Shift/Alt + Enter 均可保存（编辑器、快速记录、卡片编辑）\n- @ 引用体验：光标在引用上按 Shift+Enter 直接跳转目标 memo 编辑，避免重复保存\n- 深色主题优化：去掉编辑器/卡片/快速记录按钮的灰色静息填充，悬停才显示反馈；日历与热力图格子同样处理\n- 控制台噪音：调试日志开启时过滤画布 graft 的 unhandled-rejection 刷屏"
+  },
+  {
+   "tag": "0.5.73",
+   "name": "0.5.73",
+   "publishedAt": "2026-08-26T13:55:51Z",
+   "prerelease": false,
+   "notes": "## UNmemos v0.5.73 — 标签联想限定插件内 + 标签解析对齐 Obsidian\n\n### 🆕 标签联想仅限插件内（默认开启）\n- 在 Memos 输入框中输入 `#` 时，联想候选**只来自 memo 自身的标签**（含归档），不再混入整个库的标签——专注 memo 的标签宇宙\n- 普通笔记、标签面板、搜索等场景**完全不受影响**（按焦点自动识别，透传核心原结果）\n- 设置 → 通用 → 「标签联想仅限插件内」可随时关闭，恢复 Obsidian 默认全库联想\n\n### 🔧 标签解析修正（对齐 Obsidian 核心语义）\n- 标签必须以「全新 `#`」开头：行首 / 空白 / 标点后——消灭三类误匹配：\n  - `C#语言` 这类词中井号不再被当成标签\n  - URL 片段（`#section`）不再泄漏\n  - `##x` 的第二个井号不再多算一个标签\n- 二级标题 `## 二级`（含无空格变体）整行跳过，不再把标题文字误当标签\n- 实现刻意不用正则 lookbehind——老 iOS/Android WebView 会解析崩溃，插件仍兼容老设备\n\n### 📝 其他\n- 中英文案同步；设置项默认开启，切换即时生效"
+  },
+  {
+   "tag": "0.5.72",
+   "name": "0.5.72",
+   "publishedAt": "2026-08-26T12:09:58Z",
+   "prerelease": false,
+   "notes": "## UNmemos v0.5.72 — 选中摘录 + 功能提示 + Android 平板修复\n\n### 🆕 选中摘录\n- 选中任意文字后按快速记录快捷键（默认 **Option+I**），选中内容直接预填进快速记录输入框，回车即保存\n- 新增「**静默摘录**」开关（设置 → 快速记录）：开启后选中文字 + 快捷键**不弹窗**，直接存为一条 memo（自动追加快速记录标签）\n- 选区缓存兜底（10s 有效）：canvas 编辑节点里按快捷键画布会先清掉选区，靠 selectionchange 持续缓存拿回选中文字——与 UNagent 的「引用选中文字」同一套策略，互通不依赖\n\n### 🆕 功能提示\n- 视图顶栏新增**灯泡按钮**：每次点击随机弹一条「隐藏功能」小贴士（不与上一条重复）\n- 设置页新增「**功能提示**」折叠区，18 条隐藏功能完整列表一览（选中摘录、@快速引用、批量浮窗、自动分卷、flomo 迁移……）\n\n### 🛠 Android 平板修复\n- 部分 Android 平板（如联想 Yoga Pad 横屏）收不到核心的 `keyboardWillShow` 事件，导致快速编辑工具栏永远被隐藏——新增视口比例 + `--keyboard-height` 兜底检测，工具栏恢复显示\n\n### 📝 其他\n- 快速记录浮窗支持预填文本 + 裸 Enter 直接保存（摘录流程专用）\n- 中英文案同步更新\n\n> 说明：上一轮发布时私有源码仓库漏打了 tag，这次双仓库同名 tag（0.5.72）已全部对齐。"
+  },
+  {
+   "tag": "0.5.67",
+   "name": "0.5.67",
+   "publishedAt": "2026-08-23T18:24:46Z",
+   "prerelease": false,
+   "notes": "修复：满足 lint 规范（filter-panel 弹窗定位改用 setCssProps）"
+  },
+  {
+   "tag": "0.5.66",
+   "name": "0.5.66",
+   "publishedAt": "2026-08-23T17:55:43Z",
+   "prerelease": false,
+   "notes": "本轮对 UNmemos 进行了新一轮完善，优化了大量细节。"
+  },
+  {
+   "tag": "0.5.47",
+   "name": "0.5.47",
+   "publishedAt": "2026-08-22T17:42:00Z",
+   "prerelease": false,
+   "notes": "本次新增了卡片多选功能，优化了大量细节。\n\n### 多选批量\n发送按钮旁的「选择」进入多选模式：可以全选，也可以按当前筛选器选中，然后批量星标、置顶、归档、加标签或删除。清理上百条旧 memo，不再一条条点。\n\n### 「作者说」\n每个新版本发布时，首次打开会弹出一段来自作者的说明（可关闭）。本版讲述了 UNmemos 的设计理念、离线零遥测的坚持，以及如何反馈 bug。"
+  },
+  {
+   "tag": "0.5.17",
+   "name": "0.5.17",
+   "publishedAt": "2026-08-20T15:27:53Z",
+   "prerelease": false,
+   "notes": "## iPad 平板端优化\n\n- 修复 iPad 窄窗口布局问题：当窗口宽度 < 600px 时自动切换到手机布局\n- 修正 manifest.json 描述，移除不存在的 reactions/comments 功能\n- README License 修正：MIT → Source Available"
+  },
+  {
+   "tag": "0.5.16",
+   "name": "0.5.16",
+   "publishedAt": "2026-08-19T15:54:33Z",
+   "prerelease": false,
+   "notes": "## UNmemos v0.5.16 — 通过 Obsidian 官方 lint 审核（手机端对齐重构）\n\n此版本为修复待审提交的阻断问题（`obsidianmd/no-static-styles-assignment`）后的重新提交。\n\n### 改动\n- 手机端快速记录对齐逻辑重构：内联静态样式（flex/overflow/min-height/max-height）全部移入 `.memos-quick-capture-phone` CSS 类，仅保留随 composer 变化的动态像素值（left/top/width/height）内联写入\n- 通过 `eslint-plugin-obsidianmd` 全部规则校验（`obsidianmd/no-static-styles-assignment` 0 error）\n\n中文/English 双语界面文案同步更新。"
+  },
+  {
+   "tag": "0.5.15",
+   "name": "0.5.15",
+   "publishedAt": "2026-08-19T13:14:43Z",
+   "prerelease": false,
+   "notes": "## UNmemos v0.5.15 — 反馈渠道 + 手机端快速记录打磨\n\n自 v0.5 起的更新内容：\n\n### 新增（0.5.1 → 0.5.15）\n- **设置页新增「反馈渠道」区块**：QQ 频道二维码（扫码即入）、QQ 邮箱、B站主页三个入口\n- 外部链接改用 Electron `shell.openExternal` 打开（桌面端不再被 WebView 拦成空白窗）\n- 快速记录弹窗支持**自动增高**：输入多行时输入框随内容长高，并随软键盘开合动态重排\n\n### 手机端优化\n- 快速记录浮窗与主界面输入框精确对齐，软键盘弹出/收起时持续跟随（visualViewport 监听 + 二次兜底定位）\n- 编辑模式改为**双击文字才进入编辑**，单击只选字/滚动，彻底防误触\n- 手机端隐藏拖拽手柄、恢复按钮、新建浮窗、自动标签、卡片「在面板中打开」等低价值控件，减轻小屏负担\n- 钉住浮窗后事件穿透规则即时重算，可正常操作底层 workspace\n\n### 修复\n- 平板端 pointerdown 抢焦点 vs 防误触守卫反复打架导致的键盘卡顿\n- 光标定位（预置选区锚点支持 forceAnchor）\n- 键盘高度变化时输入框高度上限未校正\n\n中文/English 双语界面文案同步更新。"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-08-18T17:29:41Z",
+   "prerelease": false,
+   "notes": "feat: card floating window, cursor blink fixes"
+  },
+  {
+   "tag": "0.4.55",
+   "name": "0.4.55",
+   "publishedAt": "2026-08-17T18:57:06Z",
+   "prerelease": false,
+   "notes": "feat: floating quick-capture modal for fast memo capture"
+  },
+  {
+   "tag": "0.4.18",
+   "name": "0.4.18",
+   "publishedAt": "2026-08-17T06:31:48Z",
+   "prerelease": false,
+   "notes": "UNmemos v0.4.18\n\n- Compliance fix: diag modal uses setCssProps instead of direct style writes\n\nAuthor: UNcore"
+  },
+  {
+   "tag": "0.4.17",
+   "name": "0.4.17",
+   "publishedAt": "2026-08-17T06:29:35Z",
+   "prerelease": false,
+   "notes": "UNmemos v0.4.17\n\n- UI element background color changed from light brown to light white\n- UI style polish to better fit the interface\n- New: card collapse for large cards\n- Fix: todo items could not be checked correctly\n\nAuthor: UNcore"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-08-14T14:16:11Z",
+   "prerelease": false,
+   "notes": "UNmemos v0.4.3\n\n- Shorten command display names\n\nAuthor: UNcore"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-08-14T03:55:08Z",
+   "prerelease": false,
+   "notes": "UNmemos v0.4.2\n\n- Improve settings access option\n- Improve auto-open Memos on Obsidian startup\n\nAuthor: UNcore"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-08-13T15:53:45Z",
+   "prerelease": false,
+   "notes": "UNmemos v0.4.1\n\n- Fix: card view content clipped in a region when the plugin pane is narrow\n\nAuthor: UNcore"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-08-13T15:22:29Z",
+   "prerelease": false,
+   "notes": "UNmemos v0.4.0\n\n- New: auto-open Memos view when Obsidian starts\n- New: command + hotkey to quickly focus the Memos view\n- Fix: incompatibility with custom page-title settings\n\nAuthor: UNcore"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-08-12T08:47:07Z",
+   "prerelease": false,
+   "notes": "UNmemos v0.3.1 — Mobile fixes\n\n- Fix sidebar positioning on mobile\n- Fix input box height on mobile\n- Fix card edit-mode issues on mobile\n\nAuthor: UNcore"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-08-08T09:25:29Z",
+   "prerelease": false,
+   "notes": "UNmemos v0.3.0 — Memos-inspired flash-capture plugin for Obsidian.\n\nRelease artifacts: manifest.json, main.js, styles.css\nAuthor: UNcore"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-08-07T20:15:47Z",
+   "prerelease": false,
+   "notes": "v0.2.0 — 首次发布 🎉\nUNmemos 是 UN 系列的首款插件，将开源项目 [Memos](https://github.com/usememos/memos) 的碎片化记录理念带入 Obsidian，实现本地化、深度集成的闪念速记体验。\n\n✨ 核心特性\n🔗 深度 Obsidian 集成\n\n数据以 Obsidian 原生 Canvas 格式存储，与白板无缝联动\n支持双链语法 [[wikilinks]]，点击引用直接跳转到卡片\n在任意编辑器中输入 @ 快速引用 UNmemos 卡片\n输入 @@ 在任何位置快速创建新卡片\nCmd/Ctrl + 光标悬停预览卡片内容\n📝 碎片记录\n\n顶部快速输入框，Cmd/Ctrl+Shift+N 一键聚焦\n草稿自动保存，防止丢失\n支持完整 Markdown 语法\n🏷️ 标签与筛选\n\n自动提取正文中的 #标签\n侧边栏标签树，支持置顶、拖拽排序\n全文/标签/日期多维筛选\nflomo 风格的已保存过滤快捷方式\n📊 时间线视图\n\n按天分组的卡片流\n活跃度热力图\n星标收藏与归档管理\n🌍 多平台支持\n\n中文/English 双语界面\n自定义主题色\n完整适配移动端\n🔒 隐私优先\n\n完全离线运行，不联网、不收集遥测数据\n数据仅存储在你配置的 Canvas 文件中\n🛠️ 技术细节\n基于 Obsidian Canvas API 构建\nTypeScript + esbuild 打包\nESLint 代码规范（obsidianmd 规则）\n📖 文档\nflomo 导入指南 [blocked]\n插件集成规范 [blocked]\nUNmemos 旨在打造全平台、高性能的 Obsidian 碎片信息处理中心。与 Obsidian 高度融合、深度优化，让每一条闪念都能被妥善保存和灵活调用。"
+  }
+ ]
+}

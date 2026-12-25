@@ -1,0 +1,85 @@
+{
+ "repo": "losecloud/Obsidian-Read-Progress",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1794119427000,
+ "releases": [
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-11-08T06:30:27Z",
+   "prerelease": false,
+   "notes": "**The Show Content outline now works in every window and tab.**\n\n- Hover the left edge of a note to reveal its outline — popout windows, extra tabs and split panes now respond too, not just the main window.\n- The outline follows the heading you are currently reading wherever the note is open, and clicking any heading jumps straight to it.\n- Turning the setting off and on again keeps working as expected.\n\nVersion 0.2.0"
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2026-10-15T11:42:40Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Progress bar drifting to the left**: the bar's horizontal position is derived from `offsetLeft`, which reads `0` when measured before the explorer item has been laid out (batch insert, collapsed/hidden subtree). This made bars collapse to the far left and never recover. Positioning now validates that layout is ready before applying the value, re-measures on the next frame, and re-measures on window resize.\n\n- **Excalidraw drawings were not detected**: detection now covers `.excalidraw`, `.excalidraw.md`, and regular `.md` files opened as Excalidraw boards (identified via frontmatter `excalidraw-plugin` / tag `excalidraw`). For these files the progress bar and the *Est. time* / *Read progress* info are hidden (drawings have no reading-density meaning), while **read time is still counted** by dwell time.\n\n## Improvements\n\n- **Less disk churn**: reading progress is now written with a 2s debounce instead of on every scroll-stop / timer settlement, greatly reducing writes (and Obsidian Sync churn). Progress stays live in memory, so the UI is unaffected. A final write still flushes on unload.\n\n- **System scroll rendering is now desktop-only**: mobile (iOS/Android) scrollbars are system overlays that cannot be styled via `::-webkit-scrollbar-track`, so the toggle is disabled and greyed out on mobile.\n\n## Other\n\n- Default **1st Info Display** is now **Read Time (actual)** for new installs.\n- Added `versions.json` (community plugin release requirement).\n- Removed an unused `TFolder` import.\n\n## Known review notes\n\n- `obsidianmd/settings-tab/prefer-setting-definitions` (warning, non-blocking): the settings tab is a fully custom `display()` and is intentionally kept as-is."
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2026-10-14T12:21:14Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- Fix a lint **error** that failed plugin review: `obsidianmd/no-static-styles-assignment`.\n\n  The content-outline host and sidebar no longer set inline styles directly; positioning is now driven by CSS classes (`.erp-content-host`, `.erp-content-sidebar`).\n\n- Fix lint **warnings**:\n\n  - `obsidianmd/prefer-create-el`: `document.body.createEl('div')` → `document.body.createDiv()`.\n  - `obsidianmd/prefer-instanceof`: `instanceof HTMLElement` → `.instanceOf(HTMLElement)` for cross-window safe type checking.\n\n## Known review notes\n\n- `obsidianmd/settings-tab/prefer-setting-definitions` (warning, non-blocking): this `PluginSettingTab` does not implement `getSettingDefinitions()`, so its settings will not appear in Obsidian's settings search on 1.13.0+. The settings panel is a fully custom `display()` (custom header buttons, color picker, inline sub-options), so it is intentionally kept as-is for now. This is a known, accepted warning and is not a blocker for review."
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-10-14T11:54:00Z",
+   "prerelease": false,
+   "notes": "**0.1.7: Show Content outline sidebar + settings quick links**\n\n**Show Content (Beta) — hover-to-reveal outline**\n- New Beta toggle `showContent` renders a content outline sidebar for the current note\n- If you are looking for a content showing function when you do not have enough place to show the original markdown content, switch on this function and you can use a hover-cover content instead\n- Reveal: hover the left padding area of the note (the `cm-scroller` left gutter, not over text) — after 300ms of stationary hover the sidebar slides in from the left, and slides out when the pointer leaves\n- Tree: parsed from ATX headings (`#`–`######`), indented by level (H1 → H6)\n- Header shows a centered \"Content\" label; footer shows a centered \"— Read Progress —\" at 20% opacity\n- The sidebar is scoped to the note leaf (`view.contentEl`), so it never covers the left file explorer; theme-adaptive (light/dark) via Obsidian CSS variables, with a 2px border and a 5px right-side shadow separating it from the body text\n\n**Outline jump + current-node highlight**\n- Click any outline node to jump: uses Obsidian's public `Editor` API (`scrollIntoView`) plus a measured offset so the target heading lands near the viewport center — no proportional estimation, so it stays accurate in long notes\n- Current-node highlight is derived from the viewport center line via CodeMirror `lineBlockAtHeight`, so the highlighted node matches the heading you just jumped to\n- Highlight is locked to the clicked node during the smooth scroll and released once scrolling settles\n\n**Settings page**\n- New action row at the top: ⭐️ \"Star on Github\" and ❓ \"Report Issues\" buttons, opening the repository / issue tracker\n- \"Back\" button moved into the same row (left-aligned)\n\n**Docs**\n- `manifest.json` / `README.md` updated to mention the Show Content outline\n\n**Other**\n- Version bumped to 0.1.7 (`manifest.json` / `package.json`)"
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-10-13T23:25:21Z",
+   "prerelease": false,
+   "notes": "**0.1.6: Reading view support + explorer lazy rendering**\n\n**Reading view (non-edit mode) support**\n- Reading progress (time + density) is now recorded in reading view, not only in editing mode\n- New `resolveReadingScroller()` locates the actual scroll container (`.markdown-preview-view` / `.markdown-reading-view`) instead of reusing the preview wrapper whose `clientHeight` equals `scrollHeight`\n- Scroll binding moved to the capture phase on the stable `view.containerEl`, so switching between edit and reading view no longer loses the listener (`attachMarkdownScroll`)\n- The in-note scrollbar track now also renders the density gradient in reading view\n- Fix: reading view previously turned the whole note uniformly green — the actual scroll position is now tracked, so density reflects real reading\n\n**File explorer lazy rendering**\n- Progress bars for the notes inside a folder now appear as soon as the folder is expanded, instead of only after one of its notes is opened\n- Bars are no longer loaded while the folder is collapsed, reducing memory usage\n- New `trackExplorerDom()` MutationObserver watches the explorer DOM per folder\n\n**Fix: first expansion did not render**\n- Explorer nodes are inserted in async batches; a single mutation could not see the child nodes — now queued into a pending list and flushed with a 50ms delay on first expansion (`explorerObserver`)\n\n**Code quality (community review)**\n- Replaced `document.createElement` + `appendChild` with Obsidian's `document.body.createEl('div')` (`measureScrollbarWidth`, `getDefaultAccentColor`)\n- Removed redundant `| null` union constituents on `PdfViewLike.file` / `PdfViewerChildLike.file`\n\n**Other**\n- Version bumped to 0.1.6 (manifest.json / package.json)"
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-10-12T07:07:01Z",
+   "prerelease": false,
+   "notes": "**0.1.5: System scroll rendering + independent read time**\n\n**System scroll rendering (beta)**\n- New setting `systemScrollRendering`: renders reading density into the scrollbar track background (`::-webkit-scrollbar-track` + CSS gradient variables)\n- Density adapts to reading time vs. goal; complete color when goal reached\n- Sub-options: Opacity (0–1), Line width (px; fills the track when >= scrollbar width), Position (left/right aligned)\n- Sub-options grayed out and disabled when the toggle is off\n- Fix: transparent hard stops before/after each read range — previously the gradient extended to 100% past the last color stop, falsely lighting up unread regions\n\n**Independent total read time**\n- New `readSeconds` field on `NoteProgress`: plain accumulation of all reading sessions, used only by the Read Time info display\n- Concentration (buckets) is now fully decoupled from total time; regions keep peak-value semantics\n- Legacy data migration: `readSeconds` backfilled to 0\n\n**Reset read time**\n- New \"Reset read time\" item in the file explorer context menu (official `file-menu` event)\n- Confirmation dialog: \"This operation will delete read time of this file, please confirm.\"\n\n**Reading timer fixes**\n- Timer pauses while scrolling (resumes 800ms after scroll stops)\n- Same-region bucket writes use peak value (no double counting when scrolling back and forth)\n- Body-focus detection: timer pauses when focus is in the file tree / sidebars\n- Blur settles immediately; forced settle after 3s of sustained unfocused state (blur-event fallback)\n\n**Other**\n- Version bumped to 0.1.5 (manifest.json / package.json)"
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-10-11T03:58:21Z",
+   "prerelease": false,
+   "notes": "**0.1.4: PDF 阅读支持 + 信息显示 + 颜色自定义**\n\n**PDF 阅读支持**\n- `attachPdfScroll`：child 异步就绪（`viewer.then` 回调 + 250ms 轮询兜底，最多 10s）\n- 连续滚动模式：`viewerContainerEl` 像素精度（与 md 同精度，页内滚动位置计入进度）\n- 单页模式：`pv.page` 页码记录（1-based → 0-based 映射修正）\n- 滚轮缩放边界判定：`total` 变化 >5% 时更新 `total`（桶按相对位置分布，缩放不重分布）\n\n**Markdown 阅读位置恢复**\n- `restoreMdPosition` 开关：滚动停止 300ms 记录 `scrollTop` 到 `data.json` 的 `positions`\n- 再次打开：`requestAnimationFrame` 轮询恢复（仅 `scrollTop=0` 时，不覆盖手动滚动）\n\n**信息显示（3 槽位互斥）**\n- `infoDisplay1/2/3` 下拉：Read Time（真实秒数）、Est. Time（CJK 500字/分 + 英文 265词/分，`prefillEstimates` 批量预填）、Last Read（mtime，今年 MM/DD / 以前 YY/MM/DD）、Read Progress\n- Beta 阅读进度：已达成桶权重 100%，未达成桶按 `secs/goalSec` 折算\n- 与 novel-word-count 兼容：RP 接管 `::after`（0,4,2 优先级），读取 `data-novel-word-count-plugin` 组合为 \"RP | NWC\"；`trackNwcAttributes` MutationObserver 同步；`layout-change` 600ms 延迟刷新\n\n**颜色自定义**\n- `pendingColor`：默认系统强调色（DOM 探针计算 `var(--interactive-accent)`）\n- `completeColor`：默认绿 `#4caf50`（固定值，避免浅色主题 `--color-green` 解析异常）\n- ColorPicker + 重置按钮\n\n**其他**\n- 默认参数：`readGoal` 5min、`barWidth` 100、`rounded` on、`barOffset` 3、`beta` on\n- 时长格式化：`unread` / `<1m` / `Xm` / `Xh Ym`（最低 min）\n- README：中英双截图（`images/English_example.png`、`images/Chinese_example.png`）"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-10-10T23:23:59Z",
+   "prerelease": false,
+   "notes": "Fix lint errors: described eslint directives, window.console usage, file-level rule disable. No functional changes."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-10-10T15:15:16Z",
+   "prerelease": false,
+   "notes": "**0.1.2: eslint error fixes**\n\n- Add matching eslint-enable directives for the file-level\n  eslint-disable block (required by the lint config)\n- Replace direct console.log with an indirect call\n  (const log = console.log) to satisfy the no-console rule,\n  which does not allow disable directives\n- No behavior changes; DEBUG_MODE still gates all logging"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-10-10T15:10:50Z",
+   "prerelease": false,
+   "notes": "**0.1.1: lint warning fixes**\n\n- Add MIT LICENSE file to the repository\n- Use window.setTimeout() instead of setTimeout() for popout\n  window compatibility\n- Replace unnecessary type assertions with generic\n  querySelector<HTMLElement>() and direct assignment\n- Add eslint-disable for internal Obsidian field access\n  (view.editor.cm, app.internalPlugins, leaf.view) and\n  data.json parsing, which have no public API\n- Add eslint-disable for the debug console.log (DEBUG_MODE only)"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-10-10T15:02:14Z",
+   "prerelease": false,
+   "notes": "**0.1.0: file-tree reading progress bar + Time Counting Mode (Beta)**\n\n- File-tree progress bar: renders a thin bar under every `.md` note title\n  in the file explorer, aligned with the current hierarchy indent;\n  unread notes show 0%; folders and non-md files are skipped\n- Time Counting Mode (Beta): coverage model tracks the regions you actually\n  read instead of the cursor position; progress does not drop when you\n  scroll back to the top; re-read areas appear denser\n- Fragmented overlapping rendering: the bar is drawn from 200 sample\n  buckets; a quick scan is 15% opacity, scaling linearly with reading\n  time up to 75%, then turns into the complete color (green)\n- Reading goal: \"How long do you prefer reading?\" (minutes, default 120)\n  in settings controls the density ramp and the complete-color threshold\n- Reading time tracking: pauses when the window is unfocused, the\n  screen is locked, a visible modal is open, or you scroll away; resumes\n  automatically on the same region after refocus; caps after 5 min of\n  no keyboard/mouse input (any input extends the cap)\n- Data storage: progress lives in data.json only, no frontmatter changes;\n  legacy percentage/range data is migrated automatically\n- Styling: Bar width / Line width / Rounded corners / Vertical offset /\n  Green on complete are all configurable; a note about system scale\n  above 100% affecting precision is included"
+  }
+ ]
+}

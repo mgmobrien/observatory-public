@@ -1,0 +1,64 @@
+{
+ "repo": "natthapolmnc/the-librarium",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1786425126000,
+ "releases": [
+  {
+   "tag": "1.5.6",
+   "name": "v1.5.6",
+   "publishedAt": "2026-08-11T05:12:06Z",
+   "prerelease": false,
+   "notes": "# Changelog\n\nAll notable changes to The Librarium are documented here.\n\n## [1.5.6] — Brains/documents split, document commands, research, knowledge base\n\nThis release covers four rounds of work: separating Librarium's internal data from user-facing documents and fixing document-writing detection; adding multi-site research; adding a persistent, incrementally-updated knowledge base; and upgrading research into a folder-aware tasking system with a documents tidy-up command.\n\n### Added\n\n**Brains / documents separation**\n- New `librarium/documents/` folder — everything created or edited via a document command lives here, organized into topic subfolders.\n- All internal state moved under `librarium/brains/`: `librarium/brains/memories/`, `librarium/brains/temp-memory/`, `librarium/brains/notes/`, `librarium/brains/skills/`.\n- One-time, best-effort migration (`migrateToBrainsLayout` in `main.ts`) moves an existing install from the old flat `librarium/*` layout to the new split, guarded so it only touches installs still on the original default paths.\n- New `documentsFolder` setting (default `librarium/documents`).\n\n**Document commands (`src/fileCommands.ts`)**\n- Replaced the old strict, English-only, adjacency-based regex gate (`FILE_COMMAND_HINT`) — which silently swallowed paraphrases like *\"make this a document\"*, *\"save this\"*, *\"put this in my documents\"*, and anything not in English — with a broad, intentionally over-inclusive multilingual recall net (English, Spanish, French, German, Portuguese, Italian, Russian, Hindi, Chinese, Japanese, Korean, Arabic). The actual yes/no decision is now always made by the LLM classifier behind it, not the regex.\n- Added an `explicit` field to the detected intent: explicit, non-destructive requests (*\"create a document for this\"*) are now applied immediately and reported in chat; ambiguous requests, and anything destructive (delete/move), are still staged behind a confirm card.\n- Before creating a new document, a semantic check (`findMatchingDocument`) looks for an existing document under `documentsFolder` that's clearly the right place for the content, to avoid near-duplicates.\n- New chat-visible operation logging: an `onNote` callback posts important steps (\"Searching existing documents…\", \"Found `X`. Updating it.\", \"✓ Created `X`.\") as their own `Librarium: ...` chat messages instead of only flashing through the transient status line.\n- Document commands can never see or propose changes to Librarium's own `librarium/brains/` data.\n\n**Research (`src/researchCommands.ts`, `src/researchPlan.ts`)**\n- New explicit research feature: natural language (*\"research X and write up what you find\"*) or a direct `/research <topic>` / `/research <url> ... topic>` command.\n- Searches more sites than a skill lookup (`researchMaxSites`, default 12), groups fetched pages by topic (`groupPagesByTopic`) to detect when a search term covers genuinely different things (e.g. \"Apple\" the company vs. the fruit), and asks the user to disambiguate via a checklist card (*\"Write it up\"* / *\"All of them\"* / *\"Cancel\"*) before writing anything, when needed.\n- **Structured/tasking upgrade:** `planTopicStructure` decides, per resolved topic, whether it needs a single flat document or a folder of subtopic files (and, for broad topics, one further level of sub-subtopics) — e.g. *\"research and construct a pandas documentation folder\"* now produces `documents/pandas/dataframes.md`, `series.md`, `io.md`, etc., each individually researched with its own targeted search, plus a generated overview file linking them. Depth/breadth is decided by the model, bounded by two hard caps: `researchMaxSubtopicDepth` (default 2) and `researchMaxSubtopicFiles` (default 12).\n- New settings: `enableResearch`, `researchMaxSites`, `researchMaxSubtopicDepth`, `researchMaxSubtopicFiles`.\n\n**Knowledge base (`src/knowledgeTypes.ts`, `src/knowledgeIndex.ts`, `src/knowledgeExtraction.ts`, `src/knowledgeBase.ts`)**\n- New persistent, incrementally-accumulated knowledge layer underneath memory topics: entities, atomic facts, typed relationships, and attributes, each fact/relationship carrying confidence, timestamps, and evidence (source + short quote) pointing back to the original document.\n- Entity resolution is bounded, never a full KB scan: a token inverted index (`KnowledgeIndex`, over names/aliases/types/attributes/relationship-types) narrows candidates first; exact name+type match merges immediately; otherwise embedding similarity ranks the shortlist, with a bounded LLM disambiguation call only for borderline cases. This is what keeps e.g. \"Apple Inc.\" (technology company) and \"apple\" (fruit) as distinct entities.\n- Conflicting facts are kept side-by-side (`supersededBy`), never silently overwritten.\n- Only the entities a document actually touches get their compact profile (`entity.summary`) regenerated — an unrelated entity elsewhere in the KB is never re-derived.\n- Query is a bounded hybrid lookup: index shortlist → embedding-ranked top entities (`knowledgeMaxEntitiesPerQuery`, default 5) → their own facts/relationships/evidence by direct id lookup — never a scan of the whole KB, so query cost stays roughly flat as the KB grows.\n- New settings: `enableKnowledgeBase`, `knowledgeMaxEntitiesPerQuery`.\n- **Manual-only updates:** the knowledge base is never touched automatically by writing a document. It updates only via an explicit **\"Knowledge base: rebuild from documents folder\"** command-palette action or a `/rebuild-knowledge` chat command, both of which reread every document currently under `documentsFolder`. A per-document content hash (`sourceHashes`) means a document whose text hasn't changed since the last rebuild is skipped, so repeated rebuilds only pay for what's new or edited.\n\n**Documents tidy-up (`src/documentsTidy.ts`)**\n- New command — natural language (*\"tidy up my documents\"*, *\"organize my documents folder\"*) or a direct `/tidy-documents` command — that rereads every document under `documentsFolder` and proposes a folder/subfolder reorganization by topic, reusing existing subfolders where they fit and leaving anything that doesn't clearly belong to a group untouched.\n- Expressed as ordinary `move` actions, so it reuses the existing file-action confirm card with no new UI — nothing moves until \"Do it\" is tapped.\n\n### Changed\n\n- Settings UI reorganized with new groups: **Documents (user-facing files)**, **Research**, **Knowledge base**, reflecting the new architecture. Folder-setting descriptions updated to distinguish \"brains\" (internal) from \"documents\" (user-facing) throughout.\n- `Orchestrator` constructor now also takes a `KnowledgeBase` instance; `main.ts` constructs and persists it alongside the other stores.\n\n### Fixed\n\n- The root cause of *\"write this into a file\" sometimes returns the content in chat instead of creating a file*: the old keyword-adjacency regex gate rejected the request before the LLM classifier ever ran. Detection is now recall-oriented at the regex stage and semantic at the LLM stage (see \"Document commands\" above).\n\n---\n\n## Earlier history\n\nPrior to this release, see `README.md` for the plugin's original feature set: topic-based memory with progressive abstraction layers, hierarchical multi-layer routing, note-memory mirrors, chat-history digest, grep search, basic web crawling, and skills (reusable how-tos built from web research).\n\n\n**Full Changelog**: https://github.com/Natthapolmnc/the-librarium/compare/1.0.6...1.5.6"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "v1.0.6",
+   "publishedAt": "2026-08-05T17:53:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Natthapolmnc/the-librarium/compare/1.0.5...1.0.6"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "v1.0.5",
+   "publishedAt": "2026-08-05T16:07:45Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Natthapolmnc/the-librarium/compare/1.0.4...1.0.5"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "v1.0.4",
+   "publishedAt": "2026-08-05T08:27:47Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Natthapolmnc/the-librarium/compare/1.0.2...1.0.4\n\n**Full Changelog**: https://github.com/Natthapolmnc/the-librarium/compare/1.0.2...1.0.4"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "v1.0.3",
+   "publishedAt": "2026-08-04T09:20:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Natthapolmnc/the-librarium/compare/1.0.2...1.0.3"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "v1.0.2",
+   "publishedAt": "2026-08-04T08:02:40Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Natthapolmnc/the-librarium/compare/1.0.1...1.0.2"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "v1.0.1",
+   "publishedAt": "2026-08-04T05:33:55Z",
+   "prerelease": false,
+   "notes": "Fixed lint errors:\nThis release focuses on compatibility, code quality, and maintainability. While there are no major user-facing features, the plugin has been updated to comply with the latest Obsidian plugin linting standards and improve long-term stability.\n\nImprovements\n- Updated the minimum supported Obsidian version to 1.7.2.\n- Replaced inline style manipulation with CSS classes and utility helpers for cleaner UI code.\n- Modernized the Settings tab to use Obsidian's heading API.\n- Replaced the external builtin-modules dependency with Node's built-in node:module.\n- Improved TypeScript type safety by removing unsafe any usage and adding explicit typings.\n- Standardized asynchronous event handling to avoid unhandled promise warnings.\n- Removed unnecessary !important CSS rules by improving selector specificity.\n- Updated temporary file deletion to use Obsidian's recommended file trash API.\nDeveloper Notes\n- Fully resolves the current Obsidian plugin lint errors and warnings that could be addressed from source.\n- Internal refactoring improves maintainability without changing existing functionality.\n- Build artifacts should be regenerated from a clean checkout when creating releases to ensure reproducible builds.\nBreaking Change\n- Minimum supported Obsidian version is now 1.7.2.\n\n**Full Changelog**: https://github.com/Natthapolmnc/the-librarium/compare/1.0.0...1.0.1"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "v1.0.0",
+   "publishedAt": "2026-08-04T04:02:05Z",
+   "prerelease": false,
+   "notes": "# The Librarium v1.0.0\n\nInitial release of The Librarium — a local LLM chat orchestrator for Obsidian powered by Ollama.\n\n## Features\n\n- Hierarchical memory system with progressive context layers\n- Topic-aware memory retrieval\n- Local LLM support through Ollama\n- Chat history management and summarization\n- Configurable chat, summary, and embedding models\n\n## Requirements\n\n- Obsidian Desktop\n- Ollama installed locally\n- A supported chat model and embedding model"
+  }
+ ]
+}

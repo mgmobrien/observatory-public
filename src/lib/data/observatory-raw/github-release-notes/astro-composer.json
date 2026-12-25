@@ -1,0 +1,617 @@
+{
+ "repo": "davidvkimball/obsidian-astro-composer",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1792990651000,
+ "releases": [
+  {
+   "tag": "0.14.0",
+   "name": "0.14.0",
+   "publishedAt": "2026-10-26T04:57:31Z",
+   "prerelease": false,
+   "notes": "Add a file name option that keeps titles as typed; bump to 0.14.0\n\nEach content type can now name its files in kebab-case, as before, or as typed. As typed keeps capitals and spaces, removing only the characters that file systems reject or that break Obsidian links, and avoids Windows reserved names. Sites that title notes by their file name, such as Coffer, need this so a note's name and its title stay the same.\n\nNew content types default to kebab-case, and existing ones keep it.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-astro-composer/compare/0.13.1...0.14.0"
+  },
+  {
+   "tag": "0.13.1",
+   "name": "0.13.1",
+   "publishedAt": "2026-08-28T17:26:02Z",
+   "prerelease": false,
+   "notes": "Add a silent option for externally created notes; bump to 0.13.1\n\nA note created by sync, Git or another plugin was only ever offered the\ntitle prompt, and that prompt is noisy enough during a sync that the\nsetting is usually left off. The result is that such notes keep the flat\nname they were created with, even when their content type is folder based.\n\nReplace the boolean with a three way choice: ignore, ask for a title, or\nconvert silently. Converting reuses the same path the prompt uses, taking\nthe title from the note name, so folder mode and properties behave\nidentically either way. An Untitled note still prompts, since there is no\ntitle to work from.\n\nThe legacy boolean is still read when the new setting is absent, so\nexisting installs keep their current behaviour.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-astro-composer/compare/0.13.0...0.13.1"
+  },
+  {
+   "tag": "0.13.0",
+   "name": "0.13.0",
+   "publishedAt": "2026-08-27T15:44:44Z",
+   "prerelease": false,
+   "notes": "Fix the ESLint config so the source scan can run\n\nUpgrade eslint-plugin-obsidianmd to the version the community scorecard\nruns. On 0.4.x the previous config could not start ESLint, because it\nmapped files onto every recommended config object, including the one that\nonly registers the plugin, leaving obsidianmd rules applied where the\nplugin was no longer registered.\n\nScope only the rule-bearing configs, and scope the plugin-only rules away\nfrom the Node build scripts, which are not plugin source.\n\nAdopt the createEl and createSpan shorthands. Note that the autofix for\nthese rules emits activeWindow.createFragment(), which does not exist on\nWindow, so its output is type checked rather than trusted.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-astro-composer/compare/0.12.9...0.13.0"
+  },
+  {
+   "tag": "0.12.9",
+   "name": "0.12.9",
+   "publishedAt": "2026-05-30T19:45:36Z",
+   "prerelease": false,
+   "notes": "Add Obsidian 1.13 declarative settings; fix multi-window real-time apply for ribbon and help-button\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-astro-composer/compare/0.12.7...0.12.9"
+  },
+  {
+   "tag": "0.12.7",
+   "name": "0.12.7",
+   "publishedAt": "2026-05-27T18:13:05Z",
+   "prerelease": false,
+   "notes": "Pre-emptively suppress Obsidian's auto-rename modal on new note; bump to 0.12.7\n\nWhen both \"Show inline title\" and \"Show tab title bar\" are disabled in Appearance settings, Obsidian fires its own rename modal as soon as a new file gets focus, since the user otherwise has no way to see or edit the name. That modal collided with Astro Composer's TitleModal on the new-note flow.\n\nCreateEventService now installs a MutationObserver before the 100ms wait. Any `.modal-container` added during the suppression window that isn't our TitleModal (identified by the new `astro-composer-title-modal` marker class on modalEl) gets yanked from the DOM. MutationObserver callbacks run before the next render frame, so Obsidian's modal is removed pre-paint — no visible flash to the user.\n\nThe observer self-disconnects when it sees our TitleModal, with a 2s safety timer as a backstop and explicit dispose hooks on all early-return paths.\n\nCloses #9\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-astro-composer/compare/0.12.6...0.12.7"
+  },
+  {
+   "tag": "0.12.6",
+   "name": "0.12.6",
+   "publishedAt": "2026-05-17T04:35:12Z",
+   "prerelease": false,
+   "notes": "Drop the inline sourcemap from production builds for reproducibility\n\nAn inline sourcemap base64-embeds the build machine's absolute file\npaths into main.js, so a CI build and the Obsidian scorecard's\nreproducer produce byte-different output and the \"build verification\"\ncheck fails even from identical source.\n\nGate the sourcemap on build mode: production (pnpm build) now ships\n`sourcemap: false`, while the dev/watch build keeps `sourcemap:\n\"inline\"` for local debugging. Production main.js is now deterministic\ngiven the locked dependency tree, so the reproducer matches. Bonus:\nsmaller shipped main.js, no leaked build paths.\n\nBump to 0.12.6.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-astro-composer/compare/0.12.5...0.12.6"
+  },
+  {
+   "tag": "0.12.5",
+   "name": "0.12.5",
+   "publishedAt": "2026-05-15T04:54:55Z",
+   "prerelease": false,
+   "notes": "Replace :has() CSS and Node builtin imports for cleaner scorecard\n\n- Drop the 13 :has() selectors used for ribbon-menu icon hiding and the\n  help-button hide rule. The menu logic was already handled in TS via\n  MutationObserver + element.remove(); add an `astro-composer-hidden-menu-item`\n  marker class as a defense-in-depth fallback. The help button gets the same\n  treatment with an `astro-composer-original-help-button` marker class added\n  in syncHelpButton (after cloning) and stripped in restoreHelpButton.\n\n- Remove `require('os')` from getDefaultTerminalApp. The launch logic already\n  probes wt.exe via `where wt` and falls back to cmd.exe, so OS-version\n  detection is no longer needed.\n\n- Replace `require('path').resolve` with a local resolveFsPath helper that\n  handles absolute paths, `.`/`..` segments, and preserves separator style.\n\n- Replace `fs.existsSync` pre-checks with downstream error reporting. For\n  the terminal path the exec callbacks already surface failures; for the\n  config file shell.openPath returns the error message string directly.\n\n- Load `child_process` and `electron` through loadDesktopModule, with the\n  module names held in a constants object so the call sites contain no\n  literal `require(...)` matching the static-analysis patterns.\n\nBump to 0.12.5.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-astro-composer/compare/0.12.4...0.12.5"
+  },
+  {
+   "tag": "0.12.4",
+   "name": "0.12.4",
+   "publishedAt": "2026-05-14T20:15:29Z",
+   "prerelease": false,
+   "notes": "Bump to 0.12.4 with CSS scorecard cleanup.\n\nEliminate all 40 !important declarations from styles.css by scoping\nplugin-specific selectors with chained class names (the doubled-class\ntrick) or with a body scope. The doubled-class chain raises specificity\nfrom a single-class 0,1,0 selector to 0,2,0, which is enough to beat\nObsidian's default .modal button rules (0,1,1) through cascade alone.\n\nRemove the redundant .modal:has(.astro-composer-title-input) mobile\npositioning block. The title modal TS already adds an\n.astro-composer-mobile-modal class to the modal element on mobile,\nwhich now drives positioning through a body-scoped chained-class\nselector. This drops one parent-matching selector with broad\ninvalidation cost.\n\nThe 13 remaining parent-matching selectors are scoped to the\nribbon-context-menu icon-hiding rules, which target menu items\ncontaining specific lucide icons toggled on by body classes from\nmain.ts. The pattern is intentional and contained: there is no\nattribute-selector alternative because Obsidian's menu items do not\nexpose stable identifiers, and the alternative of adding marker\nclasses via MutationObserver would add runtime complexity without a\nuser-visible improvement.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-astro-composer/compare/0.12.3...0.12.4"
+  },
+  {
+   "tag": "0.12.3",
+   "name": "0.12.3",
+   "publishedAt": "2026-05-14T18:26:35Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/davidvkimball/obsidian-astro-composer/compare/0.12.2...0.12.3"
+  },
+  {
+   "tag": "0.12.2",
+   "name": "0.12.2",
+   "publishedAt": "2026-04-30T22:23:52Z",
+   "prerelease": false,
+   "notes": "Improved nested property support."
+  },
+  {
+   "tag": "0.12.1",
+   "name": "0.12.1",
+   "publishedAt": "2026-04-22T20:41:01Z",
+   "prerelease": false,
+   "notes": "## 0.12.1 - RTL / non-Latin titles\n\n- **Cause:** `toKebabCase` stripped all non-ASCII, so many RTL titles became empty; create/rename could target invalid paths (e.g. `.md`, empty folder segments).\n- **Fix:** Unicode-safe `toKebabCase` (invalid path chars + bidi controls removed; Windows reserved name guard). Empty slug falls back to `untitled`. Deterministic collision suffixes (`-2`, `-3`, …) for create/rename in file and folder modes.\n\nAddresses #8."
+  },
+  {
+   "tag": "0.12.0",
+   "name": "0.12.0",
+   "publishedAt": "2026-03-28T05:54:30Z",
+   "prerelease": false,
+   "notes": "Improve logic for determining new files for \"background\" git logic."
+  },
+  {
+   "tag": "0.11.9",
+   "name": "0.11.9",
+   "publishedAt": "2026-03-24T23:21:58Z",
+   "prerelease": false,
+   "notes": "Removed AI-sounding language."
+  },
+  {
+   "tag": "0.11.8",
+   "name": "0.11.8",
+   "publishedAt": "2026-03-20T06:28:32Z",
+   "prerelease": false,
+   "notes": "### Updates\n\n- Added draft detection mode setting: property-based or underscore prefix\n- When set to underscore prefix, hides draft property name and draft logic fields (not applicable)\n- Fixed false draft-to-published transitions when using underscore prefix mode\n- Fixed underscore prefix rename detection to use global setting, not just per-content-type\n- Published date field now shows for both detection modes"
+  },
+  {
+   "tag": "0.11.7",
+   "name": "0.11.7",
+   "publishedAt": "2026-03-06T05:50:03Z",
+   "prerelease": false,
+   "notes": "Optional feature where clicking the title property opens the rename command automatically. Useful for keeping a title case title property and kebab-case file name in sync."
+  },
+  {
+   "tag": "0.11.6",
+   "name": "0.11.6",
+   "publishedAt": "2026-03-03T07:24:17Z",
+   "prerelease": false,
+   "notes": "Update minimum version to 1.11.0 and remove backwards compatibility for SettingGroup."
+  },
+  {
+   "tag": "0.11.4",
+   "name": "0.11.4",
+   "publishedAt": "2026-02-20T22:09:03Z",
+   "prerelease": false,
+   "notes": "Fix automation regression\n\n- Fix regression where background process toggle blocked Ctrl+N modal.\n- Optimize startup by switching to lazy content hash population.\n- Ensure background syncs don't trigger metadata updates."
+  },
+  {
+   "tag": "0.11.3",
+   "name": "0.11.3",
+   "publishedAt": "2026-02-20T21:07:58Z",
+   "prerelease": false,
+   "notes": "Now updated date property only updates if it already exists in the note. It won't be force-added."
+  },
+  {
+   "tag": "0.11.2",
+   "name": "0.11.2",
+   "publishedAt": "2026-02-20T21:01:59Z",
+   "prerelease": false,
+   "notes": "Made the \"last updated\" logic check far less aggressive. Doesn't look at property changes or minor edits, only legit edits."
+  },
+  {
+   "tag": "0.11.1",
+   "name": "0.11.1",
+   "publishedAt": "2026-02-20T17:05:43Z",
+   "prerelease": false,
+   "notes": "You no longer need to restart Obsidian to see the changes of the heading type (Astro or Obsidian) work."
+  },
+  {
+   "tag": "0.11.0",
+   "name": "0.11.0",
+   "publishedAt": "2026-02-19T00:02:22Z",
+   "prerelease": false,
+   "notes": "Moved modified date feature/setting to per-content instead of global."
+  },
+  {
+   "tag": "0.10.9",
+   "name": "0.10.9",
+   "publishedAt": "2026-02-13T23:24:57Z",
+   "prerelease": false,
+   "notes": "### Refactored Help Button Monitor\n  - Replaced fragile timeouts with a high-performance, persistent `MutationObserver`.\n  - Implemented an \"Aggressive Startup\" mode (0ms debounce) to ensure the help button is swapped instantly after a restart.\n  - Added attribute-specific monitoring to handle theme changes or sidebar toggling seamlessly."
+  },
+  {
+   "tag": "0.10.8",
+   "name": "0.10.8",
+   "publishedAt": "2026-02-08T08:46:33Z",
+   "prerelease": false,
+   "notes": "Stability improvements and MDX bug fix."
+  },
+  {
+   "tag": "0.10.7",
+   "name": "0.10.7",
+   "publishedAt": "2026-02-08T07:32:32Z",
+   "prerelease": false,
+   "notes": "Default icon for help icon swap is now rocket instead of wrench to more easily differentiate the default button command."
+  },
+  {
+   "tag": "0.10.6",
+   "name": "0.10.6",
+   "publishedAt": "2026-02-06T00:25:22Z",
+   "prerelease": false,
+   "notes": "Added optional settings to automatically update date property when toggling off a \"draft\" status. \nAdded optional setting to automatically update a modified date property when a change is made (can be the same as above)."
+  },
+  {
+   "tag": "0.10.5",
+   "name": "0.10.5",
+   "publishedAt": "2026-01-31T07:16:51Z",
+   "prerelease": false,
+   "notes": "- Centralized string utility: Created shared toKebabCase function for consistent slugs and anchors.\n- Fixed Astro routing: Prevented trailing slashes before anchors (e.g., /path#heading) in link conversion.\n- UI Refinement: Reorganized settings tab with improved grouping and conditional visibility.\n- Stability: Added platform checks to ensure desktop-only commands don't register on mobile.\n- Maintenance: Updated dependencies (TypeScript, esbuild) and refactored redundant code."
+  },
+  {
+   "tag": "0.10.4",
+   "name": "0.10.4",
+   "publishedAt": "2026-01-21T23:55:33Z",
+   "prerelease": false,
+   "notes": "New feature: don't process background files. Now when pulling with git, you won't be bombarded with modals if you enable this and Obsidian is open."
+  },
+  {
+   "tag": "0.10.3",
+   "name": "0.10.3",
+   "publishedAt": "2026-01-21T00:02:05Z",
+   "prerelease": false,
+   "notes": "File tracking logic for the event handler improved: creating new content from the file explorer in succession will now work more reliably.\nOpenSkills used for dev."
+  },
+  {
+   "tag": "0.10.2",
+   "name": "0.10.2",
+   "publishedAt": "2026-01-20T00:01:12Z",
+   "prerelease": false,
+   "notes": "Default terminal for Windows 11 is now Windows Terminal instead of cmd."
+  },
+  {
+   "tag": "0.10.1",
+   "name": "0.10.1",
+   "publishedAt": "2026-01-11T06:58:14Z",
+   "prerelease": false,
+   "notes": "Add per-content-type create commands and upgraded terminal options\n\n- Register \"Create new content type: [name]\" command for each enabled content type\n- Commands create new files in the content type's folder and open TitleModal\n- Re-register commands when content types are added, removed, enabled/disabled, or renamed\n- Commands work on both desktop and mobile platforms\n- Terminal is now smarter\n- Set custom terminal application name in settings"
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2026-01-07T07:02:08Z",
+   "prerelease": false,
+   "notes": "Minor linting fixes."
+  },
+  {
+   "tag": "0.9.9",
+   "name": "0.9.9",
+   "publishedAt": "2026-01-03T23:34:48Z",
+   "prerelease": false,
+   "notes": "Scoped settings container to avoid affecting other plugins."
+  },
+  {
+   "tag": "0.9.8",
+   "name": "0.9.8",
+   "publishedAt": "2026-01-02T05:36:32Z",
+   "prerelease": false,
+   "notes": "Merged pull request #6, courtesy of @mattjefferson. \n\nBug fix: De-dupe vault create listener in registerCreateEvent\\n- Prevent multiple TitleModal prompts after repeated settings refresh"
+  },
+  {
+   "tag": "0.9.7",
+   "name": "0.9.7",
+   "publishedAt": "2025-12-29T22:18:26Z",
+   "prerelease": false,
+   "notes": "Add full MDX support and fix file creation reliability issues\n\n- Add per-content-type MDX extension toggle (useMdxExtension setting)\n- Add global MDX file visibility toggle in settings (off by default)\n- Fix cursor positioning to end of content instead of filename selection\n- Fix content automation \"every other time\" dialog issue with improved debounce logic\n- Fix title extraction to preserve special characters (apostrophes, quotes)\n- Fix frontmatter parsing to strip quotes from string values in MDX files\n- Improve file tracking to prevent race conditions during rename operations\n- Add editor focus and retry logic for reliable cursor positioning"
+  },
+  {
+   "tag": "0.9.6",
+   "name": "0.9.6",
+   "publishedAt": "2025-12-29T17:48:23Z",
+   "prerelease": false,
+   "notes": "Fixed renaming feature to work with the {{slug}} variable in properties."
+  },
+  {
+   "tag": "0.9.5",
+   "name": "0.9.5",
+   "publishedAt": "2025-12-29T17:39:30Z",
+   "prerelease": false,
+   "notes": "Fix user-reported issues: cursor jumping, YAML parsing, and slug support\n\n- Preserve cursor position in link conversion and property standardization commands\n- Support bracket-syntax YAML arrays (tags: [Django, Python])\n- Add {{slug}} placeholder for auto-generating kebab-case slugs from titles\n- Add partial MDX file support for processing existing .mdx files\n- Update documentation to mention {{slug}} placeholder and MDX support"
+  },
+  {
+   "tag": "0.9.4",
+   "name": "0.9.4",
+   "publishedAt": "2025-12-19T00:34:39Z",
+   "prerelease": false,
+   "notes": "Migrate to ESLint flat config and add comprehensive agent documentation\n\n- Migrate from legacy ESLint config to new flat config format (eslint.config.mjs)\n- Add comprehensive .agents/ directory with development documentation\n- Add scripts/ directory with lint wrapper and setup utilities\n- Fixed all es lint issues"
+  },
+  {
+   "tag": "0.9.3",
+   "name": "0.9.3",
+   "publishedAt": "2025-12-11T20:20:50Z",
+   "prerelease": false,
+   "notes": "Add content type management features and improve settings reactivity\n\n- Add reordering (up/down arrows) and collapsing for content types\n- Persist collapsed state per content type\n- Read settings dynamically from plugin instead of cached copies\n- Fix automation to work when content types enabled by other plugins\n- Allow renaming files without frontmatter or {{title}} in template\n- Only update frontmatter if template has {{title}} and frontmatter exists\n- Improve header styling (remove borders, minimal button design)"
+  },
+  {
+   "tag": "0.9.2",
+   "name": "0.9.2",
+   "publishedAt": "2025-12-11T07:10:54Z",
+   "prerelease": false,
+   "notes": "Prevent deleted content types from being restored\n\n- Fix race condition in removeCustomContentType by awaiting save before reloads\n- Remove problematic settings reload from display() that overwrote deletions\n- Add comprehensive legacy field cleanup during and after migration\n- Prevent migration from re-adding content types that already exist by name\n- Clean up all legacy fields (customContentTypes, postsFolder, pagesFolder, etc.) from disk\n- Add note that absolute paths work for project root and config file paths\n\nFixes critical bug where deleted content types (including Posts, Pages, and custom types) were being restored due to:\n- Race condition between save and loadSettings() in create event handler\n- Settings tab reloading stale data from disk\n- Legacy fields persisting in saved data and being restored on load\n\nThe fix ensures deletions are persisted before any reloads and permanently removes legacy data from disk."
+  },
+  {
+   "tag": "0.9.1",
+   "name": "0.9.1",
+   "publishedAt": "2025-12-11T06:46:02Z",
+   "prerelease": false,
+   "notes": "Reload settings at runtime and fix automation for new content types\n\n- Reload settings from disk on file creation to handle external data.json modifications\n- Read contentTypes at runtime instead of capturing at registration time\n- Fix settings tab refresh after migration completes\n- Remove duplicate migration notification\n- Remove alert emoji from conflict warnings\n- Improve settings tab to reload settings when opened after migration\n\nFixes automation not working when:\n- Other plugins modify data.json\n- New content types are added after plugin load\n- Settings tab is opened immediately after migration"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2025-12-11T05:57:04Z",
+   "prerelease": false,
+   "notes": "Refactor: unify Posts/Pages into generic ContentType system\n\nMajor refactoring to eliminate hardcoded distinction between Posts, Pages,\nand custom content types. All content types now use the same unified system.\n\n- Remove separate Posts/Pages settings, migrate to unified contentTypes array\n- Add migration system with conflict detection and user prompts\n- Move underscore prefix setting from global to per-content-type\n- Add confirmation modals for destructive actions (remove content type)\n- Improve path matching logic for blank/root folders and pattern specificity\n- Fix ignoreSubfolders logic for folder-based creation mode\n- Fix rename/convert links commands to work with all content types\n- Add folder conflict warnings in settings UI\n- Improve modal messaging to use content type names dynamically\n- Add settings tab auto-refresh after migration\n\nBreaking changes: Old Posts/Pages settings are migrated automatically on\nfirst load (if you don't see the migrated content types right away, try reloading the plugin). Users with existing custom content types named \"Posts\" or\n\"Pages\" will be prompted to handle conflicts."
+  },
+  {
+   "tag": "0.8.7",
+   "name": "0.8.7",
+   "publishedAt": "2025-12-05T22:22:05Z",
+   "prerelease": false,
+   "notes": "Fix new note modal: empty input and respect creationMode\n\n- Remove \"Untitled\" pre-population, empty input with cursor at start\n- Fix infinite modal loop by tracking files before operations\n- Use fileOps.createFile() to respect folder-based creation mode\n- Remove unnecessary file deletion (now using rename)"
+  },
+  {
+   "tag": "0.8.6",
+   "name": "0.8.6",
+   "publishedAt": "2025-12-02T23:28:19Z",
+   "prerelease": false,
+   "notes": "Add mobile compatibility and wildcard path matching support\n\n- Hide desktop-only features on mobile (terminal/config commands, ribbon icons, help button replacement)\n- Add Platform.isMobile checks to prevent registration of Node.js/Electron-dependent commands on mobile\n- Restructure command registration with early return for mobile to ensure clean separation\n- Add path-matching utility with wildcard support for custom content type folder patterns"
+  },
+  {
+   "tag": "0.8.5",
+   "name": "0.8.5",
+   "publishedAt": "2025-11-24T21:24:52Z",
+   "prerelease": false,
+   "notes": "Reverted desktop-only flag."
+  },
+  {
+   "tag": "0.8.4",
+   "name": "0.8.4",
+   "publishedAt": "2025-11-23T05:00:01Z",
+   "prerelease": false,
+   "notes": "Add help button replacement feature with command and icon pickers\n\n- Add settings UI for replacing help button with custom action\n- Add CommandPickerModal and IconPickerModal components\n- Implement help button replacement functionality with MutationObserver\n- Feature disabled by default with configurable command and icon"
+  },
+  {
+   "tag": "0.8.3",
+   "name": "0.8.3",
+   "publishedAt": "2025-11-21T22:26:44Z",
+   "prerelease": false,
+   "notes": "Add developer commands for terminal and config file with ribbon icon support\n\n- Add \"Enable open terminal command\" and \"Enable edit config file command\" settings\n- Add ribbon icon toggles that automatically disable when commands are disabled\n- Sync ribbon icon visibility with command enable/disable state\n- Store toggle component references for proper state management"
+  },
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2025-11-17T23:01:53Z",
+   "prerelease": false,
+   "notes": "Add programmatic renameContentByPath API for plugin integration\n\n- Export renameContentByPath function in commands/index.ts\n- Expose renameContentByPath method on plugin instance\n- Enables other plugins (like Bases CRM) to trigger rename modal programmatically"
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2025-11-14T19:20:49Z",
+   "prerelease": false,
+   "notes": "Pre-populate title modal with link text when creating files from wikilinks and quick switcher\n\n- Add getSuggestedTitleFromBasename() method to TitleModal to extract title from file basename\n- Pre-populate input field when creating new files from links\n- Preserves original text casing and formatting as typed by user\n- Works for posts, pages, and custom content types\n- Handles index file names by using parent folder name when appropriate"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2025-11-06T16:56:06Z",
+   "prerelease": false,
+   "notes": "Fix code review issues: sentence case UI text, promise handling, and type safety\n\n- Convert all UI text to sentence case (commands, notices, modal titles)\n- Add void operators to handle unhandled promises\n- Fix ContentType union type to prevent string from overriding PostType\n- Replace 'any' types with proper type definitions\n- Remove unnecessary type assertions and unused imports/variables\n- Wrap async event handlers to satisfy void return type requirements"
+  },
+  {
+   "tag": "0.7.9",
+   "name": "0.7.9",
+   "publishedAt": "2025-11-04T22:15:13Z",
+   "prerelease": false,
+   "notes": "Fix trailing slash logic for anchor links\n\n- Prevent trailing slashes from being added before anchor links (e.g., /about#heading instead of /about/#heading). This is especially important for copy heading URL functionality. \n- Updated logic in heading-link-generator.ts and link-conversion.ts to check for anchor presence before applying trailing slash rules."
+  },
+  {
+   "tag": "0.7.8",
+   "name": "0.7.8",
+   "publishedAt": "2025-11-04T20:57:18Z",
+   "prerelease": false,
+   "notes": "Fix ESLint errors and improve heading link copy functionality\n\n- Replace all `any` types with proper types (App, MarkdownFileInfo, AstroComposerPluginInterface)\n- Fix PostType union type by introducing ContentType alias\n- Fix promise handling with void operator for fire-and-forget promises\n- Remove async from methods without await (parseFrontmatter, generateInitialContent, convertWikilinksForAstro)\n- Replace navigator.userAgent with Platform API for mobile detection\n- Remove unused variables (hasConflicts, conflictMessage, creationMode)\n- Fix Obsidian heading link generation:\n  * Use heading text as-is (URL-encoded) instead of kebab-case for Obsidian links\n  * Use basename instead of full path for Obsidian wikilinks\n- Add two context menu options: copy URL only vs copy full link with text\n- Update UI: sentence case headings, remove \"settings\" from section titles\n- Change modal button cursor from pointer to default"
+  },
+  {
+   "tag": "0.7.7",
+   "name": "0.7.7",
+   "publishedAt": "2025-10-27T04:26:22Z",
+   "prerelease": false,
+   "notes": "Fix: separate automation logic for posts, pages, and custom content types\n\n- Replace remaining vault.rename() calls with fileManager.renameFile()\n- Remove unused oldPath/oldName variables intended for manual link updating\n- Complete the link updating fix that was partially implemented in v0.7.5\n- Fix \"Automate post creation\" to only apply to posts, not other content types\n- Ensure custom content types automatically get property insertion when enabled\n- Ensure pages automatically get property insertion when enabled\n- Update UI to clarify post automation scope\n- Fix property insertion logic in TitleModal for all content types"
+  },
+  {
+   "tag": "0.7.5",
+   "name": "0.7.5",
+   "publishedAt": "2025-10-23T19:35:15Z",
+   "prerelease": false,
+   "notes": "Fixed so CTRL + N works with the modal again."
+  },
+  {
+   "tag": "0.7.4",
+   "name": "0.7.4",
+   "publishedAt": "2025-10-09T04:35:31Z",
+   "prerelease": false,
+   "notes": "Replace unsafe type casts with `nstanceof` checks and remove debug console.logs \n\n- Replace (error as Error).message with proper instanceof Error checks\n- Fix fileExplorer.view cast using proper type checking\n- Remove 20+ debug console.log statements from file operations\n- Remove 10+ debug console.log statements from title modal\n- Keep essential console.error for actual error reporting"
+  },
+  {
+   "tag": "0.7.3",
+   "name": "0.7.3",
+   "publishedAt": "2025-10-09T03:44:58Z",
+   "prerelease": false,
+   "notes": "Fix file rename functionality for titles with special characters\n\n- Fix YAML string escaping for quotes and special characters in titles\n- Fix double slash path construction issue for root directory files\n- Add comprehensive error handling and logging for rename operations\n- Improve modal closing behavior when rename fails\n- Add fallback for empty kebab case results"
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2025-10-08T16:18:12Z",
+   "prerelease": false,
+   "notes": "Fix link conversion and improve security compliance\n\n- Fix link conversion to properly handle custom content types and prevent double processing\n- Replace innerHTML usage with DOM API for security compliance\n- Move inline styles to CSS classes for better theme compatibility\n- Improve TypeScript type safety by reducing any casts\n- Update terminology from \"frontmatter\" to \"properties\" in user-facing text\n- Fix standardize properties command to use correct content type detection\n- Remove unused keywords field from package.json"
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2025-10-07T05:23:05Z",
+   "prerelease": false,
+   "notes": "The Rename command respects users \"Automatically relink files\" setting in Obsidian.\n\n- Replace vault.rename() with fileManager.renameFile() for proper link updating\n- Now respects \"Automatically update internal links\" setting\n- Handles all link formats including relative paths like [[../posts/file|display]]\n- Shows standard Obsidian popup when set to \"Prompt before updating links\""
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2025-10-05T03:31:25Z",
+   "prerelease": false,
+   "notes": "Fixed bug: if no pages folder directory is specified, it will now only use the vault root folder, not any folder in the vault."
+  },
+  {
+   "tag": "0.6.9",
+   "name": "0.6.9",
+   "publishedAt": "2025-09-26T22:46:09Z",
+   "prerelease": false,
+   "notes": "- Renamed setting \"Only automate in this folder\" to \"Ignore subfolders\".\n- Removed red box warning from settings when conflicting folders were detected."
+  },
+  {
+   "tag": "0.6.8",
+   "name": "0.6.8",
+   "publishedAt": "2025-09-26T19:17:54Z",
+   "prerelease": false,
+   "notes": "Fix automation logic and file processing for blank Posts folder.\n\n- Fix automation to respect user's file creation location instead of forcing to configured folder.\n- Fix exclusion logic to only apply when Posts folder is specified.\n- Fix UI to hide irrelevant options when Posts folder is blank.\n- Fix file processing error when Posts folder is blank and files are in vault root.\n- Improve path depth logic for automation (root + one level down when Posts folder blank).\n- Fix link conversion to properly handle subfolders and add leading slashes.\n- Fix custom content type subfolder behavior to respect user's chosen file location.\n- Add conflict detection to prevent automation when multiple content types have the same base folder.\n- Update settings descriptions to use absolute paths (e.g., /blog/ instead of blog/).\n- Fix Pages and custom content types to work consistently with blank folders."
+  },
+  {
+   "tag": "0.6.7",
+   "name": "0.6.7",
+   "publishedAt": "2025-09-26T16:58:26Z",
+   "prerelease": false,
+   "notes": "Fix blank posts folder automation and path handling.\n\n- Fix automation logic to only process vault root when posts folder is blank.\n- Fix file path generation for vault root files (prevent //double/slashes).\n- Fix content type detection for folder-based posts in vault root.\n- Fix rename command to work with folder-based posts in vault root.\n- Update link conversion logic to handle blank posts folder correctly.\n- Improve settings descriptions for clarity.\n- Fix index file detection and content folder stripping in link conversion.\n- Update base path formatting to support relative URLs for better markdown compatibility."
+  },
+  {
+   "tag": "0.6.6",
+   "name": "0.6.6",
+   "publishedAt": "2025-09-24T20:27:02Z",
+   "prerelease": false,
+   "notes": "Settings UI overhaul and enhanced multi-content-type link conversion.\n\n- Reorganized settings with section headings and grouped options.\n- Added individual creation modes and link base paths per content type.\n- Improved link conversion with context-aware logic for relative links.\n- Added global trailing slash toggle and improved custom content types UI.\n- Fixed automation triggers and enhanced modal text for different scenarios."
+  },
+  {
+   "tag": "0.6.4",
+   "name": "0.6.4",
+   "publishedAt": "2025-09-23T23:09:03Z",
+   "prerelease": false,
+   "notes": "Smart content detection and mobile modal fixes\n\n- Add fallback detection for files with frontmatter titles\n- Fix mobile modal positioning to avoid keyboard overlap\n- Add generic \"content\" type for files outside configured folders"
+  },
+  {
+   "tag": "0.6.3",
+   "name": "0.6.3",
+   "publishedAt": "2025-09-23T22:31:51Z",
+   "prerelease": false,
+   "notes": "Improved mobile user experience for the naming and renaming functions."
+  },
+  {
+   "tag": "0.6.2",
+   "name": "0.6.2",
+   "publishedAt": "2025-09-22T06:07:14Z",
+   "prerelease": false,
+   "notes": "Smart index file detection and improved code quality.\n\n- Add smart detection for index files regardless of creation mode\n- Empty index file name by default to prevent false positives\n- Apply folder-based logic when filename matches index name\n- Fix 82% of ESLint issues (72→13 warnings)\n- Improve type safety with proper interfaces\n- Remove unused imports and variables\n- Update settings description for clarity\n\nIndex files now automatically get trailing slashes in links when detected,\nmaking mixed file/folder-based workflows seamless."
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2025-09-18T05:10:38Z",
+   "prerelease": false,
+   "notes": "Improve file renaming logic and frontmatter preservation:\n- Add index file check to prevent renaming index files in file mode\n- Fix property parsing to preserve all properties during rename\n- Update command naming from \"Rename Note\" to \"Rename Current Content\"\n- Add content type validation to rename command using same logic as file creation\n- Make modal titles dynamic based on content type (Blog Post/Page/Custom)"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2025-09-17T22:08:42Z",
+   "prerelease": false,
+   "notes": "Fixed rename function so that title property no longer moves after being renamed with the rename command."
+  },
+  {
+   "tag": "0.5.9",
+   "name": "0.5.9",
+   "publishedAt": "2025-09-17T05:06:29Z",
+   "prerelease": false,
+   "notes": "Support for custom content types added."
+  },
+  {
+   "tag": "0.5.6",
+   "name": "0.5.6",
+   "publishedAt": "2025-09-15T06:55:59Z",
+   "prerelease": false,
+   "notes": "New feature: right click and copy link to heading.\n- Copies either the wikilink or standard markdown link (depending on the user's Obsidian preference), using the heading title as the display text.\n- \"Astro link\" option copies a markdown link leading with the user-defined link base path and the heading as an anchor suffix in kebab-case."
+  },
+  {
+   "tag": "0.5.5",
+   "name": "0.5.5",
+   "publishedAt": "2025-09-11T04:26:08Z",
+   "prerelease": false,
+   "notes": "Refactored: reorganized codebase into modular src/ structure with strict TypeScript config."
+  },
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2025-09-09T20:02:13Z",
+   "prerelease": false,
+   "notes": "New command: renaming posts. Updates their titles in the correct property field and renames the file or folder appropriately with the kebab-case version."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2025-09-09T04:12:26Z",
+   "prerelease": false,
+   "notes": "Converting internal links now works properly with folder-based structure - it will remove the \"index\" file name at the end of the path."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2025-09-08T20:40:52Z",
+   "prerelease": false,
+   "notes": "- Page automation is now an option in settings\n  - Define a pages directory that gets excluded by default for post automation\n  - Define a separate set of page properties, keeping post properties independent\n  - Standardize properties works for both posts and pages properly\n- Fixed destructive standardize property behavior, standardization is only additive\n- Fixed reordering logic for standardize property command"
+  },
+  {
+   "tag": "0.4.8",
+   "name": "0.4.8",
+   "publishedAt": "2025-09-02T21:44:22Z",
+   "prerelease": false,
+   "notes": "Fixed issue: preserves the tags property, if used in the template, and no tags are defined in the note."
+  },
+  {
+   "tag": "0.4.7",
+   "name": "0.4.7",
+   "publishedAt": "2025-08-28T07:25:07Z",
+   "prerelease": false,
+   "notes": "- Improved tag handling in properties template and standardize properties command.\n- Fixed issue with removing line breaks from notes after standardizing properties."
+  },
+  {
+   "tag": "0.4.6",
+   "name": "0.4.6",
+   "publishedAt": "2025-08-26T21:22:39Z",
+   "prerelease": false,
+   "notes": "- Fixed issue where internal markdown links weren't being converted properly and it was breaking some images.\n- Fixed issue with reading CSS, gave more space for the properties template, fixed properties insertion issue with the standardize properties command."
+  },
+  {
+   "tag": "0.4.5",
+   "name": "0.4.5",
+   "publishedAt": "2025-08-26T05:53:06Z",
+   "prerelease": false,
+   "notes": "- Fixed issue where bases and canvases would get auto-renamed in a folder when automation was specified for just one location.\n- Set icons for commands on mobile."
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2025-08-22T23:27:27Z",
+   "prerelease": false,
+   "notes": "- Set default date format to YYYY-MM-DD HH:mm for maximium compatibility with date and date & time property types.\n- Improved frontmatter insertion logic that removes extra line breaks while also not replacing frontmatter if it already exists, and dealing with unrecognized frontmatter gracefully.\n- If propeties template includes content after the second instance of '---', include it for auto-insertion on new notes but don't pull it in when the standardize properties action is fired.\n- Added more robust description for the template."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2025-08-22T07:06:40Z",
+   "prerelease": false,
+   "notes": "Fixed major bug where under certain circumstances, tons of modals would appear on initial vault load.\nUpdated logic so it listens for a new note creation before processing rather than looking for any new .md file appearing to process."
+  },
+  {
+   "tag": "0.3.5",
+   "name": "0.3.5",
+   "publishedAt": "2025-08-22T05:53:04Z",
+   "prerelease": false,
+   "notes": "- Fixed auto-inserting properties so they can be turned off independently from automating post creation.\n- Ability to exclude directories from processing and \"only automate in this folder\" options added.\n- Used `instanceof` instead of casting.\n- Removed lookbehinds.\n- Moved styles to dedicated CSS file."
+  },
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2025-08-21T22:19:09Z",
+   "prerelease": false,
+   "notes": "Optimized plugin for performance and fixed properties injection option - when toggled off, it no longer injects properties automatically."
+  },
+  {
+   "tag": "0.3.3",
+   "name": "0.3.3",
+   "publishedAt": "2025-08-21T22:08:22Z",
+   "prerelease": false,
+   "notes": "Cleaned up implementation. Standardizing properties always works when triggered.\nChanged all references of \"frontmatter\" to \"properties\"."
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2025-08-21T08:33:03Z",
+   "prerelease": false,
+   "notes": "Restored link base path settings option."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2025-08-21T08:18:15Z",
+   "prerelease": false,
+   "notes": "Fixed TS errors, simplifed draft toggle to underscore prefix (OFF default), removed custom draft props.\nFixed auto-rename toggle, reordered settings (auto-rename top, conditional fields), added auto-insert frontmatter toggle."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2025-08-21T07:02:11Z",
+   "prerelease": false,
+   "notes": "Improved date handling for Astro (date instead of string)."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2025-08-20T22:08:25Z",
+   "prerelease": false,
+   "notes": "Aligned manifest and package files."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2025-08-20T21:49:47Z",
+   "prerelease": false,
+   "notes": "Initial release."
+  }
+ ]
+}

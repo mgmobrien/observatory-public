@@ -1,0 +1,106 @@
+{
+ "repo": "stef4678/star-icons",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1789768240000,
+ "releases": [
+  {
+   "tag": "1.0.13",
+   "name": "Star Icons 1.0.13",
+   "publishedAt": "2026-09-18T21:50:40Z",
+   "prerelease": false,
+   "notes": "## What's new in 1.0.13\n\nA correctness fix for the pack list, plus a resilience fix for the metadata behind it.\n\n### Fixed\n\n- **Pack versions no longer display as `v?`.** Every row in *Settings → Icon packs* and the Icon Manager sidebar rendered `v` + the pack's data-package version unconditionally, so a pack whose version was unknown showed the literal placeholder `v?` — which looks like a broken build rather than missing metadata.\n\n- **The emoji packs no longer display as `vSystem emoji`.** Animals, Nature & Flowers and Science are not versioned packages: their label is the string \"system emoji\", which the same prefix turned into nonsense. Only real versions get a `v` now, and labels keep their own wording.\n\n- **Versions and icon counts are always available, even when `packs/manifest.json` cannot be read.** That file is optional at runtime: a community install only receives `main.js`, `manifest.json` and `styles.css`, so the pack inventory appears only after the first successful CDN fetch — and never appears if that fetch fails or the `packs/` folder is cleared. In that state the settings list showed **every external pack as `v?` with \"0 icons\"**, and the pack filter, the sidebar counts and the \"N icons available\" total were wrong with it. The generated inventory is now bundled into `main.js` at build time and the runtime file is merged over it per pack, so the numbers are correct before that file is read and stay correct when it is missing.\n\n### Notes\n\n- **No icon changes.** The library is unchanged at **160,370 icons across 71 packs** (26,932 on by default); existing overrides, file-type defaults, rules, collections and favorites are untouched.\n- Coming from **1.0.10 or earlier**? This release also includes the 22 new icon packs shipped in 1.0.11/1.0.12 — see the [1.0.12 notes](https://github.com/Stef4678/star-icons/releases/tag/1.0.12) for the full pack table.\n- Only real versions are prefixed now, so the rows read e.g. `Solar — … · v1.2.11 · 8,425 icons`, `IconPark Solid — … · v1.2.4 · 1,970 icons`, and `Science — … · system emoji · 47 icons`.\n\n### Under the hood\n\n- `src/core/packManifest.ts` (new) holds the inventory types and `mergePackManifests()`; `getPackVersion()` returns an empty string instead of `\"?\"` when a version is genuinely unknown.\n- `formatPackVersion()` / `joinMeta()` in `src/utils.ts` own the display rules, so an unknown version drops out of the line without leaving a dangling separator.\n- **83 tests passing** (8 new): the bundled inventory is asserted to cover every external pack with a non-zero count and a version, the merge is tested against missing/empty/corrupt runtime files, and the formatter is tested for versions, labels and unknown values.\n- `scripts/simulate-load.mjs` now fails if pack metadata is lost when `packs/manifest.json` is unreadable (`requestUrl` is deliberately not stubbed there, so a failed read cannot silently fall back to the CDN). It reports `solar 1.2.11, 8,425 icons, 26,932 total` under a simulated missing manifest.\n\n**Full changelog:** https://github.com/Stef4678/star-icons/compare/1.0.12...1.0.13"
+  },
+  {
+   "tag": "1.0.12",
+   "name": "Star Icons 1.0.12",
+   "publishedAt": "2026-09-18T21:21:33Z",
+   "prerelease": false,
+   "notes": "## Star Icons 1.0.12 — 22 more free icon packs\n\n> **Metadata fix.** 1.0.11 was rejected by community-store validation because its\n> plugin description ran 10 characters over the 250-character limit. The\n> description now measures 241 characters, and `tests/manifest.test.ts` guards the\n> limit — along with the rest of the manifest contract (required fields, a\n> store-safe id/name, and version agreement across `manifest.json`,\n> `package.json`, `package-lock.json` and `versions.json`) — so a release can no\n> longer fail on that technicality. **There are no icon or behaviour changes\n> versus 1.0.11**: if you already installed it, upgrading gains you nothing.\n\nThe library grows from **103,676 to 160,370 icons** across **71 packs** (+56,694).\nEvery new pack is **opt-in** in *Settings → Icon packs*, so the default startup\nset is unchanged at 26,932 icons and nothing new is read from disk until you\nenable it. Packs load on demand: the first time you enable one it is fetched\nonce and cached locally, and everything works offline after that.\n\n### New packs\n\n| Pack | Icons | Style | License |\n| --- | ---: | --- | --- |\n| Fluent UI Icons | 20,239 | regular + filled | MIT |\n| Solar | 8,425 | 6 styles (linear, bold, broken, outline, duotone) | CC BY 4.0 |\n| IconPark Outline · Solid · TwoTone | 6,575 | outline / solid / two-tone | Apache 2.0 |\n| Health Icons | 2,709 | outline + filled | MIT |\n| Myna UI | 2,658 | outline + solid | MIT |\n| SVG Logos | 2,173 | brand logos (color) | CC0 |\n| Pepicons Pop · Pencil | 2,565 | bold rounded / pencil | CC BY 4.0 |\n| EmojiOne | 1,834 | full-color emoji | CC BY 4.0 |\n| IconaMoon | 1,781 | 5 weights | CC BY 4.0 |\n| Fluent MDL2 | 1,735 | classic system glyphs | MIT |\n| Framework7 | 1,253 | filled app icons | MIT |\n| Devicon | 1,058 | tech logos (color) | MIT |\n| File Icons | 930 | file types | ISC |\n| css.gg | 704 | minimal outline | MIT |\n| Codicons | 657 | VS Code icons | CC BY 4.0 |\n| Akar Icons | 458 | outline + fill | MIT |\n| Skill Icons | 400 | tech logos (color) | MIT |\n| Humbleicons | 287 | outline | MIT |\n| EOS Icons | 253 | filled + outlined | MIT |\n\nEach set's weights are searchable through the existing style tags — Solar's six\nrenditions, Fluent's `-regular`/`-filled`, IconaMoon's weights, Pepicons, Akar\nand EOS variants — so enabling a large pack doesn't bury the grid in\nnear-duplicates. Sources, versions and per-pack obligations are listed in\n[THIRD-PARTY-NOTICES.md](https://github.com/Stef4678/star-icons/blob/1.0.12/THIRD-PARTY-NOTICES.md);\nthe CC BY 4.0 sets (Solar, IconaMoon, Pepicons, Codicons, EmojiOne) carry their\nrequired credit lines there, in the README and in the in-app **Licenses and\nAttribution** section.\n\n### Fixed\n\n- **SVG Logos `waffle-icon` rendered incorrectly.** The upstream markup\n  references SVG ids its own file never defines, so those references resolved\n  against unrelated elements elsewhere in the document. The build now repairs\n  truncated `url(#…)` references and drops icons with unresolvable ones,\n  reporting each at build time — 2,173 of the set's 2,174 icons ship.\n- **Blank pack tiles in Settings and the pack filter.** Four preview samples had\n  drifted from their packs (`unicons-solid`, `unicons-monochrome`,\n  `unicons-thinline`, `line-awesome`), so those tiles rendered empty. All four\n  now point at real icons, and a test asserts every preview sample resolves.\n- **Store description length** (see the note above).\n\n### Under the hood\n\n- 75 tests passing, including the new manifest contract checks and coverage for\n  per-pack style tagging, preview samples and the dangling-reference guard.\n- The all-pack data checks now carry explicit timeouts: they parse ~135 MB of\n  JSON, and a shared CI runner tripping vitest's 5 s default would have failed a\n  release instead of reporting a real regression.\n- `simulate-load.mjs` exercises a second-batch pack end to end (load from\n  `packs/`, mount, per-icon viewBox).\n\nThis is a data-and-registry release: no changes to how icons are applied, except\nthat the four corrected preview samples above now render.\n\n**Full changelog:** https://github.com/Stef4678/star-icons/compare/1.0.10...1.0.12"
+  },
+  {
+   "tag": "1.0.11",
+   "name": "Star Icons 1.0.11",
+   "publishedAt": "2026-09-18T20:59:14Z",
+   "prerelease": false,
+   "notes": "## Star Icons 1.0.11 — 22 more free icon packs\n\nThe library grows from **103,676 to 160,370 icons** across **71 packs** (+56,694).\nEvery new pack is **opt-in** in *Settings → Icon packs*, so the default startup\nset is unchanged at 26,932 icons and nothing new is read from disk until you\nenable it. Packs load on demand: the first time you enable one it is fetched\nonce and cached locally, and everything works offline after that.\n\n### New packs\n\n| Pack | Icons | Style | License |\n| --- | ---: | --- | --- |\n| Fluent UI Icons | 20,239 | regular + filled | MIT |\n| Solar | 8,425 | 6 styles (linear, bold, broken, outline, duotone) | CC BY 4.0 |\n| IconPark Outline · Solid · TwoTone | 6,575 | outline / solid / two-tone | Apache 2.0 |\n| Health Icons | 2,709 | outline + filled | MIT |\n| Myna UI | 2,658 | outline + solid | MIT |\n| SVG Logos | 2,173 | brand logos (color) | CC0 |\n| Pepicons Pop · Pencil | 2,565 | bold rounded / pencil | CC BY 4.0 |\n| EmojiOne | 1,834 | full-color emoji | CC BY 4.0 |\n| IconaMoon | 1,781 | 5 weights | CC BY 4.0 |\n| Fluent MDL2 | 1,735 | classic system glyphs | MIT |\n| Framework7 | 1,253 | filled app icons | MIT |\n| Devicon | 1,058 | tech logos (color) | MIT |\n| File Icons | 930 | file types | ISC |\n| css.gg | 704 | minimal outline | MIT |\n| Codicons | 657 | VS Code icons | CC BY 4.0 |\n| Akar Icons | 458 | outline + fill | MIT |\n| Skill Icons | 400 | tech logos (color) | MIT |\n| Humbleicons | 287 | outline | MIT |\n| EOS Icons | 253 | filled + outlined | MIT |\n\nEach set's weights are searchable through the existing style tags — Solar's six\nrenditions, Fluent's `-regular`/`-filled`, IconaMoon's weights, Pepicons, Akar\nand EOS variants — so enabling a large pack doesn't bury the grid in\nnear-duplicates. Sources, versions and per-pack obligations are listed in\n[THIRD-PARTY-NOTICES.md](https://github.com/Stef4678/star-icons/blob/1.0.11/THIRD-PARTY-NOTICES.md);\nthe CC BY 4.0 sets (Solar, IconaMoon, Pepicons, Codicons, EmojiOne) carry their\nrequired credit lines there, in the README and in the in-app **Licenses and\nAttribution** section.\n\n### Fixed\n\n- **SVG Logos `waffle-icon` rendered incorrectly.** The upstream markup\n  references SVG ids its own file never defines, so those references resolved\n  against unrelated elements elsewhere in the document. The build now repairs\n  truncated `url(#…)` references and drops icons with unresolvable ones,\n  reporting each at build time — 2,173 of the set's 2,174 icons ship.\n- **Blank pack tiles in Settings and the pack filter.** Four preview samples had\n  drifted from their packs (`unicons-solid`, `unicons-monochrome`,\n  `unicons-thinline`, `line-awesome`), so those tiles rendered empty. All four\n  now point at real icons, and a new test asserts every preview sample resolves.\n\n### Under the hood\n\n- 70 tests passing, including new coverage for per-pack style tagging, preview\n  samples and the dangling-reference guard.\n- The all-pack data checks now carry explicit timeouts: they parse ~135 MB of\n  JSON, and a shared CI runner tripping vitest's 5 s default would have failed a\n  release instead of reporting a real regression.\n- `simulate-load.mjs` exercises a second-batch pack end to end (load from\n  `packs/`, mount, per-icon viewBox).\n\n1.0.11 is a data-and-registry release: no changes to how icons are applied,\nexcept that the four corrected preview samples above now render.\n\n**Full changelog:** https://github.com/Stef4678/star-icons/compare/1.0.10...1.0.11"
+  },
+  {
+   "tag": "1.0.10",
+   "name": "Star Icons 1.0.10",
+   "publishedAt": "2026-09-10T21:31:05Z",
+   "prerelease": false,
+   "notes": "The library grows from **71,657 to 103,676 icons** (+32,019) across **49 packs** — and every bug found while testing the new data is fixed.\n\n---\n\n## ✨ Added — 15 free icon packs\n\nAll sourced from the official upstream sets, all **MIT or Apache-2.0** (no new attribution obligations), and all **opt-in**: your default startup set is unchanged at 26,932 icons.\n\n| Pack | Icons | License | Notes |\n| --- | --- | --- | --- |\n| [Material Design Icons (MDI)](https://pictogrammers.com/library/mdi/) | 7,638 | Apache-2.0 | the de-facto standard — filled + outline |\n| [Hugeicons](https://hugeicons.com) | 6,005 | MIT | modern stroke set |\n| [MingCute](https://www.mingcute.com) | 3,336 | Apache-2.0 | line + fill pairs |\n| [Carbon](https://carbondesignsystem.com/elements/icons/library/) | 2,763 | Apache-2.0 | IBM's system icons |\n| [TDesign Icons](https://tdesign.tencent.com/icons) | 2,364 | MIT | base + filled |\n| [Iconoir](https://iconoir.com) | 1,682 | MIT | 24px stroke, pairs with Lucide |\n| [VSCode Icons](https://github.com/vscode-icons/vscode-icons) | 1,595 | MIT | 🎨 **file-type and folder icons** |\n| [Pixelarticons](https://pixelarticons.com) | 1,306 | MIT | pixel style |\n| [Teenyicons](https://teenyicons.com) | 1,200 | MIT | outline + solid |\n| [Majesticons](https://majesticons.com) | 1,045 | MIT | line + solid |\n| [Jam Icons](https://jam-icons.com) | 940 | MIT | filled (+ `-f` variants) |\n| [Gravity UI Icons](https://gravity-ui.com/icons) | 799 | MIT | stroke + fill |\n| [Circle Flags](https://hatscripts.github.io/circle-flags/) | 718 | MIT | 🎨 round country flags |\n| [Radix Icons](https://www.radix-ui.com/icons) | 342 | MIT | crisp 15×15 |\n| [Feather](https://feathericons.com) | 286 | MIT | the classic |\n\n🎨 = full-color pack: keeps its own colors, so the tint palette does not apply.\n\nAlso new: **search synonyms**. Alias names and category titles become search tags, so `house` finds `mdi:home` and style/synonym terms match without duplicating any icon data.\n\n## 🐛 Fixed\n\n- **Font Awesome had 273 duplicate icon ids.** The solid and regular variants share basenames, so 2,274 icons collapsed onto 2,001 ids — the grid showed two tiles for one id and the registry silently kept whichever mounted last. Regular variants are now suffixed (`si-fontawesome-<name>-regular`) and every icon is individually addressable. See the upgrade note below.\n- **Icons could render with another pack's filter or clip.** Sets reuse generic internal SVG ids — antd's `<filter id=\"a\">` and Twemoji's `<clipPath id=\"a\">` were both referenced, so whichever icon rendered first hijacked the other's definition and the second icon drew wrong. Every internal id is now namespaced per icon (`id`, `url(#…)`, `href=\"#…\"`) across 4,818 icons. This also makes the collision class impossible for future packs.\n- **8,471 icons were unfindable by tag.** The Icon Manager matches tags against a lowercased query, but many source tags are capitalized (Tabler/Remix categories like `Development`, Twemoji region codes like `AF`, Lucide's `Ø`). Tags are normalized at build time, which costs nothing at runtime.\n- **Icon Manager search no longer runs on every keystroke** — it is debounced (120 ms), matching the icon picker, so filtering 100k+ icons and rendering up to 600 tiles happens once per typing pause.\n- Store description updated from \"71,000+\" to \"103,000+\" icons.\n\n## ⚠️ Upgrade note\n\nIf you applied one of the 273 Font Awesome icons whose solid and regular variants shared an id, that id now resolves to the **solid** variant. Previously the registry kept whichever variant loaded last (regular). The regular artwork is still available as `si-fontawesome-<name>-regular`.\n\n## 📦 Data & size\n\nPack data ships in `src/data/generated/` at this tag and is fetched on demand from the CDN and cached locally, so nothing about this release changes startup cost — only the packs you enable are read.\n\n---\n\n**Full Changelog**: https://github.com/Stef4678/star-icons/compare/1.0.9...1.0.10"
+  },
+  {
+   "tag": "1.0.9",
+   "name": "Star Icons 1.0.9",
+   "publishedAt": "2026-09-03T14:57:34Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Stef4678/star-icons/compare/1.0.8...1.0.9"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "Star Icons 1.0.8",
+   "publishedAt": "2026-08-29T16:03:07Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Stef4678/star-icons/compare/1.0.7...1.0.8"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "Star Icons 1.0.7",
+   "publishedAt": "2026-08-21T22:20:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Stef4678/star-icons/compare/1.0.6...1.0.7"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "Star Icons 1.0.6",
+   "publishedAt": "2026-08-21T22:08:16Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Stef4678/star-icons/compare/1.0.5...1.0.6"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "Star Icons 1.0.5",
+   "publishedAt": "2026-08-21T21:37:32Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Stef4678/star-icons/compare/1.0.4...1.0.5"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "Star Icons 1.0.4",
+   "publishedAt": "2026-08-21T05:11:26Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Stef4678/star-icons/compare/1.0.3...1.0.4"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "Star Icons 1.0.3",
+   "publishedAt": "2026-08-21T05:02:16Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Stef4678/star-icons/compare/1.0.2...1.0.3"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "Star Icons 1.0.2",
+   "publishedAt": "2026-08-16T14:40:40Z",
+   "prerelease": false,
+   "notes": "### What's new in 1.0.2\n\n**Declarative settings (requires Obsidian 1.13+)**\n\n- The settings tab is now built on Obsidian's declarative settings API:\n  every toggle is indexed in the app's settings search, and the General and\n  Packs sections render natively with live previews. The file-type, rules,\n  collections and data sections keep their full UI through custom render\n  rows (drag-and-drop rule ordering included).\n- Confirmations and the \"Reset all\" button now use the destructive button\n  styling.\n\n**Review & quality fixes**\n\n- Element creation uses Obsidian's typed `createDiv`/`createSpan` helpers\n- The rules engine reads frontmatter type-safely (no `any` leaks)\n- `minAppVersion` is now 1.13.0 (required by the declarative settings API)\n\n**Upgrade**\n\nUpdate from the community store (or BRAT). Your settings, rules, collections\nand icons are preserved. Note that this release requires Obsidian **1.13.0 or\nnewer**."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "Star Icons 1.0.1",
+   "publishedAt": "2026-08-16T11:49:43Z",
+   "prerelease": false,
+   "notes": "### What's new in 1.0.1\n\n**All 40+ packs now reach everyone**\n\nObsidian's community installer only downloads `main.js`, `styles.css` and\n`manifest.json`, so store installs previously had just the 4 core packs.\nMissing pack data is now fetched once from a CDN and cached locally — enable a\npack and it downloads on first use, then works fully offline.\n\n**Review fixes**\n\n- Manifest: description under the character limit, author URL points to the\n  GitHub profile\n- Plugin unload no longer resets the Icon Manager's tab position\n- API usage aligned with the declared `minAppVersion` (1.5.11)\n- Styles set through Obsidian's CSS helpers; OS detection via the `Platform`\n  API instead of `navigator`\n- ~25 unnecessary type assertions removed; pack ids are now a checked literal\n  union (`PackId | \"all\"` stays meaningful)\n- Promise hygiene (awaited/voided), `window.setTimeout`, unused imports and\n  dead code removed\n\n**Release pipeline**\n\n- Release assets now carry build-provenance attestations\n- Removed the redundant `star-icons.zip` from releases — assets are exactly\n  `main.js`, `manifest.json`, `styles.css`\n- Deterministic, reproducible builds (no build-time timestamps)\n\n### Upgrade\n\nUpdate from the community store (or BRAT, or the manual install files in this\nrelease). Your existing settings, rules, collections and icons are preserved."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "Star Icons 1.0.0",
+   "publishedAt": "2026-08-16T10:10:44Z",
+   "prerelease": false,
+   "notes": "Star Icons 1.0.0 — the icon collection manager for Obsidian.\n\n**72,361 icons across 39 packs** (Lucide, Tabler, Material Symbols, Remix, Bootstrap, Phosphor, Unicons, Twemoji, Fluent Emoji, Simple Icons, Font Awesome, Ionicons, OpenMoji, Boxicons, Heroicons, Octicons, CSS.gg, Eva, Ant Design, Line Awesome + themed emoji packs). All bundled offline and loaded on demand.\n\nHighlights:\n- Icon Manager with search, favorites, collections (drag & drop), tags\n- Rules engine with live preview, drag-to-reorder, icon-source tooltips\n- My Icons: import your own SVG icons (file(s) or paste), delete them\n- Insert icons in notes at a chosen size (16-96px presets + custom)\n- File explorer, tab and inline-title icons; status bar indicator\n- On-demand pack loading: main.js stays ~120 KB\n\nInstall: unzip star-icons.zip into .obsidian/plugins/star-icons/ (or copy main.js + manifest.json + styles.css + the packs/ folder), then reload Obsidian."
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "repo": "yaki-blake/Cpp-Input-Guard",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1796404294000,
+ "releases": [
+  {
+   "tag": "1.15.0",
+   "name": "1.15.0",
+   "publishedAt": "2026-12-04T17:11:34Z",
+   "prerelease": false,
+   "notes": "Release 1.15.0: recognise code blocks properly\n\nCode blocks are now detected by syntax, not by \"does a fence sit flush left\".\nTyping inside these four forms used to be escaped anyway - now nothing is touched:\n\n- a fence nested in a list item (`- example` then an indented ```)\n- a fence inside a blockquote (`> ```cpp`)\n- a 4-space indented code block (no fence at all)\n- a tab-indented code block\n\nOne line-by-line state machine (fence state, list content-indent stack,\nindented-code detection, blockquote prefix stripping) now decides, and all four\npaths share it: typing, pasting, Repair current note, Clean up over-escaping.\nSo a block that was skipped while typing can no longer be rewritten by a repair\nrun afterwards.\n\nInline code got the same treatment:\n\n- backtick runs must close with an equal-length run, so `` ``a`b`` `` no longer\n  splits wrong and its content is left alone\n- an unclosed backtick at the cursor counts as code through end of line, so the\n  first `<` or `[` you type after opening it is no longer escaped\n\nKnown trade-off, documented in the README: a lone 4-space line outside any list\nis treated as an indented code block, which is what CommonMark says but means a\nhand-indented plain paragraph is left alone.\n\nVerified: 166 assertions green (48 code-block detection + repair/unrepair,\n47 end-to-end keydown/paste events, 71 pre-existing regression)."
+  },
+  {
+   "tag": "1.14.0",
+   "name": "1.14.0",
+   "publishedAt": "2026-11-27T02:24:09Z",
+   "prerelease": false,
+   "notes": "Release 1.14.0: give `#` back to the user\n\n1.13 escaped every `#` that was not followed by a space, so genuine tags\n(`#popcount`, `#笔记`, `#builtin_popcountll`) became `\\#popcount` — no longer\nclickable, and the change handler re-added the backslash on the next\nkeystroke, so they could not be deleted either. This release makes the\nmarker configurable, learnable and reversible.\n\n- New setting **Hash escape scope** (default `Directives only`): only the 14\n  preprocessor words get `\\#`. `Do not escape` leaves `#` entirely to you;\n  `Everything` restores the 1.13 behaviour. `# Heading` is untouched in all\n  three.\n- New **whitelist** (one word per line) and a command *Release the `#word` at\n  the cursor*: removes the backslash in place (undoable with Ctrl+Z) and\n  whitelists that word permanently.\n- **Manual deletions now stick.** The change handler compares the line with\n  its previous frame; if you removed a backslash yourself the word is\n  remembered and never re-escaped. Toggle *Respect manually removed\n  backslashes* off to get the old re-escaping back.\n- **Clean up over-escaping** gained two conversions: `\\#popcount` →\n  `#popcount` (directives deliberately stay escaped) and repair of broken\n  YAML frontmatter, e.g. `tags: \\[C++, STL]` → `tags: [C++, STL]`.\n- **YAML frontmatter is now skipped** by typing, pasting and repair alike, so\n  the property block can no longer be corrupted.\n- The hash decision lives in one function (`hashRunNeedsEscape`) shared by\n  the live handler and the bulk repair, so the two can no longer drift apart.\n\nVerified with a standalone rule harness (71 assertions: three scopes,\nwhitelist, manual-release memory, the new command, frontmatter, idempotence\nand repair/clean-up round-trips)."
+  },
+  {
+   "tag": "1.13.0",
+   "name": "1.13.0",
+   "publishedAt": "2026-11-25T11:10:05Z",
+   "prerelease": false,
+   "notes": "Release 1.13.0: decide # and * by the space after them\n\nBoth markers now follow one rule: look at the character after them.\n\n`#` followed by a space or end of line is a heading and stays untouched,\nwhich is why `# 标题` renders at full size again. `#` followed by anything\nelse is escaped, so `#include`, `#define`, `#pragma once` and `#tag`\nnever reach the tag pane.\n\n`*` followed by a non-space is always escaped, so `int* p`, `int** pp`,\n`char* s`, `a*b*c` and `O(n*n!)` can never be read as emphasis. A\nline-leading `* ` stays a list bullet.\n\nUnderscores are escaped only where they are not part of an identifier,\nso `my_var`, `_private`, `__init__` and `MAX_SIZE` survive untouched.\n\nAlso fixed in this release:\n\n- The directive check only inspected the first `#` run on a line, so\n  `## #include 详解` was skipped. It now walks every run.\n- `String.match` was called with a global regex and the capture groups\n  were then read, which threw on every keystroke.\n- `handleEditorChange` used its `line` variable before declaring it,\n  so the directive guard had silently stopped working.\n- GFM task boxes `- [ ]` / `- [x]` stay real checkboxes.\n\nNew commands: \"Clean up over-escaping\" for the current note and for the\nwhole vault, to repair notes that earlier versions over-escaped. It is\ndeliberately conservative: literal backslashes meant as C++ such as\n`ListNode\\* p`, `O(n\\*n!)`, `minp\\[p \\* i]` and a lone `y % 4 \\== 0`\nare left exactly as they are."
+  },
+  {
+   "tag": "1.10.2",
+   "name": "1.10.2",
+   "publishedAt": "2026-10-26T07:55:13Z",
+   "prerelease": false,
+   "notes": "Release 1.10.2: keep fence lines and the cursor line visible\n\nAppearance CSS no longer hides fenced code block rows. A fence row's\nbackticks reuse span.cm-formatting-code, the same class as inline code, so\n`font-size: 0` collapsed the ``` as soon as the cursor moved onto a code\nline and only the language tag stayed visible. Selectors now exclude\n.HyperMD-codeblock-begin and .HyperMD-codeblock-end, so the opening fence,\nthe code and the closing fence are complete source while the block is\nbeing edited.\n\nThis release also carries the 1.10.0 / 1.10.1 work that only existed in the\ninstalled copy: the appearance settings section, reading-mode code block\npadding, bundled styles.css, and the removal of the hide-fence-lines option\nthat compressed fence rows to 5px.\n\nRelease assets now include styles.css, so BRAT and manual installs get the\nappearance styles too."
+  },
+  {
+   "tag": "1.9.1",
+   "name": "1.9.1",
+   "publishedAt": "2026-10-16T13:46:28Z",
+   "prerelease": false,
+   "notes": "Release 1.9.1: stop escaping directives inside inline code\n\nRepair and paste ran the directive rule on the whole line, before\nsplitting off inline code, so `use #include to import` got a stray\nbackslash. Typing did the same the moment the closing backtick landed,\nbecause the check used the cursor position instead of the # itself.\n\n- escapeOutsideInlineCode: run the hash rule inside the parts loop, on\n  non-code segments only; guard against a segment start being mistaken\n  for a line start.\n- handleEditorChange: decide inline-code membership by the position of\n  the matched #, not the cursor."
+  },
+  {
+   "tag": "1.9.0",
+   "name": "1.9.0",
+   "publishedAt": "2026-10-15T15:44:53Z",
+   "prerelease": false,
+   "notes": "## Cpp-Input-Guard 1.9.0\n\n**重命名版本**：插件由 `cpp-input-protection` 更名为 **Cpp-Input-Guard**。\n\n### 变更\n- **插件 ID**：`cpp-input-protection` → **`cpp-input-guard`**（`id` 只允许小写字母、数字与连字符，且必须与插件文件夹同名）\n- **插件显示名**：**Cpp-Input-Guard**\n- **GitHub 仓库**：`Cpp-Input-Protection` → **`Cpp-Input-Guard`**（旧链接由 GitHub 自动重定向）\n- `main.js` 内的加载提示与 5 处日志前缀同步更名\n- README 的双语标题、安装路径、BRAT 引用同步更名\n\n### 从旧版升级\n把插件文件夹由 `.obsidian/plugins/cpp-input-protection/` 改名为 `.obsidian/plugins/cpp-input-guard/`，重启 Obsidian 后在「第三方插件」中启用即可 —— 原设置文件 `data.json` 会随文件夹一起保留，无需重新配置。\n\n### 无功能变化\n`main.js` 仅名字字符串不同，逻辑与 1.8.2 完全一致。\n\n三个附件均由 GitHub Actions 自动打包并附带构建凭据（build provenance attestation）。"
+  },
+  {
+   "tag": "1.8.2",
+   "name": "1.8.2",
+   "publishedAt": "2026-10-15T15:34:08Z",
+   "prerelease": false,
+   "notes": "## Cpp-Input-Guard 1.8.2（历史版本）\n\n> ⚠️ 1.9.0 之前的旧版本。当前插件名为 **Cpp-Input-Guard**（ID `cpp-input-guard`），请安装 [最新版](https://github.com/Yaki-Blake/Cpp-Input-Guard/releases/latest)。\n\n把插件显示名改为 `cpp-input-protection`，使其与当时的插件 ID 和仓库名一致；加载提示与 README 中的相关文字同步更新。1.3.0 的更新日志条目保留当时的历史名称。\n\n**无功能变化** — `main.js` 与 1.8.1 逐字节相同。"
+  },
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2026-10-15T15:16:52Z",
+   "prerelease": false,
+   "notes": "## Cpp-Input-Guard 1.8.1（历史版本）\n\n> ⚠️ 1.9.0 之前的旧版本。当前插件名为 **Cpp-Input-Guard**（ID `cpp-input-guard`），请安装 [最新版](https://github.com/Yaki-Blake/Cpp-Input-Guard/releases/latest)。\n\n插件描述改写为英文，与「英文在前」的 README 保持一致。\n\n**无功能变化** — `main.js` 与 1.8.0 逐字节相同。本版存在的唯一目的是让随 release 分发的 `manifest.json` 携带新的英文描述。"
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2026-10-15T14:56:12Z",
+   "prerelease": false,
+   "notes": "## Cpp-Input-Guard 1.8.0（历史版本）\n\n> ⚠️ 1.9.0 之前的旧版本。当前插件名为 **Cpp-Input-Guard**（ID `cpp-input-guard`），请安装 [最新版](https://github.com/Yaki-Blake/Cpp-Input-Guard/releases/latest)。本页附件内的插件文件夹需命名为 `cpp-input-protection`（该版本的插件 ID）。\n\n阻止 `<`、`[`、`*`、`_`、`==` 触发 Markdown 语法，让用 Markdown 记 C/C++ 笔记不再被语法误伤。\n\n### 本版重点（相对 1.7.0）\n- **`#` 指令词转义范围扩大**：命中词表扩到 14 个（`include` / `define` / `pragma` / `ifdef` / `ifndef` / `endif` / `elif` / `else` / `if` / `error` / `warning` / `line` / `undef` 等）。\n- **触发条件从「仅行首」改为「行首或空白之后」**：正文中写到「比如 #include」也能正确转义；而单独的 `#`、`# 标题`、`#标签` 一律原样显示，不再被误伤。\n\n### 完整能力\n- 输入即写成：`<` → `\\<`，`[` → `\\[`，`*` → `\\*`，`_` → `\\_`，`==`（仅 `===` 触发高亮）\n- **粘贴即转义**：从编辑器粘进来的 C++ 代码自动转义\n- **一键修复已有笔记**：当前笔记 / 整个库 / 选区，写盘前可选自动备份（`.bak-YYYYMMDD-HHmmss`）\n- **备份与还原**：设置面板内直接选笔记、选备份版本还原\n- 代码块与行内代码自动跳过；正常链接与双链保留\n- 禁用斜体与下划线斜体（行首「`* ` 加空格」仍为列表圆点）；反斜杠按字面显示\n\n三个附件均由 GitHub Actions 自动打包并附带构建凭据（build provenance attestation）。"
+  }
+ ]
+}

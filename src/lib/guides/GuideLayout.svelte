@@ -10,7 +10,7 @@
 </script>
 
 <PageMeta
-	title="{guide.title} | Observatory"
+	title="{guide.searchTitle ?? guide.title} | Observatory"
 	description={guide.answer}
 	path="/guides/{guide.slug}"
 	type="article"
@@ -144,15 +144,10 @@
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 18px 28px;
-		padding: clamp(14px, 2.5vw, 28px);
-		border-radius: 14px;
-		@apply bg-zinc-100 dark:bg-zinc-900;
 	}
 	.guide :global(.panel) {
-		padding: 18px 20px;
-		border: 1px solid hsl(var(--border));
-		border-radius: 10px;
-		background: hsl(var(--card));
+		padding: 14px 0 4px;
+		border-top: 1px solid hsl(var(--border));
 		font-size: 15px;
 	}
 	.guide :global(.panel .heading) {

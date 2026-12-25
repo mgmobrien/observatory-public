@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Card } from '$lib/components/ui/card';
 	import {
 		AUTOMATIC_REVIEW_URL,
 		REMOVAL_LIST_URL,
@@ -18,8 +17,7 @@
 	$: text = describeDeparture(departure, departure.listDate);
 </script>
 
-<Card class="bg-accent/40">
-	<section class="p-6" aria-labelledby="departure-heading" data-testid="departure">
+<section class="border-t pt-5" aria-labelledby="departure-heading" data-testid="departure">
 		<h2 id="departure-heading" class="text-xl font-bold">
 			{name} {text.status}
 		</h2>
@@ -62,5 +60,4 @@
 				<a href="/departed" class={link}>All departed plugins</a>
 			</p>
 		</div>
-	</section>
-</Card>
+</section>

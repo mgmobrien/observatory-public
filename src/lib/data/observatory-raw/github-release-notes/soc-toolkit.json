@@ -1,0 +1,113 @@
+{
+ "repo": "michaelmassoni/obsidian-soc-toolkit",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797638097000,
+ "releases": [
+  {
+   "tag": "1.8.1",
+   "name": "v1.8.1",
+   "publishedAt": "2026-12-18T23:54:57Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* README: refresh layout by @michaelmassoni in https://github.com/michaelmassoni/obsidian-soc-toolkit/pull/5\n* Pass Obsidian's automated review and refresh dev dependencies by @michaelmassoni in https://github.com/michaelmassoni/obsidian-soc-toolkit/pull/6\n\n\n**Full Changelog**: https://github.com/michaelmassoni/obsidian-soc-toolkit/compare/1.8.0...1.8.1"
+  },
+  {
+   "tag": "1.8.0",
+   "name": "v1.8.0 - Domain & URL Support",
+   "publishedAt": "2026-10-15T02:20:49Z",
+   "prerelease": false,
+   "notes": "## ⚠️ Before updating\n\n- **Domains and URLs are now detected by default.** \"Check reputation in current note\" will also send a note's domains and URLs to VirusTotal. To keep your organisation's domains private, add them under Settings → SOC Toolkit → Indicators → **Never look up**, or turn domain/URL detection off there.\n- Commands have been renamed (e.g. \"Check IP reputation in current note\" is now \"Check reputation in current note\"). **Your existing hotkeys keep working.**\n\n## New: domains and URLs\n- **Detection:** domains and URLs are found alongside IPs, plain or defanged (`evil[.]com`, `hxxps://evil[.]com/login`, `hXXp[://]…`)\n- **Reputation checks with VirusTotal:**\n  - Domains: vendor verdicts plus domain age, registrar, resolved IPs, popularity rank and web categories\n  - URLs: vendor verdicts plus final redirect target, page title and the brand a phishing page impersonates\n  - URLs are only looked up, never submitted for scanning. Unknown ones are marked \"not found in VirusTotal\"\n  - IOCs inside results (like redirect targets) are written defanged, so annotations never add live links\n- **Defang and refang** now cover domains and URLs too, changing only the scheme and host (`hxxps://sub[.]evil[.]com/path`)\n- **Never look up:** a list of domains (and their subdomains) that are never sent to third parties\n\n## Settings\n- New **Indicators** section to choose which types to detect\n- **Output** now has an IPs | Domains | URLs switcher, with its own preview and output format for each type. Your existing IP formats carry over automatically\n\n## Smarter whole-note checks\n- Link targets, wikilinks and frontmatter are left alone, so defanging a note doesn't break its links\n- Domains that look like filenames (`notes.md`, `script.sh`) are ignored unless they're defanged or highlighted\n\n**Full Changelog**: https://github.com/michaelmassoni/obsidian-soc-toolkit/compare/1.7.2...1.8.0"
+  },
+  {
+   "tag": "1.7.2",
+   "name": "v1.7.2 - Private IP Skipping, Report Links & Refang",
+   "publishedAt": "2026-10-14T13:54:37Z",
+   "prerelease": false,
+   "notes": "## New\n- **Private and reserved IPs are skipped:** internal addresses (e.g. `10.0.0.0/8`, `192.168.0.0/16`, `127.0.0.1`, `fe80::/10`) are no longer sent to VirusTotal or AbuseIPDB. The summary notice shows how many were skipped.\n- **Links to reports:** the provider name in each annotation now links to that IP's full VirusTotal or AbuseIPDB report. You can turn this off under Settings → Output → \"Link to reports\".\n- **Refang:** new \"Refang IPs in current note\" and \"Refang IPs in highlighted area\" commands, which are handy for pasting IPs into other tools. Assign hotkeys under Settings → Hotkeys.\n\n## Improvements\n- The right-click menu now only shows Check, Defang or Refang when they apply to the selected text\n- Defanging and refanging change only the IPs themselves, so your cursor stays put and one Undo reverts the change\n- Defanging a note leaves the report links in annotations working\n\n**Full Changelog**: https://github.com/michaelmassoni/obsidian-soc-toolkit/compare/1.7.1...1.7.2"
+  },
+  {
+   "tag": "1.7.1",
+   "name": "v1.7.1 - Faster Checks & Clearer Errors",
+   "publishedAt": "2026-10-14T13:30:13Z",
+   "prerelease": false,
+   "notes": "## Improvements\n- **Faster, tidier note checks:** all IPs are looked up first, then annotations are added in a single edit, so your cursor and scroll position stay put and one Undo removes them all\n- **Already-annotated IPs are skipped:** re-running a check only looks up new IPs, saving API quota (this now applies to highlighted text too)\n- **Progress and clearer errors:** a notice shows which IP is being checked, and failures say why, e.g. a rejected API key, a VirusTotal rate limit (429) or a network problem\n- **\"Test keys\"** now gives the same specific error messages\n- **Safer selections:** annotations go at the end of the selected lines, and nothing is written if you switch notes while a check is running\n\n## Output fields\n- `{lastAnalysisDate}` is now a readable date (e.g. `2024-03-15 12:00 UTC`) instead of a Unix timestamp\n- `{country}` now shows the full country name; a new `{countryCode}` field gives the two-letter code\n- Country names now cover every country (the old built-in list was incomplete)\n- Empty fields show `N/A`\n\n## Bug fixes\n- Invalid IPv4 addresses (octets over 255) are no longer matched or defanged\n- Settings from older versions merge correctly with new defaults"
+  },
+  {
+   "tag": "1.7.0",
+   "name": "v1.7.0 - Settings Redesign & Secret Storage",
+   "publishedAt": "2026-10-14T11:34:28Z",
+   "prerelease": false,
+   "notes": "## ⚠️ Before updating\n\n- **Requires Obsidian 1.11.4 or later.** Older versions of Obsidian will stay on 1.6.2.\n- **API keys now live in Obsidian's secret storage.** Keys saved by earlier versions are moved there automatically the first time 1.7.0 loads, and removed from the plugin's settings file. If you downgrade to 1.6.2 afterwards you'll need to re-enter them. Secret storage is kept outside your vault files, so you may need to set your keys up again on each device.\n\n## Settings\n- Redesigned settings page using Obsidian's new grouped layout, fixing the padding and alignment issues introduced by recent Obsidian updates\n- API key fields are now secret pickers, so keys are masked and never stored in plain text\n- Output preview and field reference moved into their sections, with native tooltips\n\n## Bug fixes\n- The \"Replace last dot\" defanging option now works\n- Compressed IPv6 addresses (e.g. `2001:db8::1`) are no longer truncated before lookup\n- Defanged IPv6 addresses are recognised and annotated\n- Disabling VirusTotal or AbuseIPDB now skips that API entirely, so you only need a key for the providers you use\n- IPs are matched as whole addresses (`11.2.3.45` no longer matches `1.2.3.4`)\n- Output fields used more than once in a format are all filled in\n- `{lastReported}` shows \"never\" in custom formats when an IP has no reports\n- Defanging already-defanged text no longer reports a misleading count"
+  },
+  {
+   "tag": "1.6.2",
+   "name": "v1.6.2 - Bug Fixes",
+   "publishedAt": "2025-12-05T11:48:42Z",
+   "prerelease": false,
+   "notes": "## Release Notes - v1.6.2\n\n### Bug Fixes\n- Context Menu IP Check: Fixed an issue where using \"Check IP reputation\" from the right-click menu on a selection with multiple IPs would only process the first IP. It now correctly processes all IPs in the highlighted selection.\n\n### Improvements\n- Result Indentation: Improved the formatting of reputation results.\n  - If the IP address is in a bulleted list, the results are now indented with a tab to properly nest under the IP.\n  - If the IP address is on a plain line, the results are bulleted at the same level."
+  },
+  {
+   "tag": "1.6.1",
+   "name": "v1.6.1 - Community Plugin",
+   "publishedAt": "2025-07-11T13:22:43Z",
+   "prerelease": false,
+   "notes": "## ✨ New & Improved\n### Now available in the Obsidian Community Plugins browser!\n- Install directly from Obsidian: Settings → Community plugins → Browse → Search for “SOC Toolkit”\n\n## 📝 Documentation\n### Updated the Installation section:\n- Instructions now reflect the new, simpler Community Plugins installation process.\n### Updated the Configuration section:\n- Clarified API key setup and added instructions for testing keys.\n- Minor improvements to usage and roadmap documentation.\n## 🐛 Bug Fixes\n- Fixed: Only one IP in a highlighted selection would get annotated.\n- Fixed: Non-defanged (fanged?) IPv4 addresses were not being annotated.\n\n## Upgrade recommended for all users!\n- If you installed manually before, you can now safely switch to the Community Plugins version for easier one-click updates within Obsidian."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "v1.6.0 - Settings UI Improvements",
+   "publishedAt": "2025-07-09T03:47:00Z",
+   "prerelease": false,
+   "notes": "## ✨ New & Improved\n### IPv6 Defanging Improved:\n- Only single colons (:) in IPv6 addresses are now defanged to [:].\n- Double colons (::) are left untouched to avoid Markdown rendering issues and maintain readability.\n\n### Settings UI Polish:\n- Section headings in the settings tab now use native Obsidian heading styles for a more consistent look.\n- \"Example output\", \"VirusTotal\", and \"AbuseIPDB\" headings have been streamlined or removed for clarity.\n\n### Dependency & Build Improvements:\n- Added obsidian and tslib as dev dependencies for better type support and build reliability.\n- Cleaned up unnecessary debug logging for a tidier codebase.\n\n## 🐛 Bug Fixes\n- Fixed an issue where defanged IPv6 addresses like :: would render as broken Markdown links.\n\nUpgrade recommended for all users, especially those working with IPv6 addresses or customising plugin output."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "v1.5.0 - Defanged IP Support",
+   "publishedAt": "2025-06-13T08:14:15Z",
+   "prerelease": false,
+   "notes": "## New Features\n- Added support for defanged IP addresses in IP reputation checks\n  - Fully defanged IPs (e.g. `8[.]8[.]8[.]8`)\n  - IPs with only the last dot defanged (e.g. `8.8.8[.]8`)\n- Added new \"Defang IPs in Current Note\" command\n- Added right-click menu option for defanging IP addresses\n\n## Improvements\n- Enhanced IP detection to handle various defanging formats\n- Better error handling and logging for IP processing\n\n## Bug Fixes\n- Fixed issue with IP reputation checks not working for defanged IPs\n- Improved content replacement logic for annotations\n- Fixed annotation detection to prevent duplicate entries\n\n## Technical Details\n- Updated IP detection regex patterns to support defanged formats\n- Enhanced content processing to maintain note formatting\n- Added comprehensive logging for better debugging\n\n## Usage\nThe plugin now supports checking reputation for both regular and defanged IP addresses. You can:\n1. Use the \"Check IP Reputation\" command on defanged IPs\n2. Use the new \"Defang IPs in Current Note\" command to defang IPs\n3. Right-click on IPs to access defanging options"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "v1.4.1 - Bug Fixes",
+   "publishedAt": "2025-06-06T07:36:41Z",
+   "prerelease": false,
+   "notes": "This version is a minor update containing a few bug fixes.\n\n## Bug Fixes\n- Fixed an issue with AbuseIPDB country names returning as blank\n  - The {countryName} output option now shows full country names instead of country codes, by checking the country code returned by the API against a list in the main.ts file\n  - Country codes can be included in the output by adding the {countryCode} field if desired\n- Added \"N/A\" output rather than blank for VirusTotal {tags} when none are present\n- Fixed an issue with AbuseIPDB {lastReported} showing \"just now\" when there are no reports\n  - This will no longer be included in the output if no reports are present\n- Fixed a caching issue where output format changes weren't being applied to cached results\n  - Now if you update your output settings and re-run the plugin on the same IP, the correct results will be displayed"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "v1.4.0 - SOC Toolkit",
+   "publishedAt": "2025-06-06T02:57:52Z",
+   "prerelease": false,
+   "notes": "## Core Changes\n- In this update, I have renamed the plugin to \"SOC Toolkit\", to more accurately represent that this plugin will be more than just IP reputation analysis. I plan to keep developing this plugin to make it an all-in-one tool for SOC analysts and cyber security professionals.\n\n## New Features:\n- Added \"Check IP Reputation in Highlighted Area\" command\n- Added right-click context menu for quick IP checks\n- Improved handling of multiple IPs in highlighted text\n- Added support for IPs in markdown lists (e.g., \"- 192.168.1.1\")\n\n## Improvements:\n- Better error handling for API responses\n- Improved sanitisation of selected IP addresses\n- Enhanced documentation with hotkey recommendations\n\n## Documentation:\n- Updated README with new plugin name and description\n- Added detailed usage instructions\n- Added roadmap for future features\n- Improved installation guide\n\n## Planned Features:\n- IP/URL defanging\n- Domain/URL reputation analysis\n- File hash analysis\n- And more!"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "v1.3.0 - Styling Updates & Live Preview",
+   "publishedAt": "2025-06-05T05:48:01Z",
+   "prerelease": false,
+   "notes": "This release focuses on improving the settings interface and user experience:\n\n## Core Changes\n- CSS was moved to a dedicated styles.css file. This will allow for easier management of styling, and was required as apart of approval in the Obsidian Community Plugins list.\n\n## UI Improvements:\n- Reorganised settings page with clear section headings\n- Added visual separation between VirusTotal and AbuseIPDB sections\n- Improved API key input field sizing\n- Enhanced field tag tooltips with indicators\n\n## Settings Enhancements:\n- Simplified toggle labels for better clarity\n- Added real-time example output preview, no need to manually refresh\n- Improved field tag descriptions and hover behavior\n- Better visual hierarchy in settings layout\n\n## Bug Fixes:\n- Fixed tooltip positioning to prevent overflow\n- Improved settings page responsiveness"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "v1.2.0 - Enhanced Settings UI and Output Customisation",
+   "publishedAt": "2025-06-05T02:10:58Z",
+   "prerelease": false,
+   "notes": "## New Features:\n- Revamped settings page with dedicated API Settings section\n- Added preview example output with manual refresh button\n\n## UI Improvements:\n- Streamlined settings layout for better organisation\n- Enhanced readability with proper spacing and typography"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "v1.1.0 - IPv6 Support",
+   "publishedAt": "2025-06-05T01:12:07Z",
+   "prerelease": false,
+   "notes": "## New Features\n- Added support for IPv6 address detection and analysis\n- Improved IP address detection with more accurate regex patterns\n- Enhanced handling of compressed IPv6 addresses (e.g., `2001:4860:4860::8888`)\n\n## Technical Improvements\n- Refactored IP detection logic for better reliability\n- Added comprehensive debug logging for troubleshooting\n- Improved handling of edge cases in IP address formats\n\n## Bug Fixes\n- Fixed issue with partial IPv6 address detection\n- Resolved problem with compressed IPv6 address handling\n- Improved accuracy of public IP address filtering"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "v1.0.0 - Initial Release",
+   "publishedAt": "2025-06-04T13:15:04Z",
+   "prerelease": false,
+   "notes": "Initial release of the IP Reputation Checker plugin for Obsidian.\n\nFeatures:\n- Scan notes for public IPv4 addresses\n- Check IP reputation using VirusTotal API\n- Check IP reputation using AbuseIPDB API\n- Display reputation results directly in your notes\n- Automatic updates of reputation data\n- Configurable API keys in settings\n\nRequirements:\n- Obsidian v0.15.0 or higher\n- VirusTotal API key (free tier available)\n- AbuseIPDB API key (free tier available)\n\nFor more information, visit the [GitHub repository](https://github.com/michaelmassoni/obsidian-ip-analysis-plugin)."
+  }
+ ]
+}

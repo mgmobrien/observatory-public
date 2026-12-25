@@ -1,0 +1,64 @@
+{
+ "repo": "mushan-bit/quick-expand-selection",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797485470000,
+ "releases": [
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-12-17T05:31:10Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- Resolved the five Obsidian community review lint warnings: added explicit element types to the four `new Array(...)` allocations (`@typescript-eslint/no-unsafe-assignment`) and removed the unnecessary `\\[` escape inside the `LIST_MARKER` character class (`no-useless-escape`). No runtime behavior changes.\n- Rebuilt `main.js`.\n\n**Full Changelog**: https://github.com/MuShan-bit/quick-expand-selection/compare/1.2.0...1.2.1"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-12-16T01:49:07Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n### New Features\n- **Markdown & Obsidian Syntax Blocks (#14, #33, #34)**:\n  - Added inner-then-outer support for Markdown links (`[text](url)`), images (`![alt](url)`), linked images (`[![alt](img)](url)`), Obsidian embeds (`![[Note|Alias]]`), single-line & multi-line Obsidian comments (`%%...%%`), and nested tags (`#nested/tag`).\n  - Added configurable **Blockquotes and callouts** (`rules.blockquote`) supporting nested `> >` blockquotes and Obsidian Callouts (`> [!type]`, foldable `+`/`-`, callout body → full callout).\n  - Added configurable **Tables** (`rules.table`) supporting GFM tables (cell inline syntax → cell content → cell with pipes → row → full table, including escaped `\\|`, pipe-less outer borders, and tables inside blockquotes/lists).\n  - Enhanced **YAML Frontmatter** expansion through single-line values, YAML lists, nested maps, multi-line flow arrays/objects, key-value pairs, frontmatter content, and full frontmatter.\n- **Optional Subword & Sentence Expansion Layers (#15, #35)**:\n  - Added configurable **Subwords (CamelCase / snake_case)** (`rules.subword`, default Off) for JetBrains CamelHumps-style identifier splitting (`getUserName`, `XMLHttpRequest`, `quick_expand_selection`, digits, Unicode) across prose and fenced code blocks.\n  - Added configurable **Sentences** (`rules.sentence`, default Off) with linear O(N) multilingual sentence segmentation (`Intl.Segmenter` + built-in fallback), supporting CJK punctuation (`。！？；…`), quoted sentence endings (`“你好。”`, `\"Hello.\"`), multi-sentence quotes, and protection against false breaks on abbreviations (`e.g.`, `Dr.`), decimals (`3.14`), versions (`v1.1.0`), URLs, inline code, comments, and LaTeX.\n- **Structured Shrink Fallback, Heading Trailing Blank-Line Strategy & Custom Paired Delimiters (#16, #36)**:\n  - Added **Structured shrink without history** (`structuredShrink`, default Off) to peel manual selections inward one structural layer at a time (including `Cmd+L` lines, Markdown emphasis, pairs, custom pairs, and multi-cursor direction preservation) before collapsing to the cursor.\n  - Added **Heading section trailing blank lines** (`headingTrailingBlankLines`: `include` / `exclude` / `two-stage`, default `include`).\n  - Added **Custom paired delimiters** (`customPairs`, e.g. `<...>, {{...}}, ::...::, <%...%>`) working across prose, nested expressions, and fenced code blocks while respecting comments, strings, and inline code.\n  - Exposed all new settings in both Obsidian 1.13+ declarative `getSettingDefinitions()` and legacy 1.8.7–1.12.x `display()` with full backward-compatible migration.\n- **Independent Pairs & Punctuation Rules (#9, #26)**: Split `rules.pairs` from `rules.punctuation` so pair/inline syntax and punctuation boundaries can be configured independently.\n\n### Bug Fixes\n- **Blank-line & Cross-block Selection Handling (#8, #25)**: Prevented adjacent paragraphs from merging when expanding from blank lines, restored line-completion fallback for manual cross-block selections, and supported blank lines inside loose lists and multi-paragraph list items.\n- **Task, Multi-line & Loose Lists (#10, #27)**: Added support for standard and custom Obsidian checkboxes, multi-line continuation lines, loose lists, and 4-column tab-stop indentation normalization.\n- **Inline Code Span Boundary Flushes (#21, #30)**: Refined CommonMark inline code flushing at quote depth drops, list boundaries, HTML blocks, indented code blocks, and GFM table cells.\n- **Code Fence Parser & Additional Languages (#22, #31)**: Added Pandoc fence attribute parsing, CSS `url( // ...)` spacing, and comment syntax for MySQL/MariaDB, Nix, Haskell/Elm/PureScript/Agda/Idris, Lua, Rust, Swift, and Kotlin.\n- **Locale Matching & Release Metadata (#13, #28)**: Aligned `versions.json` metadata checks in CI/Release workflows and refined BCP-47 locale matching.\n\n### Performance & Refactoring\n- **Reduced Editor Overhead & Shared Context (#11, #24)**: Cached `DocumentContext` lazily and cut native editor `getValue()` calls to once per expand/shrink command.\n- **Ultra-Long Single-Line Grapheme Windowing (#23, #32)**: Windowed grapheme segmentation for lines > 4KB, reducing 400KB single-line first-expand latency from ~71ms to ~0.4ms (~3.4ms end-to-end inside Obsidian CodeMirror 6).\n- **Modular Selection Engine (#12, #29)**: Split monolithic `src/selection.ts` into modular acyclic files under `src/selection/` and expanded unit/history/i18n/performance test coverage to 105 tests."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-12-08T01:05:39Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- **Inline code isolation (#4, #17)**: Extracted single- and multi-backtick inline code spans (including multi-line paragraph spans with CommonMark block-boundary flushing) ahead of Markdown delimiter, straight quote, asymmetric bracket, and LaTeX scanning. Delimiters and brackets inside inline code no longer pair across code boundaries, backtick-quoted `$` / `$$` / `\\[` / `\\begin{...}` no longer trigger false LaTeX blocks, math containing literal backticks (`$a \\`b\\` c$`) continues to match, and cursors inside an inline code span perform local pairing strictly within that span without spurious nested backtick layers.\n- **Single-line LaTeX environments & inner math ranges (#5, #18)**: Replaced line-start-only LaTeX block matching with left-to-right token scanning for `\\begin{env}`, `\\end{env}`, `\\[`, and `\\]` (respecting escaped tokens such as `\\\\[4pt]` and fenced code blocks) so single-line environments close cleanly instead of leaking to EOF. Added inner-then-outer selection ranges across `$...$`, `$$...$$`, `\\(...\\)`, `\\[...\\]`, and `\\begin{env}...\\end{env}` with index-based inner range calculation.\n- **Code block comment skipping & backtick protection (#6, #19)**: Parsed fence language identifiers and skipped language-appropriate comments (`// ...`, `/* ... */`, `# ...`, `-- ...`) outside strings—avoiding false positives on CSS preprocessor URLs, JS regex character classes, Bash `${#var}`, PHP `#[...]` attributes, YAML URL fragments, and unlabeled mid-line `//` operators. Restricted multi-line backtick literals to languages that support them (JS/TS/JSX/TSX/Go) and guarded unclosed backticks and block comments against swallowing subsequent lines or quadratic rescanning.\n- **Unicode grapheme clusters & non-BMP word selection (#7, #20)**: Switched word, boundary, token, and intra-word delimiter checks to `Intl.Segmenter(undefined, { granularity: \"grapheme\" })` (with a surrogate-pair-preserving code-point fallback and per-call line caching), preventing surrogate pairs, ZWJ emoji sequences (`👨‍👩‍👧‍👦`), flags (`🇨🇳`), variation-selector emojis (`❤️`), and keycap emojis (`1️⃣`) from being split while recognizing non-BMP CJK Extension B characters (`𠀀`) and mathematical letters (`𝐀𝐁`) as word characters.\n\n## Documentation & Tests\n\n- Expanded `README.md` with fuller feature documentation and added Simplified Chinese documentation (`README.zh-CN.md`) with language switch links.\n- Expanded unit test coverage from 27 to 57 tests covering all parser and Unicode fixes."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-11-25T05:53:11Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n- **Multi-cursor support**: Expand and shrink selections independently across multiple cursors, including merging when reaching full-document scope and restoring all cursors when shrinking back.\n- **Layered, composable scope expansion**: Replaced mutually exclusive scope branches with layered progression so prose under headings, inline pairs inside list items, code blocks, and LaTeX blocks smoothly expand through inner syntax, lines, paragraphs, lists, heading sections, document body, and the full document.\n- **Inner-then-outer pair & Markdown delimiter matching**: Added two-stage selection (inner content first, then outer delimiters) for parentheses/brackets/braces, multi-character Markdown syntax (`**bold**`, `__underline__`, `~~strikethrough~~`, `==highlight==`, inline code spans), CJK brackets/quotes (`（）`, `【】`, `「」`, `『』`, `《》`, `“”`, `‘’`), and Obsidian wikilinks (`[[Note|Alias]]`).\n- **CJK word segmentation**: Integrated `Intl.Segmenter` so collapsed cursors in Chinese/Japanese text select individual words before expanding to the full contiguous character run.\n- **Code block inner body & YAML frontmatter body scopes**: Added intermediate selection steps for the inner body of fenced code blocks (excluding fence markers) and the editable document body after YAML frontmatter.\n\n## Bug Fixes\n\n- **Shrink after full-document expansion**: Synced the actual editor-applied selections back into the history stack after `setSelection`/`setSelections` and switched to Obsidian's native `posToOffset`/`offsetToPos`, preventing Live Preview or Properties clamping from invalidating history and blocking shrink.\n- **Heading section isolation**: Ignored `#` comments inside fenced code blocks and YAML frontmatter so they no longer truncate heading sections.\n- **Code fence & quote lexing**: Enforced CommonMark closing-fence validation (disallowing trailing info strings), ordered single-line pairs before code lines and multi-line pairs after code lines, and fixed quote parity inside code blocks when apostrophes appear in double-quoted strings (e.g., `\"don't\"`).\n- **Nested LaTeX & currency detection**: Sorted containing LaTeX environments innermost-first so nested environments (e.g., `\\begin{aligned}` inside `$$...$$`) expand properly, skipped code fences during LaTeX scanning, and avoided treating currency amounts like `$5 ... $10` as inline math.\n- **Line boundary edge cases**: Fixed an off-by-one overflow in `lineStart` on leading blank lines and prevented `getCodeLineRange` from swallowing the next line when a selection ends with a newline.\n- **Settings UI & external sync**: Removed the duplicate heading in the settings tab, aligned toggle `defaultValue` metadata with default rules (`true`), updated history reset to clear all editor instances, and added `onExternalSettingsChange()` support.\n\n## Documentation & CI\n\n- Added an animated demo GIF to `README.md` showcasing Markdown expansion, full-document shrink, IDE-style code block selection, and multi-cursor support.\n- Added `tsc --noEmit` typechecking to GitHub Actions CI and expanded unit test coverage from 12 to 27 tests."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-09-29T07:47:24Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Localize command, settings, and notification strings based on Obsidian language.\n- Add Simplified Chinese locale support with English fallback.\n- Align locale support with Obsidian 1.8.7 and add regression tests."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-08-13T13:29:20Z",
+   "prerelease": false,
+   "notes": "## Fixes\\n\\n- Avoid including the plugin name in settings headings.\\n- Keep settings headings focused on the configured feature."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-08-13T12:44:30Z",
+   "prerelease": false,
+   "notes": "## Fixes\\n\\n- Use Obsidian's Setting heading API for consistent settings UI.\\n- Remove default command hotkeys to avoid conflicts.\\n- Add searchable declarative settings definitions for Obsidian 1.13+.\\n- Declare tslib so clean builds succeed.\\n- Add CI verification and release artifact attestations."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-08-13T12:13:01Z",
+   "prerelease": false,
+   "notes": "Initial public release of Quick Expand Selection."
+  }
+ ]
+}

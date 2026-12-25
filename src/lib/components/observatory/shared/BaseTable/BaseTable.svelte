@@ -88,7 +88,7 @@
 		{/if}
 	</div>
 
-	<div class="pane relative">
+	<div class="relative -mx-4">
 		{#if loading.state === 'loading' || loading.isLoading}
 			<div class="absolute inset-0 flex items-center justify-center bg-background/50">
 				<div class="text-sm text-muted-foreground">

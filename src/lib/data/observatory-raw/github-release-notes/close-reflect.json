@@ -1,0 +1,64 @@
+{
+ "repo": "sliverwind-ginnokaze/obsidian-close-reflect",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797762228000,
+ "releases": [
+  {
+   "tag": "1.3.3",
+   "name": "1.3.3 — Avoid startup data.json writes & mobile guard refinements",
+   "publishedAt": "2026-12-20T10:23:48Z",
+   "prerelease": false,
+   "notes": "- Stop writing `data.json` on startup when the linked note's cached body is unchanged.\n- Keep manual \"Refresh now\" in Settings updating `linkedCachedAt`.\n- Include mobile back-gesture guard refinements and regression test suite.\n\nInstall the attached `main.js`, `manifest.json`, and `styles.css`."
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2 — Fix Windows close interception",
+   "publishedAt": "2026-11-16T04:13:20Z",
+   "prerelease": false,
+   "notes": "Fix Windows windows closing about three seconds after the reflection prompt appears.\n\n- Cancel the native close synchronously in the main process before showing the prompt.\n- Keep repeated close attempts and timeout-to-stay working without entering the saving screen.\n- Release the guard for normal saving and exit; clean up listeners on unload, reload, or renderer failure.\n- Add regression coverage for cancellation, release, rearming, and cleanup.\n\nValidation: regression tests, TypeScript checks, and build passed. Tested in an isolated empty vault on Windows with Obsidian 1.14.4: holding beyond three seconds, staying and closing again, timeout-to-stay, unload/reload, and confirmed exit. Other platforms, update/restart flows, and the declared minimum Obsidian version were not re-tested.\n\nThis fix relies on private Obsidian/Electron APIs. Install the attached main.js, manifest.json, and styles.css."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1 — description wording for the plugin directory",
+   "publishedAt": "2026-10-06T13:43:19Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\nThe plugin directory rejects a manifest description containing the word \"Obsidian\" — in the\ncontext of the plugin list it is redundant. The description is reworded around it, and the\nGitHub repository description now matches.\n\n`versions.json` also had the 1.1.0–1.1.2 entries dropped from it by the previous version\nbump. Those are back: they are what an older app is served its plugin version from.\n\nNo code or behaviour change; `main.js` is identical to 1.3.0."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0 — mobile, and a sharper idea of what counts as leaving",
+   "publishedAt": "2026-10-06T12:58:13Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n**The prompt now works on mobile.** Mobile has no quit to intercept — the `quit` event is\nfired from inside Obsidian's Electron hook, which mobile does not have — so the plugin\nanswers two gestures instead, each behind its own setting:\n\n- **Back button** — raised when Obsidian's own \"press back again to exit\" notice appears.\n- **Going back to the home screen** — raised as the app is backgrounded, and waiting when you\n  come back. Off by default: it cannot be cancelled, and a brief app switch counts.\n\n`isDesktopOnly` is now false. Two things had to be made mobile-safe first: Node's `fs`/`os`,\nwhich the developer trace borrows (the shim Obsidian loads plugins with throws for modules it\ndoes not know, and an uncaught throw there would take the plugin down at load), and the\nmain-window guard, now skipped entirely off the desktop.\n\n## What's corrected\n\n**Only a window close raises the prompt on the desktop now.** A menu quit, a keyboard\nshortcut quit and a restart all go through `app.quit()`, which sets a flag a window close\nnever touches; the plugin reads `is-quitting` to tell them apart. Intercepting those meant\nstopping an update's relaunch to ask a question about the session it was already ending.\n\n**In-place reloads were never affected.** Obsidian does them with `window.location.reload()`,\nwhich never touches the window close path, so no `quit` event is fired and there was nothing\nto intercept. Confirmed by firing `app:reload` and watching the page reload with no prompt.\n\n**The mobile prompt is timed to Obsidian's notice** rather than predicting the same condition\nfrom the workspace. Capacitor calls listeners in registration order and Obsidian registered\nfirst, so by the time this listener runs Obsidian has already collapsed a sidebar or gone\nback a note — and a sidebar it just collapsed reads exactly like \"both sidebars are closed\",\nwhich is the shape of leaving. The notice only appears on the branch that really leaves.\n\n## Notes\n\nThe desktop behaviour is verified both ways: a window close still raises the prompt and\ncancels cleanly, and a restart is skipped and quits through. The mobile path is implemented\nbut has not been exercised on a device yet."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0 — interactive content in the prompt",
+   "publishedAt": "2026-10-03T11:54:48Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n**The prompt's body is live.** It is rendered Markdown, so it can hold wikilinks, external\nlinks, embeds, Meta Bind controls, task checkboxes — anything the renderer produces. Two\nthings were missing and are now fixed.\n\n**Embeds are clickable.** Obsidian renders an embed as an element carrying its `src`\nlinktext and only handles navigation for regular links, so clicking an embedded note's body\ndid nothing at all. The whole embed now navigates to its target.\n\n**Using any of it keeps you in Obsidian.** Clicking content that does something now cancels\nthe quit and steps the prompt aside, instead of leaving you with the quit held and the\nprompt still covering the screen. You are going somewhere, not leaving.\n\nThe detection is structural rather than a list of plugin-specific classes — a link, a\nbutton, a form control, a `data-href`, an embed. A wikilink, an external link, a Meta Bind\ncontrol and a task checkbox all qualify without this plugin knowing anything about them.\n\n## Notes\n\n- Where the content does its own work (a link), the click is left untouched so Obsidian\n  still handles it; where it does nothing on its own (an embed), the plugin opens the\n  target itself.\n- Because the whole embed is clickable, a click that follows selecting text inside an embed\n  will also navigate. That is the cost of making the entire block clickable.\n- The settings modal's preview gets the same embed behaviour, but its buttons stay inert —\n  they would otherwise drive the quit.\n\nNo settings changes."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2 — try every require, not just window.require",
+   "publishedAt": "2026-10-03T06:47:12Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\nA `cannot load @codemirror/view` / `cannot load @codemirror/state` error could still appear,\nand the edit modal fall back to a plain textarea.\n\n`@codemirror/*` was resolved through `window.require` alone. That is not always the right\none — it may be Electron's own require, or a patched one that does not carry the CodeMirror\nmodules — and giving up after the first failure meant a module that was perfectly reachable\nthrough the plugin's own `require` (which goes through Obsidian's module table) never got\ntried. Both are now attempted in turn.\n\nVerified by stubbing `window.require` to reject every `@codemirror/*` request and leaving it\nstubbed for the whole session: the modal still opens with a real editor and logs nothing.\n\nNo settings changes; this only affects the editor inside the edit modal."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1 — fix the CodeMirror load race",
+   "publishedAt": "2026-10-03T06:39:59Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\nThe embedded Markdown editor could fail to start with a `cannot load @codemirror/state`\nerror, leaving the edit modal with a plain textarea until Obsidian was restarted.\n\n`@codemirror/*` is resolved through `window.require`, which is patched in by another plugin.\nBoth the resolved modules and the require function itself were being captured once, when the\nplugin loaded — so if that happened before the patch landed, the failure stuck for the rest\nof the session. Both are now resolved on first use, so the editor comes up on the first open\nand a failed attempt is simply retried.\n\nNo settings changes; this only affects the editor inside the edit modal."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0 — action buttons and the edit modal",
+   "publishedAt": "2026-10-02T13:15:33Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n**Action buttons.** The two fixed buttons become an editable list. Each button has a label\nand an action: cancel the quit, let the app close, open a note, run a command, or open a\nURL. Only \"let the app close\" closes the app — everything else cancels the quit and then\ndoes its own thing. Add and remove buttons freely; if you remove every one, the overlay\nfalls back to a single \"cancel the quit\" button so it can never be left unanswerable.\n\n**A dedicated edit modal.** Content editing has moved out of the settings page, which no\nlonger carries a textarea or a preview. The modal puts a real Obsidian Markdown editor on\nthe left — live preview, `[[` completion — and a live preview of the overlay on the right,\nwith Save and Cancel at the bottom. Everything is edited on a draft, so Cancel really\ndiscards.\n\nIn **linked note** mode the editor holds the note's body and Save writes it back, keeping\nthe note's frontmatter intact. It only writes when the body actually changed, and never\nwhen the note could not be read.\n\n## What's fixed\n\nThree separate obstacles were defeating the interception entirely, all established by\nreading Obsidian 1.13.7's own bundle:\n\n1. **Obsidian's quit hook erases itself on first run**, so a session only ever got one\n   `quit` event — the prompt appeared on the first close and never again. The hook is now\n   captured before its first run and reinstalled after a cancelled quit.\n2. **Obsidian force-destroys any window still alive three seconds after a close**, and a\n   renderer's `beforeunload` cancellation does not stop it — that check reads a flag only a\n   main-process listener can set. The plugin now marks the main window's `close` event\n   through the `@electron/remote` handle Obsidian's bootstrap leaves on the renderer.\n3. **Holding the quit stranded Obsidian's \"Saving...\" screen**, because the only thing that\n   takes it down is the very `window.close()` the plugin swallows.\n\n## Upgrading\n\nExisting settings migrate automatically — your `labelStay` and `labelLeave` labels become\nthe first two buttons, unchanged.\n\nThe plugin is desktop-only: the interception depends on Obsidian's Electron processes, and\nthere is no equivalent cancellable event on mobile."
+  }
+ ]
+}

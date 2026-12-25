@@ -76,7 +76,7 @@
 			</p>
 		{/if}
 		{#if makers.length}
-			<div class="pane mt-5 px-3 pb-1 sm:px-4">
+			<div class="mt-5">
 				<table class="w-full text-sm">
 					<thead class="text-left text-muted-foreground">
 						<tr class="border-b">

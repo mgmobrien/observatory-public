@@ -9,6 +9,7 @@
  *
  * Imports here are relative because the build script runs outside Vite.
  */
+import type { PluginAward } from './awards';
 import type { ComparedPlugin } from './next-plugins';
 import type { Tiled } from './page-data';
 import type { TypicalChange } from './downloads/change';
@@ -69,6 +70,11 @@ export interface MakersFile {
 	members: Record<string, string[]>;
 	/** By login in lowercase */
 	accounts: Record<string, MakerAccount>;
+	/**
+	 * By login in lowercase: one of the plugins of an account that had a page until its plugins
+	 * moved to another account, often because it was renamed. Its address leads to where they are.
+	 */
+	moved?: Record<string, string>;
 }
 
 /** What `buildMakers` needs to know about each plugin */
@@ -160,6 +166,8 @@ export interface MakerPageData {
 	dataDate: string;
 	/** Most downloaded this week first */
 	plugins: MakerPlugin[];
+	/** Monthly awards of these plugins, newest first */
+	awards?: PluginAward[];
 	departed: Array<{ id: string; name: string; lastListed: string }>;
 	week: number | null;
 	/**

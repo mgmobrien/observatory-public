@@ -1,0 +1,141 @@
+{
+ "repo": "edwardsayer/obsidian-folder-spaces",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797294675000,
+ "releases": [
+  {
+   "tag": "0.6.4",
+   "name": "0.6.4",
+   "publishedAt": "2026-12-15T00:31:15Z",
+   "prerelease": false,
+   "notes": "## What's New in 0.6.4\n\n### Shared Popout Engine Updates\n- **Synced Shared Popout Engine with Window Spaces `1.6.4`**:\n  - Upgraded `SHARED_IMPLEMENTATION_REVISION` to `2026-12-14T12:48:00Z` (`SHARED_API_VERSION = 6`) for full parity with Window Spaces `1.6.4`.\n  - Clicking files from sidebars (`Folder Spaces` / `File Explorer`) in popout windows now activates the routed editor tab immediately so co-located `Outline`, `Backlinks`, and `File properties` views follow the active note cleanly.\n  - Isolated Tag search result routing so `File properties` is not accidentally activated across unrelated windows.\n  - Added Sticky Rail Panel window helpers so Sticky Mode side panels consistently reflect the active Floating note.\n- **Compatibility & Static Analysis Fix**:\n  - Updated `getItemTitleTextElement` (`src/compatibility-helpers.ts`) to prefer Obsidian's native `find()` helper with a `querySelector()` fallback, eliminating TypeScript/IDE `querySelector is deprecated` warnings."
+  },
+  {
+   "tag": "0.6.3",
+   "name": "0.6.3",
+   "publishedAt": "2026-12-10T15:44:19Z",
+   "prerelease": false,
+   "notes": "## What's New in 0.6.3\n\n### Improvements & Ecosystem Compatibility\n- **Front Matter Title & Custom Display Title Support** ([#3](https://github.com/edwardsayer/obsidian-folder-spaces/issues/3)):\n  - **Official Front Matter Title API Integration**: Automatically resolves custom explorer titles via `obsidian-front-matter-title-plugin`'s official API when its Explorer feature is enabled, working even when subfolders are collapsed or the native File Explorer is closed.\n  - **Universal Display Title Mirroring Fallback**: Extends `FileExplorerCompatibilityBridge` with `fileItems` display-title mirroring, `metadataCache` change listeners, and `MutationObserver` `characterData` tracking so other title-modifying File Explorer plugins also work seamlessly.\n  - **Inline Rename Protection & Clean Restore**: Skips overwriting titles during active inline renames (`is-being-renamed` / `contenteditable=\"true\"`) and automatically restores original filenames when a custom title is removed or the plugin is disabled."
+  },
+  {
+   "tag": "0.6.2",
+   "name": "0.6.2",
+   "publishedAt": "2026-12-10T14:11:03Z",
+   "prerelease": false,
+   "notes": "## What's New in 0.6.2\n\n### Improvements & Compatibility\n- **Window Spaces Sticky Mode Routing**: Clicking a note inside a Folder Space mounted in a Window Spaces Sticky Mode side panel or floating note now delegates to `workspace.getLeaf(\"tab\")` so Window Spaces routes the opened note cleanly into a floating note without replacing the Folder Space panel.\n- **Shared Popout Engine Sync**: Synced `src/shared/*` with Window Spaces `1.6.0` (`SHARED_IMPLEMENTATION_REVISION = 2026-12-09T04:00:00Z`) for seamless multi-window popout layout coordination when both plugins are installed.\n\n### Bug Fixes\n- **Dockable Popout Views `addAction()` Crash**: Fixed a `TypeError` (`Cannot read properties of undefined (reading 'prepend')` / `reading 'addClass'`) when Obsidian core plugins (such as Bookmarks) invoke `view.addAction()` on native sidebar views (`search`, `tag`, `outline`, `backlink`, `file-explorer`, etc.) promoted to `ItemView` in popout windows by `makeDockable()`.\n\n### Documentation & Tooling\n- Updated README documentation and screenshots across English, Traditional Chinese, and Simplified Chinese.\n- Normalized LF line endings in `scripts/sync-popout-engine.mjs` checks and aligned ESLint rules with Obsidian Community Store review guidelines."
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2026-10-30T15:35:09Z",
+   "prerelease": false,
+   "notes": "## 0.6.1\n\nMaintenance release for the Community Store review report.\n\n### Fixes\n\n- **Removed a redundant type assertion reported by the review** (`src/main.ts:691`, *\"This assertion is unnecessary since the receiver accepts the original type of the expression.\"*): `isFolderSpaceView()` already accepts `unknown`, so the view was no longer cast, and the redundant `as unknown as { getIcon }` cast around `getIcon()` was dropped as well since `View` already declares it. No behavior change.\n\n### Testing & Verification\n\n- 139 unit and integration tests passing (`npm test`); TypeScript, ESLint (0 errors, 0 warnings), project checks and build-output validation all passing.\n- Verified live in Obsidian: the changed function (`refreshFolderSpaces()`) runs without errors and keeps each panel's icon, and the per-panel icon picker and sort order (introduced in 0.6.0) still work through real input events.\n- Production build and byte-identical deployment verified across test vaults (`quartz-vault`, `Note`)."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-10-30T14:52:23Z",
+   "prerelease": false,
+   "notes": "## 0.6.0\n\n### Fixes\n\n- **Folder space icons now apply again**: `getIconIds` was read from `window`, but Obsidian only exports it from the `obsidian` module. The icon registry was therefore always empty, every per-folder icon was rejected, and the setting was deleted right after being saved (existing icons in `data.json` were wiped on load as well). The registry is now read through the public API, and validation fails open when the registry is unavailable so stored icons are never dropped.\n- **Path bar icon refreshes immediately**: after picking an icon, the status icon at the left of the path bar (the one you actually see in a sidebar panel) stayed on the old icon until the panel was rebuilt.\n- **Auto-reveal toggle is persisted**: enabling/disabling \"Auto-reveal current file\" now saves the layout, so the choice survives a restart.\n\n### Changes\n\n- **Panel settings now belong to the panel, not the folder path**: icon and sort order are stored in the leaf view state (`workspace.json`) under namespaced keys (`folderSpaceIcon`, `folderSpaceSortOrder`). Opening the same folder in two panels gives each panel its own icon and sort order, and changing a panel's folder (or renaming the folder) no longer touches them.\n  - Existing `data.json` values (`folderIcons`, `folderSortOrders`) are migrated once into the affected panels on first load and are no longer written back.\n  - Style / Preset / Depth / Show / filter / parent-link settings were already per panel and were re-verified; noting that the native file explorer keeps `sortOrder` and `autoReveal` in its own view state, so the plugin uses dedicated keys to avoid collisions.\n\n### Testing & Verification\n\n- 139 unit and integration tests passing (`npm test`).\n- Project checks (`npm run check:project`), strict TypeScript checking and ESLint (0 errors, 0 warnings) passing.\n- Verified live in Obsidian runtime via Chrome DevTools Protocol: two panels of the same folder kept different icons and sort orders, settings survived an Obsidian restart, panel settings stayed unchanged after switching folders, and the legacy per-folder icon was carried over to the affected panel.\n- Production build and byte-identical deployment verified across test vaults (`quartz-vault`, `Note`)."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-10-18T13:50:43Z",
+   "prerelease": false,
+   "notes": "## 0.5.0\n\n### New Features & Improvements\n\n- **New \"Items\" Preset (Flat / 1 Level / All)**: Added the `Items` view preset, providing a clean flat overview of direct subfolders and immediate files without recursive deep traversal.\n  - Positioned right above `List` in all preset dropdowns and settings reference tables (`Explorer`, `Navigate`, `Columns`, `Context`, `Contents`, `Files`, `Items`, `List`).\n  - Full localization support across English (`Items`), Traditional Chinese (`項目`), and Simplified Chinese (`项目`).\n- **Fixed Flat Mode Single-Level Depth Limitation**:\n  - Resolved an issue in `collectFolderGroup` where `showFolders ||` short-circuited depth checking, inadvertently collecting and rendering files inside first-level subfolders in Flat view.\n  - Aligned Flat mode with Tree mode behavior so that reaching `depthLimit` strictly prevents collecting or unfolding descendant files beyond the specified depth.\n- **1:N Multi-Child Cascading Panel Linking**:\n  - Upgraded `PanelBindingManager` to allow a single parent panel to bind and synchronize multiple child panels simultaneously (`childrenOf: Map<string, Set<string>>`).\n  - Folder focus changes in the parent panel now broadcast across all active following child panels.\n- **Bi-directional Differential Hover Highlighting**:\n  - Hovering a parent panel's link icon highlights the parent and **all of its bound child panels** simultaneously.\n  - Hovering a child panel's link icon highlights **only that child panel and its parent**, leaving other sibling child panels untouched.\n\n### Testing & Verification\n\n- 136/136 unit and integration tests passing (`npm test`).\n- Project checks (`npm run check:project`), strict TypeScript checking, and ESLint (0 errors, 0 warnings) passing.\n- Verified live in Obsidian runtime via Chrome DevTools Protocol (`probe.mjs`):\n  - Verified 8 presets rendered in exact order in settings view.\n  - Verified 1:N focus broadcast and binding lifecycle across multiple child panels.\n  - Verified Flat mode 1-level filtering on real vault folder (`20 Company`): rendered exactly 13 direct items (2 subfolders + 11 files) with 0 deep files expanded.\n- Production build and byte-identical deployment verified across test vaults (`quartz-vault`, `Note`)."
+  },
+  {
+   "tag": "0.4.10",
+   "name": "0.4.10",
+   "publishedAt": "2026-10-11T04:55:09Z",
+   "prerelease": false,
+   "notes": "## 0.4.10\n\n### Fixed & Improvements\n\n- **Shared popout routing alignment (Window Spaces 1.5.0 parity)**: Aligned `src/shared/workspaceInterceptor.ts` with Window Spaces 1.5.0 (PR #2 and commit `eadfe65`):\n  - Preserved Obsidian's native global behavior and ordering for `workspace.getLeavesOfType()` instead of scoping to focused popout windows. This eliminates a latent issue where renaming files with a popout focused skipped updating Folder Space panels in the main window.\n  - Restored native `workspace.getLeftLeaf()` and `workspace.getRightLeaf()` routing to keep main window side docks unaffected by focused popouts.\n  - Retained captured legacy method descriptors across interceptor install/uninstall cycles to eliminate recursive call risks (`RangeError`) during plugin reload/toggle cycles in mixed-version environments.\n- **Coordinated release notice**: Please update both **Folder Spaces (>= 0.4.10)** and **Window Spaces (>= 1.5.0)** together. Updating both ensures consistent routing semantics regardless of plugin load order.\n\n### Testing & Verification\n\n- Added regression test verifying unintercepted global behavior of `getLeavesOfType` and side leaves in `tests/shared-popout.test.ts`.\n- 134/134 unit tests passing, ESLint 0 errors / 0 warnings, strict TypeScript checking passed, and byte-identical deployment verified across test vaults."
+  },
+  {
+   "tag": "0.4.9",
+   "name": "0.4.9",
+   "publishedAt": "2026-10-11T02:36:46Z",
+   "prerelease": false,
+   "notes": "## 0.4.9\n\n### Fixed\n\n- **Community review compliance (language detection)**: Replaced `localStorage.getItem(\"language\")` access with Obsidian's standard `getLanguage()` export and `moment.locale()` fallback to fully comply with Obsidian Community Plugin Review policies.\n- **Community review compliance (strict typing)**: Removed top-level ambient `require` declaration containing `any` type in `src/i18n.ts`, eliminating the linter warning and restoring 0-any strict type cleanliness.\n\n### Testing & Tooling\n\n- Enhanced the unit test runner (`scripts/run-tests.mjs`) to provide an in-tree `obsidian` module shim during compiled test runs, ensuring seamless standalone test execution in Node without polluting runtime bundles.\n- 133/133 unit tests passing; lint (0 errors, 0 warnings), project structure, and build artifact tests passing."
+  },
+  {
+   "tag": "0.4.8",
+   "name": "0.4.8",
+   "publishedAt": "2026-10-11T01:48:25Z",
+   "prerelease": false,
+   "notes": "## 0.4.8\n\n### Fixed\n\n- **Traditional Chinese locale detection**: Fixed an issue where Folder Spaces fell back to English interface strings when Obsidian was set to Traditional Chinese (`zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant`, `zh-cht`). Enhanced language resolution to dynamically query `window.moment.locale()` and `localStorage.getItem(\"language\")`, plus normalized Chinese language tags. Commands, ribbon tooltips, and settings tab labels now render in Traditional Chinese as expected.\n- **Popout default open location options**: Removed the redundant \"New window\" option from the **Popout window** location dropdown in settings. Popout placement choices are now cleanly scoped to **Left sidebar**, **Right sidebar**, and **Editor tab**.\n\n### Improved\n\n- **Popout placement delegation & interop**: Delegated popout window creation to Window Spaces and the shared popout engine while keeping folder view placement strictly governed by Folder Spaces' own `defaultOpenLocationPopout` preference. Removed redundant sidebar column marker classes.\n- **Active file tracking precision**: Updated `WindowActiveFileTracker` to prioritize the live active leaf of the window over the cached file ahead of debounced `active-leaf-change` events, eliminating lag during tab switching.\n\n### Maintenance\n\n- **Shared popout engine sync**: Synchronized shared popout layout and active file tracking modules with Window Spaces canonical source, verified 100% byte-identical.\n- **Tooling & CDP port unification**: Unified remote debugging port on 9222 across project tooling and shared CLI scripts.\n\n### Verification\n\n- 133/133 unit tests passing.\n- Pre-release check passed with 100% coverage (5/5 cases across live Obsidian 1.14.4 runtime with full-window screenshots and CDP DOM assertions).\n- Lint, TypeScript type checking, project structure validation, and build artifact tests fully passing."
+  },
+  {
+   "tag": "0.4.7",
+   "name": "0.4.7",
+   "publishedAt": "2026-09-23T15:20:00Z",
+   "prerelease": false,
+   "notes": "## 0.4.7\n\n### Fixed\n\n- **Preset reference section title restored**: The settings page shows the **Preset configurations reference** section heading and its description above the built-in preset table again. The 0.4.6 declarative settings migration dropped the row's info element, which left the table unlabelled at the bottom of the page.\n- **Preset table spacing**: The description text and the preset table are now separated by a small gap expressed with Obsidian's native `--size-4-2` spacing variable, so the spacing scales with the user's DPI and zoom level.\n\n### Maintenance\n\n- **Shared popout engine sync**: Synchronized the shared modules with the Window Spaces canonical source — `popoutLayout.ts` (native `findAll` list helper with a `querySelectorAll` fallback, explicit `centerLeaf` initialization) and `workspaceInterceptor.ts` (tighter internal interceptor typing). Files are verified byte-identical to the canonical source.\n\n### Tests\n\n- 129/129 Folder Spaces unit tests passing.\n- Lint, TypeScript, project checks, shared-engine byte comparison, production build, and build-artifact verification passing.\n- Settings page verified in the live runtime (Obsidian 1.13.7): native section heading styling, description, 8 px gap, and all seven preset rows rendered; settings search still resolves the reference entry."
+  },
+  {
+   "tag": "0.4.6",
+   "name": "0.4.6",
+   "publishedAt": "2026-09-15T10:15:48Z",
+   "prerelease": false,
+   "notes": "## 0.4.6\n\n- **Declarative settings migration**: Replaced full-vault scanning in settings with Obsidian 1.13+ declarative settings interface (`getSettingDefinitions`) to address Community Store review feedback.\n- **Clean up deprecated APIs**: Removed deprecated `SettingTab.display()` while maintaining declarative custom rendering for the preset reference table.\n- **CSS compatibility fix**: Resolved Community Store review warning regarding partial browser support for `text-decoration`."
+  },
+  {
+   "tag": "0.4.5",
+   "name": "Folder Spaces 0.4.5",
+   "publishedAt": "2026-09-15T09:10:45Z",
+   "prerelease": false,
+   "notes": "## 0.4.5\n\n### Maintenance\n\n- Synchronized the shared popout engine with Window Spaces canonical type-safety fixes after the 0.4.4 release.\n- Preserved the Community Store compatibility and test-environment fallbacks introduced in 0.4.4.\n\n### Tests\n\n- 129/129 Folder Spaces tests and 223/223 Window Spaces tests passing.\n- Lint, TypeScript, project checks, shared-engine byte comparison, production build, and build-artifact verification passing.\n\n\n**Full Changelog**: https://github.com/edwardsayer/obsidian-folder-spaces/compare/0.4.4...0.4.5"
+  },
+  {
+   "tag": "0.4.4",
+   "name": "Folder Spaces 0.4.4",
+   "publishedAt": "2026-09-15T09:06:11Z",
+   "prerelease": false,
+   "notes": "## 0.4.4\n\n### Fixes\n\n- Raised the minimum Obsidian version to 1.13.0 for the settings search API.\n- Resolved Community Store type-safety findings across settings, folder-note compatibility, file explorer compatibility, and popout integration code.\n- Synchronized the shared popout engine with Window Spaces and added safe DOM-query fallbacks for test and older runtime contexts.\n- Added CSS fallbacks for folder-note text decoration.\n\n### Tests\n\n- 129/129 Folder Spaces unit tests passing; 223/223 Window Spaces tests passing.\n- ESLint, TypeScript checks, project checks, shared-engine byte comparison, production build, and build-artifact verification passing.\n\n\n**Full Changelog**: https://github.com/edwardsayer/obsidian-folder-spaces/compare/0.4.3...0.4.4"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-09-15T08:07:00Z",
+   "prerelease": false,
+   "notes": "## 0.4.3\n\n### Changes\n\n- **Settings search support**: added declarative setting definitions for Folder Spaces settings, allowing Obsidian's settings search to find and navigate to the plugin's toggles and dropdowns.\n- **Settings controls stay synchronized**: declarative search controls read and update the existing plugin settings without changing the existing settings UI or stored data format.\n\n### Maintenance\n\n- Updated the development toolchain to TypeScript 7 with the legacy parser alias used by ESLint.\n- Updated the Obsidian API development dependency to 1.13.1.\n\n### Tests\n\n- 129/129 unit tests passing; ESLint 0 errors 0 warnings; `tsc` clean; `npm run check:project` all checks passing; production build and build-artifact verification passing."
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-09-07T07:39:29Z",
+   "prerelease": false,
+   "notes": "## 0.4.2\n\n### Fixes\n\n- **Terminal-folder dot now behaves like a row-background click**: on endpoint folders (`.is-terminal-folder`, e.g. empty folders or folders at the depth/content-mode limit) the chevron is restyled as a small square dot by CSS. Clicking that dot previously kept the native (no-op) toggle path; it now acts exactly like clicking the folder's row background — a single panel drills down in place, and a dual-panel (child following) setup cascades focus to the bound child. Real chevrons on expandable folders keep their native toggle behavior.\n- **Build blocking TS2532 in shared popout engine fixed**: `leafContents[i]` accessed under strict `noUncheckedIndexedAccess` is now safely read with optional chaining. Synced from the canonical Window Spaces source (implementation revision `2026-09-07T04:05:00Z`, API v6), unblocking `npm run build`.\n\n### Changes\n\n- Added `isTerminalFolderDotClick()` helper and applied it at every click-interception point (`followParentScopeOnFolderClick`, `blockParentToggleOnFolderNameClick`, `resolveClickedFolderPath`) so only real collapse chevrons keep native toggle semantics while terminal dots route to the standard 3-zone click dispatch.\n- Updated the 3-zone click dispatch contract test to cover the `terminal-dot` zone (single panel → drill-down, dual panel → cascade).\n- README (EN / zh-TW / zh-CN): documented terminal-panel dot behavior and in-place drill-down usage.\n\n### Maintenance\n\n- Synced shared popout engine with canonical source (5/5 files byte-identical, implementation revision `2026-09-07T04:05:00Z`).\n\n### Tests\n\n- 129/129 unit tests passing; ESLint 0 errors 0 warnings; `tsc` clean; `npm run check:project` all checks passing; production build verified and deployed to both local test vaults (byte-identical)."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-09-05T17:37:24Z",
+   "prerelease": false,
+   "notes": "## 0.4.1\n\n### Fixes\n\n- **Popout restore crash (Critical)**: fixed `RangeError: Maximum call stack size exceeded` when restoring a Popout window. The window-active-file tracker no longer calls back into the intercepted `workspace.getActiveFile()` (which recursed infinitely while the popout had focus); it now reads `activeLeaf.view.file` directly, and the interceptor gained an `isResolvingActiveFile` reentrancy guard. Synced from the shared popout engine (Window Spaces 1.2.1, API v6).\n- **File opens from a Folder Space in a Popout side column** now route to that window's center leaf instead of falling through to the main-window content-area logic.\n- **Long-press drill-down** no longer requires a linked child panel to be present before starting the timer.\n\n### Changes\n\n- **Initial preset selection respects the sync-focus setting**: a child panel now applies `defaultChildPreset` only when parent-link sync focus is actually enabled for the target window (same window vs. new window), otherwise it falls back to `defaultPreset`.\n- **Cross-window safe element checks**: replaced direct `instanceof HTMLElement/Element` tests with `isElement()` / `isHTMLElement()` helpers (Obsidian `.instanceOf()` based with `nodeType` fallback) so popout windows with separate DOM prototypes are handled correctly.\n- Synced shared popout engine with canonical source (5/5 files byte-identical, implementation revision `2026-09-05T17:30:00Z`).\n\n### Maintenance\n\n- Typed internal-API layer replacing `unsafe-any` usage; window-typed access instead of `globalThis` probes; cross-window-safe `.instanceOf()` checks; removed inline style assignment and `onunload` leaf detach; CSS specificity cleanup (removed `!important`, prefixed `text-decoration`).\n- Build falls back to the in-repo `src/shared` copy when the canonical Window Spaces source is unavailable (required for community-store build verification).\n\n### Tests\n\n- 129/129 unit tests passing; ESLint 0 errors 0 warnings; `tsc` clean; production build verified."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-09-05T10:19:53Z",
+   "prerelease": false,
+   "notes": "# Folder Spaces 0.4.0\n\nTurn any folder into an independent, dockable File Explorer space — now with smarter navigation, richer panels, and deeper Window Spaces integration.\n\n## ✨ New Features\n\n### Cascading panel navigation (Miller columns)\n- **Drill-down navigation** — clicking a terminal folder drills down in place; the header status icon becomes an Up-to-parent button to climb back.\n- **Long-press cascade** — long-press a folder to cascade its preset horizontally across child panels.\n- **Adaptive parent navigation** — parent panels auto-follow when you navigate deeper in a child.\n- **Keyboard focus cascade** — keyboard focus changes cascade to bound child panels.\n- **Folder Notes integration** — folder notes are detected and handled consistently in cascades.\n\n### Smarter toolbar & views\n- **Per-folder sort order** — sort by name / modified / created (asc / desc), remembered per folder.\n- **In-panel path filter** — filter the current panel by a path substring instantly.\n- **7 view presets** — Explorer, Navigate, Columns, Context, Contents, Files, List; apply per panel or cascade horizontally.\n- **Single-row compact header** — keeps native file actions available with a truncated root path and hover tooltip.\n\n### Native explorer enhancements\n- **Terminal folder indicators** — empty or depth-limited folders in the native File Explorer get a subtle dot instead of an ineffective chevron.\n- **Parent-link actions** — enable/disable or remove parent panel links from the context menu.\n\n### Engine & routing\n- **Smart content-area routing** — new Folder Space views open in the right zone of the workspace (sidebar / editor / popout) without navigation leaks.\n- **Shared popout engine sync** — three-scope last-active pane routing, per-window active-file tracking, and View `onFileOpen` gatekeeper, byte-identical with Window Spaces.\n\n## 📚 Documentation\n- New trilingual developer API docs (`docs/api.md`, zh-TW, zh-CN) and a fully revamped README in English, 繁體中文, and 简体中文 with a visual showcase.\n\n## 🛠 Internal\n- Aligned 3-zone click dispatch (chevron / name / row) with community conventions.\n- Fixed sidebar/popout navigation leaks and files-only flat-view depth limiting.\n\n**Requires Obsidian 1.7.2+ (Desktop only).** Full changelog: https://github.com/edwardsayer/obsidian-folder-spaces/compare/0.3.0...0.4.0"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "Folder Spaces 0.3.0",
+   "publishedAt": "2026-08-02T16:48:02Z",
+   "prerelease": false,
+   "notes": "## What's new in 0.3.0\n\n### 📚 Not just the File Explorer — open any sidebar view in a new/popout window\n\nFolder Spaces is no longer limited to folder-scoped explorers. You can now open Obsidian's other sidebar views — **outline, backlinks, outgoing links, search, tags, properties**, and more (not limited to these) — in a new/popout window too:\n\n- Running a native sidebar-view command (Tags, Outline, Backlinks, Outgoing links, Properties, Search, ...) from inside a popout window now opens it in **that same popout window**, draggable between splits and tab groups.\n- **Panels are never replaced**: inside a popout window, sidebar panels (backlink, outline, outgoing links, search, ...) and Folder Space explorers are never replaced by an opened note — the note opens on the previously active note tab, or as a new tab in that tab group, while unpinned note tabs keep the normal open-in-current-tab behavior.\n- **Draggable after layout restore**: search panels and other popout sidebar views stay draggable after restoring a saved layout (e.g. via Window Spaces).\n\n### Other changes\n\n- **Header bar**: removed the Change folder button — left-click the folder title to open the folder picker (right-click still shows the native context menu).\n\nVerified: `npm run check`, `npm test` (35/35), `npm run build` all pass."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "Folder Spaces 0.2.0",
+   "publishedAt": "2026-08-02T13:40:34Z",
+   "prerelease": false,
+   "notes": "## What's new in 0.2.0\n\n- **Popout-aware opening**: running the `Open Folder Space` command or the `Folder Spaces` context-menu submenu from inside a popout window now opens the new Folder Space in that same popout window — reusing or creating a full-height left/right sidebar pane, or opening in the popout's editor area — instead of jumping back to the main window.\n- **Search in the same window**: when a Folder Space lives in a popout window, the native *Search in folder* context-menu action shows its results in that same popout window.\n- **Per-folder custom icons**: set a custom icon for each root folder from the header bar, overriding the global icon.\n- **Quick open**: new ribbon icon and `Open Folder Space` command to pick a folder and open it in the default location.\n- **Per-window default open location**: choose separately where new Folder Spaces open in the main window vs. popout windows.\n- **Header bar**: `Change folder` picker, Tree/Flat toggle, and folder-icon button.\n\nVerified: `npm run check`, `npm test` (35/35), `npm run build` all pass."
+  }
+ ]
+}

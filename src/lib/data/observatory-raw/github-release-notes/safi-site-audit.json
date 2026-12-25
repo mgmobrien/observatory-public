@@ -1,0 +1,71 @@
+{
+ "repo": "abdulkader-safi/obsidian-safi-site-audit-plugins",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:32:40Z",
+ "obsidianUpdated": 1794915571000,
+ "releases": [
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-11-17T11:39:31Z",
+   "prerelease": false,
+   "notes": "Every report now compares itself with the run before it.\n\n## Overview tab\n\nReports open here. Four cards sit at the top: health score and failed checks, then warnings and broken pages, each showing how much it moved since the last run of the same site. Want a different baseline? Pick any earlier run from the \"vs\" menu in the header.\n\nBelow the cards:\n\n- \"Fix first\" ranks failing and warning rules by how many pages they hit, tags the ones that started failing this run as \"New\", and opens a rule on the Issues tab when you click it.\n- Category bars mark last run's score with a tick.\n- Score history plots up to 8 runs.\n- The Pages card counts pages by HTTP status and lists the broken ones.\n\n## Measurements\n\nProblems come first now. The tab opens on every measurement that is out of range anywhere on the site, with a count of the pages it hits. On one test site, \"Duplicated targets\" turned up on 50 of 50 pages. The old view showed one page at a time, so you never saw that.\n\nPick a page from the searchable list to see its values; the most flagged pages sit at the top. When the scanner gives a target (a title of 30 to 60 characters, say), the value sits on a range bar against it. Changed values show the old number.\n\n## Also changed\n\n- Run again keeps the current report on screen, with a progress bar, until the new run is saved.\n- Failed audits get their own screen with \"Edit URL\" and \"Try again\".\n- The new audit form checks the URL first. Bare domains like `example.com` work.\n- The Pages tab is now a table. Filter it to broken pages or redirects, or to pages scoring below 70.\n- Healthy scores stay grey.\n- Filter buttons use your theme's button style."
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-11-17T05:59:15Z",
+   "prerelease": false,
+   "notes": "A new dashboard layout. Audits, settings and saved files work exactly as in 0.7.x; only the look changed.\n\n## What's new\n\n**Cards instead of one long page.** Site health, category scores, the issue list, page findings and each group of measurements now sit in their own bordered card, so the report is easier to scan.\n\n**Site health at a glance.** The score ring sits next to one bar that splits every check into passed, warnings, failed and info, with a count under each.\n\n**Category scores in two columns.** Worst first reads down the left column. Worst, Best and A–Z still re-sort it.\n\n**Issues you can work through.** Filter chips for failed, warnings and info, a category picker and a search box sit above one list. Opening an issue shows what's wrong, a \"How to fix\" box and the affected pages in two columns.\n\n**Wide screens.** The report stops growing at 1600px and stays centred, so lines don't stretch across an ultrawide monitor.\n\n## Follows your theme\n\nEvery colour, border and radius comes from your Obsidian theme. Light and dark mode follow it, filter chips that are on use your accent colour, and score chips take your theme's green, yellow and red. The plugin ships no colours of its own.\n\n## Upgrading\n\nNothing to do. Saved audits from earlier versions open in the new layout."
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-11-10T09:17:33Z",
+   "prerelease": false,
+   "notes": "A maintenance release that clears the Obsidian community scorecard's risks. Audits work the same as in 0.7.0.\n\n## What changed\n\n**Settings show up in Obsidian's settings search.** On Obsidian 1.13 and later, typing \"PageSpeed\", \"concurrency\" or \"audit folder\" into the settings search now finds this plugin's settings. Older Obsidian versions get the same settings tab as before.\n\n**The audit list reads only your audit folder.** It used to look through every Markdown note in the vault to find saved audits. Now it walks the audit folder and nothing else.\n\n**No known vulnerable dependencies.** I updated undici, which ships inside the plugin, and the esbuild build tool. `npm audit` reports 0 advisories.\n\n**The lockfile installs cleanly everywhere.** It had two problems: an `obsidian: latest` entry that drifted, and a lockfile written by npm 11 that npm 10 refused to install. Both are fixed, so the scorecard's source review and build verification can run.\n\n**Release files are built and signed by GitHub Actions.** `main.js`, `manifest.json` and `styles.css` now come from a CI build, with a provenance attestation for each. You can check one with `gh attestation verify main.js --repo Abdulkader-Safi/obsidian-safi-site-audit-plugins`.\n\n## Upgrading\n\nNothing to do. Saved audits and settings carry over."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-11-10T08:17:39Z",
+   "prerelease": false,
+   "notes": "Every audited page now gets a Content section in the Metrics tab. It comes from safi-studio-scanner 1.1.0.\n\n## What's new\n\nThe Content section measures the text on each page:\n\n- Word counts: main words, unique words, characters without spaces and average sentence length.\n- Stop words and \"water\" (filler) as a share of the text.\n- Readability: Flesch reading ease, Flesch-Kincaid grade and Gunning Fog.\n- Tables for the most-used single words, two-word and three-word phrases, plus keyword relevance and the stop word breakdown.\n\nStop word, water and readability figures only work for English. On other pages they show as \"None\".\n\n## What might shift\n\nThe keyword-stuffing check now ignores common words like \"the\" and looks for repeated phrases. A page that tripped it before may score a point or two differently on its next audit.\n\nThe HTML export's footer now credits the scanner's author with a link.\n\n## Upgrading\n\nNothing to do. Audits saved by 0.6.x open unchanged, and the Content section appears the next time you audit a page."
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2026-07-27T14:44:53Z",
+   "prerelease": false,
+   "notes": "A cleanup release. No behaviour changes, nothing new to learn: if you are on 0.6.0 everything works the same.\n\n## What this fixes\n\n**Obsidian's `app.css` was in the 0.6.0 source tarball.** While working on 0.6.0 I extracted Obsidian's own stylesheet to check a CSS specificity question, and it was written into the repository root and committed by accident. It was never part of the plugin, never loaded, and never shipped in the release assets (`main.js`, `manifest.json`, `styles.css` were always correct), but it did end up inside the tag.\n\nThat file is also the reason the community scorecard reported 185 CSS warnings. All of them, the 66 `!important` uses, the 14 `:has` selectors, the `webview` and `mjx-container` selectors, came from linting Obsidian's stylesheet rather than this plugin's. The plugin's own `styles.css` has none of them.\n\n**The last `!important` is gone.** The reduced-motion override was the one place in the stylesheet using it. It now names the elements that actually animate and matches the base rules' specificity, which is the approach the rest of the file already takes.\n\n**Added a contributing guide**, including a note about Obsidian styling bare `button` elements at specificity (0,1,1), which quietly beats any single-class rule. That one cost an afternoon during 0.6.0 and is worth writing down.\n\n## Upgrading\n\nNothing to do. Audits saved by 0.6.0 and by 0.5.x both open unchanged."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-07-27T14:17:20Z",
+   "prerelease": false,
+   "notes": "Audits are now three files per site, the dashboard has been rebuilt, and the plugin runs on Safi Studio Scanner 1.0.2.\n\n## Opening an audit is fast again\n\nEvery audit used to be a single Markdown note with the whole report inlined as JSON at the bottom. On a 100-page crawl that is roughly 5MB of JSON inside an 852KB note, and Obsidian parsed all of it as note content every time you opened the file.\n\nEach run now writes three siblings into a folder named after the site:\n\n```\nSite Audits/\n  example.com/\n    2026-07-27-16-08.md      readable report, opens in Obsidian\n    2026-07-27-16-08.json    full report data, read only when you open that audit\n    2026-07-27-16-08.html    standalone report, opens in your browser\n```\n\nThe note is frontmatter and Markdown now. Audits saved by 0.5.x still open.\n\n## A rebuilt dashboard\n\n- The audit history moved to the sidebar, grouped by site, with the date and score on every run. The report gets the full width of a main tab.\n- One score block: the gauge, a proportional pass/warning/failure bar, and the four tallies.\n- Category scores on a fixed grid, so name, bar and number line up across every row and column.\n- Issues, Pages and Measurements as tabs.\n- Every issue now shows its fix. The scanner has always returned a `fix` string per rule; the old view discarded it.\n- Buttons for **Open note**, **HTML report** and **Run again**.\n\n## Live progress\n\nA crawl used to sit behind a spinner. Built on the scanner's new `auditStream()`, the run form now reports pages found while crawling, then pages audited and checks completed while checking, with the URL in flight underneath.\n\n## Measurements\n\nScanner 1.0.2 added a measurements channel: values and tables the audit collected per page, separate from pass/fail findings and excluded from scoring. There is a tab for them.\n\n## It follows your theme\n\nThe stylesheet has no colour literals and no font declarations. Colour, type and control sizing come from Obsidian's own variables, and buttons and dropdowns use Obsidian's own component classes, so the plugin looks like the rest of your app under whatever theme you have installed. The score gauge previously hardcoded three colours and ignored your theme entirely.\n\n## Under the hood\n\n- `safi-studio-scanner` now installs from npm (1.0.2) instead of a pinned GitHub tag.\n- The plugin registers two views, sharing one state object.\n- Self-checks cover report writing and the sidebar formatting helpers."
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-06-30T11:34:12Z",
+   "prerelease": false,
+   "notes": "Type the scanner boundary so no untyped values flow through the plugin source; clears the remaining lint warnings."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-06-30T11:17:25Z",
+   "prerelease": false,
+   "notes": "Fix marketplace review findings: add MIT license, declare minAppVersion 1.7.2, move inline styles to CSS, replace globalThis with window, await async APIs."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-06-30T10:41:49Z",
+   "prerelease": false,
+   "notes": "Site audit dashboard for Obsidian. Run website audits and save each as a Markdown note."
+  }
+ ]
+}

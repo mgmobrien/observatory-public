@@ -1,0 +1,162 @@
+{
+ "repo": "stef4678/aurora-dashboard",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1789851547000,
+ "releases": [
+  {
+   "tag": "1.2.11",
+   "name": "1.2.11",
+   "publishedAt": "2026-09-19T20:59:07Z",
+   "prerelease": false,
+   "notes": "### The widget settings dialogs were rendering unstyled\n\nFound from a screenshot of the **Embed** settings dialog. Three separate faults — all invisible to the test environment, which has no layout engine and never applies the stylesheet.\n\n**1. The accent did not exist inside modals.** It was declared only on the dashboard view, but the widget editors are Obsidian modals rendered *outside* that element. Every accent-dependent declaration inside them was therefore invalid and fell back to nothing:\n\n- **Done** / **Add action** / the **+** buttons rendered as bare white text with no fill\n- a focused field got no accent ring\n- hover shadows and the danger buttons lost their colour\n\nThe accent now also lives on `:root`, so it resolves anywhere in the app. A custom accent still overrides it on the dashboard exactly as before.\n\n**2. Select labels were cropped.** `select.dash-qa-select` had 8px of vertical padding on top of the theme's own input height, which cut off *\"Today's daily note\"* and *\"Scroll\"* and made rows uneven. Single-line inputs and selects now follow the theme's input height with horizontal-only padding.\n\n**3. Rows touched each other.** Consecutive setting rows in the editors had no spacing; they now carry a small margin, except inside lists that already space their own children.\n\nThis affects every widget editor — Embed, Pinned, Quick actions and Habits — not just Embed.\n\n### Verified as far as it can be\nThe suite now injects `styles.css` into jsdom and checks that it parses (236 rules), that the selectors the editors depend on exist, and that every class those editors render has a rule. That catches structural breakage, but **not** appearance — please re-open the dialog after updating and say if anything still looks off.\n\n**Full changelog**: https://github.com/Stef4678/aurora-dashboard/compare/1.2.10...1.2.11"
+  },
+  {
+   "tag": "1.2.10",
+   "name": "1.2.10",
+   "publishedAt": "2026-09-19T20:47:17Z",
+   "prerelease": false,
+   "notes": "### The Embed widget now appears on existing dashboards\n\n**Embed** shipped inside the default layout — but a default layout is only used for a **new install** or **Reset layout**. An existing dashboard keeps its saved layout, so upgrading never revealed it. (Habits had exactly the same problem, and was solved with a one-off migration; this is that same mechanism for Embed.)\n\nOn the first load after updating, one **Embed** widget is added to your board in the first free slot. By default it follows **today's daily note**, so if you have no daily note yet it shows *\"No daily note for today yet — the calendar can create one\"* — that is the widget working, not failing.\n\n- It is added **once** (settings version 2 → 3).\n- Already have an Embed widget? Nothing changes — it is never duplicated, and its settings are untouched.\n- Don't want it? Remove it with the **✕** in edit mode. The migration will not put it back.\n\nThen point it at whatever you like: *A note* (any note, or a `.base`), *Today's daily note*, or *Inline markdown* — where Bases, Dataview/Tasks queries, Mermaid, tables and `![[embeds]]` all render through Obsidian itself.\n\n### Tests\nThe migration initially broke four unrelated checks whose fixtures declared settings version 2 (they silently gained the new widget); those fixtures now declare the current schema, so each test measures only its own concern. 164 checks, all passing.\n\n**Full changelog**: https://github.com/Stef4678/aurora-dashboard/compare/1.2.9...1.2.10"
+  },
+  {
+   "tag": "1.2.9",
+   "name": "1.2.9",
+   "publishedAt": "2026-09-19T20:29:21Z",
+   "prerelease": false,
+   "notes": "Fixes both warnings from the community-plugin source review.\n\n### No default hotkey\nThe `open-dashboard` command no longer ships a `Ctrl/Cmd + Shift + D` binding. The review warns against default hotkeys because they can collide with bindings you already have.\n\n**If you were using that key:** assign it yourself under *Settings → Hotkeys* → search \"Aurora\" → *Open dashboard*. The README now points there instead of promising a binding.\n\n### ES2018-safe code\n`Embed` called `String.trimStart()`, which does not exist in the ES2018 library this plugin targets — the reviewer reported it as an unsafe call and an unsafe argument, because the type information degrades to `any` when the method is missing. Replaced with a leading-whitespace regex, the same remedy this repo used for `trimEnd()`.\n\n### Guarded against regression\nThe smoke suite (159 checks) now fails if any source file uses an ES2019+ library call, if any command ships a hotkey, or if the README promises a default binding.\n\n**Full changelog**: https://github.com/Stef4678/aurora-dashboard/compare/1.2.8...1.2.9"
+  },
+  {
+   "tag": "1.2.8",
+   "name": "1.2.8",
+   "publishedAt": "2026-09-19T19:36:53Z",
+   "prerelease": false,
+   "notes": "### Fixed\nWidget settings were lost if the modal was closed without pressing **Done** — reported on the **Pinned** widget: notes could be pinned (the \"Pinned …\" notice appeared) but the widget stayed empty, and the list was gone when the settings were reopened.\n\nThe editor kept its changes in memory and only wrote them on an explicit **Done**, so closing with the ✕, Escape or a click outside discarded the lot — after a notice had already claimed success.\n\n- **Pinned** — pins are saved as you add or remove them, so the notice is true right away and the widget updates behind the modal. A path typed but never submitted is saved when the modal closes.\n- **Quick actions** — adding or removing an action saves immediately; label and target edits are saved on close.\n- **Habits** — adding or removing a habit saves immediately; names, the window length and a pending *Clear history* are saved on close.\n- **Embed** — the draft is saved on close, keeping your last working note if the typed path cannot be resolved.\n\nUpdating: replace `main.js`, `manifest.json` and `styles.css` in `<vault>/.obsidian/plugins/cool-dashboard/` and reload Obsidian.\n\n**Full changelog**: https://github.com/Stef4678/aurora-dashboard/compare/1.2.7...1.2.8"
+  },
+  {
+   "tag": "1.2.7",
+   "name": "1.2.7",
+   "publishedAt": "2026-09-19T19:31:20Z",
+   "prerelease": false,
+   "notes": "Ships the **Embed** widget and fixes for all 45 confirmed findings from the audit in `bug-hunt/`.\n\n### New widget\n- **Embed** — render a note, today's daily note, or markdown you write, through Obsidian's own renderer, so Bases, Dataview/Tasks queries, Mermaid diagrams and `![[embeds]]` all work. Non-markdown sources (`.base`, images, canvas, PDF) are transcluded; long content scrolls or clips.\n\n### Data-integrity fixes\n- A single malformed entry in `data.json` could make the plugin permanently unloadable.\n- Widgets of an unknown type were being deleted from `data.json` on load.\n- Ticking one task rewrote **every** task in the note with the same text.\n- Cards could render outside the grid; daily-note folders were never created; touch drags leaked listeners; headerless widgets could not be moved or removed.\n\n### Reliability and polish\n- The board now follows midnight on its own, checkboxes inside code fences are left alone, renames/formats resolve correctly (`DD.MM.DD` and friends), and settings are validated on load and in the settings tab.\n- Vault writes are coalesced into one widget refresh; collapsed widgets free their grid space; progress rings are DST-safe; impossible dates are rejected; the streak \"best\" is no longer capped; habits keep stable ids; template notes no longer collide; the accent picker reflects the theme.\n- Registered `Ctrl/Cmd + Shift + D`, and the release workflow now fails if the tag does not match `manifest.json`, `package.json` and `versions.json`.\n\n### Tests\n- Smoke suite grown from 74 to **148 checks**, run in this release pipeline.\n\n**Full changelog**: https://github.com/Stef4678/aurora-dashboard/compare/1.2.6...1.2.7"
+  },
+  {
+   "tag": "1.2.6",
+   "name": "1.2.6",
+   "publishedAt": "2026-09-08T16:55:20Z",
+   "prerelease": false,
+   "notes": "- Bump version to 1.2.6 (fix CSS lint: gap shorthand)\n- Fix CSS lint: use gap shorthand instead of column-gap/row-gap\n\nAutomated release from the Aurora Dashboard repo."
+  },
+  {
+   "tag": "1.2.5",
+   "name": "1.2.5",
+   "publishedAt": "2026-09-08T16:44:05Z",
+   "prerelease": false,
+   "notes": "- Bump version to 1.2.5\n- Add Habits widget; name the dashboard Aurora Dashboard\n\nAutomated release from the Aurora Dashboard repo."
+  },
+  {
+   "tag": "1.2.4",
+   "name": "1.2.4",
+   "publishedAt": "2026-09-03T17:52:12Z",
+   "prerelease": false,
+   "notes": "- Bump version to 1.2.4\n- Add breathing room between Quick capture textarea and button\n\nAutomated release from the Aurora Dashboard repo."
+  },
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2026-09-03T17:28:38Z",
+   "prerelease": false,
+   "notes": "- Revert plugin id to cool-dashboard for community listing; release 1.2.3\n\nAutomated release from the Aurora Dashboard repo."
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-09-03T17:12:23Z",
+   "prerelease": false,
+   "notes": "- Bump version to 1.2.2\n- Fix lint warnings: drop redundant assertion and unused import\n\nAutomated release from the Aurora Dashboard repo."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-09-03T17:10:31Z",
+   "prerelease": false,
+   "notes": "- Rename plugin id to aurora-dashboard; release 1.2.1\n- Document all widgets and features in README\n\nAutomated release from the Aurora Dashboard repo."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-09-03T17:04:11Z",
+   "prerelease": false,
+   "notes": "- Bump version to 1.2.0\n- Add Pinned, Popular, Orphan, Backlinks, Progress and Streak widgets\n\nAutomated release from the Aurora Dashboard repo."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-09-03T16:52:27Z",
+   "prerelease": false,
+   "notes": "- Bump version to 1.1.2\n- Fix lint warnings: ES2018-safe trim, typed action cloning, createEl helpers\n\nAutomated release from the Aurora Dashboard repo."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-09-03T16:33:42Z",
+   "prerelease": false,
+   "notes": "- Add All Tasks and Quick actions widgets; release 1.1.1\n\nAutomated release from the Aurora Dashboard repo."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-08-14T20:50:49Z",
+   "prerelease": false,
+   "notes": "- Add random note widget; release 1.0.7\n\nAutomated release from the Aurora Dashboard repo."
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-08-14T19:55:29Z",
+   "prerelease": false,
+   "notes": "- Add deadline countdown widget; release 1.0.6\n\nAutomated release from the Aurora Dashboard repo."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-08-14T19:36:56Z",
+   "prerelease": false,
+   "notes": "- Add collapsible widgets, cancel editing; release 1.0.5\n\nAutomated release from the Aurora Dashboard repo."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-08-14T19:17:12Z",
+   "prerelease": false,
+   "notes": "Set the plugin ID to `cool-dashboard` so it matches the ID already registered on the Obsidian community directory. The display name remains **Aurora Dashboard**."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-08-14T18:53:57Z",
+   "prerelease": false,
+   "notes": "- Bump version to 1.0.3\n- Fix lint warnings and add release notes to workflow\n- Bump version to 1.0.2\n- Add feature screenshots to README\n- Fix invisible heatmap cells\n\nAutomated release from the Aurora Dashboard repo."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-08-14T17:41:15Z",
+   "prerelease": false,
+   "notes": "- Bump version to 1.0.2\n- Fix invisible heatmap cells"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-08-14T17:22:29Z",
+   "prerelease": false,
+   "notes": "- Bump version to 1.0.1\n- Fix release workflow input name\n- Use Node 24 in release workflow\n- Add attestations write permission to release workflow\n- Fix community plugin review issues\n- Rename plugin to Aurora Dashboard"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-08-14T14:37:21Z",
+   "prerelease": false,
+   "notes": "Initial release."
+  }
+ ]
+}

@@ -1,0 +1,1926 @@
+{
+ "repo": "godfatherlg/fakelink",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797489557000,
+ "releases": [
+  {
+   "tag": "1.24.39",
+   "name": "1.24.39",
+   "publishedAt": "2026-12-17T06:39:17Z",
+   "prerelease": false,
+   "notes": "# 1.24.39\n\n## 中文\n\n修复 1.24.38 引入的一个回归：**同一位置出现长短两个别名时，编辑视图只链了短的那个**（例如别名 `家电零部件` 和 `家电`，正文写 `家电零部件`，编辑视图变成 `[[家电]]零部件`，阅读视图正常）。\n\n- 原因：1.24.38 为了让「滚动时按行缓存」在同一行被公式/代码块切成多段可见区域时只加入一次匹配，用「起始位置是否回退」来判断重复。但扫描结果在排序之前是**按结束位置**产出的：先产出 `家电`(0-2)，随后才产出 `家电零部件`(0-5)，后者起始位置不大于前者，就被当成重复丢掉了。结果最长匹配规则根本看不到它。\n- 修复：去重键改为「行号 + 该行内的条目序号」，只去掉真正的重复项；所有长度不同的候选都会进入原有的最长匹配过滤。\n- 实测（test 库）：`家电零部件` 在编辑视图和阅读视图都链成完整的 `家电零部件`；`家电`、`零部件` 单独出现时仍各自匹配；含数学公式把一行切成多段时，同一条匹配只出现一次；「只链一次」、callout、日文短词等回归用例与之前一致。\n- 48 条单元测试通过，`npx eslint .` 无报错。\n\n## English\n\nFixes a 1.24.38 regression: when a longer alias and a shorter one started at the same position (for example aliases `家电零部件` and `家电`, body text `家电零部件`), Live Preview linked only the shorter one (`[[家电]]零部件`) while the reading view was correct.\n\n- Cause: the 1.24.38 per-line scan cache deduplicated matches across the visible ranges of one line by comparing start positions. Scan results arrive ordered by END position: `家电` (0-2) is emitted before `家电零部件` (0-5), so the longer match looked like a repeat and was dropped before the longest-match filter could see it.\n- Fix: duplicates are keyed by line number plus the item's index in that line, so only true repeats are removed and all candidates reach the longest-match filter.\n- Verified in the test vault: `家电零部件` links as the full alias in both views; `家电` and `零部件` on their own still match; a line split into several visible ranges by math still adds each match once; \"Only link once\", callouts and short Japanese keywords behave as before.\n- 48 unit tests pass; `npx eslint .` is clean.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.38...1.24.39"
+  },
+  {
+   "tag": "1.24.38",
+   "name": "1.24.38",
+   "publishedAt": "2026-12-02T16:33:12Z",
+   "prerelease": false,
+   "notes": "# 1.24.38\n\n## 中文\n\n滚动卡顿修复：插件不再在每次视口变化时把可见文字整块重扫一遍。\n\n- **按行缓存扫描结果**：滚动时反复重扫的其实是同一批行，现在一行只扫一次；编辑、切换笔记、改设置、索引更新都会让缓存失效，只重算受影响的区域。\n- **降低单字符开销**：中日韩字符、数字、标点不再每个字符走一次 Unicode 属性正则，也不再为每个字符分配数组和 Set；只有少见字符才回退到正则。\n- **同时修掉一个隐藏问题**：公式/代码块会把一行切成多段可见区域，同一行的匹配会被重复加入；现在同一条匹配只加一次。\n\n实测（1,600+ 笔记的库，同一篇笔记、同一滚法）：\n\n| 场景 | 改前 | 改后 |\n|---|---|---|\n| 普通笔记（6 个链接）脚本滚动 50 步 | 3 次约 70ms 卡顿 | **0 次** |\n| `常错的公式`（116KB，公式多）脚本滚动 60 步 | 3 次 92–96ms | 1–2 次 69–82ms（低于插件关闭时的 3 次 75–81ms） |\n| 普通笔记，真实鼠标 99 次滚轮 / 9900 像素 | — | 3 次 75–91ms，p95 帧间隔 17ms |\n| 单次重建 decoration 耗时（滚动时） | 18–45ms | 2–6ms |\n\n公式笔记剩余的少量卡顿来自 Obsidian 自身渲染公式（关闭插件时同样存在），不是本插件。\n\n- 48 条单元测试通过（新增词边界快速路径与 Unicode 正则的一致性检查）；`npx eslint .` 无报错。\n- 编辑视图、阅读视图、callout 的判定逻辑均未改动，只优化扫描方式。\n\n## English\n\nScrolling fix: the plugin no longer re-scans all visible text on every viewport change.\n\n- **Scan results are cached per line**: scrolling kept re-scanning the same visible lines; each line is now scanned once. Edits, note switches, settings changes and index updates invalidate the cache, so only the affected lines are recomputed.\n- **Cheaper per-character work**: Chinese/Japanese/Korean characters, digits and punctuation are decided by code point instead of a Unicode-property regex, and no array or set is allocated per character; only rare characters fall back to the regex.\n- **Also fixed a hidden problem**: math and code widgets cut a line into several visible ranges, and the same match was added once per range; each match is now added exactly once.\n\nMeasured on a 1,600-note vault, same note and same scroll:\n\n| Case | Before | After |\n|---|---|---|\n| Ordinary note (6 links), scripted 50 steps | 3 stalls of ~70 ms | **0** |\n| `常错的公式` (116 KB, formula-heavy), scripted 60 steps | 3 stalls of 92-96 ms | 1-2 of 69-82 ms (below the 3 x 75-81 ms seen with the plugin disabled) |\n| Ordinary note, real mouse wheel, 99 events / 9900 px | - | 3 stalls of 75-91 ms, p95 frame gap 17 ms |\n| Decoration rebuild time while scrolling | 18-45 ms | 2-6 ms |\n\nThe remaining stalls on the formula note come from Obsidian rendering the math itself (the same stalls happen with the plugin disabled).\n\n- 48 unit tests pass (new: the fast word-boundary path agrees with the Unicode regex); `npx eslint .` is clean.\n- No change to the editor, reading view or callout matching logic - only to how the scan is performed.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.37...1.24.38"
+  },
+  {
+   "tag": "1.24.37",
+   "name": "1.24.37",
+   "publishedAt": "2026-11-27T11:03:38Z",
+   "prerelease": false,
+   "notes": "# 1.24.37\n\n## 中文\n\n阅读视图的「只链一次」现在和编辑视图**完全一致**，判据都来自整篇笔记文本。\n\n- **阅读视图按整篇判断**：每个段落渲染时都能拿到整篇文本和本段首行，于是先查「这个词在段前是否已经出现过」，再查「本段已渲染的前缀里是否已经出现过」。两条都不成立才生成链接，不再依赖任何跨渲染记账。\n- **修掉的表现**：跨段重复时每段各链一次（一篇 2 段 × 2 次的两个标题，阅读视图原本 4 个链接，现在 2 个）；callout 与正文相互看不见；短词、行首空格、重复行在阅读视图与编辑视图结果不一致。\n- **删除阅读视图的「已链接」记账**：这套记账也是之前「整篇笔记渲染后一个链接都没有」的来源，一并去掉。\n- 编辑视图逻辑未改动；实时预览里的 callout 仍走原来的文本定位（那段刚刚修过，不回退）。\n- 实测对照（同一批笔记，编辑 vs 阅读）：正文在前 1/1、callout 在前 1/1、双标题 2/2、三字词 2/2、行首全角空格 1/1、加粗列表 1/1、关闭开关 7/7。\n- 47 条单元测试通过（新增行号与段内前缀两条）；`npx eslint .` 无报错。\n\n## English\n\n\"Only link once\" now behaves **exactly the same** in the reading view and the editor: both decide from the note text.\n\n- **The reading view decides from the whole note**: while a section renders, Obsidian hands it the whole note text plus the section's first line, so it can first ask \"did this keyword already appear before this section?\" and then \"did it already appear in the rendered prefix of this section?\". A link is created only when both answers are no - no cross-render bookkeeping is involved.\n- **What this fixes**: a keyword repeated in a later paragraph was linked once per paragraph (a two-heading glossary with two mentions each produced 4 links in the reading view instead of 2); callouts and the body did not see each other; short words, leading spaces and repeated lines disagreed between the two views.\n- **The reading view's \"already linked\" ledger is removed** - it was also the source of the earlier \"whole note renders with no links\" problem.\n- The editor is untouched; callouts in Live Preview keep their text-based lookup (recently fixed, no regression).\n- Measured with the same notes, edit vs reading view: body first 1/1, callout first 1/1, two-heading glossary 2/2, three-character keyword 2/2, leading ideographic space 1/1, bold list 1/1, option off 7/7.\n- 47 unit tests pass (two new: line offsets and section-prefix detection); `npx eslint .` is clean.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.36...1.24.37"
+  },
+  {
+   "tag": "1.24.36",
+   "name": "1.24.36",
+   "publishedAt": "2026-11-27T10:41:20Z",
+   "prerelease": false,
+   "notes": "# 1.24.36\n\n## 中文\n\n修复 1.24.33 引入的一处回归：**callout 里加粗列表项中的关键词，即使正文已经链过，也会再链一次**。\n\n- **原因**：阅读视图按标签分批处理 callout（先是段落，再是列表项，最后才是加粗这类内联标签），而 1.24.33 的定位方式改成\"从上一处继续往后找\"。轮到加粗内容时，查找位置已经越过它，找不到就跳过了判断，于是照常链接。\n- **修复**：往后找不到时，**退回笔记开头再找一次**。这样加粗内容仍能定位到它在全文中的真实位置，\"正文已经出现过\"会被正确识别；游标保持单调，不会往回退，重复行仍按顺序对应各自的出现位置。\n- 之前修好的四项（三字词、行首全角空格、重复行、编辑态与渲染态一致）复测无回退；关闭「只链一次」时 callout 仍全部链接。\n- 无其它行为变化，`npx eslint .` 0 错误 0 警告，45 条单元测试通过。\n\n## English\n\nFixes a regression introduced in 1.24.33: **a keyword already linked in the body was linked again inside a bold bullet of a callout**.\n\n- **Cause**: the reading view processes a callout by tag (paragraphs, then list items, then inline tags such as bold), while 1.24.33 switched the lookup to \"continue from the previous match\". By the time bold text was handled the cursor had already passed it, the lookup failed, and the check was skipped - so the duplicate was linked.\n- **Fix**: when the forward search misses, **retry from the start of the note**. Bold text can then be located at its real position, so \"already appeared in the body\" is recognised again. The cursor stays monotonic (it never moves backwards), so repeated lines still map to their own occurrences.\n- The earlier fixes (short keywords, leading spaces, repeated lines, edit/render consistency) were re-checked and still hold; with \"Only link once\" off, callouts link everything as before.\n- No other behaviour change; `npx eslint .` reports 0 errors and 0 warnings, 45 unit tests pass.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.35...1.24.36"
+  },
+  {
+   "tag": "1.24.35",
+   "name": "1.24.35",
+   "publishedAt": "2026-11-27T05:21:04Z",
+   "prerelease": false,
+   "notes": "# 1.24.35\n\n## 中文\n\n维护版本：界面无变化，清掉社区审核最后两条 `no-unsafe-*` 警告。\n\n- **根因是 `String.prototype.trimStart`**：它声明在 `lib.es2019.string.d.ts`，而插件模板的 `lib` 是 `DOM / ES5 / ES6 / ES7`，没有 ES2019。审核环境按这套声明做类型检查，`trimStart` 在那里是 `error` 类型，于是同一行同时报\"unsafe member access\"和\"unsafe call\"。本地没暴露，是因为 `@types/node` 顺带引入了更后面的 lib。\n- **改为正则计数**：`nodeText.match(/^\\s*/)?.[0].length ?? 0`，语义与原写法一致（`\\s` 含全角空格 U+3000），不再依赖 ES2019。\n- **没有放宽 tsconfig**：没有往 `lib` 里加 ES2019——那只会掩盖本地问题，审核环境仍按自己的声明运行。\n- 全库扫描过 `trimEnd / flat / flatMap / Object.fromEntries / padStart / replaceAll / matchAll / at`，没有其它超出范围的使用。\n- 无行为变化：`npx eslint .` 0 错误 0 警告，45 条单元测试通过，callout 与只链一次的运行时用例复测一致。\n\n## English\n\nMaintenance release: nothing changes on screen; the last two `no-unsafe-*` warnings from the community review are cleared.\n\n- **The cause was `String.prototype.trimStart`**: it is declared in `lib.es2019.string.d.ts`, while the plugin template's `lib` is `DOM / ES5 / ES6 / ES7` - no ES2019. The review type-checks against that lib, so `trimStart` is an `error` type there and the same line reports both \"unsafe member access\" and \"unsafe call\". It stayed invisible locally because `@types/node` pulls in later libs as a side effect.\n- **Replaced by a regex count**: `nodeText.match(/^\\s*/)?.[0].length ?? 0`, same meaning as before (`\\s` covers the ideographic space U+3000) without depending on ES2019.\n- **The tsconfig was not widened**: adding ES2019 to `lib` would only hide the problem locally; the review still runs against its own declarations.\n- The codebase was scanned for `trimEnd / flat / flatMap / Object.fromEntries / padStart / replaceAll / matchAll / at` - no other out-of-range usage.\n- No behaviour change: `npx eslint .` reports 0 errors and 0 warnings, 45 unit tests pass, and the callout / only-link-once runtime cases were re-checked.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.34...1.24.35"
+  },
+  {
+   "tag": "1.24.34",
+   "name": "1.24.34",
+   "publishedAt": "2026-11-27T05:10:59Z",
+   "prerelease": false,
+   "notes": "# 1.24.34\n\n## 中文\n\n维护版本：界面无变化，清掉社区审核剩下的两条警告和一条建议。\n\n- **不再有 any 类型**：阅读视图里查找所属编辑器时，原来用 `as unknown as {...}` 强转，\"unsafe call / unsafe member access\" 两条警告就来自这里。现在改成 `instanceof MarkdownView` 收窄类型，`editor.getValue()` 是完整类型。\n- **删除未使用的导入**：`src/batchConvert.ts` 里残留的 `IntervalTree`（把排除区间扫描抽到 `linker/excludedIntervals.ts` 之后不再使用）。\n- **删除废弃的设置标志**：`settingsTab` 里的 `needsFullUpdate` 在取消自动联动后已无赋值点，改为直接刷新可见/禁用状态。\n- 无行为变化：`npx eslint .` 0 错误 0 警告，45 条单元测试通过，callout 与只链一次的运行时用例复测一致。\n\n## English\n\nMaintenance release: nothing changes on screen; the last two warnings from the community review and one recommendation are cleared.\n\n- **No any-typed values** in the reading-view path: it used to locate the owning editor through an `as unknown as {...}` cast, which is where the \"unsafe call / unsafe member access\" warnings came from. It now narrows with `instanceof MarkdownView`, so `editor.getValue()` is fully typed.\n- **Removed an unused import**: the leftover `IntervalTree` in `src/batchConvert.ts` (no longer used after the exclusion scan moved to `linker/excludedIntervals.ts`).\n- **Removed a dead settings flag**: `needsFullUpdate` in `settingsTab` had no assignment left after the automatic coupling was dropped; the visible/disabled state is refreshed directly now.\n- No behaviour change: `npx eslint .` reports 0 errors and 0 warnings, 45 unit tests pass, and the callout / only-link-once runtime cases were re-checked.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.33...1.24.34"
+  },
+  {
+   "tag": "1.24.33",
+   "name": "1.24.33",
+   "publishedAt": "2026-11-27T04:57:43Z",
+   "prerelease": false,
+   "notes": "# 1.24.33\n\n## 中文\n\n修 callout 里「只链一次」的四个问题，全部由\"把 callout 文本映射回笔记位置\"这一步不准引起。\n\n- **短词不再每行都链**：查找时跳过了少于 4 个字的内容，日文里常见的三字关键词因此没做判断，callout 里每一行都链上了。现在不再有长度门槛。\n- **行首空白不再丢链接**：定位用的是去掉空白后的文本，而匹配位置是按原始文本算的，两者相差前导空格的字符数，导致\"第一次出现\"被判成\"之前已出现过\"。现在按未去空白的节点计算。\n- **重复行不再错位**：相同的行都从笔记开头查找，全部映射到第一处，渲染完成后链接可能跳到另一行。现在从上一处的位置继续往后找，每行对应自己的位置。\n- **映射不到时不再\"全部链接\"**：以前找不到位置就跳过判断，等于 callout 里所有重复词都链；现在找不到只影响该处，不会连带整块。\n\n实测（只链一次打开）：正文已出现过的三字关键词在 callout 里 0 个链接；行首全角空格的词正常链接；同一 callout 内重复行只链第一处；编辑态与渲染完成态链接位置一致；关闭开关后 callout 恢复全部链接。131KB 笔记滚动 p95 17ms。\n\n## English\n\nFixes four \"Only link once\" problems inside callouts, all caused by the step that maps callout text back to a position in the note.\n\n- **Short keywords are no longer linked on every line**: the lookup skipped anything shorter than four characters, so a three-character Japanese keyword was never checked and every callout line got a link. There is no length threshold any more.\n- **A leading space no longer loses the link**: the lookup used trimmed text while the match offset was not trimmed, shifting the position by the number of leading spaces and making the first occurrence look like an earlier one. Offsets are now computed from the untrimmed node.\n- **Identical lines no longer collapse onto the first one**: every identical line was searched from the start of the note, so all of them pointed at the first occurrence and the link could jump to another line after rendering. The search now continues from the previous match, so each line maps to its own position.\n- **A failed lookup no longer links everything**: previously an unmapped block skipped the check entirely, which linked every duplicate inside the callout; now only that occurrence is affected.\n\nVerified with \"Only link once\" on: a three-character keyword already linked in the body produces 0 callout links; a line starting with an ideographic space links normally; repeated lines inside one callout link only the first; the edit and finished states agree; with the option off the callout links everything again. Scrolling a 131 KB note: p95 17 ms.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.32...1.24.33"
+  },
+  {
+   "tag": "1.24.32",
+   "name": "1.24.32",
+   "publishedAt": "2026-11-25T06:22:47Z",
+   "prerelease": false,
+   "notes": "# 1.24.32\n\n## 中文\n\n「只链一次」原来按\"当前这一屏算出来的内容\"判断，因此会出现：同一篇笔记里隔几屏的两处都被链上、滚动时链接时有时无、callout 里重复全链、callout 之后正文又重新开始。这个版本改成**按整篇笔记判断**。\n\n- **整篇只链一次**：开启后，只有\"该关键词在全文中的第一次出现\"会变成链接，其余一律不链。判断依据是笔记文本本身，不再是每次渲染的临时记录，所以滚动、切换视图、重新渲染都不会改变结果。\n- **callout 与正文一致**：实时预览里的 callout 走的是阅读视图渲染路径，过去自己记一套账（callout 内重复全链、callout 之后正文重新算）。现在它和正文用同一条\"全文第一次出现\"规则。\n- **标题行不再算作\"第一次出现\"**：标题行本身永远不会链回自己的笔记，过去它却会被当作已出现，导致正文里真正的第一次出现被吞掉、整篇没有链接。\n- **性能**：全文判定只在打开该开关时计算，并按文档文本缓存，文本不变就不重算；131KB 笔记实测滚动 p95 17ms、无掉帧。\n- 阅读视图保持整篇一次性渲染，行为不变。\n\n## English\n\n\"Only link once\" used to be decided from the content produced by the current render pass, which showed up as: two occurrences a few screens apart both linked, links appearing and disappearing while scrolling, every duplicate inside a callout linked, and the body starting over after a callout. It is now decided from the note as a whole.\n\n- **One link per note**: with the option on, only the first occurrence of a keyword in the document becomes a link. The decision is based on the note text, not on a per-render ledger, so scrolling, switching views and re-rendering no longer change the result.\n- **Callouts agree with the body**: a callout in Live Preview is rendered through the reading-view path and used to keep its own small ledger (duplicates inside it all linked, the body restarting afterwards). It now follows the same document-wide rule.\n- **A heading line no longer counts as the \"first occurrence\"**: it never links to its own note, so counting it used to swallow the first real body link and leave the note unlinked.\n- **Performance**: the document is analysed only while the option is on and cached per text version; measured 17 ms p95 and no dropped frames while scrolling a 131 KB note.\n- The reading view still renders the whole note at once and keeps its existing behaviour.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.31...1.24.32"
+  },
+  {
+   "tag": "1.24.31",
+   "name": "1.24.31",
+   "publishedAt": "2026-11-24T17:28:17Z",
+   "prerelease": false,
+   "notes": "# 1.24.31\n\n## 中文\n\n按 1.24.30 的反馈调整了两个开关的职责，并修复「只链一次」在几个场景下的问题。\n\n- **两个开关解耦**：「排除指向自身的链接」现在只排除本篇笔记的**笔记名与别名**；指向本篇**标题**的链接由「允许链接到当前笔记的标题」单独控制。两者不再互相覆盖，「允许链接到当前笔记的标题」也不会因为老开关开着而变灰。\n- **取消自动联动**：开启「允许在标题中显示虚拟链接」不再自动打开「排除指向自身的链接」（此前会自动打开且关闭时不还原，导致开关看起来\"卡在灰态\"）。\n- **「只链一次」按目标计**：目标从「笔记」细化为「笔记 + 标题」。把词汇表写成标题、放在同一篇笔记里时，每个词条各链一次，而不是整篇只链一个。\n- **修复：阅读视图 + 「只链一次」会清空全部链接**。此前的「已链接」记账跨渲染残留，重渲染后把整篇笔记判成已链接，一个链接都不生成（1.24.30 即存在）。\n- **修复：标题行的匹配抢占「只链一次」目标**，导致正文里本该出现的链接被删掉、整篇为空。\n- **说明补充**：「修复输入法问题」现在写明——中文/日文/韩文不以空格分词、没有词边界，所以「匹配单词的任意部分 / 开头 / 结尾」对它们不适用，而这几个语言真正需要的是这个开关，应保持开启。\n\n## English\n\nReworks the two self-link options based on the 1.24.30 feedback and fixes \"Only link once\" in several cases.\n\n- **The two options are decoupled**: \"Exclude self-links to the current note\" now only excludes the note's own **name and aliases**; links to its **headings** are controlled by \"Allow links to headers in the current note\" alone. Neither overrides the other any more, and the newer option is no longer greyed out just because the older one is on.\n- **No more hidden coupling**: enabling \"Allow virtual links in headers\" no longer turns \"Exclude self-links\" on by itself (it used to, and turning it off again never reverted it, which made the other option look stuck in a disabled state).\n- **\"Only link once\" counts targets**: the target is now \"note + heading\" instead of \"note\". A glossary written as headings inside one note keeps one link per entry instead of a single link for the whole note.\n- **Fix: reading view + \"Only link once\" removed every link.** The \"already linked\" bookkeeping outlived a re-render, so the rebuilt note was treated as fully linked and produced no links at all (present in 1.24.30).\n- **Fix: a heading-line match claimed the \"Only link once\" target**, which deleted the body link that should have been shown and left the note empty.\n- **Docs**: the \"Fix ime typing issues\" description now states that Chinese/Japanese/Korean are written without spaces and have no word boundaries, so the \"match any part of a word / beginning / end\" options do not apply to them - this option is the one that matters there and should stay on.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.30...1.24.31"
+  },
+  {
+   "tag": "1.24.30",
+   "name": "1.24.30",
+   "publishedAt": "2026-11-24T10:51:47Z",
+   "prerelease": false,
+   "notes": "# 1.24.30\n\n## 中文\n\n新增功能与两处修复。\n\n- **新增开关「允许链接到当前笔记的标题」**（设置 → 标题组，默认关闭）：正文里的词可以链接到本篇笔记自身的标题。此前这条规则是写死的，任何设置都关不掉，因此「笔记里写 `## 术语`、正文再提到该术语」永远不生成链接（issue #25）。\n  - 生效前提：需开启「包含标题」；**「排除指向自身的链接」开启时本开关不生效**（该开关会先把本篇整篇剔出候选，优先级更高）。两个前提不满足时开关自动置灰并注明原因。\n  - 标题行本身仍然不会链接到自己（否则标题文字会被替换、标题消失），编辑视图与阅读视图都保留这一保护。\n  - 只影响「标题」这一类：笔记名、别名的自链接仍由「排除指向自身的链接」控制。\n- **修复：视口大跳时链接短暂消失**。拖动滚动条、点链接跳转、切换笔记这类视口大跳，此前会先清空链接、约 150ms 后（防抖结束）才补画，肉眼看到的是「闪一下」。现在重建与视口更新在同一次 update 内完成，空窗消失；实测 131KB / 59 个链接的笔记连续快速滚动 3 秒：60fps、无长任务、无掉帧。\n- **修复：改匹配设置后已打开的笔记不刷新**。重建后的 decorations 没有随之 dispatch，CodeMirror 不会重读，表现为「改了设置没反应，得先动一下文档」。现在设置变更后立即生效。\n\n## English\n\nOne new option and two fixes.\n\n- **New toggle \"Allow links to headers in the current note\"** (Settings -> Headers, off by default): a word in the body can link to a heading of the note it is written in. The rule used to be hard-coded and could not be turned off, so `## Term` plus a body mention of `Term` never produced a link (issue #25).\n  - Requirements: \"Include headers\" must be on; the toggle has **no effect while \"Exclude self-links to the current note\" is on**, because that option drops the whole note from the candidates first. The toggle is greyed out with an explanation when either requirement is missing.\n  - A heading line still never links to itself (the decoration would replace the heading text and the heading would vanish); the guard is kept in both the edit and the reading view.\n  - Only header matches are affected - note-name and alias self-links are still controlled by \"Exclude self-links to the current note\".\n- **Fix: links no longer vanish when the viewport jumps.** Dragging the scrollbar, following a link or switching notes used to clear the links and repaint them about 150 ms later (after the scroll debounce), which read as a blink. The rebuild now happens in the same update as the viewport change. Measured on a 131 KB note with 59 links, three seconds of continuous fast scrolling: 60 fps, no long tasks, no dropped frames.\n- **Fix: changing a matching setting did not refresh the open note.** The rebuilt decorations were not dispatched, so CodeMirror kept the old set until the next keystroke. Settings now take effect immediately.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.29...1.24.30"
+  },
+  {
+   "tag": "1.24.29",
+   "name": "1.24.29",
+   "publishedAt": "2026-11-15T13:54:00Z",
+   "prerelease": false,
+   "notes": "# 1.24.29\n\n## 中文\n\n维护版本：界面无变化，清掉社区审核的最后一条 `prefer-create-el` 警告。\n\n- **fragment 改由 `createFragment()` 提供**：10 处游离的虚拟链接元素仍走 `createDetached`，但接收者不再是 `activeDocument.createDocumentFragment()`，而是 Obsidian 的全局助手 `createFragment()`。上一版因为「在 document 上调用 `create*`」被审核标记（`linker/virtualLinkMatch.ts:40`），那一行现在只剩一次 `createFragment()` 调用。\n- **语义不变**：`createEl` 仍把元素 append 到随手丢掉的 fragment 上，元素依旧游离（由 CodeMirror 接收后再挂载），也不会踩「Document 接收者」导致的 `HierarchyRequestError: Only one element on document allowed`。\n- **无行为变化**：界面逻辑与 1.24.28 一致。\n\n## English\n\nMaintenance release: nothing changes on screen, the last `prefer-create-el` warning from the community review is cleared.\n\n- **The fragment now comes from `createFragment()`**: the ten detached virtual-link elements still go through `createDetached`, but the receiver is no longer `activeDocument.createDocumentFragment()` - it is Obsidian's global `createFragment()` helper. The previous release was flagged for calling a `create*` method on the document (`linker/virtualLinkMatch.ts:40`); that line is now a single `createFragment()` call.\n- **Same semantics**: `createEl` still appends the element to a throwaway fragment, so the element stays detached (CodeMirror receives it built and appends it afterwards) and the \"Document receiver\" case that throws `HierarchyRequestError: Only one element on document allowed` is still avoided.\n- **No behaviour change**: the on-screen logic is the same as 1.24.28.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.28...1.24.29"
+  },
+  {
+   "tag": "1.24.28",
+   "name": "1.24.28",
+   "publishedAt": "2026-11-15T13:41:45Z",
+   "prerelease": false,
+   "notes": "# 1.24.28\n\n## 中文\n\n维护版本：界面无变化，只把元素创建方式调整成社区审核可以接受的形式。\n\n- **元素创建不再调用 `createElement`**：10 处游离的虚拟链接元素（根 span、`<a>` 锚、`<sup>` 图标）改为把一个用完即弃的 `DocumentFragment` 作为 `createEl` 的接收者。元素仍然保持游离（由 CodeMirror 接收后再挂载），仍然建在 `activeDocument` 上，同时避开了「Document 接收者」导致的 `HierarchyRequestError: Only one element on document allowed`。\n- **移除 `eslint-disable` 注释**：审核明确禁止禁用 `obsidianmd/prefer-create-el`（\"Disabling 'obsidianmd/prefer-create-el' is not allowed\"），上一版添加的 10 条注释已全部删除，规则本身不再被触发。\n- **无行为变化**：界面逻辑与 1.24.27 一致。\n\n## English\n\nMaintenance release: nothing changes on screen, only the way elements are created is moved into a form the community review accepts.\n\n- **Element creation no longer calls `createElement`**: the ten detached virtual-link elements (root span, `<a>` anchor, `<sup>` icon) now pass a throwaway `DocumentFragment` as the receiver of `createEl`. The elements stay detached (CodeMirror receives them built and appends them afterwards) and are still forged on `activeDocument`, while the \"Document receiver\" case that throws `HierarchyRequestError: Only one element on document allowed` is avoided.\n- **The `eslint-disable` comments are gone**: the review rejects disabling `obsidianmd/prefer-create-el` (\"Disabling 'obsidianmd/prefer-create-el' is not allowed\"), so the ten comments from the previous release are removed and the rule is no longer triggered at all.\n- **No behaviour change**: the on-screen logic is the same as 1.24.27.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.27...1.24.28"
+  },
+  {
+   "tag": "1.24.27",
+   "name": "1.24.27",
+   "publishedAt": "2026-11-15T13:31:54Z",
+   "prerelease": false,
+   "notes": "# 1.24.27\n\n## 中文\n\n维护版本：界面没有任何变化，只把代码整理成社区审核要求的形式。\n\n- **元素创建改用专用助手**：5 处 `createEl('div', …)` 改为 `createDiv(…)`，1 处 `createEl('span', …)` 改为 `createSpan(…)`。两者在 Obsidian API 中就是对应标签的简写，返回值类型更精确，行为不变。\n- **虚拟链接的 span 保留原写法，并就地注明原因**：10 处 `activeDocument.createElement(...)` 必须保持「游离」（由 CodeMirror 接收后再挂载），并且必须建于 `activeDocument`（悬浮预览可能位于第二个窗口）。若改用 `createEl`，元素会被立即插入到接收者；而部分插件（如 Media Extended）替换了该助手，会抛出 `HierarchyRequestError: Only one element on document allowed`。这些调用点已加注释说明，供审核复核。\n- **无行为变化**：`main.js` 的界面逻辑与 1.24.26 完全一致。\n\n## English\n\nMaintenance release: nothing changes on screen, the code is only brought into the shape the community review asks for.\n\n- **Element creation uses the dedicated helpers**: 5 `createEl('div', …)` calls became `createDiv(…)` and 1 `createEl('span', …)` became `createSpan(…)`. They are the documented shorthands for those two tags, with narrower return types and no behaviour change.\n- **The virtual-link spans keep their current form, now documented in place**: 10 `activeDocument.createElement(...)` calls must stay detached (CodeMirror receives them built, then appends them) and must be forged on `activeDocument` (a hover preview can live in a second window). Using `createEl` there would append the element to the receiver immediately, and plugins that replace that helper (Media Extended) throw `HierarchyRequestError: Only one element on document allowed`. Those call sites now carry that reasoning inline for the review.\n- **No behavioural change**: the interface logic in `main.js` is identical to 1.24.26.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.26...1.24.27"
+  },
+  {
+   "tag": "1.24.26",
+   "name": "1.24.26",
+   "publishedAt": "2026-11-07T03:02:14Z",
+   "prerelease": false,
+   "notes": "# 1.24.26\n\n## 中文\n\n性能修复：编辑与模式切换更快，并给出排除 Obsidian 更新问题的建议。\n\n- **不再每次重建都遍历库**：文件夹范围检查在功能关闭时直接跳过（之前即使没开也会遍历一次库根目录）。\n- **缓存真实链接目标**：笔记的真实链接引用只在笔记内容变化后重新解析，之前每次重建（光标移动 / 滚动 / 切换模式）都会重新读取并解析一遍。\n- **建议**：如果更新 Obsidian 后感觉光标或输入延迟，建议用 **Obsidian 1.15.0 重新安装一次**，以排除 Obsidian 更新本身带来的问题。\n\n## English\n\nPerformance fix: faster edits and mode switches, plus advice for ruling out problems from the Obsidian update.\n\n- **No vault walk per rebuild**: the folder-range check is skipped entirely while the feature is off (it used to walk the vault root even then).\n- **Cached link targets**: a note's real link references are only re-resolved after the note changes; every rebuild (cursor move / scroll / mode switch) used to read and resolve them again.\n- **Advice**: if you noticed cursor or typing delays after updating Obsidian, reinstall **Obsidian 1.15.0** once - that rules out problems coming from the Obsidian update itself.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.25...1.24.26"
+  },
+  {
+   "tag": "1.24.25",
+   "name": "1.24.25",
+   "publishedAt": "2026-11-04T13:08:28Z",
+   "prerelease": false,
+   "notes": "# 1.24.25\n\n## 中文\n\n调整「一级文件夹默认有独立范围」的默认值。\n\n- 该开关现在**默认关闭**：打开「按文件夹限定词库」总开关后，**不会**自动把所有一级文件夹变成范围，避免新用户一开开关就发现所有文件夹都被限定了。\n- 要限定某个文件夹，在「自定义范围文件夹」里写它的路径即可；需要所有一级文件夹各自成为一个范围时，再打开这个开关。\n\n## English\n\nChanges the default of the \"top-level folders have their own range by default\" switch.\n\n- The switch is now **off by default**: enabling the master switch no longer turns every top-level folder into a range, so a new user does not suddenly find everything limited.\n- List the folders you want under \"Custom range folders\"; turn the switch on only when every top-level folder should be its own range.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.24...1.24.25"
+  },
+  {
+   "tag": "1.24.24",
+   "name": "1.24.24",
+   "publishedAt": "2026-11-04T13:02:45Z",
+   "prerelease": false,
+   "notes": "# 1.24.24\n\n## 中文\n\n简化「按文件夹限定词库」的设置，并调整措辞。\n\n- **去掉逐个一级文件夹的开关列表**：设置页只保留「一级文件夹默认有独立范围」一个开关。开启时所有一级文件夹各自成为一个范围；关闭时一级文件夹都没有范围，要限定哪个文件夹，把它写在「自定义范围文件夹」里。\n- **措辞调整**：「隔离」改为「限定 / 范围」，更贴合实际语义——它限定的是虚拟链接的匹配范围，而不是物理隔离文件夹。\n\n## English\n\nSimplifies the \"limit dictionary by folder\" settings and adjusts the wording.\n\n- **The per-folder toggle list is gone**: the settings page keeps one switch, \"top-level folders have their own range by default\". When on, every top-level folder is its own range; when off, no top-level folder has one - list the folders to limit under \"Custom range folders\" instead.\n- **Wording**: \"isolation\" is now \"limit / range\", which matches what the feature actually does - it limits the matching range of virtual links rather than isolating folders.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.23...1.24.24"
+  },
+  {
+   "tag": "1.24.23",
+   "name": "1.24.23",
+   "publishedAt": "2026-11-04T12:47:09Z",
+   "prerelease": false,
+   "notes": "# 1.24.23\n\n## 中文\n\n新增「文件夹词库隔离」，并修复紧跟链接后的文字无法成为虚拟链接的问题。\n\n- **文件夹词库隔离**（设置 → Files）：开启后，**所有一级文件夹默认各自成为一个独立词库**，可以在下方逐个关闭。scope 内的笔记只链接同 scope 的笔记、全局笔记（不在任何 scope 中的笔记），互不串味。\n- **自定义隔离文件夹**：填写更深的路径（如 `工作/项目A`）会**取消它所有父级文件夹的 scope**——「工作」及其所有上级恢复为普通文件夹，不相关的一级 scope 不受影响。\n- **真实链接目标放行**：scope 内的笔记还可以链接到它用真实链接（`[[...]]`）引用过的文件，**别名、标题、块引用、嵌入都算**；只放行直接目标，不级联、不改变归属。该行为可单独关闭。\n- **修复**：紧跟在 `[[链接]]` 后面的文字（中间没有空格或标点）此前无法成为虚拟链接——排除区间使用了半开坐标却被当作闭区间处理，吞掉了 `]]` 后的第一个字符。阅读模式与批量转换中的同类区间已一并修正。\n\n## English\n\nAdds folder dictionary isolation and fixes text typed right after a link never becoming a virtual link.\n\n- **Folder dictionary isolation** (Settings -> Files): every top-level folder is its own dictionary by default once enabled, and each one can be switched off. A note inside a scope only links to notes of its own scope and to global notes (notes outside every scope).\n- **Custom scope folders**: a deeper path such as `Work/Project A` cancels the scope of all its parent folders - \"Work\" and every folder above it become plain folders again, while unrelated top-level scopes stay.\n- **Real link targets**: a note inside a scope may also link to the files it references with a real `[[link]]` - aliases, headings, blocks and embeds all count. Direct targets only; nothing cascades and no scope is re-assigned. This can be switched off.\n- **Fixed**: text typed directly after a `[[link]]` (with no separator) could not become a virtual link - the exclusion range used a half-open end but was treated as closed, swallowing the first character after `]]`. The same ranges in Reading view and batch conversion were corrected too.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.22...1.24.23"
+  },
+  {
+   "tag": "1.24.22",
+   "name": "1.24.22",
+   "publishedAt": "2026-11-02T09:03:26Z",
+   "prerelease": false,
+   "notes": "# 1.24.22\n\n## 中文\n\n修复 issue #24：在行首输入 `|` 创建表格时，后续按键被吞掉。\n\n- 原因：1.24.16 起，搜索跟踪把 `input` / `keydown` 监听挂在整个编辑器上，编辑器里的每次输入都会触发装饰重建并 dispatch 一个空事务，打断了 Obsidian 自己的输入处理（`|` 切换表格时最明显）。\n- 修复：这两个监听现在只响应搜索面板（`.document-search-container`）内部的输入，编辑器输入（包括表格）不再触发重建。\n\n## English\n\nFixes issue #24: typing `|` at the start of a line (creating a table) swallowed every keystroke after it.\n\n- Cause: since 1.24.16 the search tracking attached its `input` / `keydown` listeners to the whole editor, so every keystroke triggered a decoration rebuild that dispatched an empty transaction - interrupting Obsidian's own input pipeline (most visible when `|` switches a line into a table).\n- Fix: those listeners now only react to input inside the search panel (`.document-search-container`), so typing in the editor - tables included - no longer triggers a rebuild.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.21...1.24.22"
+  },
+  {
+   "tag": "1.24.21",
+   "name": "1.24.21",
+   "publishedAt": "2026-11-02T03:04:15Z",
+   "prerelease": false,
+   "notes": "# 1.24.21\n\n## 中文\n\n修复更新后的两个问题。\n\n- **「What's new」弹窗恢复**：弹窗依赖的 `WHATS_NEW_VERSION` 常量从 1.24.15 起未再同步，导致 1.24.16–1.24.20 更新后都不弹窗。已与发布版本同步，并更新为本次改动的说明（中英双语）。\n- **多窗口颜色修复**：卸载插件时会从所有窗口清除颜色变量，但此前只给当前活动窗口重新设置，导致弹出窗口（popout）更新后虚拟链接回退到默认颜色、需要再次 reload 才恢复。现在颜色变量（笔记 / 标题 / 模糊匹配）应用到所有窗口。\n\n## English\n\nFixes two issues that showed up after an update.\n\n- **The What's new dialog is back**: its `WHATS_NEW_VERSION` constant had not been bumped since 1.24.15, so the dialog was silently skipped for every update from 1.24.16 to 1.24.20. It is now kept in sync with the release and carries the notes for this change (English + Chinese).\n- **Colour fix for multiple windows**: unloading the plugin strips the colour variables from every window, but they were only re-applied to the active window - a popout fell back to the default link colours after an update until the plugin was reloaded again. The colour variables (note / header / fuzzy) are now applied to every window.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.20...1.24.21"
+  },
+  {
+   "tag": "1.24.20",
+   "name": "1.24.20",
+   "publishedAt": "2026-11-02T02:42:45Z",
+   "prerelease": false,
+   "notes": "# 1.24.20\n\n## 中文\n\n纯代码清理，无行为变化。\n\n- 链接内搜索高亮使用的文本节点改用 Obsidian 的 `appendText` 辅助方法创建，替代 `document.createTextNode`。至此 `linker/liveLinker.ts` 中不再包含 `createElement` / `createTextNode`，消除了该文件在 `obsidianmd/prefer-create-el` 规则下的全部警告。\n\n## English\n\nPure code cleanup, no behaviour change.\n\n- The text nodes used by the in-link search highlight are now created with Obsidian's `appendText` helper instead of `document.createTextNode`. `linker/liveLinker.ts` no longer contains any `createElement` / `createTextNode` call, clearing every `obsidianmd/prefer-create-el` warning for that file.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.19...1.24.20"
+  },
+  {
+   "tag": "1.24.19",
+   "name": "1.24.19",
+   "publishedAt": "2026-11-02T02:32:18Z",
+   "prerelease": false,
+   "notes": "# 1.24.19\n\n## 中文\n\n纯代码清理，无行为变化。\n\n- 搜索时隐藏 `**` / `*` / `==` / `~~` 等行内格式标记的 CSS 规则去掉了 `!important`，改用选择器特异性实现（Obsidian 自身对显示状态的行内标记没有竞争样式，因此无需强制覆盖）。\n- 链接内搜索高亮的 span 改用 Obsidian 的 `createEl` 辅助方法创建，替代 `document.createElement`。\n\n## English\n\nPure code cleanup, no behaviour change.\n\n- The CSS rule that hides inline formatting markers (`**` / `*` / `==` / `~~`) while searching no longer uses `!important`; selector specificity does the job (Obsidian has no competing rule on inline markers in their visible state).\n- The spans that draw the in-link search highlight are now created with Obsidian's `createEl` helper instead of `document.createElement`.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.18...1.24.19"
+  },
+  {
+   "tag": "1.24.18",
+   "name": "1.24.18",
+   "publishedAt": "2026-11-02T02:17:36Z",
+   "prerelease": false,
+   "notes": "# 1.24.18\n\n## 中文\n\n搜索时虚拟链接不再失去功能，与原生实时预览的搜索表现一致。\n\n- **链接保持可交互**：搜索面板打开并输入关键词时，虚拟链接仍然是正常的链接——点击跳转、hover 预览、加粗/斜体/高亮等格式渲染全部照常工作，不再退化成不可点击的纯文本。\n- **命中高亮画在链接内部**：官方搜索高亮作用在文本节点上，无法进入虚拟链接的 widget，所以由插件在 widget 内部绘制。当前匹配复用官方的 `obsidian-search-match-highlight` 样式（accent 方框，与阅读模式一致），其余命中用淡框提示。\n- **只标记当前匹配**：读取 Obsidian 自身的搜索高亮装饰来确定「当前匹配」，按 Enter / 上一个 / 下一个切换匹配时，链接内的高亮同步跟随。\n- **隐藏行内包裹标记**：搜索会选中当前匹配、把光标带进 `**...**` 里，导致 `**`、`==`、`~~`、`` ` `` 等标记展开显示。搜索激活期间自动隐藏这些行内标记（标题 `#`、列表 `-` 等结构标记保持不变）。\n\n## English\n\nVirtual links no longer lose their behaviour while the document search is open; they now match the native Live Preview search experience.\n\n- **Links stay interactive**: with the search panel open and a query typed, a virtual link is still a real link - click, hover preview and bold/italic/highlight formatting all keep working instead of degrading to plain non-clickable text.\n- **The hit highlight is painted inside the widget**: Obsidian's own search highlight works on text nodes and cannot reach a replace widget, so the plugin paints it inside the widget instead. The current match reuses Obsidian's `obsidian-search-match-highlight` style (the accent box, identical to Reading view); other hits get a faint outline hint.\n- **Only the current match is marked**: the plugin reads Obsidian's own search-highlight decoration to find the current match, and the in-link highlight follows it when you press Enter / use the previous / next buttons.\n- **Inline wrapping markers stay hidden**: searching selects the current match and moves the caret inside `**...**`, which made Live Preview reveal `**`, `==`, `~~` and `` ` `` markers. They are hidden again while a query is active (structural markers such as heading `#` and list `-` are untouched).\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.17...1.24.18"
+  },
+  {
+   "tag": "1.24.17",
+   "name": "1.24.17",
+   "publishedAt": "2026-11-01T05:03:59Z",
+   "prerelease": false,
+   "notes": "# 1.24.17\n\n## 中文\n\n### 代码清理\n\n- 移除 `liveLinker.ts` 中三处多余的类型断言（`closest()` 的返回类型已足够），并把搜索跟踪容器的类型相应调整为 `Element | null`。\n- 用 Obsidian 官方的 `Node.instanceOf(HTMLElement)` 替换 `instanceof HTMLElement`，在跨窗口环境下更安全。\n- 无功能变化。\n\n---\n\n## English\n\n### Code cleanup\n\n- Removed three unnecessary type assertions in `liveLinker.ts` (the `closest()` return type is already correct) and adjusted the search tracker container type to `Element | null` accordingly.\n- Replaced `instanceof HTMLElement` with Obsidian's `Node.instanceOf(HTMLElement)` for cross-window safety.\n- No functional changes.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.16...1.24.17"
+  },
+  {
+   "tag": "1.24.16",
+   "name": "1.24.16",
+   "publishedAt": "2026-11-01T04:53:31Z",
+   "prerelease": false,
+   "notes": "# 1.24.16\n\n## 中文\n\n### 搜索时保持虚拟链接的显示模式\n\n修复了打开文档搜索时虚拟链接外观与平时不一致的问题：\n\n- 搜索期间虚拟链接现在**复用平时的样式类**（`.virtual-link-span` 及类型/上下文类），完全跟随用户的显示模式：阴影模式仍是灰色底，纯颜色模式仍是彩色文字，替代样式同样生效；标题/笔记/fuzzy 的颜色区分和斜体、加粗、高亮等上下文样式也保持一致。\n- 搜索命中的位置由 Obsidian 官方的 `.cm-searchMatch` 高亮自然覆盖（其优先级更高），不再需要特判。\n- 移除了之前误加的「链接色 + 下划线」样式——那让虚拟链接看起来像真实链接。\n- 因引用数量超限而隐藏链接的匹配，搜索时保持其平时的纯文本外观。\n\n搜索关闭或清空后，虚拟链接恢复可点击交互。\n\n---\n\n## English\n\n### Keep the display mode during document search\n\nFixed virtual links looking different from normal while the document search panel is open:\n\n- While searching, virtual links now **reuse the same style classes** (`.virtual-link-span` plus type/context classes) as the widget, so the user's chosen display mode is fully respected: shadow mode keeps its grey chip, color-only mode keeps its colored text, and the alternative style works too. Header/note/fuzzy colouring and bold/italic/highlight contexts stay identical.\n- Search hits are covered by Obsidian's official `.cm-searchMatch` highlight, which simply wins by specificity - no special-casing needed.\n- Removed the earlier \"link colour + underline\" styling that made virtual links look like real links.\n- Matches hidden by the reference limit keep their usual plain-text look while searching.\n\nVirtual links return to their clickable interaction as soon as the search closes or empties.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.15...1.24.16"
+  },
+  {
+   "tag": "1.24.15",
+   "name": "1.24.15",
+   "publishedAt": "2026-10-28T06:19:10Z",
+   "prerelease": false,
+   "notes": "## 中文\n\n### 移除 !important（Obsidian 审核要求）\n\n光标行的行号色块样式不再使用 `!important`：\n\n- **背景色**改为依靠更高的选择器优先级（七层类名）覆盖 Obsidian 默认的 gutter 底色。\n- **文字色**改用 `-webkit-text-fill-color`。Obsidian 自己对 `.cm-gutters` 声明了 `color: var(--text-faint) !important`，普通 `color` 无法覆盖它；而 `-webkit-text-fill-color` 直接作用于字形，可以绕开这个限制，同时我们自己的代码不再需要 `!important`。\n\n外观与 1.24.14 完全一致。\n\n---\n\n## English\n\n### Removed !important (Obsidian review request)\n\nThe cursor line's gutter chip no longer uses `!important`:\n\n- **Background**: now relies on higher selector specificity (seven classes) to override Obsidian's default gutter surface.\n- **Text colour**: uses `-webkit-text-fill-color`. Obsidian itself declares `color: var(--text-faint) !important` on `.cm-gutters`, which a plain `color` cannot beat; `-webkit-text-fill-color` paints the glyphs directly and sidesteps it, so our own code no longer needs `!important`.\n\nThe appearance is identical to 1.24.14.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.14...1.24.15"
+  },
+  {
+   "tag": "1.24.14",
+   "name": "1.24.14",
+   "publishedAt": "2026-10-28T06:09:32Z",
+   "prerelease": false,
+   "notes": "## 中文\n\n### 光标行：行号色块、可选伪 3D 色带、颜色选择器\n\n光标行以前是整行一条暖色背景。1.24.14 把它拆成两个可分别控制的部分：\n\n- **行号色块** —— 当前行的行号在左侧 gutter 显示色块。它在正文之外，不覆盖文字，所以即使关闭行内色带，也能一眼认出当前行。\n- **伪 3D 色带** —— 可选，默认开启。顶部亮边 + 底部暗边 + 淡渐变，让这一行看起来微微凸起。如果色带跟着光标移动让你觉得累眼，可在 *设置 → 背景 → 伪 3D 色带* 中关闭。\n\n两处使用同一个颜色：\n\n- **光标行颜色** —— 可任选颜色；留空则跟随光标色（浅色主题棕色，深色主题橙色）。\n- **光标行强度** —— 一个滑块统一控制行号色块与色带的浓度。\n\n色带由光标行颜色的半透明变体生成，而不是固定的灰色阴影，所以它能和背景融合，不会像「另加了一层颜色」。\n\n### 实现细节\n\nObsidian 的编辑器从不标记当前行的行号，CSS 没有可选中目标。插件现在注册了 CodeMirror 的 `highlightActiveLineGutter` 扩展，给当前行号加上 `.cm-activeLineGutter` 类。该类只在「光标行」背景部分开启时才会上色，所以关闭该功能的用户不受影响。\n\n---\n\n## English\n\n### Cursor line: line-number chip, optional pseudo-3D band, and a colour picker\n\nThe cursor line used to be a single warm background across the whole line. In 1.24.14 it is split into two signals you control separately:\n\n- **Line-number chip** — the cursor line's line number gets a coloured chip in the gutter. It sits outside the text, so the current line is always identifiable without painting anything over the body.\n- **Pseudo-3D band** — optional, and on by default. A light top edge, a dark bottom edge and a faint gradient make the line look slightly raised. Turn it off in *Settings → Background → Pseudo-3D band* if a band following the caret feels tiring to your eyes.\n\nBoth signals use the same colour:\n\n- **Cursor line colour** — pick any colour; leave it empty to follow the caret colour (brown in light themes, orange in dark ones).\n- **Cursor line strength** — one slider scales the line-number chip and the band together.\n\nThe band is derived from the cursor-line colour (translucent tints of it) rather than a fixed grey shadow, so it blends with the background instead of looking like a foreign colour laid on top.\n\n### Under the hood\n\nObsidian's editor never marks the cursor's line number, so CSS had nothing to target. The plugin now registers CodeMirror's `highlightActiveLineGutter` extension, which adds `.cm-activeLineGutter` to the current line's number. The class is painted only while the *Cursor line* background part is enabled, so nothing changes for users who keep it off."
+  },
+  {
+   "tag": "1.24.13",
+   "name": "1.24.13",
+   "publishedAt": "2026-10-10T14:25:06Z",
+   "prerelease": false,
+   "notes": "# 1.24.13\n\n## 中文\n\n**默认设置调整（修复删除线变下划线）**\n\n- **修复**：新安装时「替代显示样式」不再默认开启，删除线（`~~...~~`）恢复为标准显示（此前新用户装上插件后删除线会变成下划线，issue #22）\n- **调整**：「显示高级设置」现在默认关闭，设置面板默认只显示核心选项，界面更简洁；打开它才会显示高级选项\n- **调整**：以下功能改为默认关闭（打开「显示高级设置」后可开启）：「启用标题符号关键词」「当前行不显示链接」「行跳转（点击 adv-uri 跳转 / 在新标签页打开）」\n\n## English\n\n**Default settings reworked (fixes strikethrough → underline)**\n\n- **Fix**: \"Alternative display style\" is no longer on by default, so strikethrough (`~~...~~`) renders normally for new installs (previously it became underlined, issue #22)\n- **Change**: \"Show advanced settings\" is now off by default — the settings tab shows only the core options, and toggling it reveals the advanced ones\n- **Change**: these now default to off (enable after turning on \"Show advanced settings\"): \"Enable header symbol keywords\", \"Avoid linking in current line\", and line jumping (\"Jump to line on adv-uri click\" / \"Open in new tab\")\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.12...1.24.13"
+  },
+  {
+   "tag": "1.24.12",
+   "name": "1.24.12",
+   "publishedAt": "2026-10-09T22:13:25Z",
+   "prerelease": false,
+   "notes": "# 1.24.12\n\n## 中文\n\n**标签页激活标识优化**\n\n- **改进**：激活标签页现在用「顶部 + 底部」两条强调色条标记，比原来只有底部一条更醒目，一眼就能定位当前页\n- **改进**：未激活的标签不再被淡化（不透明度恢复为 1）——之前压到 0.72 会让标签文字看不清；现在区分完全靠给激活页加标识，而不是把其他标签调淡，标签栏所有文字都保持清晰\n\n## English\n\n**Active-tab marker reworked**\n\n- **Improve**: the active tab is now marked by two accent bars (top and bottom) instead of a single bottom one, so it is much easier to spot at a glance\n- **Improve**: inactive tabs are no longer dimmed (opacity back to 1) — the previous 0.72 dim made their labels hard to read. The active tab now stands out purely by its own markers, not by fading the others, so every label in the tab bar stays legible\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.11...1.24.12"
+  },
+  {
+   "tag": "1.24.11",
+   "name": "1.24.11",
+   "publishedAt": "2026-10-09T21:59:18Z",
+   "prerelease": false,
+   "notes": "# 1.24.11\n\n## 中文\n\n**标签页强调样式修复**\n\n- **修复**：激活标签页的字体颜色此前时有时无——颜色只设在了标签外层，靠子元素继承，而主题（或 Obsidian 自身）一旦给标题文字单独设了颜色就会覆盖继承；现在直接给标题元素上色，任何主题下都稳定生效\n- **修复**：分栏（分屏）时每个窗格当前的标签都会被加上强调样式，看起来像同时有多个「激活页」；现在只有当前聚焦的那个窗格会有完整强调色，其余窗格保持普通外观\n- **改进**：未激活的标签淡化得更明显（不透明度 0.9 → 0.72），激活页更容易一眼分辨\n\n## English\n\n**Active-tab styling fixes**\n\n- **Fix**: the active tab's label colour only applied sometimes — it was set on the tab's outer element and inherited, so any theme (or Obsidian itself) that colours the label element directly overrode it. The label element is now coloured directly, so the accent holds under any theme\n- **Fix**: in a split view every pane's current tab got the accent, so it looked like several \"active\" tabs at once. Only the FOCUSED pane's active tab is accented now; the other panes keep their normal look\n- **Improve**: inactive tabs dim further (opacity 0.9 → 0.72), so the active one stands out at a glance\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.10...1.24.11"
+  },
+  {
+   "tag": "1.24.10",
+   "name": "1.24.10",
+   "publishedAt": "2026-10-08T05:58:07Z",
+   "prerelease": false,
+   "notes": "# 1.24.10\n\n## 中文\n\n**英文匹配修复 + 重载渲染修复**\n\n> 致歉：作者本人很少使用英文笔记，因此这个插件源自 virtual-linker 的英文单词匹配相关功能，长期以来一直没有经过充分验证。本次根据用户反馈（issue #20）修复了这些问题，对英文用户此前遇到的不便深表抱歉。\n\n- **修复**：「匹配单词开头 / 结尾」开关此前对英文不生效（关闭后前缀 / 后缀仍会匹配）；现在「任意部分 / 开头 / 结尾」三个开关按预期工作\n- **改进**：中文、日文假名、韩文谚文以及汉字扩展区等无空格文字始终按「子串」匹配，不再受英文词边界开关影响；设置说明已同步标注\n- **修复**：插件重载后，已打开的实时预览（Live Preview）笔记无需点击即可显示链接\n- **修复**：重载后链接「渲染出来又消失」的问题——索引重建的瞬间不再用空索引清空已有链接\n\n## English\n\n**English matching fixes + reload rendering fixes**\n\n> Apology: I rarely write English notes myself, so the English word-matching features inherited from virtual-linker had gone largely untested for a long time. This release fixes those issues (reported in issue #20). My apologies to English users for the inconvenience.\n\n- **Fix**: the \"Match the beginning / end of words\" toggles had no effect on English (prefixes / suffixes still matched after turning them off); the three toggles (\"any part / beginning / end\") now work as expected\n- **Improve**: unspaced scripts — Chinese, Hiragana/Katakana, Hangul and Han extensions — always match as substrings and are no longer affected by the English word-boundary toggles; the setting description now says so\n- **Fix**: after a plugin reload, open Live Preview notes show their links without needing a click\n- **Fix**: links no longer \"render then vanish\" after a reload — the moment the index is being rebuilt no longer wipes existing links with an empty index"
+  },
+  {
+   "tag": "1.24.9",
+   "name": "1.24.9",
+   "publishedAt": "2026-10-01T20:29:31Z",
+   "prerelease": false,
+   "notes": "# 1.24.9\n\n## 中文\n\n**冷启动与弹出窗口修复**\n\n- **修复**：冷启动时索引构建早于仓库文件列表，索引可能被判为\"就绪\"却一个文件都没索引，导致链接永久缺失；现在空构建不再标记就绪，并在布局就绪后自动全量重建\n- **修复**：启动或插件重载时，已打开的笔记不再需要点击才会显示链接——索引就绪后会主动刷新所有窗口（含弹出窗口）中打开的笔记\n- **修复**：备用显示样式 / 仅颜色显示的样式类现在应用到所有窗口，弹出窗口不再回退到阴影样式\n- **修复**：悬停预览读取的 data-href 现在包含 `#标题` 锚点，预览弹窗会滚动到并高亮对应标题，而不是停在笔记顶部\n\n## English\n\n**Cold-start & popout fixes**\n\n- **Fix**: on a cold start the index build could run before the vault listed its files and be marked ready with zero files indexed, leaving links missing forever; an empty build no longer marks the index ready, and a full rebuild now runs automatically once the layout is ready\n- **Fix**: notes that are already open at startup or after a plugin reload no longer need a click before links appear - every open note in every window (popouts included) is refreshed once the index is ready\n- **Fix**: the alternative / color-only display style classes are now applied to every window, so popouts no longer fall back to the shadow look\n- **Fix**: the data-href read by the hover preview now includes the `#heading` anchor, so the popover scrolls to and highlights the heading instead of opening at the top of the note\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.8...1.24.9"
+  },
+  {
+   "tag": "1.24.8",
+   "name": "1.24.8",
+   "publishedAt": "2026-10-01T19:31:01Z",
+   "prerelease": false,
+   "notes": "# 1.24.8\n\n## 中文\n\n**兼容与代码质量**\n\n- **修复**：定时器改用 `window.setTimeout`，保证弹出窗口（popout）中的悬停预览正常工作\n- **修复**：弃用的 `activeLeaf` 已替换为 `getMostRecentLeaf()`，Canvas 检测不再依赖已弃用 API\n- **修复**：文件排除检查改用 `instanceof TFile` 类型窄化，替代不安全的类型强转\n\n## English\n\n**Compatibility & code quality**\n\n- **Fix**: timers now use `window.setTimeout`, so hover previews keep working in popout windows\n- **Fix**: the deprecated `activeLeaf` is replaced with `getMostRecentLeaf()`, so Canvas detection no longer relies on the deprecated API\n- **Fix**: the file-exclusion check narrows the type with `instanceof TFile` instead of an unsafe cast\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.7...1.24.8"
+  },
+  {
+   "tag": "1.24.7",
+   "name": "1.24.7",
+   "publishedAt": "2026-10-01T19:23:17Z",
+   "prerelease": false,
+   "notes": "# 1.24.7\n\n## 中文\n\n**修复与优化**\n\n- **修复**：分屏视图下未激活的窗格现在按**自身的笔记**渲染；文件夹排除、按笔记关键词排除（frontmatter 启用标记与排除列表）以及自链接规则不再读取编辑器激活的笔记\n- **修复**：区分大小写的关键词不再产生模糊或词干链接——此前这两条路径会绕过大小写规则\n- **修复**：被删除或重命名的笔记不再残留在模糊索引中；视图关闭时各视图的监听已正确释放；在未激活窗格中固化链接现在编辑的是该窗格\n- **优化**：按笔记排除列表与文件元数据已缓存；保存笔记不再重建整个库索引；模糊匹配即时遵循词边界设置与模糊最小长度，无需重载\n\n## English\n\n**Fixes & performance**\n\n- **Fix**: in a split view the non-focused pane now renders against its **own note**; folder exclusions, per-note keyword exclusions (the frontmatter opt-in property and the frontmatter exclude list) and the self-link rule no longer read the focused note\n- **Fix**: case-sensitive keywords no longer receive fuzzy or stemmed links, which used to bypass the case rule\n- **Fix**: notes deleted or renamed no longer linger in the fuzzy index; per-view listeners are released on close; converting a link in an unfocused pane edits that pane\n- **Faster**: per-note exclusion lists and file metadata are cached, saving a note no longer rebuilds the whole vault index, and fuzzy matching now respects the word-boundary settings and the fuzzy minimum length without a reload\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.6...1.24.7"
+  },
+  {
+   "tag": "1.24.6",
+   "name": "1.24.6",
+   "publishedAt": "2026-10-01T15:25:10Z",
+   "prerelease": false,
+   "notes": "# 1.24.6\n\n## 中文\n\n**修复**\n\n- **修复**：按笔记排除关键词（frontmatter 启用标记 `fakelink-exclude`、frontmatter 排除列表 `fakelink-exclude-keywords`）现在读取**正在渲染的笔记**，而非编辑器激活的笔记。预览笔记 B 而激活笔记 A 时，此前会误用 A 的 frontmatter，导致 B 声明要排除的词仍被链接（或反过来误排除）。精确与模糊两条匹配路径均已修正\n- **清理**：移除 1.24.2 英文化遗留的两处「词义模糊」中文注释\n\n## English\n\n**Fix**\n\n- **Fix**: per-note keyword exclusions (the frontmatter opt-in property `fakelink-exclude` and the frontmatter exclude list `fakelink-exclude-keywords`) now read the note being **rendered** instead of the focused one. Previewing B while A was active previously consulted A's frontmatter, so words B opted out of still got linked (and vice versa). Fixed on both the exact and the fuzzy matching paths\n- **Cleanup**: removed two leftover Chinese glosses (\"词义模糊\") from 1.24.2's English pass\n\n\n\n\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.5...1.24.6"
+  },
+  {
+   "tag": "1.24.5",
+   "name": "1.24.5",
+   "publishedAt": "2026-10-01T08:04:16Z",
+   "prerelease": false,
+   "notes": "# 1.24.5\n\n## 中文\n\n**修复**\n\n- **修复**：更新说明（What's new）现在会根据应用语言显示中文，而非始终为英文\n\n## English\n\n**Fix**\n\n- **Fix**: the What's-new notes now display in the app language (Chinese under a Chinese UI) instead of always English\n\n\n\n\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.4...1.24.5"
+  },
+  {
+   "tag": "1.24.4",
+   "name": "1.24.4",
+   "publishedAt": "2026-10-01T07:58:11Z",
+   "prerelease": false,
+   "notes": "# 1.24.4\n\n## 中文\n\n**修复**\n\n- **修复**：更新说明（What's new）在应用语言为中文时现在会显示中文；1.24.3 中误显示为英文（新写的条目漏登记进翻译表）。本次仅修正本地化，功能修复（预览时标题链接丢失）已在 1.24.3 发布\n\n## English\n\n**Fix**\n\n- **Fix**: the What's-new notes now display in Chinese when the app language is Chinese; 1.24.3 showed them in English (the new entry was missing from the translation table). This release only fixes localization; the functional fix (heading links lost while previewing) shipped in 1.24.3"
+  },
+  {
+   "tag": "1.24.3",
+   "name": "1.24.3",
+   "publishedAt": "2026-10-01T07:49:53Z",
+   "prerelease": false,
+   "notes": "# 1.24.3\n\n## 中文\n\n**修复**\n\n- **修复**：当某个笔记正在预览、而另一个笔记处于激活状态时，被预览的笔记里指向激活笔记标题的链接会消失，并被显示为模糊匹配的颜色。原因是「标题不链接到自己的笔记」这条规则误用了编辑器里激活的笔记（activeFile），而非正在渲染的笔记（mappedFile）。现已让精确/模糊的判定依据改为「正在渲染的笔记」，覆盖编辑、阅读与批量转换三条渲染路径\n\n## English\n\n**Fix**\n\n- **Fix**: when a note was being previewed while a different note held focus, the previewed note's links pointing at the focused note's headings disappeared and were shown in the fuzzy-match colour. The \"a heading must not link to its own note\" rule wrongly used the editor's active file instead of the note actually being rendered; the exact/fuzzy decision now uses the rendered note, across the edit, reading and batch-convert paths"
+  },
+  {
+   "tag": "1.24.2",
+   "name": "1.24.2",
+   "publishedAt": "2026-09-30T18:38:04Z",
+   "prerelease": false,
+   "notes": "# 1.24.2\n\n## 中文\n\n**修复 + 全量代码英文化**\n\n- **修复**：正文里的词与**带编号的标题**匹配时（如正文写「核心公式」、标题是「1. 核心公式」），不再被错误地显示为模糊匹配的颜色 —— 编号只是标题的排版前缀，这样的匹配就是精确匹配，现在显示精确色。只要笔记库里有任何一个带编号标题，其剥离编号后的词就会被全局标为模糊色，连带影响所有该词的精确匹配；这一误标已移除\n- **i18n 补全**：批量转换对话框（单篇 / 多篇）里的所有提示文案原先硬编码为中文，现在全部接入 `t()` 翻译体系，跟随应用语言显示\n- **代码英文化**：全部源码注释由中文译为英文（约 130 处），并清掉了注释里冗余的中文词（如「词义模糊」——旁边本就有英文）；`src/contextMenu.ts` 的缩进从类方法风格修正为模块函数风格\n- 保留的中文：`helpers.ts` 翻译表（译文值）、中文停用词列表（算法数据）、演示中文匹配场景的示例词\n\n## English\n\n**Fix + full code de-sinicization**\n\n- **Fix**: a word in the body that matches a **numbered heading** (body says \"核心公式\", heading is \"1. 核心公式\") no longer shows the fuzzy-match colour — the number is just the heading's layout prefix, so this is an exact match and now paints as one. As soon as any numbered heading existed in the vault, its number-stripped keyword was globally flagged as derived, which recoloured every exact match of that word; that flagging is removed\n- **i18n completed**: every message in the batch-convert dialogs (single / multiple notes) was hardcoded Chinese; they now go through `t()` and follow the app language\n- **Code de-sinicized**: all source comments were translated from Chinese to English (~130 spots) and redundant Chinese words inside comments were dropped (e.g.「词义模糊」next to the English \"fuzzy\"); `src/contextMenu.ts` indentation corrected from class-method style to module-function style\n- Chinese kept on purpose: the `helpers.ts` translation table (translated values), the Chinese stop-word list (algorithm data), and example words demonstrating Chinese matching scenarios\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.1...1.24.2"
+  },
+  {
+   "tag": "1.24.1",
+   "name": "1.24.1",
+   "publishedAt": "2026-09-30T18:12:23Z",
+   "prerelease": false,
+   "notes": "# 1.24.1\n\n## 中文\n\n**死代码清理，功能完全不变**\n\n清掉 lint 报告里的未使用导入，以及两个早已没有调用者的函数。\n\n- 未使用的导入：\n  - `main.ts` —— `EditorPosition`、`TFolder`、`LinkerMetaInfoFetcher`、`convertVirtualLinkToReal`，\n    以及上一版把嵌入尺寸逻辑搬进 `src/embedReserve.ts` 后遗留的 6 个\n    （`clearContextLock`、`getHoveredHeadingId`、`headingElementByLine`、\n    `keepScrolledHeadingAligned`、`markSelfInflictedLayout`、`resolveHeadingTarget`）\n  - `linker/virtualLinkDom.ts` —— `IntervalTree`、`getLinkpath`、`MatchType`、`PrefixTree`、`t`\n  - `linker/virtualLinkMatch.ts` —— `App`、`Menu`、`convertVirtualLinkToReal`、\n    `clearContextLock`、`isInTableCellEditor`\n  - `src/contextMenu.ts` —— `Notice`、`TFile`、`LinkerPluginSettings`、`t`\n- 删除两个从未被调用的函数：`isInTableEnvironment`、`isPosWithinRange`（`src/contextMenu.ts`，共 42 行）\n- 修正一处注释错位：解释\"为什么用 `activeDocument.createElement` 而非 `createEl`\"的那段\n  说明原本写在 `virtualLinkDom.ts`，但那个文件并没有 `createElement` 调用（`VirtualMatch`\n  类搬走时代码走了、注释留下）。已移到真正使用它的 `virtualLinkMatch.ts`\n\n`virtualLinkMatch.ts` 里的 10 处 `activeDocument.createElement` **保留不变**：虚拟链接的\nwidget 必须分离构建后再交给 CodeMirror，`createEl` 会立即把它插入文档，且被某些插件\n（Media Extended）替换后会抛 `HierarchyRequestError`。理由已写在代码注释里。\n\n5 个文件，+31 / −70（净减 39 行）。编译、12 个单元测试与 lint 均通过。\n\n## English\n\n**Dead code cleanup, no behaviour changes**\n\nRemoved the unused imports flagged by the linter, plus two functions that had no\ncallers left.\n\n- Unused imports:\n  - `main.ts` — `EditorPosition`, `TFolder`, `LinkerMetaInfoFetcher`,\n    `convertVirtualLinkToReal`, and the 6 left behind when the embed-sizing code\n    moved into `src/embedReserve.ts` last release (`clearContextLock`,\n    `getHoveredHeadingId`, `headingElementByLine`, `keepScrolledHeadingAligned`,\n    `markSelfInflictedLayout`, `resolveHeadingTarget`)\n  - `linker/virtualLinkDom.ts` — `IntervalTree`, `getLinkpath`, `MatchType`,\n    `PrefixTree`, `t`\n  - `linker/virtualLinkMatch.ts` — `App`, `Menu`, `convertVirtualLinkToReal`,\n    `clearContextLock`, `isInTableCellEditor`\n  - `src/contextMenu.ts` — `Notice`, `TFile`, `LinkerPluginSettings`, `t`\n- Deleted two never-called functions: `isInTableEnvironment` and\n  `isPosWithinRange` (`src/contextMenu.ts`, 42 lines together)\n- Fixed a misplaced comment: the explanation of why `activeDocument.createElement`\n  is used instead of `createEl` sat in `virtualLinkDom.ts`, which has no\n  `createElement` call at all (the code moved out with the `VirtualMatch` class,\n  the comment stayed). It now lives in `virtualLinkMatch.ts`, which does use it\n\nThe 10 `activeDocument.createElement` calls in `virtualLinkMatch.ts` are\n**deliberately kept**: a virtual-link widget must be built detached and handed to\nCodeMirror afterwards, while `createEl` inserts it into the document immediately\nand throws `HierarchyRequestError` once a plugin such as Media Extended replaces\nthat helper. The reasoning is written into the code.\n\n5 files, +31 / −70 (39 lines fewer). Build, 12 unit tests and the linter all pass.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.24.0...1.24.1"
+  },
+  {
+   "tag": "1.24.0",
+   "name": "1.24.0",
+   "publishedAt": "2026-09-30T17:53:55Z",
+   "prerelease": false,
+   "notes": "# 1.24.0\n\n## 中文\n\n**内部整理收官：代码按模块重组，功能完全不变**\n\n这是连续五版内部整理的收尾版。`main.ts` 从 2237 行降到 1346 行，插件启动（`onload`）\n只剩一张 21 行的清单。\n\n- **没有任何行为变化** —— 代码只是换了位置和名字，执行顺序与整理前逐行一致\n- 抽出的独立模块：\n\n  | 模块 | 内容 |\n  |---|---|\n  | `src/lineJump.ts` | 行跳转（`obsidian://adv-uri` 处理） |\n  | `src/contextMenu.ts` | 右键菜单 |\n  | `src/embedReserve.ts` | 嵌入尺寸预留 / PDF 测量 / 图片尺寸 / 悬停预览对齐 |\n\n- 插件启动现在是这样：\n\n  ```\n  async onload() {\n      await this.loadSettings();\n\n      this.applyStartupAppearance();\n      this.registerWorkspaceEvents();\n      this.registerIndexWatchers();\n      this.registerLinkers();\n\n      this.registerIndentBackground();\n      this.registerCommentSpaceTrim();\n\n      this.addSettingTab(new LinkerSettingTab(this.app, this));\n\n      this.registerAdvUriLinkClicks();\n\n      registerEmbedReservation(this);\n\n      this.registerAdvUriProtocol();\n      this.registerContextMenus();\n      this.registerCommands();\n  }\n  ```\n\n- `src/embedReserve.ts` 里的四个反应器（PDF 裁剪页、图片、markdown 嵌入、悬停预览）\n  仍共用同一个 `MutationObserver` —— 拆成四个观察器会对全应用每一次 DOM 变化跑四个\n  回调 —— 因此作为整体保留，内部未改动\n- 每一版都通过编译、12 个单元测试与 lint 验证\n\n## English\n\n**Internal cleanup complete: reorganised into modules, no behaviour changes**\n\nThe closing release of five consecutive releases of internal cleanup.\n`main.ts` went from 2237 to 1346 lines, and plugin startup (`onload`) is now a\n21-line checklist.\n\n- **Nothing behaves differently** — the code only moved and was renamed; the\n  execution order is line-for-line what it was\n- Modules extracted:\n\n  | Module | Contents |\n  |---|---|\n  | `src/lineJump.ts` | line jumping (the `obsidian://adv-uri` handling) |\n  | `src/contextMenu.ts` | the right-click menu |\n  | `src/embedReserve.ts` | embed size reservation / PDF measurement / image sizing / hover-preview alignment |\n\n- Startup is now:\n\n  ```\n  async onload() {\n      await this.loadSettings();\n\n      this.applyStartupAppearance();\n      this.registerWorkspaceEvents();\n      this.registerIndexWatchers();\n      this.registerLinkers();\n\n      this.registerIndentBackground();\n      this.registerCommentSpaceTrim();\n\n      this.addSettingTab(new LinkerSettingTab(this.app, this));\n\n      this.registerAdvUriLinkClicks();\n\n      registerEmbedReservation(this);\n\n      this.registerAdvUriProtocol();\n      this.registerContextMenus();\n      this.registerCommands();\n  }\n  ```\n\n- The four reactions inside `src/embedReserve.ts` (PDF crops, images, markdown\n  embeds, hover previews) still share one `MutationObserver` — four would run\n  four callbacks for every DOM change anywhere in the app — so they stay one\n  unit, unchanged inside\n- Every release of this series was verified by the build, the 12 unit tests and\n  the linter\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.60...1.24.0"
+  },
+  {
+   "tag": "1.23.60",
+   "name": "1.23.60",
+   "publishedAt": "2026-09-30T17:47:00Z",
+   "prerelease": false,
+   "notes": "# 1.23.60\n\n## 中文\n\n**内部整理（收尾）：启动清单化，功能完全不变**\n\n承接四版内部整理，这次把插件启动（`onload`）彻底精简了。\n\n- **没有任何行为变化** —— 代码只是换了位置，执行顺序与之前逐行一致\n- `onload` 从最初的 1024 行降到最后 **21 行**，现在就是一张可读的启动清单：\n\n  ```\n  async onload() {\n      await this.loadSettings();\n\n      this.applyStartupAppearance();\n      this.registerWorkspaceEvents();\n      this.registerIndexWatchers();\n      this.registerLinkers();\n\n      this.registerIndentBackground();\n      this.registerCommentSpaceTrim();\n\n      this.addSettingTab(new LinkerSettingTab(this.app, this));\n\n      this.registerAdvUriLinkClicks();\n\n      this.registerEmbedReservation();\n\n      this.registerAdvUriProtocol();\n      this.registerContextMenus();\n      this.registerCommands();\n  }\n  ```\n\n- 嵌入尺寸预留 / PDF 测量 / 图片尺寸 / 悬停预览对齐这套逻辑（634 行）整体移入\n  `registerEmbedReservation()`。它们共用同一个 `MutationObserver` —— 拆成四个\n  观察器会对全应用每一次 DOM 变化跑四个回调 —— 因此作为一个整体保留，内部未改动\n- 仍然只是为了可维护性\n\n## English\n\n**Internal cleanup, finished: startup is a checklist, no behaviour changes**\n\nFollowing four releases of internal cleanup, the plugin startup (`onload`) was\nfinally slimmed down.\n\n- **Nothing behaves differently** — the code only moved; the execution order is\n  line-for-line what it was\n- `onload` went from 1024 lines to **21**: it is now a readable checklist:\n\n  ```\n  async onload() {\n      await this.loadSettings();\n\n      this.applyStartupAppearance();\n      this.registerWorkspaceEvents();\n      this.registerIndexWatchers();\n      this.registerLinkers();\n\n      this.registerIndentBackground();\n      this.registerCommentSpaceTrim();\n\n      this.addSettingTab(new LinkerSettingTab(this.app, this));\n\n      this.registerAdvUriLinkClicks();\n\n      this.registerEmbedReservation();\n\n      this.registerAdvUriProtocol();\n      this.registerContextMenus();\n      this.registerCommands();\n  }\n  ```\n\n- The embed size reservation / PDF measurement / image sizing / hover-preview\n  alignment machinery (634 lines) moved as one piece into\n  `registerEmbedReservation()`. Those reactions share a single `MutationObserver`\n  — four separate ones would run four callbacks for every DOM change anywhere in\n  the app — so they stay one unit, unchanged inside\n- Again: maintainability only\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.59...1.23.60"
+  },
+  {
+   "tag": "1.23.59",
+   "name": "1.23.59",
+   "publishedAt": "2026-09-30T17:39:55Z",
+   "prerelease": false,
+   "notes": "# 1.23.59\n\n## 中文\n\n**内部整理（续）：启动流程拆分，功能完全不变**\n\n承接前三版，这次把插件启动（`onload`）里堆在一起的代码拆成了若干**具名步骤**。\n\n- **没有任何行为变化** —— 启动时的注册顺序与拆分前逐行一致\n- `onload` 从 1024 行降到 655 行，现在开头就是一张可读的启动清单：\n\n  ```\n  await this.loadSettings();\n\n  this.applyStartupAppearance();\n  this.registerWorkspaceEvents();\n  this.registerIndexWatchers();\n  this.registerLinkers();\n\n  this.registerIndentBackground();\n  this.registerCommentSpaceTrim();\n  ...\n  ```\n\n- 抽出的方法：外观与颜色、workspace 事件、索引监听、linker 注册、Tab 缩进背景、\n  `%%` 注释去空格、adv-uri 链接点击、adv-uri 协议、菜单注册、命令注册\n- 仍然只是为了可维护性\n\n## English\n\n**Internal cleanup, continued: startup split into named steps, no behaviour changes**\n\nFollowing the previous releases, the code that had piled up inside the plugin\nstartup (`onload`) was split into a set of **named steps**.\n\n- **Nothing behaves differently** — the order of the registrations at startup is\n  line-for-line what it was\n- `onload` went from 1024 to 655 lines, and now opens with a readable checklist:\n\n  ```\n  await this.loadSettings();\n\n  this.applyStartupAppearance();\n  this.registerWorkspaceEvents();\n  this.registerIndexWatchers();\n  this.registerLinkers();\n\n  this.registerIndentBackground();\n  this.registerCommentSpaceTrim();\n  ...\n  ```\n\n- Extracted: appearance and colors, workspace events, index watchers, linker\n  registration, Tab-indent background, `%%` comment trimming, adv-uri link\n  clicks, adv-uri protocol, menu registration, command registration\n- Again: maintainability only\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.58...1.23.59"
+  },
+  {
+   "tag": "1.23.58",
+   "name": "1.23.58",
+   "publishedAt": "2026-09-30T17:29:03Z",
+   "prerelease": false,
+   "notes": "# 1.23.58\n\n## 中文\n\n**内部整理（续）：功能完全不变**\n\n承接前两版，这次把「右键菜单」从 `main.ts` 搬到了独立模块 `src/contextMenu.ts`。\n\n- **没有任何行为变化** —— 文件/文件夹、虚拟链接、编辑器里的右键菜单项和上一版完全一致\n- `main.ts` 从 2115 行降到 1859 行（本轮重构累计从 2237 降下来）\n- 仍然只是为了可维护性\n\n## English\n\n**Internal cleanup, continued: no behaviour changes**\n\nFollowing the previous releases, the right-click menu moved out of `main.ts` into its own module, `src/contextMenu.ts`.\n\n- **Nothing behaves differently** — the menu items for files/folders, virtual links and the editor are exactly as before\n- `main.ts` went from 2115 to 1859 lines (2237 at the start of this cleanup)\n- Again: maintainability only\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.57...1.23.58"
+  },
+  {
+   "tag": "1.23.57",
+   "name": "1.23.57",
+   "publishedAt": "2026-09-30T17:15:09Z",
+   "prerelease": false,
+   "notes": "# 1.23.57\n\n## 中文\n\n**内部整理（续）：功能完全不变**\n\n承接上一版的重构，这次把「行跳转」（`obsidian://adv-uri` 相关的处理）从 `main.ts` 搬到了独立模块 `src/lineJump.ts`。\n\n- **没有任何行为变化** —— 复制链接、点击跳转、行号自愈都和上一版一致\n- `main.ts` 从 2408 行降到 2115 行\n- 仍然只是为了可维护性，不是功能更新\n\n## English\n\n**Internal cleanup, continued: no behaviour changes**\n\nFollowing on from the previous release, line jumping (the `obsidian://adv-uri` handling) moved out of `main.ts` into its own module, `src/lineJump.ts`.\n\n- **Nothing behaves differently** — copying a link, jumping to a line and self-healing line numbers all work exactly as before\n- `main.ts` went from 2408 to 2115 lines\n- Again: maintainability only, not a feature change\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.56...1.23.57"
+  },
+  {
+   "tag": "1.23.56",
+   "name": "1.23.56",
+   "publishedAt": "2026-09-30T17:01:02Z",
+   "prerelease": false,
+   "notes": "# 1.23.56\n\n## 中文\n\n**内部整理：功能完全不变**\n\n把\"生成虚拟链接\"的那部分代码（原本 800 多行）从 `virtualLinkDom.ts` 拆到了独立模块 `virtualLinkMatch.ts`。\n\n- **没有任何行为变化** —— 链接怎么显示、怎么点击、怎么预览，都和上一版一模一样\n- 原文件从 1790 行降到 932 行\n- 这只是为了让代码更好维护，为后续继续拆分做准备\n\n如果你更新后感觉任何地方和以前不一样，请开 issue 告诉我 —— 这类改动理应无感，有异常就是我搬漏了。\n\n## English\n\n**Internal cleanup: no behaviour changes**\n\nThe code that builds virtual links (over 800 lines) moved out of `virtualLinkDom.ts` into its own module, `virtualLinkMatch.ts`.\n\n- **Nothing behaves differently** — how links are rendered, clicked and previewed is exactly as in the previous release\n- The original file went from 1790 to 932 lines\n- This is groundwork to keep the plugin maintainable\n\nIf anything feels different after updating, please open an issue — a change like this should be invisible, so anything you notice means I missed something during the move.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.55...1.23.56"
+  },
+  {
+   "tag": "1.23.55",
+   "name": "1.23.55",
+   "publishedAt": "2026-09-30T16:46:53Z",
+   "prerelease": false,
+   "notes": "# 1.23.55\n\n## 中文\n\n**修复：启动后第一次悬浮预览不会居中**\n\n插件的索引是分块异步构建的，大库在启动后一小段时间内索引还是空的。这时弹出的悬浮预览里内容尚未渲染，对齐逻辑找不到目标标题，于是静默放弃 —— 表现为\"第一次预览没居中，换一个链接或等一会儿就好了\"。现在对齐会先等索引构建完成再开始。\n\n**新增：新建 / 删除 / 重命名笔记后立即刷新索引**\n\n以前新建一篇笔记后，它要等\"切换文件\"或\"重启插件\"才会进入索引 —— 也就是说，新建的术语笔记在原文里不会立刻被链上。现在这三个操作会立刻触发索引刷新（约 1 秒后生效）。\n\n为了不影响性能，这里做了三点约束：\n\n- **不监听\"保存\"事件** —— 编辑时每隔几秒就保存一次，绑上去会导致频繁重建索引，大库会卡\n- **只认 Markdown 文件** —— 拖入图片、附件或新建文件夹不会触发重建\n- **800 毫秒防抖** —— 连续多个操作（比如一次拖入一批文件）合并成一次刷新\n\n## English\n\n**Fixed: the first hover preview after startup was left uncentred**\n\nThe index is built asynchronously in chunks, so for a short while after startup it is still empty. A hover preview opened during that window had no rendered content to align to, and the alignment silently gave up — which read as \"the first preview is not centred, later ones are\". It now waits for the index to finish building before it starts.\n\n**New: the index refreshes right after a note is created, deleted or renamed**\n\nPreviously a newly created note only entered the index once you switched notes or restarted — so a freshly created term was not linked in existing notes. These three operations now refresh the index immediately (visible after about a second).\n\nThree deliberate limits keep this cheap:\n\n- **The \"modify\" (save) event is NOT watched** — saving happens every few seconds while typing, and rebuilding on each one would stutter a large vault\n- **Markdown files only** — dropping in images, attachments or a folder does not trigger a rebuild\n- **800 ms debounce** — a burst of changes (e.g. a batch of dropped files) becomes a single refresh\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.54...1.23.55"
+  },
+  {
+   "tag": "1.23.54",
+   "name": "1.23.54",
+   "publishedAt": "2026-09-29T18:36:24Z",
+   "prerelease": false,
+   "notes": "# 1.23.54\n\n## 中文\n\n**修复：「更新了什么」提示窗口没有真正生效**\n\n上一版（1.23.53）新增了\"插件更新后弹出一个窗口，列出本版更新了什么\"的功能，但那段代码被放错了位置 —— 它落在右键菜单的处理函数里，只有右键时才会执行，所以实际使用中这个窗口不会弹出。本版把它移回插件启动流程，功能才真正生效。\n\n功能本身（上一版已加入、本版才正常工作）：\n\n- 每次更新后弹一次，列出本版更新要点\n- 底部按钮可跳转到该版本的完整更新说明\n- **只在版本变化时弹一次**，不会每次启动都打扰\n- **首次安装不弹**\n- 内容跟随界面语言（中文 / 英文）\n- 内容内置，**不联网**，离线可用\n\n## English\n\n**Fixed: the \"what is new\" dialog was never actually shown**\n\nThe previous release (1.23.53) added a dialog that lists what changed after an update, but the code landed inside a context-menu handler, so it only ran on right-click - in normal use the dialog never appeared. It now runs as part of plugin startup, and the feature finally works.\n\nThe feature itself (added last release, working from this one):\n\n- Shown once after each update, listing what changed\n- A button opens the full release notes for that version\n- **Shown once per update** - not on every startup\n- **Not shown on a fresh install**\n- Follows the UI language (Chinese / English)\n- The notes are built in, so it works **offline**\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.53...1.23.54"
+  },
+  {
+   "tag": "1.23.53",
+   "name": "1.23.53",
+   "publishedAt": "2026-09-29T18:07:17Z",
+   "prerelease": false,
+   "notes": "# 1.23.53\n\n## 中文\n\n**新增：更新后提示「更新了什么」**\n\n每次插件更新后，会弹出一个小窗口，列出本版的更新要点；底部有按钮可跳转到该版本的完整更新说明（GitHub release 页面）。\n\n设计上的几点考虑，避免变成打扰：\n\n- 只在**版本变化时弹一次**，不会每次启动都出现\n- **首次安装不弹**（新用户不需要看历史版本的说明）\n- 内容跟随界面语言，自动显示中文或英文\n- 内容内置在插件里，**不联网**，离线也能看到\n\n## English\n\n**New: a \"what is new\" dialog after an update**\n\nAfter each update, a small dialog lists what changed in the new version, with a button to the full release notes (the GitHub release page).\n\nA few deliberate choices, so this never becomes a nuisance:\n\n- Shown **once per update** — not on every startup\n- **Not shown on a fresh install** (a new user has no use for notes about past releases)\n- Follows the UI language (Chinese / English)\n- The notes are **built in**, so no network request is made and it works offline\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.52...1.23.53"
+  },
+  {
+   "tag": "1.23.52",
+   "name": "1.23.52",
+   "publishedAt": "2026-09-29T17:04:01Z",
+   "prerelease": false,
+   "notes": "# 1.23.52\n\n## 中文\n\n**新增：编辑中的表格单元格不显示虚拟链接**\n\n表格单元格进入编辑时，正在编辑的那一格不再渲染虚拟链接 —— 文字保持纯文本，光标可以正常定位、可以自由输入，退出编辑后链接自动恢复。这样在表格里输入时不会被链接打断，也不会因为点到链接而误跳转。\n\n开关位置：设置 → Exclusions →「编辑中的单元格不显示链接」，默认开启。\n\n**已知限制**：暂时做不到\"同行 / 同列 / 整张表格一起取消链接\"。Obsidian 的表格（以及 Canvas）是多模式渲染，走的不是普通文本渲染的逻辑，插件这一侧的开关清不掉表格里那份渲染 —— 本插件\"关闭虚拟链接\"的设置对表格无效，也是同一个原因。如果需要彻底关掉表格里的虚拟链接渲染，目前只能借助 QuickAdd 之类的第三方脚本。\n\n## English\n\n**New: no virtual links in the table cell being edited**\n\nWhen a table cell is opened for editing, that cell renders no virtual links: the text stays plain, the caret can be placed anywhere and typing works normally, and the links come back when you leave the cell. Editing inside a table is no longer interrupted — or mis-navigated — by a link sitting under the pointer.\n\nSetting: Exclusions -> \"No links in the cell being edited\". On by default.\n\n**Known limitation**: hiding the links of the whole row / column / table is not possible yet. Tables (and Canvas) are rendered by Obsidian through multiple modes rather than as plain text, so a plugin cannot remove that layer of rendering — the same reason this plugin's own \"disable virtual links\" setting does not clear the links inside a table. Turning virtual links off inside tables currently needs a third-party approach, such as a QuickAdd script.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.51...1.23.52"
+  },
+  {
+   "tag": "1.23.51",
+   "name": "1.23.51",
+   "publishedAt": "2026-09-28T10:17:43Z",
+   "prerelease": false,
+   "notes": "# 1.23.51\n\n## 中文\n\n**修复：跳转/预览到标题时，视图最后跑到错误的位置**\n\n本版集中修复了\"点击虚拟链接跳到标题后，画面先居中、最后却跑到另一个标题附近\"的问题，涉及三条路径：\n\n- **阅读模式**：点击链接时，插件内部有两条对齐逻辑同时启动、互相拉扯。其中一条并不知道目标是哪个标题，只能\"猜\"——于是把相邻的另一个标题移到了中间。现已让多余的那条让位，只保留知道确切标题的一条。\n- **编辑模式（实时预览）**：当标题行带有装饰（例如此前加过 Heading Decorator 的图标）时，按文本查找目标标题会失败，旧逻辑会退化为\"居中当前最靠顶的标题\"——那正是目标的邻居。现在这种情况不再猜测，并新增**按行号精确定位**：行号取自 Obsidian 的元数据缓存，与行上渲染了什么装饰完全无关，且会用该行的源码文本做二次校验，确保定位到的一定是目标标题。\n- **悬停预览**：同样接入了上述加固，并确保预览的对齐只作用于预览窗口自身，绝不会滚动主窗口。\n\n修复后的行为：跳转与预览都会落在**正确的标题**上并保持稳定；万一目标行暂时不在渲染范围内，则宁可不动作（保持 Obsidian 自己选定的位置），也不会再跳到别的标题。\n\n## English\n\n**Fixed: view ending up at the wrong heading after a jump or preview**\n\nThis release fixes the \"it centres first, then ends up next to a different heading\" behaviour on all three paths:\n\n- **Reading view**: two alignment routines used to run for the same click and fight each other. One of them had no idea which heading was linked and fell back to a guess, so it centred a *neighbouring* heading instead. The redundant one now stands down; only the routine that knows the exact heading remains.\n- **Editing view (Live Preview)**: once a heading row carries decorations (such as Heading Decorator icons), looking the target up by its text fails, and the old code degraded to \"centre whichever heading is nearest the top\" - i.e. a neighbour of the target. It no longer guesses, and the lookup now resolves the heading through its **line number** from Obsidian's metadata cache, which is unaffected by whatever is rendered on that row. The line's source text is cross-checked as well, so only the actual target can ever be centred.\n- **Hover preview**: the same hardening, and the preview now only ever scrolls its own pane - never the main window.\n\nAfter this update, jumps and previews land on the **correct heading** and stay there. If the target row is not rendered at the moment, the plugin deliberately does nothing (leaving Obsidian's own position) rather than moving to a different heading.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.50...1.23.51"
+  },
+  {
+   "tag": "1.23.50",
+   "name": "1.23.50",
+   "publishedAt": "2026-09-27T17:52:56Z",
+   "prerelease": false,
+   "notes": "# 1.23.50\n\n## 中文\n\n**应 Obsidian 官方审核要求，移除了对齐流程的调试日志**\n\n上一版内置了对齐过程的调试日志（默认静默，需在控制台手动开启）。Obsidian 插件发布的官方审核指南要求\"Avoid unnecessary logging to console\"（避免不必要的控制台日志），本版按要求将其移除。\n\n对齐功能本身没有任何变化。如需排查问题，完整日志代码保留在 GitHub 仓库的历史提交中，随时可以恢复。\n\n**关于近期更新频繁**\n\n最近版本更新集中在**中国时间的夜间**发布（深夜 API 调用费用更低），所以你可能一天内收到多个版本提示。都是小步更新，跳过中间版本直接升到最新也完全没问题。给大家带来频繁的更新提示，敬请谅解。\n\n## English\n\n**Removed the alignment trace logging, per the Obsidian review guidelines**\n\nThe previous release shipped a debug trace for the alignment flow (silent by default, opt-in from the console). The official Obsidian plugin review guidelines ask to \"Avoid unnecessary logging to console\", so it is removed in this release.\n\nThe alignment feature itself is unchanged. The full logging code stays in this repository's history and can be restored any time it is needed for diagnosis.\n\n**About the recent burst of releases**\n\nRecent updates have been landing during **nighttime in China** (API costs are cheaper overnight), so you may have seen several version prompts within a single day. They are all small steps; skipping straight to the latest version is always fine. Sorry for the noisy update feed, and thanks for bearing with it.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.49...1.23.50"
+  },
+  {
+   "tag": "1.23.49",
+   "name": "1.23.49",
+   "publishedAt": "2026-09-27T17:45:10Z",
+   "prerelease": false,
+   "notes": "# 1.23.49\n\n## 中文\n\n**「对齐标题」重做：覆盖跳转与悬浮预览，语义统一为\"让标题保持在中间\"**\n\n新设置「对齐标题（跳转与预览）」（默认关闭）同时覆盖两条路径：\n\n- **跳转**：把目标标题移到视口中间。之前这里是\"守住跳转落点\"，但虚拟链接使用的 `openLinkText` 落点是那一行本身（往往在顶部附近），守住的正是错误位置 —— 这就是\"跳转后标题顶置\"的原因。\n- **悬浮预览**：弹窗按\"链接\"所在位置打开，标题常常并不在中间，同样主动居中。之前这条路径还不在设置控制之内（关了设置预览行为也不变）。\n\n关闭该设置时，跳转与预览完全不干预 —— 与点击真实链接的表现一致。\n\n**对齐逻辑的修正**：\n\n- 容差从 6px 放宽到 24px：内容落定带来的 10px 级位移不再触发修正 —— 修正本身伴随一次滚动，比 10px 的偏移更扰人。\n- MathJax 排版期间视为\"仍在渲染\"（以公式容器数量变化为信号），不再在布局移动中出手。\n- 插件自己造成的布局变化（嵌入块高度的预留与释放）会被标记并跳过，不再被当作真实漂移去\"修正\"。\n- 写入自检只在页面静止时判定成败：公式排版期间\"没有改善\"只是布局又动了，之前被当作失败导致循环过早放弃 —— 这正是\"预览有时明显不居中\"的原因。\n- 基准（跳转落点）改为等页面静止后才记录：跳转分两步（装载文档 → 应用滚动），过早读取会拿到跳转中途的位置。\n- 修复：hover 一个不带标题的链接后，之前记录的标题 id 不再残留到下一个预览。\n\n**内置对齐调试日志**\n\n`window.__fakelinkDebug = true` 后，控制台会输出对齐流程的完整轨迹（是否找到标题、当前位置与目标、是否执行修正）。这次的问题就是靠它一次定位的，留着以便日后排查。\n\n## English\n\n**\"Align heading\" reworked: covers jump and hover preview, one goal - the heading stays centred**\n\nThe new setting \"Align heading (jump and preview)\" (off by default) covers both paths:\n\n- **Jump**: moves the target heading to the middle of the pane. It used to \"hold the landing spot\" - but the landing spot of `openLinkText` (what virtual links call) is the ROW itself, usually near the top, so holding it held the wrong place. That is why jumped-to headings ended up parked at the top.\n- **Hover preview**: a popover opens at the position of the LINK, so the heading is often nowhere near the middle - it is now centred outright. This path also was not covered by the setting at all (turning it off changed nothing on previews).\n\nWith the setting off, jumps and previews are left completely alone - matching what clicking a real link does.\n\n**Alignment fixes**:\n\n- Tolerance widened from 6px to 24px: a 10px drift from content settling no longer triggers a correction (which costs a scroll and is more distracting than the drift).\n- MathJax typesetting now counts as \"still rendering\" (signalled by the count of formula containers changing), so corrections no longer fire mid-layout.\n- Layout changes the plugin causes itself (reserving and releasing an embed's height) are now marked and skipped, instead of being treated as real drift to correct.\n- The write self-check only judges results while the page is holding still: during math typesetting \"no improvement\" just means the layout moved again, and counting those as failures made the loop give up early - which is how previews could end up visibly off-centre.\n- The jump baseline is recorded only after the surface settles: a jump is two steps (load the document, then apply the scroll), and reading in between captured a mid-jump position.\n- Fixed: hovering a link without a heading no longer leaves the previous heading id behind for the next preview.\n\n**Built-in alignment trace**\n\nSet `window.__fakelinkDebug = true` and the console shows the full alignment trail (heading found or not, current vs target position, whether a correction ran). This release's bug was located with exactly that, in one pass - it stays in for future diagnosis.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.48...1.23.49"
+  },
+  {
+   "tag": "1.23.48",
+   "name": "1.23.48",
+   "publishedAt": "2026-09-27T08:42:28Z",
+   "prerelease": false,
+   "notes": "# 1.23.48\n\n## 中文\n\n**内部清理：删除失去用途的常量**\n\n上一版把\"跳转后对齐\"改为基线防漂移语义后，`ALIGN_MIN_GAP`（以及只使用它的 `centeredOffset`）不再有任何调用方，本版将其移除，并更新了引用该常量名的历史注释。\n\n纯代码清理，功能与行为无任何变化。使用 1.23.47 的话无需特意升级。\n\n## English\n\n**Internal: removed a constant that lost its purpose**\n\nAfter 1.23.47 turned post-jump alignment into baseline drift protection, `ALIGN_MIN_GAP` (and `centeredOffset`, its only consumer) no longer had any caller. This release removes them and updates the historical comments that referenced the constant name.\n\nCode cleanup only. No functional change; nothing to upgrade for if 1.23.47 works for you.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.47...1.23.48"
+  },
+  {
+   "tag": "1.23.47",
+   "name": "1.23.47",
+   "publishedAt": "2026-09-27T08:12:13Z",
+   "prerelease": false,
+   "notes": "# 1.23.47\n\n## 中文\n\n**修复：Hover Editor 悬浮窗口会让精准匹配变成模糊匹配**\n\n悬浮窗口获得焦点后，`workspace` 的\"当前文件\"变成窗口里打开的那篇。主笔记渲染时若拿不到自己的文件映射，会回退用\"当前文件\"做排除 —— 于是窗口里那篇被当成\"自己\"排除掉，指向它的精准匹配消失，只剩模糊匹配。\n\n现在缺失映射时优先使用最后一个真实（非悬浮）视图的文件；连它也未知时不排除任何文件。\n\n**改动：跳转后标题对齐改为\"保持位置\"（防漂移）**\n\n跳转到标题后，Obsidian 本来就把标题放到了居中位置 —— 点击真实链接可以验证它放得又准又稳。旧实现对那个位置再做一次\"按插件自己的居中公式\"的修正，反而把正确的位置挤偏（在公式较多的笔记里尤其明显）。\n\n新行为：\n\n- 跳转后首次检查只**记录** Obsidian 放置的位置作为基准，绝不对它二次调整；\n- 之后仅当内容变化把标题推离基准时（PDF 嵌入、图片、整页公式在几秒后才渲染完成），才把标题放回基准位置；\n- 该功能默认关闭，新设置「跳转后保持标题位置」；「标题对齐观察窗」只在它打开时显示。\n\n**居中判定的完善**（仅开启上述开关时参与）：\n\n- MathJax 排版期间视为\"仍在渲染\"（以公式容器数量变化为信号），不再在布局移动时出手；\n- 连续两次写入没有让标题更接近目标就停止 —— 一个赢不了的循环不应该拉扯视图；\n- 移除了基于位置的 `scrollIntoView` 方案：实测（`scrollTop` 拦截）确认它才是\"居中后又被挤下去\"的来源 —— 它按估算的位置居中，而公式排版期间估算会偏出近千像素。\n\n## English\n\n**Fixed: Hover Editor focus turned exact matches into fuzzy ones**\n\nWhen a Hover Editor window takes focus, the workspace's \"current file\" becomes the note opened in it. If the main note's renderer could not resolve its own file mapping it fell back to that \"current file\", which excluded the hovered note as if it were self - so keywords pointing at it lost their exact match and fell back to fuzzy.\n\nA missing mapping now prefers the last real (non-floating) view's file, and excludes nothing when even that is unknown.\n\n**Changed: post-jump heading alignment is now \"hold the position\" (drift protection)**\n\nAfter a jump, Obsidian already puts the heading at the centred position - clicking a real link proves it lands exactly there. The old pass re-adjusted that position with the plugin's own idea of \"centred\", which dragged correctly-placed headings off (most visible in notes full of display math).\n\nNew behaviour:\n\n- The first check only RECORDS where the jump left the heading, as the baseline. It is never re-adjusted.\n- Afterwards, only when content changes push the heading away from that baseline (a PDF embed, an image, a page of display math finishing seconds later) is it put back.\n- Off by default, as the new setting \"Align heading after jump\"; the \"Heading align watch window\" slider only appears while it is on.\n\n**Alignment refinements** (only active with the switch above):\n\n- MathJax typesetting now counts as \"still rendering\" (signalled by the count of formula containers changing), so corrections no longer fire mid-layout;\n- Two writes in a row that do not move the heading closer stop the loop - a loop that cannot win must not tug at the view;\n- Removed the position-based `scrollIntoView` approach: a `scrollTop` hook on a math-heavy note showed it was the source of \"centred then pulled down\" - it centres a position, and while math re-typesets that position's on-screen estimate drifts by hundreds of pixels.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.46...1.23.47"
+  },
+  {
+   "tag": "1.23.46",
+   "name": "1.23.46",
+   "publishedAt": "2026-09-26T20:55:24Z",
+   "prerelease": false,
+   "notes": "# 1.23.46\n\n## 中文\n\n**Live Preview 打字更流畅**\n\n以前每按一次方向键、每移动一下光标，都会把可见区域的虚拟链接全部重算一遍 —— 长笔记上这是明显的掉帧来源。现在只有真正依赖光标位置的设置（「排除当前行的链接」、IME 相关）开启时，光标移动才会触发重建；否则只由文档变化、滚动、切换笔记触发。\n\n**读模式下「只链接一次」真正生效**\n\n读模式是把一篇笔记分成若干块分别渲染的，而每块都是独立实例，记录\"已经链过哪些笔记\"的集合每块都会清空。结果是「只链接一次」形同虚设：同一个目标在每个段落里都会被再链一次；前一块收集到的真实 `[[链接]]` 也会被后一块遗忘。\n\n现在这些集合按笔记共享（250 毫秒窗口）：同一次渲染的连续几块共享，间隔较久的重渲染则重新开始 —— 否则残留的\"已链接\"记录会让新链接永远不再出现。\n\n**词干还原修复：不再每跑一次就变短**\n\n`caresses` 的正确词干是 `caress`。旧实现先拼好新结尾、随后又按旧下标截断一次，把刚拼上的 `ss` 砍掉一个，于是结果是 `cares`，再跑一次又变 `care` —— 每处理一次就更短一点。`press`、`access`、`process` 这类以 `s` 结尾的词同样受影响（例如 `press` 被削成 `pres`）。\n\n现在按规则直接截断（`sses → ss`、`ies → i` 都是去掉末尾的 `es`），结果稳定不变。只影响开启了「词干还原匹配」且匹配到这类单词的用户，且是从错误结果改为正确结果。\n\n**新增单元测试**\n\n`npm test` 可运行，覆盖词干还原、`stripHeadingNumber`、`checkWordBoundary`。其中一条是防回归的：用章节号形状的对抗性输入断言耗时上限，防止把标题编号剥离改回那种会指数回溯、导致预览卡死的正则写法。\n\n另：删除了一个定义了却从未被调用的方法（`isFormattingChar`），并与读模式里一条已经过时的 TODO 注释做了澄清。\n\n## English\n\n**Smoother typing in Live Preview**\n\nMoving the caret used to rebuild every decoration in the visible range - a full rebuild per arrow key, and a real source of stutter on long notes. A caret move now triggers a rebuild only when a setting that depends on the caret position is on (\"exclude links in the current line\", or the IME workaround); otherwise rebuilds come from document changes, scrolling and switching notes.\n\n**\"Link only once\" now works in reading mode**\n\nReading mode renders a note as several blocks, each processed by its own instance, so the \"already linked\" bookkeeping was emptied for every block. \"Link only once\" therefore linked the same target again in each paragraph, and real `[[links]]` collected in an earlier block were forgotten by later ones.\n\nThose sets are now shared per note within a 250 ms window: consecutive blocks of one render share them, while a re-render much later starts fresh - otherwise a stale \"already linked\" entry would keep new links from ever appearing.\n\n**Stemming fix: the result no longer shrinks on every pass**\n\nThe correct stem of `caresses` is `caress`. The old code built the new ending and then sliced again using the stale index, cutting one of the two `s` characters it had just appended: the result was `cares`, and stemming it again gave `care` - a little shorter every time. Words ending in `s` were affected the same way (`press` was trimmed to `pres`).\n\nIt now truncates directly (`sses -> ss` and `ies -> i` both just drop the trailing `es`), so results are stable. Only users with stemming enabled and matching such words are affected, and they move from a wrong stem to the right one.\n\n**Unit tests added**\n\n`npm test` covers stemming, `stripHeadingNumber` and `checkWordBoundary`. One of them guards against a regression: it asserts a time limit for a heading-number-shaped input, so stripping heading numbers can never go back to the exponential-backtracking regexp that used to freeze the preview.\n\nAlso removed a method that was defined but never called (`isFormattingChar`), and clarified a TODO in reading mode that had already been implemented.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.45...1.23.46"
+  },
+  {
+   "tag": "1.23.45",
+   "name": "1.23.45",
+   "publishedAt": "2026-09-24T18:26:52Z",
+   "prerelease": false,
+   "notes": "# 1.23.45\n\n## 中文\n\n**内部清理：标注清楚遗留字段的角色**\n\n`backgroundTabs`（1.23.43 及更早版本的「标签页」开关）只作为迁移输入保留，用途是让老用户升级后外观保持不变。此前它带的是 `@deprecated` 标签，而那是给「对外 API 已废弃、不要再调用」用的 —— 与「迁移代码必须读它」自相矛盾，IDE 因此反复提示 `backgroundTabs is deprecated`。\n\n现在改成普通注释，明确写出：它是遗留字段，`loadSettings` 是唯一允许读取它的地方，并且等到没有用户再从 1.23.43 或更早版本升级时即可删除。\n\n纯注释调整，功能与行为没有任何变化。若使用 1.23.44，无需特意升级。\n\n## English\n\n**Internal: labelled the legacy field for what it actually is**\n\n`backgroundTabs` (the combined \"Tabs\" switch of 1.23.43 and earlier) survives only as migration input, so that users upgrading keep the appearance they chose. It carried a `@deprecated` tag, which means \"this API is going away, stop calling it\" — the opposite of what the migration code does, and IDEs kept flagging `backgroundTabs is deprecated` at the three reads.\n\nThe tag is replaced with a plain comment stating that it is a legacy field, that `loadSettings` is the single place allowed to read it, and that it can be dropped once nobody upgrades from 1.23.43 or earlier.\n\nComment-only change. No functional difference; nothing to upgrade for if 1.23.44 already works for you.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.44...1.23.45"
+  },
+  {
+   "tag": "1.23.44",
+   "name": "1.23.44",
+   "publishedAt": "2026-09-24T18:18:28Z",
+   "prerelease": false,
+   "notes": "# 1.23.44\n\n## 中文\n\n**背景设置拆分成可独立开关的项**\n\n原来「背景」是一个总开关，要么整套要、要么全部不要。现在拆成 6 项，可以只保留想要的效果：\n\n| 设置项 | 控制的内容 |\n|---|---|\n| 背景（总开关） | 关闭时下面全部失效 |\n| 整体底色 | 应用界面的极淡底色 |\n| 行与块底色 | 列表行、Tab 缩进行（含其上一行）、表格、调用块 |\n| 光标行 | 光标所在行的高亮与光标颜色 |\n| 标签页强调 | 激活标签页头部的强调样式 |\n| 失焦蒙版 | 窗口未聚焦时的压暗层 |\n\n两个强度滑块跟随后面的两个主项显示/隐藏。已经开启背景的用户升级后外观不变。\n\n**调用块底色扩展到所有类型**\n\n以前只有 `[!note]` 有底色，其它类型（tip / warning / quote 等）都没有 —— 现在全部生效。\n\n**标签页强调的优化**\n\n- 强调下划线由 `border-bottom` 改为 inset 阴影：原来每次切换标签都会把标题内容上下顶动 3px，现在没有任何布局开销。\n- 修复非活动面板里标签发灰的问题：容器层的 `opacity: 0.85` 与标签自身的 `0.9` 会叠乘成 0.77，双层变淡导致看不清；现在改用独立的面板底色。\n- `transition: all` 改为精确的属性列表，减少不必要的动画开销。\n- 激活标签加了顶部圆角，并尊重系统的「减弱动效」设置。\n\n**设置改动即时生效，无需重载**\n\n- 修复 body class 只写到设置面板所在窗口的问题：现在会同步到所有窗口（含弹出窗口），启动后新开的窗口也会自动补上。\n- 「标签页与失焦蒙版」合并项拆成两个独立开关后，旧配置里的 `backgroundTabs` 会自动迁移。\n- 修复更新回调未注销的泄漏：每个编辑器实例注册后从不注销，越用越卡，还会重绘已经销毁的视图。\n- 更新会合并：拖动滑块曾经每一步都触发一次「清索引 + 全量重绘」，现在一次连贯操作只跑一次。\n\n## English\n\n**The background look is now split into separate switches**\n\n\"Background\" used to be all-or-nothing. It is now six settings, so you can keep only the parts you want:\n\n| Setting | What it controls |\n|---|---|\n| Background (master) | Turns everything below off |\n| Overall tint | The very faint tint of the app surfaces |\n| Line and block tint | List lines, tab-indented lines (and the line above), tables, callouts |\n| Cursor line | Highlight and caret colour of the line the cursor is on |\n| Tab accent | Styling of the active tab header |\n| Unfocused mask | Dimming layer while the window is unfocused |\n\nThe two strength sliders follow their own part. Users who already had the look on keep exactly the same appearance after upgrading.\n\n**Callout tint now covers every callout type**\n\nOnly `[!note]` got the tint before; tip / warning / quote and friends were left out.\n\n**Polish for the tab accent**\n\n- The accent underline moved from a `border-bottom` to an inset shadow: the border was part of the box, so every tab switch nudged the label up and down by 3px.\n- Fixed labels looking washed out in inactive panes: the container opacity (0.85) stacked with the per-tab one (0.9) for an effective 0.77. Both now use proper surfaces instead.\n- `transition: all` narrowed down to the properties actually animated.\n- Added a top radius on the active tab and honoured \"reduce motion\".\n\n**Settings take effect without reloading the plugin**\n\n- Body classes were only written to the window hosting the settings tab; they now reach every window, including ones opened later.\n- The old combined \"Tabs\" switch was split in two; an existing `backgroundTabs` value is migrated automatically.\n- Fixed a leak: each editor registered an update callback and never unregistered it, so every settings change also repainted long-closed views.\n- Updates are coalesced: dragging a slider used to trigger a full rebuild per step, it now runs once per gesture.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.43...1.23.44"
+  },
+  {
+   "tag": "1.23.43",
+   "name": "1.23.43",
+   "publishedAt": "2026-09-22T16:37:44Z",
+   "prerelease": false,
+   "notes": "# 1.23.43\n\n## 中文\n\n**修复：清理一处冗余的类型断言**\n\n- `isLinkingDisabledInNote` 里把 `cache.frontmatter` 断言成 `Record<string, unknown> | undefined` 是多余的 —— 它并不改变表达式类型，TypeScript 会持续给出 \"assertion is unnecessary\" 警告。\n- 改为显式类型标注，顺带把 `any` 收窄为 `unknown`，后续取值不会再把 `any` 传播出去。\n- 纯代码清理，行为无任何变化。\n\n## English\n\n**Fixed: removed a redundant type assertion**\n\n- In `isLinkingDisabledInNote`, asserting `cache.frontmatter` to `Record<string, unknown> | undefined` was unnecessary (it does not change the type of the expression) and kept raising an \"assertion is unnecessary\" warning.\n- Replaced with an explicit type annotation, which also narrows `any` to `unknown` so it no longer propagates.\n- Code cleanup only; no behaviour change.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.42...1.23.43"
+  },
+  {
+   "tag": "1.23.42",
+   "name": "1.23.42",
+   "publishedAt": "2026-09-22T16:23:20Z",
+   "prerelease": false,
+   "notes": "# 1.23.42\n\n## 中文\n\n**新增：单篇笔记可关闭自身内部的虚拟链接（源侧禁用）**\n\n- 新设置「单篇禁用虚拟链接」，位于 **Files** 分组（在「排除生成虚拟链接的目录」正下方，两者都是源侧排除）。可选择一种方式：\n  - **按标签**（默认）：笔记带 `linker-ignore` 标签即生效 —— 可写在 frontmatter（`tags: [linker-ignore]`）或正文任意处（`#linker-ignore`），也支持层级标签；\n  - **按 Frontmatter 属性**：frontmatter 写 `linker-ignore: true` 即生效；\n  - **关闭**：不启用该功能。\n- 两种方式的名字都可在设置里自定义；因为同一时间只生效一种，默认值统一为 `linker-ignore`，与 `linker-exclude`、`linker-ignore-case`、`linker-match-case` 的前缀保持一致。\n- 属性判定做了宽松处理：`true`、`\"true\"`（Obsidian 属性面板按「文本」类型存储时写成的字符串）、`True` 都算开启。\n- 标签判定同时检查正文的 `#tag` 与 frontmatter 的 `tags`，避免不同 Obsidian 版本对二者归并方式不一致导致漏判。\n- 说明：这与已有的 `linker-exclude` 方向相反 —— 后者是\"让这篇笔记**不被别处链接到**\"（目标侧），本次新增的是\"这篇笔记**自己内部不生成任何虚拟链接**\"（源侧）。\n\n## English\n\n**New: a single note can switch off virtual links inside itself (source-side opt-out)**\n\n- New setting \"Single-note opt-out\", placed in the **Files** group right under \"Excluded directories for generating virtual links\" (both are source-side exclusions). Pick one method:\n  - **By tag** (default): a note carrying the `linker-ignore` tag renders no virtual links — put it in the frontmatter (`tags: [linker-ignore]`) or anywhere in the body (`#linker-ignore`); nested tags are supported;\n  - **By frontmatter property**: `linker-ignore: true` in the frontmatter;\n  - **Off**: the feature is disabled.\n- Both names are configurable; since only one method is active at a time, both default to `linker-ignore`, matching the existing `linker-` prefix family (`linker-exclude`, `linker-ignore-case`, `linker-match-case`).\n- The property check is lenient: `true`, `\"true\"` (what Obsidian's Properties panel writes for a text-typed property) and `True` all count as enabled.\n- The tag check looks at both in-body `#tags` and frontmatter `tags`, since Obsidian versions differ in whether they merge the latter into the tag cache.\n- Note this is the opposite of `linker-exclude`, which stops a note from being linked **from elsewhere** (target-side); this one stops the note from generating any virtual links **inside itself** (source-side).\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.41...1.23.42"
+  },
+  {
+   "tag": "1.23.41",
+   "name": "1.23.41",
+   "publishedAt": "2026-09-22T08:29:19Z",
+   "prerelease": false,
+   "notes": "# 1.23.41\n\n## 中文\n\n**多指向虚拟链接（`[1|2|3]`）排序重做，越相关越靠前**\n\n- 排序分四层：\n  1. **正文里已经提到过它** —— 前面已有一条指向它的链接（精准**或模糊**匹配都算），或它的文件名 / 别名在文中出现过 —— **直接排到最前**，压过下面的档位；\n  2. **档位**：文件名精准 > 文件名包含 > 别名 > 标题原文等于关键词 > 标题去掉章节号后相等 > 标题仅包含；\n  3. **上下文距离**：同一档位内，正文里提到它的位置离关键词越近越靠前（判断范围从\"当前段落\"扩大到**整篇**）；\n  4. **时间兜底**：最后修改时间越新越靠前（新建笔记的 mtime 就是 ctime）。\n- 修复：标题**原文**等于关键词的笔记，可能排在\"标题只是包含关键词\"的笔记后面。\n- 修复：文件名**正好等于关键词**、但同时带标题匹配的笔记，被当成标题匹配排到了最后。\n- 修复：同一组候选在渲染前互相把对方记成\"已链接\"，导致相关性加权失效（快照顺序）。\n- 说明：重命名不会更新文件的 ctime / mtime，因此\"改过文件名\"无法被判定为\"更新\"。\n\n## English\n\n**Multi-target link ranking (`[1|2|3]`) reworked — most relevant first**\n\n- Four ranking layers:\n  1. **Already mentioned earlier in the note** — an existing link to it (exact **or fuzzy**) or its file name / alias appearing in the text — ranked **first, above the tiers below**;\n  2. **Tier**: exact file name > partial file name > alias > heading equals the keyword > heading equals it after stripping the section number > heading merely contains it;\n  3. **Context distance**: within a tier, the closer the mention sits to the keyword, the earlier (scope widened from the current paragraph to **the whole note**);\n  4. **Recency fallback**: most recently modified first (a new note's mtime equals its ctime).\n- Fixed: a note whose heading **is** the keyword could rank after one whose heading merely contains it.\n- Fixed: a note whose file name **equals** the keyword, but which also has a heading match, was ranked as a heading match and pushed last.\n- Fixed: candidates marking each other as \"already linked\" before rendering, which disabled the relevance boost (snapshot order).\n- Note: renaming does not update ctime / mtime, so a renamed note cannot be treated as \"newer\".\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.40...1.23.41"
+  },
+  {
+   "tag": "1.23.40",
+   "name": "1.23.40",
+   "publishedAt": "2026-09-22T05:08:14Z",
+   "prerelease": false,
+   "notes": "# 1.23.40\n\n## 中文\n\n**代码审核修复**\n- 改用 `window.requestAnimationFrame()`，提升弹出窗口（popout window）兼容性。\n- 移除未使用的路径工具函数（`main.ts` 里的 `dirname` / `basename` / `relative`）与两处多余的类型断言。\n- 补充注释说明：虚拟链接元素按设计使用原生 `createElement` 创建（必须保持 detached，交由 CodeMirror 插入），以兼容会替换 `createEl` helper 的插件。\n- 补充注释说明剪贴板用途：仅用于用户主动触发的「复制行链接」命令（只写不读）。\n\n## English\n\n**Review fixes**\n- Use `window.requestAnimationFrame()` for popout-window compatibility.\n- Removed unused path helpers (`dirname` / `basename` / `relative` in `main.ts`) and two redundant type assertions.\n- Documented why virtual-link elements are built with the native `createElement`: they must stay detached until CodeMirror inserts them, which also avoids conflicts with plugins that replace the `createEl` helper.\n- Documented the clipboard use: it is limited to the user-invoked \"copy line link\" command (write-only).\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.39...1.23.40"
+  },
+  {
+   "tag": "1.23.39",
+   "name": "1.23.39",
+   "publishedAt": "2026-09-22T04:58:55Z",
+   "prerelease": false,
+   "notes": "# 1.23.39\n\n## 中文\n\n**标题跳转与预览居中**\n- 重写居中定位：改用元素自身的 DOM 实测坐标，修复一级标题、媒体笔记（多行属性）、属性折叠等场景下跳转/预览后标题不居中的问题。\n- 预览弹窗改用 hover 时记录的标题 id 精确定位，不再按「视口顶部」猜——修复弹窗居中到目标上方小标题（如「5五,治疗操作」）的问题。\n- 支持带章节号的标题匹配（链接里的「（六）牙痛」能对上渲染出的「牙痛」）。\n- Obsidian 核心预览（纯 HTML 弹窗）现在也参与居中。\n- 修复预览弹窗里标题反复滚动的问题（同一编辑器只保留一个居中循环）。\n- 居中拉正速度从约 6 秒缩短到约 1.5 秒。\n\n**右键菜单**\n- 修复：点进表格单元格后，「转真实链接」总指向第一个文件；现在按右键命中的编号转对应文件。\n- 修复：多引用编号列表 `[1|2|3]` 在菜单关闭后一直不收起（补齐锁定清理）。\n- 菜单打开期间列表保持展开，菜单关闭才收起（去掉固定 10 秒的强制收起）。\n\n**转真实链接**\n- 修复：多个表格含同名文本时（如两个表格都有「莱布尼茨判别法」），转换会定位到第一个表格；改用表头签名 + 逐块校验定位。\n\n## English\n\n**Heading jump / preview centring**\n- Rewrote the centring logic to measure the element itself (DOM rect) - fixes headings not being centred after a jump or in a preview for h1 titles, media-heavy notes (multi-line properties) and collapsed properties.\n- A preview popover now locates its target by the heading id recorded on hover instead of guessing \"the heading at the top\" - fixes the popover centring a neighbouring sub-heading above the target.\n- Heading matching now tolerates a chapter-number prefix (\"（六）牙痛\" in the link vs. \"牙痛\" as rendered).\n- Obsidian's core Page Preview (plain-HTML popover) is now aligned too.\n- Fixed repeated scrolling inside a preview (only one centring loop per editor now).\n- Centring now lands in about 1.5s instead of about 6s.\n\n**Context menu**\n- Fixed: inside a table cell, \"Convert to real link\" always targeted the first file; it now targets the file of the clicked number.\n- Fixed: the `[1|2|3]` list stayed open after the menu closed (lock cleanup).\n- The list now stays open while the menu is open and collapses when it closes (no more fixed 10s timeout).\n\n**Convert to real link**\n- Fixed: with identical text in several tables, conversion landed in the first table; positioning now uses a header signature plus per-block verification.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.38...1.23.39"
+  },
+  {
+   "tag": "1.23.38",
+   "name": "1.23.38",
+   "publishedAt": "2026-09-21T20:54:37Z",
+   "prerelease": false,
+   "notes": "# 1.23.38\n\n## 中文\n\n**重构**\n- 设置面板整体抽取到独立文件 `src/settingsTab.ts`，`main.ts` 精简约 700 行（纯移动，无行为变化）。\n\n**表格支持优化**\n- 修复：加载插件后，渲染表格里的虚拟链接不出现（需删一个字才触发）的问题。\n- 修复：表格高亮（`==高亮==`）里的虚拟链接底色叠加变深、颜色不一致的问题。\n- 修复：表格里的虚拟链接「转真实链接」定位错误（点进单元格时报错、转错位置、被 `|` 拆列）的问题。\n- 重写表格转换定位：删除约 450 行旧的 `handleTableCellConversion`，改用简洁的 DOM 行列定位，表格内外共用同一条转换路径。\n- 表格表头里的虚拟链接保持加粗样式。\n\n## English\n\n**Refactor**\n- The settings panel was extracted into its own file `src/settingsTab.ts`, slimming `main.ts` by ~700 lines (pure move, no behavior change).\n\n**Table support**\n- Fixed: virtual links in rendered tables did not appear after loading (required deleting a character first).\n- Fixed: virtual links inside table highlights (`==highlight==`) stacked a darker, inconsistent background.\n- Fixed: \"Convert to real link\" in tables landed in the wrong place (error while editing a cell / wrong position / broken by the `|` separator).\n- Rewrote table conversion positioning: removed ~450 lines of the old `handleTableCellConversion`, replaced by concise DOM row/column positioning shared across contexts.\n- Table header virtual links keep their bold styling.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.37...1.23.38"
+  },
+  {
+   "tag": "1.23.37",
+   "name": "1.23.37",
+   "publishedAt": "2026-09-21T18:11:52Z",
+   "prerelease": false,
+   "notes": "# 1.23.37\n\n## 中文\n\n**性能修复（超大库）**\n- 首次建索引与增量重建改为分片执行：每索引 256 个文件就让出一次主线程，避免在超大库里启用插件时界面卡死 / 黑屏。\n\n**新增（设置 → 外观 → 背景，打开「背景」后可见）**\n- 「背景着色强度」滑块：调整列表 / 缩进 / 表格 / 调用块那一层淡蓝底色的透明度（范围 0–60，默认 10）。\n- 「光标行强度」滑块：调整光标所在行暖橙色高亮的透明度（范围 0–100，默认 35）。\n\n**移除**\n- 设置页里的两个「复制」按钮：「Copy Quick Add script」与「Copy EasyTyping template」，连同相关模板与翻译一并移除。\n\n## English\n\n**Performance fix (very large vaults)**\n- The initial index build (and incremental rebuilds) now yield to the UI every 256 files, so enabling the plugin in a very large vault no longer freezes the app.\n\n**New (Settings → Appearance → Background, shown once \"Background\" is on)**\n- \"Background tint strength\" slider: controls the opacity of the light blue tint on list / indented / table / callout lines (0–60, default 10).\n- \"Cursor line strength\" slider: controls the opacity of the warm orange highlight on the line the cursor is on (0–100, default 35).\n\n**Removed**\n- The two \"Copy\" buttons in the settings (\"Copy Quick Add script\" and \"Copy EasyTyping template\"), along with their templates and translations.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.36...1.23.37"
+  },
+  {
+   "tag": "1.23.36",
+   "name": "1.23.36",
+   "publishedAt": "2026-09-21T17:52:48Z",
+   "prerelease": false,
+   "notes": "# 1.23.36\n\n## 中文\n\n- **修复：悬停虚拟链接时，预览弹窗过一会儿会自己关闭，有时还伴随页面向上滚动一下。** 根因：预览弹窗一出现，插件就启动一个约 12 秒的「标题对齐观察器」，不断向弹窗内写滚动位置 —— 对 Obsidian 自带的核心「页面预览」弹窗来说，这个持续滚动会把它顶关，并带出页面一跳。现在这个对齐观察器**只对 Hover Editor（含真实编辑器的弹窗）生效**；核心预览弹窗交给 Obsidian 自己定位，不再被插件干扰。\n- **改进：多目标虚拟链接**（悬停出现 `1|2|3` 的那种）加了约 0.4 秒的收起宽限，把鼠标从链接文字移到编号上时不再容易「丢失」。\n- **说明**：作者此前一直与 Hover Editor 插件配合使用 —— Hover Editor 是「钉住」的独立窗口、不会自己关闭，因此这个 bug 一直没有被发现。感谢反馈。\n\n## English\n\n- **Fix: a hovered virtual link's preview popover used to close on its own after a moment, sometimes with the page scrolling up once.** Root cause: as soon as the popover opened, the plugin started a ~12-second \"heading alignment watcher\" that kept writing scroll positions into the popover. For Obsidian's own core Page Preview popover, that continuous scrolling is what closed it (and made the page jump). The watcher now runs **only for Hover Editor** (popovers that host a real editor); the core preview popover is left to Obsidian and is no longer disturbed.\n- **Improved: multi-target virtual links** (the ones showing `1|2|3` on hover) got a ~0.4s grace before their targets collapse, so moving the pointer from the link text onto the numbers no longer drops them.\n- **Note**: the author had always used the plugin together with Hover Editor, which is a pinned window that never closes on its own - that is why this bug went unnoticed. Thanks for the report.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.35...1.23.36"
+  },
+  {
+   "tag": "1.23.35",
+   "name": "1.23.35",
+   "publishedAt": "2026-09-20T08:50:48Z",
+   "prerelease": false,
+   "notes": "# 1.23.35\n\n## 中文\n\n- **修复：靠\"归一化\"才能相等的匹配，不再显示成精准匹配，改为显示模糊匹配的颜色。**\n  - 背景：词义模糊匹配会先把关键词归一化再比对 —— 中文会去掉「的 / 了 / 在 / 不 …」这类虚词（`不均衡性` → `均衡性`），英文会做词干还原；标题开头的编号（`5.不均衡性` 里的 `5.`）同样会被忽略。\n  - 问题：归一化后的关键词以前被**当作正式关键词放进了\"精准匹配\"索引**，所以打 `均衡性` 命中的是\"精准匹配\"、显示精准色 —— 明明不是原文，看起来却像逐字命中。\n  - 现在：这类命中一律按**模糊匹配**归类，显示模糊匹配的颜色。\n  - **匹配结果完全没变**：还是同样的链接、同样的目标、同样的位置，只有颜色 / 归类不同。\n  - 编辑器与阅读模式都覆盖。\n- **标题符号白名单（`Heading symbol whitelist`）不算归一化**：它列的是你**主动要求忽略**的装饰符号（例如 🔥 这类标记），所以标题里带不带这个符号，都算**精准匹配**。\n- 只有这两种情况算模糊：**去掉标题编号**、**去掉虚词 / 词干还原**。\n\n## English\n\n- **Fix: matches that only line up after normalisation now show the fuzzy colour instead of the exact-match colour.**\n  - Background: fuzzy (词义模糊) matching normalises keywords before comparing them - Chinese function words are stripped (`不均衡性` → `均衡性`) and English words are stemmed; a heading's leading number (the `5.` in `5.不均衡性`) is ignored as well.\n  - The problem: those normalised keywords used to be **inserted into the exact-match index as ordinary keywords**, so typing `均衡性` produced what looked like a verbatim exact hit and got the exact-match colour.\n  - Now such hits are classified as **fuzzy** and tinted with the fuzzy colour.\n  - **What matches does not change at all** - same links, same targets, same positions; only the classification / colour differs.\n  - Applies to the editor and to the reading view.\n- **The heading symbol whitelist is not treated as normalisation**: it lists decorations you explicitly asked the plugin to ignore (e.g. a 🔥 style marking), so a heading matches exactly whether or not the symbol is written.\n- Only two cases count as fuzzy: **a stripped heading number**, and **stripped function words / stemming**.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.34...1.23.35"
+  },
+  {
+   "tag": "1.23.34",
+   "name": "1.23.34",
+   "publishedAt": "2026-09-20T04:31:08Z",
+   "prerelease": false,
+   "notes": "# 1.23.34\n\n## 中文\n\n- **修复：插件刚加载（或重载）后，`==高亮==` 里的虚拟链接会丢掉高亮底色，点一下才恢复正常。** 原因：一个链接是否处于「高亮 / 加粗 / 斜体 / 删除线 / 注释 / 标题」之中，是**从 Markdown 语法树读出来的**，而语法树是**异步解析**的 —— 插件加载的那一刻树还是空的，于是第一批链接没被标上对应的格式类，只有你点一下（光标移动）才触发重建补上。现在只要语法树发生变化（也就是解析完成）插件就会自己重建一次，**不需要再点**。同一处修复也覆盖了另外几种格式（加粗 / 斜体 / 删除线 / 注释 / 标题）在加载瞬间的同类漏标。\n- **修复（社区插件审核）：样式表里删掉了全部 11 处 `!important` 和那 1 处 `:has` 选择器。** 整体底色改为依靠 CSS 变量 + 更高的选择器特异性生效；「缩进行的上一行」从 CSS 的兄弟选择器挪进了编辑器的装饰器（由插件打类名）。这两条正是审核会报的告警，本版按建议改掉。**副作用提示**：如果某个主题把自己的背景或表格样式写死并带 `!important`，那一项可能会被主题盖过去（默认主题与大多数主题不受影响）。\n- **变更（仅影响「背景」设置）：判定为「缩进行」的条件放宽为 —— 行首是 Tab，或者 2 个以上空格。** 以前只认列表续行 / 嵌套项（靠 Obsidian 的内部类名），所以纯空格缩进的段落和它上面那一行不会着色；现在都能识别，并且不再依赖那些内部类名。\n\n## English\n\n- **Fix: right after the plugin loaded (or was reloaded), a virtual link inside `==highlight==` lost its highlight background until you clicked somewhere.** Whether a link sits inside highlight / bold / italic / strikethrough / comment / heading is read from the Markdown syntax tree, which parses **asynchronously** - the first batch of decorations was built while that tree was still empty, so those links were drawn without the matching format class, and only a click (a cursor move) forced a rebuild. The linker now rebuilds by itself whenever the syntax tree changes, so **no click is needed**. The same fix covers the other formats (bold / italic / strikethrough / comment / heading) at load time.\n- **Fix (community plugin review): all 11 `!important` declarations and the single `:has` selector were removed from the stylesheet.** The background tint is now applied through CSS variables and higher selector specificity, and \"the line above an indented line\" moved out of a CSS sibling selector into the plugin's editor decoration. **Note**: if a theme hard-codes its own background or table styles with `!important`, that particular part may now be overridden by the theme (default and most themes are unaffected).\n- **Changed (Background setting only): a line counts as \"indented\" when it starts with a Tab, or with two or more spaces.** Previously only list continuation / nested lines were recognised (through Obsidian's internal class names), so space-indented paragraphs and the line above them were not tinted; now they are, without relying on those internal classes.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.33...1.23.34"
+  },
+  {
+   "tag": "1.23.33",
+   "name": "1.23.33",
+   "publishedAt": "2026-09-20T04:00:55Z",
+   "prerelease": false,
+   "notes": "# 1.23.33\n\n## 中文\n\n- **新增：设置 → 外观 → 「背景」（默认关闭）。** 一个开关控制一整套可选的阅读外观，配色沿用自定义 CSS 片段的常见做法，打开即生效、关掉即恢复原样：\n  - 很淡的整体底色（默认 `#f0f8ff`，并同步主题的 `--background-*` 变量）；\n  - **列表行**、**以 Tab 缩进的行（连同它上面的一行）**、**表格**、**调用块** 都得到淡蓝色背景（`rgba(135, 206, 235, 0.1)`）；\n  - 光标所在行暖橙色高亮（`rgba(255, 220, 180, 0.35)`）+ 深棕色光标（`#8B4513`）；\n  - 激活标签页带强调条与渐变底，非激活标签页/面板只**轻微**变暗（`0.9 / 0.85`）；\n  - 窗口**失焦**时工作区蒙一层很轻的暗色（`rgba(0, 0, 0, 0.25)`，不再像原来那样 70% 黑）。\n- **Tab 缩进行只能由插件来做**：Obsidian 里这类行不带任何类名，纯 CSS 片段选不到；现在由插件用编辑器装饰器标记后再着色 —— 这是以前用 CSS 做不到的部分。\n- **深色主题另有一套配色**（深底 + 亮蓝行底 + 亮橙光标行 + 深色蒙版），切换主题无需任何手动调整。\n- **阅读模式同样生效**：列表、表格、调用块都会着色（阅读模式里的 Tab 缩进在渲染时已被折成空格、信息丢失，因此那里无法识别，这一点和 CSS 片段时代一致）。\n- 所有颜色都是 CSS 变量（`--fakelink-bg`、`--fakelink-line-bg`、`--fakelink-cursor-line-bg`、`--fakelink-caret`、`--fakelink-tab-accent`、`--fakelink-tab-bg`、`--fakelink-tab-pane`、`--fakelink-unfocused-mask`），可用片段覆盖微调。\n- 不开这个开关时，插件行为与 1.23.32 完全一致。\n\n## English\n\n- **New: Settings - Appearance - \"Background\" (off by default).** One switch for a complete optional reading look, matching what custom CSS snippets usually do - it applies instantly and reverts completely when turned off:\n  - a very faint overall tint (default `#f0f8ff`, also mapped onto the theme's `--background-*` variables);\n  - a light blue background on **list lines**, on **lines indented with a Tab (together with the line above them)**, on **tables** and on **callouts** (`rgba(135, 206, 235, 0.1)`);\n  - a warm orange highlight on the cursor line (`rgba(255, 220, 180, 0.35)`) with a dark brown caret (`#8B4513`);\n  - the active tab header gets an accent bar and a gradient, while inactive tabs/panes are only **gently** dimmed (`0.9 / 0.85`);\n  - while the window is **unfocused**, a very light mask covers the workspace (`rgba(0, 0, 0, 0.25)` instead of the 70% black a snippet would use).\n- **Tab-indented lines need the plugin**: Obsidian gives those lines no class at all, so a CSS snippet cannot select them; the plugin now marks them with an editor decoration and styles them. That part was simply not possible with CSS.\n- **Dark themes get their own palette** (dark base, brighter blue line tint, orange cursor line, darker mask), so switching theme needs no manual tuning.\n- **The reading view is covered too**: lists, tables and callouts are tinted. (Tab indentation is collapsed to spaces before it reaches the reading view, so it cannot be detected there - same limitation as with a CSS snippet.)\n- Every colour is a CSS variable (`--fakelink-bg`, `--fakelink-line-bg`, `--fakelink-cursor-line-bg`, `--fakelink-caret`, `--fakelink-tab-accent`, `--fakelink-tab-bg`, `--fakelink-tab-pane`, `--fakelink-unfocused-mask`) and can be overridden from a snippet.\n- With the switch off, the plugin behaves exactly like 1.23.32.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.32...1.23.33"
+  },
+  {
+   "tag": "1.23.32",
+   "name": "1.23.32",
+   "publishedAt": "2026-09-19T13:31:15Z",
+   "prerelease": false,
+   "notes": "# 1.23.32\n\n## 中文\n\n- **修复：全新安装的 fakelink 完全无法工作 —— 设置里没有任何设置项，虚拟链接、行跳转等功能也全都不生效。** 原因是：插件第一次运行时，插件目录里还没有 `data.json`，而读取设置的代码把这个\"文件不存在\"当成了正常对象处理，直接抛出异常，导致插件的加载流程在**注册设置页和各项功能之前就中断了**。从 **1.23.24** 起的所有版本都存在这个问题；已经很早装过插件（有 `data.json`）的用户不受影响，所以一直没有暴露出来。\n- **同时加固**：如果 `data.json` 存在但内容损坏、无法解析，插件现在会回退到默认设置并继续加载，不再彻底失效（以前遇到损坏文件同样会导致插件\"变砖\"，而且因为没有设置页，用户没有任何办法自行恢复）。\n- 如果你的安装目前一切正常，这一版对你的实际行为没有变化 —— 但仍建议升级：这是给**所有新用户**解封的一版。\n\n## English\n\n- **Fix: a fresh install of fakelink did not work at all - no settings tab, and none of the features (virtual links, line jumping, ...) were active.** On the very first run there is no `data.json` yet, and the settings loader treated that missing file as a normal object: it threw, which aborted the plugin's startup **before** the settings tab and every feature were registered. Every release since **1.23.24** was affected. Installations that already had a `data.json` were unaffected, which is why it went unnoticed.\n- **Also hardened:** if `data.json` exists but is damaged and cannot be parsed, the plugin now falls back to the default settings and keeps loading instead of bricking itself - previously a damaged file had the same effect, and with no settings tab the user had no way to recover.\n- If your installation is working, this release changes nothing for you - but upgrading is still recommended: it unblocks every new user.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.31...1.23.32"
+  },
+  {
+   "tag": "1.23.31",
+   "name": "1.23.31",
+   "publishedAt": "2026-09-18T15:29:49Z",
+   "prerelease": false,
+   "notes": "# 1.23.31\n\n## 中文\n\n- **改进：标题纠正的次数上限改为\"按轮次\"计算。** 以前编辑器里的位置纠正有一个**全局**次数上限（6 次），因此变化很多的慢笔记可能把额度用光，之后就**不再纠正** —— 观察窗设得再大也没用。现在：只要页面安静一秒后**又发生变化**（例如很晚才渲染完的图片或 PDF），本轮预算就**重新给 6 次**；同时保留**整个观察窗内 30 次**的天花板，所以\"一直抖个不停\"的页面仍然会被锁住 —— 这正是该上限存在的意义（避免插件与视图互相抢滚动位置，那正是过去把 PDF 密集的笔记搞到停止渲染的原因）。\n- 除此之外与 1.23.30 相同。如果你当前版本一切正常，这一版可以跳过。\n\n## English\n\n- **Improved: the correction budget is now counted per episode.** The editor used to allow a fixed number of position corrections in total (6), so a slow note with many changes could exhaust it and then never be corrected again - no matter how long the watch window was. Now the budget is **refilled** whenever the page has been quiet for a second and then moves again (a very late image or PDF finishing), while a **ceiling of 30** still applies across the whole watch window, so a page that never stops moving is still held back - which is the point of the limit (it prevents the plugin and the view from fighting over the scroll position, the very thing that once made a PDF-heavy note stop rendering).\n- Otherwise identical to 1.23.30. Skip this one if everything is already working for you.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.30...1.23.31"
+  },
+  {
+   "tag": "1.23.30",
+   "name": "1.23.30",
+   "publishedAt": "2026-09-18T15:22:49Z",
+   "prerelease": false,
+   "notes": "# 1.23.30\n\n## 中文\n\n- **内部清理（无功能变化）**：删掉三处已无人使用的代码（两个导出但从未被调用的函数，以及一个只为早已移除的诊断服务的辅助函数与其参数），净减少约 50 行。\n- **去掉重复动作**：在编辑器里点击虚拟链接时，\"重新跳转\"改为**只在实测对齐找不到标题时**才执行 —— 以前它可能与纠正动作同时发生并互相抢视图；预留释放后的高度测量也合并为一次。\n- **性能**：判断\"本屏图片是否都已加载\"的结果缓存 1.5 秒（不再每次检查都全量扫描滚动区，这对嵌入很多的笔记更友好）；四个全局 DOM 观察器合并为一个 —— 全应用每次 DOM 变化只触发一次回调，而不是四次。\n- 除此之外行为与 1.23.29 相同。如果你当前版本一切正常，这一版可以跳过。\n\n## English\n\n- **Internal cleanup, no functional change**: removed three pieces of dead code (two exported functions that nothing ever called, plus a helper and a parameter that existed only for diagnostics that were deleted long ago) - about 50 lines lighter.\n- **No more duplicated work**: clicking a virtual link inside the editor now re-navigates **only when the measured alignment cannot find the heading** - it used to be able to fire at the same time and fight the correction - and the height measurement taken after a reservation is released now happens once instead of twice.\n- **Performance**: the \"are all images in this surface loaded?\" check is cached for 1.5 seconds instead of re-scanning the whole scroll area on every check (which matters in notes full of embeds), and the four global DOM observers were merged into one, so a DOM change anywhere in the app runs one callback instead of four.\n- Otherwise identical to 1.23.29. Skip this one if everything is already working for you.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.29...1.23.30"
+  },
+  {
+   "tag": "1.23.29",
+   "name": "1.23.29",
+   "publishedAt": "2026-09-18T15:09:20Z",
+   "prerelease": false,
+   "notes": "# 1.23.29\n\n## 中文\n\n- **修复：标题被上方内容\"挤走\"的根本原因。** 此前插件会把自己**预留的高度**（一个估计值）**当成实测高度记录下来**，于是每次打开都用同一条错误值预留、渲染完成后再撤销 —— 标题因此**每次**都被顶偏。现在改为**先撤销预留、再测量真实高度**；同时作废了此前可能被污染的高度缓存（会按正确方式重新学习）。\n- **修复：指向\"带空格的标题\"的虚拟链接会落错位置**（例如 `#1. 一般正态分布的概率公式`）。链接片段过去被转成全小写、空格变短横线的 slug，Obsidian 无法据此找到标题。现在片段就是**标题原文**，并且仍兼容旧的 slug 形式。\n- **修复：在编辑器里点击虚拟链接时，很晚才渲染的图片/PDF 造成的偏移不会被纠正。** 这条路径过去只在 3 秒、8 秒各\"重新跳转\"一次，而且\"只要标题还看得见就跳过\"；现在改为**实测对齐**（沿用你设置的观察窗），可以覆盖任意晚到的变化。\n- **改进：标题对齐改为事件驱动。** 只要标题上方内容的高度发生变化（PDF/图片渲染完成、公式排版完成），就**立刻**把标题摆回原位；页面静止时**不做任何轮询**。观察窗（秒）仍是最长跟随时间。\n- **改进：两处等待设置统一为\"秒\"** ——「标题对齐观察窗（秒）」与「行跳转等待上限（秒）」（原名「跳转延时（毫秒）」）。**旧值自动迁移，行为不变**（例如 8000 毫秒 ⇒ 8 秒），设置说明也同步改写，不再出现毫秒与换算式。\n\n## English\n\n- **Fix: the root cause of a heading being pushed away by the content above it.** The plugin used to record its own **reserved height** (a guess) as if it had been measured, so every visit reserved the same wrong value and released it again - pushing the heading out of place **on every single visit**. Reservations are now **released before measuring**, and the previously poisoned size cache is discarded so heights are learned correctly.\n- **Fix: virtual links pointing at a heading that contains spaces landed in the wrong place** (e.g. `#1. Normal distribution`). The fragment used to be lowercased with spaces turned into dashes, which Obsidian cannot resolve back to a heading. The fragment is the **heading text** again, and the old slug form is still accepted.\n- **Fix: clicking a virtual link inside the editor ignored offsets caused by very late images/PDFs.** That path only re-navigated at 3 s and 8 s, and skipped it whenever the heading was still visible; it now runs the measured alignment for the whole watch window, so arbitrarily late changes are covered.\n- **Improved: heading alignment is event-driven.** The heading is put back in place the moment the content above it changes height; while the page is quiet nothing polls. The watch window (seconds) remains the maximum time to follow.\n- **Improved: both wait settings are in seconds now** - \"Heading align watch window (seconds)\" and \"Line jump wait limit (seconds)\" (was \"Jump delay (ms)\"). Existing values are migrated automatically and the behaviour is unchanged (8000 ms => 8 s). Their descriptions were rewritten as well, so no milliseconds or conversion formulas remain.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.28...1.23.29"
+  },
+  {
+   "tag": "1.23.28",
+   "name": "1.23.28",
+   "publishedAt": "2026-09-18T14:00:17Z",
+   "prerelease": false,
+   "notes": "# 1.23.28\n\n## 中文\n\n- **修复：1.23.27 引入的崩溃。** 渲染虚拟链接时可能抛出 `HierarchyRequestError: Only one element on document allowed`。原因：上一版把虚拟链接那些**游离元素**（先创建、稍后才由编辑器插入的 span / a / sup）的创建方式改成了 Obsidian 的 `createEl` 辅助函数；而该函数会被其他插件改写（例如 **Media Extended**），当它以 Document 作为接收者被调用时，会把元素直接插入整个 document，从而抛错。现在已改回 `document.createElement`，并在代码里留下注释说明原因，避免以后再被\"优化\"掉。\n- 除此之外与 1.23.27 一致。如果你停留在 1.23.26（没有这个问题）并且不着急，可以跳过这一版；使用 Media Extended 的笔记库建议升级。\n\n## English\n\n- **Fix: a crash introduced in 1.23.27.** Rendering virtual links could throw `HierarchyRequestError: Only one element on document allowed`. Cause: the previous version started creating the plugin's **detached** elements (span / a / sup that are appended by the editor later) through Obsidian's `createEl` helper. Other plugins override that helper (Media Extended does), and when it is called with a Document as the receiver the element is appended to the document itself, which throws. Detached elements are now built with `document.createElement` again, with a comment explaining why, so this cannot be \"tidied up\" again by mistake.\n- Otherwise identical to 1.23.27. Staying on 1.23.26 is fine if you do not use Media Extended; vaults that do are advised to update.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.27...1.23.28"
+  },
+  {
+   "tag": "1.23.27",
+   "name": "1.23.27",
+   "publishedAt": "2026-09-18T13:57:35Z",
+   "prerelease": false,
+   "notes": "# 1.23.27\n\n## 中文\n\n- **内部整理（社区插件审核反馈，第二轮）**：元素创建统一改用 Obsidian 的 `createEl`；类名在创建时一并传入（不再用 `addClass`）；尺寸缓存的读写不再依赖 `Object.fromEntries` / `Object.entries`（审核环境的 TypeScript 库不含这两个 API，会被判为 `any`）。\n- **本版本没有功能变化** —— 跳转、悬停预览、尺寸预留、标题对齐、批量转换的行为都与 1.23.26 一致。如果你没有遇到问题，可以跳过它。\n\n## English\n\n- **Internal cleanup from the second community-plugin review pass**: elements are now created through Obsidian's `createEl`, classes are passed at creation time instead of via `addClass`, and the size cache no longer uses `Object.fromEntries` / `Object.entries` (the reviewer's TypeScript lib does not include them, which made their results `any`).\n- **No functional changes** - jumps, hover previews, size reservation, heading alignment and batch conversion all behave exactly as in 1.23.26. Skip this one unless you are curious.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.26...1.23.27"
+  },
+  {
+   "tag": "1.23.26",
+   "name": "1.23.26",
+   "publishedAt": "2026-09-18T13:50:47Z",
+   "prerelease": false,
+   "notes": "# 1.23.26\n\n## 中文\n\n- **移除：「按 Ctrl/Cmd+点击才打开虚拟链接」设置**。这个开关已删掉（界面、代码、翻译一起清掉），**单击虚拟链接即跳转**，不会再检查任何修饰键。想在链接所在行放光标依旧由「当前行不显示链接」负责。\n- **内部整理（来自社区插件审核反馈）**：内联样式改写为 `setCssStyles`、修正类型并去掉多余断言、删除不再使用的变量与导入、字符类正则改为范围写法。\n- 除上述移除的开关外，**行为没有变化** —— 跳转、悬停预览、尺寸预留、标题对齐都与 1.23.25 一致。\n\n## English\n\n- **Removed: the \"Require Ctrl/Cmd+click to open virtual links\" setting.** The toggle is gone (UI, code and translations), and a plain click on a virtual link opens it again - no modifier is checked any more. Placing the caret in a link's line is still handled by \"Avoid linking in current line\".\n- **Internal cleanup from the community-plugin review**: inline styles now go through `setCssStyles`, tightened types and dropped redundant assertions, removed unused variables/imports, and a character class rewritten as a range.\n- **No behaviour changes** beyond the removed toggle - jumps, hover previews, size reservation and heading alignment are identical to 1.23.25.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.25...1.23.26"
+  },
+  {
+   "tag": "1.23.25",
+   "name": "1.23.25",
+   "publishedAt": "2026-09-18T13:26:10Z",
+   "prerelease": false,
+   "notes": "# 1.23.25\n\n## 中文\n\n- **内部维护：新增一键发布脚本 `release.ps1`**（开发者工具，不进入插件运行逻辑，不影响任何行为）。发布流程固定为：更新本文件 → 升版 → 提交 → 打标签 → 推送，随后由 GitHub Actions 自动构建并发布。\n- **本版本无功能变化**，不需要重新配置任何设置；如果你没有遇到问题，可以跳过它。\n\n## English\n\n- **Internal: a one-command release script (`release.ps1`) was added.** It is a developer tool and is not part of the plugin's runtime behaviour. The flow is now: update this file, bump, commit, tag, push - GitHub Actions then builds and publishes.\n- **No functional changes** in this version; no settings need to be touched. Skip it unless you are curious.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.24...1.23.25"
+  },
+  {
+   "tag": "1.23.24",
+   "name": "1.23.24",
+   "publishedAt": "2026-09-18T13:23:21Z",
+   "prerelease": false,
+   "notes": "# 1.23.24\n\n## 中文\n\n- **修复：跳转到标题后位置不准**。标题上方的内容（公式、图片、PDF++ 裁剪嵌入等）在跳转完成后仍会继续改变高度，把标题顶偏 —— 常见表现是标题只剩半行、或者整体偏上。现在跳转后会把标题**居中**（和 Obsidian 自带的标题跳转落在同一个位置 ✓），并在**编辑器、悬停预览弹窗、阅读模式**三处持续保持，直到布局稳定；你一旦滚动 / 按键 / 点击，立刻让位。\n- **修复：重建索引失败会让该文件在索引里的条目被整段清空** ⇒ 所有指向它的链接从精确匹配退化成模糊匹配。现在会重试一次，仍失败则显式上报，不再静默清空。\n- **修复：悬停预览会打断底下编辑器的输入焦点**，或在鼠标移动时提前关闭。\n- **新增：设置 → 外观 →「虚拟链接不触发悬停预览」**（默认关闭）。开启后虚拟链接不再弹出页面预览 / Hover Editor；点击跳转仍然正常。\n- **变更：「标题跳转重试延时（毫秒）」改名为「标题对齐观察窗（毫秒）」**。三次重新跳转已移除，改为控制跳转后持续对齐的时长（该值 ×24，最少 8 秒，即 500 表示 12 秒）。\n\n## English\n\n- **Fix: a jump to a heading could land in the wrong place.** Content above the heading (formulas, images, PDF++ crops) keeps changing height after the jump, pushing the heading out of position - typically leaving only half a line visible, or landing too high. The heading is now **centred** (the same place Obsidian's own heading navigation puts it) and kept there in the **editor, hover previews and the reading view** until the layout settles; scrolling, pressing a key or clicking hands control straight back to you.\n- **Fix: a failure while re-indexing a file cleared all of that file's index entries**, so every link pointing at it silently degraded from an exact match to a fuzzy match. Re-indexing now retries, and reports the error if it still fails.\n- **Fix: hover previews could steal the editor's focus**, or close early while the mouse moved.\n- **New: Settings - Appearance - no hover preview for virtual links** (off by default). Virtual links stop opening the page preview / Hover Editor popover; clicking still navigates.\n- **Changed: header jump retry delay (ms) is now heading align watch window (ms).** The three re-navigations are gone; it controls how long a jumped-to heading keeps being re-aligned (24x the value, minimum 8 seconds, so 500 => 12s).\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.23...1.23.24"
+  },
+  {
+   "tag": "1.23.23",
+   "name": "1.23.23",
+   "publishedAt": "2026-09-17T08:01:31Z",
+   "prerelease": false,
+   "notes": "# 1.23.23\n\n## 中文\n\n- **修复：`==…**加粗**…==` 里的虚拟链接丢失高亮底色**。加粗会把高亮的嵌套打断，链接虽然被标记为\"在高亮内\"，实际却不在原生高亮元素里；上一版把高亮场景统一改成透明后，这类位置就露出了白底。现在按两种 DOM 形状分开处理：**真的在原生高亮元素里的保持透明**（避免两层叠加变深），**嵌套被打断的自己补一层同色底**。\n- 覆盖面：纯高亮 `==链接==`、高亮套加粗 `==**链接**==`、编辑模式与阅读模式，行为全部统一；链接只保留字体颜色差异。\n\n## English\n\n- **Fix: a link inside `==…**bold**…==` lost its highlight background.** The bold run breaks the highlight nesting, so the link is flagged as \"inside a highlight\" but does not actually sit inside the native highlight element; the previous version turned every highlighted link transparent, leaving those spots colourless. The two DOM shapes are now handled separately: links genuinely inside the native highlight stay **transparent** (no stacked translucent layers), while links whose nesting was broken **paint the highlight colour themselves**.\n- Consistent across plain `==link==`, `==**link**==`, live preview and reading view — only the text colour differs from ordinary highlighted text.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.22...1.23.23"
+  },
+  {
+   "tag": "1.23.22",
+   "name": "1.23.22",
+   "publishedAt": "2026-09-17T06:34:55Z",
+   "prerelease": false,
+   "notes": "# 1.23.22\n\n## 中文\n\n- **修复：高亮内的虚拟链接不再加深背景**。此前虚拟链接会在原生高亮之上自己再刷一层底色，两层半透明色叠加，让被 `==高亮==` 包住的链接看起来比周围文字更浓、更深。现在链接不再绘制自己的背景，完全由原生高亮透出——**背景与周围完全一致，只有字体颜色不同**。\n- 编辑模式与阅读模式使用同一条规则，行为统一。\n\n## English\n\n- **Fix: links inside a highlight no longer look darker**. A virtual link used to paint a background of its own on top of the native highlight; the two translucent layers stacked, making the link look darker than the text around it. The link now paints nothing and lets the native highlight show through, so the background matches the surrounding text exactly — only the text colour differs.\n- The same rule now applies to both live preview and reading view.\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.21...1.23.22"
+  },
+  {
+   "tag": "1.23.21",
+   "name": "1.23.21",
+   "publishedAt": "2026-09-16T09:11:11Z",
+   "prerelease": false,
+   "notes": "# 1.23.21\n\n## 中文\n\n- **悬停显示目标笔记名**：多篇笔记存在同名标题时，候选 `[1|2|3]` 悬停后会显示各自指向的文件名（如「打开笔记：test2」），点击前即可分辨，不必再靠点进去试。\n- 普通虚拟链接悬停时，同样显示目标笔记名。\n- 编辑模式与阅读模式同时生效。\n\n> 对应 issue #15，感谢 @frogmonger 的反馈。\n\n## English\n\n- **Hover shows the target note name**: when several notes share the same heading, hovering a numbered candidate (`[1|2|3]`) now shows which note it opens (e.g. `Open note: test2`), so you can tell them apart before clicking.\n- Plain virtual links also show the target note name on hover.\n- Works in both live preview and reading mode.\n\n> Fixes issue #15 — thanks @frogmonger!\n\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.20...1.23.21"
+  },
+  {
+   "tag": "1.23.20",
+   "name": "1.23.20",
+   "publishedAt": "2026-09-14T09:32:51Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.19...1.23.20"
+  },
+  {
+   "tag": "1.23.19",
+   "name": "1.23.19",
+   "publishedAt": "2026-09-13T15:27:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.18...1.23.19"
+  },
+  {
+   "tag": "1.23.18",
+   "name": "1.23.18",
+   "publishedAt": "2026-09-13T14:25:21Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.17...1.23.18"
+  },
+  {
+   "tag": "1.23.17",
+   "name": "1.23.17",
+   "publishedAt": "2026-09-13T14:20:08Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.16...1.23.17"
+  },
+  {
+   "tag": "1.23.16",
+   "name": "1.23.16",
+   "publishedAt": "2026-09-13T14:12:45Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.15...1.23.16"
+  },
+  {
+   "tag": "1.23.15",
+   "name": "1.23.15",
+   "publishedAt": "2026-09-13T13:13:09Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.14...1.23.15"
+  },
+  {
+   "tag": "1.23.14",
+   "name": "1.23.14",
+   "publishedAt": "2026-09-13T12:59:05Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.13...1.23.14"
+  },
+  {
+   "tag": "1.23.13",
+   "name": "1.23.13",
+   "publishedAt": "2026-09-09T20:31:00Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.12...1.23.13"
+  },
+  {
+   "tag": "1.23.12",
+   "name": "1.23.12",
+   "publishedAt": "2026-09-09T14:06:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.11...1.23.12"
+  },
+  {
+   "tag": "1.23.11",
+   "name": "1.23.11",
+   "publishedAt": "2026-09-09T13:57:21Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.10...1.23.11"
+  },
+  {
+   "tag": "1.23.10",
+   "name": "1.23.10",
+   "publishedAt": "2026-09-09T13:04:08Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.9...1.23.10"
+  },
+  {
+   "tag": "1.23.9",
+   "name": "1.23.9",
+   "publishedAt": "2026-09-09T12:52:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.8...1.23.9"
+  },
+  {
+   "tag": "1.23.8",
+   "name": "1.23.8",
+   "publishedAt": "2026-09-09T08:42:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.7...1.23.8"
+  },
+  {
+   "tag": "1.23.7",
+   "name": "1.23.7",
+   "publishedAt": "2026-09-09T08:30:39Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.6...1.23.7"
+  },
+  {
+   "tag": "1.23.6",
+   "name": "1.23.6",
+   "publishedAt": "2026-09-09T08:24:52Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.5...1.23.6"
+  },
+  {
+   "tag": "1.23.5",
+   "name": "1.23.5",
+   "publishedAt": "2026-09-09T08:14:37Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.4...1.23.5"
+  },
+  {
+   "tag": "1.23.4",
+   "name": "1.23.4",
+   "publishedAt": "2026-09-08T07:54:54Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.3...1.23.4"
+  },
+  {
+   "tag": "1.23.3",
+   "name": "1.23.3",
+   "publishedAt": "2026-09-08T06:10:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.2...1.23.3"
+  },
+  {
+   "tag": "1.23.2",
+   "name": "1.23.2",
+   "publishedAt": "2026-09-08T03:37:15Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.1...1.23.2"
+  },
+  {
+   "tag": "1.23.1",
+   "name": "1.23.1",
+   "publishedAt": "2026-09-07T22:26:37Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.23.0...1.23.1"
+  },
+  {
+   "tag": "1.23.0",
+   "name": "1.23.0",
+   "publishedAt": "2026-09-07T22:08:17Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.22.3...1.23.0"
+  },
+  {
+   "tag": "1.22.3",
+   "name": "1.22.3",
+   "publishedAt": "2026-09-07T21:45:34Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.22.2...1.22.3"
+  },
+  {
+   "tag": "1.22.2",
+   "name": "1.22.2",
+   "publishedAt": "2026-09-07T20:23:35Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.22.1...1.22.2"
+  },
+  {
+   "tag": "1.22.1",
+   "name": "1.22.1",
+   "publishedAt": "2026-09-07T20:20:19Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.22.0...1.22.1"
+  },
+  {
+   "tag": "1.22.0",
+   "name": "1.22.0",
+   "publishedAt": "2026-09-02T20:51:15Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.21.3...1.22.0"
+  },
+  {
+   "tag": "1.21.3",
+   "name": "1.21.3",
+   "publishedAt": "2026-09-02T20:01:17Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.21.2...1.21.3"
+  },
+  {
+   "tag": "1.21.2",
+   "name": "1.21.2",
+   "publishedAt": "2026-09-02T19:20:01Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.21.1...1.21.2"
+  },
+  {
+   "tag": "1.21.1",
+   "name": "1.21.1",
+   "publishedAt": "2026-09-02T19:14:19Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.21.0...1.21.1"
+  },
+  {
+   "tag": "1.21.0",
+   "name": "1.21.0",
+   "publishedAt": "2026-09-02T19:11:37Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.20.2...1.21.0"
+  },
+  {
+   "tag": "1.20.2",
+   "name": "1.20.2",
+   "publishedAt": "2026-09-01T07:19:41Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.20.1...1.20.2"
+  },
+  {
+   "tag": "1.20.1",
+   "name": "1.20.1",
+   "publishedAt": "2026-09-01T07:13:35Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.20.0...1.20.1"
+  },
+  {
+   "tag": "1.20.0",
+   "name": "1.20.0",
+   "publishedAt": "2026-09-01T07:00:23Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.19.3...1.20.0"
+  },
+  {
+   "tag": "1.19.3",
+   "name": "1.19.3",
+   "publishedAt": "2026-08-27T14:26:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.19.2...1.19.3"
+  },
+  {
+   "tag": "1.19.2",
+   "name": "1.19.2",
+   "publishedAt": "2026-08-27T14:04:24Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.19.1...1.19.2"
+  },
+  {
+   "tag": "1.19.1",
+   "name": "1.19.1",
+   "publishedAt": "2026-08-24T13:09:50Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.19.0...1.19.1"
+  },
+  {
+   "tag": "1.19.0",
+   "name": "1.19.0",
+   "publishedAt": "2026-08-24T13:00:44Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.18.5...1.19.0"
+  },
+  {
+   "tag": "1.18.5",
+   "name": "1.18.5",
+   "publishedAt": "2026-08-24T08:42:58Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.18.4...1.18.5"
+  },
+  {
+   "tag": "1.18.4",
+   "name": "1.18.4",
+   "publishedAt": "2026-08-24T08:37:32Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.18.3...1.18.4"
+  },
+  {
+   "tag": "1.18.3",
+   "name": "1.18.3",
+   "publishedAt": "2026-08-24T08:08:27Z",
+   "prerelease": false,
+   "notes": "Restore hide-on-threshold behavior and fix the overflow indicator showing on hover.\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.18.2...1.18.3"
+  },
+  {
+   "tag": "1.18.2",
+   "name": "1.18.2",
+   "publishedAt": "2026-08-24T07:27:36Z",
+   "prerelease": false,
+   "notes": "## v1.18.2\n\n### Bug Fix\n- Remove cross-node file accumulation in getCurrentMatchNodes that hid links prematurely. A keyword with 6..10 references now shows the first N plus a ... marker, and only links with more than the hide threshold are fully hidden.\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.18.1...1.18.2"
+  },
+  {
+   "tag": "1.18.1",
+   "name": "1.18.1",
+   "publishedAt": "2026-08-24T07:04:06Z",
+   "prerelease": false,
+   "notes": "## v1.18.1\n\n### i18n\n- Update setting descriptions to reflect v1.18.0 behavior (multi-pair symbol exclusion and closest-mention disambiguation)\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.18.0...1.18.1"
+  },
+  {
+   "tag": "1.18.0",
+   "name": "1.18.0",
+   "publishedAt": "2026-08-24T06:56:13Z",
+   "prerelease": false,
+   "notes": "## v1.18.0\n\n### Bug Fixes\n- Block references lost the caret: a#^blockid now links to #^blockid\n- Back navigation no longer re-jumps to the target after pressing Back\n- Internal link syntax no longer swallows file-name links when target does not exist\n- Internal link syntax and context disambiguation now work in read mode\n\n### Improvements\n- Context disambiguation favors the closest file-name mention\n- Symbol exclusion supports multiple comma-separated pairs"
+  },
+  {
+   "tag": "1.17.2",
+   "name": "1.17.2",
+   "publishedAt": "2026-08-23T11:32:51Z",
+   "prerelease": false,
+   "notes": "## v1.17.2\n\n### i18n\n- Add Chinese translations for the new settings (symbol exclusion, bare internal link syntax, context-aware disambiguation)\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.17.1...1.17.2"
+  },
+  {
+   "tag": "1.17.1",
+   "name": "1.17.1",
+   "publishedAt": "2026-08-23T10:57:07Z",
+   "prerelease": false,
+   "notes": "## v1.17.1\n\n### Code Quality\n- Fix unsafe assignment warning for frontmatter aliases (any 鈫?unknown narrowing)\n- Remove unnecessary escape characters in the internal-link syntax regex\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.17.0...1.17.1"
+  },
+  {
+   "tag": "1.17.0",
+   "name": "1.17.0",
+   "publishedAt": "2026-08-23T10:38:54Z",
+   "prerelease": false,
+   "notes": "## v1.17.0\n\n### New Features\n\n#### Bare internal link syntax (#11)\nWhen enabled in settings, plain text like \\\u0007#b\\, \\\u0007#b#c\\, \\\u0007#b#c^blockid\\, or \\\u0007#^blockid\\ is recognized as a virtual link without creating a real \\[[...]]\\ link. Useful for footnotes and references that should not pollute the graph.\n\n#### Context-aware header disambiguation (#11)\nWhen a heading name exists in multiple notes, prefer the note whose file name (or alias) appears in the current paragraph, instead of listing every match. Selectively enabled in settings.\n\n#### Exclude text between symbols (#10)\nText between custom start/end symbols (e.g. \\{ ... }\\) no longer produces virtual links. Selectively enabled with configurable symbols.\n\n### Improvement (#12)\nReferences beyond the display limit are now shown with a trailing \\...\\ indicator instead of being silently truncated.\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.16.6...1.17.0"
+  },
+  {
+   "tag": "1.16.6",
+   "name": "1.16.6",
+   "publishedAt": "2026-08-14T06:14:14Z",
+   "prerelease": false,
+   "notes": "## v1.16.6\n\n### Performance\n- Cache the active Markdown view and invalidate on active-leaf-change, avoiding a getActiveViewOfType() call on every cursor move (fixes #9).\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.16.5...1.16.6"
+  },
+  {
+   "tag": "1.16.5",
+   "name": "1.16.5",
+   "publishedAt": "2026-08-13T12:55:25Z",
+   "prerelease": false,
+   "notes": "## v1.16.5\n\n### Bug Fix\n- Prevent a heading from linking to its own note (self-link), which previously replaced the heading text with a widget and caused the heading to disappear when the cursor was elsewhere.\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.16.4...1.16.5"
+  },
+  {
+   "tag": "1.16.4",
+   "name": "1.16.4",
+   "publishedAt": "2026-08-12T04:28:08Z",
+   "prerelease": false,
+   "notes": "## v1.16.4\n\n### Bug Fix\n- Heading line decoration filter now respects allowLinksInHeaders setting\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.16.3...1.16.4"
+  },
+  {
+   "tag": "1.16.3",
+   "name": "1.16.3",
+   "publishedAt": "2026-08-08T04:22:22Z",
+   "prerelease": false,
+   "notes": "## v1.16.3\n\n### Bug Fix\n- Skip stem remnants shorter than 2 chars in addStem to prevent single-char spurious links (e.g. 下关 stripping stopword 下 left 关 in prefix tree, causing every 关 in text to link)\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.16.2...1.16.3"
+  },
+  {
+   "tag": "1.16.2",
+   "name": "1.16.2",
+   "publishedAt": "2026-08-08T04:00:01Z",
+   "prerelease": false,
+   "notes": "## v1.16.2\n\n### Bug Fix\n- Block single-character keywords from prefix tree to prevent spurious links (e.g. 关 matching 下关, 带 matching 带下)\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.16.1...1.16.2"
+  },
+  {
+   "tag": "1.16.1",
+   "name": "1.16.1",
+   "publishedAt": "2026-08-07T21:07:48Z",
+   "prerelease": false,
+   "notes": "## v1.16.1\n\n### Code Quality\n- Remove unused \\\relative()\\ function in batchConvert.ts\n- Remove unused \\\totalLinks\\ variable\n- Fix unsafe assignment (\\Array(n).fill()\\ → \\Array.from\\)\n- Remove unnecessary type assertion\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.16.0...1.16.1"
+  },
+  {
+   "tag": "1.16.0",
+   "name": "1.16.0",
+   "publishedAt": "2026-08-07T21:02:13Z",
+   "prerelease": false,
+   "notes": "## v1.16.0\n\n### Bug Fixes\n- Fix RangeError: Decorations that replace line breaks crash by trimming leading newlines from match ranges\n- Fix heading lines turning red/hidden by skipping decorations on markdown heading lines\n- Fix fuzzy match type always set to Note (now dynamically detects Header/Alias/Note)\n- Fix long Chinese titles not linking due to cross-line match filtering\n- Ensure RangeSetBuilder ascending order before builder.add\n\n### Performance\n- Index threshold: only skip single-char keywords (>=2) instead of fuzzyMinLength\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.23...1.16.0"
+  },
+  {
+   "tag": "1.15.20",
+   "name": "1.15.20",
+   "publishedAt": "2026-08-07T17:37:29Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.19...1.15.20"
+  },
+  {
+   "tag": "1.15.19",
+   "name": "1.15.19",
+   "publishedAt": "2026-08-07T17:22:37Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.18...1.15.19"
+  },
+  {
+   "tag": "1.15.18",
+   "name": "1.15.18",
+   "publishedAt": "2026-08-07T17:20:06Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.17...1.15.18"
+  },
+  {
+   "tag": "1.15.17",
+   "name": "1.15.17",
+   "publishedAt": "2026-08-07T15:51:43Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.16...1.15.17"
+  },
+  {
+   "tag": "1.15.16",
+   "name": "1.15.16",
+   "publishedAt": "2026-08-07T15:40:12Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.15...1.15.16"
+  },
+  {
+   "tag": "1.15.15",
+   "name": "1.15.15",
+   "publishedAt": "2026-08-03T03:15:44Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.14...1.15.15"
+  },
+  {
+   "tag": "1.15.14",
+   "name": "1.15.14",
+   "publishedAt": "2026-08-02T12:52:23Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.13...1.15.14"
+  },
+  {
+   "tag": "1.15.13",
+   "name": "1.15.13",
+   "publishedAt": "2026-08-02T12:44:00Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.12...1.15.13"
+  },
+  {
+   "tag": "1.15.12",
+   "name": "1.15.12",
+   "publishedAt": "2026-08-02T03:19:32Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.11...1.15.12"
+  },
+  {
+   "tag": "1.15.11",
+   "name": "1.15.11",
+   "publishedAt": "2026-08-01T16:34:30Z",
+   "prerelease": false,
+   "notes": "修复与改进：\n- 修复 emoji/符号标题（如 🔍✅）在虚拟链接前渲染为乱码的问题（Trie depth 与扫描 index 的编码单位对齐）\n- 自动插入标题符号默认关闭；开启后可在设置中立即自定义符号\n- 颜色模式下虚拟链接高亮（==...==）现保留黄色背景 + 对应链接颜色（方案Q）"
+  },
+  {
+   "tag": "1.15.10",
+   "name": "1.15.10",
+   "publishedAt": "2026-07-31T04:43:05Z",
+   "prerelease": false,
+   "notes": "## Chores\n- Removed unused MatchType import and unused isAlias variable in liveLinker.ts.\n- Replaced !important with higher-specificity selectors in color-only mode styles (styles.css).\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.9...1.15.10"
+  },
+  {
+   "tag": "1.15.9",
+   "name": "1.15.9",
+   "publishedAt": "2026-07-31T04:37:17Z",
+   "prerelease": false,
+   "notes": "## Fixes\n- Frontmatter exclude keywords (fakelink-exclude-keywords) now also work when added via the Obsidian Properties UI. The value is accepted in multiple formats: YAML array ([kw1, kw2]), bracketed string ('[kw1, kw2]'), or plain comma-separated string (kw1, kw2).\n- Excluded keywords defined in a target note's own frontmatter are now correctly respected (previously only the active note's list was checked)."
+  },
+  {
+   "tag": "1.15.8",
+   "name": "1.15.8",
+   "publishedAt": "2026-07-31T03:11:32Z",
+   "prerelease": false,
+   "notes": "Remove virtualLinkColor setting, always use separate header/note colors\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.7...1.15.8"
+  },
+  {
+   "tag": "1.15.7",
+   "name": "1.15.7",
+   "publishedAt": "2026-07-31T02:26:14Z",
+   "prerelease": false,
+   "notes": "Fix no-unsafe-assignment warnings using unknown type annotation\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.6...1.15.7"
+  },
+  {
+   "tag": "1.15.6",
+   "name": "1.15.6",
+   "publishedAt": "2026-07-31T02:17:26Z",
+   "prerelease": false,
+   "notes": "Revert linker files to v1.15.2 state to fix scorecard errors\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.5...1.15.6"
+  },
+  {
+   "tag": "1.15.5",
+   "name": "1.15.5",
+   "publishedAt": "2026-07-31T02:10:51Z",
+   "prerelease": false,
+   "notes": "Fix scorecard errors: prefer-create-el (use createEl), no-unsafe-assignment (use unknown type)"
+  },
+  {
+   "tag": "1.15.4",
+   "name": "1.15.4",
+   "publishedAt": "2026-07-31T02:03:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.15.3...1.15.4"
+  },
+  {
+   "tag": "1.15.3",
+   "name": "1.15.3",
+   "publishedAt": "2026-07-31T01:39:03Z",
+   "prerelease": false,
+   "notes": "Fix lint warnings: no-unsafe-assignment in linkerCache.ts, prefer-create-el in virtualLinkDom.ts"
+  },
+  {
+   "tag": "1.15.2",
+   "name": "1.15.2",
+   "publishedAt": "2026-07-31T01:30:00Z",
+   "prerelease": false,
+   "notes": "Separate header/note link colors, per-note exclude keywords via frontmatter\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/v1.15.1...1.15.2"
+  },
+  {
+   "tag": "v1.15.2",
+   "name": "v1.15.2",
+   "publishedAt": "2026-07-30T17:33:06Z",
+   "prerelease": false,
+   "notes": "Separate header/note link colors, per-note exclude keywords via frontmatter\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/v1.15.1...v1.15.2"
+  },
+  {
+   "tag": "v1.15.1",
+   "name": "v1.15.1",
+   "publishedAt": "2026-07-30T17:15:23Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/v1.15.0...v1.15.1\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/v1.15.0...v1.15.1"
+  },
+  {
+   "tag": "v1.15.0",
+   "name": "v1.15.0",
+   "publishedAt": "2026-07-30T17:14:41Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.24...v1.15.0\n\n**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.24...v1.15.0"
+  },
+  {
+   "tag": "1.14.24",
+   "name": "1.14.24",
+   "publishedAt": "2026-07-16T13:52:27Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.23...1.14.24"
+  },
+  {
+   "tag": "1.14.23",
+   "name": "1.14.23",
+   "publishedAt": "2026-07-16T13:39:55Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.22...1.14.23"
+  },
+  {
+   "tag": "1.14.22",
+   "name": "1.14.22",
+   "publishedAt": "2026-07-15T05:40:11Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.21...1.14.22"
+  },
+  {
+   "tag": "1.14.21",
+   "name": "1.14.21",
+   "publishedAt": "2026-07-15T05:25:57Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.20...1.14.21"
+  },
+  {
+   "tag": "1.14.20",
+   "name": "1.14.20",
+   "publishedAt": "2026-07-15T05:18:33Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.19...1.14.20"
+  },
+  {
+   "tag": "1.14.19",
+   "name": "1.14.19",
+   "publishedAt": "2026-07-15T05:14:51Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.18...1.14.19"
+  },
+  {
+   "tag": "1.14.18",
+   "name": "1.14.18",
+   "publishedAt": "2026-07-15T05:08:14Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.17...1.14.18"
+  },
+  {
+   "tag": "1.14.17",
+   "name": "1.14.17",
+   "publishedAt": "2026-07-15T05:00:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.16...1.14.17"
+  },
+  {
+   "tag": "1.14.16",
+   "name": "1.14.16",
+   "publishedAt": "2026-07-15T04:44:12Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.15...1.14.16"
+  },
+  {
+   "tag": "1.14.15",
+   "name": "1.14.15",
+   "publishedAt": "2026-07-15T04:35:34Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.14...1.14.15"
+  },
+  {
+   "tag": "1.14.14",
+   "name": "1.14.14",
+   "publishedAt": "2026-07-15T04:26:38Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.13...1.14.14"
+  },
+  {
+   "tag": "1.14.13",
+   "name": "1.14.13",
+   "publishedAt": "2026-07-15T04:08:46Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.12...1.14.13"
+  },
+  {
+   "tag": "1.14.12",
+   "name": "1.14.12",
+   "publishedAt": "2026-07-15T03:53:33Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.11...1.14.12"
+  },
+  {
+   "tag": "1.14.11",
+   "name": "1.14.11",
+   "publishedAt": "2026-07-15T03:48:00Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.10...1.14.11"
+  },
+  {
+   "tag": "1.14.10",
+   "name": "1.14.10",
+   "publishedAt": "2026-07-15T03:40:42Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.9...1.14.10"
+  },
+  {
+   "tag": "1.14.9",
+   "name": "1.14.9",
+   "publishedAt": "2026-07-15T03:31:19Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.8...1.14.9"
+  },
+  {
+   "tag": "1.14.8",
+   "name": "1.14.8",
+   "publishedAt": "2026-07-15T03:25:24Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.7...1.14.8"
+  },
+  {
+   "tag": "1.14.7",
+   "name": "1.14.7",
+   "publishedAt": "2026-07-15T03:17:15Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.6...1.14.7"
+  },
+  {
+   "tag": "1.14.6",
+   "name": "1.14.6",
+   "publishedAt": "2026-07-15T03:13:59Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.5...1.14.6"
+  },
+  {
+   "tag": "1.14.5",
+   "name": "1.14.5",
+   "publishedAt": "2026-07-15T03:08:41Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.4...1.14.5"
+  },
+  {
+   "tag": "1.14.4",
+   "name": "1.14.4",
+   "publishedAt": "2026-07-15T03:04:34Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.3...1.14.4"
+  },
+  {
+   "tag": "1.14.3",
+   "name": "1.14.3",
+   "publishedAt": "2026-07-15T02:59:20Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.2...1.14.3"
+  },
+  {
+   "tag": "1.14.2",
+   "name": "1.14.2",
+   "publishedAt": "2026-07-15T02:47:55Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.1...1.14.2"
+  },
+  {
+   "tag": "1.14.1",
+   "name": "1.14.1",
+   "publishedAt": "2026-07-15T02:43:08Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.14.0...1.14.1"
+  },
+  {
+   "tag": "1.14.0",
+   "name": "1.14.0",
+   "publishedAt": "2026-07-15T02:38:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.13.2...1.14.0"
+  },
+  {
+   "tag": "1.13.2",
+   "name": "1.13.2",
+   "publishedAt": "2026-07-15T02:24:43Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.13.1...1.13.2"
+  },
+  {
+   "tag": "1.13.1",
+   "name": "1.13.1",
+   "publishedAt": "2026-07-15T02:18:21Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.13.0...1.13.1"
+  },
+  {
+   "tag": "1.13.0",
+   "name": "1.13.0",
+   "publishedAt": "2026-07-15T01:58:02Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.12.6...1.13.0"
+  },
+  {
+   "tag": "1.12.6",
+   "name": "1.12.6",
+   "publishedAt": "2026-06-22T03:42:10Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.12.5...1.12.6"
+  },
+  {
+   "tag": "1.12.5",
+   "name": "1.12.5",
+   "publishedAt": "2026-06-22T03:34:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.12.4...1.12.5"
+  },
+  {
+   "tag": "1.12.4",
+   "name": "1.12.4",
+   "publishedAt": "2026-06-22T03:29:13Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.12.3...1.12.4"
+  },
+  {
+   "tag": "1.12.3",
+   "name": "1.12.3",
+   "publishedAt": "2026-06-22T03:20:02Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.12.2...1.12.3"
+  },
+  {
+   "tag": "1.12.2",
+   "name": "1.12.2",
+   "publishedAt": "2026-06-22T03:18:17Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.12.1...1.12.2"
+  },
+  {
+   "tag": "1.12.1",
+   "name": "1.12.1",
+   "publishedAt": "2026-06-22T03:12:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.12.0...1.12.1"
+  },
+  {
+   "tag": "1.12.0",
+   "name": "1.12.0",
+   "publishedAt": "2026-06-22T02:53:59Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.11.1...1.12.0"
+  },
+  {
+   "tag": "1.11.1",
+   "name": "1.11.1",
+   "publishedAt": "2026-06-21T03:37:58Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.11.0...1.11.1"
+  },
+  {
+   "tag": "1.11.0",
+   "name": "1.11.0",
+   "publishedAt": "2026-06-19T08:48:39Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.10.9...1.11.0"
+  },
+  {
+   "tag": "1.10.9",
+   "name": "1.10.9",
+   "publishedAt": "2026-06-13T15:42:57Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.10.8...1.10.9"
+  },
+  {
+   "tag": "1.10.8",
+   "name": "1.10.8",
+   "publishedAt": "2026-06-13T15:35:02Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.10.7...1.10.8"
+  },
+  {
+   "tag": "1.10.7",
+   "name": "1.10.7",
+   "publishedAt": "2026-06-13T15:30:31Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.10.6...1.10.7"
+  },
+  {
+   "tag": "1.10.6",
+   "name": "1.10.6",
+   "publishedAt": "2026-06-13T15:24:03Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.10.5...1.10.6"
+  },
+  {
+   "tag": "1.10.5",
+   "name": "1.10.5",
+   "publishedAt": "2026-06-06T05:10:07Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.10.4...1.10.5"
+  },
+  {
+   "tag": "1.10.4",
+   "name": "1.10.4",
+   "publishedAt": "2026-06-06T05:00:42Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.10.3...1.10.4"
+  },
+  {
+   "tag": "1.10.3",
+   "name": "1.10.3",
+   "publishedAt": "2026-06-06T04:36:33Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.10.2...1.10.3"
+  },
+  {
+   "tag": "1.10.2",
+   "name": "1.10.2",
+   "publishedAt": "2026-06-06T04:25:14Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.10.1...1.10.2"
+  },
+  {
+   "tag": "1.10.1",
+   "name": "1.10.1",
+   "publishedAt": "2026-06-06T04:10:59Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.10.0...1.10.1"
+  },
+  {
+   "tag": "1.10.0",
+   "name": "1.10.0",
+   "publishedAt": "2026-06-06T03:49:39Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.9.7...1.10.0"
+  },
+  {
+   "tag": "1.9.7",
+   "name": "1.9.7",
+   "publishedAt": "2026-06-04T07:45:16Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.9.6...1.9.7"
+  },
+  {
+   "tag": "1.9.6",
+   "name": "1.9.6",
+   "publishedAt": "2026-06-04T07:39:39Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.9.5...1.9.6"
+  },
+  {
+   "tag": "1.9.5",
+   "name": "1.9.5",
+   "publishedAt": "2026-06-04T07:34:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.9.4...1.9.5"
+  },
+  {
+   "tag": "1.9.4",
+   "name": "1.9.4",
+   "publishedAt": "2026-06-04T07:26:45Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.9.3...1.9.4"
+  },
+  {
+   "tag": "1.9.3",
+   "name": "1.9.3",
+   "publishedAt": "2026-06-04T07:15:45Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.9.2...1.9.3"
+  },
+  {
+   "tag": "1.9.2",
+   "name": "1.9.2",
+   "publishedAt": "2026-06-04T04:46:18Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.9.1...1.9.2"
+  },
+  {
+   "tag": "1.9.1",
+   "name": "1.9.1",
+   "publishedAt": "2026-06-04T04:17:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.9.0...1.9.1"
+  },
+  {
+   "tag": "1.9.0",
+   "name": "1.9.0",
+   "publishedAt": "2026-06-03T09:07:39Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.8.9...1.9.0"
+  },
+  {
+   "tag": "1.8.9",
+   "name": "1.8.9",
+   "publishedAt": "2026-06-03T09:00:10Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.8.8...1.8.9"
+  },
+  {
+   "tag": "1.8.8",
+   "name": "1.8.8",
+   "publishedAt": "2026-06-02T08:16:36Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.8.7...1.8.8"
+  },
+  {
+   "tag": "1.8.7",
+   "name": "1.8.7",
+   "publishedAt": "2026-06-02T08:02:54Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.8.6...1.8.7"
+  },
+  {
+   "tag": "1.8.6",
+   "name": "1.8.6",
+   "publishedAt": "2026-06-02T07:47:35Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.8.5...1.8.6"
+  },
+  {
+   "tag": "1.8.5",
+   "name": "1.8.5",
+   "publishedAt": "2026-06-02T07:38:32Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.8.4...1.8.5"
+  },
+  {
+   "tag": "1.8.4",
+   "name": "1.8.4",
+   "publishedAt": "2026-06-02T07:15:56Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.8.3...1.8.4"
+  },
+  {
+   "tag": "1.8.3",
+   "name": "1.8.3",
+   "publishedAt": "2026-05-31T09:08:47Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.8.2...1.8.3"
+  },
+  {
+   "tag": "1.8.2",
+   "name": "1.8.2",
+   "publishedAt": "2026-05-31T09:01:20Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.8.1...1.8.2"
+  },
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2026-05-31T08:55:26Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.8.0...1.8.1"
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2026-05-31T08:48:38Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.49...1.8.0"
+  },
+  {
+   "tag": "1.7.49",
+   "name": "1.7.49",
+   "publishedAt": "2026-05-31T08:32:07Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.48...1.7.49"
+  },
+  {
+   "tag": "1.7.48",
+   "name": "1.7.48",
+   "publishedAt": "2026-05-28T14:31:09Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.47...1.7.48"
+  },
+  {
+   "tag": "1.7.47",
+   "name": "1.7.47",
+   "publishedAt": "2026-05-28T14:24:24Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.46...1.7.47"
+  },
+  {
+   "tag": "1.7.46",
+   "name": "1.7.46",
+   "publishedAt": "2026-05-28T14:19:53Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.45...1.7.46"
+  },
+  {
+   "tag": "1.7.45",
+   "name": "1.7.45",
+   "publishedAt": "2026-05-28T14:13:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.44...1.7.45"
+  },
+  {
+   "tag": "1.7.44",
+   "name": "1.7.44",
+   "publishedAt": "2026-05-27T03:00:49Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.43...1.7.44"
+  },
+  {
+   "tag": "1.7.43",
+   "name": "1.7.43",
+   "publishedAt": "2026-05-27T02:52:44Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.42...1.7.43"
+  },
+  {
+   "tag": "1.7.42",
+   "name": "1.7.42",
+   "publishedAt": "2026-05-26T18:25:39Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.41...1.7.42"
+  },
+  {
+   "tag": "1.7.41",
+   "name": "1.7.41",
+   "publishedAt": "2026-05-26T18:17:11Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.40...1.7.41"
+  },
+  {
+   "tag": "1.7.40",
+   "name": "1.7.40",
+   "publishedAt": "2026-05-26T18:10:07Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.39...1.7.40"
+  },
+  {
+   "tag": "1.7.39",
+   "name": "1.7.39",
+   "publishedAt": "2026-05-26T17:57:55Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.38...1.7.39"
+  },
+  {
+   "tag": "1.7.38",
+   "name": "1.7.38",
+   "publishedAt": "2026-05-26T17:34:08Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.36...1.7.38"
+  },
+  {
+   "tag": "1.7.36",
+   "name": "1.7.36",
+   "publishedAt": "2026-05-26T16:29:28Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.35...1.7.36"
+  },
+  {
+   "tag": "1.7.35",
+   "name": "1.7.35",
+   "publishedAt": "2026-05-17T09:31:44Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.34...1.7.35"
+  },
+  {
+   "tag": "1.7.34",
+   "name": "1.7.34",
+   "publishedAt": "2026-05-17T09:30:18Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.33...1.7.34"
+  },
+  {
+   "tag": "1.7.33",
+   "name": "1.7.33",
+   "publishedAt": "2026-05-16T02:45:48Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/godfatherlg/fakelink/compare/1.7.32...1.7.33"
+  },
+  {
+   "tag": "1.7.32",
+   "name": "1.7.32",
+   "publishedAt": "2026-05-15T23:53:51Z",
+   "prerelease": false,
+   "notes": "Fix: use full Apache 2.0 license text for GitHub recognition"
+  },
+  {
+   "tag": "1.7.31",
+   "name": "v1.7.31",
+   "publishedAt": "2026-05-15T23:40:34Z",
+   "prerelease": false,
+   "notes": "Fix: license consistency, replace builtin-modules with Node.js built-in, remove CSS !important declarations"
+  },
+  {
+   "tag": "1.7.30",
+   "name": "v1.7.30",
+   "publishedAt": "2026-05-15T23:29:12Z",
+   "prerelease": false,
+   "notes": "Fix Obsidian API compatibility: update minAppVersion to 1.5.7, use activeDocument/activeWindow for popout compatibility"
+  },
+  {
+   "tag": "1.7.29",
+   "name": "v1.7.29",
+   "publishedAt": "2026-03-14T07:33:06Z",
+   "prerelease": false,
+   "notes": "Fix: Remove unused domRowCells variable for code quality"
+  },
+  {
+   "tag": "1.7.28",
+   "name": "v1.7.28",
+   "publishedAt": "2026-03-14T05:12:59Z",
+   "prerelease": false,
+   "notes": "Fix: excluded extensions not working in table cells"
+  },
+  {
+   "tag": "1.7.27",
+   "name": "1.7.27",
+   "publishedAt": "2026-02-28T04:10:53Z",
+   "prerelease": false,
+   "notes": "Remove unnecessary type assertion"
+  },
+  {
+   "tag": "1.7.26",
+   "name": "1.7.26",
+   "publishedAt": "2026-02-28T04:07:33Z",
+   "prerelease": false,
+   "notes": "Translate Chinese comments to English"
+  },
+  {
+   "tag": "1.7.25",
+   "name": "1.7.25",
+   "publishedAt": "2026-02-28T04:04:48Z",
+   "prerelease": false,
+   "notes": "Fix code review issues"
+  },
+  {
+   "tag": "1.7.24",
+   "name": "1.7.24",
+   "publishedAt": "2026-02-27T09:40:18Z",
+   "prerelease": false,
+   "notes": "Fix: Add to excluded keywords context menu not working"
+  },
+  {
+   "tag": "1.7.23",
+   "name": "1.7.23",
+   "publishedAt": "2026-02-19T17:39:18Z",
+   "prerelease": false,
+   "notes": "Fix: Table cell positioning for virtual links with identical or similar content"
+  },
+  {
+   "tag": "1.7.22",
+   "name": "1.7.22",
+   "publishedAt": "2026-02-19T17:12:06Z",
+   "prerelease": false,
+   "notes": "## v1.7.22"
+  },
+  {
+   "tag": "1.7.21",
+   "name": "1.7.21",
+   "publishedAt": "2026-02-19T16:44:51Z",
+   "prerelease": false,
+   "notes": "## v1.7.21"
+  },
+  {
+   "tag": "1.7.20",
+   "name": "1.7.20",
+   "publishedAt": "2026-02-19T11:14:51Z",
+   "prerelease": false,
+   "notes": "## v1.7.20"
+  },
+  {
+   "tag": "1.7.19",
+   "name": "1.7.19",
+   "publishedAt": "2026-02-19T10:21:23Z",
+   "prerelease": false,
+   "notes": "## v1.7.19"
+  },
+  {
+   "tag": "1.7.18",
+   "name": "1.7.18",
+   "publishedAt": "2026-02-19T03:53:05Z",
+   "prerelease": false,
+   "notes": "Lowercase all non-sentence-start words (chinese, japanese, korean)"
+  },
+  {
+   "tag": "1.7.17",
+   "name": "1.7.17",
+   "publishedAt": "2026-02-19T03:07:51Z",
+   "prerelease": false,
+   "notes": "Lowercase non-latin in UI text"
+  },
+  {
+   "tag": "1.7.16",
+   "name": "1.7.16",
+   "publishedAt": "2026-02-18T19:26:43Z",
+   "prerelease": false,
+   "notes": "Use complete sentence for setDesc"
+  },
+  {
+   "tag": "1.7.15",
+   "name": "1.7.15",
+   "publishedAt": "2026-02-18T19:20:58Z",
+   "prerelease": false,
+   "notes": "Use complete sentence structure for setDesc (This option is...)"
+  },
+  {
+   "tag": "1.7.14",
+   "name": "1.7.14",
+   "publishedAt": "2026-02-18T12:44:09Z",
+   "prerelease": false,
+   "notes": "Use single sentence in setDesc (no multiple sentences, no parentheses)"
+  },
+  {
+   "tag": "1.7.13",
+   "name": "1.7.13",
+   "publishedAt": "2026-02-18T10:04:05Z",
+   "prerelease": false,
+   "notes": "Use lowercase ime in UI text (sentence case)"
+  },
+  {
+   "tag": "1.7.12",
+   "name": "1.7.12",
+   "publishedAt": "2026-02-18T07:08:28Z",
+   "prerelease": false,
+   "notes": "Simplify setDesc text, remove parentheses"
+  },
+  {
+   "tag": "1.7.11",
+   "name": "1.7.11",
+   "publishedAt": "2026-02-18T07:05:46Z",
+   "prerelease": false,
+   "notes": "Update terminology: 'preview windows' → 'Reading view'"
+  },
+  {
+   "tag": "1.7.10",
+   "name": "1.7.10",
+   "publishedAt": "2026-02-18T05:29:18Z",
+   "prerelease": false,
+   "notes": "Use lowercase wikilinks in setName"
+  },
+  {
+   "tag": "1.7.9",
+   "name": "1.7.9",
+   "publishedAt": "2026-02-18T05:15:07Z",
+   "prerelease": false,
+   "notes": "Correct sentence case: Input Method Editor, Markdown, Wikilinks, This in parentheses"
+  },
+  {
+   "tag": "1.7.8",
+   "name": "1.7.8",
+   "publishedAt": "2026-02-18T05:08:40Z",
+   "prerelease": false,
+   "notes": "Use lowercase for wikilinks and markdown in UI text"
+  },
+  {
+   "tag": "1.7.7",
+   "name": "1.7.7",
+   "publishedAt": "2026-02-17T18:58:44Z",
+   "prerelease": false,
+   "notes": "Improve sentence case for UI text"
+  },
+  {
+   "tag": "1.7.6",
+   "name": "1.7.6",
+   "publishedAt": "2026-02-17T18:56:39Z",
+   "prerelease": false,
+   "notes": "Remove unused eslint-disable directives, simplify setDesc text"
+  },
+  {
+   "tag": "1.7.5",
+   "name": "1.7.5",
+   "publishedAt": "2026-02-17T17:44:06Z",
+   "prerelease": false,
+   "notes": "Fix @ts-ignore comment format (use colon instead of dash)"
+  },
+  {
+   "tag": "1.7.4",
+   "name": "1.7.4",
+   "publishedAt": "2026-02-17T17:34:13Z",
+   "prerelease": false,
+   "notes": "Fix sentence case: Wikilinks and Markdown capitalization"
+  },
+  {
+   "tag": "1.7.3",
+   "name": "1.7.3",
+   "publishedAt": "2026-02-17T17:27:52Z",
+   "prerelease": false,
+   "notes": "Fix sentence case in setDesc parentheses"
+  },
+  {
+   "tag": "1.7.2",
+   "name": "1.7.2",
+   "publishedAt": "2026-02-17T15:55:33Z",
+   "prerelease": false,
+   "notes": "Fix ESLint issues: remove [Virtual linker] prefix from menu items, fix eslint-disable comment format"
+  },
+  {
+   "tag": "1.7.1",
+   "name": "1.7.1",
+   "publishedAt": "2026-02-17T14:11:06Z",
+   "prerelease": false,
+   "notes": "Fix ESLint sentence case issues for UI text"
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-02-17T13:47:17Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "v1.6.9",
+   "name": "v1.6.9 - Add format script",
+   "publishedAt": "2026-02-17T06:41:13Z",
+   "prerelease": false,
+   "notes": "- Added format script for CI compatibility"
+  },
+  {
+   "tag": "v1.6.8",
+   "name": "v1.6.8 - Fix dependency issues",
+   "publishedAt": "2026-02-17T06:37:46Z",
+   "prerelease": false,
+   "notes": "- Fixed dependency conflicts between codemirror packages and obsidian"
+  },
+  {
+   "tag": "v1.6.7",
+   "name": "v1.6.7 - Fix url.parse deprecation warning",
+   "publishedAt": "2026-02-16T20:12:14Z",
+   "prerelease": false,
+   "notes": "## v1.6.7 - Fix url.parse deprecation warning\n\n### Fixed\n- Replaced Node.js `path` module with Obsidian-compatible path functions to resolve `url.parse()` deprecation warning\n- Removed dependency on deprecated `url.parse()` method that was causing warnings in Node.js environments\n- Implemented custom path handling functions ([dirname](file://c:\\Users\\Administrator\\OneDrive\\桌面\\fakelink\\main.ts#L46-L49), [basename](file://c:\\Users\\Administrator\\OneDrive\\桌面\\fakelink\\main.ts#L51-L54), [relative](file://c:\\Users\\Administrator\\OneDrive\\桌面\\fakelink\\main.ts#L56-L80)) that work within Obsidian's ecosystem\n\n### Changed\n- Updated internal path resolution logic to be fully compatible with Obsidian's file system\n- Maintained all existing functionality while eliminating external Node.js dependencies\n\nThis update addresses the deprecation warning that was appearing during plugin submission to Obsidian's official repository."
+  },
+  {
+   "tag": "1.6.6",
+   "name": "1.6.6",
+   "publishedAt": "2026-02-15T18:13:13Z",
+   "prerelease": false,
+   "notes": "## What's Changed"
+  },
+  {
+   "tag": "v1.6.6",
+   "name": "v1.6.6",
+   "publishedAt": "2026-02-15T18:10:15Z",
+   "prerelease": false,
+   "notes": "## What's Changed"
+  },
+  {
+   "tag": "v1.6.2",
+   "name": "Release v1.6.2",
+   "publishedAt": "2025-07-05T03:43:51Z",
+   "prerelease": false,
+   "notes": "Bug fixes and improvements"
+  }
+ ]
+}

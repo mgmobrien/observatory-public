@@ -1,0 +1,99 @@
+{
+ "repo": "aiken884/obsidian-h1aligner",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797948901000,
+ "releases": [
+  {
+   "tag": "0.14.1",
+   "name": "0.14.1",
+   "publishedAt": "2026-12-22T14:15:01Z",
+   "prerelease": false,
+   "notes": "Fixes around the edit trigger, names taken from the wrong place, case-only renames and the folder lists, with one rule throughout: not renaming is better than renaming wrongly. Unit tests: 554 → 649; E2E scenarios: 63 → 75. Verified on macOS, Windows, an iPhone and an Android emulator (changed paths only, see `docs/MOBILE-TESTING.md`); not on a physical Android phone.\n\n- **Behavior change**: in **Ignore folders** and **Include only these folders**, the enumeration comma `、` no longer separates entries, so a folder such as `合約、報價` can be listed. Separate entries with commas or semicolons (half-width or full-width). Lists already saved are not re-read or changed; if you typed a list with `、` before, it was saved as separate entries and still is. If a folder name containing `、` was split that way, type it again. If you hand-edited `data.json` or relied on `、` for new input, use a comma instead.\n- **Behavior change**: after you type in a note, no command or trigger uses it until Obsidian has saved and indexed that text (about 2 seconds). The manual command, opening and leaving the note wait and then rename (typing again cancels the wait); **Explain this note** and the batch and folder previews report it as not indexed yet.\n- **Add**: a folder name that contains a comma or semicolon can be listed by putting double quotes around it (`\"a,b\"`; curly quotes `“a,b”` work too). Quotes that do not surround a comma or semicolon stay part of the name. Entries without quotes, including ones ending in a backslash, are read as before; saved lists are unchanged.\n- **Fix**: a change of letter case only (`caseonly` → `CaseOnly`) failed with \"Destination file already exists!\" on storage that ignores case (seen on Android). The note now goes through a temporary name (`h1aligner-tmp-…`). On that route links are not rewritten (no update prompt); their text keeps the old casing and still resolves. Undo works the same way, a different note with that name is never overwritten, and on failure the old name is restored. Each step waits for the file watcher, because without the wait a leftover entry with the old name could appear, and deleting it deleted the note; if one still appears a notice says not to delete it and to restart Obsidian.\n- **Fix**: with the **edit** trigger, a note without an H1 that had a line starting with `# ` in a code block, frontmatter, comment or HTML block could leave a rename waiting forever after you typed and undid a change. A later synced write could then rename it, and in **both** mode the note was not renamed when opened. The 5-second check now reads the text the same way the rename does, and when it still cannot confirm the cached H1, only an index of exactly the text it saw can finish the wait.\n- **Fix**: a note without an H1 could be renamed from a `# ` line inside a `%%` comment, an HTML or `$$` block, or a list item's code fence. Blocks Obsidian reports for the note are skipped (a frontmatter title can then be used). While that information is missing or out of date, `%%`, `$$`, HTML comments and fenced blocks are skipped by their markers, and a `# ` line after other HTML or an unclosed `$$` line is not used until the note is indexed. When Obsidian's index covers the whole note and reports no H1, the file is not scanned at all.\n- **Fix**: a note saved but not yet indexed could be renamed from its previous H1 when the old heading still seemed to fit. After a save, the plugin now waits for Obsidian's index.\n- **Fix**: after typing and undoing, a synced write a few seconds later could still cause a rename, also after the note was closed. Limit: in a note that is still **open**, a synced write that arrives while a rename is pending cannot be told apart from your own save.\n- **Fix**: **Undo** pressed while a rename was still running could drop the history entry; it now waits for the rename.\n- **Fix**: a note with a very long single line could stall the app for seconds while it was being read for an H1.\n- **Change**: the edit-debounce help text and README now say that a value below about 2 seconds does not rename any sooner.\n- **Maintenance**: `fast-check` (devDependency) upgraded to 5 — the property tests now use a namespace import and await `fc.assert`. It requires Node 22.12 or later for development. TypeScript stays at 6: `typescript-eslint` 8.77.0 supports `>=4.8.4 <6.1.0`. No effect on the published artifacts. The `esbuild` install script is recorded in `allowScripts`."
+  },
+  {
+   "tag": "0.14.0",
+   "name": "0.14.0",
+   "publishedAt": "2026-12-22T11:35:02Z",
+   "prerelease": false,
+   "notes": "A **Copy** button for the recent-activity window, an opt-in frontmatter `title` fallback for notes without an H1, shorter settings-page help text, two fixes (stale H1 on the edit trigger, first-run dialog on phones) and a devDependencies upgrade. Unit tests: 465 → 554; E2E scenarios: 48 → 63. The final build, including both fixes, was checked on 2026-12-22 (details and limits in the `docs/MOBILE-TESTING.md` Verification Log): Mac desktop (Obsidian 1.15.1) and Windows desktop (including an upgrade from 0.13.0 with settings preserved); iPhone (Copy, the title-only fallback, setting persistence and the first-run dialog; the edit-trigger items #6 and #22 were not verified on the phone); and an Android emulator (Obsidian 1.15.1; some items only on an earlier build). No physical Android device was tested.\n\n- **Fix**: with the **edit** trigger (also in **both** mode) and a debounce of 2000 ms (the default) or less, a note could be renamed from its **previous** H1 and then stay that way, because the rename fired before Obsidian's autosave (present in 0.13.0). The rename now waits until Obsidian has saved and indexed the typed text (the `metadataCache` `changed` event), so with a short debounce it happens about when the autosave does — a debounce set below about 2 seconds therefore still renames after about 2 seconds in practice. Typing again restarts the wait; changing the trigger mode, locking or unlocking the note, or unloading the plugin drops it. Renaming or deleting the note does **not** cancel a pending or waiting rename: a note you rename by hand is renamed back from its H1 once your typed text is saved and indexed (the one-way rule). If no event arrives within 5 seconds the rename runs only when the file matches the editor and the cached H1 matches the file; otherwise it keeps waiting. This also keeps the old-name alias write from colliding with the autosave.\n- **Fix**: on narrow phone screens the first-run dialog pushed **Start with Manual only** off the left edge. The buttons now wrap onto separate lines.\n- **Add**: a **Copy** button in the recent-activity window copies the session activity as plain text (one line per entry, newest first, exactly as shown: `time  [source]  path  result`). It writes to the system clipboard only when you press it; if the clipboard is unavailable (or the write is refused) you get a notice, and the list text can still be selected by hand (the list opts back in to text selection; Obsidian modals default to none — checked on desktop and the Android emulator, not verified on iPhone). No network use.\n- **Add**: opt-in setting **Use frontmatter title when there is no H1** (Naming; off by default). When a note has no usable first H1, it is renamed from the text of its frontmatter `title` property instead of being skipped. A first H1 always wins (an H1 that sanitizes to nothing is still skipped, not replaced by the title); only string titles count (whitespace collapsed; arrays, numbers, booleans and empty values are ignored); the title goes through the name template like an H1. At rename time the title is taken from the note's current text — the open editor's content if the note is open, otherwise the file on disk (parsed with Obsidian's `parseYaml`) — and not from the metadata cache, which can lag behind the edit. **Explain this note** says when a name would come from the title. Lock, ignore/include/exclude, collision policy and Undo apply unchanged, and the new setting invalidates an open batch preview.\n- **Add**: unit tests now guard the settings plumbing that failed silently in the past — every setting must survive a save/load round trip through `normalizeSettings`, and every settings-tab control must actually change `plugin.settings` through `setControlValue`.\n- **Change**: the settings-page help text was shortened for the notice level, lock, frontmatter title, alias and tag-mover ignore settings (wording only; no behavior change).\n- **Maintenance**: devDependencies were upgraded (vitest 5, stryker 10, eslint-plugin-obsidianmd 0.6 and others), clearing the `cross-spawn` and `minimatch` advisories. This does not affect the published artifacts: the bundled `main.js` is byte-for-byte identical to the one built before the upgrade."
+  },
+  {
+   "tag": "0.13.0",
+   "name": "0.13.0",
+   "publishedAt": "2026-10-20T09:53:16Z",
+   "prerelease": false,
+   "notes": "Read-only diagnostics (**Explain this note**, an out-of-scope count in the batch preview, a folder what-if preview), two small fixes to the experimental tag mover and UI-string substitution, and stricter CI (lint warnings fail, release tag must match the version files). Unit tests: 432 → 465; E2E scenarios: 44 → 48. Items #17–#19 (`docs/MOBILE-TESTING.md`) were verified on Mac and Windows desktop (Obsidian 1.14.4, including an upgrade from 0.12.0 with settings preserved) and on iPhone through ObsidianTestVault; Android was not run this cycle.\n\n- **Add**: **Explain this note** — a read-only command that reports why the active markdown note would or would not be renamed (ignored folder, include-list miss, exclude pattern, lock, no H1, or the proposed filename). While an invalid exclude-pattern draft pauses all renaming, it reports the pause instead; for a note outside the include list or matching an exclude pattern, it says when the manual command would also skip it (e.g. locked). It never writes.\n- **Add**: the vault-wide dry-run preview shows how many markdown notes sit **outside** ignore/include/exclude (counted, not listed as skipped rows). Apply still acts only on the preview's Rename rows (scope as of the preview), re-checking each row with a fresh dry run.\n- **Add**: right-click a folder → **Preview renames in this folder** — the same dry-run modal, limited to that folder's descendants; it names the folder and words the out-of-scope count as \"in this folder\".\n- **Fix**: the experimental \"Move tags to frontmatter\" tag normalizer left a leading `#` for input such as `# #` (a `#` hiding behind whitespace), breaking its documented \"never starts with `#`\" contract and making the idempotence property test fail randomly in CI. Leading `#`s and whitespace are now stripped together; only malformed tag strings change.\n- **Fix**: UI strings substitute placeholders in a single pass, so a note path that contains a literal `{reason}` / `{name}` / `{message}` is no longer rewritten in notices.\n- **Fix**: `npm run lint` now runs ESLint with `--max-warnings 0`, so the Obsidian plugin rules that are warn-level (command names, sentence case, manifest) fail CI the same way they would fail community review. The release workflow also fails early unless the pushed tag equals the `manifest.json` / `package.json` version and `versions.json` has a matching entry (`scripts/check-release-version.mjs`, unit-tested)."
+  },
+  {
+   "tag": "0.12.0",
+   "name": "0.12.0",
+   "publishedAt": "2026-09-16T13:35:17Z",
+   "prerelease": false,
+   "notes": "## 0.12.0\n\nLock/unlock from the command palette and file menu, an Undo button on the rename notice, a notice when an alignment-only pass still moved tags, and the include/ignore settings-page fixes (separators, ignore-wins warning, Obsidian 1.13.7 declarative render).\n\nVerified on Mac desktop (Obsidian 1.13.7) and iPhone via ObsidianTestVault. Android was not run this cycle.\n\n### Added\n- **Lock or unlock this note** command, plus explicit **Lock this note** / **Unlock this note** items in the file right-click menu. Unlocking deletes the `h1aligner-lock` key rather than writing `false`.\n- The rename notice offers a one-tap **Undo** button (8s duration). Batch summaries and skip/error notices are unchanged.\n\n### Fixed\n- Include/Ignore folder fields accept comma or semicolon (half-width or full-width). Ignore wins if the same folder is in both lists; the settings page shows a conflict warning.\n- On Obsidian 1.13.7 the conflict warning, filename live preview, and experimental warning now attach to `settingEl` so they survive the declarative renderer’s `listEl` re-parent.\n- Experimental warning text is no longer duplicated as both name and description.\n- Alignment-only tag-move (filename unchanged) now produces a notice instead of staying silent."
+  },
+  {
+   "tag": "0.11.2",
+   "name": "0.11.2",
+   "publishedAt": "2026-08-12T13:29:35Z",
+   "prerelease": false,
+   "notes": "## Maintenance release — no user-visible changes\n\nThis release bumps dev-only tooling (`eslint`, `typescript-eslint`, `fast-check`, `@vitest/coverage-v8`, `@types/node`, GitHub Actions) and corrects project documentation (README test counts, RELEASING.md's description of the post-review relisting process, mobile verification log). None of it touches the plugin's runtime code — behavior is identical to 0.11.1.\n\nFull details: [CHANGELOG.md](https://github.com/aiken884/obsidian-h1aligner/blob/main/CHANGELOG.md#0112--2026-08-12)"
+  },
+  {
+   "tag": "0.11.1",
+   "name": "0.11.1",
+   "publishedAt": "2026-08-11T23:48:14Z",
+   "prerelease": false,
+   "notes": "## Fix: failed community-plugin review\n\n0.11.0 was rejected by the Obsidian community-plugin directory's automated review (\"uses APIs newer than the declared `minAppVersion`\") and pulled from the listing. The new settings page (introduced in 0.11.0) used a few Obsidian 1.13.0+ APIs that, while only ever reached at runtime on 1.13.0+, were referenced in source while `minAppVersion` still declared 1.8.7.\n\nFixed by raising `minAppVersion` to `1.13.0` and removing the old pre-1.13.0 settings UI entirely, so there's exactly one implementation. If you're on Obsidian 1.13.0 or later (released 2026-05-28), this update applies normally. If you're on an older version, you'll stay on 0.10.0 until you update Obsidian.\n\nNo functional changes since 0.11.0 — same features, same fixes, just a compatibility correction.\n\nFull technical details: [CHANGELOG.md](https://github.com/aiken884/obsidian-h1aligner/blob/main/CHANGELOG.md#0111--2026-08-12)"
+  },
+  {
+   "tag": "0.11.0",
+   "name": "0.11.0",
+   "publishedAt": "2026-08-11T07:47:26Z",
+   "prerelease": false,
+   "notes": "## New: Move tags to frontmatter (experimental, off by default)\n\nWhen a rename runs, H1Aligner can now optionally consolidate `#tag`s from a note's body into its frontmatter `tags` property, with your choice of what to do with the leftover text in the body (keep it, strip just the `#`, or remove it entirely). Off by default since it can modify note content — enable it in Settings → Experimental if you want it. See the README's \"Experimental\" section for details.\n\n## Fixes\n\n- The settings page could jump to the very top when toggling \"Move tags to frontmatter\" — reported via real-device testing on both mobile and desktop, now fixed\n- `h1aligner-lock: true` could, in a narrow timing window, be silently ignored right after being added to a note's frontmatter — the note would get renamed anyway instead of staying locked\n- The \"On leaving a note\" trigger mode could rename a note you'd already switched back to, instead of only the note you left\n- \"Both enabled\" trigger mode could occasionally rename off a half-typed heading if a file-open event landed while you were still mid-edit\n- \"Undo last rename\" could get permanently stuck if the most recent entry could no longer be identity-verified, blocking undo of everything older in the stack\n- Corrected `minAppVersion` (1.8.0 → 1.8.7) — installs on Obsidian 1.8.0–1.8.6 were previously reported as compatible when they weren't\n- The settings page now uses Obsidian 1.13.0+'s official declarative Settings API, with the same imperative UI kept as a fallback for older versions\n- Several smaller correctness fixes in the tag-move feature and filename sanitization found via multiple rounds of code review\n\nFull technical changelog: [CHANGELOG.md](https://github.com/aiken884/obsidian-h1aligner/blob/main/CHANGELOG.md#0110--2026-08-11)"
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2026-07-15T10:20:24Z",
+   "prerelease": false,
+   "notes": "## 修正與強化\n\n- 設定頁的排除檔名 pattern 改為即時 inline 驗證：無效草稿不會覆寫最後有效規則，且會暫停新的改名操作直到修正完成\n- 批次預覽依「可改名／衝突／錯誤／略過」分組，顯示在地化理由；只有可改名項目會套用\n- 預覽後若變更任何影響批次結果的設定，套用會拒絕舊預覽並要求重新產生\n\n完整變更歷史請見 [CHANGELOG.md](https://github.com/aiken884/obsidian-h1aligner/blob/main/CHANGELOG.md)。"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-07-04T09:23:54Z",
+   "prerelease": false,
+   "notes": "Community-scan cleanup release: window-scoped timers (popout compatibility), official `getLanguage()` for locale detection, automatic `configDir` exclusion, build provenance attestations on release assets, and the official obsidianmd eslint ruleset in CI (zero findings). **minAppVersion raised to 1.8.0.** No feature changes."
+  },
+  {
+   "tag": "0.8.3",
+   "name": "0.8.3",
+   "publishedAt": "2026-07-04T08:54:04Z",
+   "prerelease": false,
+   "notes": "Support links now offered on both **Ko-fi** (card or PayPal) and **PayPal** directly. No functional changes."
+  },
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2026-07-04T08:41:38Z",
+   "prerelease": false,
+   "notes": "Adds a **Support** link (PayPal) via `fundingUrl` in the manifest — shown on the plugin page in Obsidian. No functional changes."
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2026-07-04T08:23:47Z",
+   "prerelease": false,
+   "notes": "Plugin ID renamed `h1aligner` → `heading-aligner` to comply with the community directory rule (IDs may contain only lowercase letters and hyphens — no digits). The plugin name **H1Aligner** and the frontmatter lock key `h1aligner-lock` are unchanged.\n\nIf you installed 0.8.0 manually, move your plugin folder from `.obsidian/plugins/h1aligner/` to `.obsidian/plugins/heading-aligner/` to keep your settings."
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-07-04T08:05:19Z",
+   "prerelease": false,
+   "notes": "First full release. H1Aligner keeps note filenames aligned with their first H1 — automatically, quietly, and in one direction only.\n\n**Highlights**\n- Five trigger modes: On file open / After editing / Both / On leaving a note / Manual only\n- Safety first: frontmatter lock (`h1aligner-lock: true`), daily-note protection, folder allowlists & regex excludes, cross-platform sanitisation (Windows-reserved names, 255-byte limit), case- and NFC-aware collision detection\n- Vault-wide dry-run preview with apply-time re-verification, 20-step identity-checked undo, session activity log\n- Localised in English / 繁體中文 / 日本語, following your Obsidian language setting\n- 233 unit tests (incl. property-based fuzzing) + 18 E2E scenarios against the production bundle; verified on macOS and iOS\n\n**Install (manual)**: copy `main.js`, `manifest.json`, `styles.css` into `<vault>/.obsidian/plugins/h1aligner/`, then enable it under Community plugins.\n\nFull history: [CHANGELOG.md](https://github.com/aiken884/obsidian-h1aligner/blob/main/CHANGELOG.md)"
+  }
+ ]
+}

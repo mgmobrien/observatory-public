@@ -1,0 +1,85 @@
+{
+ "repo": "astradev123/obsidian-focus-time",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797151726000,
+ "releases": [
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2026-12-13T08:48:46Z",
+   "prerelease": false,
+   "notes": "## Focus Time 2.0.1\n\nA maintenance release with no feature changes. Tracking and the dashboard behave exactly as in 2.0.0, and existing data needs no migration.\n\n### Fixes\n\n- The manifest's support link now uses HTTPS.\n- The plugin no longer ships code that creates `<script>` elements at runtime. That code came from React 19's `react-dom` resource hoisting, which the plugin never used; the dashboard and status bar now run on React 18.3.1, and the bundle is about 50 KB smaller as a result.\n- The device id (used to name per-device event shards) is now read and written through Obsidian's `loadLocalStorage` / `saveLocalStorage` instead of `window.localStorage`. It is still device-local and never synced.\n- Settings now declare `getSettingDefinitions()`, so they appear in settings search on Obsidian 1.13 and later. The older `display()` path is kept for 1.8.7–1.12.\n- Small cleanups: `window` timers instead of `globalThis`, `node:module` instead of the `builtin-modules` package, and a control-character check without escape ranges in the regular expression.\n\n### Compatibility\n\nRequires Obsidian 1.8.7 or later (was 1.5.7). Data written by 2.0.0 opens as is.\n\n### Release integrity\n\n`package-lock.json` is committed and every dependency is pinned, so this bundle is reproducible with `npm ci`, and the three release assets carry GitHub build provenance attestations. The test and build tooling moved to Vitest 4 and esbuild 0.25, which leaves the dependency tree with no known advisories."
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2026-11-24T14:57:09Z",
+   "prerelease": false,
+   "notes": "## Focus Time 2.0\n\nThis release replaces the single `data.json` file with an event log and rebuilds the dashboard on top of it. Existing 1.x history is imported on first start; see **Upgrading** below.\n\n![Dashboard](https://raw.githubusercontent.com/astradev123/obsidian-focus-time/2.0.0/asset/dashboard-overview.png)\n\n### Dashboard\n\n- Four tabs — Overview, Trends, Notes, Categories — and five ranges: day, week, month, year, total. Total starts at your first session.\n- Overview shows total time with an edit/read split, deep work (sessions of 25 minutes or more), a 12-week calendar, a short written summary, and top notes.\n- Trends adds median and longest session, note switches within 30 minutes, active days, an hour-by-weekday heatmap and a session length histogram.\n- Notes lists notes ranked by time, with new and returning counts for the range.\n- Categories groups time and note count by top-level folder. Clicking a folder filters the notes list.\n- The sidebar tracks today's time against a daily goal, plus the all-time goal hit rate and longest streak.\n- The dashboard now opens as a workspace tab instead of a modal, so it can sit next to your notes.\n- Metric labels carry optional \"?\" hints, which can be turned off in settings.\n\n### Tracking\n\n- Idle detection can be off, a fixed threshold, a custom threshold, or a separate and longer threshold for reading. Typing, clicking, scrolling and selecting text count as input; moving the mouse does not.\n- Sessions are split at midnight and settled when you switch notes, leave the window or go idle.\n- Strict mode stops counting while the window is not focused.\n\n### Storage and exports\n\n- Sessions are appended to `store/events/YYYY-MM.<device>.jsonl`, one shard per device per month. Every event has an id, so importing the same data twice does not double count.\n- Note ids are stable and renames are recorded as events, so moving a note or a whole folder keeps its history.\n- 1.x `data.json` and `data/*.json` files are copied to `store/archive/` before import and only read.\n- New commands: export sessions as CSV, export all data as JSON, export a Markdown report. Files are written to `store/exports/`.\n- New: a `focus-time` code block for any note (`today`, `week`, `month`, `note`, `total`).\n- New: a command that writes `focus_total` and `focus_updated` to the current note's frontmatter.\n\n### Languages\n\nEnglish, 简体中文, 繁體中文, 日本語 and 한국어. The plugin follows Obsidian's language by default and can be pinned in settings.\n\n### Upgrading from 1.x\n\n- On first start with 1.x data present, the plugin imports it, checks the totals, and writes a report to `store/reports/`.\n- Session data now lives in `.obsidian/plugins/focus-time/store/` rather than `data.json`; settings stay in `data.json`.\n- The old Leaderboard tab is gone; the Notes tab covers it and adds ranges, new/returning counts and folder filtering.\n- If the imported numbers look wrong, run **Rescan legacy focus data** from the command palette. Events that were already imported are skipped.\n- 1.x cannot read the event log. Keep `store/archive/` if you might downgrade.\n\n### Requirements\n\nObsidian 1.5.7 or newer, desktop or mobile.\n\n**Full changelog:** [1.3.0...2.0.0](https://github.com/astradev123/obsidian-focus-time/compare/1.3.0...2.0.0)"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2025-11-21T08:20:22Z",
+   "prerelease": false,
+   "notes": "Features:\n\n- Add a weekly view"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2025-10-31T10:15:27Z",
+   "prerelease": false,
+   "notes": "Features:\n- Daily focus notes list now displays full file paths for easier note location.\n- Unified background colors between leaderboard and daily notes list for better UI consistency.\n\nBug Fixes:\n- Focus time data automatically updates to new paths when moving folders, without data loss.\n- Fixed incorrect display states during data loading. Now correctly distinguishes between \"loading\" and \"no data\" states, preventing the issue where \"no data\" appears briefly before content loads when data volume is large.\n- Fixed incorrect hover color and cursor display for leaderboard cards."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2025-10-22T05:53:27Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes:\n- After syncing across multiple devices, the focus time will automatically refresh and accumulate, without overwriting your previous progress."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2025-10-20T03:31:47Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- Fixed display problem when JSON data files are corrupted\n- Fixed missing scrollbar in daily view notes list\n### Improvements\n- Misleading \"0 minutes\" display, now shows \"< 1m\" instead"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2025-10-18T15:40:49Z",
+   "prerelease": false,
+   "notes": "Version 1.0.0 includes major feature updates and user experience improvements.\n\n### New Features:\n- Brand new Dashboard interface with left-right sidebar layout\n- Focus time analytics with day/month/year/total view switching\n- Smart date navigator for quick time range switching\n- Interactive bar charts with drill-down navigation (total→year→month→day)\n- Clickable focus notes list\n- Responsive design for mobile and desktop\n### Bug Fixes:\n- Fixed mobile scrollbar display issues"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2024-12-15T15:10:45Z",
+   "prerelease": false,
+   "notes": "**Version 0.1.3 includes bug fixes.**\n### Bug Fixes:\n\n- Use fileId as an identifier for the daily reading data."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2024-12-15T08:29:33Z",
+   "prerelease": false,
+   "notes": "**Version 0.1.2 includes bug fixes.**\n### Bug Fixes: ###\n\n- Fix incorrect time data when syncing across multiple devices."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2024-12-12T02:56:23Z",
+   "prerelease": false,
+   "notes": "**Version 0.1.1** includes optimizations and bug fixes.\n\n### Optimizations:\n\n- The leaderboard now displays focus time data for all notes, instead of just the top ten.\n- Renaming a file no longer counts as a new file; reading data will automatically be inherited.\n- Standardized the plugin.\n\n### Bug Fixes:\n\n- Fixed the issue with incorrect daily reading time data.\n- Fixed the issue where the leaderboard could not properly navigate after a file was renamed.\n- Fixed the issue with abnormal focus time display."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2024-12-02T12:58:53Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/astradev123/obsidian-focus-time/commits/0.1.0"
+  }
+ ]
+}

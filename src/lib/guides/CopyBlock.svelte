@@ -48,7 +48,8 @@
 	button:hover {
 		border-color: hsl(var(--foreground));
 	}
-	pre.wrap {
+	/* Named with its block, because the guide's own rule for code would win otherwise */
+	.block pre.wrap {
 		padding-top: 56px;
 		white-space: pre-wrap;
 	}

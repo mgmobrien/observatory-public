@@ -1,0 +1,50 @@
+{
+ "repo": "codewithelvin/confluence-for-obsidian",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1787892455000,
+ "releases": [
+  {
+   "tag": "0.0.6",
+   "name": "0.0.6",
+   "publishedAt": "2026-08-28T04:47:35Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/codewithelvin/confluence-for-obsidian/compare/0.0.5...0.0.6"
+  },
+  {
+   "tag": "0.0.5",
+   "name": "0.0.5",
+   "publishedAt": "2026-08-14T03:27:01Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/codewithelvin/confluence-for-obsidian/compare/0.0.4...0.0.5"
+  },
+  {
+   "tag": "0.0.4",
+   "name": "0.0.4",
+   "publishedAt": "2026-08-12T17:31:23Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- `minAppVersion` is now **1.7.2**, the version the plugin actually needs. It claimed\n  `1.5.3` while calling four APIs added later — `Vault.getFileByPath` and\n  `Vault.getFolderByPath` (1.5.7), `FileManager.trashFile` (1.6.6) and\n  `Workspace.revealLeaf` (1.7.2) — because the `obsidian` typings are pinned at 1.13.1,\n  so the calls typechecked against a floor that does not have them. `versions.json` is\n  corrected for the earlier releases too: they have the same floor, and an install on\n  1.5.3 would otherwise be offered a build that fails on its first vault read.\n- Timers start through `window.setTimeout`, so a timer belongs to the window that\n  started it rather than possibly to the main one — the case that matters in a popout.\n\n### Added\n\n- Release assets carry signed build provenance, so anyone can verify a download was\n  built by the release workflow from this repository rather than uploaded by hand:\n  `gh attestation verify main.js --repo codewithelvin/confluence-for-obsidian`.\n\n### Changed\n\n- Diagnostic logging uses the console's debug channel instead of `log`, so normal\n  operation leaves the console quiet while warnings and errors still show.\n- Sentence case for UI text: \"Personal access token\", and the `Root page ID` field's\n  placeholder."
+  },
+  {
+   "tag": "0.0.3",
+   "name": "0.0.3",
+   "publishedAt": "2026-08-12T16:48:19Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- The release is published as a normal release rather than a GitHub prerelease, so\n  Obsidian can find and distribute it. A prerelease is omitted from\n  `/releases/latest`, which answered 404 while two releases were published, and the\n  plugin directory rejected the submission with \"No release matches your manifest\n  version\" even though the manifest, the tag and the assets all agreed. Only a tag\n  carrying a suffix, such as `0.1.0-beta`, is a prerelease now."
+  },
+  {
+   "tag": "0.0.2",
+   "name": "0.0.2",
+   "publishedAt": "2026-08-12T16:40:05Z",
+   "prerelease": true,
+   "notes": "### Changed\n\n- Renamed to **Confluence DC Connector**. Obsidian's plugin directory does not\n  accept a name containing \"Obsidian\", so the previous name could not be\n  submitted at all. The plugin **id is unchanged**, so an existing installation\n  keeps its settings, its token and its mirror — nothing needs re-pulling."
+  },
+  {
+   "tag": "0.0.1",
+   "name": "v0.0.1-beta",
+   "publishedAt": "2026-08-12T16:23:31Z",
+   "prerelease": true,
+   "notes": "First public build, released as a prerelease: every milestone is present, and the\nwrite paths have been exercised against one Confluence Data Center 7.19.6 server\nin one space. Treat it as a beta until a second server has confirmed them.\n\n### Added\n\n- Project skeleton: TypeScript strict build via esbuild, ESLint with enforced\n  layer boundaries, Prettier, Vitest with coverage gates, and CI/release\n  workflows.\n- Plugin lifecycle with settings persistence, validation of untrusted\n  `data.json` contents, and a settings tab.\n- Logging with mandatory secret redaction, covering both pattern-matched\n  credentials and registered live tokens.\n- Confluence Data Center gateway: REST v1 client with bearer authentication,\n  pagination, bounded concurrency, and retry with full-jitter backoff that\n  honours `Retry-After`.\n- Personal Access Token storage encrypted through the operating system\n  keychain, degrading to memory-only rather than plaintext when unavailable.\n- Server version detection with an ordered fallback chain, treating an\n  undetectable version as unknown rather than unsupported.\n- Connection management, connection testing, and a searchable space browser.\n- `npm run lint:boundaries`, which proves the architecture rules reject\n  violations instead of merely being configured to.\n- Storage-format ↔ Markdown converter: headings, inline marks, lists, tables,\n  links, code macros, info/note/warning/tip panels, expand macros and task\n  lists, with everything else preserved verbatim as an opaque placeholder.\n- Both fidelity checks: pull-time certification decides whether a page can ever\n  be pushed safely, and push-time verification decides whether a specific edit\n  can. Neither ever guesses.\n- Golden corpus of 60 fixtures asserting 100% idempotence plus lossless\n  round-tripping wherever claimed, regenerated with `npm run test:bless`.\n- Confluence labels are merged into a note's `tags`, and tag changes are pushed\n  back as label add and remove calls. Only the labels the plugin itself wrote are\n  ever removed, and a tag Confluence cannot store as a label is reported rather\n  than dropped.\n- Page comments are pulled into a collapsed block at the end of each note,\n  switchable per subscription and per note (`confluenceComments: false`). The\n  block is regenerated on every pull and is never pushed back.\n- Files a note embeds but the page does not have are uploaded on push, after\n  every gate has passed: an attachment cannot be un-sent, so nothing is uploaded\n  for a page that turns out not to be writable.\n- A push whose body is already byte-identical to the page no longer writes a\n  version, so changing only a tag leaves no empty entry in the page's history.\n- Subscriptions: a space or any page subtree of it mirrors into a mount folder,\n  with a page-count warning before a large first sync.\n- Read-only sync: the full subtree is enumerated each run and only pages whose\n  version moved are fetched, so a re-sync of a thousand pages costs a handful of\n  requests. Moves and renames made in Confluence move the local files with them.\n- Folder-note layout: a page with children is stored as `Page/Page.md`, and the\n  subscription's root page collapses into the mount folder itself.\n- The sync panel: per-subscription status, pending local changes, conflicts,\n  orphans, untracked candidates, conflict copies and errors, with a status-bar\n  item beside it.\n- Attachments are downloaded beside the pages that reference them, skipped over a\n  configurable size limit, and re-fetched only when their remote version moves.\n- The write path: push with four gates — certified page, fragments present,\n  round-trip verification, and a re-read of the remote version immediately before\n  writing — plus a conflict modal offering Keep Local, Keep Remote and Save Both,\n  and a backup before every destructive local write.\n- Force push, off by default, behind a setting and a typed confirmation per use.\n- Structure: create, publish, delete, move and rename, each previewed and\n  confirmed before anything is sent. Deleting a note locally produces an orphan\n  that is reported, never a remote deletion.\n- `Tidy folder notes` performs §6.5.4's bulk demotion on request: folder notes\n  whose page no longer has children move back out of their folders, and one whose\n  folder still holds anything else is reported rather than moved.\n- Inline placeholders now render as a pill in **Live Preview** as well as Reading\n  View, so a mirrored page never shows a reader a raw `{cf:…}` sentinel.\n- A comment added to an otherwise unchanged page now reaches the mirror. One CQL\n  query per subscription per sync names the pages whose comments moved, and they\n  are pulled again; a note with local edits is left alone.\n- A batch push reports progress, hands the UI thread back between pages, and can\n  be stopped with `Stop the push in progress`.\n- A write whose path would exceed the 240-character budget is refused with a typed\n  `PATH_TOO_LONG` error naming the remedy, rather than failing with the operating\n  system's own unreadable error.\n- Draw.io diagrams appear in the note as the picture Confluence shows. The macro\n  holds only a name, so the diagram is found as the page attachment that backs its\n  preview. Editing one is refused rather than deferred: the drawing itself lives in\n  the app, and a push from here would leave every Confluence reader on a stale\n  image.\n- Emoticons become their Unicode character instead of an opaque placeholder, over\n  the 16 names that have an honest glyph.\n- A table too complex to become Markdown is preserved as HTML, and the images and\n  attachment links inside it now render there too, in both editing modes, rather\n  than being reduced to placeholders with the rest of the table.\n- The `children` and `toc` macros are rebuilt from the vault when the note is\n  displayed, so the navigation Confluence generates is present and its links go to\n  the mirrored notes. Only the parameterless form is rebuilt; anything naming\n  another page stays a placeholder.\n- An `include` macro becomes an embed of the note it names, so the included page's\n  content is visible in place, as it is in Confluence.\n\n[Unreleased]: https://github.com/codewithelvin/confluence-for-obsidian/compare/0.0.1...main\n[0.0.1]: https://github.com/codewithelvin/confluence-for-obsidian/releases/tag/0.0.1"
+  }
+ ]
+}

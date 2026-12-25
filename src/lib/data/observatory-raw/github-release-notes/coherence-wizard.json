@@ -1,0 +1,71 @@
+{
+ "repo": "coherence-wizard/Coherence-Wizard",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1794871112000,
+ "releases": [
+  {
+   "tag": "0.0.44",
+   "name": "Coherence Wizard 0.0.44",
+   "publishedAt": "2026-11-16T23:18:32Z",
+   "prerelease": false,
+   "notes": "Hides **Short summary maximum words** whenever **Add short summary** is off, in both plugin settings and the batch dialog.\n\n- Toggling short summaries updates visibility immediately.\n- The selected limit is retained when short summaries are turned back on.\n- An invalid, hidden short limit no longer blocks a batch that only creates main summaries.\n\nValidation: all 55 tests passed. TypeScript/build and lint passed, with the existing settings-search advisory."
+  },
+  {
+   "tag": "0.0.43",
+   "name": "Coherence Wizard 0.0.43",
+   "publishedAt": "2026-11-16T23:10:52Z",
+   "prerelease": false,
+   "notes": "Adds adjustable summary word limits, clearer one-shot controls, and a complete list of failed notes. Overlong summaries are rewritten instead of being cut off mid-sentence.\n\n- **Main summary maximum words** and **Short summary maximum words** are editable under **Settings → Coherence Wizard → Summarize** and in the batch dialog. Defaults remain **50** and **10**. Valid values are whole numbers from 1 to 10000.\n- One-shot mode hides the multi-stage prompts and generate-title controls. Switching back restores them and preserves their settings.\n- Generated summaries that exceed the selected limit receive up to two requests for a complete, shorter rewrite. If the model still exceeds the limit, the note remains unchanged and the reason is reported; the plugin no longer slices off excess words.\n- **Failed notes** in the right sidebar lists every failed note path and its reason after the batch finishes. Reopening the pane retains the list until a new batch starts or the plugin reloads.\n- The main word limit also controls the cleaned-body shortcut. Default prompts now use `{max_words}`; custom prompt text is preserved. Existing summaries remain protected when overwrite is off.\n\nValidation: all 55 automated tests passed, including custom limits, rewrite retries, cancellation, field preservation, hidden controls, and failure-list retention. TypeScript/build and lint passed, with the existing settings-search advisory. Model-specific output quality has not been evaluated with live inference."
+  },
+  {
+   "tag": "0.0.42",
+   "name": "Coherence Wizard 0.0.42",
+   "publishedAt": "2026-11-16T22:33:07Z",
+   "prerelease": false,
+   "notes": "Adds an optional **summary_short** YAML field alongside the normal summary, and removes date stamps from short note bodies used as summaries.\n\n- Enable **Add short summary** under **Settings → Coherence Wizard → Summarize**, or in the batch dialog. It is off by default and caps the additional summary at **10 words**.\n- The short summary condenses the normal summary in one extra AI request, or copies its cleaned text directly when already 10 words or fewer. This works in both one-shot and multi-stage modes.\n- With overwrite off, a missing `summary_short` can be filled without replacing an existing `summary`. Stop, disable-thinking controls, automatic unloading, and edit protection also cover the additional request. Requested fields are saved together after generation succeeds.\n- Short-note cleanup now removes standalone `YYYY-MM-DD` and `YYYY-MM-DD_HHMMSS` date stamps before word counting. Original note bodies and YAML dates are preserved.\n\nValidation: all 47 automated tests passed. TypeScript/build and lint passed, with the existing settings-search advisory. Tests cover the word limit, settings and batch overrides, existing-field preservation, cancellation, concurrent edits, date cleanup, and provider requests."
+  },
+  {
+   "tag": "0.0.41",
+   "name": "Coherence Wizard 0.0.41",
+   "publishedAt": "2026-11-16T21:42:06Z",
+   "prerelease": false,
+   "notes": "Adds a **Disable thinking** switch for faster summarization with supported local models. It is on by default under **Settings → Coherence Wizard → Summarize**, and can be overridden for an individual batch in the start dialog.\n\n- Applies to one-shot summaries, every enabled multi-stage prompt, and optional title generation. Other AI tools keep their existing behavior.\n- Uses Ollama's `think: false`, Unsloth's `enable_thinking: false`, or `chat_template_kwargs: {\"enable_thinking\": false}` for compatible servers such as llama.cpp. Turning the switch off uses the server's normal default.\n- Short notes still bypass AI. Right-sidebar progress, Stop, and automatic unloading remain available.\n- Model/server support varies. Models that require reasoning may still think; disable this switch if a compatible server rejects the extension.\n\nUnsloth connection fields are under **AI connection**: choose **Unsloth · OpenAI compatible**, enter the base URL and API key, refresh models, and select the exact model ID.\n\nValidation: TypeScript/build and lint passed (one existing settings-search advisory); all 39 automated tests passed, including outgoing HTTP payloads for all three providers, preference persistence, batch overrides, and title/short-note behavior. The running local Unsloth API schema confirms support for `enable_thinking`. Live-model speed has not been benchmarked.\n\nProvider references: [Ollama thinking controls](https://docs.ollama.com/capabilities/thinking), [Unsloth API schema](https://github.com/unslothai/unsloth/blob/main/studio/backend/models/inference.py), [llama.cpp server options](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md)."
+  },
+  {
+   "tag": "0.0.40",
+   "name": "Coherence Wizard 0.0.40",
+   "publishedAt": "2026-11-16T21:28:47Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Coherence-Wizard/Coherence-Wizard/compare/0.0.39...0.0.40"
+  },
+  {
+   "tag": "0.0.39",
+   "name": "Coherence Wizard 0.0.39",
+   "publishedAt": "2026-11-16T21:16:34Z",
+   "prerelease": false,
+   "notes": "Coherence Wizard 0.0.39 moves summarization progress to the right sidebar, defaults to one-shot summaries, and adds Unsloth/OpenAI-compatible providers.\n\n- Batch progress opens in the **right sidebar**. Existing progress views elsewhere are recreated on the right without stopping a running job. UI and documentation references now use the right sidebar.\n- **One-shot** is the default for new installs and is set once when upgrading. Existing multi-stage prompts remain available, and later mode choices are preserved.\n- Before summarizing, the body after YAML is converted to plain text by removing Markdown formatting, tags, wikilinks/backlinks, embeds, and comments. If the cleaned text is **50 words or fewer**, it is copied directly into the YAML summary without AI or title generation. The original body and other YAML fields are preserved; empty bodies are skipped, and the existing overwrite setting still applies.\n- Added an **AI connection** settings tab with Ollama, **Unsloth · OpenAI compatible**, and generic **OpenAI compatible** providers. The shared connection works across summarization, categorization, rating, generalization, and wisdom extraction.\n- Added API base URL, masked API key, model discovery, and manual model ID controls. Select Unsloth, enter its API base URL (normally `http://127.0.0.1:8888/v1`) and API key, then refresh models and select the exact ID.\n- Unsloth uses its model-specific unload endpoint after an AI summarization batch finishes or stops. Generic compatible APIs have no standard unload operation, so the sidebar reports that memory is server-managed. Short-note-only batches never load or unload a model. Unload permission/server failures are shown rather than reported as success.\n\nValidation: TypeScript checking, production build, lint, and all 36 automated tests passed. Tests cover sidebar migration, default migration, short-note cleanup and word-count boundaries, provider routing, bearer authentication, structured output, request cancellation, and unloading against local HTTP test servers. The local Unsloth API schema was verified; authenticated inference and a live Obsidian vault were not exercised. Lint retains the existing advisory about settings search.\n\nRequires Obsidian desktop 1.13.0 or later. API keys are saved locally in plugin settings; do not share `data.json`."
+  },
+  {
+   "tag": "0.0.38",
+   "name": "Coherence Wizard 0.0.38",
+   "publishedAt": "2026-11-16T20:57:27Z",
+   "prerelease": false,
+   "notes": "Coherence Wizard 0.0.38 lets summarization run in the background while Obsidian remains usable.\n\n- Starting a batch closes the setup dialog and reveals a **batch progress bar in the left sidebar**, with saved/skipped/failed counts, the current note, and the current prompt stage.\n- The sidebar has a single **Stop** button. It cancels the active request, stops the remaining batch, and unloads its Ollama model. Completed summaries are kept.\n- The model **unloads automatically when the batch finishes**, with no confirmation prompt. Any unload failure is displayed in the sidebar.\n- Closing the progress pane leaves the batch running. Reopen it through **Coherence Wizard: Show summarization progress** in the command palette.\n- Added **One-shot · 50 words or fewer**, available in the start dialog and as a settings default. Its editable prompt asks for elegant, direct prose without introductory words. Common preambles are removed and output is capped at 50 words. One-shot makes one generation request per note and keeps filenames unchanged.\n- Existing multi-stage prompts and enabled stages are preserved.\n- Background summaries never replace notes changed during generation, including unsaved edits in an open editor. Those notes are reported for a later retry.\n- Fixed the recursive settings toggle unintentionally changing title-generation preferences.\n\nValidation: production build, TypeScript checking, lint, and all 26 regression tests passed, including cancellation against a local HTTP test server. Lint retains the existing advisory about settings search. UI behavior was verified with a simulated Obsidian host, not a live user vault or a running Ollama model.\n\nRequires Obsidian desktop 1.13.0 or later. Update through Community plugins, or install the attached `main.js`, `manifest.json`, and `styles.css` in your vault's `.obsidian/plugins/coherence-wizard/` folder and reload Obsidian."
+  },
+  {
+   "tag": "0.0.37",
+   "name": "Coherence Wizard 0.0.37",
+   "publishedAt": "2026-11-16T16:41:33Z",
+   "prerelease": false,
+   "notes": "Coherence Wizard 0.0.37 groups the tools into a single right-click submenu and makes subfolder processing opt-in.\n\n- Added a **Coherence Wizard** submenu to editor, file, and folder context menus, with visibility controls for each entry.\n- Set all recursive defaults to **off**, including Smart Move and Wisdom extraction. Upgrading resets older saved recursive defaults once; subsequent opt-ins are preserved.\n- Removed the one-click dashboard, ribbon icon, command, and settings tab. Individual tools remain available.\n- Moved **Censor / Alias** to its own settings tab and context-menu entry immediately before **Distill**. Distill offers generalization and wisdom extraction.\n- Expanded feature explanations, including what each tool changes, where results go, and what recursive processing includes.\n- Fixed dialogs that did not honor their saved YAML, duplicate detection, chronological merge, and Parse & Copy defaults.\n\nValidation: TypeScript checking, production build, lint, and all 12 automated regression tests passed. Lint retains one existing advisory about the tabbed settings interface not exposing individual settings to Obsidian settings search. UI tests use a simulated Obsidian host; this release was not exercised against a live user vault.\n\nRequires Obsidian desktop 1.13.0 or later. Install through Community plugins, or place `main.js`, `manifest.json`, and `styles.css` from this release in your vault's `.obsidian/plugins/coherence-wizard/` folder and reload Obsidian."
+  },
+  {
+   "tag": "0.0.36",
+   "name": "Coherence Wizard 0.0.36",
+   "publishedAt": "2026-10-22T15:50:34Z",
+   "prerelease": false,
+   "notes": "Coherence Wizard 0.0.36 is available for Obsidian desktop 1.13.0 or later.\n\nDownload the ZIP and put its `coherence-wizard` folder in your vault's `.obsidian/plugins/` directory, then enable the plugin in Community plugins. The individual `main.js`, `manifest.json`, and `styles.css` assets are also available.\n\n- Adds collision-safe Smart Move and preserves destination files.\n- Saves Chrono Merge output before sending source notes to trash.\n- Ships generic dictionaries and examples, with no personal settings or note data.\n- Retains the optional donation link without loading remote images.\n- Documents Ollama network use, installation, and bulk-edit behavior.\n- Updates development dependencies and checks builds with TypeScript, Obsidian lint rules, and file-safety regression tests.\n\nBack up your vault and try bulk operations on copied notes first. AI output and alias replacement require review before sharing."
+  }
+ ]
+}

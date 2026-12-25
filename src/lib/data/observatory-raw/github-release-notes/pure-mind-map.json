@@ -1,0 +1,78 @@
+{
+ "repo": "userchenentao5/pure-mind-map",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1795744766000,
+ "releases": [
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2026-11-27T01:59:26Z",
+   "prerelease": false,
+   "notes": "## Pure Mind Map v1.4.2\n\n### 🐛 修复与改进 (Fixes & Improvements)\n- **WebP 导出编码回退检测（#14 / #15）**：\n  - 在读取 `canvas.toBlob` 产出的字节前校验 `blob.type` 与请求格式的 MIME 类型是否一致。\n  - 当宿主环境不支持 WebP 编码（如按 HTML 标准回退为 PNG）时，不再写出错误 `.webp` 后缀的文件或提示导出成功，而是直接中止并提示「当前环境不支持 WebP 编码，请改用 PNG」（JPEG 回退同步提示改用 PNG）。\n  - 补充库内保存与本地保存两个入口的回退回归测试，并确认正常 PNG / WebP 导出仍按各自格式与 MIME 正确保存。"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2026-11-26T10:54:11Z",
+   "prerelease": false,
+   "notes": "## Pure Mind Map v1.4.1\n\n### 🐛 修复 (Bug Fixes)\n- **导出图片（PNG / JPEG / WebP / SVG）便签图标与文字对齐修复**：\n  - 将 PNG / JPEG / WebP 位图导出统一复用与 SVG 导出一致的样式内联渲染链路，解决原位图导出未命中 `.me-tpc` 节点样式导致的单行文字异常折行与便签图标掉到节点卡片下方的问题。\n  - 为带便签图标的节点统一采用水平 Flex 布局（`flex-wrap: nowrap; align-items: center`）并锁定图标不收缩，确保实时画布与所有图片格式导出效果一致。\n  - 位图导出同时完整继承临时悬浮按钮（`+` / 根节点折叠按钮）过滤与 Obsidian 远程图片内联支持。\n\n### 🏗️ 架构与代码质量优化 (Architecture & Refactoring)\n- **统一内联 Markdown 解析器**：合并画布渲染、节点内联富文本编辑器、搜索文本提取与标题提取为单一规范 AST 解析实现（`inlineNodeContent`）。\n- **深化文档模型与行号索引缓存**：统一 Markdown 正文解析循环并在 `MindMapDocument` 内置行号索引缓存，提升双向同步与解析一致性。\n- **抽取画布与便签核心会话模块**：新增可单测的 `CanvasSession` 与 `NodeNoteSession`，剥离 MindElixir DOM 边界细节并深化 `NodeInlineEditorSession` 及分屏视图状态投影（新增至 11 个测试套件、68 项单元测试全部通过）。"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-11-26T09:39:34Z",
+   "prerelease": false,
+   "notes": "## v1.4.0 更新内容\n\n### 新增功能\n- **节点备注 / 便签（支持 Obsidian 原生实时预览 Markdown）**：\n  - 为任意节点附加长文本备注，自动以标准 Markdown 引用块（`>`）无损保存至对应标题或列表项下方，兼容「标题 + 列表」与「纯列表」两种格式，在阅读模式与其他 Markdown 工具中同样清晰可读。\n  - 右侧浮层便签卡片优先挂载 Obsidian 原生实时预览编辑器（CodeMirror 6 Live Preview），支持标题、加粗/斜体、列表回车自动续行、任务清单、代码块高亮、标签、`[[双链]]` 补全与原生右键格式菜单（异常时自动降级为增强文本框兜底）。\n  - 有备注的节点右侧显示小便签角标：鼠标悬浮弹出 Obsidian 原生渲染的轻量预览气泡，点击角标、顶部工具栏按钮、节点右键「编辑备注」或命令面板均可快速打开编辑。\n  - `Ctrl+F` 节点搜索同步支持检索备注中的关键词。\n- **脑图左下角缩略图导航（Minimap）**：\n  - 左下角新增可收起缩略图（默认收起为简洁图标，避开 Obsidian 右下角状态栏），展开后实时预览节点分布与当前视口范围，支持点击与拖拽快速平移视野及一键居中。\n- **拆分视图双向选中定位同步**：\n  - 拆分视图下，在脑图中选中节点会自动将源码视图滚动定位到对应 Markdown 行（不抢占键盘焦点）；在源码视图中点击或移动光标到某一行，脑图视图也会自动选中并滚动定位到对应节点（若位于折叠分支内会自动静默展开），内置防回弹循环机制。\n\n### 优化与修复\n- **收起节点数量统计修复**：节点（含根节点）收起后角标改为递归统计全部隐藏子孙节点总数（超过 99 显示 `99+`），不再只统计直接子节点数。\n- **节点右键菜单定位与交互修复**：修正右键菜单在 Obsidian 容器内的 `fixed` 坐标偏移问题，菜单紧贴鼠标展开、靠近窗口底部时自动向上翻转并支持滚动，点击「编辑备注」后自动收起右键菜单。"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-11-26T08:21:17Z",
+   "prerelease": false,
+   "notes": "## Pure Mind Map v1.3.0 更新内容\n\n### ✨ 新增功能\n\n- **纯粹所见即所得（WYSIWYG）节点行内编辑**：\n  - 编辑节点时不再暴露原始 Markdown 语法：图片直接以行内缩略图呈现（支持悬停切换 `自动 / 小 / 中 / 大` 尺寸与删除，且光标可自由移动到图片前后、支持 `Shift+Enter` 换行和直接 `Ctrl+V` 粘贴截图）。\n  - 双链 `[[笔记]]`、外链 `[标题](url)`、标签 `#标签` 渲染为原子胶囊（悬停点 `×` 或退格整块删除，`[[` / `![[` 补全后自动转为胶囊/图片）。\n  - **加粗**、*斜体*、~~删除线~~、==高亮==、`行内代码` 全程所见即所得，支持选中文本弹出**浮动格式工具条**（含内联外链 URL 输入）与快捷键（`Ctrl/Cmd+B`、`I`、`E`、`Shift+H`、`Shift+X`）。\n  - 右键菜单底部保留「编辑原始 Markdown 源码」逃生门。\n- **脑图样式预设 & 新建选择弹窗**：\n  - 保留「**经典导图**（1 级边框 + 下划线曲线）」作为极简默认样式，新增「**卡片逻辑图**（全层级圆角卡片 + 居中圆角折线）」与「**柔和卡片**（全层级圆角卡片 + 柔和曲线）」。\n  - 新建脑图时弹窗可直接选择标题、样式预设、展开布局与保存目录；支持在设置中配置默认样式，也可通过画布工具栏调色盘按钮随时切换并持久化到 frontmatter（`mindmap-style`）。\n- **FlowUs 风格节点快捷操作（卡片 / 柔和卡片样式）**：\n  - 选中节点时在出线端显示圆形 **`+`** 按钮一键新增子节点；\n  - 鼠标悬浮未选中节点（含根节点）后的连接线时显示圆形收起按钮，折叠后常驻显示子节点数量角标，且与 `+` 互斥不重叠。\n- **脑图节点内容搜索（`Ctrl+F` / `Cmd+F`）**：\n  - 在脑图视图内按 `Ctrl+F`（或点击工具栏放大镜按钮）唤起浮动搜索条，支持跨样式（如 `**加粗***斜体*`）、双链别名与图片名不区分大小写检索；\n  - 自动高亮匹配节点、静默展开已折叠分支并滚动定位，支持 `Enter` / `Shift+Enter` 循环跳转与 `Esc` 关闭。\n- **节点右键菜单语言设置**：\n  - 在插件设置「常规与外观 → 节点右键菜单语言」中新增多语言切换（简体中文 / 繁體中文 / English / 日本語 / 한국어），默认简体中文并即时生效。\n\n### 🐛 问题修复\n\n- **修复保存时丢失 HTML 注释并破坏代码块的问题（#8）**：解析与序列化完整保留独立 HTML 注释（单行/多行）、Obsidian 注释（`%% ... %%`）以及 fenced code blocks（```` ``` ```` / `~~~`），并在纯列表模式下避免代码块内的 `#` 被误判为标题。\n- **修复节点导入图片后分支连线消失的问题**：监听画布内图片异步加载与节点尺寸变化，同帧合并重绘 `linkDiv()`，保证连线始终准确贴合节点。\n- **修复画布长按框选蓝框偏移与编辑态划选冲突**：将 MindElixir `selectionContainer` 挂载至视口根节点 `body`，并在编辑卡片内隔离指针事件，解决框选坐标偏移与拖拽划选失焦问题。\n- **修复同一行相邻混合样式（如 `**dfadsf***asdf*`）漏解析星号的问题**。\n\n---\n\n### What's Changed (Summary)\n\n- **WYSIWYG Rich Node Inline Editor**: Inline image widgets with size/delete controls & full cursor navigation, atomic wikilink/extlink/tag chips, live inline formatting (bold, italic, strikethrough, highlight, code), floating selection format toolbar with inline URL input, and keyboard shortcuts.\n- **Mind Map Style Presets & New Mind Map Modal**: Classic (default), Card Logic Tree, and Soft Bordered presets selectable on creation, in settings, and via the canvas toolbar (`mindmap-style` frontmatter).\n- **FlowUs-Style Quick Actions**: Mutually exclusive `+` (add child on select) and collapse/expand handles (on outgoing branch line hover, including root node) for Card & Soft Bordered styles.\n- **Mind Map Node Search (`Ctrl+F`)**: Markdown-aware case-insensitive search with match highlights, collapsed-branch auto-expand, and keyboard cycling.\n- **Node Context Menu Localization**: Configurable language setting (`zh-CN` default, `zh-TW`, `en`, `ja`, `ko`).\n- **Fixes**: Preserve standalone HTML/Obsidian comments and fenced code blocks on save (#8), relink branch lines on async image load, fix marquee selection offset in Obsidian panes, and fix adjacent mixed inline styles.\n\n**Full Changelog**: https://github.com/Userchenentao5/pure-mind-map/compare/1.2.2...1.3.0"
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-11-25T09:00:36Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix(review): resolve Obsidian plugin review checks and CSS lint warnings (1.2.2) by @Userchenentao5 in https://github.com/Userchenentao5/pure-mind-map/pull/7\n\n\n**Full Changelog**: https://github.com/Userchenentao5/pure-mind-map/compare/1.2.1...1.2.2"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-11-24T08:25:22Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix(ui): context-aware file-menu open action and floating toolbar width (1.2.1) by @Userchenentao5 in https://github.com/Userchenentao5/pure-mind-map/pull/6\n\n\n**Full Changelog**: https://github.com/Userchenentao5/pure-mind-map/compare/1.2.0...1.2.1"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-11-24T08:13:35Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat(split-view): lock single-pane toggle and add Split View position swap (1.2.0) by @Userchenentao5 in https://github.com/Userchenentao5/pure-mind-map/pull/5\n\n\n**Full Changelog**: https://github.com/Userchenentao5/pure-mind-map/compare/1.1.1...1.2.0"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-11-24T08:04:20Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix(split-view): preserve Split View Source Mode panes across restarts (1.1.1) by @Userchenentao5 in https://github.com/Userchenentao5/pure-mind-map/pull/4\n\n\n**Full Changelog**: https://github.com/Userchenentao5/pure-mind-map/compare/1.1.0...1.1.1"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-11-24T07:26:48Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat(split-view): add bidirectional Split View and deepen core modules by @Userchenentao5 in https://github.com/Userchenentao5/pure-mind-map/pull/2\n* chore(release): bump version to 1.1.0 by @Userchenentao5 in https://github.com/Userchenentao5/pure-mind-map/pull/3\n\n\n**Full Changelog**: https://github.com/Userchenentao5/pure-mind-map/compare/1.0.0...1.1.0"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-11-24T05:47:59Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* chore(release): prepare Pure Mind Map 1.0.0 for Obsidian Community Plugins by @Userchenentao5 in https://github.com/Userchenentao5/simple-obsidian-mind-map/pull/1\n\n## New Contributors\n* @Userchenentao5 made their first contribution in https://github.com/Userchenentao5/simple-obsidian-mind-map/pull/1\n\n**Full Changelog**: https://github.com/Userchenentao5/simple-obsidian-mind-map/commits/1.0.0"
+  }
+ ]
+}

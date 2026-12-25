@@ -1,0 +1,36 @@
+{
+ "repo": "isaquepereira/obsidian-fsview",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1788647558000,
+ "releases": [
+  {
+   "tag": "1.1.2",
+   "name": "File System View 1.1.2",
+   "publishedAt": "2026-09-05T22:32:38Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\nThe community review environment doesn't install `@types/node`, so every `fs`/`path`/`os`-derived value in main.ts resolved as `any` there even though it type-checks cleanly in local dev. Reproduced this by type-checking the file with no `@types/node` present at all, then added `node-shims.d.ts` — minimal ambient declarations for just the fs/path/os functions this plugin calls. They merge harmlessly with the real `@types/node` when it IS present, so nothing changes locally.\n\nAlso fixed the README's H1 (\"fsview\" → \"File System View\") to match the manifest's display name, which the review checks for.\n\n## Known, kept warning\n\n`.fsquery-item`'s `!important` in styles.css stays — it's overriding real theme CSS (not just Obsidian core) that sets `display: flex` on every rendered `<li>`, discovered and fixed earlier today. Relying on selector specificity alone risks reintroducing that layout bug on themes we haven't tested against.\n\nNo functional changes — this is a review-compliance release on top of 1.1.1."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "File System View 1.1.1",
+   "publishedAt": "2026-09-05T22:13:05Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\nFixed every error flagged by the community plugin review (verified locally with `eslint-plugin-obsidianmd`, the tool the review uses):\n\n- Properly typed the Electron `shell` module instead of casting to `any` — this alone resolved most of the \"unsafe call/member access\" warnings.\n- Marked `shell.openPath()` calls with `void` (it returns a Promise we intentionally don't await).\n- Typed `loadData()`'s result instead of letting Obsidian's `Promise<any>` flow untyped into settings merging.\n- Replaced raw `document.createElement(\"span\")` with Obsidian's `createSpan()` helper.\n- Dropped the `builtin-modules` dependency in favor of Node's native `node:module` `builtinModules`.\n- Reduced `!important` usage in `styles.css` by scoping selectors more specifically (kept it only where Obsidian's own list styling genuinely needs overriding).\n\n## Other\n\n- Renamed the plugin's display name from \"FSView\" to \"File System View\" for the community browser and settings search.\n\nNo functional changes to how the plugin behaves — this is a quality/compliance release on top of 1.1.0."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "FSView 1.1.0",
+   "publishedAt": "2026-09-05T21:27:44Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n- **Real collapsible tree**: the codeblock now scans one folder level at a time and expands lazily on click (▶/▼), instead of eagerly recursing and printing a flat list. Expanded levels are cached in the DOM.\n- **Fixed**: the code block processor was registered under the tag `fsquery` while every doc/example used ```fsview — the code block silently never rendered until now.\n- **Inline mentions**: a bare `~/path` or `/path` in your notes becomes a clickable chip that opens/reveals it in Finder, as long as the path exists. Works in both Reading View and Live Preview.\n- `path` can now point directly at a single file, not just a directory.\n- New options: `sort: created` (with `mtime` fallback), `collapsed`, and `group` (keeps folders above files for every sort field, not just `name`).\n- New settings: \"Start collapsed\" and \"Group folders before files\".\n- Styling moved from a JS-injected `<style>` tag to `styles.css`, which Obsidian loads/unloads automatically.\n\n## Upgrading from 1.0.0\n\nNo breaking changes to existing `fsview` blocks — all previous options keep working the same way."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "FSView 1.0.0",
+   "publishedAt": "2026-03-19T21:30:25Z",
+   "prerelease": false,
+   "notes": "Initial release of FSView — an interactive, collapsible file system tree inside any Obsidian note."
+  }
+ ]
+}

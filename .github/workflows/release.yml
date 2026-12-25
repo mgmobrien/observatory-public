@@ -1,0 +1,139 @@
+name: "Release"
+
+# The only way to publish the site. Runs after each merge to main, the nightly numbers included,
+# and can be started by hand. Vercel publishes the branch "live", which only this moves.
+on:
+  push:
+    branches: [main]
+    paths-ignore: [".github/**", "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  # When a pull request's checks passed on the version that merging it puts on main,
+  # they don't have to run again.
+  already-checked:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      result: ${{ steps.compare.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - name: Look for checks that passed on this version
+        id: compare
+        # If this fails, the checks run
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          result=$(.github/scripts/already-checked.sh "$GITHUB_SHA")
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: already-checked
+    if: ${{ !cancelled() && needs.already-checked.outputs.result != 'true' }}
+    uses: ./.github/workflows/check.yml
+
+  publish:
+    needs: [already-checked, check]
+    if: ${{ !cancelled() && (needs.check.result == 'success' || (needs.check.result == 'skipped' && needs.already-checked.outputs.result == 'true')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # moves the branch "live"
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      # Releases wait for one another, so a later one always comes later here too
+      - name: Publish the checked version
+        id: publish
+        run: |
+          gh api -X PATCH "repos/$GH_REPO/git/refs/heads/live" -f sha="$GITHUB_SHA" -F force=true --silent
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for it to go live
+        if: steps.publish.outputs.published == 'true'
+        env:
+          VERSION: ${{ github.sha }}
+        run: |
+          # Vercel needs over a minute, and it blocks a runner for 10 minutes
+          # (403) if it asks every 5 seconds.
+          sleep 75
+          for _ in $(seq 110); do
+            live=$(curl -fsS --max-time 15 https://observatory.md/_app/version.json | jq -r .version || true)
+            if [ "$live" = "$VERSION" ]; then
+              echo "Live: $live"
+              exit 0
+            fi
+            echo "Not yet: ${live:-no answer}"
+            sleep 10
+          done
+          echo "::error::This version was not seen live within 20 minutes. If the lines above show errors, look at the site before assuming that Vercel failed."
+          exit 1
+
+      - name: Check the live site
+        if: steps.publish.outputs.published == 'true'
+        run: node scripts/gate/check-addresses.mjs https://observatory.md --sample 100 --retry
+
+  report:
+    needs: [already-checked, check, publish]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github
+            scripts
+      - name: Open or close the incident
+        if: ${{ contains(needs.*.result, 'failure') || needs.publish.outputs.published == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULT: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
+        run: |
+          scripts/gate/report-incident.sh "A release failed" "$RESULT" \
+            "Checks: ${{ needs.already-checked.outputs.result == 'true' && 'passed on the pull request' || needs.check.result }}. Publishing: ${{ needs.publish.result }}. If publishing was skipped, the previous version is still live."
+
+      # Releases stop as well when the account's minutes run out. A public repository's are free.
+      - name: Warn when most of the month's minutes are used
+        if: ${{ !cancelled() && github.event.repository.private }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          result=success
+          used=$(node .github/scripts/actions-minutes.mjs) || {
+            [ $? = 3 ] || exit 1
+            result=failure
+          }
+          echo "$used" | tee -a "$GITHUB_STEP_SUMMARY"
+          scripts/gate/report-incident.sh "GitHub Actions minutes are running out" "$result" \
+            "$used The exact number is at https://github.com/settings/billing."

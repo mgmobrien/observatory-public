@@ -1,0 +1,71 @@
+{
+ "repo": "coddingtonbear/obsidian-apple-notes",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1795809462000,
+ "releases": [
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-11-27T19:57:42Z",
+   "prerelease": false,
+   "notes": "One feature: if the plugin forgets a folder it was syncing while the\nclone in that folder survives, the settings tab now offers to pick it\nback up instead of refusing it.\n\n## Features\n\n### Reconnecting to an existing clone: Connect refused the folder you wanted\n\nThe plugin remembers that it's bound to a folder in its own settings\nfile; the clone itself lives in the vault as `.icloud-md/state.json`.\nThose are two separate facts, and when the first was lost while the\nsecond survived - a reinstall, a vault sync that doesn't carry plugin\nsettings along - the only button on offer was Connect, which runs\n`icloud-md clone` and refuses a folder that already holds a clone. The\nway out was to delete the clone and start over, or to hand-edit\n`connected: true` into `data.json`\n([#13](https://github.com/coddingtonbear/obsidian-apple-notes/discussions/13)).\n\nThe settings tab now recognises a folder that already holds a clone and\nswaps Connect for \"Use existing clone\". With no folder entered, it looks\nthrough the vault for one and fills it in, so nobody has to remember\nwhere the clone was. Reconnecting adopts the clone's own\nfilename-as-title choice (icloud-md fixed that at clone time, so the\ntoggle shows the clone's value and locks), sets the binding, and pulls -\nwhich is where an expired iCloud session would show itself, through the\nusual notice with Reauthenticate a click away. No sign-in window unless\nthat happens. Connect itself falls back to the same reconnection if\n`clone` reports the folder is already cloned."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-10-03T01:06:49Z",
+   "prerelease": false,
+   "notes": "This release is about the note that can't sync. Before, a note Apple Notes couldn't accept showed up as \"1 change pending\" and stayed that way; now the status bar says it's stuck, a notice tells you why, and the note itself shows a banner with the reason and a way out.\n\n## Features\n\n### Banner on a blocked note: the reason a note wouldn't push was only visible from a terminal\n\nWhen push refused a note (say, because it contained a blockquote inside a list item, which Apple Notes can't represent), the only way to find out why was to run `icloud-md status` yourself. The plugin saw the refusal, counted it as a pending change, and said nothing more.\n\nA note that push refuses, or that conflicts with an edit made in Apple Notes, now shows a banner between its header and its editor for as long as the block lasts, with icloud-md's explanation of the problem. \"Discard local edit\" asks for confirmation, rewrites the note from the last synced copy, and re-reads status so the block clears everywhere at once. \"Dismiss\" hides the banner for that note until the reason changes or the block comes back. If you'd rather fix the markdown yourself, the banner goes away on its own at the next status refresh. Discard is only offered for an edit to a note that has synced before; a refused new file, rename, or move gets the explanation without a button that would fail.\n\n### Stuck notes counted as pending: a refused note read as \"1 change pending\" forever\n\nicloud-md reports each planned change as ready, refused, or in conflict, but the plugin treated all three as pending. A refused note sat in the status bar as a pending change indefinitely, and when a scheduled push refused everything it had, it said nothing at all.\n\nThe status bar now shows a warning with the number of stuck notes and names them in its tooltip. Each one is announced once per reason, with icloud-md's explanation, instead of on every refresh. \"Show status\" lists every stuck note with its reason whenever you ask.\n\n## Bug fixes\n\n- After restarting Obsidian, the status bar said \"up to date\" until the first scheduled sync, which by default is half an hour later. Status is now read as soon as the workspace is ready. (#9)\n- Disconnecting while a status read was still running let that read finish afterwards and repopulate the status bar for a folder the plugin no longer syncs. Its result is now thrown away. (#9)\n\nminAppVersion unchanged (1.13.0). Still expects icloud-md 0.6.0."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-08-01T00:18:22Z",
+   "prerelease": false,
+   "notes": "Remote retitles now flow through Obsidian instead of happening behind\nits back: pull defers each rename to the plugin, which performs it via\nObsidian's file manager so wikilinks pointing at the note are rewritten\nas it moves. Renames left pending by anything else - an external\nicloud-md run, a previously blocked target - are swept up the same way\non every status refresh.\n\nA new pre-connect toggle chooses whether filenames follow note titles\n(icloud-md's --filename-as-title), a whole-vault choice that only clone\naccepts and so has to be made before Connect.\n\nThe plugin now expects icloud-md 0.6.0 - retitles set apple-note-title\ninstead of only renaming the file, and shared-zone pagination and body\nlookup are fixed - and the settings tab warns, without blocking\nanything, when the installed release is older or can't report a\nversion.\n\nminAppVersion unchanged (1.13.0)."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-07-28T02:47:38Z",
+   "prerelease": false,
+   "notes": "Windows hosts can connect now. PATH entries split and join on the\nplatform's delimiter instead of \":\", `Path` is extended in place rather\nthan shadowed by a second `PATH` key, and npm's `icloud-md.cmd` is\nlaunched through cmd.exe with a hand-quoted command line, since libuv's\nPATH search never finds it and Node refuses to spawn it directly (#6).\nThe configured binary's own directory now joins PATH, which also fixes\nthe \"env: node: no such file or directory\" report under Node version\nmanagers (#3).\n\nSign-in keeps a notice up for its whole duration, fed by icloud-md's own\nprogress lines - including Playwright's \"Downloading Chromium...\", the\nusual explanation for a long first run. The Connect button always comes\nback, even when the attempt throws.\n\nNon-JSON noise on icloud-md's stdout no longer rejects a promise with no\nUI feedback; output we can't read becomes a reported error carrying an\nexcerpt of what arrived.\n\nminAppVersion unchanged (1.13.0).\n\nCo-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-07-19T15:42:49Z",
+   "prerelease": false,
+   "notes": "Periodic sync no longer pops a notice on every run - it only surfaces\none when the sync actually moved a note or hit an error. Manual pull/push\nstill confirm every time. Notice popups now say \"Apple Notes\" instead of\n\"iCloud\" so it's clear which plugin is posting them.\nminAppVersion unchanged (1.13.0).\n\nCo-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-07-19T01:41:29Z",
+   "prerelease": false,
+   "notes": "Ships the display-name rename so the community directory picks it up.\nminAppVersion unchanged (1.13.0).\n\nCo-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-07-19T01:20:29Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-07-19T01:02:34Z",
+   "prerelease": false,
+   "notes": "Raises minAppVersion to 1.13.0. Users on Obsidian 1.8.7-1.12.x continue to\nreceive the 1.0.0 build via versions.json."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-07-19T00:41:11Z",
+   "prerelease": false,
+   "notes": "iCloud Notes Sync connects a folder in your Obsidian vault to your Apple\nNotes and syncs in both directions, from any OS, by driving the icloud-md\nCLI. Features: bidirectional pull/push, folder binding, ribbon/status-bar/\ncommand-palette actions, a live status indicator, and optional off-by-default\nscheduled sync. Desktop only; requires Node.js 20+ and the icloud-md CLI."
+  }
+ ]
+}

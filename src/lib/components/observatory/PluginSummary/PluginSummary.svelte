@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The plugins of /this-week in plain HTML. AI assistants, search engines and screen readers
 	// can't read the charts, so whatever opens that page, keep these lists in it.
-	import { ArrowRight } from 'lucide-svelte';
+	import ArrowRight from 'lucide-svelte/icons/arrow-right';
 	import { categoryIcon } from '$lib/category-icons';
 	import type { ThisWeekPageData } from '$lib/page-data';
 
@@ -45,11 +45,11 @@
 	<div>
 		<h2 class="text-2xl font-semibold tracking-tight">Explore by category</h2>
 		<p class="mt-1 text-muted-foreground">
-			Each card names the plugins with the most downloads in the last seven days.
+			This names the plugins with the most downloads in the last seven days.
 		</p>
-		<ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+		<ul class="mt-5 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
 			{#each week.categories as category, i (category.id)}
-				<li class="link-card flex gap-3 p-4">
+				<li class="link-card flex gap-3">
 					<span
 						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {TINTS[
 							i % TINTS.length
@@ -78,14 +78,14 @@
 		{#each lists as list}
 			<div class="min-w-0">
 				<h2 class="text-xl font-semibold">{list.title}</h2>
-				<div class="pane mt-3 overflow-x-auto px-2 pb-1">
+				<div class="mt-3 overflow-x-auto">
 					<table class="w-full text-left text-sm">
 						<thead class="border-b text-muted-foreground">
 							<tr>
-								<th class="py-2 pl-2 pr-4 font-medium">Plugin</th>
+								<th class="py-2 pr-4 font-medium">Plugin</th>
 								<th class="py-2 pr-4 font-medium">Category</th>
 								<th class="py-2 pr-4 text-right font-medium">Total downloads</th>
-								<th class="py-2 pr-2 text-right font-medium">Last 7 days</th>
+								<th class="py-2 text-right font-medium">Last 7 days</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -93,7 +93,7 @@
 								<tr
 									class="border-b transition-colors hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
 								>
-									<td class="pl-2 pr-4">
+									<td class="pr-4">
 										<a class="text-link block py-2.5 font-semibold" href="/plugins/{plugin.id}"
 											>{plugin.name}</a
 										>
@@ -104,7 +104,7 @@
 										>
 									</td>
 									<td class="pr-4 text-right tabular-nums">{formatCount(plugin.downloads)}</td>
-									<td class="pr-2 text-right tabular-nums">{formatCount(plugin.last7Days)}</td>
+									<td class="text-right tabular-nums">{formatCount(plugin.last7Days)}</td>
 								</tr>
 							{/each}
 						</tbody>

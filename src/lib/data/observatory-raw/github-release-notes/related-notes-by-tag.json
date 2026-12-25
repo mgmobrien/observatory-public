@@ -1,0 +1,148 @@
+{
+ "repo": "chrishoward-projects/related-notes-by-tag",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1793622100000,
+ "releases": [
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2026-11-02T12:21:40Z",
+   "prerelease": false,
+   "notes": "## [0.8.2]\n\n### Changed\n- The usage instructions in settings, and the README, now state that note previews require Obsidian's Page preview core plugin to be enabled\n\n## [0.8.1]\n\n### Changed\n- Note previews now use Obsidian's own page preview rather than a popup built by this plugin. Once open, a preview stays open while the mouse is over it, can be scrolled, and its links and other content work as they do in any other Obsidian preview. Cmd/Ctrl no longer needs to be held after the preview opens\n- The panel is now listed under Settings > Page preview, where the Cmd/Ctrl requirement for opening previews can be turned off so a plain hover is enough\n\n### Fixed\n- Should fix the preview flicker some Windows users saw when Ctrl-hovering a note ([#16](https://github.com/chrishoward-projects/related-notes-by-tag/issues/16)). The likely cause was the plugin's own keyboard handling, which has been removed now that Obsidian's page preview decides when to open a preview"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-08-20T14:28:37Z",
+   "prerelease": false,
+   "notes": "This release makes Related Notes by Tag compatible with Obsidian's latest settings system.\n\nThis does mean though Obsidian 1.13.0 or later is now required for 0.8.0 and and any later releases.\n\nVersions 0.7.1 and lower will work on Obsidian releases prior to 1.13\n\n## [0.8.0]\n\n### Added\n- Every setting is now found by Obsidian's own settings search, so typing \"excerpt\" or \"exclude\" in the settings search box goes straight to the relevant control rather than requiring you to find this plugin's tab first\n\n### Changed\n- **Obsidian 1.13.0 or later is now required.** Earlier versions continue to be offered 0.7.1, which remains fully functional; the notice shown in 0.7.1 was the advance warning of this\n- The settings tab is now described to Obsidian rather than drawn by hand, which is what makes it searchable. Obsidian supplies the folder autocomplete, the add and delete controls for folder exclusions, and the number validation, all of which this plugin previously implemented itself\n- Excerpt length and its unit are now two separate settings rather than two controls sharing one row, so each can be found on its own by search\n- The activation and usage instructions are now standard setting descriptions rather than a bordered panel\n- The folder exclusion description now shows a lowercase example path, so it reads as a format to follow rather than a folder name to match\n\n### Fixed\n- The default colour and font size shown for the note title were measured against whichever window had focus. Since Obsidian 1.13 opens settings in their own window, that could be the settings window rather than the one the panel appears in; they are now always measured where the panel actually renders\n- Saved settings were read without any type checking, so a mistyped setting name would have been accepted silently rather than caught while building"
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-08-14T14:00:10Z",
+   "prerelease": false,
+   "notes": "This release mainly fixes some performance issues in 0.7.0.\n\n**New in 0.7.0:**\n- Search word and tags in the listed notes\n- Toggle list between as a grouped tag list and a title list\n- Show all notes in your vault option in Filters\n- New settings for all the new features\n\n**_Note: From version 0.8.0, Obsidian version 1.13.0 or greater will be required._**\n\n## [0.7.1]\n\n### Changed\n- Changing the default group state setting now takes effect immediately, rather than being overridden by groups the user had already opened or closed in the panel\n- Search field placeholder now reads \"Search for words or #tags\" rather than \"Search notes or #tags\", since the search matches words within notes rather than notes themselves\n\n### Fixed\n- Typing in a note could make the editor feel sluggish. Obsidian re-parses the active note on every save, which is frequent while typing, and each of those triggered a full rebuild of the panel: a scan of every note in the vault followed by a complete re-render. Since the panel lists notes by tag, it now rebuilds only when an edit actually changes the active note's tags - editing prose leaves its contents identical, so those edits are ignored outright\n- Typing a tag rebuilt the panel repeatedly as it was written, once for each partial tag Obsidian saved along the way, since `#pro` is as valid a tag as `#project`. The panel now waits for a longer pause while a tag is still being written - anywhere in a note's frontmatter, or immediately after an unfinished inline tag - so writing a tag produces one rebuild rather than several, while a finished change still settles quickly\n- The panel kept rebuilding itself while hidden behind a collapsed sidebar or another sidebar tab, where the view stays alive but nothing is visible. Updates are now skipped while it is off screen and applied as soon as it is revealed\n- Excerpt collection gathered one entry per tag a note matched before deduplicating, which multiplied the work several times over in the show all notes mode\n- Searching was slow with the show all notes mode active. Every keystroke re-read and re-lowercased the body of every note in the list, which in that mode is the whole vault. Note bodies are now cached until the note is modified, so only the first search of a given note pays that cost and later keystrokes filter what is already in memory. The cache is dropped when the active note changes, since the search is cleared then too\n- The panel built every note in the list into the page at once, however long that list was, which is what made large lists slow to show, slow to search and slow to sort. It now builds the first hundred or so and adds the rest as the list is scrolled, so the cost of showing a list no longer grows with its length. Nothing is left out - scrolling far enough still reaches everything. Notes inside a collapsed tag group are left unbuilt until the group is opened, since nothing there is on screen to begin with"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-08-13T12:35:34Z",
+   "prerelease": false,
+   "notes": "**New in this release:**\n- Search word and tags in the listed notes\n- Toggle list between as a grouped tag list and a title list\n- Show all notes in your vault option in Filters\n\n**_Note: From version 0.8.0, Obsidian version 1.13.0 or greater will be required._**\n\n## [0.7.0]\n\n### Added\n- Search field in the panel, between the toolbar and the notes list, to filter the notes currently listed. Plain words match against both the note title and its full body text; terms starting with `#` match against the note's tags by substring, so `#proj` matches `#project`. Prefix any word or tag with `-` to exclude notes matching it, for example `-draft` or `-#archive`. An icon next to the field opens a dropdown to choose how multiple terms combine - \"Match ANY words\" (the default) lists notes matching any term, \"Match ALL words\" requires every term; exclusions always apply regardless of that choice. A query of only exclusions narrows the existing list rather than emptying it. Content matching reads through Obsidian's own file cache and settles shortly after you stop typing\n- \"Show all notes\" filter mode, listing every tagged note in the vault grouped by tag, rather than only notes sharing tags with the active note\n- Tag group sort order setting, to order the tag groups by tag name (A-Z) or by the number of notes in each group\n- Toolbar button toggling between the tag list view and a title list view. The title view drops the tag groupings and lists every matching note once in a single flat list, with the number of tags each note matched appended like `(3)`. The button shows a hash icon while grouped by tag and a file icon while listing by title, and the tag group sort control is disabled in the title view since there are no groups to order\n- \"Show notes in all matching tag groups\" setting. A note matching several tags is normally repeated under each of them; turning this off lists each note once only, under the first of its tags alphabetically, with the number of tags it matched appended like `(3)`. The home group is deliberately fixed rather than following the displayed order, so changing the tag group sort reorders the groups without moving notes between them. The count uses the theme's normal text colour rather than the configurable title colour, so it reads as metadata\n- One-time notice for users running Obsidian older than 1.13.0, letting them know 0.7.0 is the last version they will be offered and that updating Obsidian resumes plugin updates. The release after this one requires Obsidian 1.13.0 or newer; users below that continue to be served 0.7.0 automatically via `versions.json`, so nothing breaks for them. Users already on 1.13.0 or newer never see the notice\n\n### Changed\n- Search debouncing now uses Obsidian's own `debounce()` rather than a hand-rolled timer, and all timer calls moved from `activeWindow` to `window`. Beyond following Obsidian's current guidance, this fixes a latent bug: `activeWindow` re-points to whichever window has focus, so a timer set on one window and cleared after the user focused another would not actually be cancelled\n- Replaced the `builtin-modules` build dependency with Node's own `node:module` `builtinModules`, removing a package that duplicates a built-in\n\n### Fixed\n- Settings text that previously suppressed Obsidian's sentence-case lint rule now genuinely complies, so no rule suppressions remain in the source. The \"Titles and Excerpts\" heading is now \"Titles and excerpts\", and the excluded tags placeholder reads \"For example: ...\" rather than \"e.g. ...\"\n- Search match mode dropdown menu opened past the right edge of the sidebar instead of staying within it"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-08-09T07:17:27Z",
+   "prerelease": false,
+   "notes": "New in this version, support for Zettelkasten and atomic notes which use generic date based titles. This version allows changing the title shown in the sidebar for a note to its first sentences, words or characters. It's also rather nice used in conjunction with traditional titles. Look in the plugin settings to configure it.\n\n## [0.6.0]\n\n### Added\n- Titles and Excerpts: show a configurable excerpt of a related note's body text instead of, or alongside, its title - useful for Zettelkasten or atomic-note vaults where titles are generic dates or IDs. Configurable in settings under \"Titles and Excerpts\": display mode (Title / Title + excerpt / Excerpt), excerpt length in sentences, words, or characters, and whether a leading heading is included. Excerpts strip markdown formatting (headings, lists, blockquotes, bold/italic/strikethrough, inline code, wikilinks, markdown links, images) and inline `#tags`, so they read as plain text\n- Title colour, font size, and font weight settings, applying to the note title/excerpt link. Each has a reset button to return to your theme's default; left unset, all three stay genuinely reactive to theme changes rather than a frozen snapshot\n\n### Fixed\n- Settings tab's activation instructions referenced a ribbon icon removed from the plugin over a year ago and never updated since. Desktop instructions now point at the right sidebar tab and the correct command palette entry; added a separate mobile instruction, since mobile's right sidebar has no dedicated button and is only reachable via a right-edge swipe"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-08-08T11:15:19Z",
+   "prerelease": false,
+   "notes": "## [0.5.0]\n\n### Changed\n- Comprehensive compliance pass addressing every finding from Obsidian's plugin review scan: async/promise handling correctness, popout-window (`activeDocument`/`activeWindow`) compatibility, removal of all `!important` CSS declarations, minor DOM API and type-safety cleanup, and switching the committed lockfile to `pnpm-lock.yaml` to match the project's package manager. See the entries below for full detail on each change.\n\n### Fixed\n- Fix an intermittent \"Cannot read properties of null\" error in hover preview, and a low-contrast hover state on the folder exclusion delete button in themes with translucent error colours, both found and verified while testing this pass.\n\n## [0.4.11]\n\n### Changed\n- Switch the committed lockfile from `package-lock.json` (npm) to `pnpm-lock.yaml`, matching the project's actual package manager\n- Ignore `session-exports/` in git; move `OBSIDIAN-PLUGIN-REVIEW.md` into `plans/` and track it alongside the cleanup plan it drove\n\n## [0.4.10]\n\n### Changed\n- Minor DOM API cleanup flagged by Obsidian's plugin review scan: use `createDiv()` instead of `createEl('div', ...)` in the dropdown menu item and tag group header, and drop two type assertions (`as HTMLInputElement`, `as RelatedNotesView`) that were already redundant since the value was narrowed by an earlier `instanceof` guard\n- Fix README support link pointing at `chrishoward/related-notes-by-tag`; the actual repository is under `chrishoward-projects/related-notes-by-tag`\n\n## [0.4.9]\n\n### Fixed\n- Fix low-contrast hover on the folder exclusion delete button, where the red icon became hard to read against the red hover background in some themes. The hover now uses Obsidian's neutral `--background-modifier-hover` instead of `--background-modifier-error-hover`, which is defined as a translucent overlay in several themes rather than a solid fill\n\n### Changed\n- Remove all `!important` declarations from styles.css, per Obsidian's plugin review guidelines. The dropdown menu's show/hide toggle now relies on the `.is-visible` compound selector's natural specificity, and the folder exclusion delete button is scoped to its settings container so it outranks Obsidian's default button styling on specificity alone. This stops the plugin's styles from overriding themes and user CSS snippets\n\n## [0.4.8]\n\n### Fixed\n- Fix intermittent \"Cannot read properties of null (reading 'appendChild')\" error in hover preview: the preview popup could be dismissed (via releasing the modifier key, moving the mouse away, or clicking elsewhere) while its content was still being read from disk, leaving a stale render call to run against a popup that no longer existed; now re-checks the popup is still current before rendering\n- Resolve popout-window compatibility issues flagged by Obsidian's plugin review scan: replaced bare `document`/`setTimeout`/`clearTimeout` with `activeDocument`/`activeWindow.setTimeout()`/`activeWindow.clearTimeout()` throughout, so hover preview, dropdown outside-click handling, and folder autocomplete keep working correctly in popped-out tabs; persistent preview listeners now use Obsidian's `registerDomEvent` for automatic cleanup\n\n## [0.4.7]\n\n### Fixed\n- Resolve async/promise-handling issues flagged by Obsidian's plugin review scan: unawaited promises in view updates, settings saves, and file-opening now properly `await`ed or explicitly marked with `void` where fire-and-forget is intentional; DOM event listener callback no longer mismatched with an async return type"
+  },
+  {
+   "tag": "0.4.6",
+   "name": "0.4.6",
+   "publishedAt": "2026-08-02T07:57:17Z",
+   "prerelease": false,
+   "notes": "## [0.4.6]\n\n### Fixed\n- Fix conflict with Excalidraw plugin's hamburger menu: unscoped CSS class names (`dropdown-menu`, `action-buttons`, `sort-controls`, `filter-controls`, `tags-toggle-controls`, `dropdown-trigger`, `dropdown-item`, `dropdown-container`) collided with identically-named classes from other plugins in Obsidian's shared global stylesheet; all classes now consistently prefixed with `related-notes-`\n\n## [0.4.5]\n\n### Added\n- Install and configure eslint-plugin-obsidianmd for automated guideline checking\n\n### Fixed\n- Add ARIA labels to all icon buttons for screen reader accessibility\n- Add aria-haspopup and aria-expanded attributes to dropdown triggers\n- Add aria-pressed attribute to toggle buttons\n- Add keyboard navigation (Enter/Space) to dropdown items and tag group headers\n- Add role attributes (menu, menuitem, button) for proper screen reader context\n- Add Escape key support to close dropdowns and return focus\n- Add focus-visible styles for keyboard navigation visibility\n- Replace hardcoded colours with CSS variables for theme compatibility\n- Use Setting API .setHeading() for settings section headers\n- Fix sentence case in settings headings (\"Folder exclusion\" not \"Folder Exclusion\")\n- Move static preview popup styles from JavaScript to CSS\n- Remove debug console.log statements from folder suggestions\n- Use Obsidian's normalizePath() instead of custom implementation"
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4",
+   "publishedAt": "2026-01-18T11:53:42Z",
+   "prerelease": false,
+   "notes": "v.0.4.4\nAdded runtime type guard in getView() to verify the view is fully\ninitialized before calling methods. This prevents the \"updateView is\nnot a function\" error that occurred when the active-leaf-change event\nfired during plugin initialization."
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2025-09-09T07:45:54Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Sort tag groups by note count (highest to lowest) by @chrishoward-projects in https://github.com/chrishoward-projects/related-notes-by-tag/pull/10\n\n**Full Changelog**: https://github.com/chrishoward-projects/related-notes-by-tag/compare/0.4.2...0.4.3"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2025-08-19T14:49:12Z",
+   "prerelease": false,
+   "notes": "**This release has no operational changes**\n\n## [0.4.2]\n\n### Changed\n- Simplified README and added a usage tip for large tag collections\n- Update usage instructions in settings for mobile users"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2025-08-16T12:42:34Z",
+   "prerelease": false,
+   "notes": "## [0.4.1]\n\n## Added\n- Add tag count next to group title\n\n## [0.4.0]\n\n### Added\n- **Sidebar State Preservation**: Tag group collapsed/expanded states now persist when clicking outside sidebar or navigating between notes\n- **Expand/Collapse All Button**: New button to quickly expand or collapse all tag groups at once\n- **Smart State Management**: Individual tag states preserved within note sessions, bulk operations reset states\n\n## [0.3.1]\n\n### Changed\n- Updated readme image to remove my doubled tag that was misleading\n- Updated usage instructions to be clearer how to launch command palette\n\n## [0.3.0]\n\n### Added\n- **Folder Exclusion Feature**: Exclude files from specific folders when finding related notes\n- Toggle option to include/exclude subfolders for each exclusion"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2025-08-15T16:28:36Z",
+   "prerelease": false,
+   "notes": "## [0.4.0]\n\n### Added\n- **Sidebar State Preservation**: Tag group collapsed/expanded states now persist when clicking outside sidebar or navigating between notes\n- **Expand/Collapse All Button**: New button to quickly expand or collapse all tag groups at once\n- **Smart State Management**: Individual tag states preserved within note sessions, bulk operations reset states\n\n## [0.3.1]\n\n### Changed\n- Updated readme image to remove my doubled tag that was misleading\n- Updated usage instructions to be clearer how to launch command palette\n\n## [0.3.0]\n\n### Added\n- **Folder Exclusion Feature**: Exclude files from specific folders when finding related notes\n- Toggle option to include/exclude subfolders for each exclusion"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "Release 0.3.0",
+   "publishedAt": "2025-08-05T12:37:50Z",
+   "prerelease": false,
+   "notes": "## [0.3.0]\n\n### Added\n- **Folder Exclusion Feature**: Exclude files from specific folders when finding related notes\n- Individual folder path configuration with autocomplete suggestions\n- Toggle option to include/exclude subfolders for each exclusion\n- Dynamic descriptions that update in real-time as settings change\n- Add/delete functionality with intuitive icons (folder-plus to add, trash to delete)\n- Full Obsidian theme compatibility with CSS variables"
+  },
+  {
+   "tag": "0.2.19",
+   "name": "0.2.19",
+   "publishedAt": "2025-08-04T03:43:56Z",
+   "prerelease": false,
+   "notes": "## [0.2.19]\n\n## Fixed\n- Wrong version number showing"
+  },
+  {
+   "tag": "0.2.18",
+   "name": "0.2.18",
+   "publishedAt": "2025-08-02T11:48:38Z",
+   "prerelease": false,
+   "notes": "## [0.2.18]\n\n### Fixed\n- Resolve conflict with other plugins caused by generic constant name."
+  },
+  {
+   "tag": "0.2.17",
+   "name": "0.2.17",
+   "publishedAt": "2025-07-24T13:44:02Z",
+   "prerelease": false,
+   "notes": "## [0.2.17]\n\n### Changed\n- Remove build artifacts (main.js, data.json) from repository\n- Add build artifacts to .gitignore to separate source from release assets"
+  },
+  {
+   "tag": "0.2.16",
+   "name": "Release 0.2.16",
+   "publishedAt": "2025-07-20T08:10:30Z",
+   "prerelease": false,
+   "notes": "## [0.2.16]\n\n### Fixed\n- Remove direct view reference management to comply with Obsidian submission guidelines\n- Use workspace API to find views instead of storing references\n- Remove plugin title from settings screen\n- Use sentence case in UI, product / brand names\n- Tweak usage instructions for clarity"
+  },
+  {
+   "tag": "0.2.15",
+   "name": "0.2.15",
+   "publishedAt": "2025-06-18T11:09:11Z",
+   "prerelease": false,
+   "notes": "## [0.2.15]\n\n### Fixed\n- Replace innerHTML usage with DOM API for security compliance\n- Move inline styles to CSS for better theme adaptability  \n- Remove plugin name from command name per Obsidian guidelines\n- Remove leaf detaching antipattern from onunload method\n- Clean up unused imports"
+  },
+  {
+   "tag": "0.2.14",
+   "name": "Release 0.2.14",
+   "publishedAt": "2025-06-17T07:12:58Z",
+   "prerelease": false,
+   "notes": "First public release of Related Notes by Tag plugin for Obsidian"
+  },
+  {
+   "tag": "v0.2.13",
+   "name": "0.2.13",
+   "publishedAt": "2025-06-17T06:57:53Z",
+   "prerelease": false,
+   "notes": "First public release of Related Notes by Tag plugin for Obsidian"
+  }
+ ]
+}

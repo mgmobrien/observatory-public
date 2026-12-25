@@ -55,7 +55,7 @@
 			<h3 class="mt-8 text-lg font-semibold">
 				Mentioned in {name}’s description
 			</h3>
-			<ul class="mt-3 grid gap-3 lg:grid-cols-2">
+			<ul class="mt-3 grid gap-x-10 lg:grid-cols-2">
 				{#each names as other (other.id)}
 					<PluginRow plugin={other} {dataDate} note={perWeek(other)} />
 				{/each}
@@ -65,7 +65,7 @@
 			<h3 class="mt-8 text-lg font-semibold">
 				{namedBy.length === 1 ? 'A plugin' : 'Plugins'} whose description mentions {name}
 			</h3>
-			<ul class="mt-3 grid gap-3 lg:grid-cols-2">
+			<ul class="mt-3 grid gap-x-10 lg:grid-cols-2">
 				{#each namedBy as other (other.id)}
 					<PluginRow plugin={other} {dataDate} note={perWeek(other)} />
 				{/each}
@@ -130,7 +130,7 @@
 				<p class="mt-1 text-sm text-muted-foreground">
 					The largest growth in downloads on the week before
 				</p>
-				<ul class="mt-4 grid gap-3" class:lg:grid-cols-3={!both}>
+				<ul class="mt-4 grid gap-x-10" class:lg:grid-cols-3={!both}>
 					{#each rising as other (other.id)}
 						<PluginRow
 							plugin={other}
@@ -149,7 +149,7 @@
 				<p class="mt-1 text-sm text-muted-foreground">
 					The most downloaded plugins of those that arrived in the last month
 				</p>
-				<ul class="mt-4 grid gap-3" class:lg:grid-cols-3={!both}>
+				<ul class="mt-4 grid gap-x-10" class:lg:grid-cols-3={!both}>
 					{#each arrivals as other (other.id)}
 						<PluginRow
 							plugin={other}
@@ -178,7 +178,7 @@
 			</p>
 			<Treemap label="Plugins by {maker.name}, by downloads this week" {tiles} shape="flat" />
 		{:else}
-			<ul class="mt-4 grid gap-3 lg:grid-cols-2">
+			<ul class="mt-4 grid gap-x-10 lg:grid-cols-2">
 				{#each maker.plugins as other (other.id)}
 					<PluginRow plugin={other} {dataDate} note={perWeek(other)} />
 				{/each}
@@ -187,7 +187,7 @@
 	</section>
 {/if}
 
-<nav class="mt-12 flex flex-wrap gap-2" aria-label="More plugins">
+<nav class="mt-12 flex flex-wrap gap-x-6 gap-y-1" aria-label="More plugins">
 	{#if category}
 		<a class="link-button link-button-main" href="/categories/{category}">See all of {categoryName}</a>
 	{/if}

@@ -1,0 +1,190 @@
+{
+ "repo": "raf-159357/deepseek-vault-agent",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1796817784000,
+ "releases": [
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-12-09T12:03:04Z",
+   "prerelease": false,
+   "notes": "## 1.0.6\n\n### Highlights\n- **Notebook Studio UI rebuilt in Editorial Craft v2**: three clean segmented pill tabs (`Deck` / `Grounded Q&A` / `Studio`), a 2×3 bespoke monochrome SVG icon grid (`Study Guide`, `Briefing`, `FAQ`, `Timeline`, `Mind Map`, `Quiz Cards`) with soft lavender-violet active highlight, grouped source cards, full-modal drag-and-drop for PDF / PPTX / Markdown / TXT / CSV, collapsible `[1][2]` citations, and a sticky `Save as note` + cache-hit footer (Light & Dark themes).\n- **Scanned / Exam PDF batch OCR & one-click exam solver**: detects low-text/scanned PDF pages (`< 40` non-whitespace chars), adds batch Vision OCR (`AI 识别全部扫描页`, automatically using `deepseek-flash` on the official endpoint with stop & retry controls) and a one-click `一键识别并解试题` flow.\n- **Reliable >12-slide PPTX background chunking**: `NotebookModal` parses PPTX with `skipMedia: true` so large decks with embedded images never hit the 48 MiB / 100 MB media limits; each deck renders as one grouped card with a prominent background queue button + progress bar, and Studio automatically routes oversized (>40k-char) PPTX decks into the background queue."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-12-09T11:55:52Z",
+   "prerelease": false,
+   "notes": "## 1.0.5\n\n### Changes\n- **Whole-PPT study notes now use a dedicated courseware prompt**: upgraded from \"extract key points only\" to a professional courseware-organising assistant that produces structured notes ready to paste into Obsidian. Each point keeps its slide page reference (e.g. P.14), and the output must cover core concepts, key mechanisms/numbers and common pitfalls. Images that were not OCR'd are marked \"contains figure — verify\" instead of being guessed. A 429 or 5xx response now waits 2.5 s and retries once, so a long mobile job is less likely to fail as a whole.\n- **Notebook Studio prompt relaxed from \"only the source\" to \"prefer the source\"**: added an explicit question-answering path. When the material itself is a quiz, exercise or case question and the user asks for answers, the model first restores the question text with its source number, then answers and explains each item using subject knowledge, labelling the reasoning as \"reference analysis\" so original text and derived answers stay distinguishable. Citation rules narrowed accordingly: only points and question stems quoted from the source must carry a number.\n- **Thinking Framework Extraction gained a paper/DOI expert-review path**: when the user supplies a DOI, article link or note and wants an authoritative review, the model identifies the sub-field, proposes 2–3 candidate scholars and waits for the user to pick one, then researches that scholar's first-hand public material into `思维顾问/{专家名}-视角.md` and reviews the original work against that lens.\n\n### Fixes\n- **Background job snapshot could fail to write**: the target directory is now created first (`vault.adapter.mkdir`) so the first write no longer fails when the plugin folder does not exist yet.\n- **PDF text extraction left stray whitespace**: trailing spaces and runs of three or more blank lines are collapsed before the text is sent to the model.\n- **PPTX parsing is tolerant of mixed-case entry names**: slide and media paths now match case-insensitively, and a new `skipMedia` option lets callers read the text structure without decoding images."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-12-09T08:49:10Z",
+   "prerelease": false,
+   "notes": "## 1.0.4\n\n### Fixes (Mobile Notebook Studio)\n- **Fixed mobile file picker returning empty on Android WebView**: Switched `NotebookModal` local file picking to the body-mounted `dsv-file-input` pattern proven on iOS/Android, removed the `.md` extension `accept` filter on mobile that broke Android's `onShowFileChooser`, and added extension + MIME + ZIP/PDF magic-byte detection (`WholePptModal` hardened as well).\n- **Direct Vault PPTX / PDF picker**: The Notebook Studio vault picker now discovers and reads `.pptx`, `.pdf`, `.md`, `.txt`, and `.csv` files directly from the vault via `vault.readBinary()`, bypassing mobile WebView file-picker quirks completely.\n- **Fixed \"Add current note\" on mobile**: Captures the active note before opening `NotebookModal` (including when launched from `AgentModal`) with multi-level fallback (`getActiveFile` → `initialFile` → most recent leaf → last open files) and immediate inline status feedback.\n- **Android modal visibility safeguard**: Applied `revealModal()` and `.dsv-studio-modal.dsv-nofx` to `NotebookModal` and `WholePptModal`.\n\n### Notices\n- Added MIT attribution and license text in `THIRD-PARTY-NOTICES.md` and READMEs acknowledging [alchaincyf/nuwa-skill](https://github.com/alchaincyf/nuwa-skill) as inspiration for the lightweight Thinking Framework Extraction skill, and updated the English setting description accordingly."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-12-09T03:48:02Z",
+   "prerelease": false,
+   "notes": "# Changelog\n\n## 1.0.3 — 2026-12-09\n\n### 修复\n\n- **安卓上点悬浮球「没反应」**：弹窗其实已经打开，只是 Obsidian 的入场动画 `transform: translateY(100%)` 在部分安卓 WebView（vivo / Android 12 实测）上卡在起点不往下走，弹窗被顶在视口下方 802px 处——肉眼完全看不见。现在会在弹窗打开后主动校正位置，必要时强制清除该 transform。\n- 语音笔记弹窗同样受益。\n\n### 说明\n\n- 1.0.2 起「女娲蒸馏」已更名为「思维框架提取」，技能补充面板按技能只显示相关开关。\n- 本版本移除了 1.0.2 期间临时加入的启动/点击诊断提示条。\n\n## 1.0.2 — 2026-12-09\n\n### 修复（Android 悬浮球根治）\n\n- **彻底移除大肥鱼悬浮球 550ms 长按跳旧版语音窗口**：之前在 Android WebView 吞掉 `pointerup` 走 `click` 兜底时，未清除的 `longPress` 定时器仍会在 550ms 后把旧版 `VoiceModal` 盖出来。新版 `AgentModal` 底部工具坞已内置语音录音，现在点击大肥鱼 **100% 只打开新版 AI 指令**。\n- **修复原生 `click` 兜底与 `pointermove` 状态污染**：用 `activePointerId` 严格锁定拖动，去掉会误杀点击的 `Date.now() - downAt > 700` 时间窗，仅防拖完 450ms 内误触发。\n- **主入口顺序调整**：将 `sparkles`（新版 AI 指令）侧边栏图标排在旧版 `mic` 图标之前。\n\n## 1.0.1 — 2026-12-09\n\n### 修复\n\n- **技能补充面板按技能给出开关**：不再五个开关全局铺一遍。学习/文献/期末复习给关系图谱、双链、自测题；期末复习额外给闪卡；手帐只给热量估算与「一律新建」；思维框架提取/其他只给双链与「一律新建」。老数据里残留的开关也会按技能白名单过滤，不会偷偷改产物。\n- **悬浮球在安卓上的点击兜底**：除 `pointerup` 外再挂原生 `click`（600ms 去重、拖动后 350ms 内不触发），并把可点区域用 `::after` 外扩 14px；降低 WebView 吞掉 `pointerup` 时「点了没反应」的概率。\n\n### 变更\n\n- **「女娲蒸馏」更名为「思维框架提取」**（id 仍为 `nuwa`，已有设置不丢）：描述改为「把一个人/流派的思考方式提炼成可复用的视角卡」，基座明确「提取的是怎么看世界，不是他说过什么；不要写成人物传记或语录摘抄」；MOC 落到 `思维顾问/思维顾问 MOC.md`。\n- 保留 1.0.0 的全部能力与样式。\n\n## 1.0.0 — 2026-12-08\n\n**Editorial Craft：把移动端弹窗重新做成能长时间用的工作台，并根治两个数据安全缺陷。**\n\n### 修复（P0）\n\n- **新建笔记不再污染当前笔记**：选图/框选阶段只把图放进内存暂存池并给一个 `shot-N` 占位符，**绝不写盘、绝不 `replaceSelection` 插当前笔记**。真正归档发生在「执行写入」那一刻：按目标笔记路由到 `{目标笔记目录}/assets/YYYY-MM/{主题slug}-{序号}.jpg`，同时把正文里的 `![[shot-N]]` 换成真实路径；App 重启导致暂存失效时，占位符会从正文剔除而不是留下坏链。\n- **Android 点击失效**：悬浮球补 `setPointerCapture`、拖动阈值改 `Math.hypot(dx,dy) > 14`、删除 `el.setAttribute(\"dir\",\"x\")`、按下时冻结 `wander` 并按 `getBoundingClientRect()` 反算坐标；`pointercancel` 一并清状态。\n- **文件选择器被 CSS 破坏**：删掉 `styles.css` 里第二遍 `.dsv-file-input { display: none }`，恢复「放在视口外但仍然渲染」，安卓 WebView 里 `input.click()` 不再静默失效。\n- **技能按钮点击吞事件**：技能条改成一次挂载、点选只切 `.is-on` 类名，不再 `empty()` 重建正在响应点击的节点。\n- **移动热区**：胶囊、对话框按钮、缩略图、工具坞统一 `touch-action: manipulation`，视觉小的地方用 `::after` 把热区补到 44px。\n- **步数硬顶**：恢复 `AGENT_STEP_LIMIT = 24` 作为配置上限的硬顶（0 仍表示不设限，走 200 步兜底）。\n\n### 新增\n\n- **期末复习（考）**：来源分级不可越级（课件 > 真题 > 手册 > 教材 > 🟡AI补充）、无据不编、六步讲透（直觉类比 → 核心定义 → 逻辑拆解 → 关键推导 → 例题演示 → 误区口诀）、四步链病例题、3 道变式题 + 干扰项解析、Spaced Repetition 闪卡、错题销账表，并对齐 `00-总览 / 10-科目 / 20-知识点 / 30-题库 / 40-错题本 / 50-闪卡` 目录契约。\n- **女娲蒸馏（娲）**：直接/诊断双入口，产出五大认知内核（心智模型 / 决策启发式 / 表达 DNA / 反模式 / 诚实边界），落盘 `思维顾问/{人物}-视角.md` 并更新 MOC，可在其它技能里用 `[[人物-视角]]` 调用。\n- **手帐 / 科研排版升级**：手帐改为 YAML 元数据 + 氛围抬头 + 拍立得主图卡 + 发生/细节/心境三段 + 昨日回响；科研加 BibTeX 元数据卡、`> [!abstract]` 核心结论、三列数据表（指标 | 数值 (95% CI / P) | 原文出处）、`> [!warning]` 审稿人视角、Mermaid 引文图谱。\n- **审美增强 CSS Snippet**：设置里一键复制 `editorial-journal-academic.css` 到 snippets 目录（暖纸微纹、1.78 中文行高、柔和 Callout、拍立得相框）。\n- **图片归档位置可选**：按笔记 assets 分目录（默认）或跟随 Obsidian 附件设置。\n\n### 变更\n\n- 右侧竖排功能栏 → 顶部 38px 横向技能胶囊条（可横滑、右侧渐隐、✎ 固定在最右）。\n- 回答区接 `MarkdownRenderer.render()` 富文本渲染（标题/表格/Callout/Mermaid/公式/双链），带「渲染 ↔ 源码」切换；渲染不可用时退回纯文本。\n- 附件与文件胶囊收进输入框上方的 **Source Deck** 托盘；底部换成单手工具坞（拍照 / 相册 / 文件 / 语音 / 我的补充），跑动时录音图标脉冲。\n- 悬浮球加后台任务环形进度（`plugin.setFabProgress` / `setFabRunning` / `flashFabDone` 三个公开口子，供 BackgroundJobManager 接入），完成时轻弹一下。\n- 抬头重做：标题 + 当前模式徽章（按技能语义色）+ 后台状态灯 + 新对话。\n- 测试补齐：`npm test` 53 项全过，新增 5 项图片两阶段归档断言（新建不碰老笔记 / 追加才归档 / 两种归档模式 / 坏占位符清理）；`scripts/smoke.mjs` 桩补 `registerDomEvent`、`registerInterval`。\n\n## 0.8.0 — 2026-11-19\n\n**面向移动端（iPhone / 安卓）的功能选项。**\n\n### 新增\n\n- **三个功能选项**，随插件一起打包，不联网下载：\n  - **学 · 学习拆解**（琥珀）— 一个知识点讲透：知识点 / 为什么重要 / 打个比方 / 拆开看 / 过程演示 / 关系图谱 / 自测 / 拓展 / 待确认。自测答案折叠，点开才看。\n  - **文 · 文献拆解**（靛蓝）— 给一个 DOI 就够：先访问 `doi.org`，付费墙就回退到 PMC / arXiv / 作者主页；方法部分自绘流程图；关键数字标出处；**讨论部分完整保留**，不压缩；末尾 3 道自测题。\n  - **帐 · 手帐打卡**（墨绿）— 日期标题 + 一张主图 + 三行短句 + 标签；风景照先写画面再写感受；可选热量估算与训练记录。\n- **项目笔记（MOC）绑定**：`学习/学习 MOC.md`、`文献/文献 MOC.md`、`手帐/手帐 MOC.md`。执行时先读 MOC，把内容追加到最匹配的章节，并在 MOC 末尾补一条 `[[本次笔记]]` 反链；MOC 不存在就先建最小骨架。\n- **跨笔记关系图谱**：画图前先用 `search_notes` 找 3–5 篇相关旧笔记，把它们一起画进 mermaid，边上写 `[[笔记名]]`，在 Obsidian 图谱视图里可直接跳转。\n- 设置里新增「功能」选择，记住上次用的那一个。\n\n### 变更\n\n- 介绍口径改为**移动端优先**：主打 iPhone 与安卓，桌面端可用但不是重点。\n- 系统提示词在原有硬规则之后追加功能块（基座 + 用户补充），不影响缓存命中逻辑。\n\n### 已知限制 / 下个版本\n\n- 功能选项目前是设置里的下拉，输入框上方的**彩色标签**在 0.8.1。\n- 文献原图暂只保留图注与链接；`save_image` 下载到附件在 0.9.0。\n- 「我的补充」编辑页（四个开关 + 自由文本）在 0.8.1。\n\n---\n\n## 0.7.2 — 2026-11-15\n\n- 拍照后框选、裁好的图可自动落进笔记。\n- 缓存命中统计，观察每次请求的输入/输出用量。\n\n## 0.7.0 — 2026-11-14\n\n- 手机悬浮按钮，随时唤起。\n- 中英双语界面。"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-12-08T16:12:24Z",
+   "prerelease": false,
+   "notes": "# 1.0.2 — Android 悬浮球点击与误跳旧版语音弹窗彻底修复\n\n### 修复\n- **彻底移除大肥鱼悬浮球 550ms 长按跳旧版语音弹窗**：消除 Android WebView 吞 `pointerup` 或轻微长按时误弹出旧版 `VoiceModal` 的问题；新版 AI 指令弹窗底部工具坞已内置语音按钮，现在点击悬浮球 **100% 打开新版 AI 指令**。\n- **重写悬浮球指针状态机**：用 `activePointerId` 严格守卫 `pointermove`，移除原生 `click` 兜底中会误拦点击的 `downAt > 700ms` 限制，仅在刚拖动结束 450ms 内防误触。\n- **主入口优化**：将新版 AI 指令图标（`sparkles`）置于侧边栏首位。\n\n包含 `1.0.0` / `1.0.1` 的全部功能（Editorial Craft 视觉重构、整套 PPT 官方 Files API + OCR、资料工作台 Notebook Studio、期末复习 / 思维框架提取技能、图片两阶段延迟归档）。\n\n**Bring your own API key** — this release contains no key."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-12-08T16:03:29Z",
+   "prerelease": false,
+   "notes": "# 1.0.1 — Editorial Craft、整套 PPT 直传与资料工作台\n\n### 1.0.1 重点修复与体验优化\n- **Android 悬浮球点击彻底修复**：改为按「按下到抬起耗时 ≤420ms 且最大位移 < 24px」判定点击，拖动落位改为抬手时再按 `getBoundingClientRect()` 写回，避免按下瞬间跳位吞点击；`pointerup` + `click` 双路 700ms 去重，热区外扩 14px。\n- **技能补充面板按技能精准展示开关**：学习/文献/期末复习按需显示关系图谱、双链、自测与闪卡；手帐仅给热量估算与「一律新建」；思维框架提取/自由模式仅给双链与「一律新建」，自动过滤老数据残留开关。\n- **技能名称更清晰**：「女娲蒸馏」更名为 **「思维框架提取」**（id 仍为 `nuwa`，已有配置零丢失），聚焦提炼可复用的思考方式与心智模型，MOC 归档至 `思维顾问/思维顾问 MOC.md`。\n\n### 1.0 系列核心新能力（完整集成）\n- **整套 PPT 一键交给 DeepSeek（官方 Files API + 可选整份逐页 OCR）**：无需逐张裁剪，支持整份 `.ppt`/`.pptx` 直传生成六类内容或持续追问；同时保留本地 PPTX 12 页分片后台队列、断点检查点与主动综合能力。\n- **资料工作台（Notebook Studio）**：支持库内笔记、本地 MD/TXT/CSV、PDF 文字页、PPTX、网页/DOI 多源勾选，提供提问与 6 项一键生成（学习指南 / 简报 / 常见问题 / 时间线 / 思维导图 / 测验和闪卡）、来源编号与片段对照、大资料有界按需读块（`read_source_chunk`）、保存新笔记并回流资料袋。\n- **图片两阶段延迟归档 & 新建零污染老笔记**：选图只进暂存池，确认「执行写入」时才按目标目录 `assets/YYYY-MM/` 归档，新建笔记绝不污染当前打开的老笔记；待写队列补齐 `in-flight` 标记与故障恢复。\n- **Editorial Craft 视觉与排版升级**：顶部 6 色横向技能胶囊条、一体化静谧工作卡、原生 `MarkdownRenderer.render()` 富文本渲染（含源码切换）、设置页一键安装 `editorial-journal-academic.css`（手帐 `dsv-journal` 拍立得相框 + 科研三列数据表/审稿人视角）、以及「期末复习（考）」六步讲透与闪卡错题闭环。\n\n**Bring your own API key** — this release contains no key."
+  },
+  {
+   "tag": "0.9.7",
+   "name": "0.9.7",
+   "publishedAt": "2026-11-20T16:11:04Z",
+   "prerelease": false,
+   "notes": "# 0.9.7 — 修掉自动审核的唯一 error\n\n## 修复\n\n- `manifest.json` 的描述里去掉 \"Obsidian\" 这个词。自动审核规则：插件描述不得包含「Obsidian」，因为在插件目录里属于冗余。\n- 新描述：`Mobile-first (iPhone + Android) DeepSeek agent for your vault: speak or type, it searches, reads links, and writes notes. Bring your own key. Desktop works too.`\n\n## 顺带\n\n- 发布工作流加了 **artifact attestations**（构建来源证明），对应审核里的那条 Recommendation；以后每个资产都能验证是由本仓库的 GitHub Actions 构建的。\n\n## 说明\n\n这条 error 是插件从搜索里消失的直接原因。改完发布后扫描器会重扫，通过后 24 小时内恢复搜索。"
+  },
+  {
+   "tag": "0.9.6",
+   "name": "0.9.6",
+   "publishedAt": "2026-11-20T16:00:05Z",
+   "prerelease": false,
+   "notes": "# 0.9.6 — 过了 ESLint 全量检查（0 error）\n\n## 修复（为了让自动审核通过）\n\n- `innerHTML` 全部去掉，图标改成 DOM 构建（`createEl(\"img\")`）。\n- 行内样式（`style.display/borderRadius/objectFit`）移除，改由 CSS 类控制。\n- `document` → `activeDocument`，兼容弹出窗口。\n- `setTimeout` → `window.setTimeout`。\n- 去掉两处多余的类型断言、一个未使用的 import、一处 `createEl(\"div\")` 改成 `createDiv`。\n- `eslint-plugin-obsidianmd` 官方规则集：**0 error**（原 2 个 error、14 个 warning，现 0 error、7 个 warning）。\n\n## 说明\n\n自动审核按 error 卡；这次把 error 清空，重新发布后会重新扫描。"
+  },
+  {
+   "tag": "0.9.5",
+   "name": "0.9.5",
+   "publishedAt": "2026-11-20T15:24:19Z",
+   "prerelease": false,
+   "notes": "# Changelog\n\n## 0.8.0 — 2026-11-19\n\n**面向移动端（iPhone / 安卓）的功能选项。**\n\n### 新增\n\n- **三个功能选项**，随插件一起打包，不联网下载：\n  - **学 · 学习拆解**（琥珀）— 一个知识点讲透：知识点 / 为什么重要 / 打个比方 / 拆开看 / 过程演示 / 关系图谱 / 自测 / 拓展 / 待确认。自测答案折叠，点开才看。\n  - **文 · 文献拆解**（靛蓝）— 给一个 DOI 就够：先访问 `doi.org`，付费墙就回退到 PMC / arXiv / 作者主页；方法部分自绘流程图；关键数字标出处；**讨论部分完整保留**，不压缩；末尾 3 道自测题。\n  - **帐 · 手帐打卡**（墨绿）— 日期标题 + 一张主图 + 三行短句 + 标签；风景照先写画面再写感受；可选热量估算与训练记录。\n- **项目笔记（MOC）绑定**：`学习/学习 MOC.md`、`文献/文献 MOC.md`、`手帐/手帐 MOC.md`。执行时先读 MOC，把内容追加到最匹配的章节，并在 MOC 末尾补一条 `[[本次笔记]]` 反链；MOC 不存在就先建最小骨架。\n- **跨笔记关系图谱**：画图前先用 `search_notes` 找 3–5 篇相关旧笔记，把它们一起画进 mermaid，边上写 `[[笔记名]]`，在 Obsidian 图谱视图里可直接跳转。\n- 设置里新增「功能」选择，记住上次用的那一个。\n\n### 变更\n\n- 介绍口径改为**移动端优先**：主打 iPhone 与安卓，桌面端可用但不是重点。\n- 系统提示词在原有硬规则之后追加功能块（基座 + 用户补充），不影响缓存命中逻辑。\n\n### 已知限制 / 下个版本\n\n- 功能选项目前是设置里的下拉，输入框上方的**彩色标签**在 0.8.1。\n- 文献原图暂只保留图注与链接；`save_image` 下载到附件在 0.9.0。\n- 「我的补充」编辑页（四个开关 + 自由文本）在 0.8.1。\n\n---\n\n## 0.7.2 — 2026-11-15\n\n- 拍照后框选、裁好的图可自动落进笔记。\n- 缓存命中统计，观察每次请求的输入/输出用量。\n\n## 0.7.0 — 2026-11-14\n\n- 手机悬浮按钮，随时唤起。\n- 中英双语界面。"
+  },
+  {
+   "tag": "0.9.4",
+   "name": "0.9.4",
+   "publishedAt": "2026-11-20T15:21:25Z",
+   "prerelease": false,
+   "notes": "# 0.9.4 — 「我的补充」可以编辑了\n\n## 新增\n\n- 功能条右侧加了 **✎** 按钮，点开就是当前功能的「我的补充」。\n- 里面五个开关：生成关系图谱 / 概念建双链 / 出自我检测题 / 估算热量 / 一律新建文件。\n- 一个自由文本框（上限 800 字），写你自己的要求，比如「解剖名词标英文缩写」。\n- 保存后立刻生效，下次运行就用新提示词；「清空」一键恢复默认。\n\n## 说明\n\n- 补充内容按功能分别存储（`skillMine[\"study\"]` 这样），和基座分开，**插件升级不会覆盖**。\n- 安全与事实类规则（不编造、写操作要确认）不在可改范围内。\n- 功能条改成右对齐，和右侧按钮的位置更一致。\n\n## 下一步\n\n功能条竖向排在弹窗右侧还在做，手机上要避开输入区，需要单独调布局。"
+  },
+  {
+   "tag": "0.9.3",
+   "name": "0.9.3",
+   "publishedAt": "2026-11-20T15:06:10Z",
+   "prerelease": false,
+   "notes": "# 0.9.3 — 花冠做得更细\n\n## 变更\n\n- 叶子：19 片，每片两层色（暗绿底 + 亮绿心）、带主脉和两条侧脉，中间大、两端小。\n- 藤蔓：双股交错，两端各有一段**卷须**（螺旋），不再只是两根弧线。\n- 花：4 朵六瓣小花，花心渐变加高光；白色与淡粉交替。\n- 点缀：3 颗带高光的红果、2 颗嫩绿小花苞。\n- 底色：奶油渐变 + 一团很淡的暖光晕，圆内更通透。\n\n## 说明\n\n全部由 Pillow 脚本现画，可重跑；形象仍来自 `1190fasheqi/dafeiyu-pet`（MIT）。"
+  },
+  {
+   "tag": "0.9.2",
+   "name": "0.9.2",
+   "publishedAt": "2026-11-20T14:59:33Z",
+   "prerelease": false,
+   "notes": "# 0.9.2 — 花环改成半圈藤蔓\n\n## 变更\n\n- 不再是一整圈：改成**半圈藤蔓**横在头顶，像戴了个花冠。\n- 细节补上：双股藤（深浅两色交错）、13 片尖叶（大小由中间向两端渐变）、3 朵五瓣小花、2 颗红果。\n- 叶子用多边形算出来的尖叶，不是椭圆，近看有叶脉。\n- 底色奶油、内圈细白线，圆外仍被裁成正圆。\n\n## 说明\n\n形象仍是 `1190fasheqi/dafeiyu-pet`（MIT）；花环、底色全部由本项目 Pillow 脚本现画，脚本可重跑。"
+  },
+  {
+   "tag": "0.9.1",
+   "name": "0.9.1",
+   "publishedAt": "2026-11-20T14:57:34Z",
+   "prerelease": false,
+   "notes": "# 0.9.1 — 图标换成花环徽章\n\n## 变更\n\n- 图标重做：外面一圈绿叶花环（30 片叶 + 6 颗小红果），底是奶油色径向渐变，衬一层细白内环。\n- 角色完整放在圆内，头顶不再贴边、脚也不被横切。\n- 悬浮按钮底色改成透明，徽章自带背景，深浅主题都不违和。\n- 呼吸、走动、弹跳、拖拽全部保留。\n\n## 说明\n\n形象仍取自 `1190fasheqi/dafeiyu-pet`（MIT），花环、底色、圆角裁切都是本项目用 Pillow 现画的，可复现。"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-11-20T14:46:51Z",
+   "prerelease": false,
+   "notes": "# 0.9.0 — 小人会动，也会自己走\n\n## 新增\n\n- **会呼吸**：静止时身体轻轻起伏，不再是一张死图。\n- **会走动**：每隔 9 秒自己挪一小段，走向哪边就朝哪边倾，像在走；可以在设置里关掉。\n- **被戳会蹦**：点一下先跳起来再进指令。\n- **拖着走**：按住能拖到屏幕任意位置，松手时压一下再弹回；位置会记住。\n- **不出屏**：拖动的边界改成按屏幕实际尺寸算，以前写死 400×800，平板和横屏会卡住。\n\n## 说明\n\n形象仍然是 `1190fasheqi/dafeiyu-pet` 的立绘（MIT），动画全部用 CSS 做，没有引入 any 动画库，包体积几乎没变。"
+  },
+  {
+   "tag": "0.8.5",
+   "name": "0.8.5",
+   "publishedAt": "2026-11-20T14:06:46Z",
+   "prerelease": false,
+   "notes": "# 0.8.5 — 悬浮按钮换成大肥鱼\n\n## 变更\n\n- 悬浮按钮换成开源项目 **大肥鱼（鲸鱼娘桌宠）** 的形象：蓝发、女仆装、鲸鱼尾巴，裁成头肩构图装进 52px 圆钮。\n- 素材来自 `1190fasheqi/dafeiyu-pet`（MIT License），只做了裁剪、缩放和调色板量化，没有改动角色本身。\n- 上一版那只手绘小人已经撤掉。\n\n## 说明\n\n- 图标约 3.7 KB，直接内嵌在插件里，不加载任何网络图片。\n- 许可原文见仓库根目录 `THIRD-PARTY-NOTICES.md`。"
+  },
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2026-11-20T13:43:57Z",
+   "prerelease": false,
+   "notes": "# 0.8.2 — 换了只胖鲸鱼\n\n## 变更\n\n- **悬浮按钮换成自绘的胖鲸鱼**：圆脸、大眼、腮红、头顶小水花，白色圆形底，深浅主题都看得清。原来是 DeepSeek 官方图标，现在换成原创的卡通鲸鱼，不涉及任何商标。\n- 按钮仍然可拖动、位置会记住；点一下进 AI 指令，长按进语音笔记。\n\n## 说明\n\n这只鲸鱼是纯 SVG 画的（不到 1 KB），跟着插件一起打包，不加载任何外部图片。"
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2026-11-20T13:33:03Z",
+   "prerelease": false,
+   "notes": "# 0.8.1 — 悬浮按钮换了，功能随手切\n\n## 新增\n\n- **悬浮按钮换成 DeepSeek 鲸鱼标志**：右下角那个圆圈不再是麦克风，还是可以拖动，位置会记住。\n- **指令弹窗里加了功能条**：`学 / 文 / 帐 / 其他` 四个按钮，就在输入框上方，点一下即时切换，不用再进设置。\n- **「其他」模式**：没有固定结构，你说了要做什么，它自己判断该写成什么样；判断不清时会在开头说明按什么理解做的。\n- **支持上传文件**：除了拍照和相册，现在可以选一个 `.md / .txt / .csv / .json` 文件，内容随这条指令一起发出去，读进上下文后照常写进笔记。\n\n## 变更\n\n- 功能条与设置里的「功能」下拉共用同一个值，改哪边都一样。\n\n## 安装\n\nBRAT 里加 `raf-159357/deepseek-vault-agent`，或手动放 `main.js`、`manifest.json`、`styles.css`。"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0 — 三个功能选项，随插件打包",
+   "publishedAt": "2026-11-19T15:01:39Z",
+   "prerelease": false,
+   "notes": "# 0.8.0 — 三个功能选项，随插件打包\n\n> 面向手机端：**iPhone 与安卓**。桌面端可装，但不是重点。\n\n## 新增\n\n- **三个功能选项**，随插件一起打包，不联网下载、不生成额外文件：\n  - **学 · 学习拆解**（琥珀）——一个知识点讲透：知识点 / 为什么重要 / 打个比方 / 拆开看 / 过程演示 / 关系图谱 / 自测 / 拓展 / 待确认。自测答案折叠，点开才看。\n  - **文 · 文献拆解**（靛蓝）——给一个 DOI 就够：先访问 `doi.org`，付费墙就回退到 PMC / arXiv / 作者主页；方法部分自绘流程图；关键数字标出处；**讨论部分完整保留**；末尾 3 道自测题。\n  - **帐 · 手帐打卡**（墨绿）——日期标题 + 一张主图 + 三行短句 + 标签；风景照先写画面再写感受；可选热量估算与训练记录。\n- **项目笔记（MOC）绑定**：`学习/学习 MOC.md`、`文献/文献 MOC.md`、`手帐/手帐 MOC.md`。执行时先读 MOC，把内容追加到最匹配的章节，并在末尾补一条 `[[本次笔记]]` 反链；MOC 不存在就先建最小骨架。笔记会一章一章往下长，而不是堆成散篇。\n- **跨笔记关系图谱**：画图前先用 `search_notes` 找 3–5 篇相关旧笔记，把它们一起画进 mermaid，边上写 `[[笔记名]]`，在 Obsidian 图谱视图里可直接跳转。\n- 设置里新增「功能」选择，记住上次用的那一个。\n\n## 变更\n\n- 介绍口径改为**移动端优先**：主打 iPhone 与安卓，桌面端可用但不是重点。\n- 系统提示词在原有硬规则之后追加功能块（基座 + 用户补充），不影响原有的缓存命中逻辑。\n\n## 已知限制（下个版本）\n\n- 功能选项目前在设置里的下拉；输入框上方的**彩色标签**在 0.8.1。\n- 文献原图暂只保留图注与链接；`save_image` 下载到附件在 0.9.0。\n- 「我的补充」编辑页（四个开关 + 自由文本）在 0.8.1。\n\n## 安装\n\nBRAT 里加 `raf-159357/deepseek-vault-agent`，或手动把 `main.js`、`manifest.json`、`styles.css` 放进 `.obsidian/plugins/deepseek-vault-agent/`。"
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2026-11-15T08:20:34Z",
+   "prerelease": false,
+   "notes": "## 0.7.2\n\n- Cache work that goes beyond \"we put the static part first\": the note being edited now lives in its own message so repeated edits of the same note hit cache from the second pass; duplicate reads inside one run are answered with a pointer instead of the text; tool output is capped at 9k characters keeping the tail, because it is re-sent on every later step.\n- Settings show a running tally (requests, cache hit rate of all input, spent, saved) with a reset.\n- Interface rework: the dialogs now use one accent colour, one hairline and one grey surface, all driven by the active theme's variables. No gradients, no glow, no coloured pills — it should read as part of Obsidian, not as a chat overlay.\n\n---\n\nFull notes: https://github.com/raf-159357/deepseek-vault-agent#readme"
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-11-14T14:35:52Z",
+   "prerelease": false,
+   "notes": "## 0.7.1\n\n- Cache work that goes beyond \"we put the static part first\": the note being edited now lives in its own message so repeated edits of the same note hit cache from the second pass; duplicate reads inside one run are answered with a pointer instead of the text; tool output is capped at 9k characters keeping the tail, because it is re-sent on every later step.\n- Settings show a running tally (requests, cache hit rate of all input, spent, saved) with a reset.\n- Interface rework: the dialogs now use one accent colour, one hairline and one grey surface, all driven by the active theme's variables. No gradients, no glow, no coloured pills — it should read as part of Obsidian, not as a chat overlay.\n\n---\n\nFull notes: https://github.com/raf-159357/deepseek-vault-agent#readme"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-11-14T14:32:07Z",
+   "prerelease": false,
+   "notes": "## 0.7.0\n\n- Cache work that goes beyond \"we put the static part first\": the note being edited now lives in its own message so repeated edits of the same note hit cache from the second pass; duplicate reads inside one run are answered with a pointer instead of the text; tool output is capped at 9k characters keeping the tail, because it is re-sent on every later step.\n- Settings show a running tally (requests, cache hit rate of all input, spent, saved) with a reset.\n- Interface rework: the dialogs now use one accent colour, one hairline and one grey surface, all driven by the active theme's variables. No gradients, no glow, no coloured pills — it should read as part of Obsidian, not as a chat overlay.\n\n---\n\nFull notes: https://github.com/raf-159357/deepseek-vault-agent#readme"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-11-14T14:18:23Z",
+   "prerelease": false,
+   "notes": "## 0.6.0\n\n- Cache work that goes beyond \"we put the static part first\": the note being edited now lives in its own message so repeated edits of the same note hit cache from the second pass; duplicate reads inside one run are answered with a pointer instead of the text; tool output is capped at 9k characters keeping the tail, because it is re-sent on every later step.\n- Settings show a running tally (requests, cache hit rate of all input, spent, saved) with a reset.\n- Interface rework: the dialogs now use one accent colour, one hairline and one grey surface, all driven by the active theme's variables. No gradients, no glow, no coloured pills — it should read as part of Obsidian, not as a chat overlay.\n\n---\n\nFull notes: https://github.com/raf-159357/deepseek-vault-agent#readme"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "v0.3.1",
+   "publishedAt": "2026-11-14T12:52:23Z",
+   "prerelease": false,
+   "notes": "审核报错全部修掉：0 errors（用官方 `eslint-plugin-obsidianmd` 规则集本地复现并验证）。\n\n### 0.3.1 修复\n- `settings-tab/no-manual-html-headings`：标题改用 `new Setting(el).setName(...).setHeading()`\n- `settings-tab/no-problematic-settings-headings`：去掉含插件名的设置标题\n- `no-static-styles-assignment`：`element.style.height` 改为 `setCssProps`\n- `no-misused-promises`：按钮回调里不再直接传 async 函数\n- `prefer-window-timers`：`setTimeout/setInterval` 全部走 `window.*`\n- `no-global-this`：去掉 `globalThis`，改用 `window`\n- `no-unsafe-*` / `no-explicit-any`：新增 `src/json.ts`，接口返回先从 `unknown` 收窄再取值\n- `no-tfile-tfolder-cast`、`no-unnecessary-type-assertion`：改用 `instanceof` 判断\n- `hardcoded-config-path`：配置目录改用 `app.vault.configDir`\n- `minAppVersion` 提到 1.7.2（用到了 `setCssProps`）\n\n**Bring your own API key** — this release contains no key.\n\n### Install\n- **BRAT**: `raf-159357/deepseek-vault-agent`\n- **Manual**: 三个文件放进 `<vault>/.obsidian/plugins/deepseek-vault-agent/`"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "v0.3.0",
+   "publishedAt": "2026-11-14T12:35:38Z",
+   "prerelease": false,
+   "notes": "说一句话，它去搜、去读链接、把笔记写好。\n\n**改名了** —— DeepSeek Voice Notes → **DeepSeek Vault Agent**，id 改为 `deepseek-vault-agent`。\n旧链接 `obsidian://deepvoice?...` 永久保留，已配好的快捷指令不用改。\n\n### 0.3.0\n- AI 指令模式：九个工具，能搜笔记、读网页、建文件夹、写/改/移动笔记（写入前排队确认）\n- 接入 DeepSeek `/v1/tools/search` 与 `/v1/tools/fetch`，不需要额外的搜索 Key\n- 新增 `obsidian://vaultagent` 别名，与旧链接等价\n- README 重写：与 Obsidian 原生、ChatGPT/Gemini、Notion AI、Copilot、桌面 agent 插件的对比，以及真实成本测算\n\n**Bring your own API key** — this release contains no key.\n\n### Install\n- **BRAT**: `raf-159357/deepseek-vault-agent`\n- **Manual**: 三个文件放进 `<vault>/.obsidian/plugins/deepseek-vault-agent/`\n\n### Notes\n- iOS 入口：`obsidian://vaultagent?vault=NAME&mode=append`（快捷指令 / 轻点背面 / 小组件）\n- 语音转写走 DeepSeek `/v1/tools/asr`，单次 ≤120 秒、≤8 MiB\n- 改写全文保留 YAML frontmatter；超过 800 KB 的笔记直接拒绝"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "v0.2.0",
+   "publishedAt": "2026-11-14T12:25:03Z",
+   "prerelease": false,
+   "notes": "说一句话，插件把它写进你的库。四种落点：追加 / 改写全文 / 改写选中 / 新建笔记。\n\n**Bring your own API key** — this release contains no key. Add your DeepSeek key in\nplugin settings and press *Test connection*.\n\n### Install\n- **BRAT**: add `raf-159357/obsidian-deepseek-voice`, then enable in Community plugins\n- **Manual**: unzip into `<vault>/.obsidian/plugins/`\n\n### What's new in 0.1.1\n- Startup tip now uses `onLayoutReady` instead of a bare timer (community-review compliance)\n- README rewritten: real usage examples, iPhone entry points, settings and privacy in full\n\n### Notes\n- iOS: `obsidian://deepvoice?vault=NAME&mode=append` for Shortcuts / Back Tap / widget\n- Speech-to-text: DeepSeek `/v1/tools/asr`, max 120 s and 8 MiB per request\n- Full-note rewrites keep YAML frontmatter; notes over 800 KB are refused"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "v0.1.1",
+   "publishedAt": "2026-11-14T12:09:22Z",
+   "prerelease": false,
+   "notes": "说一句话，插件把它写进你的库。四种落点：追加 / 改写全文 / 改写选中 / 新建笔记。\n\n**Bring your own API key** — this release contains no key. Add your DeepSeek key in\nplugin settings and press *Test connection*.\n\n### Install\n- **BRAT**: add `raf-159357/obsidian-deepseek-voice`, then enable in Community plugins\n- **Manual**: unzip into `<vault>/.obsidian/plugins/`\n\n### What's new in 0.1.1\n- Startup tip now uses `onLayoutReady` instead of a bare timer (community-review compliance)\n- README rewritten: real usage examples, iPhone entry points, settings and privacy in full\n\n### Notes\n- iOS: `obsidian://deepvoice?vault=NAME&mode=append` for Shortcuts / Back Tap / widget\n- Speech-to-text: DeepSeek `/v1/tools/asr`, max 120 s and 8 MiB per request\n- Full-note rewrites keep YAML frontmatter; notes over 800 KB are refused"
+  }
+ ]
+}

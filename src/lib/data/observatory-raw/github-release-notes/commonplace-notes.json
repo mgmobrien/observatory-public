@@ -1,0 +1,274 @@
+{
+ "repo": "zachmueller/commonplace-notes",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797027026000,
+ "releases": [
+  {
+   "tag": "0.8.3",
+   "name": "0.8.3",
+   "publishedAt": "2026-12-11T22:10:26Z",
+   "prerelease": false,
+   "notes": "### Security\n- **Password-protected sites use a much stronger password check.** Your password is turned into a salted verifier (PBKDF2-SHA256, 600,000 iterations), and the plugin no longer stores an unsalted hash. Nothing in your settings can be used to open the site, and every password guess costs an attacker the full slow hash.\n- **Reader sessions on password sites are signed, HttpOnly cookies that expire.** Scripts can't read them, they can't be forged or extended, and changing the password signs every reader out. Session length is configurable from 1 to 90 days, default 30.\n- **New site passwords need at least 12 characters.**\n- **Google sign-in now uses PKCE and a verified `state`.** A sign-in someone else started can't be completed in a reader's browser, and an intercepted sign-in code is useless without its verifier. Old sign-in links keep working.\n- **Session tokens are checked more strictly** by the edge function and the comment backend: signing key type and size, start and issue times, and a limit on key refetches for unknown keys.\n- **New custom-domain sites default to TLS 1.3 only**, so every connection can use CloudFront's hybrid post-quantum key exchange (X25519MLKEM768).\n\n### New settings\n- **Settings → Infrastructure → Viewer TLS policy** chooses TLS 1.3 only, TLS 1.2+ (2025 ciphers) or TLS 1.2+ (2021) for an existing custom-domain site. Existing sites keep their current policy until you change it.\n- **Reader session length (days)** for password-protected sites, in the deployment wizard and the Upgrade password gate dialog.\n\n### Bug fixes\n- **Upgrade password gate** no longer leaves the replaced Lambda@Edge function in your AWS account. It's queued and deleted once CloudFront releases it.\n\n### Upgrading an existing site\n- **Password-protected sites:** run **Settings → Infrastructure → Password gate → Upgrade**. You don't need to re-enter the password: the stored hash is converted and then removed. Readers enter the password once more. To fully retire the old hash, which older function versions still contain, enter a new password while upgrading.\n- **Sites with Google sign-in (login-required reads, access groups or comments):** run **Settings → Infrastructure → Cognito gate → Redeploy**, then **Publish all notes**.\n- **Custom-domain sites:** optionally set **Viewer TLS policy** to TLS 1.3 only."
+  },
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2026-11-26T01:44:44Z",
+   "prerelease": false,
+   "notes": "### Settings\n- The settings tab is rebuilt on Obsidian's declarative settings API (`getSettingDefinitions()`), so settings now work with Obsidian's built-in settings search and navigation.\n- Every page is now declarative: General, Markdown parser, Note routing, and every profile area (identity, content, attachments, destination, auth, infrastructure, site customization, access groups, deploy hooks, danger zone).\n- Destructive actions now use a shared confirmation dialog.\n- Removed old settings code and unused UI state, which cut about 100 lines of CSS.\n- **Requires Obsidian 1.13.1 or later** (was 1.8.7).\n\n### Performance\n- **Faster plugin load:** The AWS SDK now loads the first time you use an AWS feature (publishing, attachments, comments, SSO login) instead of when Obsidian starts. In testing, plugin load time dropped from about 99ms to about 45ms. The first AWS action in each session takes about 40ms longer.\n- **Profile folders are set up after startup:** Folders are now checked and created in the background once Obsidian has finished loading. Settings, commands and the Comments panel are available right away, and the time the plugin spends at load no longer grows with the number of profiles.\n- **Comments panel waits until startup settles:** A Comments panel restored with the workspace now refreshes a few seconds after Obsidian loads, in the background, instead of fetching during startup.\n- **Fewer indicator updates on metadata changes:** When a note's metadata changes, only that note's publish indicators are updated, and only if the note is open. Sync bursts that touch many closed published notes no longer cause any indicator work.\n- **Recent comments feed:** Matching feed entries to their local notes now takes one pass over the vault instead of one per note (up to 25 per refresh).\n\n### Reliability\n- **A malformed profile no longer breaks the plugin:** A profile with a missing or non-text name in `data.json` used to stop the plugin from loading, leaving no settings tab and no commands. That profile now shows as \"Untitled\" and the plugin loads normally.\n- **Startup steps are isolated:** If one of the steps that runs after Obsidian finishes loading fails, the error is logged and the other steps still run.\n- **Attachment hash cache:** Fixed a race on first load where a lookup or rename running at the same time could lose a cached attachment hash.\n\n### Developer\n- Added startup timing marks, logged in debug mode, plus repeatable benchmarks for startup and bundle evaluation (`npm run perf:startup`, `npm run perf:bundle`).\n- Added a lint rule and a test (`npm run test:aws-lazy`) that fail if any AWS SDK module is imported at load.\n- Added e2e coverage for each of the changes above.\n\n### Plugin Review Fixes\n- Turned on the same lint rules the community-plugin scanner uses and fixed the Error the 0.8.0 review flagged.\n- Fixed the warnings and recommendations from the 0.8.0 review across the plugin code and the infrastructure templates.\n- Updated the AWS SDK and resolved the dependency findings; `main.js` shrank from 7.95 MB to 5.42 MB.\n- The README now explains that the plugin lists files across the whole vault and writes to the clipboard.\n\n### Docs\n- Updated the README and docs for the community plugin directory listing, and documented the new settings page layout."
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-11-24T19:31:30Z",
+   "prerelease": false,
+   "notes": "> **Requires Obsidian 1.8.7 or later** (minimum app version raised from 1.7.2).\n\n### New Features\n\n**Attachment publishing (Beta)**\n- Notes can now publish their vault attachments (images, audio, video, PDFs and other files) alongside the note. Turn it on per profile under **Content → Attachments (Beta)**. Choose embeds only or embeds and links, set an extension allow-list (`*` allows everything), and set a per-file size cap (1–500 MB).\n- Attachments are stored by content hash in each access area. Unchanged files are skipped, and large files upload in parts with integrity checks.\n- File types that can run in a browser (HTML, JS, XML, WASM and similar) are always served as downloads, never rendered.\n- **Publish updates** now also republishes notes whose linked attachments changed.\n- When you edit an attachment that's already published, a notice offers to **Republish** the notes that use it.\n- Attachments nobody references any more are cleaned up automatically. **Audit published notes** now checks attachment objects and offers to delete unreferenced ones.\n- New **Bucket cleanup rule** setting (Settings → Infrastructure) expires old object versions after a set number of days (30 by default) and clears out abandoned multipart uploads.\n- On the published site, attachments are fetched from the note's own access area, and media that can't load shows a clear reason (session ended, no access, unavailable).\n- Diffs between revisions show attachment file names and list changed attachments.\n- New opt-in **Show PDFs inline** setting renders embedded PDFs in an inline viewer, with a link to open them in a new tab.\n\n**Highlights**\n- Obsidian `==highlights==` are published as `<mark>` elements. A leading 🔴🟠🟡🟢🔵🟣 emoji sets the highlight color, matching Obsidian 1.14. Works on the published site (all themes) and in the local-publish template.\n\n**Sign-in session length**\n- New Cognito pools now keep readers signed in for 12 hours instead of 1. Existing pools stay at 1 hour until you change them with the new **Sign-in session length** setting (1–24 h) under Settings → Infrastructure → Cognito gate.\n\n### Settings\n- **Excluded directories** now match from the vault root and support `*` (within a folder name) and `**` (any depth). Existing entries are upgraded once automatically so everything that was excluded before stays excluded, and a notice lists what changed.\n- New **Obscure attachment names** setting (on by default) hides attachment file names in published raw Markdown.\n\n### Bug Fixes & Reliability\n- Only one publish, delete or index rebuild can run at a time per profile.\n- Staged changes are kept when a publish fails, so nothing is lost. A publish also stops cleanly if queueing fails, instead of committing a partial batch.\n- The \"last published\" timestamp is now taken when a publish starts, so edits made during a publish are picked up next time.\n- Fixed Obscure wikilinks corrupting published raw Markdown around escapes, entities, line continuations and blockquote/list prefixes. Links inside table cells no longer split the cell.\n- Readers whose session expired while viewing media are sent back to the same note after signing in again, instead of to the home page.\n- Attachment paths containing an encoded `#` are no longer cut short."
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2026-10-09T21:02:59Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- **The UID audit no longer offers to delete your site's home page.** In 0.7.1, the audit could flag the home note's UID as stale and offer to delete it, which broke the site's front page. This could happen if the home note stopped listing the publishing profile, was in an excluded folder, or its home-note setting or UID had changed. Home page UIDs are now never flagged and always show as \"home page\" in the audit results.\n- **Deleting the home page's UID is now blocked.** Any request to delete the home note's UID is refused before anything on S3 or in the published-note records is changed.\n- **No more false \"no vault note\" results at startup.** If you run the audit while Obsidian is still indexing your vault, it now shows a notice and waits instead of reporting notes that just haven't been indexed yet.\n\n### Improvements\n- **Home page checks in the audit.** The audit now reports problems with the home note:\n  - the home note is missing or has no UID\n  - it isn't published to the profile\n  - the live site still opens an older UID\n  - its UID isn't in the published-note records\n\n  The audit summary notice also mentions these problems.\n- The plugin now records which home page UID was last pushed to the site, so the audit knows which page the live site actually opens."
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-10-09T16:21:39Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- **A note could end up published under two different UIDs.** During a publish, a note that had just been given a new UID could be looked up again before Obsidian had finished saving it, and get a second UID. The site then kept two copies of the note: one that stopped updating, and one that kept updating. New UIDs are now held until Obsidian has saved them, so a note keeps one UID across publishes.\n- If a note's `cpn-uid` changes on disk in the middle of a publish, the publish now stops before uploading, so links don't point at the wrong copy.\n- An existing `cpn-uid` is never overwritten. If something tries to replace it with a different value, you get a warning and the change is refused.\n- Saving frontmatter no longer hangs, and errors from it are now reported.\n- New UIDs that YAML could misread as numbers (such as all digits, or `1E5`) are no longer generated. Existing UIDs, and their URLs, stay the same.\n- Copy-link commands no longer create a UID. If a note has no UID yet, they say so.\n\n### New Features\n- **New command: Audit published notes for stale or duplicate UIDs.** It compares your local publish records with your vault and makes no calls to S3. It reports:\n  - UIDs that no note uses any more, with the note they most likely duplicate\n  - notes that have stopped publishing\n  - UIDs shared by more than one note\n  - UIDs that aren't strings or have the wrong length\n\n  On AWS sites, it then opens the delete picker with the flagged UIDs already listed.\n- **Delete a published note** now lists every UID on the site, including stale ones, with orphaned UIDs first. Deleting a UID also removes every short link (slug) that points to it.\n\n### Docs\n- Added how UIDs are created and the rule that they're never replaced, including why to keep `cpn-uid` out of Templater templates.\n- Added the new audit command.\n- Added troubleshooting for a note appearing twice on a site, the error when a UID changes mid-publish, and the warning when a UID change is refused."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-10-09T03:13:52Z",
+   "prerelease": false,
+   "notes": "### New Features\n- **Embedded notes on the published site.** `![[Note]]`, `![[Note#Heading]]`, and `![[Note#^block]]` embeds now show their content in published notes. An embed always shows the latest version of the embedded note, even when you're viewing an old version of the note that contains it.\n  - You can embed a whole note, one heading's section, or a single block. Numbered list items keep their number.\n  - Embeds follow the same visibility rules as links. If the embedded note is unpublished or in a group the reader can't see, the embed appears as a plain unpublished link and nothing about that note is revealed.\n  - Embeds blend into the note, with a faint left border and a link to the source note on hover. Embeds inside embeds stop after 4 levels, and a note can't embed itself in a loop.\n  - If an embed can't load, it shows \"Embedded note/section unavailable\", with a Sign in option where that applies.\n- **Block links** (`[[Note#^id]]`) now show readable link text and scroll to the block they point to.\n- **Phone and narrow-screen layout.** On screens narrower than a panel, each note fills the screen and you swipe between notes. The header is more compact, search opens from a new 🔍 button, and chat opens as a full-width sheet from the bottom of the screen. Search and chat boxes no longer make iOS Safari zoom in when you tap them.\n\n### Improvements\n- **Clearer error messages when a note fails to load.** The error panel now has a collapsible \"Details\" section with the actual cause: the failing request, the response status and type, and the browser.\n\n### Bug Fixes\n- Fixed a privacy issue: links and embeds rendered under a profile ID with no matching profile could include the ID of a restricted note. They now render as unpublished links.\n- Fixed the chat panel appearing and covering notes before it was opened, on every site with chat enabled.\n- Fixed the error panel inserting text taken from the URL without escaping it."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-10-01T04:41:20Z",
+   "prerelease": false,
+   "notes": "### New Features\n- **Per-note access groups**: Restrict individual published notes to named reader groups. Notes are published into per-group partitions, and the site client only loads the notes a signed-in reader's groups allow.\n- **Access groups on public sites**: Public sites can now include gated notes. Readers can sign in to see restricted content, while everything else stays publicly readable.\n- **Separate Cognito edge stack**: Group-aware gating now runs in its own S3-asset-packaged stack, which the plugin deploys and updates directly.\n- **Access group settings**: A new \"Access groups\" section in profile settings for managing groups.\n\n### Improvements\n- **Diff viewer line wrapping**: Long lines in the published diff viewer now wrap by default, and readers can turn wrapping off.\n- **Site code ships on publish**: Publishing now uploads updated site code. Scripts and styles get content-hashed filenames, so readers get fresh assets and gated notes load correctly in the SPA.\n- **Runtime upgrade**: Lambda functions moved from the end-of-life `nodejs20.x` to `nodejs24.x`. The plugin now builds on Node 26.\n\n### Bug Fixes\n- Site-stack updates no longer remove custom domain aliases and certificates you attached by hand.\n- Fixed the profile settings page cutting off after an up-to-date Cognito gate, which hid the Access groups section.\n\n### Documentation\n- Documented per-note access groups, including on public sites, and the separate Cognito edge stack."
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-07-20T04:03:22Z",
+   "prerelease": false,
+   "notes": "### New Features\n- **Deploy hooks**: Added a per-profile infra-lifecycle deploy hooks subsystem. Drop `pre-deploy-hook` / `post-deploy-hook` notes into a profile's `hooks/` folder and they run at full-stack settle points (deployment wizard, auth Lambda, password gate). Hooks receive an injected AWS handle (per-service client factories, raw credentials, and `@aws-sdk/client-*` Command namespaces) plus a typed deploy context; they run for side effects and never fail the deploy. A new per-profile \"Deploy hooks\" settings section provides validate and export-example buttons.\n- **Open note by UID**: Added a custom `obsidian://commonplace-notes?action=open-uid&uid=...` URI that resolves a `cpn-uid` to its note and opens it in a new tab (or reveals an already-open pane), with Notices for missing/unknown/duplicate UIDs.\n- **Copy code fences**: Rendered code blocks on the published site now show a copy-to-clipboard button on hover (always visible on touch), with a checkmark confirmation on copy.\n- **Human-readable `~` URL type for title/slug links.** Note URLs can now use `#/~{slug}` as a more readable alternative to the internal `#/t{slug}` title-type code. Both forms resolve identically (including for `;diff=` sub-targets), and `~` is now the canonical form: inbound `t` links are automatically normalized to `~` on load, so the address bar, panel identity, and dataset all display the `~` form consistently.\n\n### UI Polish\n- Added an animated loading Notice (\"Writing N notes to staging\" → \"✓ N notes staged\") covering the previously-silent per-note write-out step during publish."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-07-14T23:32:31Z",
+   "prerelease": false,
+   "notes": "### New Features\n- **LLM chat over your published notes** — an optional AI chat backed by a Bedrock Knowledge Base, served behind CloudFront. Publishing now generates a `kb/{uid}.md` corpus artifact from your notes, and a chat widget mounts directly on the published site.\n\n### Security & Infrastructure\n- Stack deploys are now idempotent (create-or-update), so re-running the deployment wizard against an existing site works cleanly.\n- Release assets now ship with GitHub build-provenance attestations for cryptographic verification.\n\n### Bug Fixes\n- \"Route new note\" now creates and opens the new note before routing.\n- Fixed the routing suggester dismissing spuriously (deferred `onClose` null-resolve).\n- Routing command errors are now surfaced via centralized error handling in `runRoute`.\n- Hardened async event handlers to satisfy community-plugin review (void-Promise handlers)."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-07-12T01:19:53Z",
+   "prerelease": false,
+   "notes": "### Routing\n- **Editable routing steps** — `cpn-routing-steps` is now a plain-string list you can edit directly, replacing the previous rigid structure.\n- **`ensure-uid` action** — added a first-class routing action to guarantee notes have a UID.\n- **Leaner defaults** — removed the opinionated built-in routing options and example actions, leaving routing configuration up to you."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-07-11T09:48:12Z",
+   "prerelease": false,
+   "notes": "### New Features\n- **Note-routing engine** — a composable actions-and-options system for routing notes, including a new `insert-template` action kind. Routing frontmatter keys are namespaced under `cpn-routing-`.\n- **Per-note style customization** — set a note's style via `cpn-style` frontmatter, define custom CSS per named style, and expose the active `noteStyle` to parsers.\n- **Active-note mode in the comments panel** — backed by a shared thread cache.\n\n### Settings\n- Redesigned the settings screen with **tabbed navigation and collapsible sections**.\n\n### UI Polish\n- Pin the note's H1 title as a **sticky header** in published panels, with refinements: correct × + title wrapping, no scrolled-text peek-through, preserved metadata row, and breathing room between the title and metadata.\n- Truncate overly long note titles in the locked H1 with an ellipsis and hover tooltip.\n- Make the published **\"Referenced by\"** section collapsible.\n- Add distinct styling for plain Markdown blockquotes on the published site.\n\n### Bug Fixes\n- Fix the iPhone **\"no permission\"** error on password-gated sites.\n- Migrate the password Lambda@Edge function from inline code to an S3-hosted asset.\n- Fix Obsidian community-plugin review errors (headings, styles, minAppVersion)."
+  },
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2026-07-07T07:20:02Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- Fixed credential refresh for AWS SSO setups, so publishing works reliably when authenticating through AWS IAM Identity Center (SSO)."
+  },
+  {
+   "tag": "0.3.3",
+   "name": "0.3.3",
+   "publishedAt": "2026-07-06T21:41:50Z",
+   "prerelease": false,
+   "notes": "### Settings\n- Added an **\"Unlink from AWS backend\"** button to the Infrastructure settings, allowing you to disconnect a vault from its associated AWS backend."
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-07-06T19:43:57Z",
+   "prerelease": false,
+   "notes": "### New Features\n- **Multi-stack import auto-discovery.** The \"Import existing deployment\" flow now scans your AWS account (site region plus `us-east-1`) and discovers every Commonplace Notes stack — site, Cognito, password, and commenting — instead of targeting only a single stack. A new two-phase import modal presents the discovered stacks in a role-grouped, pre-checked, override-able checklist and reconstructs the full deployment state (all 5 stack roles), with `cpn:` profile-tag filtering, read-gate resolution, and OAI/OAC detection.\n\n### Bug Fixes\n- **Fixed broken shared/copied links for folder-nested notes.** Slugs containing `/` (from folder-nested notes) were leaking their tail into the URL fragment, causing phantom panels to appear in the note list when a link was copied or shared. The decorative slug now has `/` replaced with `-` before it's prepended to the fragment. The same fix was applied to the local-preview template."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-07-06T08:07:59Z",
+   "prerelease": false,
+   "notes": "### New Features\n- **Recent Comments activity panel** — a new side panel showing recent comments, backed by a recency GSI. Comment bodies render as Markdown, with an absolute refresh timestamp and one level of threaded replies.\n- **Comment wikilinks** — type `[[UID]]` in a comment to get autocomplete; published comments render note-links, the composer shows committed note-links as name chips, and links in the Recent Comments panel resolve `[[UID]]` to the note's title.\n- **Open notes from comments** — modifier/middle-click a note link in the comments panel to open it in a new leaf.\n\n### Settings\n- Added a **Settings button to re-sync the Cognito OAuth callback** with the current site domain.\n- Surface an **Import button for any undeployed AWS profile** and expand the import modal.\n\n### Bug Fixes & Reliability\n- Surface real AWS credential errors instead of masking them, and refresh `CloudFormationManager` clients on credential change.\n- Make plugin stack-destroy robust for Lambda@Edge auth stacks."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-07-05T06:31:05Z",
+   "prerelease": false,
+   "notes": "### Commenting\n- Fixed the comment widget never rendering on published sites\n- Gated the comment composer behind authentication and assigned unique author usernames\n- Added an edit/delete UI for existing comments (with underscore Markdown emphasis support)\n- Added one-level threaded replies to comments\n- Made commenting discoverable after a deploy\n\n### Authentication & Access\n- Replaced the HTTP Basic Auth read-gate with a branded password unlock page\n- Surfaced Cognito / Google OAuth URLs after deploy\n- Clarified, defaulted, and validated the auth domain prefix in the deployment wizard\n- Offered reuse of existing ACM certificates in the deployment wizard\n\n### Infrastructure & Deployment\n- Added a \"Destroy infrastructure\" action to the Settings Danger Zone, with an opt-in \"Also delete S3 data\" toggle\n- Fixed destroy→redeploy failing with \"stack already exists\" via leftover force-clean\n- Added per-profile site-asset snippet injection\n\n### UI Polish\n- Laid note metadata on one line and shortened \"Last updated\" to \"Updated\"\n- Parallelized stacked-note loading on published sites for faster page loads\n- Removed the URL scheme dropdown from settings\n\n### Docs & Project\n- Added an onboarding README, a full docs suite, and an MIT LICENSE"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-07-03T07:04:11Z",
+   "prerelease": false,
+   "notes": "## 0.2.0\n\nThis is a major feature release adding **authentication & read-gating**, **self-hosted comments**, **in-plugin AWS infrastructure deployment**, and substantial publishing-pipeline and settings improvements.\n\n### Authentication & Read-Gating\n- Built-in Cognito + Google auth sub-stack with two-phase deploy wired into the plugin\n- Built-in password (Basic Auth) read-gate sub-stack\n- Read-gating is now a mode independent of Cognito comment identity (works with password + comments)\n- Configurable Auth Lambda@Edge ARN per profile, with supporting infrastructure parameter and UI\n- New `/auth` CloudFront behavior added to full-stack templates\n\n### Comments\n- Self-hosted comment backend stack\n- Published-site comment client with a hardened Markdown sanitizer\n- Comment-stack deploy + `/comments` origin attach wired into the plugin\n- New `/comments` and `/api/comments` CloudFront behaviors\n\n### In-Plugin Infrastructure Deployment\n- Deploy AWS infrastructure directly from the plugin via CloudFormation\n- Auto-discover and create Route53 hosted zones in the deployment wizard\n- Replaced AWS CLI shell-exec calls with the native AWS SDK v3\n- Fetch AWS account ID and refresh settings after \"Apply to Profile\"\n- \"Copy All\" button for deployment completion outputs\n- Infrastructure deployment user documentation\n\n### Publishing Pipeline\n- User-extensible Markdown parser with overridable built-in stages\n- `remark-gfm` support for tables, strikethrough, and task lists\n- Table grid CSS and Obsidian callout rendering on the published site\n- Section-anchor navigation: render/link-side heading slugs + SPA runtime scroll & highlight\n- Obscure wikilink titles with UIDs in published raw Markdown\n- Client-side diff viewer via `;diff=` URL sub-parameter\n- Prior-version jump link in note metadata\n- Per-note URL fragment parameters\n- Migrated site-asset source into the repo (retired sibling CDK dependency)\n\n### Settings & UI\n- Refactored settings into a profile dropdown selector with grouped sections and subsection headers\n- Panel drag-to-resize with width persistence\n- Copy-URL stacking for note stacks\n- Theme color pickers now show real defaults and reset inline\n- Lowered default UID length to 8 and exposed global settings in the UI\n- Manual \"Push site assets\" button; site-asset upload decoupled from note publishing\n\n### Bug Fixes\n- Fixed wikilink parsing dropping later links in formatted paragraphs\n- Heading-links now fall back to a working note link\n- Robust home-note routing via UID-based resolution + file suggest\n- Fixed startup TypeErrors from `listCommands()` usage\n- Fixed import button using an unsupported `prompt()`\n\n### Tooling & Infrastructure\n- Upgraded to Node 24 LTS (release workflow, `@types/node`, added `.nvmrc` + `engines` floor; bumped `actions/checkout@v7`, `actions/setup-node@v6`)\n- Expanded Playwright E2E coverage (infrastructure flows, AWS SDK migration, startup log assertions)"
+  },
+  {
+   "tag": "0.1.21",
+   "name": "0.1.21",
+   "publishedAt": "2026-04-12T09:47:51Z",
+   "prerelease": false,
+   "notes": "## What's New in 0.1.21\n\n### New Features\n- **Delete Published Note command** — new command to delete a published note, cleaning up both the S3 object and the local mapping entry\n- **Panel insertion behavior** — on locally published notes, new panels now open adjacent to the source panel instead of always appending at the end"
+  },
+  {
+   "tag": "0.1.20",
+   "name": "0.1.20",
+   "publishedAt": "2026-02-26T01:51:08Z",
+   "prerelease": false,
+   "notes": "- Modify the Markdown to HTML conversion to align to the [new URL behavior](https://github.com/zachmueller/published-commonplace-notes-cdk/commits/main/?since=2026-02-25&until=2026-02-26) in the related [publish-side CDK](https://github.com/zachmueller/published-commonplace-notes-cdk)"
+  },
+  {
+   "tag": "0.1.19",
+   "name": "0.1.19",
+   "publishedAt": "2026-02-23T05:39:58Z",
+   "prerelease": false,
+   "notes": "- Update new UUID generation to default length of 10 characters\n- Make UUID length configurable via hidden setting `uidLength`"
+  },
+  {
+   "tag": "0.1.18",
+   "name": "0.1.18",
+   "publishedAt": "2026-02-23T05:38:39Z",
+   "prerelease": false,
+   "notes": "- Switch UUID generator function to Crockford base32"
+  },
+  {
+   "tag": "0.1.17",
+   "name": "0.1.17",
+   "publishedAt": "2025-07-28T06:47:54Z",
+   "prerelease": false,
+   "notes": "- Added new setting to allow users to customize how the `aws` CLI is accessed under the _\"AWS CLI\"_ profile type"
+  },
+  {
+   "tag": "0.1.16",
+   "name": "0.1.16",
+   "publishedAt": "2025-07-13T02:53:45Z",
+   "prerelease": false,
+   "notes": "Got simple version of \"local publishing\" working"
+  },
+  {
+   "tag": "0.1.15",
+   "name": "0.1.15",
+   "publishedAt": "2025-04-07T02:03:49Z",
+   "prerelease": false,
+   "notes": "- Correct bug introduced in `0.1.14` that accidentally uploaded notes JSONs twice and skipped uploading mapping JSONs"
+  },
+  {
+   "tag": "0.1.14",
+   "name": "0.1.14",
+   "publishedAt": "2025-04-07T01:57:14Z",
+   "prerelease": false,
+   "notes": "- New style NoticeManager to keep notices alive while commands run behind the scenes and improve maintainability\n- Improve error handling around presence of directories"
+  },
+  {
+   "tag": "0.1.13",
+   "name": "0.1.13",
+   "publishedAt": "2025-03-04T00:17:23Z",
+   "prerelease": false,
+   "notes": "Implement initial approach to including line number data in rendered HTML to facilitate linking to specific lines in published notes"
+  },
+  {
+   "tag": "0.1.12",
+   "name": "0.1.12",
+   "publishedAt": "2025-03-02T20:13:08Z",
+   "prerelease": false,
+   "notes": "Fix bug where all text input throughout Obsidian would break after first clicking a Delete Profile button"
+  },
+  {
+   "tag": "0.1.11",
+   "name": "0.1.11",
+   "publishedAt": "2025-03-02T05:02:08Z",
+   "prerelease": false,
+   "notes": "- Minor improvements to trigger logic for visual indicators to make them less excessive and more robust\n- Minor improvements to re-registering dynamic commands for publish context toggling"
+  },
+  {
+   "tag": "0.1.10",
+   "name": "0.1.10",
+   "publishedAt": "2025-03-02T01:39:05Z",
+   "prerelease": false,
+   "notes": "Add configurable indicator (color block or emoji) that provides visual cue for which publish context each note is configured for"
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2025-03-01T03:47:17Z",
+   "prerelease": false,
+   "notes": "Added starting point of new function to help with onboarding existing notes in large vaults more easily. See [explainer here](https://notes.zach.nz/#p=f9a38b791b62c8261e46f179b49b81df13fe87ef) for example usage."
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2025-02-28T17:38:50Z",
+   "prerelease": false,
+   "notes": "Minor fix for prior update to properly add `await` statement in front of the frontmatter processing call"
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2025-02-28T08:54:08Z",
+   "prerelease": false,
+   "notes": "- Added dynamically created commands for easier toggling to add/remove any publishing profile to the active note's publish contexts\n- Refactored UID creation during publishing process to commit frontmatter edits later in the publishing process to (hopefully) fix persistent bug that sometimes led to the UID showing up in the published form of the note"
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2025-02-26T22:48:08Z",
+   "prerelease": false,
+   "notes": "Refactored how `priorHash` values are derived to (hopefully) make it more robust"
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2025-02-26T19:59:34Z",
+   "prerelease": false,
+   "notes": "Couple minor code base improvements:\n\n- Refactor local sub-directories to organize local data under profile-specific directories\n- Implement overriding title via `cpn-title` frontmatter property\n- Add new Logger class to clean up logging throughout, adding togglable debugging"
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2025-02-23T04:56:35Z",
+   "prerelease": false,
+   "notes": "Added optional ability to publish contentIndex of full notes contents to support in-browser search on the published notes site"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2025-02-20T09:12:27Z",
+   "prerelease": false,
+   "notes": "Fix local mapping file initialization errors that prevent new profile creations from working successfully"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2025-02-20T06:11:44Z",
+   "prerelease": false,
+   "notes": "Minor fix for refreshing credentials per profile and UI improvement in settings"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2025-02-20T04:08:22Z",
+   "prerelease": false,
+   "notes": "Initial mostly-working plugin to begin beta testing"
+  }
+ ]
+}

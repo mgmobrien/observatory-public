@@ -1,0 +1,106 @@
+{
+ "repo": "youzhixiaomutou/auto-llm-wiki",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1787218653000,
+ "releases": [
+  {
+   "tag": "0.1.13",
+   "name": "0.1.13",
+   "publishedAt": "2026-08-20T09:37:33Z",
+   "prerelease": false,
+   "notes": "## Summary\n- **Fix**: turning off **Auto ingest raw file changes** now actually stops it — vault listeners, the poll interval, and any scheduled debounce run are torn down (previously they kept running until Obsidian restarted). The debounce timer is also cleared on plugin unload.\n- **Fix**: a user-triggered ingest queued while a background (polling) run was in flight no longer replays silently — it keeps its notices.\n- **Fix**: **Test OpenAI connection** now honors the configured request timeout instead of the hardcoded 15-minute default.\n- **Fix**: RTF `\\'hh` escapes are decoded as Windows-1252, so smart quotes, dashes, ellipses and similar punctuation in real-world .rtf files are no longer corrupted into invisible control characters.\n- Obsidian plugin review lint: window-scoped timers/crypto/navigator for popout compatibility, `createDiv`/`createSpan`/`createEl` helpers, `getLanguage()` for locale detection, `FileManager.trashFile()` so deletions respect the user's trash preference, declarative `getSettingDefinitions()` so settings appear in settings search (Obsidian 1.13+), `node:module` built-ins instead of the `builtin-modules` package.\n- **minAppVersion is now 1.8.7** (required by `getLanguage()`); `versions.json` added so older Obsidian installs keep resolving 0.1.12.\n\n## Verification\n- npm test (267 passing)\n- npm run build"
+  },
+  {
+   "tag": "0.1.12",
+   "name": "0.1.12",
+   "publishedAt": "2026-07-13T06:02:47Z",
+   "prerelease": false,
+   "notes": "## Summary\n- **Fix**: the ribbon icon and the **Query Auto LLM Wiki** command now *toggle* the chat panel — clicking again closes it (previously it could only be opened/focused). Conversations persist, so reopening restores the active one.\n- **Faster startup**: the heavy document parsers (Word / Excel / PowerPoint / RTF / OpenXML) load lazily — only when a matching source file is ingested — instead of on every plugin load.\n- Chat context now reads wiki pages through Obsidian's cached reader and reads the selected pages concurrently; OpenXML change-detection hashing runs with bounded concurrency.\n- Internal cleanup: removed dead query-modal code and unused i18n strings.\n\n## Verification\n- npm test (261 passing)\n- npm run build"
+  },
+  {
+   "tag": "0.1.11",
+   "name": "0.1.11",
+   "publishedAt": "2026-07-03T09:27:38Z",
+   "prerelease": false,
+   "notes": "## Summary\n- New **chat panel**: replaces the one-shot query modal with a dedicated side panel — multi-turn conversations grounded in your wiki (index-first retrieval), Markdown-rendered replies you can copy or **Save to wiki** through the reviewed change plan.\n- **Multiple conversations** that coexist and persist across restarts: a history list to switch, rename, and delete (with a confirmation prompt); **New chat** starts a fresh one without discarding the current.\n- Sending is per-conversation: start or use another chat while one is still replying — each reply lands back in its own conversation.\n- Grounding/prompt improvements: retrieval uses the recent conversation (not just the last message), wiki context rides in the system message (clean user/assistant turns), and the index/log are excluded from the pages sent to the model.\n- Persistence hardening: stored conversations are validated/sanitized, an interrupted trailing turn is dropped on load, and the stored conversation count is capped.\n- **Requires Obsidian 1.7.2+** (uses the current `revealLeaf` API). READMEs (en + zh) now include a chat panel preview image.\n\n## Verification\n- npm test (265 passing)\n- npm run build"
+  },
+  {
+   "tag": "0.1.10",
+   "name": "0.1.10",
+   "publishedAt": "2026-07-02T10:23:48Z",
+   "prerelease": false,
+   "notes": "## Summary\n- Query now files worthwhile answers back into the wiki as a new/updated page and records the query in the log, so explorations compound in the knowledge base.\n- New reviewed **lint** command reconciles the wiki against the current raw sources: it treats the wiki as a synthesis distilled from many sources, prefers revising a page over deleting it, and prunes only truly orphaned pages (whose raw source was removed). Findings appear in the preview summary — no report page is written.\n- Change-plan parsing is now robust to chatty replies: fenced JSON, prose containing stray braces, and an example/schema object emitted before the real plan are all handled (whole-reply JSON is used when present).\n- Delete operations are always reviewed (never auto-applied), are confined to the lint flow (ingest/query no longer propose deletions), cannot remove the index or log, and reject deleting a missing file or a same-path delete+write in one plan.\n- Raw scanning isolates per-file failures and runs with bounded concurrency: one unreadable file (or a failed OCR call) no longer aborts the whole batch — the rest still ingest and skipped files are reported.\n- Content fingerprints widened to 64-bit; a legacy 8-char fingerprint upgrades in place without re-ingesting the file.\n- Settings cleanup (unified the numeric second-based controls; dropped a removed legacy key) and distinct badge styles for delete/prepend operations in the preview.\n\n## Verification\n- npm test (225 passing)\n- npm run build"
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2026-07-02T02:56:11Z",
+   "prerelease": false,
+   "notes": "## Summary\n- Query now uses Karpathy-style index-first retrieval: read the index, and for larger wikis ask the model which pages are relevant, then answer from only those (instead of dumping an arbitrary first-20). Caps prompt size and improves relevance.\n- Change plans now apply atomically: the whole plan is validated first (rejecting create-over-existing and folder-occupied paths) and rolled back on failure, so the vault is never left half-written.\n- Auto ingest now polls the raw folder on a configurable interval (default 15s, 0 disables) so files changed outside Obsidian (e.g. dragged in) are caught without a restart; scans stay silent when nothing changed.\n- The ingest command is renamed to \"Ingest changed raw files\" to match its behavior.\n\n## Verification\n- npm test (189 passing)\n- npm run build"
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2026-07-01T10:30:34Z",
+   "prerelease": false,
+   "notes": "## Summary\n- Retry transient endpoint errors (network, 429, 5xx) with exponential backoff and honor `Retry-After`; non-retryable 4xx are not retried.\n- Add a request timeout (default 900s, configurable in settings) so slow local or reasoning models no longer hang indefinitely; a timeout is not retried to avoid concurrent duplicate requests.\n- Detect truncated completions via `finish_reason: \"length\"` and surface a clear error; OCR keeps partial transcription instead of aborting the batch.\n- Skip re-reading/re-hashing unchanged raw files via an mtime+size fast-path, re-stamping drifted/legacy entries so the skip engages for existing vaults.\n- Fix production wiring so `requestUrl` returns 4xx/5xx status (throw:false) and status-based retry and structured errors actually apply.\n- Detect the UI language via `localStorage` instead of `getLanguage()` to stay within the declared minAppVersion, and use `Setting.setHeading()` for the settings title.\n- Document the new setting and reliability behavior (English + Simplified Chinese).\n\n## Verification\n- npm test (172 passing)\n- npm run build"
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-06-04T01:48:44Z",
+   "prerelease": false,
+   "notes": "## Summary\n- Add stable OpenXML content fingerprints for `.docx`, `.xlsx`, and `.pptx` raw sources.\n- Ignore Office `docProps/*` metadata-only changes so reopening files does not trigger repeated auto ingest or OCR.\n- Keep PDF/images/legacy Office on pre-parse binary hashes and preserve text/HTML/RTF extracted-content hashes.\n\n## Verification\n- npm test\n- npm run build\n- Bundle scan confirmed no dynamic script element creation in main.js"
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-06-03T07:01:10Z",
+   "prerelease": false,
+   "notes": "## Summary\n- Add optional automatic raw-file ingest for supported file creations and modifications, with debounce and direct application of validated model changes.\n- Switch wiki log entries to newest-first via the new prepend operation and update README/settings copy.\n- Remove bundled dynamic script element creation from dependency scheduler polyfills for Obsidian plugin review compliance.\n\n## Verification\n- npm test\n- npm run build\n- Bundle scan confirmed no dynamic script element creation in main.js"
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-06-03T01:38:42Z",
+   "prerelease": false,
+   "notes": "## Summary\n- Expand raw source ingestion to support text/code files, HTML, Office documents, spreadsheets, presentations, RTF, PDF, and image OCR inputs.\n- Add legacy Office support for DOC, XLS, and PPT, plus GIF OCR support.\n- Document all supported formats and OCR behavior in English and Chinese README files.\n\n## Verification\n- npm test\n- npm run build"
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-06-02T01:43:34Z",
+   "prerelease": false,
+   "notes": "## Summary\n- Follow Obsidian's configured language for plugin UI text, notices, settings, review modal, and predictable errors.\n- Add output-language guidance to LLM prompts while keeping JSON schemas stable.\n- Publish updated plugin bundle for v0.1.4.\n\n## Test plan\n- npm test\n- npm run build"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-06-01T08:08:23Z",
+   "prerelease": false,
+   "notes": "## Summary\n- Add raw PDF ingest support, including text-layer extraction and vision OCR fallback for scanned/image PDFs.\n- Add raw scan diagnostics and PDF ingest progress notices.\n- Add a settings-page OpenAI connection test button using HTTP 2xx validation.\n- Update README documentation for v0.1.3 behavior.\n\n## Test Plan\n- npm test\n- npm run build"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-05-28T10:44:33Z",
+   "prerelease": false,
+   "notes": "## Summary\n- Rename the plugin to Auto LLM Wiki for community submission.\n- Update the plugin ID and package name to auto-llm-wiki.\n- Rebuild release assets with the renamed metadata."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-05-28T10:00:51Z",
+   "prerelease": false,
+   "notes": "## Summary\n- Align plugin metadata with Obsidian community submission requirements.\n- Clarify privacy disclosures for API key storage and configured OpenAI-compatible endpoints.\n- Publish release assets for Obsidian Community review."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-05-28T09:02:34Z",
+   "prerelease": false,
+   "notes": "Initial release of Obsidian LLM Wiki."
+  }
+ ]
+}

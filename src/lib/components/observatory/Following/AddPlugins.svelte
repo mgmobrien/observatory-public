@@ -1,6 +1,8 @@
 <script lang="ts">
 	// Finds plugins by name, or reads a list pasted from Obsidian. All of it happens in the browser.
-	import { Check, Plus, Search } from 'lucide-svelte';
+	import Check from 'lucide-svelte/icons/check';
+	import Plus from 'lucide-svelte/icons/plus';
+	import Search from 'lucide-svelte/icons/search';
 	import { describePaste, findPlugins, readPluginList, type FollowedPlugin } from '$lib/following';
 
 	/** null until the list of plugins has loaded */

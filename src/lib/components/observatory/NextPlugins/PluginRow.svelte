@@ -12,7 +12,7 @@
 	$: ({ id, name, description, weeks } = plugin);
 </script>
 
-<li class="link-card flex items-center gap-4 p-4">
+<li class="link-card flex items-center gap-4">
 	<div class="min-w-0 flex-1">
 		<a class="text-link cover-link break-words font-semibold" href="/plugins/{id}">{name}</a>
 		<p class="mt-0.5 line-clamp-2 break-words text-sm text-muted-foreground">{description}</p>

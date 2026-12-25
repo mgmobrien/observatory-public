@@ -1,0 +1,106 @@
+{
+ "repo": "allexcd/obsidian-mcp",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1789083142000,
+ "releases": [
+  {
+   "tag": "0.5.6",
+   "name": "0.5.6",
+   "publishedAt": "2026-09-10T23:32:22Z",
+   "prerelease": false,
+   "notes": "- Automatic indexing: searches stay current as notes change, and exclusions take effect immediately.\n- Better search: improved keyword and semantic results with clearer sources.\n- Simpler embedding setup: \n  - configure the embedding endpoint and model directly in Obsidian’s plugin settings - **_no embedding entries are needed in mcp.json_**. Existing environment variables still work as overrides. Reload the MCP connection after changing settings.\n  - Embeddings remain optional and can be configured in Obsidian settings.\n- Simpler setup: complete client configuration copying, clearer connection diagnostics, updated documentation, and an optional MCP workflow skill.\n- Safer editing: revision checks prevent overwriting newer changes, and retry protection avoids duplicate writes.\n- Empty-folder creation: new `create_folder` tool respects write permissions and exclusions.\n\nAfter updating: reload your MCP connection to load the new tools and schemas."
+  },
+  {
+   "tag": "0.5.5",
+   "name": "0.5.5",
+   "publishedAt": "2026-06-20T19:22:33Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Added `create_base_file`, a new write tool for creating Obsidian Bases (`.base`) files.\n- Bases can now be created for folders, tags, specific files, custom filters, or the whole vault.\n- Added support for Bases columns, filters, exclusions, extensions, views, sorting, formulas, and summaries.\n- Generated Bases exclude `.base` files by default so a base does not list itself.\n\n### Improved\n\n- Folder-based base requests now resolve the real vault folder before writing.\n- Folder-scoped Bases are created inside the resolved folder by default, for example `Articles/Science/Science.base`.\n- Missing folders are only created when the user clearly asks for a new folder.\n- Tool guidance now better reflects Obsidian behavior for Properties, links, folders, and Bases.\n- README was rewritten to make setup, tools, write access, Bases, privacy, and troubleshooting easier to understand.\n\n### Fixed\n\n- Prevented ambiguous folder prompts from creating misplaced root-level Bases."
+  },
+  {
+   "tag": "0.5.4",
+   "name": "0.5.4",
+   "publishedAt": "2026-06-19T15:46:42Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n- Added `set_note_properties`, a new MCP write tool for updating Obsidian Properties/frontmatter through Obsidian’s own `processFrontMatter` API.\n- Improved local LLM write flows so models are more likely to stop after a successful edit instead of looping through repeated read/search/write calls.\n- Hardened `rewrite_note` recovery when models omit `path` after reading a note.\n- Improved MCP client config generation so LM Studio/Claude configs prefer a Node.js command compatible with the installed SQLite runtime.\n\n## New Functionality\n\n### `set_note_properties`\n\n- Sets Obsidian Properties/frontmatter on an existing note.\n- Supports values like strings, numbers, booleans, `null`, and string arrays.\n- Uses `null` for empty properties and `[]` for empty tags.\n- Repairs malformed existing frontmatter when possible, then preserves the note body.\n\n## Behavior Improvements\n\n- Write tools now return clearer completion guidance, including when the edit is complete and when optional embedding maintenance can wait.\n- `rewrite_note` can fall back to the last successfully read note path if the model leaves `path` blank.\n- `replace_note_text` guidance now clearly says it is for body text, not Obsidian Properties.\n- `rewrite_note` guidance now frames it as a whole-note replacement tool, not the default for partial edits.\n- `set_note_properties` uses a simpler schema that works better with LM Studio/Gemma tool parsing."
+  },
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2026-06-18T15:49:57Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\nThis patch release fixes MCP client config generation for LM Studio and Claude Desktop when Node.js is installed through a version manager or otherwise unavailable as plain `node` from the app environment.\n\nThe MCP Clients settings section now resolves the Node.js command dynamically and shows the absolute Node path in the visible config examples. Copy config uses the same resolved command, so pasted LM Studio configs no longer launch with `\"command\": \"node\"` when an absolute path is needed."
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-06-18T15:26:09Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\nThis patch release improves Node.js runtime detection for users with multiple Node versions installed through version managers.\n\nThe plugin now prefers the active or profile-selected Node/npm path before falling back to discovered installed versions. This prevents older installed versions from being selected ahead of the currently active version.\n\n## Runtime Detection\n\nThe resolver now prioritizes active paths for:\n\n- nvm\n- Volta\n- asdf\n- fnm\n- mise\n- Homebrew-linked Node installs\n\nInstalled-version scans are still used, but only as lower-priority fallbacks."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-06-18T15:10:36Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\nThis patch release fixes runtime setup on macOS when Obsidian cannot see `node` or `npm` from its app-launched environment.\n\nThe plugin now checks common managed Node.js install locations, including `nvm`, Homebrew, Volta, asdf, and fnm, before reporting Node/npm as unavailable. This should make the SQLite runtime install flow work for users whose Node.js install is available in Terminal but not in Obsidian."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-06-18T14:47:54Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\nMCP Vault Bridge now includes opt-in write tools for MCP clients.\n\nNew tools:\n\n- `create_note`\n- `append_note`\n- `replace_note_text`\n- `delete_note_text`\n- `rewrite_note`\n\nWrite tools remain disabled by default and must be explicitly enabled in the Obsidian plugin.\n\n## Safety And Behavior\n\nThis release keeps the plugin read-only by default. When write tools are enabled, writes still respect:\n\n- Vault scope protections\n- Excluded folders, files, and tags\n- Hidden paths\n- `.obsidian`, `.trash`, and `.git` protections\n- Path traversal protections\n\nExact-text edits avoid guessing. If matching text appears more than once, the tool requires an occurrence index before editing.\n\n## Index And Embeddings\n\nWrite operations now update the local index after note changes.\n\nThis release also adds embedding maintenance support, including orphaned embedding pruning.\n\n## Maintenance\n\n- Refreshed runtime and transitive dependencies.\n- Updated security-related dependency packages.\n- Upgraded dev and test tooling, including Vitest 4 compatibility."
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-05-02T09:43:39Z",
+   "prerelease": false,
+   "notes": "### Fixes\n\n- Addressed the remaining ObsidianReviewBot findings from the community plugin review.\n- Cleaned up async test mocks and bridge helpers without changing runtime behavior.\n- Adjusted Obsidian file/metadata typings used by the local bridge.\n- Reworded a few settings messages to satisfy Obsidian UI text checks."
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-05-01T18:07:15Z",
+   "prerelease": false,
+   "notes": "### Highlights\n\n- Added smarter vault-wide question handling with the new `ask_vault` MCP tool.\n- Improved embedding usage so conceptual questions can use semantic search automatically when embeddings are enabled.\n- Added clearer MCP client config examples, including an embeddings-enabled setup for LM Studio or other OpenAI-compatible embedding servers.\n- Improved first-run behavior for Community Plugin installs: the plugin now installs as the standard three Obsidian files and materializes its local MCP runtime files after enablement.\n- Added ObsidianReviewBot-focused cleanup for Community Plugin review readiness.\n- Improved docs around indexing, embeddings, refresh behavior, and prompt examples.\n\n### Notes\n\n- Embeddings remain optional. Without them, the plugin still uses SQLite full-text search.\n- With embeddings enabled, vectors are stored locally in the plugin’s SQLite index."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-05-01T12:40:40Z",
+   "prerelease": false,
+   "notes": "- Fixes Obsidian Community Plugin installs by making the standard three installed files self-contained.\n- Automatically creates the local `mcp-server.cjs` and runtime `package.json` after the plugin is enabled.\n- Keeps `node_modules` out of the plugin bundle; SQLite dependencies are still installed only from plugin settings.\n- Aligns the zip/build output with what Obsidian actually installs."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-04-30T18:41:01Z",
+   "prerelease": false,
+   "notes": "- Updates the plugin metadata for Obsidian Community Plugins compatibility.\n- Renames the public plugin identity to **MCP Vault Bridge**.\n- Includes required release assets for community plugin installation."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-04-30T18:26:30Z",
+   "prerelease": false,
+   "notes": "## MCP Vault Bridge 0.3.0\n\n### Highlights\n\n- Renamed the plugin from **Obsidian MCP** to **MCP Vault Bridge** for community plugin submission.\n- Changed the plugin id to `mcp-vault-bridge`, which follows Obsidian community plugin requirements.\n- Updated build, install, package, and release assets to use the `mcp-vault-bridge` plugin folder and zip name.\n- Kept the same read-only MCP bridge behavior introduced in `0.2.0`.\n\n### Notes\n\n- If you installed a previous manual build under `.obsidian/plugins/obsidian-mcp`, install this release under `.obsidian/plugins/mcp-vault-bridge`.\n- After switching folders, copy the token again from plugin settings and update LM Studio or Claude Desktop configs."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-04-30T17:54:47Z",
+   "prerelease": false,
+   "notes": "### Highlights\n\n- Added automatic first-run indexing so notes can appear without manually running `refresh_index`.\n- Improved setup reliability with clearer bridge, runtime, and token status messages.\n- Made bridge tokens safer by generating them per plugin install instead of reusing one global token.\n- Fixed token copy/regenerate issues when Obsidian SecretStorage is unavailable or rejects a key.\n- Improved bridge startup errors, including clearer messages for port conflicts.\n- Fixed test/build reliability for the monorepo.\n\n### Notes\n\n- Embeddings are still off by default and must be enabled explicitly.\n- Vault exclusions are still respected during automatic indexing.\n- The plugin bundle still ships without `node_modules`; install runtime dependencies from settings."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-04-28T10:34:49Z",
+   "prerelease": false,
+   "notes": "## What is this?\n\n**Obsidian MCP** is a read-only bridge that connects your Obsidian vault to MCP-capable AI hosts — Claude Desktop and LM Studio. Once installed, your AI assistant can search, read, and navigate your notes without you copying and pasting anything.\n\n## Features\n\n- **Full-text search** across all included notes via a local SQLite index\n- **Semantic search** with optional local embeddings (LM Studio + `nomic-embed-text-v1.5` or any OpenAI-compatible endpoint)\n- **Read notes, metadata, links, and backlinks** by path\n- **Exclusion-based privacy** — exclude folders, files, or tags before connecting any MCP host; hidden folders, `.obsidian`, `.trash`, and `.git` are always blocked\n- **Token-gated bridge** — a bearer token generated by the plugin controls all access; stored in Obsidian SecretStorage when available\n- **No write tools** — the plugin exposes no write, delete, shell, or command-execution capabilities\n- **No telemetry**\n\n## MCP tools\n\n`vault_status` · `refresh_index` · `index_status` · `list_notes` · `search_vault` · `read_note` · `get_note_metadata` · `get_note_links` · `related_notes`\n\n## Install\n\n1. Download `obsidian-mcp-0.1.0.zip` below, unzip it, and copy the `obsidian-mcp` folder into your vault.\n\n## Notes\n- This is a developer preview. The plugin archive does not bundle `node_modules` — the `SQLite` runtime is downloaded on first use via the plugin settings.\n- Keep Obsidian open while the MCP server is in use.\n- Review your exclusions before connecting an MCP host. Vault content returned by tools may be forwarded to a cloud model by the host."
+  }
+ ]
+}

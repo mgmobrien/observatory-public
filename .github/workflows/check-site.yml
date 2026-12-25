@@ -1,0 +1,50 @@
+name: "Check the live site"
+
+on:
+  schedule:
+    - cron: "17 * * * *" # hourly
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: check-site
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/monitoring
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Check
+        id: check
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node scripts/monitoring/check-site.mjs | tee "$RUNNER_TEMP/report.md"
+
+      # One open issue at a time: opened when a check fails, closed when all pass.
+      - name: Open or close the site problem issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OUTCOME: ${{ steps.check.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          gh label create site-problem --color B60205 --description "Opened by the live site check" --force
+          open=$(gh issue list --label site-problem --state open --json number --jq '.[0].number // empty')
+          if [ "$OUTCOME" = "failure" ] && [ -z "$open" ]; then
+            printf '%s\n\n[Check run](%s)\n' "$(cat "$RUNNER_TEMP/report.md")" "$RUN_URL" > "$RUNNER_TEMP/body.md"
+            gh issue create --title "The live site has a problem" --label site-problem --body-file "$RUNNER_TEMP/body.md"
+          elif [ "$OUTCOME" = "success" ] && [ -n "$open" ]; then
+            gh issue close "$open" --comment "All checks pass again. [Check run]($RUN_URL)"
+          fi

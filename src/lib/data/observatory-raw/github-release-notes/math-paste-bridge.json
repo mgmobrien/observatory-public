@@ -1,0 +1,50 @@
+{
+ "repo": "hlyang1992/math-paste-bridge",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1788795929000,
+ "releases": [
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-09-07T15:45:29Z",
+   "prerelease": false,
+   "notes": "Fix repeated copy and paste of already converted math.\n\nObsidian's editor copies both original Markdown and an HTML alternative. The paste handler now follows Obsidian's source preference, using the original Markdown and internal copy marker before inspecting HTML. This preserves formulas such as `$y$` and avoids changing existing Markdown formatting on a second paste.\n\n- Still repairs eligible formulas when the clipboard contains Markdown only.\n- Keeps the same automatic, silent paste-only behavior.\n- 85 automated regression tests passed, including a fixture captured from Obsidian's real editor copy hook.\n- Desktop integration checks used Obsidian's native copy hook, native paste fallback, and the installed plugin: four samples across three clipboard variants remained identical over ten cycles each. The rendered sample retained all three formulas with no MathJax errors.\n- Physical iPhone clipboard behavior has not been tested. Copying rendered content without original TeX or Markdown remains subject to the documented source-recovery limit.\n\nInstall or update using `main.js` and `manifest.json` from this release.\n\n---\n\n修复“粘贴后的内容再次复制粘贴，公式和格式发生变化”。\n\n优先保留 Obsidian 复制时提供的原始 Markdown，避免把附带 HTML 再转换一遍后丢失 `$y$` 等公式或改变原有格式。仍然只在粘贴时自动处理，无快捷键、命令或设置页。\n\n85 项自动测试通过；桌面 Obsidian 使用原生复制回调、原生粘贴后续处理和已安装插件验证，4 组样本 × 3 种剪贴板组合 × 10 轮均逐字一致。尚未进行 iPhone 实机测试。已有损坏内容不会自动重写，请从保留完整公式的原文重新复制。"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-09-04T23:34:58Z",
+   "prerelease": false,
+   "notes": "Prevent extra dollar signs when pasting formulas whose delimiters and TeX source are split across HTML nodes.\n\n- Match existing `$...$`, `$$...$$`, `\\(...\\)`, and `\\[...\\]` before recovering bare TeX, keeping each formula wrapped once and preserving its inline or display type.\n- Protect complete formula source through HTML-to-Markdown conversion, including complex TeX and Markdown-like text inside formulas.\n- Preserve surrounding bold/italic prose when placing display formulas outside inline formatting.\n- Respect code and table-cell boundaries. Leave incomplete formulas and already malformed dollar runs unchanged.\n- Keep the same silent paste-only interface.\n\nValidation: 78 regression tests passed. The installed desktop plugin passed checks using Obsidian's real HTML conversion. Five formula fixtures rendered with no errors and no dollar-sign glyphs; these include reproductions of the two reported display formulas. Physical iPhone clipboard interaction has not been tested.\n\nInstall or update using the matching `main.js` and `manifest.json` assets below."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-09-04T22:52:15Z",
+   "prerelease": false,
+   "notes": "Recover pasted algebra that has no math delimiters or backslash commands.\n\n- Convert the complete equation `y_t=m_{t+H}-m_t`, including its left-hand side, into one inline formula in prose or a display formula on its own line.\n- Recognize complete TeX subscript/superscript expressions while preserving code, existing math, identifiers, filenames, and email addresses.\n- Preserve exact HTML math annotations and formatting when the clipboard contains them. An unmarked single letter or missing bold formatting cannot be reconstructed from plain text alone.\n- Keep silent automatic paste conversion, with no commands, shortcuts, or settings.\n\nValidation: 65 regression tests passed, including the reported screenshot equation, HTML formatting preservation, and paste range isolation. The installed desktop plugin passed paste checks using Obsidian's HTML conversion; its MathJax renderer rendered the complete equation with all three subscripts and no errors. Physical iPhone clipboard interaction has not been tested.\n\nInstall or update using the matching `main.js` and `manifest.json` assets below."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-09-04T22:38:00Z",
+   "prerelease": false,
+   "notes": "Fix pasted formulas whose LaTeX source is present but math delimiters are missing.\n\n- Recover inline expressions such as `\\tau_t` and standalone equations such as `\\text{age}_t=t-\\tau_t`.\n- Protect recognizable bare TeX in copied HTML before converting the surrounding formatting to Markdown.\n- Keep existing math, code, links, frontmatter, and ordinary prose intact. Incomplete or unsupported bare expressions remain unchanged.\n- Continue to work silently on paste, with no commands, shortcuts, or settings.\n\nValidation: 58 regression tests passed. The installed desktop plugin passed in-memory paste checks using Obsidian's actual HTML conversion, and its MathJax renderer rendered both formulas in the reported sample without errors. Physical iPhone clipboard interaction has not been tested.\n\nInstall or update using the matching `main.js` and `manifest.json` assets below."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2 — Silent automatic paste",
+   "publishedAt": "2026-09-04T04:15:51Z",
+   "prerelease": false,
+   "notes": "Install, enable, and paste. Math Paste Bridge now focuses exclusively on automatic, silent math conversion during paste.\n\n- Remove manual conversion commands and the settings page. No hotkeys, buttons, configuration, or conversion notifications are added.\n- Automatically convert paired LaTeX delimiters and recover exact formula sources preserved in copied HTML.\n- Preserve surrounding formatting, code, and existing math; leave ordinary paste to Obsidian when no eligible formula is found.\n- Process only the current paste, without scanning or rewriting existing notes.\n\nValidated with 47 regression tests and the installed Obsidian paste listener using an in-memory editor and Obsidian's actual HTML conversion and math renderer. Mobile devices and end-to-end system clipboard/undo behavior have not been tested.\n\nDownload both `main.js` and `manifest.json` from this release for manual installation. Existing users only need to update and keep the plugin enabled."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "Math Paste Bridge 1.0.1",
+   "publishedAt": "2026-09-04T03:48:15Z",
+   "prerelease": false,
+   "notes": "First public release of Math Paste Bridge.\n\n- Automatically convert `\\(...\\)` to inline math and `\\[...\\]` to display math when pasting into Obsidian.\n- Recover exact TeX from HTML annotations while retaining surrounding Markdown formatting.\n- Preserve code, existing math, and list/blockquote structure; skip unsafe table conversions.\n- Provide commands to convert selected text or the current note.\n- Parse clipboard HTML in an inert document without assigning untrusted HTML to an element.\n\nDownload `main.js` and `manifest.json` into your vault's `.obsidian/plugins/math-paste-bridge/` folder, then enable Math Paste Bridge. BRAT can also install `hlyang1992/math-paste-bridge`.\n\n49 regression tests pass. The plugin declares desktop/mobile compatibility, but mobile devices have not been tested. Community directory submission is separate from this GitHub release.\n\n首次公开发布。粘贴时自动转换公式，支持网页公式源码提取、选区和当前笔记转换。安装方法详见仓库内的中文说明。"
+  }
+ ]
+}

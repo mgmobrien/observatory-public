@@ -1,0 +1,28 @@
+name: "Tell Bing what changed"
+
+# Once a day, hours after the nightly update has finished. See scripts/indexnow.mjs.
+on:
+  schedule:
+    - cron: "40 16 * * *"
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Send every page, not only the changed ones"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node scripts/indexnow.mjs ${{ inputs.all && '--all' || '' }}

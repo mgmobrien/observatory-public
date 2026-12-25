@@ -2,7 +2,8 @@
 	// Plays back which plugins were ahead. The page comes with the newest step, and
 	// everything before it is loaded when someone presses play, drags the slider or picks a view.
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
-	import { Pause, Play } from 'lucide-svelte';
+	import Pause from 'lucide-svelte/icons/pause';
+	import Play from 'lucide-svelte/icons/play';
 	import { onDestroy } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { formatCount, shortDate } from '$lib/downloads/axis';
@@ -165,7 +166,7 @@
 	</div>
 	{#if finding}<p class="mt-1 max-w-3xl text-muted-foreground">{finding}</p>{/if}
 
-	<div class="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+	<div class="mt-4 flex flex-wrap gap-x-10 gap-y-2">
 		<SegmentedControl label="Measure" options={[
 				{ value: 'running', label: 'Running total' },
 				{ value: 'period', label: range === 'all' ? 'Per three months' : 'Per four weeks' }
@@ -212,13 +213,14 @@
 				: `Downloads added up since ${shortDate(film ? toDate(toDay(dateOf(0)) - 6) : opening.end)}`}
 	</p>
 
-	<div class="pane mt-3 p-3 sm:p-4">
+	<div class="mt-4">
 		<ol class="relative isolate" style="height: {REPLAY_BARS * ROW}px">
 			{#each bars as { id, value }, i (id)}
 				{@const plugin = known.get(id)}
 				{#if plugin}
 					<li
-						class="absolute inset-x-0 top-0 bg-card transition-transform duration-300 motion-reduce:transition-none"
+						class="absolute inset-x-0 top-0 transition-transform duration-300 motion-reduce:transition-none"
+						class:bg-ground={playing}
 						style="transform: translateY({i * ROW}px); height: {ROW}px; z-index: {REPLAY_BARS - i}"
 						in:fade={{ duration: playing ? 200 : 0 }}
 					>

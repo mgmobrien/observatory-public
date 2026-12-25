@@ -1,0 +1,162 @@
+{
+ "repo": "picassio/central-vault-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1784271509000,
+ "releases": [
+  {
+   "tag": "0.1.22",
+   "name": "0.1.22",
+   "publishedAt": "2026-07-17T06:58:29Z",
+   "prerelease": false,
+   "notes": "## Central Vault Sync 0.1.22\n\nCommunity-review compatibility release with artifact attestations temporarily omitted.\n\n- Retains all sync behavior from 0.1.21 unchanged.\n- Retains lightweight tags, unique per-release asset digests, reproducible source builds, exact asset/source byte comparison, and fail-closed release checks.\n- Temporarily omits GitHub artifact attestations because Obsidian's current scorecard rejects newly issued attestations—including v3 and v4 bundles that GitHub verifies successfully—as hard errors.\n- Missing attestations are represented by the Community scorecard as a non-blocking disclosure rather than an invalid-signature risk.\n\nThis is limited to the Community-review 0.x release. Stable-release provenance remains an acceptance requirement and will be restored after verifier compatibility is established.\n\nVerification: lint, typecheck, 31 tests, production build, policy checks, lightweight tag, exact release/source bytes, and published SHA-256 digests."
+  },
+  {
+   "tag": "0.1.21",
+   "name": "0.1.21",
+   "publishedAt": "2026-07-17T06:22:05Z",
+   "prerelease": false,
+   "notes": "## Central Vault Sync 0.1.21\n\nObsidian Community attestation compatibility release.\n\n- Pins `actions/attest-build-provenance` to the exact v3 commit used by Community releases whose scorecards show verified GitHub artifact attestations.\n- Uses one v3 provenance statement covering `main.js`, `manifest.json`, and `styles.css`, matching the accepted release shape.\n- Retains the lightweight tag, unique per-release digests, exact source/tag identity, and fail-closed annotated-tag check.\n- Retains all sync runtime behavior from 0.1.20 unchanged.\n\nInvestigation established a version boundary: current releases generated with `actions/attest-build-provenance` v4 fail the Community scorecard across multiple repositories, while v2/v3-generated releases verify successfully. GitHub's verifier accepts both formats; this release targets the Community-compatible v3 format without weakening repository, workflow, source, or hosted-runner identity checks.\n\nVerification: lint, typecheck, 31 tests, production build, policy checks, lightweight tag, exact release/source bytes, and strict GitHub SLSA verification."
+  },
+  {
+   "tag": "0.1.20",
+   "name": "0.1.20",
+   "publishedAt": "2026-07-17T04:59:53Z",
+   "prerelease": false,
+   "notes": "## Central Vault Sync 0.1.20\n\nRelease-provenance tag correction for the Obsidian Community scanner.\n\n- Publishes from a lightweight Git tag so the GitHub tag ref points directly to the same commit digest recorded in SLSA provenance.\n- Release CI now fails closed if a future release tag is annotated.\n- Retains 0.1.19's unique asset digests and one single-subject provenance statement per `main.js`, `manifest.json`, and `styles.css`.\n- Retains the 0.1.17 stale-parent bootstrap fix and all 0.1.16 performance/progress behavior unchanged.\n\nEarlier review releases used annotated tags. GitHub CLI dereferenced those tags and verified the artifact statements, but third-party SLSA verifiers can compare the tag-object digest with the provenance commit digest and reject them. This release removes that ambiguity.\n\nVerification: lint, typecheck, 31 tests, production build, policy checks, lightweight-tag API type, exact release/source bytes, unique digests, one subject per statement, and strict GitHub SLSA verification."
+  },
+  {
+   "tag": "0.1.19",
+   "name": "0.1.19",
+   "publishedAt": "2026-07-17T04:47:08Z",
+   "prerelease": false,
+   "notes": "## Central Vault Sync 0.1.19\n\nRelease-provenance compatibility correction for the Obsidian Community scanner.\n\n- Emits one dedicated SLSA provenance statement per distributed asset instead of one multi-subject statement.\n- Gives `main.js` and `styles.css` release-specific digests, preventing provenance lookup from mixing identical bytes attested by older tags.\n- Attests `main.js`, `manifest.json`, and `styles.css` independently in the same GitHub-hosted build/release job.\n- Adds policy checks that the bundle and stylesheet release markers match `manifest.json`.\n- Retains the 0.1.17 stale-parent bootstrap fix and all 0.1.16 performance/progress behavior unchanged.\n\nVerification: lint, typecheck, 31 tests, production build, policy checks, unique asset digests, release asset/source byte comparison, and strict per-asset GitHub SLSA verification."
+  },
+  {
+   "tag": "0.1.18",
+   "name": "0.1.18",
+   "publishedAt": "2026-07-17T03:57:57Z",
+   "prerelease": false,
+   "notes": "## Central Vault Sync 0.1.18\n\nRelease-integrity correction for the Obsidian Community review.\n\n- Uses GitHub's dedicated `actions/attest-build-provenance@v4` action for release provenance.\n- Attests all distributed plugin assets: `main.js`, `manifest.json`, and `styles.css`.\n- Release assets are built, attested, and uploaded in the same GitHub Actions job from this repository and exact tag.\n- Retains the 0.1.17 stale-parent bootstrap fix and all 0.1.16 performance/progress improvements unchanged.\n\nVerification: lint, typecheck, 31 tests, production build, policy checks, release asset/source byte comparison, and GitHub CLI SLSA provenance verification."
+  },
+  {
+   "tag": "0.1.17",
+   "name": "0.1.17",
+   "publishedAt": "2026-07-16T11:42:07Z",
+   "prerelease": false,
+   "notes": "## Central Vault Sync 0.1.17\n\nFixes an HTTP 500 observed during a real large, deeply nested vault bootstrap.\n\n### Fix\n- A directory marker can change while descendant files are being uploaded.\n- The plugin now keeps every descendant marker durable until that exact parent marker has been safely prepared.\n- On retry it publishes the parent directory before its child files.\n- No note operation or content is discarded; interrupted work remains resumable.\n\n### Server-side defense\nUpdated WebObsidian servers validate create/mkdir parents and return canonical `invalid_request` instead of exposing a filesystem `ENOENT` as HTTP 500. The server never invents unrevisioned implicit directories.\n\n### Verification\n- Added a regression that first proves stale parent work blocks its child, then proves retry commits parent → child.\n- Plugin check passes 31 tests plus lint, typecheck, build, and policy checks.\n- WebObsidian passes 94 server tests plus the full core/web/headless suites, typecheck, build, and API/docs lint.\n\nUsers affected by a revoked/failed pairing should update to 0.1.17, choose **Unpair** locally, generate a new code for the same intended server vault, and pair again. Existing accepted server revisions are preserved and the new pairing converges the remaining local paths."
+  },
+  {
+   "tag": "0.1.16",
+   "name": "0.1.16",
+   "publishedAt": "2026-07-16T09:59:47Z",
+   "prerelease": false,
+   "notes": "## Central Vault Sync 0.1.16\n\nThis review release makes initial pairing of large local vaults substantially faster and shows live aggregate progress.\n\n### Performance\n- Scans and persists local reconciliation work in bounded checkpoints instead of rewriting state per path.\n- Uses at most four concurrent blob uploads.\n- Publishes up to 100 ordered operations per request when the server advertises safe stop-after-failure batching; older servers automatically remain at one operation per request.\n- Removes acknowledged terminal operation batches atomically while preserving idempotent crash replay.\n- Deterministic 10,000-file full-plugin benchmark: 403.6s → 8.7s median (46.24×), 10,000 → 100 operation requests, and 50,002 → 302 plugin-state writes.\n\n### Progress and recovery\n- Status bar and Settings show aggregate `recovering`, `manifest`, `scanning`, `uploading`, `publishing`, `applying`, and `finalizing` progress.\n- Reports item/byte counts, operation/blob request counts, elapsed time, and resumed retries.\n- Progress never includes note content, private paths, credentials, or raw errors.\n- Scan, upload, checkpoint, stale-marker, retry, and concurrent Sync-now paths preserve durable work.\n\n### Safety\n- Local paths are scanned and checkpointed before manifest materialization.\n- Pending paths and queued operations remain protected from remote replacement.\n- Operations stay revisioned, ordered, vault-bound, and idempotent.\n- Server rejection stops later batch rows so retained client sequences remain retryable.\n\nRequires WebObsidian with `ordered-batch-stop-v1` for batched publication. Older Protocol 1.0 servers remain compatible through the safe one-request fallback."
+  },
+  {
+   "tag": "0.1.15",
+   "name": "0.1.15",
+   "publishedAt": "2026-07-14T09:07:08Z",
+   "prerelease": false,
+   "notes": "## Central Vault Sync 0.1.15\n\nVault-binding clarity and rate-limit diagnostics update.\n\n### Changed\n- Plugin settings now show the bound server `vaultId` after pairing.\n- Unpaired settings explicitly require selecting or creating the intended server vault in WebObsidian before generating a code.\n- Pairing-code help clarifies that a device name never creates a vault; the code binds the local vault to the server vault displayed by WebObsidian.\n- Rate-limit errors now include the server-advertised retry delay when available.\n\n### Safety\n- Pairing remains one-use, vault-bound, revocable, and stored through Obsidian SecretStorage.\n- Revision-aware writes, durable queues/apply intents, SHA-256 verification, conflict copies, and unsaved-editor protection are unchanged.\n\nThis is a normal GitHub release for Community directory review."
+  },
+  {
+   "tag": "0.1.14",
+   "name": "0.1.14",
+   "publishedAt": "2026-07-14T06:32:27Z",
+   "prerelease": false,
+   "notes": "## Central Vault Sync 0.1.14\n\nCommunity review compatibility update.\n\n### Changed\n- Use Obsidian `activeDocument` and `activeWindow` for visibility/focus handling so synchronization resumes correctly in popout windows.\n- Publish as a normal GitHub release for Community directory scanning.\n\n### Retained safety\n- Revision-aware writes, durable queues/apply intents, SHA-256 verification, conflict copies, offline recovery, and unsaved-editor protection are unchanged.\n- Startup enumeration and explicit write-only redacted-diagnostics clipboard behavior remain documented.\n- No telemetry, ads, dynamic code loading, or clipboard reads.\n\nUse a backed-up non-production vault while Community review and cross-platform validation are in progress."
+  },
+  {
+   "tag": "0.1.13",
+   "name": "0.1.13",
+   "publishedAt": "2026-07-14T05:08:40Z",
+   "prerelease": false,
+   "notes": "## Central Vault Sync 0.1.13\n\nCommunity review metadata update. Runtime synchronization behavior and Protocol 1.0 are unchanged from 0.1.12.\n\n### Changed\n- Point `authorUrl` to the Picassio organization profile as required by the Community directory.\n- Document why startup reconciliation enumerates vault files.\n- Clarify that clipboard access is write-only, user-triggered, and limited to redacted diagnostics.\n- Add release notes for Community review and users.\n\n### Safety\n- Revision-aware writes, durable queues/apply intents, SHA-256 verification, conflict copies, offline recovery, and unsaved-editor protection remain unchanged.\n- No telemetry, ads, dynamic code loading, or clipboard reads.\n\nUse a backed-up non-production vault while Community review and cross-platform validation are in progress."
+  },
+  {
+   "tag": "0.1.12",
+   "name": "0.1.12",
+   "publishedAt": "2026-07-13T16:14:57Z",
+   "prerelease": false,
+   "notes": "## Central Vault Sync 0.1.12\n\nCommunity review candidate for revision-safe synchronization with a self-hosted WebObsidian server.\n\n### Highlights\n- Preserves local and server versions through revision-aware conflicts and deterministic clean text merges.\n- Flushes durable local work before pulling remote changes.\n- Handles immediate rename-then-modify echoes without replacing later local bytes.\n- Supports Markdown, binary attachments, rename/delete, offline recovery, and unsaved-editor protection.\n- Stores device credentials through Obsidian SecretStorage and includes no telemetry, ads, or remote code loading.\n\nUse a backed-up non-production vault while Community review and cross-platform validation are in progress."
+  },
+  {
+   "tag": "0.1.10",
+   "name": "0.1.10",
+   "publishedAt": "2026-07-13T13:16:33Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2026-07-13T12:04:18Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2026-07-13T11:50:07Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-07-13T11:39:52Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-07-13T11:28:26Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-07-13T11:08:35Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-07-13T10:54:21Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.3",
+   "name": "Central Vault Sync 0.1.3 (technical preview)",
+   "publishedAt": "2026-07-13T07:40:38Z",
+   "prerelease": true,
+   "notes": "Settings compatibility hardening: one canonical settings definition now powers searchable Obsidian 1.13+ settings and a tested legacy renderer for Obsidian 1.11–1.12. Lint now completes with zero warnings; policy, typecheck, nine tests, build, and real Obsidian Linux 1.12.7 legacy rendering pass. Community Plugins review remains pending."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "Central Vault Sync 0.1.2 (technical preview)",
+   "publishedAt": "2026-07-13T05:39:12Z",
+   "prerelease": true,
+   "notes": "Protocol compatibility hardening: response schemas now require exact Sync Protocol 1.0 and fail closed on future incompatible versions. Includes the Obsidian 1.11.4+ compatibility and real Linux 1.12.7 validation from 0.1.1. Community Plugins review remains pending."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "Central Vault Sync 0.1.1 (technical preview)",
+   "publishedAt": "2026-07-13T05:19:54Z",
+   "prerelease": true,
+   "notes": "Compatibility fix: supports current Obsidian stable 1.11.4+ while retaining SecretStorage on desktop and mobile. Verified in real Obsidian Linux 1.12.7 against Sync Protocol 1.0, including pair, local push, remote apply, and durable offline restart recovery. Community Plugins review is still pending."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "Central Vault Sync 0.1.0 (technical preview)",
+   "publishedAt": "2026-07-13T04:57:57Z",
+   "prerelease": true,
+   "notes": "Initial technical preview of revision-safe Central Sync for Obsidian desktop and mobile. Requires a compatible self-hosted WebObsidian Sync Protocol 1.0 server. Review README, SECURITY, mobile foreground limitations, and conflict recovery guidance before use. This prerelease is not yet listed in Obsidian Community Plugins."
+  }
+ ]
+}

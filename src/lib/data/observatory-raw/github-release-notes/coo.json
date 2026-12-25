@@ -1,0 +1,71 @@
+{
+ "repo": "jwy600/obsidian-coo",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1784653069000,
+ "releases": [
+  {
+   "tag": "1.5.5",
+   "name": "1.5.5",
+   "publishedAt": "2026-07-21T16:57:49Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **LaTeX math now renders in callouts.** Ask answers (and drill-down answers) that contained formulas were showing up as literal text, because the model emits TeX delimiters `\\(...\\)` / `\\[...\\]` which Obsidian does not render (it only renders `$...$` / `$$...$$`). Callout bodies are now normalized to Obsidian's delimiters before being written, and the Ask/Rewrite prompts request `$…$` / `$$…$$` directly. Display-math conversion is guarded so escaped prose brackets like `\\[W\\]` are left untouched.\n\n**Full changelog:** https://github.com/jwy600/obsidian-coo/compare/1.5.4...1.5.5"
+  },
+  {
+   "tag": "1.5.4",
+   "name": "1.5.4",
+   "publishedAt": "2026-07-15T05:32:25Z",
+   "prerelease": false,
+   "notes": "Fixes the CSS performance warning from the Obsidian submission checker. No feature or behavior changes.\n\n- Replaced the three `:has()` selectors in `styles.css` with a plain class (`.coo-composer-open`) that's added to the modal container in `onOpen()`. Identical styling and specificity, without the broad selector invalidation the checker flags.\n\n**Full changelog**: https://github.com/jwy600/obsidian-coo/compare/1.5.3...1.5.4"
+  },
+  {
+   "tag": "1.5.3",
+   "name": "1.5.3",
+   "publishedAt": "2026-07-15T04:20:54Z",
+   "prerelease": false,
+   "notes": "Plugin-wide fixes to pass the Obsidian submission lint review. No feature changes.\n\n- **Network**: switched from `fetch` to Obsidian's `requestUrl` (required by the review). Error handling is unchanged — 4xx/5xx bodies are still read and mapped to notices.\n- **Lint**: removed all inline `eslint-disable` directives for `obsidianmd/ui/sentence-case` and `no-restricted-globals`; brand/format strings (`coo`, `sk-…`, `GPT-5.6`, `OpenAI`, `Translate`) are now exempted via config instead.\n- **Commands**: command IDs no longer include the plugin id (`coo-discuss` → `discuss`, `coo-translate` → `translate`, `coo-re-register` → `re-register`); command names capitalized. ⚠️ If you bound hotkeys to the old `coo:coo-…` command IDs, rebind them after upgrading.\n- **Compatibility**: `window.setTimeout` for popout-window support.\n\n**Full changelog**: https://github.com/jwy600/obsidian-coo/compare/1.5.2...1.5.3"
+  },
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2026-07-14T19:27:48Z",
+   "prerelease": false,
+   "notes": "Renames the plugin id from `obsidian-coo` to **`coo`**.\n\nInstall into `<Vault>/.obsidian/plugins/coo/`. The GitHub repo URL is unchanged.\n\nIf you installed an earlier release under the `obsidian-coo` folder, remove it and install `coo` fresh — plugin settings (including your API key) are keyed to the id and don't carry over. The id `coo` is free in the Obsidian community plugin directory.\n\nNo behavior changes from 1.5.1."
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-07-14T19:11:04Z",
+   "prerelease": false,
+   "notes": "Small follow-up to 1.5.0.\n\n## Added\n- **Selection highlight** — opening Discuss on a selected word wraps it in a `==highlight==` in the note, so the focal term stays visible. The callout title is the *question*, not the word, so the highlight records what was selected. It persists after the composer closes.\n\n## Fixed\n- Selecting a word in a list item and asking no longer swallows the following list item into the callout. A trailing blank line now keeps the callout its own block, so a tight-list item (e.g. `3. ...`) that followed it stays visible in read mode.\n\nUpgrade by replacing `main.js`, `manifest.json`, and `styles.css` with the assets below."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-07-14T17:40:19Z",
+   "prerelease": false,
+   "notes": "First public release of coo for Obsidian.\n\ncoo brings AI into the paragraph you're editing — discuss a passage, translate inline, and fold answers back in. The composer is the command bar; your note is the canvas.\n\n## Features\n- **Discuss** — ask questions about a paragraph (your highlighted phrase is the focal point). Answers save as collapsed `[!coo]` callouts below the paragraph, and follow-up questions chain so each builds on the last.\n  - **Drill down** — select a phrase inside an answer and ask again; the follow-up stacks right beneath it.\n  - **Whole-document mode** — run Discuss with nothing selected to ask about the whole note.\n  - **Pre-filled question** — the Ask box comes with a localized default question (e.g. \"What does this mean?\"); press Ask to send it.\n  - **[Minor] tag** — skippable concepts are flagged in the callout title.\n  - **Rewrite** — fold gathered answers back into the paragraph and remove the callouts.\n- **Translate** — insert an inline translation in parentheses right after the selected word or phrase.\n- **Re-register note** — refresh the chaining snapshot after heavy edits.\n\n## Requirements\n- Obsidian 1.13.1 or later\n- An OpenAI API key\n\nSee the README for setup and settings."
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2026-02-18T09:24:14Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **5-language support**: English, Spanish, French, Chinese, and Japanese for both response and translation languages\n- **Auto-detect locale**: Response language is automatically set from your Obsidian locale on first use\n- **Smart language conflict prevention**: Translation language dropdown excludes your response language and auto-adjusts on conflict\n- **Flat prompt folder**: Prompt files now live in a single `prompts/` folder (no per-language subfolders). Existing files are migrated automatically\n- **New `atomic.md` prompt**: A concise, atomic-note style prompt option alongside the default `knowledgeassistant.md`\n- **Custom system prompts**: Add your own `.md` files to `prompts/` with optional `<language>` tag for automatic i18n\n- **Runtime language injection**: All prompts are language-neutral on disk; language directives are applied at runtime based on your settings"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-02-17T18:34:17Z",
+   "prerelease": false,
+   "notes": "## Bug fixes\n\n- **Fix highlight style leaking into new text** — After picking phrases in the Coo Discuss composer, clearing the content area (Ctrl+A → Backspace) no longer causes newly typed text to inherit the highlight style. Empty `<span class=\"coo-picked\">` nodes are now cleaned up automatically."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-02-17T16:26:08Z",
+   "prerelease": false,
+   "notes": "Initial release of Obsidian Coo — AI-powered block-level annotation and rewriting for your notes.\n\n## Features\n- **Coo: Ask** — ask a question, get an AI response saved as a new note\n- **Coo: Discuss** — select text and chat with AI in a composer modal with quick actions (Translate, Example, Expand, ELI5)\n- **Coo: Rewrite** — rewrite a paragraph incorporating picked annotations\n- **Coo: Inspire** — expand `{instruction}` inline into AI-generated bullet points\n- Phrase picking via drag-select with `%%...%%` annotation format\n- Editor context menu integration\n- Configurable model, reasoning effort, web search, language, and system prompt"
+  }
+ ]
+}

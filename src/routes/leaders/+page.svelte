@@ -12,7 +12,7 @@
 	$: colors = leaderColors(trends.leaders);
 	$: leader = trends.plugins.find(({ id }) => id === trends.leaders.year[0]);
 
-	const title = 'The most downloaded Obsidian plugins | Observatory';
+	const title = 'Most popular Obsidian plugins by downloads | Observatory';
 	$: description = leader
 		? `${leader.name} had the most downloads of any Obsidian plugin in the 12 months to ${longDate(trends.end)}, with ${formatCount(sumRange(leader.series, 'year').value ?? 0)}. Compare the leaders over a week, a month, a year or all time.`
 		: 'Compare the most downloaded Obsidian plugins over a week, a month, a year or all time.';
@@ -31,7 +31,7 @@
 	<div class="mt-14">
 		<LeadersReplay title="Watch the top plugins change places" source="all" opening={replay} />
 	</div>
-	<div class="mt-8 flex flex-wrap gap-3">
+	<div class="mt-8 flex flex-wrap gap-x-6 gap-y-2">
 		<a class="link-button" href="/categories">See the leaders in each category</a>
 		<a class="link-button" href="/plugins">Browse all plugins</a>
 	</div>

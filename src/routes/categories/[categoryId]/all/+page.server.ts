@@ -17,10 +17,12 @@ let directory: Array<{
 	category: string;
 	alsoIn?: string[];
 }>;
+let makerOf: Record<string, string>;
 let categories: Array<{ id: string; name: string }>;
 
 function loadData() {
 	directory ??= read('plugin-directory').plugins;
+	makerOf ??= read('page-data/maker-of');
 	categories ??= read('category-metrics').categories.map(
 		({ id, name }: { id: string; name: string }) => ({ id, name })
 	);
@@ -41,6 +43,6 @@ export const load: PageServerLoad = ({ params }) => {
 		plugins: directory
 			.filter((p) => [p.category, ...(p.alsoIn ?? [])].includes(category.id))
 			.sort((a, b) => b.downloads - a.downloads)
-			.map(({ id, name, author, downloads }) => ({ id, name, author, downloads }))
+			.map(({ id, name, author, downloads }) => ({ id, name, author, maker: makerOf[id], downloads }))
 	};
 };

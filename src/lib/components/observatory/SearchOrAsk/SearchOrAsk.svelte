@@ -4,7 +4,10 @@
 	// The highlighted one says what Enter does.
 	// Finished searches are saved without who made them. Without scripts it submits to the plugin list.
 	import { onDestroy, tick } from 'svelte';
-	import { CornerDownLeft, Search, Telescope } from 'lucide-svelte';
+	import { OUR_PLUGINS } from '$lib/our-plugins';
+	import CornerDownLeft from 'lucide-svelte/icons/corner-down-left';
+	import Search from 'lucide-svelte/icons/search';
+	import Dome from '$lib/components/site/Dome.svelte';
 	import { formatDay } from '$lib/departed-plugins';
 	import AgentAnswer from '$lib/answers/AgentAnswer.svelte';
 	import { BY_US, isOurs, type AnswerLink } from '$lib/answers/api';
@@ -13,6 +16,7 @@
 	import { isPoorAnswer, MATCH_NOTES, type SearchResponse } from '$lib/search/api';
 	import { createSearchRecorder } from '$lib/search/record';
 	import { listAddress } from '$lib/search/list-address';
+	import { isChartPath } from '$lib/share';
 	import { subcategoryLink } from '$lib/subcategories';
 	import { createSearchStore } from '$lib/search/store';
 	import { normalize } from '$lib/search/words';
@@ -26,8 +30,7 @@
 	export let limit = 6;
 	export let input: HTMLInputElement | undefined = undefined;
 
-	/** Plugins from the company behind this site, which search says beside them */
-	const OUR_PLUGINS = ['system3-relay', 'relay-comments'];
+	/** Said beside plugins from the company behind this site */
 	const OUR_NOTE = 'Made by System 3, which also makes this site.';
 
 	interface Item {
@@ -310,7 +313,7 @@
 							>
 								<span
 									class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white dark:bg-emerald-500 dark:text-zinc-950"
-									aria-hidden="true"><Telescope class="h-4 w-4" /></span
+									aria-hidden="true"><Dome class="h-4 w-4" /></span
 								>
 								<span class="min-w-0 flex-1">
 									<span class="text-link font-semibold">{item.title}</span>
@@ -323,7 +326,12 @@
 								{/if}
 							</button>
 						{:else}
-							<a href={item.href} class="row" class:is-active={i === active}>
+							<a
+								href={item.href}
+								class="row"
+								class:is-active={i === active}
+								data-sveltekit-reload={isChartPath(item.href) || undefined}
+							>
 								<span class="min-w-0 flex-1">
 									<span class="text-link font-semibold">{item.title}</span>
 									{#if item.by}

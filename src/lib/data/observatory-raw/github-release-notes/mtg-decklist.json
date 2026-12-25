@@ -1,0 +1,113 @@
+{
+ "repo": "ekrizdis367/obsidian-mtg-decklist",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1795802652000,
+ "releases": [
+  {
+   "tag": "1.0.15",
+   "name": "1.0.15",
+   "publishedAt": "2026-11-27T18:04:12Z",
+   "prerelease": false,
+   "notes": "## Summary\n\n- Printed card names, contributed by @solargate in #8. A card entered under its printed foreign name (`4 Foudre`, `4 Удар Молнии`) is shown in that language, and a single face of a multi-faced card still expands to the full printed name.\n- English lists render as before. A fuzzy match such as `Lightnin Bolt` still displays as `Lightning Bolt`.\n- A foreign lookup is cached only under the typed name, so it no longer replaces the English card. If a foreign name was resolved on an older version, use **Clear card cache** once so those entries are fetched again.\n- Some foreign names still do not resolve. `Plaine` matches English Plains, and `Île`, `Forêt`, `Berg`, `Wald`, and `Ebene` are left unmatched.\n\n## Test plan\n\n- [x] `npm run lint` (`eslint . --max-warnings 0`, eslint-plugin-obsidianmd 0.6.0)\n- [x] `npm test` (9/9)\n- [x] `npm run build`\n- [x] Version check passed\n- [ ] `4 Foudre` shows Foudre and a French preview; a following `4 Lightning Bolt` stays English\n- [ ] `4 Lightnin Bolt` displays as Lightning Bolt\n- [ ] `4 Скульптор Течения` displays both printed faces"
+  },
+  {
+   "tag": "1.0.14",
+   "name": "1.0.14",
+   "publishedAt": "2026-08-22T02:09:26Z",
+   "prerelease": false,
+   "notes": "## Summary\n\n- Add Archidekt as a remote deck source (`archidekt:` / auto-detected `source:`), with disk caching, settings, and refresh/clear-cache commands\n- Preserve Archidekt custom categories as their own sections (in Archidekt order)\n- Reject digit-only bare IDs in Moxfield ID parsing so Archidekt numeric deck IDs are not mistaken for Moxfield\n- Pass Archidekt set code + collector number through for exact Scryfall printing resolution\n\n## Test plan\n\n- [ ] `archidekt: https://archidekt.com/decks/10282219/...` loads with custom category sections and an Archidekt badge/link\n- [ ] `source: 10282219` resolves as Archidekt (not Moxfield)\n- [ ] Archidekt refresh / clear-cache commands work; Moxfield refresh does not false-match bare numeric IDs\n- [ ] Existing Moxfield decks still load and refresh as before\n- [ ] Cards from Archidekt resolve to the expected Scryfall printing when set/collector data is present"
+  },
+  {
+   "tag": "1.0.13",
+   "name": "1.0.13",
+   "publishedAt": "2026-08-05T18:17:33Z",
+   "prerelease": false,
+   "notes": "## Summary\n\n- Replace `document.createElement` / `createElementNS` / `createDocumentFragment` with Obsidian's `createEl`, `createDiv`, `createSpan`, `createSvg`, and `createFragment` helpers\n- Clears the `obsidianmd/prefer-create-el` listing review warning\n\n## Test plan\n\n- [ ] Decklists still render (header, sections, loading banner)\n- [ ] Combo loop arc/arrow still draws correctly\n- [ ] Inline mana symbols and `mtg:` card links still work in reading view and live preview\n- [ ] Settings → inline card links description still renders with the Tip bold text"
+  },
+  {
+   "tag": "1.0.12",
+   "name": "1.0.12",
+   "publishedAt": "2026-08-05T16:34:59Z",
+   "prerelease": false,
+   "notes": "## Summary\n\n- Fix commander partner color identity: decks with multiple cards under `# Commander` now use the union of their color identities for the header and CI checks (e.g. Temur partners no longer show as Mono-Red)\n- Color identity warnings are gated by Legality warnings — when set to Off, CI warning icons are suppressed too\n- Add per-block `legality:` (or `format:`) directive to override the global Legality warnings setting for a single decklist\n\nFixes #5\n\n## Test plan\n\n- [ ] Open a partner commander deck with both partners under `# Commander` and confirm the CI strip/label shows the combined identity\n- [ ] With Legality warnings set to Off, confirm no format or CI warning icons appear\n- [ ] With `legality: commander` on one block (global Off), confirm that block shows format + CI warnings and others do not\n- [ ] With `legality: off` on one block (global Commander), confirm that block suppresses warnings\n- [ ] Confirm a single-commander deck still behaves as before"
+  },
+  {
+   "tag": "1.0.11",
+   "name": "1.0.11",
+   "publishedAt": "2026-07-10T16:10:13Z",
+   "prerelease": false,
+   "notes": "## Summary\n\n- Fix combo blocks with multiple `loop:` / `break:` pairs rendering as one merged loop\n- Each `loop:` header now starts a separate loop diagram; `break:` items attach to the preceding loop segment\n- README updated to document multiple loop blocks\n\n## Test plan\n\n- [ ] Open a combo with setup `steps:` followed by Loop → Break → Loop → Break (e.g. Chromatic Orrery combo from issue #3)\n- [ ] Confirm two separate loop diagrams with their own \"Break out\" sections\n- [ ] Confirm single loop/break combos still render correctly\n- [ ] Confirm `line:` variants with loop/break still work"
+  },
+  {
+   "tag": "1.0.10",
+   "name": "1.0.10",
+   "publishedAt": "2026-07-03T18:11:45Z",
+   "prerelease": false,
+   "notes": "## Fixes\n- Resolve Obsidian community review TypeScript lint warnings (`no-unsafe-*`, unnecessary type assertions) by using keyed record iteration, a typed main-deck card collector for color-identity checks, safer tag parsing, and explicit `EventListener` handlers."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2026-07-03T18:03:28Z",
+   "prerelease": false,
+   "notes": "## Features\n- Add optional `(SET) NUMBER` syntax on decklist lines to pin a card to a specific Scryfall printing (e.g. `1 Ancient Den (MRD) 278`), matching Moxfield/MTGO export style. Hover/tap previews use that exact printing; lines without a specifier behave as before.\n\n## Fixes\n- Specific-printing fetches are cached only under their printing key, not the plain card name, so name-only lookups still resolve Scryfall's default printing.\n- Pending async fetches dedupe using the shared `printingKey()` helper for consistency with cache lookups.\n\n## Contributors\n- @alexboydray — specific printing support (PR #4)"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-06-14T16:33:03Z",
+   "prerelease": false,
+   "notes": "## Changes\n- Migrated the settings tab to Obsidian's declarative `getSettingDefinitions()` API (replacing the deprecated `display()` override).\n- Use `setDestructive()` for the cache-clear buttons (replacing deprecated `setWarning()`).\n- **Requires Obsidian 1.13.0 or newer** (`minAppVersion` bumped to 1.13.0)."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-06-14T16:15:38Z",
+   "prerelease": false,
+   "notes": "## Fixes\n- Use `activeDocument` and `window.requestAnimationFrame()` so decklists, combos, and inline mana/card rendering work correctly in Obsidian popout windows."
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-06-14T16:05:18Z",
+   "prerelease": false,
+   "notes": "## Fixes\n- Restores the intended two-column Land section layout by preventing land rows from spanning both cells of the land grid."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-05-20T00:52:38Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Ekrizdis367/obsidian-mtg-decklist/compare/1.0.4...1.0.5"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-05-20T00:38:59Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Ekrizdis367/obsidian-mtg-decklist/compare/1.0.3...1.0.4"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-05-20T00:21:37Z",
+   "prerelease": false,
+   "notes": "Minor fixes reported by the Obsidian Bot."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-05-19T00:56:53Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.1",
+   "name": "Initial Release",
+   "publishedAt": "2026-04-23T02:48:07Z",
+   "prerelease": false,
+   "notes": "My first Obsidian plugin release."
+  }
+ ]
+}

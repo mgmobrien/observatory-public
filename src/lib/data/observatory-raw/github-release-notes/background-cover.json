@@ -1,0 +1,50 @@
+{
+ "repo": "lose-memory/obsidian-background-cover",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1795679636000,
+ "releases": [
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2026-11-26T07:53:56Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n**Window dragging and double-click-to-maximize work again in a frameless window** (Windows, **Settings → Appearance → Window frame style → Hidden**). In that mode the only way to move the window is to grab the tab strip, and that capability is a CSS rectangle: the app marks the tab-header container with `-webkit-app-region: drag`. Chromium layers every `app-region` rectangle in paint order, so a later full-window `no-drag` erases the drag rectangle beneath it. The wallpaper layer was appended to `document.body` — after `.app-container`, which is exactly what `body.is-frameless > .app-container ~ * { -webkit-app-region: no-drag }` targets — so it laid a full-window `no-drag` on top of everything. The layer is now the **first** child of `body`, no longer matches that selector, and contributes no region at all. Measured on 1.14.4 (Windows 11, 4K at 150%) with a real mouse drag: before, grabbing the tab strip moved the window 0 px and a double-click left it un-maximized; after, the same grab moved it 73×55 px and the same double-click toggled maximize. Rendering is unchanged — in true-background mode the layer still sits behind the content via `z-index: -1`.\n\n**Switching wallpaper no longer shows the page background first.** Shipped as 1.2.2, which was never released, so it is included here: the incoming image is awaited through `Image.decode()` before either layer is touched, so the outgoing wallpaper stays on screen until the new one can be painted (330 ms and 550 ms of exposed background with a 42 MP and a 102 MP JPEG before, none after).\n\n## Changed\n\n**The wallpaper is resampled to screen pixels instead of being handed to CSS at full resolution.** Wallpaper folders tend to be tens of megapixels per image (the library this was tested against has 92% of its images above 8 MP, its largest at 11276×14987 — about 645 MB decoded), and that decoded bitmap stayed resident for as long as the image was shown. Images are now decoded once through `createImageBitmap` with `resizeWidth`/`resizeHeight` and re-encoded to WebP at viewport size × device pixel ratio, using the same scale factor `background-size: cover` would have picked, so framing is identical: 169 MP → 2355×3130 (0.88 MB) at 1600×1000 @1.5x, at the cost of one ~260 ms main-thread pass at the moment of a switch. Only the size modes that scale to the viewport are resampled (`cover`, `contain`, `center`); the pixel-exact ones are untouched, as are GIF (animation) and SVG (vector).\n\n**Full Changelog**: https://github.com/Lose-Memory/obsidian-background-cover/compare/1.2.1...1.2.3"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-10-28T01:02:15Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Lose-Memory/obsidian-background-cover/compare/1.2.0...1.2.1"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-10-28T00:32:23Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* chore(ci): bump actions/setup-node from 6 to 7 by @dependabot[bot] in https://github.com/Lose-Memory/obsidian-background-cover/pull/1\n* chore(deps): bump eslint-plugin-obsidianmd from 0.4.0 to 0.4.2 by @dependabot[bot] in https://github.com/Lose-Memory/obsidian-background-cover/pull/7\n* chore(deps): bump typescript-eslint from 8.59.2 to 8.71.2 by @dependabot[bot] in https://github.com/Lose-Memory/obsidian-background-cover/pull/5\n* chore(deps): bump esbuild from 0.25.5 to 0.28.2 by @dependabot[bot] in https://github.com/Lose-Memory/obsidian-background-cover/pull/3\n* chore(deps): bump globals from 17.6.0 to 17.13.0 by @dependabot[bot] in https://github.com/Lose-Memory/obsidian-background-cover/pull/4\n* chore(ci): bump actions/checkout from 6 to 7 by @dependabot[bot] in https://github.com/Lose-Memory/obsidian-background-cover/pull/2\n\n## New Contributors\n* @dependabot[bot] made their first contribution in https://github.com/Lose-Memory/obsidian-background-cover/pull/1\n\n**Full Changelog**: https://github.com/Lose-Memory/obsidian-background-cover/compare/1.1.0...1.2.0"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-10-16T12:02:13Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Lose-Memory/obsidian-background-cover/compare/1.0.1...1.1.0"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-09-28T03:14:35Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Lose-Memory/obsidian-background-cover/compare/1.0.0...1.0.1"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-09-28T02:48:11Z",
+   "prerelease": false,
+   "notes": "First public release.\n\n**A local image folder as the background source**\n- Works with folders outside your vault, with `~` and `${ENV}` / `$ENV` expansion\n- Recursively scans subfolders: png, jpg, jpeg, gif, bmp, webp, svg, jfif, avif\n\n**Only the image on screen is ever read into memory**\n- The folder scan produces a list of file names; the active image is read into a blob URL and revoked as soon as it is replaced\n- A library of thousands of images costs nothing at idle\n\n**No-repeat shuffle rotation**\n- Every image appears once per round, reshuffled only when the list is exhausted\n- Manual switching and auto rotation share the same playback list\n\n**Appearance**\n- Opacity (0–0.8), blur (0–100 px), size modes, and blend mode (`auto` / `multiply` / `lighten`)\n- Crossfade transition that respects the system \"reduce motion\" setting\n\n**Theme integration (opt-in, off by default)**\n- Make the theme's opaque background colors transparent so the wallpaper shows its true colors\n- Restore the title bar and sidebar divider lines, with configurable color and opacity\n- Scoped to `.workspace`, so modals and menus are unaffected\n\n**Other**\n- Change the background from the command palette or the status bar\n- **Copy diagnostics** collects runtime, CSS feature support, theme variables and computed styles for issue reports\n- UI follows Obsidian's language setting (Chinese and English)\n\n**Requirements**: Obsidian 1.13.0 or later, desktop only.\nNo network access and no telemetry. Reads only the image folder you configure.\n\n\n**Full Changelog**: https://github.com/Lose-Memory/obsidian-background-cover/commits/1.0.0"
+  }
+ ]
+}

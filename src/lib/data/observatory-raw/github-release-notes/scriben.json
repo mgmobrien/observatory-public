@@ -1,0 +1,64 @@
+{
+ "repo": "scriben-ai/obsidian-scriben",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1788837472000,
+ "releases": [
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-09-08T03:17:52Z",
+   "prerelease": false,
+   "notes": "Two changes you can see, and one you mostly cannot.\n\n**Settings are searchable.** On Obsidian 1.13 and newer, searching Obsidian's own\nsettings for \"Scriben\", \"folder\" or \"sync\" now finds these settings directly,\ninstead of only finding the plugin and leaving you to hunt. Older Obsidian is\nunaffected and keeps working exactly as before.\n\n**Scriben no longer lists the rest of your vault.** Both directions used to start\nfrom a list of every file in your vault and then narrow it down — which is a strange\nthing for a plugin whose whole point is that it reads only the folders you name.\nIt now descends from the folders you named and nothing else. A folder you did not\nname is never listed at all.\n\nOne consequence worth knowing: Scriben looks for its own notes inside the folder you\nchose. If you move a synced meeting note somewhere else in your vault, the next sync\nwrites a fresh copy back into that folder.\n\n**Nothing else changed.** Same note structure, same managed block that protects your\nown writing, same default of sharing nothing until you name folders yourself, same\nObsidian 1.4.0 requirement.\n\n---\n\nFor anyone reading the entry: this clears the last automated review warning and the\nvault-enumeration disclosure. Neither was suppressed — the settings tab now\nimplements the declarative API alongside the older one, and the file walking was\ngenuinely narrowed.\n\n**Verified:** 46/46 tests, clean `tsc`, zero lint errors, and `main.js` reproduces\nbyte-for-byte from source with a GitHub artifact attestation."
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-09-08T02:59:51Z",
+   "prerelease": false,
+   "notes": "Three things people actually run into.\n\n**Meetings now arrive on their own.** Previously the plugin synced when Obsidian\nopened, or when you pressed the button — so a meeting recorded mid-morning was not\nin your vault until you remembered to fetch it. Settings now has **Keep syncing in\nthe background**, with an interval from every 15 minutes to every 6 hours. Off by\ndefault. When you share folders back to Scriben, the background run keeps those in\nstep too.\n\n**You can see whether it is working.** The Connection line used to say \"Connected\".\nIt now says:\n\n> Connected as you@work.com · 23 meeting notes in this vault · last synced 5 minutes ago\n\nAnd a sync tells you what happened in plain words — \"3 new meeting notes\", or \"your\nmeetings are up to date\" when you asked and nothing had changed. A background sync\nthat finds nothing stays silent rather than interrupting you every hour.\n\n**It installs on far more versions of Obsidian.** This plugin required Obsidian\n1.13.0, which turned out to be down to a single call used to colour the Disconnect\nbutton red. The same result comes from a CSS class that has worked since 0.9.7, so\nthe real requirement is now **Obsidian 1.4.0**.\n\n**Nothing about your notes changed.** Same note structure, same managed block, same\nfolder rules, same default of sharing nothing until you name folders yourself.\n\n---\n\nBecause background syncing runs unattended, the paths it uses were hardened: sharing\ncannot overlap with a manual share and double-send; changing the interval cannot\nleave old timers running; the timer never starts without a connection and stops when\nyou disconnect; a background failure retries quietly instead of interrupting you; and\na corrupted interval in the settings file is clamped rather than becoming a request\nloop.\n\n**Verified:** 37/37 tests, clean `tsc`, zero lint errors, and `main.js` reproduces\nbyte-for-byte from source with a GitHub artifact attestation."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-09-08T02:15:24Z",
+   "prerelease": false,
+   "notes": "Clears the remaining review warnings. No behaviour change.\n\n**What changed**\n\nThe warning list was mostly one omission repeated: `unwrap()` returned `any`, so\nevery field read off a pairing response, a summary or a note reached TypeScript\nuntyped, and each access was reported separately.\n\n- `ApiResult<T>`, `PairingStart`, `PairingToken` and `WhoAmI` are declared, and the\n  pairing calls and `planPull()` now say what they return.\n- `unwrap()` returns `unknown` rather than `any`, so a caller has to state the\n  shape it expects — that is what stops it spreading again.\n- `PairModal` declares its fields instead of using constructor parameter\n  properties, which `no-unused-vars` read as three dead parameters.\n- Notice and modal copy no longer place the product name mid-sentence.\n\n**33 findings → 7**, and zero errors throughout.\n\n**Still open, deliberately.** The remaining seven are one cause: this plugin\ndeclares `minAppVersion` 1.13.0, and on 1.13 the classic `display()` settings tab\nis deprecated in favour of `getSettingDefinitions()`. Adopting it means rewriting\nthe settings tab — the only path a user has to connect the plugin — for warnings\nthat do not block installation. 1.13.0 itself is the honest floor: tested down the\nrange, 1.11.0 still reports an unsupported API.\n\n**Verified:** 0 lint errors, 28/28 tests, clean `tsc`, and `main.js` reproduces\nbyte-for-byte from source with a GitHub artifact attestation."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-09-08T01:48:28Z",
+   "prerelease": false,
+   "notes": "Clears the last error from Obsidian's automated review, and adds the gate that\nshould have caught it before the tag.\n\n**Fixed**\n\n- Settings heading no longer repeats the plugin name — Obsidian already shows it\n  beside the tab (`obsidianmd/settings-tab/no-problematic-settings-headings`).\n- The pairing code element is built with `createDiv()` rather than\n  `createEl('div')` (`obsidianmd/prefer-create-el`).\n- Ribbon tooltip reads \"Sync meetings\" instead of \"Sync Scriben meetings\".\n\n**Why this release exists**\n\n0.1.2 failed review on three errors. 0.1.3 fixed all three, and introduced a\nfourth: moving the hand-rolled `<h4>` to `setHeading()` kept the plugin name in\nthe heading text. Nothing in this repo could see that — the only feedback surface\nwas the listing page, hours later.\n\nThe findings come from `eslint-plugin-obsidianmd`, which is on npm. `npm run lint`\nnow runs before `npm test` in the release workflow, so a tag carrying an\nobsidianmd error cannot produce a release.\n\n**Unchanged behaviour.** No change to syncing, sharing, note structure, or the\nmanaged region. Existing vaults and settings are unaffected.\n\n**Verified:** 0 obsidianmd errors, 28/28 tests, clean `tsc`, and `main.js`\nreproduces byte-for-byte from source with a GitHub artifact attestation."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-09-08T01:27:37Z",
+   "prerelease": false,
+   "notes": "Clears the automated review.\n\n- **Types across the module boundary** — 25 of the 34 warnings were one omission repeated: the .mjs modules were untyped, so every field read off a note was an unsafe `any` access.\n- **Styles moved to styles.css** — inline `cssText` cannot be overridden by a theme.\n- **Obsidian conventions** — `Setting().setHeading()` for sections, `setTitle()` in the modal, `setDestructive()` instead of the deprecated `setWarning()`, `window.setTimeout` for popout windows.\n- **Command names** no longer repeat the plugin name.\n- **minAppVersion 1.13.0**, matching the APIs actually used.\n\nNo security findings in the previous review: attestations verified, no suspicious network patterns, no vulnerable dependencies, no obfuscation, and the build reproduced byte-for-byte."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-09-07T16:38:07Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-09-07T16:32:18Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-09-07T15:44:39Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

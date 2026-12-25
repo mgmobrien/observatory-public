@@ -1,0 +1,92 @@
+{
+ "repo": "hwangso595/eink-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1790397459000,
+ "releases": [
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-09-26T04:37:39Z",
+   "prerelease": false,
+   "notes": "Fixes Obsidian Properties in generated reMarkable notes, including documents with no tags.\n\n- Empty tags produce a valid YAML list; blank tag entries are ignored and special characters are safely quoted.\n- Property placeholders rewritten by Obsidian are recovered as ordinary values. Shipped templates now quote placeholders to prevent this problem.\n- Existing malformed properties are repaired during extraction while preserving custom properties and note text.\n- Templates using legacy reMarkable Bridge markers now preserve text outside the generated section during updates.\n\nValidation: 703 automated tests, TypeScript and lint checks, and release bundle verification passed. Generated properties were also checked against existing synced notes, including empty-tag cases."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-09-01T20:11:41Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: add safe current-device compatibility by @hwangso595 in https://github.com/hwangso595/eink-sync/pull/24\n\n\n**Full Changelog**: https://github.com/hwangso595/eink-sync/compare/0.3.6...0.4.0"
+  },
+  {
+   "tag": "0.3.6",
+   "name": "0.3.6",
+   "publishedAt": "2026-08-22T19:23:05Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix firmware version detection on devices without update.conf by @hwangso595 in https://github.com/hwangso595/eink-sync/pull/21\n\n\n**Full Changelog**: https://github.com/hwangso595/eink-sync/compare/0.3.5...0.3.6"
+  },
+  {
+   "tag": "0.3.5",
+   "name": "0.3.5",
+   "publishedAt": "2026-07-29T21:28:46Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Harden clean installs and improve settings by @hwangso595 in https://github.com/hwangso595/eink-sync/pull/19\n\n\n**Full Changelog**: https://github.com/hwangso595/eink-sync/compare/0.3.4...0.3.5"
+  },
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2026-07-29T05:18:04Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix tablet document workflows and highlight extraction by @hwangso595 in https://github.com/hwangso595/eink-sync/pull/18\n\n\n**Full Changelog**: https://github.com/hwangso595/eink-sync/compare/0.3.3...0.3.4"
+  },
+  {
+   "tag": "0.3.3",
+   "name": "0.3.3",
+   "publishedAt": "2026-07-28T23:29:16Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Update README for public release by @hwangso595 in https://github.com/hwangso595/eink-sync/pull/15\n* Update sync method documentation by @hwangso595 in https://github.com/hwangso595/eink-sync/pull/16\n* Release 0.3.3 with analyzer fixes and attested assets by @hwangso595 in https://github.com/hwangso595/eink-sync/pull/17\n\n\n**Full Changelog**: https://github.com/hwangso595/eink-sync/compare/0.3.2...0.3.3"
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-07-28T20:19:09Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Removed the redundant word \"Obsidian\" from the plugin description to satisfy the Community Plugins manifest guidance.\n\nThis release contains the archive, deletion, privacy, and review fixes from 0.3.1 with the corrected manifest metadata.\n\n## Requirements\n\nObsidian 1.7.2 or newer."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-07-28T20:12:27Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n- Archive now verifies a complete local backup, keeps the document in Obsidian, and removes the tablet copy in both SFTP and Syncthing setups.\n- Delete now removes complete document data from the tablet in SFTP mode and cleans matching files from sync and archive folders.\n- Archived documents can be deleted directly from the library.\n- Device state now uses a random local installation ID instead of hostname or network-interface data.\n- The three Obsidian review blockers are fixed, persisted JSON is validated, and Syncthing requests use Obsidian's supported API.\n- The plugin description and permission documentation now state exactly what the plugin accesses and why.\n\n## Requirements\n\nObsidian 1.7.2 or newer."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-07-19T00:59:01Z",
+   "prerelease": false,
+   "notes": "## Page templates now render on current firmware\n\nNotebook pages have been rendering on plain white for anyone on reMarkable firmware 3.x, and not because of a sync problem: the feature was written against the older device layout, where templates shipped as PNG art. Current firmware ships 65 `.template` files — declarative JSON with expression-driven layout — and no PNGs at all, so the fetch matched nothing and the renderer had nothing to draw.\n\nThis release interprets that format: a small expression language (arithmetic, comparisons, ternaries over `templateWidth`/`parentWidth`/`paperOrigin`), repeated groups (`down`/`up`/`right`/`infinite` and fixed counts), and `M`/`L`/`C`/`Z` paths, drawn with PyMuPDF so nothing new needs installing. Verified against all 65 stock templates on a device.\n\nScrolled notebook pages are taller than one screen, so templates are drawn once the final page height is known — the ruling continues to the bottom at its true spacing instead of stopping a screen down.\n\n`text` items (planner headings, day names) are not drawn: they need the device's own font to place correctly. Planner templates render their rules but not their words.\n\n## Fixes\n\n- **Disabling handwriting OCR now takes effect.** The render cache stored each page's OCR text and replayed it on cache hits regardless of the setting, so turning OCR off left the same callouts being rewritten into notes on every sync. Cached text is now withheld unless OCR is active (and kept, so re-enabling costs no re-run).\n- **OCR failures are retried instead of cached as final.** A Tesseract error or per-page timeout was indistinguishable from \"no text found\" and got cached as empty forever.\n- **`template_renderer.py` is now shipped.** It was missing from the runtime asset list, which would have broken page rendering with an `ImportError` inside a subprocess. A test now walks the real import graph and asserts the ship list covers it.\n- **The typecheck gate works again.** `virtual:extraction-assets` had no type declaration, so `tsc --noEmit` failed and 64 tests — covering the embedded-Python bundle that makes auto-updated installs work — never ran.\n\n## Upgrade notes\n\nExisting page images are not regenerated automatically: an unchanged page keeps its cached render. To pick up templates on pages you have already synced, run a full (non-incremental) extraction. Template art is fetched from the tablet over SFTP during sync, so the device needs to be reachable once."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-07-18T21:46:33Z",
+   "prerelease": false,
+   "notes": "First release since 0.1.1, covering five merged PRs.\n\n## Highlights\n\n**Plugin-managed Python environment (#7)** — the plugin now provisions and owns its own Python environment (uv when available, otherwise venv + pip) instead of trusting whatever `python3` happens to be on PATH. Missing dependencies now abort extraction with a clear notice rather than silently writing empty notes.\n\n**Faster sync and refresh (#6)** — unchanged documents no longer cost SFTP round trips: a notebook's page directory is only fetched when its `.metadata`/`.content` changed. Tablet `.cache`/`.thumbnails` previews are no longer downloaded at all. A per-document render cache reuses page PNGs, highlight text, and OCR text when a page's strokes haven't changed (measured: 9.1s → 0.2s on an unchanged 6-page notebook).\n\n**Page templates behind notebook strokes (#5)** — reMarkable's ruled/grid/planner template art is fetched from the tablet and drawn behind your handwriting, so rendered pages look like the device.\n\n**Blank-space trimming and handwriting OCR (#4)** — short notebook pages are cropped instead of padded with empty space, and optional local OCR (Tesseract) makes handwriting searchable in your vault.\n\n**Typed notes are never lost (#8)** — text you write inside a note's `<!-- notes -->` blocks is preserved across regeneration.\n\n## Upgrade notes\n\n- The managed Python environment is provisioned on first run after upgrading; extraction may take slightly longer that one time.\n- Page image filenames now derive from the page's stroke-file timestamp alone, so expect a one-time rename of existing page images on the first sync after upgrading."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-05-17T05:53:44Z",
+   "prerelease": false,
+   "notes": "Fixes submission-validator issues from 0.1.0: rewrites manifest description to remove 'Obsidian', converts a couple of 3-digit hex codes to 6-digit, plus minor style-guide cleanup (inline-style replacements, sentence-case headings)."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-05-17T04:19:00Z",
+   "prerelease": false,
+   "notes": "Initial release of E-Ink Sync — a local-first bridge between reMarkable tablets and Obsidian. Extracts PDF highlights as linked markdown and renders pen-stroke annotations as PNGs, all without cloud dependency. See README for setup."
+  }
+ ]
+}

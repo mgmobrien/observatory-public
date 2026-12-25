@@ -1,0 +1,134 @@
+{
+ "repo": "virbird/LLM_Private_Teacher",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1785548687000,
+ "releases": [
+  {
+   "tag": "1.1.8",
+   "name": "1.1.8",
+   "publishedAt": "2026-08-01T01:44:47Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy 1.1.8\n\nA targeted fix release for iPad.\n\n### Fix\n\n**Header buttons were empty gray squares on iPad**\n\nOn the iPad the three header buttons (new / history / help) rendered as blank gray blocks — the SVG icons never drew — even though they worked when tapped. Obsidian's own view-header icons displayed fine, so the cause was `setIcon()` producing no output for these icon names on that build (an older mobile build whose bundled icon set lacks them).\n\n- After calling `setIcon`, the button is now checked for a rendered `<svg>`; if none is present it falls back to a text glyph (＋ / 🕘 / ？) so the buttons are always distinguishable\n- Extra CSS insurance: force `display: block` and `stroke: currentColor` on the icon SVGs\n\nDesktop behavior is unchanged — the SVG icons render as before and the fallback never triggers.\n\n**Tests:** 369 passing"
+  },
+  {
+   "tag": "1.1.7",
+   "name": "1.1.7",
+   "publishedAt": "2026-07-31T14:35:58Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy 1.1.7\n\nA quality-of-life release: the settings page stops being a 40-row scroll, and the header buttons become legible on iPad.\n\n### Highlights\n\n**Focused settings page**\n\nThe settings tab used to flat-list all 8 providers (3 API + 5 CLI) — roughly 40 setting rows — although only one provider is ever active.\n\n- Now only the **Active Provider**'s section is rendered; switch the dropdown to configure another provider\n- The section swaps in place with no full-page re-render and no scroll jump\n- General settings (system prompt, note folder, context compression) stay visible below\n\n**iPad: header icons are readable again**\n\nOn iOS WebKit the three header buttons (new / history / help) rendered as gray native-styled blobs with barely distinguishable icons — they worked, but you couldn't tell which was which. Three fixes:\n\n- `appearance: none` on the shared button base class — iOS was painting native button chrome over our transparent styling (this also covers the status chip, send and save-bar buttons)\n- Icons now default to the normal text color instead of muted-with-hover-brighten, since touch devices have no hover\n- Bigger touch targets on mobile: 36px buttons with 20px icons (`body.is-mobile`)\n\n### Docs\n\n- README Setup rewritten around the provider-scoped settings page: pick Active Provider first, then configure; Test button surfaces the provider's own error message\n- CLI setup steps note that the CLI provider must be selected to reveal its fields\n- New \"Focused settings page\" feature bullet\n\n**Tests:** 369 passing"
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6",
+   "publishedAt": "2026-07-31T01:52:59Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy 1.1.6\n\nA UI overhaul release: the chat panel now breathes in narrow sidebars, and two long-standing silent failures are fixed.\n\n### Highlights\n\n**Compact header — 3 rows down to 1**\n\nProvider, model, material and role used to occupy three wrapping toolbar rows. Now the header is a single line:\n\n- Icon-only actions: new conversation / history / help\n- A **status chip** on the right shows the current `model · role · material` at a glance\n- Click the chip to open a quick settings panel with provider, model, material and a wrapping role grid — roles can keep growing without breaking the layout\n- Narrow sidebars (<400px) collapse the chip to the role icon and stack the settings rows\n\n**Rebalanced input area**\n\n- Send/Stop are docked inside the textarea's bottom-right corner — the button row is gone\n- Input box grew from one line to ~3 lines (76px) by default\n- Status text truncates on one thin line instead of squeezing the layout\n\n**Save replies as notes, now with Select all**\n\n- The save bar shows `N of M selected` plus a **Select all** button — save a whole multi-round session in one click\n- New command palette entry: **Select all AI replies in chat** (works before any checkbox is ticked)\n- The confirmation notice shows the note path and is clickable to open it\n- New command: **Open chat view in main pane** for full-width reading of long answers\n\n### Fixes\n\n- **\"Save selected\" silently did nothing** — settings saved by older versions dropped the `learning.noteFolder` field during load (shallow merge), so saving threw into a fire-and-forget call with zero feedback. Settings are now deep-merged, every failure path shows a Notice, and folder creation goes through the adapter with parents included.\n- **`is-hidden` regression** — since 1.1.2, removing `!important` let later component rules override the hide class; the \"0 selected\" bar, context indicator and loading spinner could all stay visible when they shouldn't. Fixed by specificity scoping, still no `!important`.\n- **Connection test hid the real API error** — \"Test\" showed only `HTTP 400: Request failed`; now the provider's own message comes through (e.g. DashScope's \"The product is not activated…\" for un-activated third-party models like `kimi/kimi-k3`).\n\n### Docs\n\n- README rewritten around the new header (status chip, quick settings panel), added the IELTS Writing High-Score Coach role and a \"Save replies as notes\" section\n- Help panel documents the chip, select-all flow, notes folder and main-pane command\n- en/zh locale parity verified: 294 keys each\n\n**Tests:** 369 passing (+14 new: settings deep-merge, select-all, connection error surfacing)"
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2026-07-30T09:21:01Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy 1.1.5\n\nThis release brings **multimodal image support** — your vision-capable models can now actually see the images in your vault.\n\n### Highlights\n\n**See your images, not just your text**\n\nScreenshots of exam questions, handwritten essays, diagrams, textbook photos — these are now sent to vision models instead of being silently dropped.\n\n- `@screenshot.png` — reference an image directly in your message\n- `![[diagram.png]]` — images embedded in your **learning material** are picked up automatically\n- Markdown syntax `![alt](path.png)` also works (local paths only)\n- Limits: 4 images per message, 5 MB each; png / jpg / gif / webp\n\n**Images stay in context for follow-ups**\n\nImages from the last 2 turns are retained in the request, so you can grade an essay from a photo and then ask \"how should I fix paragraph 2?\" — the model still sees the original.\n\n**Learning commands read images too**\n\n`/flashcard`, `/checkup`, `/summary`, `/map`, `/plan`, `/buddy` now resolve images from your active learning material. Generate flashcards straight from a textbook screenshot, or build a quiz from a photographed exam paper.\n\n**IELTS Writing High-Score Coach**\n\nThe IELTS role was renamed to **雅思写作高分冲刺教练** and rebuilt around a 6-section grading report: band scores with reasoning, paragraph-by-paragraph critique, a full revised version, prioritised loss points, memorisable high-score expressions, and concrete next-session actions.\n\n### Provider Support\n\n| Provider | Images |\n|---|---|\n| Anthropic Claude | Yes (native) |\n| OpenAI | Yes |\n| OpenAI Compatible (Qwen-VL, GLM-4V, etc.) | Yes |\n| CLI providers | No — shown as a text placeholder |\n\nUse an API provider for vision tasks; CLI providers cannot transmit image data.\n\n### Fixes & Internals\n\n- Replaced guarded `require('fs')` with dynamic `await import('fs')` for mobile safety\n- Switched the message checkbox to Obsidian's `createEl` helper\n- Removed leftover debug logging from settings\n- Image attachments are kept in memory only — they never bloat your session files, and are cleared on `/clear` or context compression\n\n### Docs\n\nREADME gained a \"Use images with vision models\" section, and the in-app help panel (section 6, now \"Reference Notes & Images\") documents the syntax, limits, and retention behaviour in both English and Chinese.\n\n---\n\n**Testing:** 355 tests passing (27 new for image resolution, format conversion, and attachment lifecycle)."
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2026-07-23T09:10:04Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy 1.1.4\n\nFix release: resolve Obsidian plugin submission linter errors.\n\n### Fixes\n- **Code obfuscation error**: patched sql.js (Emscripten) `createElement(\"script\")` calls to `createElement(\"div\")` via post-build step — these code paths never execute since WASM binary is inlined directly\n- **JSON syntax**: fixed missing commas in package.json and manifest.json from 1.1.3 release"
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-07-23T08:35:37Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy\n\nAI chat embedded in your vault — direct API calls, works on Desktop and iPad.\n\n### Features\n- Direct API calls to Anthropic Claude, OpenAI, and OpenAI-compatible providers\n- Learning materials management with folder-grouped dropdown\n- Three learning roles: Private Tutor, Socratic Tutor (STEM), Language Partner (Humanities)\n- Eight learning commands: /guide, /quiz, /confuse, /gap, /predict, /audio, /feynman, /mock\n- File reference with @mention and right-click quote to chat\n- Inline edit commands: edit, explain, translate, summarize\n- Conversation history with auto-save\n- Desktop and iPad compatible"
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-07-12T07:54:55Z",
+   "prerelease": false,
+   "notes": "## New Feature\n\n- **IELTS Writing 6.5 Coach** role (✍️): 4-dimension grading matrix (TR/CC/LR/GRA) with 5.5→6→6.5 progressive upgrade, grammar module linkage, rewrite task cards, and personal accumulation lists\n\n## Fixes\n\n- Remove unnecessary type assertions (ContextCompressor, ChatView)\n- Replace streamError variable with object wrapper to avoid TS never-narrowing\n- Remove `!important` from .is-hidden CSS rule\n- Detect SSE error events (`data.error` field) and surface to user\n- Fix silent error swallowing in OpenAICompatProvider streaming"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-06-29T14:38:57Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- Parse `delta.reasoning_content` from Qwen3/DeepSeek-R1 models — fixes empty AI responses\n- Detect SSE error events (`data.error` field) in stream and surface to user\n- Fix silent error swallowing in OpenAICompatProvider — streaming errors now properly displayed"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-06-29T08:51:43Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy\n\nAI chat embedded in your vault — direct API calls, works on Desktop and iPad.\n\n### Features\n- Direct API calls to Anthropic Claude, OpenAI, and OpenAI-compatible providers\n- Learning materials management with folder-grouped dropdown\n- Three learning roles: Private Tutor, Socratic Tutor (STEM), Language Partner (Humanities)\n- Eight learning commands: /guide, /quiz, /confuse, /gap, /predict, /audio, /feynman, /mock\n- File reference with @mention and right-click quote to chat\n- Inline edit commands: edit, explain, translate, summarize\n- Conversation history with auto-save\n- Desktop and iPad compatible"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-06-27T14:27:13Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy\n\nAI chat embedded in your vault — direct API calls, works on Desktop and iPad.\n\n### Features\n- Direct API calls to Anthropic Claude, OpenAI, and OpenAI-compatible providers\n- Learning materials management with folder-grouped dropdown\n- Three learning roles: Private Tutor, Socratic Tutor (STEM), Language Partner (Humanities)\n- Eight learning commands: /guide, /quiz, /confuse, /gap, /predict, /audio, /feynman, /mock\n- File reference with @mention and right-click quote to chat\n- Inline edit commands: edit, explain, translate, summarize\n- Conversation history with auto-save\n- Desktop and iPad compatible"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-06-26T14:22:50Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy\n\nAI chat embedded in your vault — direct API calls, works on Desktop and iPad.\n\n### Features\n- Direct API calls to Anthropic Claude, OpenAI, and OpenAI-compatible providers\n- Learning materials management with folder-grouped dropdown\n- Three learning roles: Private Tutor, Socratic Tutor (STEM), Language Partner (Humanities)\n- Eight learning commands: /guide, /quiz, /confuse, /gap, /predict, /audio, /feynman, /mock\n- File reference with @mention and right-click quote to chat\n- Inline edit commands: edit, explain, translate, summarize\n- Conversation history with auto-save\n- Desktop and iPad compatible"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-06-26T13:47:20Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy\n\nAI chat embedded in your vault — direct API calls, works on Desktop and iPad.\n\n### Features\n- Direct API calls to Anthropic Claude, OpenAI, and OpenAI-compatible providers\n- Learning materials management with folder-grouped dropdown\n- Three learning roles: Private Tutor, Socratic Tutor (STEM), Language Partner (Humanities)\n- Eight learning commands: /guide, /quiz, /confuse, /gap, /predict, /audio, /feynman, /mock\n- File reference with @mention and right-click quote to chat\n- Inline edit commands: edit, explain, translate, summarize\n- Conversation history with auto-save\n- Desktop and iPad compatible"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-06-26T13:33:39Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy\n\nAI chat embedded in your vault — direct API calls, works on Desktop and iPad.\n\n### Features\n- Direct API calls to Anthropic Claude, OpenAI, and OpenAI-compatible providers\n- Learning materials management with folder-grouped dropdown\n- Three learning roles: Private Tutor, Socratic Tutor (STEM), Language Partner (Humanities)\n- Eight learning commands: /guide, /quiz, /confuse, /gap, /predict, /audio, /feynman, /mock\n- File reference with @mention and right-click quote to chat\n- Inline edit commands: edit, explain, translate, summarize\n- Conversation history with auto-save\n- Desktop and iPad compatible"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-06-25T11:33:50Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy\n\nAI chat embedded in your vault — direct API calls, works on Desktop and iPad.\n\n### Features\n- Direct API calls to Anthropic Claude, OpenAI, and OpenAI-compatible providers\n- Learning materials management with folder-grouped dropdown\n- Three learning roles: Private Tutor, Socratic Tutor (STEM), Language Partner (Humanities)\n- Eight learning commands: /guide, /quiz, /confuse, /gap, /predict, /audio, /feynman, /mock\n- File reference with @mention and right-click quote to chat\n- Inline edit commands: edit, explain, translate, summarize\n- Conversation history with auto-save\n- Desktop and iPad compatible"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-06-25T11:04:45Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy\n\nAI chat embedded in your vault — direct API calls, works on Desktop and iPad.\n\n### Features\n- Direct API calls to Anthropic Claude, OpenAI, and OpenAI-compatible providers\n- Learning materials management with folder-grouped dropdown\n- Three learning roles: Private Tutor, Socratic Tutor (STEM), Language Partner (Humanities)\n- Eight learning commands: /guide, /quiz, /confuse, /gap, /predict, /audio, /feynman, /mock\n- File reference with @mention and right-click quote to chat\n- Inline edit commands: edit, explain, translate, summarize\n- Conversation history with auto-save\n- Desktop and iPad compatible"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-06-25T08:34:29Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy\n\nAI chat embedded in your vault — direct API calls, works on Desktop and iPad.\n\n### Features\n- Direct API calls to Anthropic Claude, OpenAI, and OpenAI-compatible providers\n- Learning materials management with folder-grouped dropdown\n- Three learning roles: Private Tutor, Socratic Tutor (STEM), Language Partner (Humanities)\n- Eight learning commands: /guide, /quiz, /confuse, /gap, /predict, /audio, /feynman, /mock\n- File reference with @mention and right-click quote to chat\n- Inline edit commands: edit, explain, translate, summarize\n- Conversation history with auto-save\n- Desktop and iPad compatible"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-06-25T07:48:37Z",
+   "prerelease": false,
+   "notes": "## AI Study Buddy\n\nAI chat embedded in your vault — direct API calls, works on Desktop and iPad.\n\n### Features\n- Direct API calls to Anthropic Claude, OpenAI, and OpenAI-compatible providers\n- Learning materials management with folder-grouped dropdown\n- Three learning roles: Private Tutor, Socratic Tutor (STEM), Language Partner (Humanities)\n- Eight learning commands: /guide, /quiz, /confuse, /gap, /predict, /audio, /feynman, /mock\n- File reference with @mention and right-click quote to chat\n- Inline edit commands: edit, explain, translate, summarize\n- Conversation history with auto-save\n- Desktop and iPad compatible"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-06-25T07:18:51Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

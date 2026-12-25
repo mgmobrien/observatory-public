@@ -1,0 +1,29 @@
+{
+ "repo": "yanqingwang/obsidian-embed-link-converter",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1791863759000,
+ "releases": [
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-10-13T03:55:59Z",
+   "prerelease": false,
+   "notes": "通过插件审查指出的 6 项问题。\n\n**Error**\n- 设置页内联样式改成 CSS 类。\n\n**Warning**\n- 移除未使用的 `builtin-modules` 依赖。\n- 实现 `getSettingDefinitions()`：Obsidian 1.13.0+ 才能在设置搜索里搜到这些选项。之前不实现不报错，只是静默失效。两套渲染读同一个 `spec()`。\n- 回调不再把 promise 交给期望 void 的位置；失败的保存现在是一条用户看得见的 Notice，而不是没人处理的 rejection。\n- 去掉成功路径上的 `console.log`。\n- 备份目录改用 `Vault#configDir`，不再硬编码 `.obsidian`——那个名字用户可以改，硬编码会让回滚按钮安静地报告「没有找到任何备份」。预览里显示的路径也随之变成真实路径。\n- `scope.ts` 用 `instanceof TFolder` 而不是强转。\n\n测试 216 个（新增 13 个）。"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-10-12T06:59:42Z",
+   "prerelease": false,
+   "notes": "修正 manifest 描述以通过社区目录自动检查：描述中不再包含冗余的 \"Obsidian\" 一词（该词已由插件目录隐含）。功能无变化。"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-10-12T02:37:07Z",
+   "prerelease": false,
+   "notes": "在 Obsidian 的**双链嵌入**（`![[图片.png]]`）和**标准 Markdown 图片**（`![alt](path)`）之间双向转换。\n\n可以先在一个文件夹里试点，确认结果后再清空设置对整个 vault 执行。每次转换前都会弹预览窗口逐条列出改动，并自动备份原文件。\n\n## 核心设计：只换语法，不改路径\n\n```\n![[attachments/图表 1.png]]              →  ![](<attachments/图表 1.png>)\n![[attachments/图表 1.png|300]]          →  <img src=\"attachments/图表 1.png\" width=\"300\">\n![[attachments/图表 1.png|标题|640x480]] →  <img src=\"attachments/图表 1.png\" alt=\"标题\" width=\"640\" height=\"480\">\n```\n\n链接目标的每一个字符都原样保留。含空格或括号的文件名会自动包进 `<>`，所以 `Screenshot (2).png` 不会像普通正则那样在第一个 `)` 处被截断，并且能原样转回来。\n\n## 功能\n\n- **双向转换** —— 两个方向都有命令，逐字节可逆\n- **范围可控** —— 设置里指定文件夹试点，留空则对全库执行（同一字段，同一条代码路径）\n- **非图片嵌入可选** —— 仅图片（默认）/ 图片+附件 / 含笔记转嵌\n- **预览确认** —— 写入前逐文件列出真实的 before → after 差异\n- **自动备份** —— 时间戳目录，超期自动清理（默认 7 天），可一键回滚最近一次\n- **安全兜底** —— 备份失败即中止，一个文件都不改\n\n## 不会碰的东西\n\n代码块、行内代码、YAML frontmatter、远程图片、引用式图片、带标题的图片、`<img width=\"50%\">` 等无法无损表达的内容，一律原样保留。\n\n## 安装\n\n下载 [main.js](https://github.com/yanqingwang/obsidian-embed-link-converter/releases/download/0.1.0/main.js)、[manifest.json](https://github.com/yanqingwang/obsidian-embed-link-converter/releases/download/0.1.0/manifest.json)、[styles.css](https://github.com/yanqingwang/obsidian-embed-link-converter/releases/download/0.1.0/styles.css)，放入 `<vault>/.obsidian/plugins/embed-link-converter/`，然后在 Obsidian 设置里启用。\n\n## 许可\n\nMIT"
+  }
+ ]
+}

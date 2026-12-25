@@ -31,9 +31,9 @@
 	</div>
 
 	<h2 class="mt-12 text-xl font-semibold">People</h2>
-	<ul class="pane mt-4 divide-y">
+	<ul class="mt-4 divide-y">
 		{#each people as person}
-			<li class="p-5">
+			<li class="py-5">
 				<a class="text-link font-semibold" href="/loadouts/{person.id}">{person.name}</a>
 				<p class="mt-1 text-sm text-muted-foreground">{person.summary}</p>
 			</li>

@@ -1,0 +1,211 @@
+{
+ "repo": "sparkwild/obsidian-tracekeeper",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1788885884000,
+ "releases": [
+  {
+   "tag": "0.7.1",
+   "name": "Tracekeeper 0.7.1",
+   "publishedAt": "2026-09-08T16:44:44Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- 修复历史 Source 请求在安全校验阶段被拒绝后，永久阻塞任务关系迁移与导航维护的问题。\n- 仅对经过认证、符合旧格式、无完成步骤或结果、当前文件无操作引用的安全拒绝回执放行。保留原失败记录，不重放请求，不伪造成功。\n- 真正在途、结果未知、认证错误或待处理列表可能截断时，继续阻止迁移。\n- 原生维护界面明确显示保留的历史拒绝记录数量。\n\n## 升级\n\n最低 Obsidian 版本仍为 1.11.0。已完成任务关系迁移的 Vault 无须再次迁移；尚未迁移的 Vault 可在“任务关系维护”中重新预览、完整备份后继续。\n\n## 验证\n\n12 项定向回归及 npm run verify 通过；一次性 Obsidian Vault 已验证原生迁移及拒绝回执保留。发布资产由 CI 构建并验证来源证明。\n\n按维护者要求，本版本不运行兼容性矩阵或性能基准；这些检查为豁免，不表示通过。"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "Tracekeeper 0.7.0",
+   "publishedAt": "2026-09-08T15:24:36Z",
+   "prerelease": false,
+   "notes": "## Task 关系体系升级\n\n- 统一任务关系的记录、读取与恢复：Source 捕获、Memory、Wiki、提案和任务历史使用同一份带版本的权威记录。\n- 使用稳定身份追踪任务和目标的改名、移动与归档，保留原始路径和内容证明；删除或身份冲突明确报告，不虚构关联。\n- 增加“任务关系维护”原生入口，支持历史迁移预览、Vault 外完整备份、中断续作，以及可重建的项目／仓库和月份导航。\n- 修复业务成果与任务关系之间的恢复边界，以及原生改名确认期间的派生链接更新竞态；诊断保持只读。\n\n## 升级说明\n\n历史任务不会在启动时静默转换。更新后，请在 Obsidian 的“任务关系维护”入口先预览并完成完整备份，再执行迁移；未迁移任务的新业务写入会返回 `TASK_MIGRATION_REQUIRED`。备份恢复到新 Vault，避免覆盖迁移后新增知识。迁移后的任务格式不承诺旧插件可写。\n\n最低 Obsidian 版本仍为 1.11.0。本次发布不替用户迁移正式知识库。\n\n## 验证范围\n\n`npm run verify`、定向关系／恢复回归已通过。一次性 Obsidian 1.13.7 Vault 已验证 58 个历史任务、25 个提案引用、迁移中断续作、完整备份恢复，以及 Source／Memory／Wiki 流程和原生改名。\n\n按维护者要求，本版本不运行兼容性矩阵与性能基准；这些检查为豁免，不表示通过。发布资产仍通过 CI 构建、完整性与来源证明验证。\n\n验证记录：首次 CI 有一项并发绑定用例偶发失败；该用例本地连续 40 次通过，同一提交重跑完整 CI 通过，未修改代码、跳过用例或放宽断言。首次失败原因尚未确定，日志保留于发布构建记录。"
+  },
+  {
+   "tag": "0.6.1",
+   "name": "Tracekeeper 0.6.1",
+   "publishedAt": "2026-09-08T09:37:49Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- Fix false proposal-reference warnings and missed Claim-source warnings by giving lint complete, immutable diagnostic notes from the same index generation.\n- Preserve native link resolution, source line numbers, and historical snapshot isolation; reject incomplete diagnostic input with retryable INDEX_NOT_READY.\n- Match complete proposal markers to avoid confusing identifiers such as proposal-1 and proposal-10.\n- Correct summaries that previously claimed no problems when findings had no dedicated repair suggestion.\n- Fix lint requests with max_items above 200 and no page_size. The default maintenance page size is now min(max_items, 200), while issue limits remain independently configurable up to 2000.\n- Reject out-of-range maintenance cursor page sizes and document the public parameter bounds.\n\n## Validation and release exception\n\nThe implementation passed npm run verify and focused regressions, including 25 valid proposal references, 201 maintenance candidates across two pages, snapshot isolation, and read-only behavior. The final release workflow retains build/regression verification, generated-artifact consistency checks, and attestations for all three plugin assets.\n\nThe maintainer explicitly authorized this 0.6.1 release without compatibility matrices or performance benchmarks. These checks are waived, not reported as passed. The benchmark exception is restricted to 0.6.1.\n\n## Existing limitation\n\nThe legacy_boundary_ambiguous restriction affecting archival of some old processed proposals is unchanged. This release does not rewrite Vault data to clear diagnostics or automatically archive those proposals."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "Tracekeeper 0.6.0",
+   "publishedAt": "2026-09-08T07:00:02Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Add a unified operational log store with authenticated recovery, indexed idempotency lookups, and fail-closed handling of missing keys or corrupted records.\n- Enable gzip before authenticated encryption when it reduces storage size, while retaining reads of existing encrypted values.\n- Consolidate completed operations into immutable archive shards, preserve original results for exact retries, and resume interrupted archive publication.\n- Add explicit migration to `.tracekeeper/logs/`, complete Vault backups with consistency verification, and restore into a new Vault directory.\n- Add native log management for storage statistics, integrity checks, maintenance, and redacted diagnostics. Activity history remains Markdown with rotation, history queries, and confirmed cleanup.\n\n## Migration and rollback\n\nExisting Vaults are not silently migrated at startup. Use native log management to preview migration and select a backup directory outside the Vault. Keep the complete backup: older plugin versions are not guaranteed to read the migrated storage. Rollback restores that backup into a new Vault directory; do not replace only the logs in a Vault containing newer knowledge changes.\n\n## Release qualification\n\nThe maintainer explicitly authorized publishing 0.6.0 without running compatibility matrices or performance benchmarks. Those checks are waived for this release, not reported as passed. Earlier implementation measurements and disposable-Vault tests are historical evidence, not qualification of this version across supported Obsidian versions or platforms.\n\nThe release workflow retains automated build and regression verification, generated-artifact consistency checks, and attestations for the three attached plugin assets."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "Tracekeeper 0.5.1",
+   "publishedAt": "2026-09-07T17:59:37Z",
+   "prerelease": false,
+   "notes": "Tracekeeper 0.5.1 fixes journal compatibility, Agent workflows, native indexing, and review refresh behavior.\n\n### Fixes\n\n- Keep production journals readable by v1 readers while retaining bounded, authenticated v2 decoding. Reuse Vault-scoped journal metadata and avoid decrypting unrelated history for new retry keys.\n- Read long notes in hash-consistent windows, detect changes between windows, and find matches near the end of long notes.\n- Keep Memory pagination stable across Agent Activity writes and include verified direct Auto writes in task closeout without duplicate proposals.\n- Refresh affected native links after rename/delete and preserve history-panel expansion and keyboard focus during refresh.\n- Add read-only historical-reference diagnostics and synchronize the companion Skill to 2.5.1 / workflow contract 7.\n- Repair evaluation authentication, benchmark report paths, and the pinned 0.5.0 upgrade fixture.\n\n### Compatibility and scope\n\nThe declared minimum remains Obsidian 1.11.0. The exact 1.11.0 native check is still unavailable because its official historical runtime download returns 404. Current-stable native verification uses Obsidian 1.13.7.\n\nFormal baseline 20k comparison and some relative latency thresholds remain unresolved; this release does not claim a complete comparative performance improvement. Real-model evaluation remains deferred. Compressed journal writing, cold archival, and bulk historical rewrites remain disabled or out of scope.\n\n### Installation\n\nUpdate Tracekeeper through Obsidian Community Plugins, or use the attached `main.js`, `manifest.json`, and `styles.css` together. Release assets are built by GitHub Actions and have verifiable build attestations.\n\nFull changes: https://github.com/sparkwild/obsidian-tracekeeper/compare/0.5.0...0.5.1"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-09-02T13:48:54Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: add knowledge maintenance lifecycle by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/41\n\n\n**Full Changelog**: https://github.com/sparkwild/obsidian-tracekeeper/compare/0.4.5...0.5.0"
+  },
+  {
+   "tag": "0.4.5",
+   "name": "0.4.5",
+   "publishedAt": "2026-09-02T06:23:28Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: chain Wiki batch task hashes by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/40\n\n\n**Full Changelog**: https://github.com/sparkwild/obsidian-tracekeeper/compare/0.4.4...0.4.5"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-09-01T13:15:06Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: make Wiki batch review recoverable by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/38\n\n\n**Full Changelog**: https://github.com/sparkwild/obsidian-tracekeeper/compare/0.4.2...0.4.3"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-09-01T11:05:21Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: keep wiki batches intact across review pages by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/37\n\n\n**Full Changelog**: https://github.com/sparkwild/obsidian-tracekeeper/compare/0.4.1...0.4.2"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-09-01T08:59:42Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: correct graph diagnostics and legacy source repair by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/35\n* test: refresh skill initiative baseline for 0.4.1 by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/36\n\n\n**Full Changelog**: https://github.com/sparkwild/obsidian-tracekeeper/compare/0.4.0...0.4.1"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-08-31T15:20:44Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: release Tracekeeper 0.4.0 by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/32\n* perf: bound 20k benchmark fixture I/O by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/33\n* ci: separate release and diagnostic benchmarks by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/34\n\n\n**Full Changelog**: https://github.com/sparkwild/obsidian-tracekeeper/compare/0.3.7...0.4.0"
+  },
+  {
+   "tag": "0.3.7",
+   "name": "0.3.7",
+   "publishedAt": "2026-08-31T10:24:16Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* chore: prepare 0.3.7 release by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/31\n\n\n**Full Changelog**: https://github.com/sparkwild/obsidian-tracekeeper/compare/0.3.6...0.3.7"
+  },
+  {
+   "tag": "0.3.6",
+   "name": "0.3.6",
+   "publishedAt": "2026-08-21T07:10:05Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Release Tracekeeper 0.3.6 by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/30\n\n\n**Full Changelog**: https://github.com/sparkwild/obsidian-tracekeeper/compare/0.3.5...0.3.6"
+  },
+  {
+   "tag": "0.3.5",
+   "name": "0.3.5",
+   "publishedAt": "2026-08-20T10:29:29Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* chore: release 0.3.5 by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/29\n\n\n**Full Changelog**: https://github.com/sparkwild/obsidian-tracekeeper/compare/0.3.4...0.3.5"
+  },
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2026-08-13T13:27:42Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* chore: release 0.3.4 by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/28\n\n\n**Full Changelog**: https://github.com/sparkwild/obsidian-tracekeeper/compare/0.3.3...0.3.4"
+  },
+  {
+   "tag": "0.3.3",
+   "name": "0.3.3",
+   "publishedAt": "2026-08-12T17:32:27Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* chore: release 0.3.3 by @sparkwild in https://github.com/sparkwild/obsidian-tracekeeper/pull/27\n\n\n**Full Changelog**: https://github.com/sparkwild/obsidian-tracekeeper/compare/0.3.2...0.3.3"
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-08-11T05:51:24Z",
+   "prerelease": false,
+   "notes": "Release 0.3.2"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-08-10T19:08:23Z",
+   "prerelease": false,
+   "notes": "Release 0.3.1"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-08-10T15:23:40Z",
+   "prerelease": false,
+   "notes": "Release 0.3.0"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-06-03T08:45:03Z",
+   "prerelease": false,
+   "notes": "Release 0.2.3"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-06-03T07:45:13Z",
+   "prerelease": false,
+   "notes": "Release 0.2.2"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-05-27T15:02:13Z",
+   "prerelease": false,
+   "notes": "Release 0.2.1"
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-05-18T11:33:29Z",
+   "prerelease": false,
+   "notes": "Release 0.1.6"
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-05-14T21:30:27Z",
+   "prerelease": false,
+   "notes": "Release 0.1.5"
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-05-14T21:17:52Z",
+   "prerelease": false,
+   "notes": "Release 0.1.4"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-05-14T21:07:23Z",
+   "prerelease": false,
+   "notes": "Release 0.1.3"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-05-14T20:54:23Z",
+   "prerelease": false,
+   "notes": "Release 0.1.2"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-05-14T20:21:46Z",
+   "prerelease": false,
+   "notes": "Release 0.1.1"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "Tracekeeper 0.1.0",
+   "publishedAt": "2026-05-14T08:23:17Z",
+   "prerelease": false,
+   "notes": "Initial Tracekeeper release."
+  }
+ ]
+}

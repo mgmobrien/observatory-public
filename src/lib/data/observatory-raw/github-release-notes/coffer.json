@@ -1,0 +1,141 @@
+{
+ "repo": "chauduyphanvu/obsidian-coffer",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:32:40Z",
+ "obsidianUpdated": 1797026806000,
+ "releases": [
+  {
+   "tag": "0.13.1",
+   "name": "0.13.1",
+   "publishedAt": "2026-12-22T14:19:08Z",
+   "prerelease": false,
+   "notes": "Fewer conflict copies, and Coffer's screens no longer freeze Obsidian in large vaults. The storage format is the same as in 0.13.0.\n\n**Smoother screens**\n\n- **Rewind, long comparisons and long lists** show the first part at once and fill in the rest without holding up the app. Stepping through time in Rewind redraws only what changed.\n- **Long jobs** (preparing a website, checking storage for damage, clean-up) pause often enough for Obsidian to stay usable.\n- **Progress lines** no longer redraw the whole window, buttons included, many times a second.\n\nThe longest freeze on an iPhone 17 Pro Max, in a vault with over 11,000 added notes:\n\n| | 0.13.0 | 0.13.1 |\n|---|---|---|\n| Prepare a website | 424 ms | 26 ms |\n| Step back in Rewind with 2,000 files listed | about 140 ms | 28 ms |\n| Open Rewind | about 115 ms | 50 ms |\n| Open a 3,000-line comparison | about 114 ms | 66 ms |\n\n**Fewer conflict copies**\n\n- Changes on two devices to lines next to each other now merge. Changes to the same line still merge only where that is safe.\n- Properties merge in more cases, such as a single value that became a list on one device.\n- Two notes made from the same template on two devices merge when they were filled in at different places.\n- Bookmarks added on two devices are both kept.\n- A file whose date changed but whose content did not no longer causes a conflict copy, and no longer brings back a file deleted on another device.\n- When a folder is renamed on one device, new files made in it on another device follow it to the new name.\n\n**Checked with:** 943 automated tests, 95 more against the built command-line tool, and runs in Obsidian on macOS and iOS. The new screens were not tried on Android.\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.13.0...0.13.1"
+  },
+  {
+   "tag": "0.13.0",
+   "name": "0.13.0",
+   "publishedAt": "2026-12-11T22:06:46Z",
+   "prerelease": false,
+   "notes": "Major performance release: 1-RTT serverless single-note sync, faster full-vault E2EE downloads, halved plugin cold-load and startup heap, and native crypto/compression fast paths.\n\n- **1-RTT single-note sync (Format 4 inline commits):** New vaults embed small encrypted changes (`<= 32 KB`, configurable via `inlineCommitBytes`) directly inside the atomic commit envelope, paired with 13-byte head nonce checks and S3 HTTP 416 handling. Cuts broadband 1-note push/pull from 69/63 ms to **33/34 ms** and 10k-note mobile hinted push from 246 ms to **124 ms**. Background compaction automatically packs older inline commits into regular packs; existing Format 1/2/3 vaults keep working unchanged.\n- **Faster full-vault downloads & folder moves:** Dual-stream 4 MB packing (separating `< 64 KB` notes from `>= 64 KB` media so deleting large files frees whole packs cleanly), safe cold-start pipelining, parallel orphan checks, and move-aware optimistic folder renames cut full-vault E2EE downloads from 110 reads to 10 (**2.41 s** on 2,048 files / 31 MB broadband) and 599-file folder moves to 1 RTT (**50 ms**).\n- **Nearly 2x faster plugin startup:** Single-file lazy boot shell using dynamic `import()` (zero `eval()`/`new Function()`) cuts V8 cold load from 10.4 ms to **5.8 ms** (0.13 ms JS eval) and startup heap from 2.7 MB to **1.6 MB**.\n- **Lower CPU & faster disk/S3 I/O:** Native `node:zlib` and OpenSSL `node:crypto` fast paths on desktop/CLI (with automatic WebCrypto/WebStreams fallback on mobile), FastCDC `Int32Array` deopt fix, O(1) incremental chunk/max-size tracking, memory-bounded transfer gates, directory caching, and AWS SigV4 daily signing key caching (31x faster S3 signing).\n\n**Note on Format 4 vaults:** Newly created vaults use Format 4 (supporting branches out of the box plus inline small commits). Existing vaults remain on their current format and continue working with earlier versions as before; devices syncing a new Format 4 vault require Coffer 0.13.0 or later.\n\nVerified on Ubuntu CI (all 927 automated tests + bundled CLI suite), macOS real-disk synthetic vaults, and Desktop/Mobile WebView VM harnesses, with signed build provenance attestations attached.\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.12.0...0.13.0"
+  },
+  {
+   "tag": "0.12.0",
+   "name": "0.12.0",
+   "publishedAt": "2026-11-24T16:08:09Z",
+   "prerelease": false,
+   "notes": "Branches: a second line of your vault's history, to try a big change on one device and merge it back or drop it.\n\n- **What a branch is.** A device on a branch has the branch's files and syncs with the other devices on it. Your other devices carry on with the main line as before. Stored data is shared, so a branch costs only what changes on it.\n- **Use it.** Run **Branches: start, switch, merge or close**, or open **Settings → Coffer → Devices → Branches**. Start a branch on one device, reorganise, look at the result for as long as you like, then merge it or close it. The status bar names the branch a device is on.\n- **Merging** works in both directions between a branch and the main line, and shows what will change first. A file only one line changed is taken as it is; a note changed on both is combined, as a sync combines edits from two devices; where that cannot be done both versions are kept; a file edited on one line and deleted on the other stays; a file or folder moved on one line takes the other line's edits and new files with it. A merge downloads and uploads almost nothing, and **Undo** can take it back out.\n- **Closing** a branch drops what was never merged. Its data is removed from storage 30 days later. A device still on it is told at its next sync and offered **Switch to the main line**; what it had not sent yet goes along.\n- **Command line:** `branch`, `branch start`, `branch switch`, `branch merge [--dry-run]`, `branch close`, `upgrade`.\n\n**The first branch upgrades the vault, once, and that cannot be undone.** After it, a version of Coffer before 0.12.0 refuses to open the vault and asks to be updated, because its cleanup would delete data a branch still needs. Coffer upgrades only when every device that syncs the vault has reported 0.12.0 or later, so update every device and sync once first. A vault you never start a branch in is not upgraded, and keeps working with older versions exactly as before.\n\nLimits: branches are for the vault, not shared folders; a branch merges with the main line only, and starts from it.\n\nRun on the command line, on Amazon S3, in desktop Obsidian and on an iPhone, where switching a 1,100-file vault between lines that differed in 620 files took 11 to 17 seconds. Not yet tried: Android, and the Close button on the plugin's Branches screen (closing was run from the command line).\n\nDetails: [Branches](https://github.com/chauduyphanvu/obsidian-coffer/blob/main/docs/Branches.md).\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.11.1...0.12.0"
+  },
+  {
+   "tag": "0.11.1",
+   "name": "0.11.1",
+   "publishedAt": "2026-11-24T05:06:04Z",
+   "prerelease": false,
+   "notes": "Live link: your devices connect to each other directly, so one syncs the moment another has.\n\n- **Turn it on on each device.** Under **Settings → Coffer → When to sync**, turn on **Live link between your devices**. It is off by default.\n- **What changes.** Storage cannot tell a device that another one has synced, so each device looks every so often. With a link, a device hears at once. In our runs between a Mac and an iPhone, a change showed on the other device 2.2 to 2.5 seconds after the last keystroke, against 8 seconds or more without a link.\n- **When a link forms.** After one device receives a change from the other, while Obsidian is open on both. This took 6 to 18 seconds in our runs. The first change still arrives at the next look. **Settings → Coffer → Devices** shows \"Linked now\" beside a linked device.\n- **Your files still go through your storage,** encrypted as always. Over the link goes only \"I have synced up to this change\". While linked, an edit is sent 2 seconds after the last one.\n- **No outside server on the same network.** Devices find each other through small encrypted documents in your storage, which are deleted once read; only a device with your vault's key can read or write one. To link across networks, enter the address of a STUN server under **Link across networks through**. That server sees the devices' network addresses and nothing else.\n- **If no link forms,** or one ends, as when a phone puts Obsidian in the background, sync carries on as before, and the link is set up again at the next change.\n\nLimits: for the devices of one vault, not shared folders; a device that only receives changes takes no part; at most four links per device. Typing in the same note on two devices at once still merges at each sync, not letter by letter.\n\nThe storage format is the same as 0.10.0, so devices on older versions keep syncing; they just do not link. Run with two Macs and an iPhone on the same Wi-Fi. Not yet tried: a link across networks, Android, and two iPhones or iPads linking to each other.\n\nThere is no 0.11.0 release: its build failed a test that depended on the build machine's speed. 0.11.1 is the same code with that test fixed.\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.10.0...0.11.1"
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2026-11-24T02:54:40Z",
+   "prerelease": false,
+   "notes": "Send-only keys: let a script, an agent or another person add notes to a shared folder without being able to read it.\n\n- **A key that only sends.** In a shared folder with members, open **Members → Invite someone** and choose **Only send notes**. You get a key and the command that uses it. Whoever holds the key can add notes and canvases to the folder. They can not read, list, change or delete anything in it, and they never get the folder's encryption key.\n- **You look first, or it adds straight away.** What a key sends waits with the folder's suggestions, and Coffer now tells you when something arrives. Each key has a switch, **Adds straight to the folder**: new notes are then added as they arrive. A note is put beside a file of the same name, as \"name (2)\", and never over it.\n- **Storage rule.** Coffer writes the rule for a storage key that may only add to the folder's inbox, for Amazon S3, other S3-compatible services and Backblaze B2, and checks the key you make before it accepts it. On S3 the rule also refuses a write that would replace a file. Cloudflare R2 and WebDAV can not limit a key this way; a send-only key there still reads nothing, since it holds no encryption key, but its storage login can do more.\n- **Command line.** `capture <file>...` or `echo \"text\" | capture - --name=\"Inbox/note.md\"` sends notes with the key in `COFFER_CAPTURE_KEY`. It needs no config file, passphrase or vault. `suggest [path]...` sends changed notes to the owner from a device that joined to read and suggest.\n- **Removing a key** stops its notes from being added. Delete its storage key at your provider too.\n\nLimits: notes and canvases only, 1 MB each, up to 4 MB and 500 notes at once. A key does not expire. A note sent with a key you removed still shows as one waiting suggestion until you dismiss it.\n\nThe storage format is the same as 0.9.0, so devices on older versions keep syncing. An owner's device on an older version labels a send-only key \"Follow link\". Run on desktop and from the command line, against Amazon S3 and WebDAV; not yet with an owner on a phone, on Backblaze, or on an S3-compatible service other than Amazon.\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.9.0...0.10.0"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-11-24T00:12:00Z",
+   "prerelease": false,
+   "notes": "Views: large files stay on a device only while you use them.\n\n- **Keep large files while in use.** Under **Settings → Coffer → What to sync**, set a size in **Download only when asked**, then a number of days in the new **Keep large files while in use**. A file over that size is then on this device only while it is in use: changed or opened in that many days, or linked from a note changed in that many days. A file in use is downloaded by itself. A file no longer in use is removed from this device at the next sync. It stays in storage and on your other devices, it is not put in the trash, and no other device deletes it.\n- **Opening a note gets its files.** When a note shows files that are in storage, Coffer downloads them: files up to 20 MB at once, larger ones when you choose **Get** in the notice.\n- **Always keep on this device.** List folders whose large files are never removed.\n- **Nothing on screen is removed.** A file open in a tab, and the files a note in a tab shows, stay however long ago they were opened.\n- **Command line.** `evict <path>...` removes large files from this device, and `sync --keep-days=N` applies the same rule: it downloads the large files in use and removes the others.\n- **Rewind** now says \"not on this device now\" for a file that is only in storage.\n\nNothing changes until you set the number of days: with 0, large files come only when you choose them, and stay, as before. Notes, canvases and files under the size are always on every device. Files linked only from a canvas do not count as in use; list their folder under **Always keep on this device**.\n\nThe storage format is the same as 0.8.2, so devices on older versions keep syncing. Run on desktop, from the command line and on an Android phone; not yet on an iPhone or in a shared folder.\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.8.2...0.9.0"
+  },
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2026-11-23T23:05:00Z",
+   "prerelease": false,
+   "notes": "A fix for Android. If you use Coffer on an Android phone or tablet, update there.\n\n- **Files no longer arrive empty on Android.** Obsidian on Android now and then leaves a file empty after writing it, and reports no error: about 1 write in 200 on the phone this was measured on. Coffer took the write as done, so a note downloaded from another device could be empty on that device while sync said all was well. Coffer now checks each file after writing it and writes it again when it is not whole. This covers files a sync downloads, files a restore brings back, and Coffer's own record of what it synced.\n- **Files already left empty are downloaded again.** A file that an earlier version downloaded as empty, and that you have not touched since, is fetched again by the next full sync on that device (when the app starts, or on the timer). Nothing was lost in storage or on your other devices: the empty file was never sent.\n\nDesktop and iPhone are not known to be affected; the check runs there too. The storage format is the same as 0.8.1.\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.8.1...0.8.2"
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2026-11-23T21:58:42Z",
+   "prerelease": false,
+   "notes": "Housekeeping for the plugin directory's automated checks. Nothing changes in how Coffer syncs, and there is nothing new to learn.\n\n- The check for \"the app went to the background\" now reads the main window through Obsidian's workspace.\n- The red confirm buttons use Obsidian's current call for a destructive action. They look the same.\n- The command line prints through its own small helper instead of `console`. The text and where it goes are unchanged.\n- A benchmark script that ran `git` commands is no longer in the repository.\n\nThe storage format is the same as 0.8.0, so devices on older versions keep syncing.\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.8.0...0.8.1"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-11-23T19:32:33Z",
+   "prerelease": false,
+   "notes": "Two new ways to go back, and a safer restore.\n\n- **Undo one change.** Each change in **Show recent changes** now has an **Undo** button. It takes that one change back out and keeps everything done since: a note edited later keeps those edits, and a file that was only moved goes back to its old name with what it holds now. You see what will happen before anything changes. A file that cannot be undone safely, such as one edited later in the same lines, is left as it is and named. What one device sent within a minute counts as one change. Undo is exact for changes from the last day; for older ones, a file whose earlier version is no longer kept is left as it is.\n- **Rewind: look through the vault as it was.** A new command opens a tab with a slider over the times your devices synced. Pick a time and browse the vault as it was then: notes are shown as Obsidian shows them, their links lead to the other notes of that time, and their pictures are the ones from then. Nothing changes until you choose to bring a file back, and you see the difference first.\n- **Restoring a file no longer loses an edit that had not synced.** Before a version is put back, Coffer saves the open note and syncs, so what the file held stays in its version history. This also applies to **Show version history**.\n- **Command line.** `undo <number>` takes a number that `activity` now prints at the start of each line (scripts that read `activity` output need to allow for it). When the sync that sends an undo or a restore fails, the next `sync` sends it without `--force`.\n\nThe storage format is the same as 0.7.3, so devices on older versions keep syncing. Run in the desktop app and from the command line; not yet on a phone.\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.7.3...0.8.0"
+  },
+  {
+   "tag": "0.7.3",
+   "name": "0.7.3",
+   "publishedAt": "2026-11-21T03:06:03Z",
+   "prerelease": false,
+   "notes": "A small fix found while testing 0.7.2 on an iPhone.\n\n- **A problem is no longer shown twice after an update.** When Obsidian updated or reloaded Coffer, a notice from before the update stayed on screen and the same notice appeared again, for example \"1 file changed on two devices\" twice. Now the old one goes away.\n\nThe storage format is the same as 0.7.2.\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.7.2...0.7.3"
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2026-11-21T02:19:16Z",
+   "prerelease": false,
+   "notes": "Keeps your notes safe when a sync is cut off, and makes everyday syncs lighter.\n\n- **Safer after an interrupted sync.** If a sync stopped partway, for example because the app closed or the connection dropped, and you then moved, deleted or re-created notes before the next sync, Coffer could in rare cases overwrite or remove a note. Three such cases are fixed. They were found by a test that cuts syncs off on purpose, which now passes 1,120 runs in a row.\n- **Lighter syncs when little has changed.** On a vault of 10,000 notes, a sync with nothing to do uses about 59% less processor time, and a sync after editing one note uses 34–50% less. It sends and receives the same data as 0.7.0.\n- **Guides** are now at https://chauduyphanvu.github.io/obsidian-coffer/. Coffer publishes them itself, from Obsidian notes.\n\nThe storage format is the same as 0.7.0. (0.7.1 was tagged but never released.)\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.7.0...0.7.2"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-11-16T15:04:05Z",
+   "prerelease": false,
+   "notes": "Fewer duplicate files when two devices change the same note.\n\n- **Moves follow edits.** Move or rename a note on one device, edit it on another before they sync, and you now get one note in its new place, with the edit. Before, you got two files. This works when the device that moved the note didn't also change it. A note open in a tab stays open as it moves.\n- **The same note made on two devices.** When two devices create the same note before either syncs, such as today's daily note opened on both while offline, Coffer no longer makes a conflict copy if one version already has everything the other has. It keeps the fuller version as it is. When the two really differ, such as a task ticked on one device only, you still get a conflict copy.\n- **Bases merge.** `.base` files edited on two devices are merged line by line, like notes. If both devices changed the same line, both versions are kept.\n\nThe storage format is the same as 0.6.\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.6.0...0.7.0"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-11-15T04:22:28Z",
+   "prerelease": false,
+   "notes": "Fewer conflict copies, problems found sooner, and more from the command line.\n\n- **Both devices' additions are kept.** Lines two devices add at the same place in a note, such as the end of a daily note or the same spot in a list, are both kept, the version already in storage first, instead of making a conflict copy. The same goes for canvas cards and your own CSS snippets. Plugins and themes in the settings folder are never spliced together.\n- **Notes first.** A new device downloads notes before attachments, and a long first download carries on where it stopped if the app is suspended.\n- **Missing data is found early.** The weekly cleanup, and **Delete expired versions from storage**, report files whose data is gone from storage, with **Repair from this device**.\n- **Status that doesn't overstate.** The sync summary says how many files were left in storage; another device's \"changes behind\" is a few minutes old at most and says how old; storage whose `vault.json` was deleted is reported within the hour.\n- **Show recent changes** works on the vault itself, so you can see what each of your devices changed.\n- **Website:** each page lists the published pages that link to it.\n- **Command line:** `export` writes plain, decrypted files, as they are now or as they were at an earlier time, into an empty folder outside the vault; `status` is a health check that exits 1 when something needs attention, with `--json`; `activity` lists recent changes; `watch --publish` keeps the website current after each sync (without a preview). `history`, `log` and `deleted` name members in shared folders.\n\nThe storage format is the same as 0.5.\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.5.0...0.6.0"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-11-14T17:32:57Z",
+   "prerelease": false,
+   "notes": "Publish notes as a website (optional, and not encrypted: only what you choose to publish).\n\n- Notes whose properties say `publish: true` become plain web pages, with the pictures, sound, video and PDF files they show, at an S3-compatible bucket or WebDAV folder of its own. Or turn on **Publish the whole vault**: every note is a page unless it says `publish: false`.\n- **Keep off the website** lists folders and files that are never published.\n- **Publish notes to the website…** shows what would change and uploads only after you confirm. Only changed files go up, and pages taken off are deleted.\n- From the command line: `publish` and `publish --dry-run`, also to a plain folder you can host anywhere.\n\nSync and sharing are unchanged and stay end-to-end encrypted. The storage format is the same as 0.4. See the README's \"Publishing a website\" section.\n\n**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.4.1...0.5.0"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-11-14T04:19:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.4.0...0.4.1"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-11-14T01:58:20Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.3.0...0.4.0"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-11-13T14:38:27Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.2.0...0.3.0"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-11-13T00:13:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/compare/0.1.0...0.2.0"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-11-12T23:28:37Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/chauduyphanvu/obsidian-coffer/commits/0.1.0"
+  }
+ ]
+}

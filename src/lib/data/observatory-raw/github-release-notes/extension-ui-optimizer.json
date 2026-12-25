@@ -1,0 +1,85 @@
+{
+ "repo": "icecode825/extension-ui-optimizer",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1792295263000,
+ "releases": [
+  {
+   "tag": "1.9.0",
+   "name": "1.9.0",
+   "publishedAt": "2026-10-18T03:47:43Z",
+   "prerelease": false,
+   "notes": "适配手机端：现在也能在 Obsidian 手机上用了\n\n- 去掉桌面锁（`isDesktopOnly` → false），手机上可以正常加载\n- Node 依赖（`fs` / `path` / Electron）改为按需延迟获取，手机端自动跳过：管理中心的列表、汉化、分组、隐藏、备注全部可用\n- 设置窗口改用更宽松的定位方式（桌面是独立文档里的 modalEl，手机是整屏 `.mod-settings`），分组与隐藏在手机设置列表里同样生效\n- **手机上用长按（500ms）代替右键**：插件行、设置侧边栏项都能弹出备注 / 隐藏 / 更新 / 卸载菜单，长按后不会顺带打开那一页\n- 桌面专属项在手机上自动隐藏：打开插件文件夹、外部\"查看详情\"窗口（手机上改为在插件列表里定位）\n- Lazy Loader 开启 dualConfigs 时，启用/禁用状态写入当前平台那一份配置\n- 手机端样式：图标网格从 8 列改 5 列并加大触摸热区，插件行控件允许换行，分组标题保持原生观感\n\n手机端我这边没法实测（本机没有设备），如果哪里怪请告诉我具体现象。更新方式：手机 Obsidian 里到「社区插件」更新（社区站同步需要一点时间），或手动把三个文件拷进 `.obsidian/plugins/extension-ui-optimizer/`。"
+  },
+  {
+   "tag": "1.8.8",
+   "name": "1.8.8",
+   "publishedAt": "2026-10-18T03:29:14Z",
+   "prerelease": false,
+   "notes": "修复：禁用插件后设置左侧栏不还原，必须先重启 Obsidian\n\n- 根因：卸载时调用了并不存在的 `this.stopRefresher()`（它是设置页的方法，不在插件上），抛 TypeError，导致后面的还原代码整段被跳过\n- 改为调用前先判断方法是否存在，并把整个还原过程包在 try 里，任何一步出错都不会再连累其余步骤\n- 还原改为从 `app.setting.modalEl` 取根节点：设置窗口渲染在独立文档（弹出窗口）里，用主窗口的 document 查不到任何节点\n- 还原补齐：分组容器、注入的样式、分组假图标、悬浮备注、被隐藏的\"第三方插件\"分组标题；最后调用 Obsidian 原生 `updatePluginSection()`，让插件列表回到原生顺序与显隐"
+  },
+  {
+   "tag": "1.8.7",
+   "name": "1.8.7",
+   "publishedAt": "2026-10-17T18:11:12Z",
+   "prerelease": false,
+   "notes": "修复：设置左侧栏可能出现重复的插件项\n\n- 应用界面增强时会对导航项去重，保留最新一份\n- 与 1.8.6 的幽灵项清理合并为同一遍 DOM 处理"
+  },
+  {
+   "tag": "1.8.6",
+   "name": "1.8.6",
+   "publishedAt": "2026-10-17T18:09:57Z",
+   "prerelease": false,
+   "notes": "修复：卸载插件后左侧栏残留幽灵项\n\n- 已卸载的插件仍出现在设置左侧栏、还能点开缓存的设置页——原因是分组容器里的导航项不会被 Obsidian 的重建流程清理\n- 现在每次应用界面增强都会剔除这类残留项；插件卸载/重载时也会先把正常项归还原位，避免设置栏缺项"
+  },
+  {
+   "tag": "1.8.5",
+   "name": "1.8.5",
+   "publishedAt": "2026-10-17T17:08:23Z",
+   "prerelease": false,
+   "notes": "改进：标出「无设置页」的插件\n\n- 部分插件（如 Inline Todo、Ice Sync）没有设置页，Obsidian 的左侧设置栏本来就不会显示它们\n- 这类插件在列表中的描述后会显示「无设置页（不会出现在左侧栏）」，避免误以为分组失效"
+  },
+  {
+   "tag": "1.8.4",
+   "name": "1.8.4",
+   "publishedAt": "2026-10-17T16:59:49Z",
+   "prerelease": false,
+   "notes": "改进：分组与插件列表即时识别\n\n- 新建分组后，侧边栏立即出现该分组（空分组也显示），无需等待有插件归入\n- 新建分组后，所有插件行的分组下拉框立即出现新选项，不用重开设置页\n- 安装/卸载插件时，管理中心列表自动刷新，新插件立刻可见"
+  },
+  {
+   "tag": "1.8.3",
+   "name": "1.8.3",
+   "publishedAt": "2026-10-17T16:27:34Z",
+   "prerelease": false,
+   "notes": "改进：插件现在也能管理自己\n\n- 本插件会出现在“全部社区插件”列表中，可以像其他插件一样分组、写备注、从侧边栏隐藏\n- 为避免失联，自己那行不提供“卸载”和“启用/禁用”开关（自行禁用或卸载会导致管理面板当场消失）"
+  },
+  {
+   "tag": "1.8.2",
+   "name": "1.8.2",
+   "publishedAt": "2026-10-17T16:14:48Z",
+   "prerelease": false,
+   "notes": "修复：卸载插件后分组统计数量不减的问题\n\n- 分组管理中的统计现在只计入已安装的插件（此前会把已卸载插件的残留归属也数进去）\n- 通过右键菜单卸载插件时，会自动清理其分组归属、备注和隐藏标记\n- 兼容 Obsidian 原生卸载路径（统计不会再虚高）"
+  },
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2026-10-06T10:49:46Z",
+   "prerelease": false,
+   "notes": "本次更新：\n\n- 恢复设置快捷入口：点击插件卡片的空白区域（按钮以外）即可直接打开该插件的原生设置页\n- 插件卡片显示手型光标提示可点击"
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2026-10-06T02:08:21Z",
+   "prerelease": false,
+   "notes": "本次更新：\n\n- 汉化覆盖扩展至官方下载量 Top 150 的社区插件（合计下载超 1.1 亿次），新增 138 条内置翻译\n- 管理中心布局精简：顶部说明移除，「分组管理」成为首屏\n- 「全部社区插件」标题加粗并与分组管理样式统一；汉化开关增加文字说明\n- 分组行插件数量改为灰色数字显示\n- 修复：取消隐藏失效、标题闪动、列表页备注显示等问题"
+  },
+  {
+   "tag": "1.7.1",
+   "name": "Extension UI Optimizer v1.7.1",
+   "publishedAt": "2026-10-05T21:25:30Z",
+   "prerelease": false,
+   "notes": "Extension UI Optimizer v1.7.1\n\nPersonalize your plugin sidebar: attach notes to any plugin, group and icon plugins in the settings sidebar, and jump straight to a plugin's settings.\n\nManual installation: download `main.js`, `manifest.json`, and `styles.css` into `<vault>/.obsidian/plugins/extension-ui-optimizer/`.\n\nNote: this is a fresh listing with a new plugin id (`extension-ui-optimizer`, previously `plugin-hub`). If you installed the old `plugin-hub` version, remove that folder and install this one."
+  }
+ ]
+}

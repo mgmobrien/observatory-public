@@ -1,0 +1,85 @@
+{
+ "repo": "kvasonaft/fb2-reader",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1788648438000,
+ "releases": [
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2026-09-05T22:47:18Z",
+   "prerelease": false,
+   "notes": "## [0.3.4] - 2026-09-06\n\n### Removed\n\n- **Footnotes at the foot of the page.** Added in 0.3.0, the page-foot notes\n  reflowed the whole book once for every page carrying a note, on every\n  open, rotation and settings change — seconds of work on a long book, and\n  the source of most of the layout trouble since. They are gone. In both\n  modes the notes are printed as a section at the end of the book, as they\n  were before 0.3.0, and the markers in the text stay plain superscript\n  numbers with no link. The saved reading positions are unaffected."
+  },
+  {
+   "tag": "0.3.3",
+   "name": "0.3.3",
+   "publishedAt": "2026-09-05T21:54:03Z",
+   "prerelease": false,
+   "notes": "## [0.3.3] - 2026-09-06\n\n### Fixed\n\n- **The reading position is kept again.** Since 0.3.1 opening a book could\n  put it back on the first page and save that as the new position. The\n  paged layout is laid out once the reader's size stops changing, and the\n  page to return to was remembered when the change began — while the book\n  was still opening, that was the front of the book, and the layout then\n  settled on it a moment after the saved position had been restored. On a\n  small or medium book that raced the same way on every open; on a tablet a\n  rotation passed through a size of zero, which measured every block as being\n  on the first page and overwrote the position with it. The position is now\n  the block the reader is on, set from the saved position before anything is\n  laid out; every layout puts the reader on whatever page that block lands\n  on, and the block itself is only read off the page when the reader turns\n  one or follows a link — never after a reflow, and never in a viewport with\n  no area.\n- **The page drifted backwards through the book.** Reading the position off\n  the page again after every layout step walked it back a block or so at a\n  time as the page-foot notes were filled in, so a book reopened a page or\n  two before where it was closed, and a rotation and back did not return to\n  the same page. A page in the middle of one long paragraph is now remembered\n  as that paragraph plus the pages into it, instead of falling back to the\n  page before.\n- **Positions are written out at once**, not two seconds after the last page\n  turn: on a phone or tablet the app can be suspended and dropped at any\n  moment, and a deferred write could leave a whole session unsaved."
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-09-04T21:21:29Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Rotating a tablet no longer blanks the screen.** 0.3.1 covered the reader\n  for the whole layout, and on a long book with many footnotes that is seconds\n  of work, so the cover turned a second of flicker into ten seconds of nothing.\n  The cover now lasts only the one quick step that puts the reader back on\n  their page. The footnotes are then filled in behind them, page by page, with\n  the reader held on the paragraph they were reading, so the text no longer\n  slides away while the rest of the book is laid out.\n- **The page landed on after a rotation.** The new pagination was measured\n  while the old page-foot notes were still in place, cut for the old page\n  height, so the reader was put on a page that only ever existed halfway\n  through the change. The notes are cleared before anything is measured."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-09-04T20:57:24Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Rotating a tablet no longer flickers its way to the new page.** The book\n  was laid out while the size was still changing, and then again, page by page\n  across dozens of frames, as the page-foot footnotes took their room back —\n  all of it in full view, so the text jumped around for a second before\n  settling in the right place. The layout now happens once, after the size\n  stops changing, under a cover that lifts on the finished page. Changing the\n  font or the line spacing is handled the same way.\n- **Rotating while a book is still opening** no longer loses the saved reading\n  position and leaves you at the front of the book."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-09-04T20:32:54Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Footnotes at the foot of the page.** In paged mode the text of each note\n  is printed at the bottom of the very page its marker appears on, ruled off\n  from the text above it, one pixel smaller than the book text and in the same\n  muted colour as the book's annotation. The collected notes section at the\n  end of the book is hidden in paged mode, since every note is now shown in\n  place; scroll mode, which has no pages, keeps it as before.\n\n### Changed\n\n- **Reading positions are now strictly device-local.** They moved out of the\n  plugin's `data.json` into this vault's local storage, so no synchronisation\n  method — Obsidian Sync, iCloud, Syncthing, Git — can carry them to another\n  device, and a synced `data.json` can no longer overwrite your whole\n  position table at once. Existing positions are migrated automatically on\n  first launch. Note that positions are no longer part of a vault backup and\n  are lost if Obsidian is reinstalled. Plugin settings are unaffected and\n  stay in `data.json`.\n- The minimum required Obsidian version is now **1.8.7**.\n- **The table-of-contents panel no longer reopens itself.** It is added to\n  the right sidebar once, the first time a book is opened; after that, a\n  panel you close stays closed. Bring it back with the ribbon button or the\n  \"Open table of contents\" command.\n- **Reading positions follow a renamed book.** Renaming or moving a file, or\n  the folder it sits in, used to send it back to page one.\n- **Table-of-contents entries are reachable from the keyboard.** They take\n  focus and open with Enter or Space, and screen readers announce them as\n  buttons.\n\n### Removed\n\n- **Swipe paging.** Touchscreen swipes and two-finger trackpad swipes no\n  longer turn pages, on any device or platform. Pages are turned with the\n  arrow keys / Page Up / Page Down or by clicking or tapping the left or\n  right half of the page.\n\n### Fixed\n\n- **Page-foot note layout.** Reserving room for a note now breaks a long\n  paragraph at the exact line where the text must stop instead of pushing\n  the whole paragraph to the next page; the break never strands a lone\n  character above the rule, never splits a hyphenated word, and paragraphs\n  flowing in from the previous page are broken too (before, a note could\n  cover their text). Pages after a note no longer start with a band of\n  blank lines. Chapter headings are never broken mid-line — they move to\n  the next page whole.\n- **Phantom footnotes.** Markers inside the text of other notes no longer\n  produce spurious note blocks on unrelated pages.\n- **Popout windows.** Font, size, line height, theme and text color now\n  apply to readers in popout windows, not only in the main one.\n- **Returning to the beginning is remembered.** Going back to the first\n  page (or scrolling to the top) and closing the book now reopens it at the\n  beginning instead of the previous position.\n- **UTF-16 files without a BOM** are now decoded correctly instead of\n  turning into mojibake.\n- **Table of contents text** no longer includes the bare digits of footnote\n  markers that a chapter heading carries.\n- **Closing a book while it loads.** Closing the tab before a large file had\n  finished loading left the book's images in memory for the rest of the\n  session and drew it into the closed tab. The load is now abandoned.\n- **Links into the notes section in paged mode.** A cross-reference pointing\n  at a footnote jumped to an arbitrary page, because paged mode hides the\n  notes section at the end of the book. It now goes to the page carrying\n  that note's marker, where the note is printed.\n- **Turning pages deep into a book** no longer gets slower the further you\n  read, and resizing the window is smoother for the same reason.\n- **Rotating a tablet, or resizing the window, no longer jumps several pages.**\n  In paged mode the reflow used to hold on to the first block *visible* on the\n  page. A page normally opens in the middle of a paragraph carried over from\n  the page before, and that paragraph belongs to the previous page, so every\n  reflow stepped one page back — and an orientation change reflows several\n  times over. The reflow now holds on to the block the page opens with, and\n  holds the same one for the whole rotation. Sizes reported mid-rotation,\n  including the empty ones iPadOS goes through, are ignored rather than\n  collapsing the page count and throwing the reader to the front of the book.\n- **Reopening a book in paged mode** lands on the page you left, instead of\n  the one before it, for the same reason."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-07-20T21:53:53Z",
+   "prerelease": false,
+   "notes": "# Changelog\n\nAll notable changes to the FB2 Reader plugin are documented in this file.\n\nThe format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),\nand this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\n## [0.2.0] - 2026-07-21\n\n### Added\n\n- **Paged reading mode.** Read one page at a time instead of an endless\n  scroll. Turn pages by tapping the left or right half of the page, with the\n  arrow keys / Space / Page Up / Page Down, by swiping on a touchscreen, or\n  with a two-finger swipe on a trackpad. A \"Page X of Y\" indicator shows your\n  progress. Choose between **Scroll** and **Paged** under the plugin settings.\n- **Solarized Dark theme** for the reading area, with a matching \"Solarized\"\n  text colour.\n- **Font suggestions on iPhone and iPad.** iOS and iPadOS don't let apps list\n  the installed fonts, so the Font setting now offers the standard system\n  fonts and lets you type the name of any font installed on your device.\n\n### Changed\n\n- The **dark theme** now uses a pure black background, and the **light theme**\n  a pure white background.\n- The default **line spacing** is now 1.5 and the default **font size** is 16.\n- The **text colour** list was simplified to Black, Dark gray, Light gray,\n  White, Sepia brown and Solarized.\n- **Footnote markers** are now shown as a small superscript number next to the\n  preceding word instead of a clickable \"note N\" link.\n- The **table-of-contents panel** now uses a book icon.\n\n### Fixed\n\n- You can now **select and copy** text while reading.\n\n### Removed\n\n- The **Drop caps** option (large decorative first letter) has been removed."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-07-17T07:30:48Z",
+   "prerelease": false,
+   "notes": "Fixes community catalog lint findings: the two SettingTab.update() calls (an Obsidian 1.13+ API, above the declared minAppVersion 1.7.2) are now resolved at runtime with a display() fallback for older versions. No functional changes."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-07-16T22:38:38Z",
+   "prerelease": false,
+   "notes": "Restores support for Obsidian 1.7.2+. Version 0.1.2 required Obsidian 1.13.0 (currently Catalyst-only); this release brings back the imperative settings-tab fallback so the plugin works on the latest free release (1.12.7), while Obsidian 1.13+ keeps the declarative settings with settings search."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-07-16T22:09:14Z",
+   "prerelease": false,
+   "notes": "Fixing some more errors to publish the plugin."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-07-16T21:50:46Z",
+   "prerelease": false,
+   "notes": "Fixed errors for publication."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-07-16T21:09:40Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

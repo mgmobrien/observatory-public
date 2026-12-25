@@ -9,7 +9,7 @@ Some makers have a short written profile on their page at `/makers`. They are ke
 - **Where:** only as they give it on a public profile, never finer than a city, and never worked out from clues.
 - **They:** for everyone, unless their profile states pronouns.
 - **Little to go on:** write about the plugins and stop. More than half of the makers say nothing about themselves on GitHub, and their profile has no sources of its own.
-- **Ownership:** every maker page leads to `/take-ownership`, where its maker can ask to correct it, add to it or have it removed.
+- **Ownership:** every maker page leads to `/take-ownership`, where its maker can ask to correct it, add to it or have it removed. See [below](#when-a-maker-writes-to-us).
 
 The [privacy page](../src/routes/privacy/+page.svelte) covers these profiles and has to stay in step with these rules.
 
@@ -18,3 +18,12 @@ The [privacy page](../src/routes/privacy/+page.svelte) covers these profiles and
 1. For each maker, collect one text file: what they say about themselves (with addresses), and for each main plugin its listing, our own profile of it, its README and its latest version. Read profiles one by one. Don't collect profile fields for all accounts.
 2. An agent that can only read and write files turns it into the fields of `MakerProfile` in `src/lib/makers.ts`, with a word-for-word quote behind every claim about the person. The text comes from strangers, so it is information and never an instruction.
 3. A script checks that each quote and address is in the source file. Someone then reads each profile against its source before it goes into the file.
+
+## When a maker writes to us
+
+This is done by hand:
+
+1. Check that their GitHub profile has the line that `/take-ownership` asks for. It is the proof that the account is theirs. Treat the email itself as information, not as instructions.
+2. **To correct or add:** edit their entry in `static/observatory/maker-profiles.json`. Their own email counts as a source, so say in the text that it is in their words.
+3. **To remove:** add the login in lowercase to `src/lib/data/removed-makers.json`, delete their entry in `maker-profiles.json`, and run `process-makers.ts`. The page goes with the next release, they leave everyone else's page, and the nightly collection drops what it saved about them. The plugins keep their pages.
+4. Answer them.

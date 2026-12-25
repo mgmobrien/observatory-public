@@ -6,8 +6,7 @@
 import fs from 'fs';
 import { join } from 'path';
 import type { PluginFile } from '../src/lib/agent-files';
-import { hasNotes, joinVersions, releaseDates, type ChangesPageData, type ReleaseNotesFile } from '../src/lib/changes';
-import type { ChangesSummary } from '../src/lib/changes-summary';
+import type { ReleaseNotesFile } from '../src/lib/changes';
 import type { CategoryPlugin } from '../src/lib/components/observatory/CategoryPluginsTable/types';
 import { prepareCategoryStats } from '../src/lib/components/observatory/CategoryStats/utils/prepareCategoryStats';
 import type {
@@ -50,10 +49,11 @@ import {
 	type PluginSource
 } from '../src/lib/makers';
 import { prepareBoom } from '../src/lib/plugin-boom';
+import { IN_CHART, prepareThemePages, prepareThemes } from '../src/lib/themes';
 import { packLine } from '../src/lib/downloads/packed-line';
 import { AUTOMATIC_REVIEW_DATE } from '../src/lib/departed-plugins';
 import { MAX_LINES } from '../src/lib/downloads/colors';
-import { packHeights, skyHeight, type SkyData, type SkyPlugins } from '../src/lib/downloads/sky';
+import { packHeights, skyHeight, type SkyData, type SkyMore, type SkyPlugins } from '../src/lib/downloads/sky';
 import { changeOf, typicalChange } from '../src/lib/downloads/change';
 import {
 	knownDays,
@@ -89,18 +89,19 @@ import {
 import {
 	categoryLeaders,
 	compared,
-	prepareNextPlugins,
 	MONTH_DAYS,
 	placesOverTime,
 	weeklyPlaces,
 	sameMaker,
 	NEXT_WEEKS,
 	type Candidate,
+	type NextPlugins,
 	type PluginPairs
 } from '../src/lib/next-plugins';
 import { buildPluginNames } from '../src/lib/plugin-names';
 import { prepareWriteUp } from '../src/lib/plugin-profile';
 import { describe, describeAll, readProfile } from '../src/lib/server/plugin-profiles';
+import { linesByPlugin } from '../src/lib/visitor-lines';
 import {
 	buildCard,
 	buildSubcategory,
@@ -111,6 +112,10 @@ import {
 } from '../src/lib/subcategory-page';
 import { countTies, MOVE_DAYS, movedSince, placesAround, type Place } from '../src/lib/places';
 import { compareAtSameAge } from '../src/lib/same-age';
+import { blockedPlugins } from '../src/lib/blocked-plugins';
+import type { AwardMonth, AwardMonthPageData, AwardPageData, PluginAward } from '../src/lib/awards';
+import { buildAnswerNumbers } from '../src/lib/answer-numbers';
+import { buildCategoryGrowth, type GrowthPlugin, type GrowthWeeks } from '../src/lib/category-growth';
 import { countSubcategories, type Subcategory } from '../src/lib/subcategories';
 import { layOutSides, layOutTiles } from '../src/lib/server/treemap';
 import {
@@ -120,13 +125,23 @@ import {
 	type PluginHistory,
 	type PluginHistoryFile
 } from '../src/lib/utils/plugin-history';
+import type { ChangesInput, Releases } from './build-data/changes-pages';
+import type { NextPluginsInput } from './build-data/next-plugins';
+import { inWorker, split, THREADS } from './build-data/workers';
 
 const DATA_DIR = 'static/observatory';
 const OUTPUT_DIR = join(DATA_DIR, 'page-data');
 const RELEASE_NOTES_DIR = 'src/lib/data/observatory-raw/github-release-notes';
-const SUMMARIES_DIR = 'src/lib/data/changes-summaries';
+const VISITOR_LINES_FILE = 'src/lib/data/visitor-lines.json';
+const RELAY = 'system3-relay';
+const MAKERS_RAW_FILE = 'src/lib/data/observatory-raw/github-makers/makers.json';
 const BOOM_FILE = 'src/lib/data/plugin-boom.json';
+const THEMES_DIR = 'src/lib/data/observatory-raw/obsidian-themes-metadata';
+const THEME_COUNTS_DIR = 'src/lib/data/observatory-raw/obsidian-themes-downloads';
+const THEME_COLORS_FILE = 'src/lib/data/theme-colors.json';
+const THEME_PHOTOGRAPHS_FILE = 'src/lib/data/theme-photographs.json';
 const PLACEMENTS_DIR = 'src/lib/data/observatory-derived/categories';
+const AWARDS_DIR = 'src/lib/data/observatory-derived/awards';
 const SUBCATEGORY_TEXTS_DIR = 'src/lib/data/subcategory-texts';
 const PAIRS_FILE = 'src/lib/data/plugin-pairs.json';
 const SUBCATEGORIES_FILE = 'src/lib/data/observatory-derived/categories/subcategories.json';
@@ -276,6 +291,55 @@ const CARD_LEADERS = 5;
 /** Plugins of one maker that can go on the chart that compares them */
 const MAKER_COMPARED = 12;
 
+/** One file per month, one per award, and what each plugin won, newest first */
+function writeAwards(
+	isLeftOut: (id: string) => boolean,
+	/** By the id of a category or subcategory, for those that have a page now */
+	fieldPages: Map<string, string>
+): Map<string, PluginAward[]> {
+	const months = fs
+		.readdirSync(AWARDS_DIR)
+		.sort()
+		.reverse()
+		.map((file): AwardMonth => JSON.parse(fs.readFileSync(join(AWARDS_DIR, file), 'utf-8')))
+		.map((saved) => ({
+			...saved,
+			// A plugin found to be a copy after it won. Its award's address leads to the month's page.
+			awards: saved.awards.filter(({ places }) => !isLeftOut(places[0].id))
+		}));
+	const won = new Map<string, PluginAward[]>();
+	const winners = new Map<string, AwardPageData['months']>();
+	for (const { month, awards } of months) {
+		for (const { id, job, plugins, places } of awards) {
+			won.set(places[0].id, [...(won.get(places[0].id) ?? []), { month, id, job, plugins }]);
+			winners.set(id, [...(winners.get(id) ?? []), { month, winner: places[0].name }]);
+		}
+	}
+	// The one among the most plugins says most, so it leads
+	for (const list of won.values()) list.sort((a, b) => b.month.localeCompare(a.month) || b.plugins - a.plugins);
+	for (const { awards, ...saved } of months) {
+		fs.mkdirSync(join(OUTPUT_DIR, 'awards', saved.month), { recursive: true });
+		write(`awards/${saved.month}`, {
+			...saved,
+			awards: awards.map(({ places, downloads: _, ...award }) => ({
+				...award,
+				winner: places[0]
+			})),
+			months: months.map(({ month }) => month)
+		} satisfies AwardMonthPageData);
+		for (const award of awards) {
+			write(`awards/${saved.month}/${award.id}`, {
+				...saved,
+				award: { ...award, places: award.places.filter(({ id }) => !isLeftOut(id)) },
+				fieldPage: fieldPages.get(award.id) ?? null,
+				months: winners.get(award.id)!
+			} satisfies AwardPageData);
+		}
+	}
+	write('awards', months.map(({ month }) => month));
+	return won;
+}
+
 /** One file per subcategory that has plugins, and the cards that lead to all of them */
 function writeSubcategories(
 	listed: Subcategory[],
@@ -344,7 +408,136 @@ function writeSubcategories(
 	);
 }
 
-function main() {
+/** Writes the pages of changes, a share of the plugins in each thread */
+async function writeChanges(
+	plugins: Array<{ id: string; name: string; author: string; history?: PluginHistory | null }>,
+	makerOf: Map<string, string>,
+	dataDate: string
+): Promise<Releases> {
+	// A plugin in two lists is written once, as in the last of them
+	const once = new Map(plugins.map((plugin) => [plugin.id, plugin]));
+	const withHistory = [...once.values()].flatMap(({ id, name, author, history }) =>
+		history ? [{ id, name, author, maker: makerOf.get(id), versions: history.versions }] : []
+	);
+	const written = await Promise.all(
+		split(withHistory).map((plugins) =>
+			inWorker<ChangesInput, Releases>('./changes-pages.ts', {
+				outputDir: OUTPUT_DIR,
+				dataDate,
+				plugins
+			})
+		)
+	);
+	return new Map(written.flatMap((releases) => [...releases]));
+}
+
+/** What every plugin's page leads on to, a share of the plugins in each thread */
+async function findNextPlugins(
+	subjects: Candidate[],
+	listed: Candidate[],
+	pairs: PluginPairs,
+	dataDate: string,
+	places: Map<string, Array<number | null>>
+): Promise<Map<string, NextPlugins>> {
+	const share = Math.ceil(subjects.length / THREADS);
+	const found = await Promise.all(
+		Array.from({ length: THREADS }, (_, i) =>
+			inWorker<NextPluginsInput, Map<string, NextPlugins>>('./next-plugins.ts', {
+				subjects,
+				listed,
+				pairs,
+				dataDate,
+				places,
+				from: i * share,
+				to: (i + 1) * share
+			})
+		)
+	);
+	return new Map(found.flatMap((some) => [...some]));
+}
+
+/** What the picture on /plugins needs to arrange its plugins in other ways than by arrival */
+function skyMore(
+	plugins: Omit<DirectoryPlugin, 'categoryName'>[],
+	dataDate: string,
+	repoOf: (id: string) => string | undefined,
+	starsOf: (id: string) => number | undefined
+): SkyMore {
+	const { categories } = JSON.parse(
+		fs.readFileSync(join(PLACEMENTS_DIR, 'categories.json'), 'utf-8')
+	) as { categories: Array<{ id: string; name: string }> };
+	const places = new Map(categories.map(({ id }, i) => [id, i]));
+	const end = Date.parse(dataDate) + 86_400_000;
+
+	// The maintenance data doesn't reach every plugin yet, but the makers' data also has stars
+	const accounts: Record<string, { repos?: Array<{ name: string; stars: number }> }> = JSON.parse(
+		fs.readFileSync(MAKERS_RAW_FILE, 'utf-8')
+	);
+	const stars = new Map<string, number>();
+	for (const [login, { repos }] of Object.entries(accounts))
+		for (const repo of repos ?? []) stars.set(`${login}/${repo.name}`.toLowerCase(), repo.stars);
+
+	const repos = plugins.map(({ id }) => repoOf(id)?.toLowerCase() ?? '');
+	const owners = repos.map((repo) => repo.split('/')[0]);
+	const owned = new Map<string, number>();
+	for (const owner of owners) owned.set(owner, (owned.get(owner) ?? 0) + 1);
+	const several = [...owned].flatMap(([owner, count]) => (owner && count > 1 ? [owner] : []));
+	const makers = new Map(several.map((owner, i) => [owner, i + 1]));
+
+	return {
+		dataDate,
+		categories: categories.map(({ id, name }) => ({ id, name })),
+		category: plugins.map(({ id, category }) => {
+			const place = places.get(category);
+			if (place === undefined) throw new Error(`${id} is in the unknown category ${category}`);
+			return place;
+		}),
+		updated: plugins.map(({ lastUpdated, birthdate }) =>
+			Math.max(0, Math.round((end - (lastUpdated ?? Date.parse(birthdate!))) / 3_600_000))
+		),
+		stars: plugins.map(({ id }, i) => starsOf(id) ?? stars.get(repos[i]) ?? null),
+		versions: plugins.map(({ id }) => {
+			const path = join(RELEASE_NOTES_DIR, `${id}.json`);
+			if (!fs.existsSync(path)) return null;
+			const { releases }: Partial<ReleaseNotesFile> = JSON.parse(fs.readFileSync(path, 'utf-8'));
+			return releases?.length || null;
+		}),
+		maker: owners.map((owner) => makers.get(owner) ?? 0)
+	};
+}
+
+/** Each plugin once, in its main category, with the ones that have left Obsidian's list */
+function oncePerPlugin(
+	classifications: Record<string, PluginMetadata>,
+	histories: Map<string, PluginHistoryFile>,
+	departed: DepartedPluginsFile,
+	dates: string[]
+): GrowthPlugin[] {
+	// Plugins that left before they were sorted, or before the category they belong in was added
+	const sorted: Record<string, string> = JSON.parse(
+		fs.readFileSync(join(PLACEMENTS_DIR, 'departed.json'), 'utf-8')
+	);
+	const listed = [...histories].flatMap(([category, { plugins }]) =>
+		Object.entries(plugins).map(([id, history]) => ({
+			id,
+			name: classifications[id]?.name ?? id,
+			category,
+			points: decodeDownloads(dates, history),
+			listed: true
+		}))
+	);
+	const known = new Set(listed.map(({ id }) => id));
+	const gone = Object.entries(departed.plugins).flatMap(([id, plugin]) => {
+		const category = sorted[id] ?? plugin.category;
+		if (known.has(id) || !category) return [];
+		return [
+			{ id, name: plugin.name, category, points: decodeDownloads(dates, plugin.history), listed: false }
+		];
+	});
+	return [...listed, ...gone];
+}
+
+async function main() {
 	const metrics = readJson<{
 		categories: CategoryMetrics[];
 		lastUpdated: string;
@@ -396,6 +589,7 @@ function main() {
 		'categories',
 		'category-plugins',
 		'makers',
+		'themes',
 		'periods',
 		'explorer',
 		'replay',
@@ -450,6 +644,8 @@ function main() {
 		})
 		.filter(({ plugins }) => plugins.length);
 	const historyOf = (id: string) => histories.get(classifications[id].category)?.plugins[id];
+
+	const ids = Object.keys(classifications).filter((id) => classifications[id].category);
 
 	const trendPlugins = new Map<string, TrendPlugin>();
 	for (const { id, name } of categories.flatMap((category) => category.plugins)) {
@@ -597,8 +793,16 @@ function main() {
 		} satisfies CategoryPageData);
 	}
 
+	const { growth, weeks: growthWeeks } = buildCategoryGrowth(
+		dates,
+		allCategories,
+		oncePerPlugin(classifications, histories, departed, dates)
+	);
+	write('periods/category-growth', growthWeeks satisfies GrowthWeeks);
+
 	write('categories', {
 		typical,
+		growth,
 		categories: layOutTiles(
 			filled
 				.map(({ id, name, description, pluginCount, totalDownloads, plugins }) => {
@@ -721,31 +925,10 @@ function main() {
 		weeks: byArrival.map(({ id }) => weekOf(id)),
 		arrived: byArrival.map(({ birthdate }) => birthdate!)
 	} satisfies SkyPlugins);
-
-	const directoryData: DirectoryPageData = {
-		dataDate: dates.at(-1)!,
-		plugins: directory.plugins.map((plugin) => {
-			const weekly = trendPlugins.get(plugin.id)?.series.weekly ?? [];
-			return {
-				...plugin,
-				sky: skyPlaces.get(plugin.id),
-				week: weekOf(plugin.id),
-				weeks: packLine(Array.from({ length: LINE_WEEKS }, (_, i) => weekly.at(i - LINE_WEEKS) ?? null)),
-				categoryName: categoryNames.get(plugin.category) ?? plugin.category
-			};
-		}),
-		allCategories: [...new Set(directory.plugins.map((plugin) => plugin.category))]
-			.map((id) => ({ id, name: categoryNames.get(id) ?? id }))
-			.sort((a, b) => a.name.localeCompare(b.name)),
-		subcategories: Object.fromEntries(
-			allCategories.map(({ id }) => [
-				id,
-				countSubcategories(subcategories, id, directory.plugins)
-			])
-		)
-	};
-	write('directory', directoryData);
-	write('directory-opening', directoryPage(directoryData, OPENING_VIEW, sky));
+	write(
+		'sky-more',
+		skyMore(byArrival, dates.at(-1)!, (id) => classifications[id]?.repo, (id) => maintenance[id]?.stars)
+	);
 
 	const sameAge = compareAtSameAge([
 		...metrics.categories.flatMap((category) =>
@@ -762,48 +945,7 @@ function main() {
 		}))
 	]);
 
-	let changesPages = 0;
-	/** Writes the plugin's page of changes, and returns what its own page needs to link there */
-	const writeChanges = (
-		id: string,
-		{ name, author }: { name: string; author: string },
-		history: PluginHistory | null
-	): PluginPageData['releases'] => {
-		const path = join(RELEASE_NOTES_DIR, `${id}.json`);
-		if (!history || !fs.existsSync(path)) return undefined;
-		const file: ReleaseNotesFile = JSON.parse(fs.readFileSync(path, 'utf-8'));
-		const versions = joinVersions(file, history.versions);
-		const page = hasNotes(versions);
-		let headline: string | undefined;
-		if (page) {
-			const summaryPath = join(SUMMARIES_DIR, `${id}.json`);
-			const summary: ChangesSummary | undefined = fs.existsSync(summaryPath)
-				? JSON.parse(fs.readFileSync(summaryPath, 'utf-8'))
-				: undefined;
-			headline = summary?.headline;
-			write(`changes/${id}`, {
-				id,
-				name,
-				author,
-				repo: file.repo,
-				dataDate: dates.at(-1)!,
-				summary,
-				versions
-			} satisfies ChangesPageData);
-			changesPages++;
-		}
-		return {
-			repo: file.repo,
-			page,
-			missing: versions.filter(({ onGitHub }) => !onGitHub).map(({ version }) => version),
-			...releaseDates(file, history.versions),
-			headline
-		};
-	};
-
-
 	const fileTotals = new Map(files.map(({ id, downloads }) => [id, downloads.total]));
-	const ids = Object.keys(classifications).filter((id) => classifications[id].category);
 	const makers = buildMakers(
 		[
 			...ids
@@ -851,6 +993,48 @@ function main() {
 			makerOf.set(id, maker.login.toLowerCase());
 		}
 	}
+	/** Read by the pages that are built once per deploy */
+	write('maker-of', Object.fromEntries(makerOf));
+
+	// In threads of their own, while everything below is worked out here. They need to know the makers first.
+	const changesPages = writeChanges(
+		[
+			...ids.map((id) => ({ id, ...classifications[id], history: historyOf(id) })),
+			...Object.entries(uncategorized.plugins).map(([id, plugin]) => ({ id, ...plugin })),
+			...Object.entries(departed.plugins).map(([id, plugin]) => ({ id, ...plugin }))
+		],
+		makerOf,
+		dates.at(-1)!
+	);
+	// Awaited further down. Without this, a failure before then would stop the build without a message.
+	changesPages.catch(() => {});
+
+	const directoryData: DirectoryPageData = {
+		dataDate: dates.at(-1)!,
+		plugins: directory.plugins.map((plugin) => {
+			const weekly = trendPlugins.get(plugin.id)?.series.weekly ?? [];
+			return {
+				...plugin,
+				maker: makerOf.get(plugin.id),
+				sky: skyPlaces.get(plugin.id),
+				week: weekOf(plugin.id),
+				weeks: packLine(Array.from({ length: LINE_WEEKS }, (_, i) => weekly.at(i - LINE_WEEKS) ?? null)),
+				categoryName: categoryNames.get(plugin.category) ?? plugin.category
+			};
+		}),
+		allCategories: [...new Set(directory.plugins.map((plugin) => plugin.category))]
+			.map((id) => ({ id, name: categoryNames.get(id) ?? id }))
+			.sort((a, b) => a.name.localeCompare(b.name)),
+		subcategories: Object.fromEntries(
+			allCategories.map(({ id }) => [
+				id,
+				countSubcategories(subcategories, id, directory.plugins)
+			])
+		)
+	};
+	write('directory', directoryData);
+	write('directory-opening', directoryPage(directoryData, OPENING_VIEW, sky));
+
 	const activeMakers = makers.filter(({ week }) => week !== null);
 	write('makers', {
 		typical,
@@ -895,6 +1079,41 @@ function main() {
 		}))
 	);
 	write('maker-names', buildMakerNames(makers));
+	// Accounts whose plugins moved to another one: to its page, or else to the plugin's
+	const withPage = new Set(makers.map(({ login }) => login.toLowerCase()));
+	write(
+		'makers-moved',
+		Object.fromEntries(
+			Object.entries(readJson<MakersFile>('makers.json').moved ?? {}).map(([login, id]) => {
+				const maker = makerOf.get(id);
+				return [
+					login,
+					maker && withPage.has(maker)
+						? `/makers/${encodeURIComponent(maker)}`
+						: `/plugins/${encodeURIComponent(id)}`
+				];
+			})
+		)
+	);
+
+	const newestIn = (dir: string) => {
+		const files = fs.readdirSync(dir).filter((file) => file.endsWith('.json'));
+		return JSON.parse(fs.readFileSync(join(dir, files.sort().at(-1)!), 'utf-8'));
+	};
+	const makerLogins = new Set(makers.map(({ login }) => login.toLowerCase()));
+	const themeColors = JSON.parse(fs.readFileSync(THEME_COLORS_FILE, 'utf-8'));
+	const themes = prepareThemes(
+		newestIn(THEMES_DIR),
+		newestIn(THEME_COUNTS_DIR),
+		themeColors,
+		(login) => makerLogins.has(login)
+	);
+	write('themes', { ...themes, themes: themes.themes.slice(0, IN_CHART) });
+	write('all-themes', themes);
+	const photographed = JSON.parse(fs.readFileSync(THEME_PHOTOGRAPHS_FILE, 'utf-8'));
+	for (const page of prepareThemePages(themes, themeColors, photographed)) {
+		write(`themes/${page.theme.id}`, page);
+	}
 
 	const named = (plugins: Record<string, { name: string }>) =>
 		Object.entries(plugins).map(([id, { name }]) => ({ id, name }));
@@ -950,6 +1169,13 @@ function main() {
 	const candidates = new Map(listed.map((plugin) => [plugin.id, plugin]));
 	const places = weeklyPlaces(listed);
 	write('category-leaders', categoryLeaders(listed, places));
+	const awards = writeAwards(
+		(id) => blockedPlugins.has(id),
+		new Map([
+			...subcategories.map((one) => [one.id, `/categories/${one.category}/${one.id}`] as const),
+			...categories.map(({ id }) => [id, `/categories/${id}`] as const)
+		])
+	);
 	for (const maker of makers) {
 		const login = maker.login.toLowerCase();
 		const [own, ...others] = maker.plugins
@@ -961,7 +1187,15 @@ function main() {
 		const compare = others.length
 			? { own, others, category: category && { id: category, name: categoryNames.get(category) ?? category } }
 			: undefined;
-		write(`makers/${login}`, { ...maker, profile: profiles[login], compare });
+		const won = maker.plugins
+			.flatMap(({ id, name }) => (awards.get(id) ?? []).map((award) => ({ ...award, plugin: name })))
+			.sort((a, b) => b.month.localeCompare(a.month) || b.plugins - a.plugins);
+		write(`makers/${login}`, {
+			...maker,
+			profile: profiles[login],
+			compare,
+			awards: won.length ? won : undefined
+		});
 	}
 	const longPlaces = (range: 'month' | 'all') =>
 		placesOverTime(new Map(listed.map(({ id, long }) => [id, long?.[range] ?? []])));
@@ -975,7 +1209,7 @@ function main() {
 			}
 		);
 	};
-	const nextPlugins = prepareNextPlugins(
+	const foundNext = findNextPlugins(
 		[
 			...listed,
 			...Object.entries(departed.plugins)
@@ -987,102 +1221,7 @@ function main() {
 		dates.at(-1)!,
 		places
 	);
-	for (const { login, name, plugins, departed: gone } of makers) {
-		const known = plugins.flatMap(({ id }) => candidates.get(id) ?? []);
-		for (const { id } of [...plugins, ...gone]) {
-			const next = nextPlugins.get(id);
-			const byMaker = sameMaker(id, known);
-			if (next && byMaker) {
-				next.maker = {
-					login,
-					name,
-					count: plugins.length,
-					plugins: byMaker.plugins,
-					tiles: byMaker.tiles && layOutTiles(byMaker.tiles, 'flat')
-				};
-			}
-		}
-	}
-
-	for (const twoByTwo of twoByTwos.values()) {
-		for (const { id, stands } of twoByTwo.plugins) {
-			const next = nextPlugins.get(id);
-			if (!next) continue;
-			// A plugin in two charts shows the one of its own category
-			if (next.twoByTwo && twoByTwo.category !== classifications[id].category) continue;
-			next.twoByTwo = { ...chartOnly(twoByTwo), stands };
-		}
-	}
-
-	for (const id of ids) {
-		const metadata = classifications[id];
-		write(`plugins/${id}`, {
-			writeUp: writeUpOf(id, metadata.repo),
-			metadata,
-			categoryName: categoryNames.get(metadata.category),
-			alsoIn: (metadata.alsoIn ?? []).map((id) => ({
-				id,
-				name: categoryNames.get(id) ?? id
-			})),
-			subcategories: (metadata.subcategories ?? []).flatMap((id) => {
-				const one = subcategoryById.get(id);
-				return one ? [{ id, name: one.name, category: one.category }] : [];
-			}),
-			dailyDownloads: dailyDownloads.get(id) ?? 0,
-			categoryWeek: categoryWeeks.get(id),
-			totalRank: totalRanks.get(id),
-			sameAge: sameAge.get(id),
-			history: histories.get(metadata.category)?.plugins[id] ?? null,
-			maintenance: maintenance[id],
-			releases: writeChanges(id, metadata, histories.get(metadata.category)?.plugins[id] ?? null),
-			maker: makerOf.get(id),
-			next: nextPlugins.get(id),
-			tracks: tracksOf(id)
-		} satisfies PluginPageData);
-	}
-
-	const writeRecord = (
-		id: string,
-		plugin: PluginRecord & { firstListed: string },
-		dailyDownloads: number,
-		extra: Pick<PluginPageData, 'departure' | 'maintenance'>
-	) => {
-		const { name, author, description, repo, category, tags, totalDownloads, history } = plugin;
-		write(`plugins/${id}`, {
-			metadata: {
-				name,
-				author,
-				description,
-				category: category ?? '',
-				tags,
-				repo,
-				birthdate: plugin.firstListed,
-				dailyDownloads,
-				totalDownloads: totalDownloads ?? 0
-			},
-			categoryName: category && categoryNames.get(category),
-			dailyDownloads,
-			totalRank: totalRanks.get(id),
-			sameAge: sameAge.get(id),
-			history,
-			releases: writeChanges(id, plugin, history),
-			maker: makerOf.get(id),
-			next: nextPlugins.get(id),
-			tracks: tracksOf(id),
-			...extra
-		} satisfies PluginPageData);
-	};
-	for (const [id, plugin] of Object.entries(uncategorized.plugins)) {
-		const newToday = plugin.history.counts.at(-1) ?? 0;
-		writeRecord(id, plugin, newToday, { maintenance: maintenance[id] });
-	}
-	for (const [id, plugin] of Object.entries(departed.plugins)) {
-		const { firstListed, lastListed, missingSince, reason, issue, note, successor } = plugin;
-		const { listDate } = departed;
-		writeRecord(id, plugin, 0, {
-			departure: { firstListed, lastListed, missingSince, reason, issue, note, successor, listDate }
-		});
-	}
+	foundNext.catch(() => {}); // Awaited last, as with the pages of changes
 
 	const dataDate = dates.at(-1)!;
 	const weekStart = toDate(toDay(dataDate) - 6);
@@ -1097,6 +1236,7 @@ function main() {
 				id,
 				name,
 				author,
+				maker: makerOf.get(id),
 				description,
 				category: category
 					? { id: category, name: categoryNames.get(category) ?? category }
@@ -1297,6 +1437,7 @@ function main() {
 			id,
 			name: plugin.name,
 			author: plugin.author,
+			maker: makerOf.get(id),
 			...(series ? weekAndChange(series) : { week: null, change: null }),
 			...versions,
 			since: series && series.start > comparableFrom ? series.start : undefined,
@@ -1320,6 +1461,7 @@ function main() {
 				id,
 				name,
 				author,
+				maker: makerOf.get(id),
 				week: null,
 				change: null,
 				lastListed
@@ -1333,12 +1475,154 @@ function main() {
 	} satisfies FollowingData);
 	write('plugin-names', pluginNames);
 
+	// The plugins' own pages come last, because they wait for the threads
+	const [releases, nextPlugins] = await Promise.all([changesPages, foundNext]);
+	for (const { login, name, plugins, departed: gone } of makers) {
+		const known = plugins.flatMap(({ id }) => candidates.get(id) ?? []);
+		for (const { id } of [...plugins, ...gone]) {
+			const next = nextPlugins.get(id);
+			const byMaker = sameMaker(id, known);
+			if (next && byMaker) {
+				next.maker = {
+					login,
+					name,
+					count: plugins.length,
+					plugins: byMaker.plugins,
+					tiles: byMaker.tiles && layOutTiles(byMaker.tiles, 'flat')
+				};
+			}
+		}
+	}
+
+	for (const twoByTwo of twoByTwos.values()) {
+		for (const { id, stands } of twoByTwo.plugins) {
+			const next = nextPlugins.get(id);
+			if (!next) continue;
+			// A plugin in two charts shows the one of its own category
+			if (next.twoByTwo && twoByTwo.category !== classifications[id].category) continue;
+			next.twoByTwo = { ...chartOnly(twoByTwo), stands };
+		}
+	}
+
+	const said = linesByPlugin(
+		JSON.parse(fs.readFileSync(VISITOR_LINES_FILE, 'utf8')),
+		classifications
+	);
+	const relayJobs = classifications[RELAY]?.subcategories ?? [];
+	for (const id of ids) {
+		const metadata = classifications[id];
+		write(`plugins/${id}`, {
+			awards: awards.get(id),
+			said: said.get(id),
+			besideRelay:
+				(!/^no-instructions\//i.test(metadata.repo ?? '') &&
+					metadata.subcategories?.some((job) => relayJobs.includes(job))) ||
+				undefined,
+			writeUp: writeUpOf(id, metadata.repo),
+			metadata,
+			categoryName: categoryNames.get(metadata.category),
+			alsoIn: (metadata.alsoIn ?? []).map((id) => ({
+				id,
+				name: categoryNames.get(id) ?? id
+			})),
+			subcategories: (metadata.subcategories ?? []).flatMap((id) => {
+				const one = subcategoryById.get(id);
+				return one ? [{ id, name: one.name, category: one.category }] : [];
+			}),
+			dailyDownloads: dailyDownloads.get(id) ?? 0,
+			categoryWeek: categoryWeeks.get(id),
+			totalRank: totalRanks.get(id),
+			sameAge: sameAge.get(id),
+			history: histories.get(metadata.category)?.plugins[id] ?? null,
+			maintenance: maintenance[id],
+			releases: releases.get(id),
+			maker: makerOf.get(id),
+			next: nextPlugins.get(id),
+			tracks: tracksOf(id)
+		} satisfies PluginPageData);
+	}
+
+	const writeRecord = (
+		id: string,
+		plugin: PluginRecord & { firstListed: string },
+		dailyDownloads: number,
+		extra: Pick<PluginPageData, 'departure' | 'maintenance'>
+	) => {
+		const { name, author, description, repo, category, tags, totalDownloads, history } = plugin;
+		write(`plugins/${id}`, {
+			awards: awards.get(id),
+			metadata: {
+				name,
+				author,
+				description,
+				category: category ?? '',
+				tags,
+				repo,
+				birthdate: plugin.firstListed,
+				dailyDownloads,
+				totalDownloads: totalDownloads ?? 0
+			},
+			categoryName: category && categoryNames.get(category),
+			dailyDownloads,
+			totalRank: totalRanks.get(id),
+			sameAge: sameAge.get(id),
+			history,
+			releases: releases.get(id),
+			maker: makerOf.get(id),
+			next: nextPlugins.get(id),
+			tracks: tracksOf(id),
+			...extra
+		} satisfies PluginPageData);
+	};
+	for (const [id, plugin] of Object.entries(uncategorized.plugins)) {
+		const newToday = plugin.history.counts.at(-1) ?? 0;
+		writeRecord(id, plugin, newToday, { maintenance: maintenance[id] });
+	}
+	for (const [id, plugin] of Object.entries(departed.plugins)) {
+		const { firstListed, lastListed, missingSince, reason, issue, note, successor } = plugin;
+		const { listDate } = departed;
+		writeRecord(id, plugin, 0, {
+			departure: { firstListed, lastListed, missingSince, reason, issue, note, successor, listDate }
+		});
+	}
+
+	const made = <T>(path: string): T => readJson(`page-data/${path}.json`);
+	const months = made<string[]>('awards');
+	write(
+		'answer-numbers',
+		buildAnswerNumbers({
+			categories: made('categories'),
+			growthWeeks,
+			categoryPeriods: made('periods/categories'),
+			movers: made('periods/movers'),
+			leaders: made('leaders'),
+			subcategories: subcategories
+				.filter(({ id }) => fs.existsSync(join(OUTPUT_DIR, 'subcategories', `${id}.json`)))
+				.map(({ id }) => made(`subcategories/${id}`)),
+			explorers: [ALL, ...allCategories.map(({ id }) => id)]
+				.filter((id) => fs.existsSync(join(OUTPUT_DIR, 'explorer', `${id}.json`)))
+				.map((id) => made(`explorer/${id}`)),
+			thisWeek: made('this-week'),
+			leftThisWeek: readJson<{ left: number }>('this-week.json').left,
+			newcomers: made('new'),
+			updates: made('updates'),
+			departed,
+			makers: made('makers'),
+			themes,
+			boom: made('boom'),
+			awards: months.length ? made(`awards/${months[0]}`) : undefined,
+			pluginCounts: readJson<{ history: Array<{ date: string; count: number }> }>(
+				'ecosystem-growth.json'
+			).history
+		})
+	);
+
 	console.log(
-		`Page data generated: ${ids.length} plugins, ${Object.keys(departed.plugins).length} departed, ${categories.length} categories, ${changesPages} with release notes, data through ${dates.at(-1)}`
+		`Page data generated: ${ids.length} plugins, ${Object.keys(departed.plugins).length} departed, ${categories.length} categories, ${[...releases.values()].filter(({ page }) => page).length} with release notes, data through ${dates.at(-1)}`
 	);
 }
 
-main();
+await main();
 
 /** Downloads since the first count, day by day */
 function countsByDay(points: DownloadPoint[]): Array<number | null> {

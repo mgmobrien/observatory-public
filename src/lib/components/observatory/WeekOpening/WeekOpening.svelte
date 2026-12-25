@@ -182,11 +182,11 @@
 		<time datetime={week.start}>{monthDay(week.start)}</time> to
 		<time datetime={week.end}>{monthDay(week.end)}</time>. Downloads include updates.
 	</p>
-	<div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+	<div class="mt-5 grid gap-x-10 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
 		{#each lists as { title, href, more, rows } (title)}
-			<div class="pane flex min-w-0 flex-col p-4">
-				<h3 class="px-2 text-lg font-semibold">{title}</h3>
-				<ul class="mt-2 flex-1">
+			<div class="flex min-w-0 flex-col border-t pt-4">
+				<h3 class="text-lg font-semibold">{title}</h3>
+				<ul class="-mx-2 mt-2 flex-1">
 					{#each rows as row (row.id)}
 						<li
 							class="relative flex items-baseline justify-between gap-3 rounded-md px-2 py-2 transition-colors hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
@@ -202,7 +202,7 @@
 						</li>
 					{/each}
 				</ul>
-				<a class="link-button mt-3 justify-center text-center" {href}>{more}</a>
+				<a class="link-button mt-3 self-start" {href}>{more}</a>
 			</div>
 		{/each}
 	</div>

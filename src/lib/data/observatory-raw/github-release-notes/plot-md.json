@@ -1,0 +1,113 @@
+{
+ "repo": "bloomy-yuki/plot-md",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797460250000,
+ "releases": [
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-12-16T22:30:50Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Code cleanup: removed two unnecessary type assertions flagged by the linter.\n\nEvery plot looks and behaves the same as in 1.5.0."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-12-16T22:06:51Z",
+   "prerelease": false,
+   "notes": "## New: random numbers\n\n```plot\nseed: 162\nrange: [-12, 12, -8, 8]\naspect: equal\nN = 0 [slider: 0..300, step: 1, play, duration: 15s]\nX(n) = X(n - 1) + cos(2pi noise(n)), X(0) = 0\nY(n) = Y(n - 1) + sin(2pi noise(n)), Y(0) = 0\nseq((X(n), Y(n)), n: 0..N) [blue]\n(X(N), Y(N)) [red]\n```\n\n- **`random()`, `random(min, max)`, `randomInt(min, max)` and `randn(mean, sd)`** give a new number at every call: once per frame in a parameter (`a = random()`), at every point of a curve or heatmap (`y = sin(x) + 0.1 randn()`), and for each object of a `seq` and each term of a `sum`. An animation gets new numbers at every tick.\n- **Repeatable frames:** the numbers of a frame come from the block's seed and the slider values, so going back to a slider position shows the same frame. The sharp frame after a slider stops, theme changes, and saved GIFs and videos show the same numbers as the note.\n- **`noise(k)` and `gnoise(k)`** (uniform and standard normal) are fixed numbers for their arguments. A random walk built from them keeps its earlier steps while it grows, one dot per tick (above). Coin flips: `S(n) = S(n - 1) + (noise(n) < 0.5 ? -1 : 1), S(0) = 0`.\n- **`seed: 42`** fixes a block's random numbers, so it looks the same every time the note is opened. Without it, the block gets new numbers each time its note is opened.\n- Random numbers are computed natively in heatmaps and curves. Curves of `random`, `randomInt` or `randn` get no discontinuity marks.\n\nSee section 10 of [`doc.md`](https://github.com/Bloomy-Yuki/plot-md/blob/main/doc.md#10-random-numbers) for details.\n\n## Changes\n\n- `random` and `randomInt` take mathjs' number arguments as before, but now use the block's seed. Matrix forms like `random([2, 2])` give an error.\n\nEvery plot without random numbers looks the same as in 1.4.2."
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2026-12-14T00:01:48Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Piecewise inside a sum:** `sum({x < 0: k, 1}, k: 1..n)` gave no value where a piece used the index `k`. Pieces now see the index of the sum around them; sums inside the braces keep their own index.\n- **Sums in definitions:** `s(n) = sum(k^2, k: 1..n)` and `prod(...)` in a recursive definition or sequence were rejected with \"Undefined symbol __sum\". They work again, as the documentation says.\n\n## Faster\n\n- **Heatmaps and curves that pass through complex numbers** at some points, such as definitions with complex values (`q(n) = sqrt(1 - n)` used in `abs(sum(...))^2`) or piecewise parts with complex values, are now computed natively at those points instead of with mathjs: about 6 times faster for such heatmaps, with exactly the same values.\n\nEvery other plot looks the same as in 1.4.1."
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2026-12-11T14:51:09Z",
+   "prerelease": false,
+   "notes": "## Faster\n\n- **Complex plots** compute complex arithmetic with less overhead: 8 to 24% faster, with exactly the same images.\n- **Animations:** parts of a formula that depend only on sliders, like `fade(abs(s - 1))` in the orbital animation, are computed once per frame instead of at every pixel. That frame of the README animation now takes about a third less time.\n\nEvery plot looks the same as in 1.4.0."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-12-11T14:05:45Z",
+   "prerelease": false,
+   "notes": "## New: sums, sequences of objects, and recursive definitions\n\n```plot\nrange: [-2.2, 0.8, -1.2, 1.2]\naspect: equal\nesc(n, a, b, u, v) = n == 0 or u^2 + v^2 > 4 ? n : esc(n - 1, a, b, u^2 - v^2 + a, 2 u v + b)\nheatmap(100 - esc(100, x, y, 0, 0)) [magma]\n```\n\n- **`sum(term, k: a..b)` and `prod(...)`** in any formula: curves, heatmaps, complex plots, derivatives and Taylor polynomials. Up to 100000 terms, computed natively.\n- **`seq(object, n: a..b)`** draws any line once for each n: points, curves, text, tangents, or another `seq`. All objects share one color and one legend entry, and `\\val{n}` in a label shows each object's n.\n- **Recursive definitions:** `a(n) = a(n - 1) + a(n - 2), a(0) = 0, a(1) = 1`. Starting values can follow the formula or stand on their own lines, a condition can replace them, and `u(n + 1) = …`, several parameters, and definitions calling each other all work. Show them with `seq((n, a(n)), n: 0..20)`, `a(floor(x))`, or `\\val{a(30)}`.\n- **Loops:** a definition that calls itself only as its last step (like `esc` above) runs as a loop of up to 100000 steps. That is fast enough for the Mandelbrot set (about half a second), Julia sets with a slider, and deep zooms with 1000 steps.\n- **Complex arguments:** `m(n, c) = n == 0 ? 0 : m(n - 1, c)^2 + c` with `w = m(8, z)`, or `heatmap(100 - esc(100, x + i y, 0))` with the complex form of `esc`.\n\n## Faster\n\n- Complex plots with conditions and comparisons (`abs(z) < 1 ? z : 1/z`) are now computed natively, with the same values as before.\n\n## Changes\n\n- `\\val` shows values from 10^15 on with 4 significant digits (`2.88e+18`) instead of digits a computer can't hold exactly."
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2",
+   "publishedAt": "2026-12-10T22:12:49Z",
+   "prerelease": false,
+   "notes": "## New: text on the plot and live values\n\n```plot\nrange: [-3, 3, -1, 5]\na = 1.5 [slider: 0..3, play]\ntitle: Parabola with $a = \\val{a, 2}$\na x^2 [\"$y = \\val{a} x^2$\", at: (1, a), right]\ntext(0, 4, \"at $x = 1$: $y = \\val{a, 1}$\") [above]\n```\n\n- **`text(x, y, \"...\")`** writes text at a point, without a dot. It may contain `$...$` math and take a color, and the position may use sliders, so text can move with an animation.\n- **Sides:** the text is centered on its point; `above`, `below`, `left` and `right` put it on that side. Combine two, as in `[above, right]`.\n- **`at: (x, y)`** puts the label of any line at a point, with the same sides. `at: 2` still places a function's label on the curve at x = 2.\n- **`\\val{formula}`** shows the value of a formula in labels, text lines, `title:`, `xlabel:` and `ylabel:`, and updates while sliders move. The formula may use sliders, parameters, lets and your functions.\n- **`\\val{formula, 2}`** always shows 2 decimals, so the text keeps its width during an animation.\n\nText lines have no legend entry, and automatic labels avoid them. A text whose point is outside the plot is hidden. Formulas that can't be evaluated (for example ones using `x`) give a red error line.\n\n## Fixes\n\n- Colors like `rgb(255, 0, 0)` in `[...]` were split at their commas and didn't work; they do now."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2026-12-10T21:11:38Z",
+   "prerelease": false,
+   "notes": "## New: plot resolution\n\nAdd `resolution:` to a block to make its images sharper or faster:\n\n```plot\nresolution: high\nrange: [-3, 3, -2, 2]\nheatmap(sin(3x) cos(3y)) [magma]\n```\n\n| Value | Pixels per graph unit | Heatmap image width |\n| :--- | :--- | :--- |\n| `low` | 0.25 | 230 px |\n| `medium` | 0.5 (default) | 460 px |\n| `high` | 1 | 920 px |\n| `max` | 2 | 1840 px |\n\n- Any number from 0.1 to 2 works too; `auto` uses the setting.\n- It applies to heatmaps, shaded regions and complex plots f(z), and sets the detail of implicit curves and contours.\n- Use `high` or `max` for sharp **Copy PNG** images and saved animations. Higher is slower: `max` computes 16 times as many pixels as `medium`.\n\n**Settings**\n- **Complex plot resolution** is now **Image resolution**. It applies to all images and goes up to 2; your saved value is kept.\n- New toggle **Lower resolution while moving** (on by default): turn it off to draw at full resolution even while a slider moves.\n\n## Smoother animations of large or expensive plots\n\n- While a slider moves, the image resolution now follows how long the images take (a quarter to a half of full resolution). Tall plots, such as `aspect: equal` with a window taller than wide, move as smoothly as small ones.\n- Real plots whose formula goes through complex numbers, like `heatmap(abs(zeta(x + y i)))`, use the fast complex evaluator instead of mathjs (2× faster).\n- `zeta` is 2.8× faster.\n\nExample: a `zeta` heatmap with `aspect: equal` went from 302 ms to 27 ms per moving frame, and from 1.1 s to about 0.25 s for the sharp frame."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-12-10T15:06:48Z",
+   "prerelease": false,
+   "notes": "## Faster plots and animation\n\n| Plot (ms per frame) | 1.2.0 | 1.3.0 | while a slider moves |\n| :--- | ---: | ---: | ---: |\n| Hydrogen orbital animation (README) | 2840 | 175 | 48 |\n| Domain coloring with a slider | 359 | 116 | 30 |\n| Heatmap of a user function `g(x) + g(y)` | 106 | 31 | 11 |\n| Curves with poles, jumps and `f'` | 113 | 27 | 23 |\n| Piecewise heatmap | 92 | 21 | 7 |\n\n- Comparisons, `cond ? a : b`, `laguerre`, `legendre`, `hermite`, `gamma`, `erf`, `zeta`, `beta`, your own `f(x)`, piecewise parts and `f'` are now evaluated natively instead of by mathjs, with the same values.\n- A subexpression that occurs several times (as after `let`) is computed once per point.\n- Complex formulas f(z) have their own fast evaluator for domain colorings and conformal grids; `erf(z)` is about 3× faster.\n- **Smooth animation:** when a plot takes longer than about 45 ms to draw, heatmaps, regions and domain colorings are drawn at half resolution while a slider moves or plays, and at full quality a moment after it stops. Saved GIFs and videos always use full quality.\n\n## New\n\n- `pi (x - 1)`, `a (x + 1)` and `x (x - 1)` are products (mathjs used to read them as calls and fail).\n- Conditionals in lines and definitions: `x > 0 ? x : -x`, `f(x) = x < 1 ? 1 : x f(x - 1)`.\n- `range:` takes expressions: `range: [-2pi, 2pi, -1, 1]`, with clear messages for invalid ranges.\n\n## Fixes\n\n- Scientific notation: `2.5e-3` was computed as 2.5·e − 3, and `1e5` failed.\n- `contour(...)` of a nearly constant field froze Obsidian.\n- One broken parameter line hid every slider of its block.\n- Closed notes stayed in memory, with their images, until the next theme change.\n- `abs(sqrt(x))` and similar were blank for negative x.\n- `let` parameters captured variables of earlier lets (`let g(x) = rho x` changed the `x` inside `rho`).\n- Taylor polynomials of `gamma` near its poles, derivatives of `x^65` and higher at x ≤ 0, `roots(max(0, x))` marking hundreds of points, the slider readout showing 0.25 as \"0.3\", unlabelled log axes inside one decade, tick labels like 0.6000000000000001, `a = 2x` taken as a parameter, commas inside slider bounds, ODE curves ending one step short, and a few loops that could hang on extreme axis ranges.\n\nSee [examples.md](https://github.com/Bloomy-Yuki/plot-md/blob/main/examples.md) #41 and #42 for the new syntax and an interference animation."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-12-10T12:28:28Z",
+   "prerelease": false,
+   "notes": "## New: `let` definitions\n\nName a formula or a helper function without drawing it:\n\n```plot\nk = 2 [slider: 1..5]\nlet r2 = x^2 + y^2\nlet bump(u, w) = exp(-u / w^2)\nheatmap(bump(r2, 1) cos(k sqrt(r2)))\n```\n\n- `let name = formula`: every later use of `name` means `(formula)`. It may use `x`, `y`, `t`, `z`, parameters, sliders and earlier lets.\n- `let name(a, b, ...) = formula`: helper functions with any parameter names and any number of arguments.\n- Lines keep their meaning (`y = rho` is a curve, `heatmap(rho)` a heatmap) and plain formulas keep the fast evaluation. `a rho` and `2rho` are products, `sin rho` is `sin(rho)`.\n- Clear errors for built-in or reserved names, duplicates, self-reference and wrong argument counts. Labels and legends show the line as written.\n- Lets are not expanded inside `[...]` modifiers or option lines (`title:`, `xlabel:`, …); let functions have no derivative `f'`.\n\nSee [Definitions with let](https://github.com/Bloomy-Yuki/plot-md/blob/main/doc.md#definitions-with-let) in the reference.\n\n## README\n\nAn animated header: hydrogen orbitals crossfading, made with Plot MD and written with `let`."
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2026-12-10T10:17:17Z",
+   "prerelease": false,
+   "notes": "Fixes from the plugin review. No new features.\n\n- Requires Obsidian 1.5.7 or newer (was 1.4.0): saving animations into your attachment folder uses an API from 1.5.7.\n- No deprecated APIs: the export progress notice no longer uses `noticeEl`, and video encoding uses `new Quality(\"high\")` instead of `QUALITY_HIGH`.\n- Code cleanups flagged by the review (error objects, type checks, cross-window `instanceOf`)."
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2026-12-10T09:31:24Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Save slider animations as GIF or video.** Sliders with `play` get a ⤓ button next to ▶. It renders one loop of the sweep and saves it in the note's attachment folder:\n  - **GIF**: 20 fps, 1000 px wide, looping. Gradients get a fine grain instead of color bands. Files stay small: only the changed area of each frame is stored, and repeated frames (stepped sliders) are merged.\n  - **Video**: 30 fps at 2× resolution. MP4 (H.264) where the system can encode it, otherwise WebM (VP9). Sharper and much smaller than a GIF.\n  - A notice shows the progress; click it to cancel.\n- **Heatmap colors.** Modifiers on `heatmap(...)` lines:\n  - colormaps `viridis` (default), `plasma`, `magma`, `inferno`, `cividis`, `turbo`, `coolwarm`, `grayscale`, or your own: `colors: blue..white..red`\n  - `reverse` flips the colormap\n  - `range: -1..1` fixes the color scale (ends may use slider parameters, or `auto`); `range: full` uses min–max instead of the 2nd–98th percentile\n  - new setting: default heatmap colormap\n  - example: `heatmap(sin(k x y)) [coolwarm, range: -1..1]`\n\n## Faster\n\n- Heatmaps, regions, contours and implicit curves evaluate plain formulas natively instead of through mathjs: about 15× faster per pixel, so slider animations of heatmaps play smoothly. Other formulas still use mathjs, with the same results."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "Plot MD 1.1.3",
+   "publishedAt": "2026-12-08T22:42:38Z",
+   "prerelease": false,
+   "notes": "- Fixed: moving a slider didn't redraw a complex function f(z). The domain-coloring image was cached without the slider values, so the first image was reused."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "Plot MD 1.1.2",
+   "publishedAt": "2026-12-08T21:44:56Z",
+   "prerelease": false,
+   "notes": "Fixes from the community directory's CSS lint. No visible change.\n\n- Math labels are styled through a Plot MD class instead of the `mjx-container` tag.\n- Removed the last `!important` from styles.css."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "Plot MD 1.1.1",
+   "publishedAt": "2026-12-08T21:35:33Z",
+   "prerelease": false,
+   "notes": "Fixes from the community directory's automated review. No change to how plots look.\n\n- Settings now use Obsidian's declarative settings API, so they show up in the settings search on Obsidian 1.13 and later. Older versions get the same settings as before.\n- The \"Complex plot resolution\" slider no longer uses the deprecated dynamic tooltip; Obsidian shows the value next to the slider.\n- Elements are created with Obsidian's `createEl` helpers.\n- Removed unnecessary type assertions and unsafe `any` returns.\n- Implicit multiplication (`2x`) no longer uses a regex lookbehind, which iOS before 16.4 doesn't support."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "Plot MD 1.1.0",
+   "publishedAt": "2026-12-08T21:18:55Z",
+   "prerelease": false,
+   "notes": "First release of Plot MD, a fork of [QuickPlot](https://github.com/pensaci/obsidian-quickplot) by pensaci.\n\nNew compared with QuickPlot 1.0.2:\n\n- Complex functions as domain colorings (`bands`, `plain`, `phase`), with a fast Riemann zeta\n- Differential equations, slope fields, phase portraits and vector fields\n- Implicit curves and inequality regions\n- Calculus: exact derivatives, tangents, Taylor polynomials, Riemann sums, integrals\n- Roots, extrema, inflection points and intersections\n- Piecewise functions, with jumps, holes and poles marked automatically\n- Contour lines, heatmaps and conformal grids\n- Sliders with play, duration and bounce\n- Polar curves, log axes, pi ticks, equal aspect, hidden axes and grid\n- LaTeX in labels and titles\n- Special functions: gamma, zeta, erf, beta, laguerre, legendre, hermite\n- Copy as SVG or PNG\n\nInstall with BRAT (`Bloomy-Yuki/plot-md`), or put `main.js`, `manifest.json` and `styles.css` in `<vault>/.obsidian/plugins/plot-md/`. If QuickPlot is installed too, disable it or change Plot MD's code block keyword, since both use `plot` blocks."
+  }
+ ]
+}

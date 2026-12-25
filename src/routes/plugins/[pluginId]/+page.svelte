@@ -22,11 +22,13 @@
 	import PluginMedia from '$lib/components/observatory/PluginMedia/PluginMedia.svelte';
 	import type { MediaItem } from '$lib/plugin-media';
 
+	import PluginAwards from '$lib/components/observatory/Awards/PluginAwards.svelte';
 	import ComparePlugins from '$lib/components/observatory/NextPlugins/ComparePlugins.svelte';
 	import SimilarPlugins from '$lib/components/observatory/NextPlugins/SimilarPlugins.svelte';
 	import WhereNext from '$lib/components/observatory/NextPlugins/WhereNext.svelte';
 	import type { CategoryLeaders, NextPlugins } from '$lib/next-plugins';
-	import { usesOfPlugin } from '$lib/loadouts/people';
+	import WhoUsesIt from '$lib/components/observatory/WhoUsesIt/WhoUsesIt.svelte';
+	import type { WhoUsesIt as Who } from '$lib/who-uses-it';
 
 	interface PluginMetadata {
 		name: string;
@@ -53,10 +55,14 @@
 		releases?: Omit<NonNullable<PluginPageData['releases']>, 'published' | 'early'>;
 		opening: Opening;
 		next?: NextPlugins;
+		awards?: PluginPageData['awards'];
 		/** Of the plugin's main category */
 		leaders?: Pick<CategoryLeaders, 'plugins' | 'totals'>;
 		dataDate: string;
-		writeUp?: WriteUp;
+		/** Without what people said, which is in `who` */
+		writeUp?: Omit<WriteUp, 'voices'>;
+		who: Who | null;
+		besideRelay?: boolean;
 		/** Pictures and videos of it in use. Empty for most plugins. */
 		media: MediaItem[];
 		metadata: PluginMetadata;
@@ -66,7 +72,7 @@
 
 	export let data: PageData;
 	// Reactive, because this page stays mounted when a link leads to another plugin
-	$: ({ chart, versions, versionLine, releases, opening, writeUp, media, next, leaders, dataDate, metadata, maintenance, departure } = data);
+	$: ({ chart, versions, versionLine, releases, opening, writeUp, who, media, next, awards, leaders, dataDate, metadata, maintenance, departure } = data);
 	$: showVersions = drawsVersions(versionLine);
 	$: notesUrl = (version: string) =>
 		versionUrl(metadata.id, version, releases, departure ? undefined : metadata.repo);
@@ -90,7 +96,13 @@
 		keywords: metadata.tags?.join(', '),
 		applicationSubCategory: 'Obsidian plugin',
 		url: `https://observatory.md/plugins/${metadata.id}`,
-		downloadCount: metadata.totalDownloads || undefined,
+		interactionStatistic: metadata.totalDownloads
+			? {
+					'@type': 'InteractionCounter',
+					interactionType: 'https://schema.org/DownloadAction',
+					userInteractionCount: metadata.totalDownloads
+				}
+			: undefined,
 		offers: {
 			'@type': 'Offer',
 			price: '0',
@@ -102,9 +114,13 @@
 	$: title = `${metadata.name}: Obsidian plugin${byline} | Observatory`;
 	$: departureStatus = departure && describeDeparture(departure, departure.listDate).status;
 	$: downloadsKnown = !departure || metadata.totalDownloads > 0;
-	$: summary = `${metadata.name} ${departureStatus ? `${departureStatus}. It is` : 'is'} an Obsidian plugin${byline}${downloadsKnown ? ` with ${metadata.totalDownloads.toLocaleString('en-US')} downloads` : ''}. See its download history, versions and trends. ${metadata.description}`;
-
-	$: peopleUsing = usesOfPlugin(metadata.id);
+	// What it does comes first, because Google cuts a description at about 150 characters. A plugin
+	// that left Obsidian's list says so before anything else.
+	$: does = metadata.description.trim().replace(/([^.!?…])$/, '$1.');
+	$: facts = `${downloadsKnown ? `${metadata.totalDownloads.toLocaleString('en-US')} downloads. ` : ''}See its history, versions and similar plugins.`;
+	$: summary = departureStatus
+		? `${metadata.name} ${departureStatus}. ${does} ${facts}`
+		: `${does} ${facts}`;
 
 	// Names and descriptions are written by plugin authors, so they must not close the script tag
 	$: schemaString = JSON.stringify(schemaLd).replace(/</g, '\\u003c');
@@ -135,7 +151,9 @@
 					<DepartureNotice {departure} name={metadata.name} repo={metadata.repo} />
 				</div>
 			{/if}
-			<PluginOpening plugin={metadata} {opening} hasChart={!!chart} />
+			<PluginOpening plugin={metadata} {opening} hasChart={!!chart}>
+				{#if awards}{#key metadata.id}<div class="mt-3"><PluginAwards {awards} /></div>{/key}{/if}
+			</PluginOpening>
 			{#if media.length}
 				<div class="mt-12">
 					{#key metadata.id}
@@ -219,6 +237,17 @@
 					{/key}
 				</div>
 			{/if}
+			<div class="mt-14">
+				{#key metadata.id}
+					<WhoUsesIt
+						id={metadata.id}
+						name={metadata.name}
+						{who}
+						repo={metadata.repo}
+						besideRelay={data.besideRelay}
+					/>
+				{/key}
+			</div>
 			{#if writeUp}
 				<div class="mt-14">
 					<PluginWriteUp name={metadata.name} {writeUp} repo={metadata.repo} />
@@ -241,23 +270,6 @@
 						/>
 					{/key}
 				</div>
-			{/if}
-			{#if peopleUsing.length}
-				<section class="mt-12">
-					<h2 class="text-xl font-semibold">How people use {metadata.name}</h2>
-					<ul class="pane mt-4 divide-y">
-						{#each peopleUsing as use}
-							<li class="p-5">
-								<p class="text-sm">
-									<a class="text-link font-semibold" href="/loadouts/{use.id}">{use.name}</a>
-									{#if use.label}<span class="ml-1 rounded border px-1.5 py-0.5 text-xs">{use.label}</span>{/if}
-									<span class="text-muted-foreground"> · {use.job} · <a class="text-link" href={use.url}>{use.when}</a></span>
-								</p>
-								<p class="mt-1 text-sm">{use.reason ?? 'No reason given.'}</p>
-							</li>
-						{/each}
-					</ul>
-				</section>
 			{/if}
 			{#if next}
 				{#key metadata.id}

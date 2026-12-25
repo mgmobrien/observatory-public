@@ -1,0 +1,78 @@
+{
+ "repo": "groundfic/link-card-preview",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1787837326000,
+ "releases": [
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2026-08-27T13:28:46Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n**Links without a trailing slash could render an incomplete card** ([#1](https://github.com/groundfic/link-card-preview/issues/1))\n\n`https://example.com/page` and `https://example.com/page/` were kept as two separate cache entries. If one spelling failed to fetch once, it kept serving that stale failure while the other spelling worked — so the same link would render a full card one way and a bare text card the other way.\n\nTwo changes:\n\n- **Cache keys are normalised.** The trailing slash is stripped, so both spellings share a single entry. The root path and the query string are untouched, so URLs like YouTube's `?v=` still key correctly. Entries that were already split are merged once on load, keeping the newer one.\n- **Redirects are followed properly.** The fetchers previously only skipped responses with status >= 400, which meant a 3xx redirect body was parsed as if it were the page — the exact case a bare URL hits when a site redirects it to its canonical trailing-slash form. Redirects are now followed (up to 4 hops), and any response still in the 3xx range is skipped rather than parsed.\n\nIf you hit this before updating, run **Clear link card cache** once after updating to drop any stale entries."
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2026-08-10T19:47:18Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **iOS: taps in the editor were often swallowed.** You had to tap two or three times before typing registered, and internal links / Bases cards needed an extra tap. Every touch release triggered a decoration rebuild that landed in the gap between `touchend` and the synthesized click (desktop was unaffected, because CodeMirror places the cursor on `mousedown`, before the rebuild). Rebuilds now happen only after a real drag selection that actually removed cards, and are deferred out of that window. `touchcancel` is handled too — iOS sends it instead of `touchend` when the system takes over a gesture, which previously left cards stripped and the drag state stuck.\n- **Live Preview: the blank area beside a card is no longer clickable.** The click handler covered the full editor width instead of just the card.\n\n### Added\n\n- **Third User-Agent fallback for bot-protected sites.** Some sites (Etsy and similar) return 403 to both the desktop and `facebookexternalhit` user agents, leaving you with a bare text card. A third attempt now uses a link-preview bot user agent. It only runs when the first two fetches come back empty, so normal sites send no extra requests.\n\n### Changed\n\n- The card's top-right button now follows Obsidian 1.13's native `--embed-actions-*` tokens (translucent, blurred, borderless), so it matches the button you get when hovering an image and follows your theme. All values carry fallbacks, so older Obsidian versions and themes that don't define them still render correctly.\n- Replaced the last `:has()` selector with a class."
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-07-29T19:27:46Z",
+   "prerelease": false,
+   "notes": "## Clean links\n\nShare buttons wrap URLs in tracking parameters. This release strips them, so what lands in your notes is the link itself:\n\n```\nhttps://www.instagram.com/p/Da2_-acDG3R/?utm_source=ig_web_copy_link&igsh=NTc4MTIwNjQ2YQ==\n→ https://www.instagram.com/p/Da2_-acDG3R/\n```\n\n- **On paste** — cleaned the moment you paste. Rich content copied from a web page is left alone, so Obsidian's HTML→Markdown conversion still works\n- **Editor right-click** — the link under the cursor, the selection, or the whole note (one undo step, cursor and scroll position preserved)\n- **Card right-click** — clean or copy straight from a card, which also works in Reading view where there is no editor menu\n\nRemoval is blacklist-based, so functional parameters are never touched: YouTube's `?v=`, a store's `?id=`, and signed CDN image URLs all survive. Ambiguous names like `s`, `t`, `si`, and `ref` are only removed on the specific sites where they are tracking. You can add your own parameters to remove, or pin ones that must always be kept.\n\n### Share links\n\nThreads and Instagram share links hide the tracking code in the path rather than the query string, so stripping parameters cannot help:\n\n```\nhttps://www.threads.com/share/BAUTjlwYmA/\n→ https://www.threads.com/@cwc1234567/post/DbXureED7MC\n```\n\nRestoring these asks the site for the canonical post URL, so it is the one part of the feature that uses the network. It has its own setting and can be turned off; when a card for that link has already rendered, the answer is reused from cache and no extra request is made. Everything else runs entirely offline.\n\n## Traditional Chinese interface\n\nThe interface now follows your Obsidian language setting (English / 繁體中文). Existing strings were translated too, so the settings tab is not half-translated."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-07-19T09:26:51Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n### Threads post cards\nThreads links now render as a dedicated three-part text card — author row (avatar + handle + Threads logo), post text with preserved line breaks, and the post photo when available. Threads' og:image is classified automatically (avatar / post photo / placeholder), so no more giant profile pictures as covers.\n\n### Borderless design\nCards drop the outline border in favor of a subtly tinted background and a soft shadow — cleaner in both light and dark mode, with reliable contrast on any page background.\n\n### Fixes\n- Text no longer clips at the bottom edge of clamped previews\n- Photo posts show the actual photo below the text (correct aspect ratio, capped height)"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-06-18T14:40:25Z",
+   "prerelease": false,
+   "notes": "Added\n\n- Instagram link cards (shares the Threads fetch pipeline)\n- Embed YouTube in Canvas option (native player instead of card)\n- Detect and decode non-UTF-8 pages (Shift_JIS, EUC-JP, Big5, GBK) for older Japanese/Chinese sites\n\nFixed\n\n- Mobile share links with ?igsh= tracking params now work\n- Switching between canvases no longer re-renders or flashes cached cards\n- Prevent MutationObserver memory leak; cap cache at 500 entries"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-06-14T14:58:24Z",
+   "prerelease": false,
+   "notes": "Fixed\n\n- Prevent MutationObserver leak: Canvas observers are now tracked centrally and recycled when a canvas is closed, instead of only on plugin unload\n- Cap the metadata/image cache at 500 entries (oldest evicted first) to keep data.json and memory from growing without bound"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-06-14T13:41:03Z",
+   "prerelease": false,
+   "notes": "Added\n\n- Setting to embed YouTube links in Canvas (native player) instead of showing a link card. Other links are unaffected. Default: link card."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-06-13T05:46:20Z",
+   "prerelease": false,
+   "notes": "Added\n\n- Instagram link cards (shares the Threads fetch pipeline: oEmbed → Open Graph → JSON-LD → CDN scan)\n\nFixed\n\n- Mobile share links (with ?igsh= tracking params) now work — URLs are normalized before fetching\n- Failed fetches retry sooner instead of being cached for a week"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-06-12T20:10:51Z",
+   "prerelease": false,
+   "notes": "Fixed\n\n- Replace the :has() CSS selector with a class-based approach for better Canvas performance (addresses automated review)\n- Remove placeholder comments from README"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-06-12T13:14:24Z",
+   "prerelease": false,
+   "notes": "Initial public release"
+  }
+ ]
+}

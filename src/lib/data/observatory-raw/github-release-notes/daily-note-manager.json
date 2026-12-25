@@ -1,0 +1,120 @@
+{
+ "repo": "kiimdohyun/obsidian-daily-note-manager",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1790844464000,
+ "releases": [
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-10-01T08:47:44Z",
+   "prerelease": false,
+   "notes": "## 🔧 유지보수\n\n**옵시디언 자동 리뷰 경고 해소**\n\n체크박스 줄을 알아보는 정규식에 필요 없는 이스케이프 문자(`\\[`)가 들어 있어 자동 리뷰가 경고를 냈습니다(`src/engine/parser.ts`). 해당 문자만 걷어냈고, **동작은 0.3.0 과 완전히 같습니다.**\n\n- `- [ ]`, `- [x]`, `- [X]`, `- [-]`, `* [/]` 등 체크박스 인식 결과 동일\n- 같은 규칙으로 소스 전체를 검사해 남은 경고 없음\n- 전체 테스트 304건 통과\n\n0.3.0 의 변경 사항(부재 후 복귀 규칙, \"오늘 드롭된 업무\" 칸 등)은 [0.3.0 릴리스 노트](https://github.com/KiimDoHyun/obsidian-daily-note-manager/releases/tag/0.3.0)를 참고하세요."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-10-01T08:37:45Z",
+   "prerelease": false,
+   "notes": "## ✨ 바뀐 동작\n\n**며칠·몇 달을 비웠다 돌아와도 오늘 노트 하나만 만듭니다**\n\n예전에는 비운 날짜마다 데일리 노트를 한꺼번에 만들어 채웠습니다(최대 14일). 이제는 그 사이 날짜의 노트는 만들지 않고 **오늘 노트만** 생성합니다.\n\n- 이월 일수와 드롭은 **그 사이 평일마다 노트가 있었던 것처럼** 계산합니다. 예) 5월 29일에 남긴 업무를 9월 1일에 열면 → 6월 4일 날짜로 드롭되어 **6월** 드롭 문서·월간 종합에 기록됩니다.\n- `#장기` 업무는 그 사이 일수가 그대로 쌓여 오늘 노트로 넘어옵니다(예: 79일째, 111일째).\n- 마지막 노트는 얼마나 오래됐든 **반드시 이어받습니다**. 예전에는 14일을 넘기면 마지막 노트의 미완료 업무와 완료 기록이 알림 없이 사라졌습니다.\n\n**오늘 노트 맨 아래에 \"⏭️ 오늘 드롭된 업무\" 칸**\n\n이월 기준일을 넘겨 자동으로 드롭된 업무를 노트 최하단(마커 예시 아래)에 참고용으로 보여줍니다.\n\n```\n---\n**⏭️ 오늘 드롭된 업무 2건** (이월 5일째 도달 · [[2026-09 드롭]])\n- 보고서 작성 (09-11 시작, 09-17까지 5일 이월 후 드롭)\n```\n\n- 직접 `[-]` 로 지운 항목은 넣지 않고, 드롭이 없는 날에는 칸을 만들지 않습니다.\n- 다음 날 노트 생성에는 영향을 주지 않습니다.\n\n**설정 변경**\n\n- \"실행 시 자동 catch-up\", \"Catch-up 최대 일수\" 설정을 **제거**했습니다. 위 규칙으로 더 이상 필요하지 않습니다(기존 설정값은 자동으로 무시).\n- 드롭 기준일을 바꾸면 마커 예시(`#장기 → N일 드롭 규칙 면제`)와 드롭 문서 안내문의 숫자도 함께 바뀝니다(예전엔 \"5일\"로 고정).\n- 오늘 노트 자동 생성이 실패하면 알림을 띄우고 1분마다 다시 시도합니다.\n\n## 🐛 버그 수정\n\n- 옵시디언을 켤 때 자동 생성과 놓친 날 처리가 동시에 돌아 **이월 일수가 실행 순서에 따라 달라지던** 문제, 같은 파일을 두 번 만들려다 충돌하던 문제\n- 노트를 다시 만들거나 실패한 기록을 재시도할 때 **월간 종합·드롭 문서·보관함에 같은 기록이 중복**되던 문제\n- 보관함·드롭 문서 쓰기에 실패하면 **업무와 하위 메모가 사라지던** 문제 (이제 대기열에 보관 후 재시도)\n- 대문자 `[X]` 로 체크한 업무가 완료로 기록되지 않던 문제, `*`·`+` 목록 기호와 `[/]` 같은 상태 표시를 인식하지 못하던 문제\n- 이월 태그 뒤에 글을 덧붙이면 **이월 일수가 1로 초기화**되던 문제\n- `#장기프로젝트` 같은 다른 태그를 `#장기` 로 잘못 인식하던 문제\n- 1년 넘게 이월된 업무의 시작 연도가 틀려 타임라인 막대가 짧게 그려지던 문제\n- \"주말 제외\"를 끈 경우 월요일에 일요일 노트를 건너뛰던 문제\n- 이름이 같은 업무 두 개를 같은 날 처리하면 기록이 하나로 합쳐지던 문제\n\n## 🧪 테스트\n\n- 플러그인 시작 흐름 전체를 실제 파일 처리 코드로 돌리는 시뮬레이션, 부재 후 복귀(몇 달 공백·연말·윤년 포함), 사용자 편집 케이스 등 추가.\n- 전체 테스트 223건 → 304건, 모두 통과.\n\n## 📌 참고\n\n- 노트·종합·드롭·보관함 파일 형식은 그대로라 기존 볼트에서 바로 이어 쓸 수 있습니다.\n- 이미 만들어진 월간 드롭 문서의 안내문은 예전 문구가 남고, 새로 만들어지는 달부터 새 문구가 들어갑니다."
+  },
+  {
+   "tag": "0.2.6",
+   "name": "0.2.6",
+   "publishedAt": "2026-09-27T23:23:12Z",
+   "prerelease": false,
+   "notes": "## 🐛 버그 수정\n\n**빈 체크박스가 다음 날 자동 이월되던 문제 해소**\n\n`- [ ]` 로 만들어놓고 텍스트를 채우지 않은 껍데기 체크박스가, 다음 날 데일리 노트가 생성될 때 이월 섹션(`## ✅ 이월된 할일`)에 그대로 복제되던 현상을 고쳤습니다. 사용자가 실수로 공백만 넣은 경우(스페이스, 탭 등)도 동일하게 무시합니다.\n\n**동작 상세**\n\n- 항목의 텍스트를 공백 제거(trim) 한 결과가 빈 문자열이면 이월/드롭/완료/보관 어느 로그에도 남기지 않고 소거합니다.\n- 이미 이월 카운터가 붙어 있는 빈 항목도 즉시 소거되어, 껍데기 항목이 5일째 도달해 드롭 문서에 유입되는 부작용도 함께 사라집니다.\n- 이름이 있는 정상 항목의 이월·경고·드롭·보관 동작은 이전과 동일합니다.\n\n## 🧪 테스트\n\n- 활성/이월 양쪽에서 빈 텍스트 항목이 어느 버킷에도 들어가지 않는지 검증하는 회귀 테스트 2건 추가 (`tests/unit/events.test.ts`).\n- 전체 유닛·통합 테스트 223건 통과.\n\n## 📦 설치 / 업데이트\n\n옵시디언 커뮤니티 플러그인 화면에서 자동 업데이트를 받거나, 아래 세 파일(`main.js`, `manifest.json`, `styles.css`) 을 `.obsidian/plugins/daily-note-manager/` 아래에 직접 덮어써도 됩니다.\n\n**Full Changelog**: https://github.com/KiimDoHyun/obsidian-daily-note-manager/compare/0.2.5...0.2.6"
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2026-09-25T01:08:48Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/KiimDoHyun/obsidian-daily-note-manager/compare/0.2.4...0.2.5\n\n종합 문서에 자동 생성되는 간트차트 제거"
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-09-25T01:00:09Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/KiimDoHyun/obsidian-daily-note-manager/compare/0.2.3...0.2.4"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-09-23T08:41:12Z",
+   "prerelease": false,
+   "notes": "0.2.3 - display 호출 제거 + 릴리스 워크플로 보강"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1 — 안정화",
+   "publishedAt": "2026-09-22T09:11:25Z",
+   "prerelease": false,
+   "notes": "새 기능 없이 실패 모드를 개선한 유지보수 릴리즈.\n\n- 월간 종합 문서가 손상돼도 데일리 노트는 항상 정상 생성.\n  실패한 완료 로그는 `Notes/_대기 완료 로그.md`에 임시 보관되고,\n  종합 문서를 복구하면 다음 실행에서 자동 흡수.\n  즉시 재시도용 \"대기열 지금 처리\" 명령 추가.\n- 경고 임계값을 무효한 조합(빨강이 주황보다 먼저 뜨는 등)으로 저장 시도하면\n  자동으로 기본값으로 정정 + 알림.\n- catch-up 도중 하루 실패 시 조용히 스킵하던 로직 제거.\n  즉시 정지하고 다음 tick에서 자연 재시도. 이월 카운터 무결성 보장.\n- 신규 종합 문서 상단에 편집 경고 콜아웃 추가 (기존 문서는 유지).\n- 월·연 경계 통합 테스트 12건 신설. 테스트 150→221개."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-09-22T03:27:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/KiimDoHyun/obsidian-daily-note-manager/compare/0.1.7...0.2.0"
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-09-22T01:12:18Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/KiimDoHyun/obsidian-daily-note-manager/compare/0.1.6...0.1.7"
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-09-21T08:20:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/KiimDoHyun/obsidian-daily-note-manager/compare/0.1.5...0.1.6"
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-09-21T08:14:50Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/KiimDoHyun/obsidian-daily-note-manager/compare/0.1.4...0.1.5"
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-09-21T08:08:58Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/KiimDoHyun/obsidian-daily-note-manager/compare/0.1.3...0.1.4"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3 — Marketplace review pre-cleanup",
+   "publishedAt": "2026-09-21T07:50:00Z",
+   "prerelease": false,
+   "notes": "Pre-cleanup for community plugin marketplace review.\n\n## Guideline compliance\n\n### CSS moved out of TypeScript\nStatic inline styles (`display`, `cursor`, `background`, `pointer-events`) are now CSS classes toggled from code, per Obsidian plugin guidelines. Dynamic values (positions, computed widths in px) remain inline as those cannot live in CSS.\n\nNew utility classes:\n- `.dnm-tooltip.is-hidden` — tooltip show/hide\n- `.dnm-row-label.is-clickable` — pointer cursor on clickable labels\n- `.dnm-bar-weekend` — non-interactive weekend overlay stripes\n- `.dnm-legend-swatch.is-active/.is-done/.is-dropped` — legend color palette\n- `body.dnm-resizing` — global cursor while dragging the label column\n\n### Event listener registration\nHTMLElement listeners now use `this.registerDomEvent`, so they are automatically detached on view unload:\n- Drag handle mousedown\n- Label hover / click\n\nSVG element listeners (bar, rowGroup, weekend overlay) stay on `addEventListener` because Obsidian's `registerDomEvent` typing does not accept SVGElement. These elements are children of `view.contentEl` and are detached together with the view.\n\n## No functional changes\nAll 86 tests pass. Behavior identical to 0.1.2."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2 — versions.json/package.json 정렬",
+   "publishedAt": "2026-09-21T07:37:13Z",
+   "prerelease": false,
+   "notes": "마켓플레이스 제출 전 버전 메타데이터 정합성 정리 릴리스.\n\n## Changes\n\n- `versions.json`에 0.1.1, 0.1.2 항목 추가 (0.1.1 릴리스가 이 파일에 등록되지 않았던 문제 해결)\n- `package.json` 버전을 `manifest.json`과 일치시킴 (0.1.0 → 0.1.2)\n\n## No functional changes\n\n기능 변경 없음. 빌드 산출물(main.js) 자체는 0.1.1과 동일 계열."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1 — Marketplace submission prep",
+   "publishedAt": "2026-09-21T05:27:26Z",
+   "prerelease": false,
+   "notes": "Preparation release for community plugin marketplace submission.\n\n## Changes\n\n### Guideline compliance\n- Scheduler now uses `plugin.registerInterval` for auto-cleanup on unload\n- Debug `console.log` demoted to `console.debug` (only shown in dev tools filter)\n- `console.error` reserved for actual error paths\n- No `innerHTML` / `eval` usage (verified via grep)\n\n### Documentation\n- English README section added at top (for marketplace listing)\n- `manifest.json` description translated to English\n- Korean documentation preserved below\n\n### No functional changes\nAll 61 tests pass (unit + integration)."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0 — 초기 시범 운영 버전",
+   "publishedAt": "2026-09-21T04:56:52Z",
+   "prerelease": false,
+   "notes": "[daily-note-system](https://github.com/KiimDoHyun/daily-note-system) (Python + launchd) 의 Obsidian 플러그인 포트. 첫 공개 릴리스.\n\n## 주요 기능\n\n### 데일리 노트 자동화\n- 옵시디언 실행 중 매일 자정 오늘 데일리 노트 자동 생성\n- 앱 로드 시 catch-up: 마지막 실행 이후 놓친 영업일들을 순차 처리\n- 어제 노트의 미완료 항목을 오늘 이월된 할일로 이동, 이월 일수 표기\n- 3~4일 이월 시 🟠/🔴 경고, 5영업일 초과 시 자동 드롭\n- ` #장기` 마커: 드롭 규칙 면제\n- ` #보관` 마커: 다음 날 보관함으로 이동\n- ` [-]` 마커: 즉시 드롭\n\n### 월간 문서\n- ` YYYY-MM 종합.md`: 완료·드롭·보관 로그, 상단 요약 자동 재계산\n- ` YYYY-MM 드롭.md`: 5일 초과 이월 또는 즉시 드롭 항목\n- ` 보관함.md`: 상시 보관 항목\n\n### 타임라인 시각화\n- 좌측 리본에 달력 아이콘 → 클릭 시 타임라인 뷰 열림\n- Gantt 스타일 SVG 차트: 진행중(파랑)/완료(초록)/드롭(회색)\n- 주말 배경 음영 + 세로 구분선, 오늘 세로 붉은 점선\n- 각 막대에 소요일 표시 (` N일째` / ` N일` / ` 당일`)\n- 라벨 컬럼 고정, 우측만 가로 스크롤\n- Row hover 하이라이트 (라벨 ↔ 차트 양방향 동기화)\n- 막대 클릭 → 시작일 데일리 노트로 점프\n- 막대 hover → 하위 항목·메모 상세 툴팁\n\n### 종합 문서 내부 Mermaid Gantt\n- 매일 자동 갱신되는 정적 스냅샷\n- 모바일·웹 옵시디언에서도 렌더 (커스텀 뷰는 데스크톱만)\n\n## 명령어\n- 오늘 데일리 노트 생성\n- Dry-run: 예상 동작만 출력\n- 특정 날짜 노트 강제 재생성\n- 이번 달 종합 재계산\n- 이번 달 타임라인 새로고침\n- 타임라인 뷰 열기\n- 환경 진단\n\n## 설치 (BRAT 사용)\n1. 옵시디언에서 BRAT 커뮤니티 플러그인 설치\n2. BRAT 설정 → ` Add Beta plugin` → ` KiimDoHyun/obsidian-daily-note-manager` 입력\n3. 자동 설치 후 활성화\n\n## 수동 설치\n` main.js` , ` manifest.json` , ` styles.css` 세 파일을 볼트의 ` .obsidian/plugins/daily-note-manager/` 폴더에 복사.\n\n## 알려진 제약\n- 옵시디언이 켜져 있어야 노트 생성 동작 (Python + launchd 대비)\n- 타임라인 커스텀 뷰는 desktop 전용 (SVG 기반)\n- 완료/드롭 항목의 하위 정보는 해당 이벤트 발생일 데일리 노트가 남아 있어야 툴팁에서 복구됨"
+  }
+ ]
+}

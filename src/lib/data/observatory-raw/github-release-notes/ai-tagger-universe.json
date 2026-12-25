@@ -1,0 +1,155 @@
+{
+ "repo": "agents365-ai/obsidian-ai-tagger-universe",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1788779706000,
+ "releases": [
+  {
+   "tag": "1.0.20",
+   "name": "v1.0.20",
+   "publishedAt": "2026-09-07T11:15:06Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **#69 Custom prompts in every mode**: the custom prompt now applies to all tagging modes (Generate, Predefined, Hybrid, Custom) as additional instructions; the selected mode's tag source, limits, language, and output format still take precedence. A blank prompt uses built-in instructions only (Custom mode still requires one).\n- **#70 Sidebar context drift**: removed synthetic `file-open` events on vault modify/delete that caused Outline, backlinks, and file properties views to randomly switch to other notes.\n- **#71 Obsidian automated review**: fixed all findings of the official community plugin scan, including:\n  - Bundled D3 v7 instead of loading JavaScript from a CDN at runtime; native icon rendering instead of innerHTML\n  - `requestUrl` instead of `fetch` (fixes CORS against local LLM servers); mobile-safe path and YAML handling (`parseYaml`/`stringifyYaml`, removed node `path` and `js-yaml`)\n  - Inline styles moved to stylesheet classes; native show/hide; `ConfirmationModal` instead of `window.confirm`\n  - No workspace leaf detaching on unload; `minAppVersion` raised to 1.7.2 for `revealLeaf`\n  - Unknown JSON/YAML payloads validated at trust boundaries; notes with non-mapping frontmatter are refused instead of being silently cleared\n  - Security toolchain updates (npm audit: 0 vulnerabilities)\n\n**Note**: this release requires Obsidian 1.7.2 or later.\n\n## Validation\n\n- Official obsidianmd ESLint recommended config: 0 errors across the source tree\n- Smoke tested in Obsidian 1.13.7: tag network (283 nodes), tag analytics, settings, and batch flows all render and run without console errors"
+  },
+  {
+   "tag": "1.0.19",
+   "name": "v1.0.19",
+   "publishedAt": "2026-06-23T11:52:58Z",
+   "prerelease": false,
+   "notes": "## What's changed\n\n- **Fix:** `generate-tags-for-current-note` now reads the predefined-tags file in Predefined Tags mode instead of only vault tags, so it no longer throws an error when the vault has no existing tags. (#63)\n- **Fix:** Predefined Tags mode no longer applies invented tags or prose/echoed-prompt text as tags — matches are validated against the predefined list, and absurdly long fallback \"tags\" are dropped. This fixes the strange long tags some users saw with weaker models. (#61)\n- **Feature:** Right-click a folder to batch-tag all notes inside it (including nested folders). (#62)\n- **Fix:** Clearer Gemini connection-test message when the model name is wrong or retired (HTTP 404). (#57)\n\n**Full changelog:** https://github.com/niehu2018/obsidian-ai-tagger-universe/compare/1.0.18...1.0.19"
+  },
+  {
+   "tag": "1.0.18",
+   "name": "v1.0.18",
+   "publishedAt": "2026-05-03T12:16:38Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **#56 — YAML frontmatter case** (PR #55 by @knottybiscotti, plus follow-up): non-lowercase tag keys (`Tags:`, `TAGS:`, etc.) are now recognized everywhere, including the vault-wide tag scan. The original casing is preserved on write.\n- **#59 — Tags written to wrong note**: the *Generate tags for current note* command now captures the target file at command time, so tags land on the note that was open when you ran the command — even if you switch notes while the LLM is still responding.\n- **#57 — Misleading 404 error**: 404 from cloud connection tests now points at the model name as the likely cause (Gemini, OpenRouter etc. return 404 for unknown models, not bad URLs).\n- **`getTagsFromFile` round-trip**: the tags file produced by the *Collect all tags* command (bare-word lines) again reads back correctly; markdown list items (`- tag`) also work.\n\n## New\n\n- **#58 — Excluded Tags setting** (Tagging settings): comma- or newline-separated list of tags to never apply, regardless of mode. Applied as a deterministic post-filter (LLMs are unreliable at \"don't output X\" prompt instructions). Matching is case-insensitive and ignores spaces / hyphens / underscores, so `Meeting Notes` blocks `meeting-notes`, `meeting_notes`, etc.\n\nThanks to @knottybiscotti, @cretep, @swimmingitmg, and @hokfujow for the reports."
+  },
+  {
+   "tag": "1.0.17",
+   "name": "v1.0.17",
+   "publishedAt": "2026-03-10T15:43:01Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Bug Fixes & Improvements\n- **Configurable request timeout** — Default increased from 30s to 60s, now adjustable (15s–300s) in Settings → Tagging → Tag Behavior Settings (#54)\n- **Preserve existing tags option** — New \"Preserve Existing Tags\" toggle in settings; when enabled, AI tags merge with existing ones instead of replacing (#50)\n- **Improved LM Studio error messages** — HTTP 502/503 errors now show actionable troubleshooting hints (#53)\n\n### Fixed\n- Generate command now respects the replace/merge tags setting instead of always replacing"
+  },
+  {
+   "tag": "1.0.16",
+   "name": "v1.0.16",
+   "publishedAt": "2026-02-06T16:22:22Z",
+   "prerelease": false,
+   "notes": "## What's New in v1.0.16\n\n### 🆕 Tag Management Features (New!)\n\n- **Tag Analytics Dashboard** - View usage statistics, orphaned tags, and health metrics for your vault's tag system\n- **Bulk Tag Rename** - Rename tags across your entire vault with one command\n- **Tag Import/Export** - Backup and restore tags in CSV or JSON format\n- **Tag Templates** - Define reusable tag sets for quick application to notes\n- **Smart Tag Deduplication** - Find and merge similar tags (e.g., \"ml\" ↔ \"machine-learning\", \"JavaScript\" ↔ \"javascript\")\n\n### New AI Providers\n- **GLM (Zhipu AI)** - Native support for China's leading AI service\n- **MiMo (Xiaomi)** - Xiaomi's MiMo-V2-Flash model\n- **Minimax** - MiniMax-M2.1 model\n\n### Tag Format Options\nChoose your preferred naming convention for generated tags:\n- kebab-case (my-tag-name)\n- camelCase (myTagName)\n- PascalCase (MyTagName)\n- snake_case (my_tag_name)\n- Original (preserve as-is)\n\n### Enhanced Tag Network Visualization\n- **Adjustable force settings** - Sliders for repulsion strength and link distance\n- **Click-to-show documents** - Click any tag node to see all notes containing it\n- **Real-time updates** - Network refreshes automatically when tags change\n- **Manual refresh button**\n\n### New Commands\n- **Flatten hierarchical tags** - Convert nested tags (a/b/c) into separate flat tags (a, b, c)\n  - Available for current note, folder, or entire vault\n\n### Security & Code Quality Fixes\n- Fixed XSS vulnerability in settings UI and tag network visualization\n- Fixed memory leak in event handlers\n- Added ReDoS protection for regex patterns\n- Improved type safety across adapters\n- Added proper cleanup for D3.js when multiple views are open\n\n### Bug Fixes\n- Fixed Claude API CORS compatibility for browser-based access\n\n---\nFull changelog: https://github.com/niehu2018/obsidian-ai-tagger-universe/compare/1.0.15...1.0.16"
+  },
+  {
+   "tag": "1.0.15",
+   "name": "v1.0.15 - Nested Tags & UX Improvements",
+   "publishedAt": "2025-10-23T12:15:25Z",
+   "prerelease": false,
+   "notes": "## 🆕 New Features\n\n### 🌳 Nested/Hierarchical Tags Support\n- Generate hierarchical tags like `technology/artificial-intelligence/machine-learning`\n- Configurable max nesting depth (1-3 levels)\n- Smart LLM prompting for category-based organization\n- Fully integrated with bilingual interface\n- Backward compatible (disabled by default)\n\n### 🎨 Custom Prompt UX Improvements\n- Added helpful default prompt template for custom tagging mode\n- Users can now modify the template instead of starting from scratch\n- Improved descriptions and placeholder text for better discoverability\n\n## 🐛 Bug Fixes\n\n- Fixed missing icons in ribbon and top-right toolbar (replaced invalid 'network' icon with 'git-graph')\n- Fixed incorrect tool labels in Popular Tools Tips (OpenAI → Ollama for port 11434)\n- Fixed custom prompt migration for existing users\n\n## ♻️ Code Quality\n\n- Removed redundant \"Assign Predefined tags\" commands (use main \"Generate tags\" commands with \"Use predefined tags only\" mode instead)\n- Improved settings organization (moved Support section to bottom)\n- Added comprehensive CLAUDE.md documentation for future development\n\n## 🧪 Testing\n\n- Added automated testing suite with 32 validation tests (100% pass rate)\n- Enhanced tag formatting to preserve forward slashes in nested tags\n\n## 📝 Documentation\n\n- Updated README files (English and Chinese) for v1.0.15\n- Better documentation for custom prompt feature\n- Added nested tags usage examples\n\n## 🔗 Closed Issues\n\n- #34: Bug report: Missing icons in ribbon and top-right toolbar\n- #26: Assign Predefined tags for Current Note - \"Assign Failed\"\n- #20: Support for nested tags\n- #12: Feature Request: Chinese Translation\n\n---\n\n**Full Changelog**: https://github.com/niehu2018/obsidian-ai-tagger-universe/compare/1.0.14...1.0.15"
+  },
+  {
+   "tag": "v1.0.14",
+   "name": "v1.0.14",
+   "publishedAt": "2025-09-16T13:42:21Z",
+   "prerelease": false,
+   "notes": "### Highlights\n- Prevents prefixed tag values like `matchedExistingTags-supply-chain` and `suggestedTags-distribution` at the source via stricter prompts\n- Adds defensive parsing to sanitize any stray tag prefixes before saving\n\n### Changes\n- Prompts: clarify hybrid JSON format and forbid key names inside tag values\n- All modes: explicitly forbid label/prefixes in tag values, provide clean examples\n- System prompt: follow requested output format (JSON vs list), no # in tag values, no prefixes\n- Parser: sanitize values to strip leading `matchedExistingTags-`, `suggestedTags-`, etc.\n\n### Notes\n- If you see unexpected tag formatting from some models, the parser now normalizes most cases automatically.\n- Hybrid mode returns clean JSON with separate `matchedExistingTags` and `suggestedTags` arrays."
+  },
+  {
+   "tag": "1.0.13",
+   "name": "",
+   "publishedAt": "2025-04-23T13:30:03Z",
+   "prerelease": false,
+   "notes": "This release (version 1.0.13) focuses on simplifying the local LLM settings interface to enhance usability. Key changes include:\n\n1. Removed the \"Local Service Type\" dropdown, making configuration more straightforward\n2. Replaced complex model selection with a simple text input for model name\n3. Set Ollama endpoint as the default local LLM endpoint (http://localhost:11434/v1/chat/completions)\n4. Added a helpful \"Tips\" section listing popular local LLM tools with their default endpoints:\n   - Ollama: http://localhost:11434/v1/chat/completions\n   - LM Studio: http://localhost:1234/v1/chat/completions\n   - Jan: http://localhost:1337/v1/chat/completions\n   - LocalAI: http://localhost:8080/v1/chat/completions\n\nThese changes significantly reduce complexity while maintaining full functionality, making it easier for users to configure and use local language models with the plugin."
+  },
+  {
+   "tag": "1.0.12",
+   "name": "Release v1.0.12",
+   "publishedAt": "2025-04-12T02:51:22Z",
+   "prerelease": false,
+   "notes": "# AI Tagger Universe v1.0.12\n\n## 🚀 New Features and Improvements\n\n### Enhanced Local LLM Service Integration\n- Improved handling of local LLM services (Ollama, LM Studio, LocalAI)\n- Added service availability checks when switching between local services\n- Prevent model crossover between different services (e.g., Ollama models won't appear in LM Studio dropdown)\n- Added clear user notifications when a local service is not running\n\n### Better Error Handling and User Feedback\n- Enhanced error messages with service-specific guidance\n- Added helpful prompts for downloading models when none are found\n- Improved model fetching with service-specific error handling\n- Clear instructions for setting up each local service type\n\n### UI/UX Improvements\n- Cleaner model selection dropdown that only shows relevant models for the current service\n- Better status messages when services are unavailable\n- Updated styles for better visual consistency\n\n### Other Changes\n- Added `.roo/` to `.gitignore`\n- Various code optimizations and cleanup\n- Updated tag utilities\n\n## 🐛 Bug Fixes\n- Fixed issue where models from one service would incorrectly show up in another service's dropdown\n- Resolved model loading issues when switching between different local services\n- Improved error handling during model fetching operations\n\n## 📝 Notes\n- When switching to a local service (Ollama, LM Studio, or LocalAI), the system will now check if the service is running\n- If a service is not running, you'll receive a clear notification about what needs to be done\n- Model lists are now specific to each service, providing a cleaner and more accurate interface"
+  },
+  {
+   "tag": "1.0.11",
+   "name": "Release v1.0.11",
+   "publishedAt": "2025-04-11T14:59:18Z",
+   "prerelease": false,
+   "notes": "fix some bugs"
+  },
+  {
+   "tag": "1.0.10",
+   "name": "Release v1.0.10",
+   "publishedAt": "2025-03-23T07:20:51Z",
+   "prerelease": false,
+   "notes": "ajust cloud adapters"
+  },
+  {
+   "tag": "1.0.9",
+   "name": "Release v1.0.9",
+   "publishedAt": "2025-03-21T09:19:43Z",
+   "prerelease": false,
+   "notes": "This release includes several improvements. It features bug fixes, performance enhancements, and new functionality updates to enhance overall user experience."
+  },
+  {
+   "tag": "1.0.8",
+   "name": "Code optimization and UI improvements",
+   "publishedAt": "2025-03-16T04:12:26Z",
+   "prerelease": false,
+   "notes": "Code optimization and UI improvements"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "AI Tagger Universe v1.0.7: Enhanced Tag Management & Visualization",
+   "publishedAt": "2025-03-12T19:07:43Z",
+   "prerelease": false,
+   "notes": "We're excited to announce AI Tagger Universe v1.0.7, a major update that introduces powerful new tag management features and visualization capabilities to help you organize your Obsidian vault more effectively.\n\nWhat's New\n🔍 Tag Network Visualization\nInteractive network graph showing relationships between tags\nVisual representation of tag frequency and connections\nSearch functionality to find specific tags\nHover tooltips with detailed tag information\nZoom and pan controls for exploring complex tag networks\n🏷️ Enhanced Tag Management\nNew batch tagging operations for multiple notes\nFile context menu integration for quick tagging\nFolder-level operations for managing tags in specific directories\nImproved tag clearing functionality with better frontmatter preservation\n🤖 Multi-Provider AI Support\nAdded support for multiple new AI providers:\nGroq LLM\nGrok\nMistral AI\nDeepSeek\nAliyun Qwen\nAnd more!\n🔧 Improved Settings & Configuration\nDedicated settings tab with improved organization\nMore granular control over tag generation parameters\nSupport for predefined tag libraries\nBetter error handling and user feedback\n\n🧩 Other Improvements\nComprehensive command palette integration\nRibbon icons for quick access to common operations\nPerformance optimizations for large vaults\nImproved error handling and user notifications\nUnder the Hood\nComplete code refactoring for better maintainability\nNew adapter-based architecture for AI service integration\nEnhanced prompting system for more accurate tag generation\nBetter frontmatter handling and preservation\nThis release represents a significant step forward in making AI-powered tagging more accessible, flexible, and powerful for Obsidian users. The new visualization tools help you understand the relationships between your tags, while the enhanced management features make it easier to organize your knowledge base.\n\nThank you for using AI Tagger Universe!"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "Add more functions to manage tags",
+   "publishedAt": "2025-03-11T06:32:36Z",
+   "prerelease": false,
+   "notes": "Add more functions to manage tags\n\n**Full Changelog**: https://github.com/niehu2018/obsidian-ai-tagger-universe/compare/1.0.5...1.0.6"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "Add LLM adapters to support more LLM providers",
+   "publishedAt": "2025-03-10T09:07:20Z",
+   "prerelease": false,
+   "notes": "More LLM providers will be added if requested."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "Do some minor changes",
+   "publishedAt": "2025-03-05T11:01:40Z",
+   "prerelease": false,
+   "notes": "1. update the version in the manifest.json file\n2. hide unnecessary console output"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "Scan and update codes",
+   "publishedAt": "2025-03-02T02:37:05Z",
+   "prerelease": false,
+   "notes": "Resolve potential bugs as requested by @joethei. Additionally, make some minor adjustments to ensure greater consistency with the Obsidian plugin guidelines."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2025-02-22T13:45:11Z",
+   "prerelease": false,
+   "notes": "Review the code and fix some bugs"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "",
+   "publishedAt": "2025-02-13T13:05:34Z",
+   "prerelease": false,
+   "notes": "# AI Tagger Universe v1.0.1\n\nAI Tagger Universe is an intelligent tagging assistant that automatically analyzes your notes and suggests relevant tags, leveraging both local and cloud AI services.\n\n## Features\n\n- **Multiple AI Service Support:**\n  - Local LLM via Ollama (default)\n  - Cloud LLM services (OpenAI, Azure)\n  - Custom API endpoints\n  - Configurable model selection\n\n- **Smart Tag Analysis:**\n  - Matches 1-3 tags from existing tag library\n  - Generates 3-10 new relevant tags\n  - Automatic frontmatter integration\n\n- **Flexible Configuration:**\n  - Choose between local or cloud services\n  - Adjust tag generation parameters\n  - Customize API endpoints and models\n\n## Requirements\n\n- Obsidian v1.4.0 or higher\n- For local LLM: Ollama installed locally\n- For cloud services: Valid API key\n\n## Installation\n\n1. Open Obsidian Settings\n2. Go to Community Plugins\n3. Search for \"AI Tagger Universe\"\n4. Click Install, then Enable\n\n## Quick Start\n\n1. Configure your preferred AI service in plugin settings\n2. Open a note\n3. Use command palette (Cmd/Ctrl + P)\n4. Search for \"Analyze Current Note and Add Tags\"\n\n## Keyboard Shortcuts\n\n- `Cmd/Ctrl + Shift + T`: Clear all tags while keeping the tags field\n\n## Support\n\nIf you find this plugin helpful, consider supporting the development:\n- Buy Me a Coffee: https://buymeacoffee.com/niehu2015o\n- GitHub: https://github.com/niehu2018/obsidian-ai-tagger-universe\n\n## Changes\n\nFirst release with:\n- Dual AI service support (local/cloud)\n- Smart tag analysis and generation\n- Comprehensive settings interface\n- Tag management features"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "Version 1.0.0",
+   "publishedAt": "2025-02-13T12:39:59Z",
+   "prerelease": false,
+   "notes": "Automatically analyze note content and add relevant tags using AI"
+  }
+ ]
+}

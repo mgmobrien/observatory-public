@@ -1,0 +1,57 @@
+{
+ "repo": "cuianbing/obsidian-image-upload",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1788858626000,
+ "releases": [
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-09-08T09:10:26Z",
+   "prerelease": false,
+   "notes": "# GitHub CDN 加速支持\n\n本次更新为 GitHub 图片存储增加了可选的 CDN 加速配置。\n\n## 新增功能\n\n- 新增 **GitHub CDN Domain** 配置项。\n- 支持配置以下 CDN 域名：\n\n```text\nhttps://cdn.jsdelivr.net\nhttps://testingcf.jsdelivr.net\nhttps://*.jsdelivr.net\n```\n\n- 使用 jsDelivr GitHub CDN 格式生成图片地址：\n```text\nhttps://cdn.jsdelivr.net/gh/cuianbing/obsidian-iamges-test@main/obsidian/images/2026/09/image.jpg\n```\n- 支持 jsDelivr 的其他子域名。暂不支持其他代理或者加速的CDN域名\n- 如果不需要 CDN 加速，将 **GitHub CDN Domain** 留空即可。\n- CDN 配置为空时，继续使用 GitHub 原始地址：\n```text\nhttps://raw.githubusercontent.com/cuianbing/obsidian-iamges-test/main/obsidian/images/2026/09/image.jpg\n```\n## 其他改进\n- CDN 域名仅允许使用 HTTPS。\n- 修复 `testingcf.jsdelivr.net` 被错误识别为普通 CDN 地址的问题。\n- 更新中英文使用文档。\n- 保持原有 GitHub 上传和 Raw URL 行为兼容。"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-09-07T14:27:30Z",
+   "prerelease": false,
+   "notes": "# Obsidian Image Upload 1.0.5\n\n1.0.5 是一次功能扩展版本，主要增加 GitHub 和 GitLab 作为图片存储位置，同时继续支持原有的 S3-compatible 存储服务。\n\n## 新增功能\n\n- 支持将图片上传到 GitHub 仓库。\n- 支持将图片上传到 GitLab 项目。\n- 设置中可切换存储位置：\n  - S3-compatible\n  - GitHub\n  - GitLab\n- GitHub 支持配置 Owner、Repository、Branch 和图片路径。\n- GitLab 支持配置 Host、Project、Branch 和图片路径。\n- GitHub/GitLab Token 使用 Obsidian SecretStorage 保存，不写入配置文件。\n- 上传后自动生成对应的公开 Raw 图片地址。\n- 连接测试和上传测试支持当前选择的存储位置。\n\n## 修复与改进\n\n- 修复 GitHub 批量上传时图片链接替换错乱的问题。\n- 修复 GitHub 图片路径前缀重复拼接的问题。\n- 修复 GitLab 上传文件路径编码导致的 HTTP 404 问题。\n- 将上传提示、命令名称和右键菜单改为与具体存储服务无关的通用文案。\n- 保留原有 S3、Cloudflare R2、七牛云 S3、MinIO 等服务的兼容性。\n- 优化存储后端结构，为后续支持更多存储服务做准备。\n\n## 注意事项\n\n- GitHub 和 GitLab 当前建议使用公开仓库或公开项目。\n- Git 仓库中的每张图片通常会产生一次提交。\n- GitHub/GitLab 不适合作为无限容量的对象存储，请注意仓库大小、提交历史和 API 限流。\n- 原有 S3 配置会继续保留，升级后默认使用 S3 存储。\n\n这是插件首次支持 Git 仓库作为图片存储地，功能和兼容性仍有继续完善的空间。感谢大家的使用和反馈，后续会根据实际使用情况持续改进。"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-09-07T01:30:14Z",
+   "prerelease": false,
+   "notes": "# Obsidian Image Upload 1.0.4\n这是一个小版本更新，原因是重命名本地图片后，Obsidian 会自动更新 Markdown 链接。插件之前依赖光标位置重新查找图片引用，但重命名后光标位置可能发生变化，导致替换范围错误，最终生成类似下面的链接：\n```\n![e8f2-d74a-4180-881b-6086a2d5b212.png)\n```\n\n现在改为根据以下信息重新定位引用：\n- 原图片所在行\n- 重命名后的 Vault 文件\n- 原始图片路径\n已验证\n感谢大家的使用和反馈。1.0.4 仍然是一个比较早期的小版本，插件还有许多可以改进的地方，后续会继续完善图片解析、存储兼容性和使用体验。"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-09-06T14:55:26Z",
+   "prerelease": false,
+   "notes": "# Obsidian Image Upload 1.0.3\n这是一个小版本更新，Obsidian更新文件名后覆盖了远程的URL地址的问题\n\n1. 先将本地图片链接替换成 S3 URL\n2. 再重命名本地文件\n3. Obsidian 自动监听文件重命名，并把链接改回本地 UUID 文件名\n\n现在已调整为：  \n1. 上传图片\n2. 先重命名本地文件\n3. 再写入完整 S3 URL\n4. 如果开启删除本地文件，最后才移入回收站\n\n已覆盖功能：  \n- 上传当前图片\n- 选择图片上传\n- 批量上传\n- 粘贴图片自动上传  \n感谢大家的使用和反馈。1.0.3 仍然是一个比较早期的小版本，插件还有许多可以改进的地方，后续会继续完善图片解析、存储兼容性和使用体验。"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-09-06T14:28:01Z",
+   "prerelease": false,
+   "notes": "# Obsidian Image Upload 1.0.2\n\n这是一个小版本更新，主要修复发布后静态检查的一些错误\n\n## 修复\n-  属性“at”在类型“string[]”上不存在的问题\n\n## 兼容性\n\n- 当前仍仅支持桌面端。\n- 最低支持 Obsidian `1.11.4`。\n- 本次更新没有破坏性配置变更。\n\n感谢大家的使用和反馈。1.0.2 仍然是一个比较早期的小版本，插件还有许多可以改进的地方，后续会继续完善图片解析、存储兼容性和使用体验。"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-09-06T14:15:00Z",
+   "prerelease": false,
+   "notes": "# Obsidian Image Upload 1.0.1\n\n这是一个小版本更新，主要修复图片路径解析问题，并完善设置页面和文档。\n\n## 修复\n\n- 修复 Markdown 图片路径包含 `%20` 等 URL 编码字符时无法识别的问题。\n  - 例如：`Pasted%20image%2020260906091447.png`\n- 改进部分上传失败和配置错误提示。\n- 修复部分代码质量和类型安全问题。\n\n## 改进\n\n- 增加 Obsidian 1.13.0 及以上版本的设置搜索支持。\n- 保留对 Obsidian 1.11.4 及以上版本的兼容。\n- 更新中英文 README 文档。\n- 更新项目主页和赞助链接。\n\n## 兼容性\n\n- 当前仍仅支持桌面端。\n- 最低支持 Obsidian `1.11.4`。\n- 本次更新没有破坏性配置变更。\n\n感谢大家的使用和反馈。1.0.1 仍然是一个比较早期的小版本，插件还有许多可以改进的地方，后续会继续完善图片解析、存储兼容性和使用体验。"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-09-06T12:24:24Z",
+   "prerelease": false,
+   "notes": "# Obsidian Image Upload v1.0.0\n\n这是 Obsidian Image Upload 的第一个正式版本。\n\n插件用于将 Obsidian 中的本地图片上传到 AWS S3 或其他兼容 S3 API 的对象存储，并自动将笔记中的图片链接替换为公开访问 URL。\n\n## 当前功能\n\n- 上传当前光标所在的本地图片\n- 从 Vault 中选择图片上传\n- 批量上传当前文档中的全部本地图片\n- 粘贴图片时自动上传\n- 支持 Wiki-link 和 Markdown 图片链接\n- 上传后自动转换为标准 Markdown 图片语法\n- 使用 UUID 作为远程文件名，减少重名覆盖问题\n- 可选择重命名或删除上传成功后的本地文件\n- 上传失败时保留本地图片，并显示失败原因\n- 批量上传时显示进度和失败文件明细\n- 支持 AWS S3、Cloudflare R2、七牛云 S3、MinIO 等 S3-compatible 存储服务\n- 支持 S3 连接测试和测试上传\n\n## 使用前提\n\n- 当前版本仅支持桌面端\n- 需要 Obsidian `1.11.4` 或更高版本\n- 对象存储需要提供 S3-compatible API\n- 图片公开访问地址、Bucket 权限和 CORS 配置需要自行准备\n\n## 后续规划\n\n这是一个比较早期的版本，目前功能和兼容性仍有继续完善的空间。后续可能会根据实际使用反馈推进：\n\n- 改进不同 S3-compatible 服务的兼容性\n- 优化批量上传和失败重试体验\n- 增加更多图片管理和链接处理能力\n- 完善移动端支持的可行性\n- 改进配置引导、错误提示和使用体验\n- 根据社区反馈修复问题并持续提升稳定性\n\n感谢使用和反馈。作为第一个版本，插件还不算成熟，欢迎在实际使用中提出问题和建议，我们会继续完善它。"
+  }
+ ]
+}

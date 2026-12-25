@@ -1,0 +1,113 @@
+{
+ "repo": "liveaquietlife/obsidian-index-cards",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797725242000,
+ "releases": [
+  {
+   "tag": "1.3.3",
+   "name": "1.3.3",
+   "publishedAt": "2026-12-20T00:07:22Z",
+   "prerelease": false,
+   "notes": "Compatibility and cleanup. Checked against Obsidian 1.15.1, 1.16.0 and 1.16.1.\n\n### Fixed\n\n- The keyboard shortcuts in the Index Cards tab (N, C, F, Esc) no longer use `workspace.activeLeaf`, which Obsidian has deprecated. They still work only while the Index Cards tab is active.\n- Closing the Index Cards tab now removes its keyboard-shortcut listener. Before, the listener stayed in memory, doing nothing, until Obsidian restarted.\n- The settings page no longer adds its own \"Index Cards — Settings\" heading. Obsidian already titles the page with the plugin's name."
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2",
+   "publishedAt": "2026-11-06T20:52:23Z",
+   "prerelease": false,
+   "notes": "## 1.3.2\n\n### Fixed\n\n**Citation parsing mistakes introduced in 1.3.1.**\n\n- Journal citations no longer put the article's page range in Cited Pages, e.g. *Journal of Biblical Literature, 115(2), 273-289.* Those pages were showing in the card footer as if they were the page cited on that card.\n- Three-word series names, such as *Harvard Semitic Monographs*, are no longer mistaken for a person's name and dropped.\n- The first name \"Ed\" is no longer read as \"editor\". *Ed Stetzer* stays a person.\n- Editor lists stay together. *John Smith, Mary Jones, and Tom Lee, eds. Biblical Words* now keeps all three names in the author field and *Biblical Words* as the title.\n\n**Closing a card while saving was stopped could lose your text.**\n\nIf the data file couldn't be read, the Close button did nothing, and pressing Escape discarded unsaved typing. The editor now closes either way and copies the card's title and note to your clipboard, with a notice saying so. A failed autosave now shows \"Not saved\" in the editor and is retried when you close it.\n\n**Other fixes when the data file can't be read.**\n\n- Deleting the damaged file now lets saving resume without restarting Obsidian.\n- A data file holding valid JSON of the wrong structure, such as `null` or `[]`, is now treated as unreadable. Before, it could crash the view or discard new work without warning. It is also no longer saved as a backup.\n- Deleting a card from the editor while saving is stopped now says the card wasn't deleted, and the card stays editable.\n- Quick Capture now says the data file couldn't be read, not that you have no projects.\n- Closing a card while saving is stopped no longer shows the same \"change not saved\" notice several times.\n\n**A pasted citation could be lost by pressing Escape.**\n\nClicking Parse didn't start an autosave, so pressing Escape straight afterward closed the card without saving the citation. This bug was also in earlier versions. Parsing now saves like any other edit. A new card with no title or note is still not saved, so add one of those to keep a citation on a new card.\n\n**Bibliography showed with Academic Mode off.**\n\nThe ⋯ menu now lists Bibliography only when Academic Mode is on, as the README has always said. To generate a bibliography from cards that already have citations, turn Academic Mode back on in Settings. Your citation data isn't affected.\n\n### Changed\n\nRemoved all `!important` rules from the stylesheet, so themes and CSS snippets can restyle the plugin more easily. The plugin should look the same.\n\n### Documentation\n\nREADME corrections: Rename and Delete for projects, categories and subcategories are hover buttons, not right-click options. Export, Compare, Recently Edited and Bibliography are in the ⋯ menu. Button names now match the plugin, and the description of exported files is accurate.\n\n### Notes\n\nNo settings or data format changes. No action needed on upgrade.\n\nExisting cards are not re-parsed. If you pasted a citation while using 1.3.1, please check it:\n\n- **Journal articles:** if Cited Pages holds the article's full page range, clear it or replace it with the page you meant to cite.\n- **Series:** if the Journal / Series field is empty and the source belongs to a series, type it in or paste the citation again.\n- **Authors and titles:** if a person's name appears as the title, or a title in the author field, paste the citation again."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "",
+   "publishedAt": "2026-10-05T01:04:51Z",
+   "prerelease": false,
+   "notes": "## 1.3.1\n\n### Fixed\n\n- **A data file that couldn't be read could be wiped.**\nIf the data file was damaged, Index Cards started as if it were empty, and the next save overwrote your cards with that empty store. It now disables saving, shows a notice, and points you to the session backups. Saving resumes once the file reads cleanly.\n\n- **Two saves at the same time could overwrite each other.**\nFor example, clicking Close in the card editor while an autosave was still running. Saves now run one at a time.\n\n- **Dragging a card onto a subcategory pile did nothing.**\nVersion 1.3.0 added subcategories to the Move Card to Category dialog, but dragging was still broken. Subcategory piles never accepted a dropped card, and nothing on screen showed that the drop had failed. They now work as drop targets like category piles do: the pile highlights while you hover over it, and dropping a card files it in that subcategory.\n\n- **The card editor could show out-of-date categories, tags and card content.**\nThe editor built its category list, subcategory list and tag suggestions from whatever data the screen behind it last loaded. A category created since then didn't appear until you closed and reopened the editor. An existing card could also open showing older text than what was saved. The editor now reads the current data each time it opens. No data was lost. This affected only what the editor displayed.\n\n- **Main-view actions could overwrite changes made elsewhere.**\nReordering projects, categories or cards, dragging a card between piles, and deleting or duplicating from the main view all saved the data loaded when the screen was drawn. Anything saved in between by another route, such as a quick capture, could be overwritten. Each of these actions now re-reads the data just before saving.  No loss was reported from this. Each screen redrew after every save, which kept the problem hidden. It is now fixed rather than merely hidden.\n\n- **Search showed the oldest cards as \"recent.\"**\nWith an empty search box, the search window now lists the 20 most recently edited cards.\n\n- **The search window could open twice.**\nThe check that stops a second search window from opening could be cleared by the window it had just blocked. This left the check off for the next attempt. It now tracks which window is actually open.\n\n- **Citation parsing.**\nPasted citations in these forms now parse correctly:\n\n- Chicago footnotes with a reprint note after the year, e.g. *(New York: Harper, 1948; repr. 1970)*.\n- Chicago footnotes with no place of publication, e.g. *(InterVarsity Press, 2007), 112.* The trailing page now goes into Cited Pages.\n- Titles that begin with *Vol. N: Subtitle*, and translators given inline as *trans. G. W. Butterworth*. Part of the title is no longer swallowed into the author field.\n- APA citations with no author whose title ends in a question mark or exclamation point. The punctuation is now kept in the title.\n- Dictionary entries written with a period before *ed.*, e.g. *\"Garden of God.\" in The Anchor Yale Bible Dictionary. ed. David Noel Freedman.* The dictionary goes into the journal/series field instead of the editor's name.\n- APA series notes such as *(Studies in Biblical Theology, Vol. 12)*. The series name now goes into the journal/series field. Before, it was dropped.\n- Editors with three-part names, such as *David Noel Freedman*, are no longer mistaken for a series title.\n\n### Documentation\n\nREADME corrections: the data file's location (`.obsidian/`, not the vault root), what happens to cards when a category or subcategory is deleted, the duplicate-card title suffix, what search covers, and how the bibliography is delivered. Added sections on Quick Capture, automatic backups, and recovering from an unreadable data file, plus the `N` and `C` shortcuts.\n\n### Notes\n\nNo settings or data format changes. No action needed on upgrade.\n\nCards created before this release are not re-parsed. To pick up the parser fixes on an existing card, paste its citation again."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-08-09T14:46:30Z",
+   "prerelease": false,
+   "notes": "## 1.3.0\n\n### Added\n\n**New Card from This Source.**\n\nRight-click a card that has citation information and choose **New Card from This Source**. A new card opens in the same category and subcategory with the source details already filled in — author, title, journal or series, publisher, place, year, edition, volume, issue, pages, URL, and accessed date.\n\nCited Pages is deliberately left blank. It records the specific page a card refers to, so carrying it over would put the same page number on every card taken from the source.\n\nThe body, title, tags and colour are not copied. This creates a new card that shares a source, not a copy of an existing card.\n\nThe menu item appears only when Academic Mode is on and the card actually has citation information filled in.\n\n### Fixed\n\n**Cards could not be moved into a subcategory.**\n\nThe Move Card to Category dialog listed only top-level categories, and every option cleared the card's subcategory. There was no way to move a card into a subcategory from the dialog, and dragging onto a subcategory pile did nothing. The only route was the Subcategory dropdown inside the card editor.\n\nSubcategories now appear in the dialog, indented beneath their parent category. Choosing one sets both the category and the subcategory.\n\nRelated: a category is now shown as the card's current location only when the card sits in it directly. Previously a card inside a subcategory showed its parent as the current location, which made moving it up a level look like it would do nothing.\n\n**Card actions inside a subcategory redrew the wrong screen.**\n\nEditing, moving, duplicating or deleting a card from within a subcategory redrew the parent category over the top of it. The breadcrumb still showed the subcategory, so the screen and the location disagreed until you navigated again.\n\nThe card grid is shared between the category and subcategory screens and always redrew the category one. It now redraws whichever screen it was opened from.\n\n**Moving a card to another project left its old subcategory attached.**\n\nThe move set the destination project and category but left the subcategory pointing at a category in the old project. The stale value is now cleared.\n\n### Notes\n\nNo settings or data format changes. No action needed on upgrade.\n\nCards that already carry a stale subcategory from an earlier cross-project move are not repaired automatically. Opening such a card and setting its subcategory, or moving it again, resolves it."
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-08-06T17:15:22Z",
+   "prerelease": false,
+   "notes": "## 1.2.2\n\n### Fixed\n\n**Data loss when saving a dialog while other cards were written.**\n\nEvery modal that could write received a copy of the whole data file when it opened, held it, and wrote it back whole on save. It never re-read. Anything written by another path in the meantime was overwritten without warning.\n\nThe exposure was the entire time a modal stayed open, not a brief save window. The common case: quick capture lands a card while the card editor is open, then the editor saves and the captured card is gone. Capturing into a project other than the one on screen made it more likely, because the refresh that partly masked the problem only ran for the matching view.\n\nAll nine write paths now read current data immediately before writing:\n\n- Card editor autosave and save\n- Move Card to Category\n- Move Card to Project\n- New Project, Rename Project\n- New Category, Rename Category\n- New Subcategory, Rename Subcategory\n\n**Move Card to Category overwrote the whole card.**\n\nThe move wrote its held copy of the card over the stored record, replacing every field rather than the two it changes. An edit made to that card from elsewhere while the dialog was open was reverted by the move. It now writes only the category and subcategory.\n\n**Creating a category from inside the move dialog wrote stale data.**\n\nThe new category was added to the held copy before saving. It is now created in the same fresh read that moves the card.\n\n### Notes\n\n1.2.1 closed the window after a card editor was closed. This release closes the window while it is open. They were separate faults in the same area, and 1.2.1 did not cover this one.\n\nNo settings or data format changes. No action needed on upgrade."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-07-26T15:25:56Z",
+   "prerelease": false,
+   "notes": "## [1.2.1] - 2026-07-26\n\n### Fixed\n\n- **Card edits could overwrite a quick capture.** Closing the card editor left the\n  pending autosave armed; when it fired up to two seconds later it wrote the\n  editor's stale copy of the whole data file, erasing anything saved in between.\n  The editor now saves immediately on close instead of leaving a timer behind.\n- **Deleting a card while editing it could bring the card back.** The same pending\n  autosave would fire after the delete and restore the card from the editor's\n  older snapshot. Deletes now cancel the pending save.\n- **Closing the Index Cards tab left listeners and a hidden element behind.** The\n  Ctrl+hover preview attached two keyboard listeners and a popover element that\n  were never removed, so they accumulated with each open and close.\n- **Cards missing a body field could break card labels.** Card lists and confirm\n  dialogs assumed the field was present; it is now filled in on load."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-07-05T22:31:29Z",
+   "prerelease": false,
+   "notes": "- **Quick capture from any note.** Select text in a note, press a hotkey, and\n  it becomes a new card in your last-active project — no need to open the\n  plugin first. The card's body includes a `[[wikilink]]` back to the source\n  note, so provenance is preserved and survives export as a live backlink.\n  - When no project is currently active (e.g. after opening the plugin fresh),\n    a project picker appears so you can choose a destination. Your choice\n    becomes the new default for the next capture.\n  - Bind the hotkey under **Settings > Hotkeys > \"Quick capture selection to\n    new card.\"**\n- **Automatic rotating backups.** On startup, the plugin snapshots your card\n  data file and keeps the five most recent copies. Backups are stored alongside\n  the data file (not inside the plugin folder), so they survive uninstalling and\n  reinstalling the plugin. A backup is skipped if the current data file cannot be\n  read as valid JSON, preserving your last known-good copies.\n\n### Improved\n\n- **Search now covers citation fields.** Searching within a project now matches\n  author, title, source/journal, publisher, place, year, and URL — not just\n  card title, note text, and tags. Looking up every card by an author's surname\n  or a publisher now works as expected.\n- **Citation parser handles editor and translator credits.** Footnote-style\n  citations that name editors, translators, or compilers (e.g. `eds.`, `ed.`,\n  `trans.`, `comp.`) now attach that role to the author field instead of\n  leaking it into the title. For example, *\"Adele Berlin, Marc Zvi Brettler, and\n  Michael Fishbane, eds., The Jewish Study Bible …\"* now parses with the title\n  as *The Jewish Study Bible* and the editors correctly credited — and renders\n  properly in generated bibliographies.\n\n### Removed\n\n- Removed an unused internal citation-parsing function that was never called and\n  carried a misleading comment. No user-facing behavior changes; the active\n  clipboard citation parser is unaffected.\n\n### Known limitations\n\n- APA formatting of multi-author works still lists only the first author\n  (pre-existing behavior; targeted for a future release)."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-07-01T21:55:47Z",
+   "prerelease": false,
+   "notes": "## [1.1.1] - 2026-07-01\n\n### Fixed\n\n- **Citation parser: multi-word titles no longer misread as co-authors.** In the\n  footnote fast-path, a title made of comma-separated single words (e.g.\n  *Amos, Jonah, & Micah*) was being absorbed into the Author(s) field, pushing\n  the real title and series into the wrong slots. Continuation author segments\n  now must look like a personal name — containing a space (First Last) or a\n  period (an initial) — so single-word title fragments fall through to the title\n  correctly. The first author may still be a mononym (Augustine, Josephus).\n  This path feeds Export to Outline, so affected footnotes now round-trip cleanly.\n\n### Changed\n\n- Removed an unused CSS rule (`.ic-card-hovered`) flagged by the community\n  linter. The class was never applied — card hover is handled elsewhere — so\n  there is no visual change. Drops two `!important` declarations."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-06-17T19:57:09Z",
+   "prerelease": false,
+   "notes": "### What's new in 1.1.0\n\n- Added Export to Outline — generate a structured outline from your cards directly from the sandbox\n- Fixed series vs. journal citation discriminator across all 5 citation styles\n- Fixed comma-truncation bug in bibliography parser for titled book sections"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5 - Fix duplicate entries in bibliography export",
+   "publishedAt": "2026-06-10T18:19:10Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.4",
+   "name": "v1.0.4 - Kindle citation support, additional bug fixes",
+   "publishedAt": "2026-06-10T00:12:29Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3 - bug fixes and citation parser improvements",
+   "publishedAt": "2026-06-09T23:32:18Z",
+   "prerelease": false,
+   "notes": "- Fixed console error in Compare Cards (MarkdownRenderer component)\n- Fixed F key / focus not working when switching from another tab\n- Fixed citation parser: \"Claude\" and similar single-word web titles\n- Fixed citation parser: edited volume variants (APA, Chicago, MLA, SBL)\n- Fixed citation parser: web citations (URL, Accessed date, site name)\n- Fixed subcategory buttons too close to screen edge"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "",
+   "publishedAt": "2026-06-09T21:28:23Z",
+   "prerelease": false,
+   "notes": "citation parser fixes, URL/Accessed fields"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-06-09T01:24:09Z",
+   "prerelease": false,
+   "notes": "Fix: obsidian.normalizePath not defined (caused blank screen on fresh install)"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-06-08T23:23:44Z",
+   "prerelease": false,
+   "notes": "Initial release"
+  }
+ ]
+}

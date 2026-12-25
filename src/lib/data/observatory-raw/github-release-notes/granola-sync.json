@@ -1,0 +1,428 @@
+{
+ "repo": "og-sync/obsidian-granola-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1795929657000,
+ "releases": [
+  {
+   "tag": "3.1.1",
+   "name": "3.1.1 — Large transcript sync fix",
+   "publishedAt": "2026-11-29T05:20:57Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Long meetings now sync even when Granola returns `413 TRANSCRIPT_TOO_LARGE` for an inline transcript. The plugin automatically retrieves the complete transcript through Granola's paginated endpoint.\n- Failed or invalid transcript pages report a sync error instead of saving a partial transcript.\n\nNo new settings are required. Run **Full sync** to retry previously skipped meetings outside your configured date window.\n\nIncludes PR #156. Agent Brief integration remains a future proposal and is not part of this release.\n\n**Validation:** 575 tests pass; production build, lint, and TypeScript checks pass.\n\n**Full changelog:** https://github.com/og-sync/obsidian-granola-sync/compare/3.1.0...3.1.1"
+  },
+  {
+   "tag": "3.1.0",
+   "name": "3.1.0 — Attendee emails and calendar fields",
+   "publishedAt": "2026-11-21T20:22:09Z",
+   "prerelease": false,
+   "notes": "## Know who was in each meeting\n\nSynced notes now carry frontmatter that other plugins (people/CRM plugins, Dataview, Bases) can use to work out who attended:\n\n```yaml\nattendee_emails:\n  - jane@example.com\ncalendar_event_id: 4drcftn4lomkteq7djl3vmdr71\ncalendar_event_title: Weekly sync\ncalendar_start: 2024-01-15T10:00:00-05:00\n```\n\n- `attendee_emails`: every attendee email Granola returns, lowercased and de-duplicated. `attendees` keeps its existing format.\n- `calendar_event_id`, `calendar_event_title`, `calendar_start`: the calendar event the meeting was recorded against. Granola's public API usually lists only the note's owner as an attendee, so a plugin can match `calendar_start` and `calendar_event_title` against its own calendar data to get the full attendee list.\n- Each field is left out when empty. Transcript files and daily notes are unchanged.\n\n## Add the fields to existing notes without a Full sync\n\nNew command: **Add attendee and calendar fields to existing notes**. It fetches each synced note that doesn't have the fields yet and inserts only those lines at the end of its frontmatter. The note body, every other frontmatter line and your own edits stay exactly as they were. A **Full sync** also adds the fields, but rewrites every note.\n\n## Validation\n\n- Lint, TypeScript checks and production build passed; all tests passed.\n- Tested in a vault with 675 synced notes: the command updated 674 notes in about 7.5 minutes. Each changed file differed from its previous version only by the inserted lines, and no daily note or transcript changed. 358 notes gained calendar fields.\n\nFull details: #155."
+  },
+  {
+   "tag": "3.0.3",
+   "name": "3.0.3 — Configurable attachment folders",
+   "publishedAt": "2026-11-17T12:49:04Z",
+   "prerelease": false,
+   "notes": "## Attachment folders\n\n- Added **Attachment base folder** (`customAttachmentBaseFolder`) in plugin settings, with `Granola Attachments` as the default. Nested paths such as `9. Granola notes/Attachments` are supported.\n- Photos and screenshots are now grouped in `YYYY-MM-DD, meeting name` folders instead of internal note IDs.\n- Image filenames retain their attachment IDs, and files already present at the destination are reused.\n\nRun **Full sync** after upgrading to add images to previously synced notes and refresh their embeds. Existing attachment folders are left in place; this release does not automatically move or delete them.\n\n## Screenshot API availability (#154)\n\nGranola's November API v1.7.0 changelog confirms that Get Note now returns automatic shared-screen snapshots as `type: \"screenshot\"`. Live API checks returned 26 screenshots across two notes, and an image URL responded with HTTP 200 and `image/png`. The existing screenshot handling was verified in a real vault.\n\nIf images remain missing after Full sync, check whether the affected note's API response contains attachments and look for **Could not save attachment** warnings. Enterprise workspaces must have **Take snapshots of shared screens** enabled by an administrator.\n\n## Validation\n\n- Lint, TypeScript checks, and production build passed.\n- All 553 tests passed across 22 suites."
+  },
+  {
+   "tag": "3.0.2",
+   "name": "3.0.2",
+   "publishedAt": "2026-10-27T00:12:36Z",
+   "prerelease": false,
+   "notes": "## What changed\n\n- Sync Granola photo and screenshot attachments from Get Note into the vault under `Granola Attachments/<note ID>/`.\n- Embed downloaded images in individual notes, combined notes, and daily note sections in Granola order.\n- Reuse existing local images on later syncs, and skip failed or unsupported downloads without adding broken embeds.\n\nRun **Full sync** once to add attachments to notes synced before this release."
+  },
+  {
+   "tag": "3.0.1",
+   "name": "3.0.1 — Daily note sync fixes",
+   "publishedAt": "2026-10-26T23:36:45Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- Prevent repeated daily-note syncs from duplicating meeting sections when summaries contain headings or fenced code.\n- Preserve journal content below the Granola section, including journals containing their own code blocks.\n- Preserve code formatting across repeated syncs, including indented fences, inline backticks, and code blocks within lists.\n- Recognize indented daily-note template headings without appending duplicate sections.\n- Include the entire oldest local day when syncing a limited number of days, so earlier meetings that day are retained.\n\nExisting duplicate content is not automatically deleted, to avoid removing personal notes.\n\nThanks to @shaqmughal for the contribution and regression coverage in #153.\n\nValidation: 541 automated tests pass, along with lint, TypeScript checks, and the production build."
+  },
+  {
+   "tag": "3.0.0",
+   "name": "3.0.0",
+   "publishedAt": "2026-09-01T23:36:13Z",
+   "prerelease": false,
+   "notes": "## Sync your private notes\n\nGranola's public API now returns the notes you typed yourself during a meeting, so the plugin can sync them again.\n\n- **New setting: Sync private notes** (off by default). Turn it on and your own notes are written above the AI summary in the same file, under a `Private notes` heading, with the summary under a `Summary` heading. Combined note-and-transcript files put them above the `Note` section. Daily-note sections use one level deeper headings.\n- Granola only returns private notes for **meetings you own**, using a **personal API key**. Shared and teammate-owned meetings sync exactly as before.\n- After turning the setting on, run **Full sync** (under Advanced) once to add private notes to meetings that are already in your vault. Regular syncs only re-fetch meetings Granola marks as updated.\n- With the setting off, synced files are unchanged from 2.1.x.\n\n## Why 3.0.0\n\nVersion 2.1.0 moved the plugin to Granola's official API and started requiring an API key, which needs a paid Granola plan. That was a breaking change and should have been a major version. This release corrects the version line; there are no further breaking changes in 3.0.0 itself.\n\nIf you're on Granola's free plan and want a no-cost way to get meetings transcribed, summarised, and into your vault, the README now points to [All Ears](https://github.com/tomelliot/all-ears).\n\n## Other changes\n\n- One-time notice on upgrade for users with an API key, pointing at the new setting.\n- Removed two settings enums that had been deprecated since the 2.x settings migration.\n\nCloses #151. Thanks to the Granola team for shipping the API change."
+  },
+  {
+   "tag": "2.1.3",
+   "name": "2.1.3",
+   "publishedAt": "2026-08-07T17:32:28Z",
+   "prerelease": false,
+   "notes": "Upgrade-experience release.\n\n## Added\n- On the first load of a new version, users without an API key now see a one-time notice explaining that the plugin syncs via Granola's official API and how to create a key (Granola app → settings → connectors → API keys; requires a paid Granola plan). Users who already have a key never see it.\n- A banner at the top of the README covering the same change for anyone landing on the listing page.\n\nNo changes to sync behavior."
+  },
+  {
+   "tag": "2.1.2",
+   "name": "2.1.2",
+   "publishedAt": "2026-08-07T16:24:35Z",
+   "prerelease": false,
+   "notes": "Sync-resilience fix.\n\n## Fixed\n- Full sync no longer aborts when Granola's API returns a server error for a single note. Transient 5xx responses are retried with backoff, and a note that still fails is skipped with a notice (\"N notes could not be fetched and were skipped\") instead of failing the whole sync. Invalid API keys still stop the sync immediately.\n\nIf a note is skipped, its id is written to the debug log (enable debug logging in settings) so you can find the affected meeting in Granola."
+  },
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1",
+   "publishedAt": "2026-08-07T12:18:55Z",
+   "prerelease": false,
+   "notes": "Maintenance release addressing the community directory review of 2.1.0.\n\n## Fixed\n- Debug logging now uses Obsidian's vault adapter instead of Node's fs module, so the plugin no longer accesses the filesystem outside the vault API.\n- Settings and notice text follow Obsidian's sentence-case style guide, with the lint suppressions removed.\n- The invalid-pattern input highlight no longer relies on !important.\n\n## Changed\n- valibot upgraded to 1.4.2 (security advisory).\n- The build now emits main.js at the repository root.\n\nNo functional changes to syncing. If you're upgrading from 2.0.x: create an API key in the Granola desktop app (settings → connectors → API keys) and paste it into the plugin settings — see the README for details."
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2026-08-07T04:44:48Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.0.28",
+   "name": "2.0.28",
+   "publishedAt": "2026-06-24T23:21:31Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: chunk get-documents-batch requests to 50 IDs so shared notes sync by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/143\n* Fix YAML frontmatter generation for multi-line titles (issue #139) by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/144\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.27...2.0.28"
+  },
+  {
+   "tag": "2.0.27",
+   "name": "2.0.27",
+   "publishedAt": "2026-06-01T10:04:51Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: resolve transcript filename collisions on create (#61) by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/134\n* Fix plaintext stored accounts fallback by @luvk1412 in https://github.com/tomelliot/obsidian-granola-sync/pull/136\n* feat: add toggle to silence sync notifications (#133) by @derek-larson14 in https://github.com/tomelliot/obsidian-granola-sync/pull/137\n\n## New Contributors\n* @luvk1412 made their first contribution in https://github.com/tomelliot/obsidian-granola-sync/pull/136\n* @derek-larson14 made their first contribution in https://github.com/tomelliot/obsidian-granola-sync/pull/137\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.26...2.0.27"
+  },
+  {
+   "tag": "2.0.26",
+   "name": "2.0.26",
+   "publishedAt": "2026-05-26T13:17:21Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix(windows): load credentials via DPAPI + Local State instead of key… by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/132\n\nThanks @rivasea3 for the PR support, thanks for reporting @fredless @jmoreira1\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.25...2.0.26"
+  },
+  {
+   "tag": "2.0.25",
+   "name": "2.0.25",
+   "publishedAt": "2026-05-23T15:30:52Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: decrypt Granola credentials from stored-accounts.json.enc by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/130\n\nThanks to Jorge Mir Alvarez, @htristan and @kayacancode for helping \n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.24...2.0.25"
+  },
+  {
+   "tag": "2.0.24",
+   "name": "2.0.24",
+   "publishedAt": "2026-05-15T12:37:45Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: load credentials from stored-accounts.json by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/124\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.23...2.0.24"
+  },
+  {
+   "tag": "2.0.23",
+   "name": "2.0.23",
+   "publishedAt": "2026-05-12T21:23:46Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.21...2.0.23"
+  },
+  {
+   "tag": "2.0.21",
+   "name": "2.0.21",
+   "publishedAt": "2026-05-06T10:34:52Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.20...2.0.21"
+  },
+  {
+   "tag": "2.0.20",
+   "name": "2.0.20",
+   "publishedAt": "2026-05-05T13:57:59Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.19...2.0.20"
+  },
+  {
+   "tag": "2.0.19",
+   "name": "2.0.19",
+   "publishedAt": "2026-04-24T14:00:07Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: return resolved on-disk path from saveNoteToDisk and saveCombinedNoteToDisk by @dkreth in https://github.com/tomelliot/obsidian-granola-sync/pull/117\n* fix: defer frontmatter cross-links until both notes and transcripts are saved by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/118\n\n## New Contributors\n* @dkreth made their first contribution in https://github.com/tomelliot/obsidian-granola-sync/pull/117\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.18...2.0.19"
+  },
+  {
+   "tag": "2.0.18",
+   "name": "2.0.18",
+   "publishedAt": "2026-04-16T13:41:02Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: Add title-based note filtering by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/115\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.17...2.0.18"
+  },
+  {
+   "tag": "2.0.17",
+   "name": "2.0.17",
+   "publishedAt": "2026-04-09T08:11:02Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: Add setting to include/exclude shared notes from sync by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/113\n\nThanks @TheBigLou \n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.16...2.0.17"
+  },
+  {
+   "tag": "2.0.16",
+   "name": "2.0.16",
+   "publishedAt": "2026-04-08T13:00:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.15...2.0.16"
+  },
+  {
+   "tag": "2.0.15",
+   "name": "2.0.15",
+   "publishedAt": "2026-04-07T16:24:07Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: Filter deleted documents from shared document batch during sync by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/107\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.14...2.0.15"
+  },
+  {
+   "tag": "2.0.14",
+   "name": "2.0.14",
+   "publishedAt": "2026-04-02T13:00:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.13...2.0.14"
+  },
+  {
+   "tag": "2.0.13",
+   "name": "2.0.13",
+   "publishedAt": "2026-03-25T15:20:09Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.12...2.0.13"
+  },
+  {
+   "tag": "2.0.12",
+   "name": "2.0.12",
+   "publishedAt": "2026-03-19T10:53:01Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: Add debug logging and Granola folder metadata by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/103\n* fix: sanitize titles in YAML frontmatter using stringifyYaml by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/104\n* feat: handle HTML string content from Granola API by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/105\n\nThanks @chrisweis, @kayacancode, @marlonvidal, @JacobHayes, @evanzi for issues and PRs\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.11...2.0.12"
+  },
+  {
+   "tag": "2.0.11",
+   "name": "2.0.11",
+   "publishedAt": "2026-02-23T20:56:07Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* refactor: Use granolaId for daily note links deduplication by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/95\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.10...2.0.11"
+  },
+  {
+   "tag": "2.0.10",
+   "name": "2.0.10",
+   "publishedAt": "2026-02-11T13:28:56Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.9...2.0.10"
+  },
+  {
+   "tag": "2.0.9",
+   "name": "2.0.9",
+   "publishedAt": "2026-02-10T16:13:18Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* ## `refactor: Unify note content generation across all save locations` by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/91\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.8...2.0.9"
+  },
+  {
+   "tag": "2.0.8",
+   "name": "2.0.8",
+   "publishedAt": "2026-02-10T12:04:04Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: Download and embed image attachments in notes by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/90\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.7...2.0.8"
+  },
+  {
+   "tag": "2.0.7",
+   "name": "2.0.7",
+   "publishedAt": "2026-02-09T18:08:42Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Granola ID daily note deduplication by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/89\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.6...2.0.7"
+  },
+  {
+   "tag": "2.0.6",
+   "name": "2.0.6",
+   "publishedAt": "2026-01-27T08:38:22Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: Add support for including private notes in synced documents by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/82\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.5...2.0.6"
+  },
+  {
+   "tag": "2.0.5",
+   "name": "2.0.5",
+   "publishedAt": "2026-01-27T07:47:35Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Credentials filesystem reading by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/81\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.4...2.0.5"
+  },
+  {
+   "tag": "2.0.4",
+   "name": "2.0.4",
+   "publishedAt": "2026-01-20T01:26:06Z",
+   "prerelease": false,
+   "notes": "Closes https://github.com/tomelliot/obsidian-granola-sync/pull/74\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.3...2.0.4"
+  },
+  {
+   "tag": "2.0.3",
+   "name": "2.0.3",
+   "publishedAt": "2026-01-01T02:23:25Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: Add option to link individual note files from daily notes by @ejester-gusto in https://github.com/tomelliot/obsidian-granola-sync/pull/70\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.2...2.0.3"
+  },
+  {
+   "tag": "2.0.2",
+   "name": "2.0.2",
+   "publishedAt": "2026-01-01T01:38:28Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: Apply filenamePattern setting when saving notes by @ejester-gusto in https://github.com/tomelliot/obsidian-granola-sync/pull/72\n\n## New Contributors\n* @ejester-gusto made their first contribution in https://github.com/tomelliot/obsidian-granola-sync/pull/72\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.1...2.0.2"
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2025-12-26T00:04:59Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/2.0.0...2.0.1"
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2025-12-26T00:03:20Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.14",
+   "name": "1.1.14",
+   "publishedAt": "2025-12-12T13:06:47Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: Add combined note and transcript file option by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/64\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.13...1.1.14"
+  },
+  {
+   "tag": "1.1.13",
+   "name": "1.1.13",
+   "publishedAt": "2025-12-12T10:51:27Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: add seconds to filename timestamps to prevent collisions by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/62\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.12...1.1.13"
+  },
+  {
+   "tag": "1.1.12",
+   "name": "1.1.12",
+   "publishedAt": "2025-11-28T12:27:45Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: Change note section heading from h3 to h2 by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/54\n* chore: Add eslint by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/55\n* Sync transcripts and notes if updated by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/56\n* Refresh expired access tokens in background by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/58\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.11...1.1.12"
+  },
+  {
+   "tag": "1.1.11",
+   "name": "1.1.11",
+   "publishedAt": "2025-11-26T09:30:08Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* refactor: update frontmatter properties to use Obsidian defacto-standard field names by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/51\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.10...1.1.11"
+  },
+  {
+   "tag": "1.1.10",
+   "name": "1.1.10",
+   "publishedAt": "2025-11-22T17:12:31Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: move note-transcript links to frontmatter by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/48\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.9...1.1.10"
+  },
+  {
+   "tag": "1.1.9",
+   "name": "1.1.9",
+   "publishedAt": "2025-11-20T16:51:20Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n*  fix: Improve Granola API response validation (#47) by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/47\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.8...1.1.9"
+  },
+  {
+   "tag": "1.1.8",
+   "name": "1.1.8",
+   "publishedAt": "2025-11-17T14:09:17Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* refactor: skip fetching transcripts that already exist locally by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/38\n* feat: add force overwrite mode for full sync by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/40\n* fix: wrap transcript wikilink paths in angle brackets for spaces by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/42\n* refactor: standardize logging by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/43\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.7...1.1.8"
+  },
+  {
+   "tag": "1.1.7",
+   "name": "1.1.7",
+   "publishedAt": "2025-11-11T11:49:12Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: add attendees frontmatter to notes and transcripts by @kayacancode in https://github.com/tomelliot/obsidian-granola-sync/pull/32\n* fix: add client version header for granola api calls by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/33\n\n## New Contributors\n* @kayacancode made their first contribution in https://github.com/tomelliot/obsidian-granola-sync/pull/32\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.6...1.1.7"
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6",
+   "publishedAt": "2025-11-10T13:52:42Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Add datetime to untitled note title by @DeKinci in https://github.com/tomelliot/obsidian-granola-sync/pull/25\n* [fix]: Fix path to credentials file on Windows/Linux by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/30\n* refactor: centralize note saving in file sync service by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/31\n\n## New Contributors\n* @DeKinci made their first contribution in https://github.com/tomelliot/obsidian-granola-sync/pull/25\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.5...1.1.6"
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2025-11-09T14:31:23Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: add paginated sync flow with full sync option by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/24\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.4...1.1.5"
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2025-11-06T16:43:53Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: Add API response validation with Valibot schemas by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/22\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.3...1.1.4"
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2025-10-31T06:09:29Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: enhance frontmatter structure with timestamps, type field, and standardized Granola IDs by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/16\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.2...1.1.3"
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2025-10-29T18:46:29Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.1...1.1.2"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2025-10-29T18:34:58Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* improve coverage by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/14\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.1.0...1.1.1"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2025-10-29T17:19:13Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.0.11...1.1.0"
+  },
+  {
+   "tag": "1.0.10",
+   "name": "1.0.10",
+   "publishedAt": "2025-10-29T15:47:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.0.9...1.0.10"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2025-10-29T15:04:48Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Add sync history limit by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/8\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.0.7...1.0.8"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2025-10-29T13:14:28Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: Prevent duplicate note creation during sync by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/6\n\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.0.6...1.0.7"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2025-10-17T14:13:20Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/v1.0.5...1.0.6"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2025-10-17T13:12:59Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2025-09-15T11:23:25Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: update release to meet plugin guidelines by @tomelliot in https://github.com/tomelliot/obsidian-granola-sync/pull/1\n\n**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/compare/1.0.2...1.0.3"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2025-08-04T09:48:53Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tomelliot/obsidian-granola-sync/commits/1.0.0"
+  }
+ ]
+}

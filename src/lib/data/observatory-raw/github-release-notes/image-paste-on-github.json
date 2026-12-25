@@ -1,0 +1,64 @@
+{
+ "repo": "hyoyoonnam/image-paste-on-github",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:32:40Z",
+ "obsidianUpdated": 1794915528000,
+ "releases": [
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-11-17T11:38:48Z",
+   "prerelease": false,
+   "notes": "# 1.2.2\n\nSettings now appear individually in Obsidian's settings search on 1.13.0 and later, including the Advanced settings page. Older supported versions render the same definitions with the existing settings API. The minimum Obsidian version remains 1.5.7. Authentication changes refresh the appropriate settings view without calling the deprecated display API.\n\nRelease assets are now built and tested in GitHub Actions, signed with GitHub artifact attestations, and verified against the release tag and source commit before publication. The README directs users to the plugin's GitHub App installation button instead of a link that the review scanner misidentified as another repository.\n\n설정 검색 지원과 배포 파일의 빌드 출처 증명을 추가했습니다. 구버전 설정 화면, 저장된 PAT, 로그인 정보 보관 방식은 유지합니다.\n\nValidation covers plugin tests, the local Cloudflare authentication runtime, and production-bundle browser tests for both legacy and declarative settings. The browser tests use mocked Obsidian APIs and block external requests; they check login, repository selection, advanced-setting search metadata, masked PAT fields, updates, and persistence."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1 - Fix Obsidian API compatibility",
+   "publishedAt": "2026-11-17T11:17:04Z",
+   "prerelease": false,
+   "notes": "# 1.2.1\n\nFixed the API compatibility error reported by Obsidian's automated review. The plugin now checks the running Obsidian version before accessing Secret storage. Obsidian 1.5.7 remains supported: versions before 1.11.4 keep browser credentials in memory, and newer versions can restore them from Secret storage.\n\nUpdated browser crypto and timers, cancellation errors, and repository response typing to address source review warnings. Production builds now run the official Obsidian API compatibility checker before bundling.\n\nObsidian 자동 심사에서 지적된 API 호환성 오류를 수정했습니다. 최소 지원 버전은 1.5.7이며, 1.11.4 미만에서는 로그인 정보를 실행 중 메모리에만 보관합니다.\n\nValidation: source lint, TypeScript checks, 112 plugin tests, 52 Cloudflare tests, and 11 browser tests passed. The compatibility tests cover Obsidian 1.5.7, 1.11.3, 1.11.4, and 1.13.1 with mocked API versions; they do not run those Obsidian binaries. Browser tests use the production bundle and block external requests."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0 - Connect with GitHub",
+   "publishedAt": "2026-11-16T12:36:55Z",
+   "prerelease": false,
+   "notes": "# 1.2.0 — Connect with GitHub\n\nConnect your image repository through GitHub's browser login, without manually creating and copying a PAT. OAuth tokens are kept out of the plugin's `data.json`.\n\n> 이제 PAT를 직접 발급해 붙여넣을 필요 없이, 브라우저에서 GitHub에 로그인하면 이미지 업로드를 연결할 수 있습니다. OAuth 토큰은 플러그인의 평문 설정 파일인 `data.json`에 저장하지 않습니다. Obsidian 1.11.4 이상에서는 Secret storage, 이전 버전에서는 실행 중 메모리에 보관합니다.\n\n- New installations use the hosted authentication relay. Install the GitHub App on your dedicated public image repository, connect, and choose the repository in the plugin settings.\n- Browser authorization uses PKCE S256 and single-use login transactions. Expiring access tokens renew automatically, with concurrent uploads sharing one refresh request.\n- Images go directly from Obsidian to GitHub. The relay handles authentication and keeps the App client secret on the server; images never pass through it.\n- Existing PAT settings, custom relay addresses, and explicitly empty relay addresses are preserved. PAT setup remains available in **Advanced settings**.\n\nOn **Obsidian 1.11.4 or later**, OAuth credentials use Obsidian Secret storage, which other plugins can access. On older supported versions, they stay in memory and require reconnecting after restarting or reloading the plugin. The minimum supported Obsidian version remains **1.5.7**.\n\nSwitching to browser login does not remove a saved PAT. That PAT remains unencrypted in plugin `data.json`; if you no longer use it, clear it in **Advanced settings** and revoke it on GitHub. **Disconnect** clears the local browser credentials and attempts remote token revocation. A network failure can prevent confirmation, so GitHub's authorization settings remain available for manual revocation.\n\nUse a dedicated **public** repository and grant the App **Contents: read and write** only there. Every uploaded image is public, and this permission can modify other files in that repository too. The hosted relay runs on Cloudflare's Free plans; their limits can temporarily interrupt login or token renewal.\n\nValidation: 112 plugin and API tests, 48 Cloudflare tests, and 11 browser tests against the production bundle passed. Automated GitHub requests are mocked. A real App login, desktop callback, repository selection, and sample upload were also checked in Obsidian 1.12.7 on macOS. Mobile callback return still needs live validation.\n\nSee the [README](https://github.com/HyoYoonNam/image-paste-on-github#readme) for setup, credential storage, and failure handling."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-11-16T07:57:52Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- Paste HEIC and HEIF images to convert them locally to JPEG before uploading to GitHub. No external conversion service is used. Conversion uses the primary image, or the first image when no primary image is available; metadata and additional images are not preserved.\n- Get a clear notice if conversion fails. When local fallback is enabled, the original HEIC or HEIF file is saved in the vault with a file link.\n- See the complete workflow in the compact README, with both an illustrated animation and a recording of a real Obsidian upload.\n\n## Fixes\n\n- Keep uploads attached to the original note when switching or renaming notes. Deleting an upload placeholder cancels pending insertion.\n- Preserve Obsidian's default handling for mixed attachments, such as images with PDFs, and unsupported image types.\n- Encode GitHub paths and image URLs correctly, including spaces, Unicode and special characters.\n- Validate supported image MIME types before upload instead of guessing an image extension.\n\n## Verification\n\n- 63 automated tests and 5 real-browser HEIC scenarios passed, including conversion failures, local fallback and cancellation.\n- Production TypeScript check and build passed. The bundle includes its third-party license notices.\n- A PNG paste, GitHub upload and image display were also verified in Obsidian 1.12.7 on macOS for the README recording.\n\nRequires Obsidian 1.5.7 or later. Obsidian 1.5.7 and mobile devices have not been tested directly.\n\n**Full changelog:** https://github.com/HyoYoonNam/image-paste-on-github/compare/1.0.3...1.1.0"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-06-26T14:24:14Z",
+   "prerelease": false,
+   "notes": "Fix automated review error.\n\n- Raise minAppVersion to 1.5.7, the version that introduced FileManager.getAvailablePathForAttachment used by the local-fallback feature."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-06-25T05:58:55Z",
+   "prerelease": false,
+   "notes": "Prevent data loss on failed uploads.\n\n- When an upload fails and 'Save locally on failure' is enabled, the pasted image is now saved into your vault and embedded normally, instead of being discarded.\n- Renamed the setting to reflect the actual behavior."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-06-25T05:54:53Z",
+   "prerelease": false,
+   "notes": "Addresses plugin review warnings (no functional changes).\n\n- Cooperate with other paste/drop handlers via evt.defaultPrevented; call preventDefault only when images are handled\n- Type GitHub API responses to remove TypeScript no-unsafe-* warnings\n- Replace the builtin-modules dependency with Node's module.builtinModules"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-06-25T05:28:05Z",
+   "prerelease": false,
+   "notes": "Initial release of Image Paste on GitHub.\n\nPaste or drop an image into a note and it is uploaded to your public GitHub repository via the Contents API, then embedded as a raw.githubusercontent.com link instead of being saved locally.\n\n- Settings tab with repository/token setup buttons and a connection test\n- Cross-platform (uses requestUrl, no Node/Electron APIs)\n- Token safety guidance: single-repo fine-grained PAT, kept out of notes and logs\n\nInstall: copy main.js, manifest.json, and styles.css into <vault>/.obsidian/plugins/image-paste-on-github/."
+  }
+ ]
+}

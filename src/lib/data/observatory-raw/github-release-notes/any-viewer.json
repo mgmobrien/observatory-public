@@ -1,0 +1,85 @@
+{
+ "repo": "tingke/obsidian-any-viewer",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797741758000,
+ "releases": [
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-12-20T04:42:38Z",
+   "prerelease": false,
+   "notes": "阅读器化包：把\"能看\"升级成\"好看\"。标签页新增统一的导航工具栏与合并侧栏（对标原生 PDF 阅读器），六类格式共用一套实现；外加连续缩放、大纲三联动、CSS 声明尺寸与嵌入大文件提示。\n\n### 导航工具栏 + 合并侧栏（主线 · 文档显示体验，排版对标原生 PDF 阅读器）\n\n- **缩略图 + 目录合并为一个左侧栏**：docx / pptx / keynote / pages 在左侧展开侧栏，缩略图与目录两种视图经工具栏下拉切换（勾选态标记当前视图），docx 的目录即 v0.6 大纲数据（标题层级 + 页码）。**侧栏右缘可拖拽调宽**（140–480px，会话内跨文件记忆），窄窗格自动隐藏\n- **显示当前所在目录**：侧栏下拉中的开关（默认开）——滚动时目录自动高亮当前标题并居中，缩略图同步高亮当前页\n- **缩略图**由页面 DOM 克隆 + 等比缩放生成（不重新解析文件），超过 60 页或节点预算 6000 时自动降级为序号列表，避免长文档吃内存；克隆剥离 id，避免与原文 SVG/anchor 重复；网格流式排布（对标原生 PDF 缩略图墙），侧栏拖宽时列数自动增加\n- **分页跳转**：「N / M」纯数字输入框（原生样式、宽度自适应）+ 上一页 / 下一页；滚动时按\"越过视口上三分之一\"自动同步当前页。pptx 幻灯片是增量渲染的，工具栏会在约 3 秒窗口内轮询页码直到幻灯片稳定\n- **缩放**：放大 / 缩小 / 适应宽度 / 适应高度 / 实际大小，档位与 PDF 阅读器一致（50%–400%）。**适应宽度 / 适应高度收进缩放下拉菜单（勾选态 = 该适应模式已锁定，窗格尺寸变化时自动重新适配）**；平铺按钮只留 −/百分比(点击复位)/+。缩放施加在**页面**上（CSS `zoom`，布局级缩放），文字重新栅格化不模糊，滚动条与页码换算保持正确；中心点锚定，连续缩放不会把人甩到别的段落\n- **全屏**收进缩放下拉菜单（`F` 仍可用），对工作区叶节点请求 Fullscreen\n- **复制本页链接**：一键生成 `[[文件#page=N]]` 深链（docx / pptx / keynote 支持），粘贴即回到同一页——复用 v0.8 的深链开链语法，不新增文法\n- **HTML 通道**：iframe 是独立 realm（沙箱刻意不给 same-origin），缩放因子以 postMessage 跨沙箱下发，由页内 reporter 施加到 `documentElement`，并在每次 load / 源码切换后重发\n- **阅读状态记忆**：缩放比例并入阅读位置记忆一起持久化；页码不落盘——它由滚动位置推导，直接恢复会违背 v0.8「不静默跳页」的续读约定\n- **标题栏功能移入导航栏**（对标原生 PDF 工具栏）：搜索、重新加载、用系统应用打开、复制为 Markdown（docx）全部改为导航栏右侧按钮；窗格标题栏不再重复出现（文件卡片兜底视图除外）\n- **表格类无侧栏**（最终拍板）：xlsx / Numbers 的工作表列表常驻内容区标签栏，缩略图/目录侧栏是重复入口——表格标签页不显示侧栏按钮，缩放与导航栏其余功能照常，工作表切换只走标签栏；docx / pptx / keynote / pages 侧栏不受影响\n\n### 桌面滚轮 / 触控板连续缩放\n\n- **Ctrl/Cmd + 滚轮缩放**（与 Obsidian 原生 PDF 一致）；触控板捏合在 Chromium 里就是 ctrlKey wheel，天然同一通道。普通滚轮保持滚动语义零劫持\n- **光标锚点**：缩放围绕光标位置进行（指哪放哪）；`deltaMode` 归一（行/页滚动单位换算），单事件缩放比钳制在 0.75–1.33 防粗滚轮跳档\n- **档位轻吸附**：手势停止 300ms 后吸附最近档位（±6% 内）；连续值与 `+/-/0` 步进共用同一状态，混用不跳变；自由手势解除适应锁定\n- 全格式生效（docx/pptx/keynote/pages 整页 + sheet/numbers/text/html 内容块，html 走跨沙箱通道）；输入框聚焦不接管；嵌入通道不挂载；缩放记忆沿用 ReadingPosition（连续值直接存）\n\n### 大纲 × 搜索 × 位置三联动\n\n- **滚动 → 大纲**：页码跟踪（视口上 35%）同步目录高亮\n- **搜索 → 大纲**（FR 122246）：搜索跳转时命中标记发出 `any-viewer-search-jump` 公告，导航栏**无条件**重算大纲高亮——即使「显示当前所在目录」已关闭\n- **大纲 → 位置**：点击跳转 + 高亮驻留（0.6 语义保留）\n- **精度核查**（FR 122841 / 长文跳位痛点）：深链打开的缩放恢复**以视口顶部为锚点**（locate 把目标放在顶部，中心锚点会拖走它）\n\n### CSS 声明尺寸语法（嵌入）\n\n- `![[文件|width:50%]]`：六属性白名单 `width / min-width / max-width / height / min-height / max-height`，分号分隔多声明；解析器在 fragment.ts（语法解析层）落地并全量断言\n- **优先级裁决（v0.8 已钉）**：数字写法恒赢——`|300|width:50%` 按 300px 渲染，声明丢弃；裸数字值（`width:300`）不收（数字语法管辖裸数字）\n- **值安全**：仅数字/单位/简单数学；`url()/expression/var()/attr()`、引号、花括号、`@` 等一律拒绝（声明以 inline style 落在 stage 上）\n- **显式 height 恒赢 auto-fit**（0.7 R2 先例）：`height:400px` 喂给 heightHint，html 不再被尺寸报告拉长；宽度声明与数字写法一致作用于外层卡片（同步缩窄）\n- 仅嵌入通道生效（标签页本就全宽）；声明形适配全部格式\n\n### 嵌入大文件显式降级提示\n\n- 文件 > 5MB（`EMBED_LARGE_FILE_BYTES` 单一常量集中调参）时，嵌入在**渲染开始前**先出提示条：「文件较大，嵌入渲染可能较慢 · 在标签页中打开」+ 直达按钮；渲染照常不阻断，完成后提示条消失\n- 通用层实现（按 AGENTS §2 不加按 kind 分派）；深链/标签页不出现；zh/en 双包\n\n### 快捷键与命令\n\n- 阅读快捷键：`←` / `→`（PageUp/PageDown）翻页、`Home` / `End` 首末页、`+` / `-` 缩放、`0` 复位、`F` 全屏；在输入框、搜索条、页码框内一律不接管（打字永不被劫持），非本窗格焦点时也不响应\n- 三个可改绑命令（绑定默认快捷键为空——官方审评不接受内置快捷键）：切换侧边栏、上一页、下一页\n\n### 修复\n\n- **docx 页面左边缘不可达**：页面比视口宽（侧栏展开、缩放 >100%、窄窗格）时，flex 居中把溢出裁在起点侧，滚不到页首左缘——改为 `safe center`（溢出时退化为起点对齐，可正常滚动；不支持的引擎保持原行为）\n- **pptx 标签页没有导航栏**：renderPptx 未 await preview()，页数始终 0\n- **html 上 Ctrl+滚轮不缩放**：沙箱 iframe 的 wheel 不会冒泡到父窗口——iframe 转发手势为 CustomEvent，navigator 走同一缩放路径\n- **目录高亮从不生效**：大纲条目每次重建（对象身份比较恒不等）——改按索引比较\n- **目录高亮在自定义暗色主题下不可见**：`background-modifier-*` 变量被主题清零——改用 interactive-accent 混色 + 左侧强调条\n- **缩略图/目录切换后两个列表同时可见**：侧栏列表 display 规则与隐藏类同权重靠后胜出——隐藏类加权重抬\n- **页码输入框被 Obsidian 全局 input 样式覆盖**：提高选择器优先级\n- 真机测试收尾：CSS 尺寸快路径丢参数、搜索/续读条避让导航栏\n\n### 工程\n\n- 新增 `src/navigator.ts`：格式中立的导航层，每种格式只登记「页面是什么、缩放施加在哪个节点」（docx section / pptx slide wrapper / keynote .av-slide / Pages .av-page / 表格内容块），嵌入通道完全不受影响（工具栏只在标签页挂载）\n- 新增 `scripts/navigator.e2e.mjs`：真实 Chromium 布局引擎里的端到端断言（CSS 缩放度量、页码跟踪、滚动同步、缩略图克隆、wheel/捏合、大纲跟随、销毁清理），无 Chrome 时自动跳过，已接入 `npm test`\n- fragment.test 补 17 条 CSS 声明断言（含安全拒绝组）\n\n\n**Full Changelog**: https://github.com/tingke/obsidian-any-viewer/compare/0.8.0...0.9.0"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-12-12T14:51:02Z",
+   "prerelease": false,
+   "notes": "显示深化 + 功能补齐包：两个新格式族、一套新语法、深链开链，以及 docx→Markdown 副线。\n\n### 新格式\n\n- **Apple iWork（.pages / .key / .keynote / .numbers）**：纯前端解析 IWA/protobuf 格式（无 WASM、移动端可行）。Pages 正文（标题层级、粗斜体、缩进段距、行内图片与表格、浮动对象归位、分节母版与显式分页符）、Keynote 幻灯片（渐变/画布、形状描边与圆角、组内元素定位、段落色优先）、Numbers 工作簿（sheet 标签页、保留原文档配色/字体/列宽/合并带行、数字格式的百分比/货币/小数位与千位分隔）。`.key`/`.keynote` 共用页码语法 `#page=N~M`，`.numbers` 共用 `#Sheet` / `#Sheet!A1:D10` / `#5:20`。iWork '13+ 支持；旧版 '08/'09 与加密文档自动识别并给出提示。**默认关闭**——需在设置中开启，避免抢占其他 iWork 插件的扩展名\n- **纯文本 .txt**：嵌入 + 标签页双通道渲染（等宽字体、主题 surface、自动换行）；GBK 编码文件自动兜底（先 UTF-8 严格解码，失败回退 GBK——中文库里 GBK txt 不再乱码，这是 Obsidian 裸编辑器不管的痛点）；超大文件对齐 html 源码视图的 1M 字符截断 + 提示；标签页搜索与阅读位置记忆直接生效；设置新增「纯文本（.txt）」开关（关闭回退卡片、让出扩展名）\n\n### 新语法\n\n- **行区间片段 `#5:20`**（txt）：嵌入裁剪显示第 5–20 行、标签页渲染全文并定位到起始行（两种片段语义并存，与既有通道一致）；写反自动归一化、零与负数拒绝、坏片段回退整文件。`#12` 这类裸数字有意不收（留给 docx/pptx 的页码心智）。语法两件套凑齐第四类片段：页（docx/pptx）/ 单元格（xlsx）/ 元素（html）/ 行（txt）\n- **iWork 接入既有语法**（不新增文法）：`.key`/`.keynote` 复用页码 `#page=N` / `#page=N~M`，`.numbers` 复用 `#Sheet` / `#Sheet!A1:D10` / `#5:20`——同一套语法按 kind 分派，隔离而不扩张\n\n### 深链开链\n\n- `[[文档.docx#结论]]`、`[[表格.xlsx#Sheet2!A1:C8]]`、`[[演示.pptx#page=3]]`、`[[网页.html#hero]]`、`[[纪要.txt#5:20]]` 点击后打开标签页并**定位到对应位置**（与嵌入\"在标签页打开\"同一条 locate 语义）——此前 Obsidian 会丢弃非 md 链接的 `#` 片段。只拦截解析成功且归属本插件的链接：坏片段回退打开整文件、非我们类型与其他插件的链接零影响；「检测所有文件扩展名」关闭时经 basename 兜底同样可用\n\n### HTML 通道补齐\n\n- **扩展名扩容**：`.shtml` / `.xht` / `.xhtml` 三种真有人用的 HTML 变体纳入同一渲染通道（对标 Embed HTML 的五扩展名）\n- **主题配色环境告知**：iframe 下发 `color-scheme` 提示（跟随 Obsidian 基础配色方案，切换实时重应用）——页面自己写的 `@media (prefers-color-scheme)` 规则开始生效；硬编码配色的页面渲染完全不变（环境告知而非内容改写，docx/sheet/pptx 的文件内容颜色照旧不反转）\n\n### 功能补齐（副线）\n\n- **docx → Markdown**：mammoth（语义映射，标题/列表/表格/图片）+ turndown（MD 序列化，手写 GFM 表格规则）组合，拆独立惰性 chunk（`docx-md.js`），main.js 启动体积零回退。两个入口：docx 标签页「复制为 Markdown」（剪贴板，图片内联 base64）+ 命令面板「导出为 Markdown」（写同名 .md 到原文同目录，图片落盘为独立文件，重名自动加序号不覆盖）。桌面端限定（移动端无 require，给明确提示）\n\n### 移动端\n\n- **「用系统应用打开」移动端收口**：feature-detect `app.openWithDefaultApp`——此前移动端点击只会弹\"平台不支持\"，现在交给系统打开处理器（老版本 App 无此 API 时保持原提示）\n- README 双语新增移动端支持声明（各格式移动端行为如实写明）；真机实测矩阵进 `promo/test-note-v0.8.md`\n\n### 性能\n\n- **启动体积再优化**：pptx-preview + echarts + zrender + lodash 拆为独立惰性 chunk（`pptx.js`，约 1.41MB），首次渲染 pptx 时才 require（桌面）；main.js 1.88MB → 0.66MB。docx→Markdown 的 mammoth + turndown 同样拆为 `docx-md.js`（约 0.30MB），零启动开销；移动端无 require 时给出明确提示\n\n### 修复\n\n- smoke 测试基线修复：`scripts/smoke.ts` 的 document stub 缺 `querySelectorAll`（0.7.0 起即挂），补齐后 smoke 重新可用\n\n\n**Full Changelog**: https://github.com/tingke/obsidian-any-viewer/compare/0.7.0...0.8.0"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-12-04T06:22:51Z",
+   "prerelease": false,
+   "notes": "### 性能\n\n- **启动体积砍半**：exceljs 拆为独立 chunk（`exceljs.js`，约 0.9MB），main.js 2.9MB → 2.0MB；首次打开表格时才加载（桌面）。移动端无 Node runtime，自动回退为 SheetJS 渲染（表格照常、无主题样式）\n- **渲染队列取消**：排队等待超过 3s 宽限期且宿主已离开文档的嵌入直接丢弃（撤 spinner、无错误卡片）——30 个嵌入的长笔记滚动时，滚走的嵌入不再消耗 CPU 与队列时间；detached 阶段渲染行为不变（13afbd0 教训）\n\n### 安全\n\n- **HTML iframe 沙箱收紧**：移除 `allow-same-origin`——此前 `allow-scripts + allow-same-origin` 并存，沙箱可自摘；高度自适应与 `#元素id` 定位改为 srcdoc 注入报告脚本 postMessage 上报，父窗口按消息来源校验。关闭「允许 HTML 运行脚本」时降级为固定高度\n\n### 修复\n\n- **HTML 兄弟资源内联**：`page.html + style.css` 这类相对路径样式表现在先按 vault 路径解析内联（requestUrl 读不了 `app://` 资源导致样式整体丢失的场景修复）；外部 URL 仍走 requestUrl\n- **搜索高亮命中上限**：2000×80 实表基准（无头 Chrome 真实时钟）显示宽泛词 3–5 万命中时全量替换耗时 455–886ms，远超可接受帧预算；命中现封顶 2000 处（封顶后最坏 ~176ms），计数显示 `1 / 2000+`，搜索条出现「结果过多，仅高亮前 2000 处」提示（zh/en 双包）\n\n### 交互\n\n- **大纲条目键盘可达**：docx 大纲侧栏条目补 `role=\"button\"` + `tabindex=\"0\"`，Enter / Space 与点击等效，补焦点环样式——键盘用户此前无法使用大纲跳转\n\n\n**Full Changelog**: https://github.com/tingke/obsidian-any-viewer/compare/0.6.1...0.7.0"
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2026-11-29T14:51:33Z",
+   "prerelease": false,
+   "notes": "性能与健壮性优化包。\n\n### 性能\n\n- **sheet 大表分批渲染**：2000×80 的工作表按批次构建 + 帧让步，不再阻塞主线程数秒；代际 token 让快速切换工作表时放弃在途批次\n- **embed sweep 变更预过滤**：MutationObserver 只在新增节点确实包含嵌入芯片时才调度扫描——编辑器每次击键不再触发全文档 `querySelectorAll`；插件加载/重载时立即全量 sweep 一次（含 1.2s 延迟兜底），保证已打开笔记中先于插件存在的嵌入芯片仍会被接管（实时预览没有 postprocessor，sweep 是唯一接管通道）\n- **basename 兜底负结果缓存**：`resolveByBasename` 的 miss 结果缓存，vault 文件事件（create/delete/rename）失效——坏链嵌入不再在每个变更批次全库扫描\n- **坏链告警去重**：库内找不到的嵌入芯片只告警一次（WeakSet），长会话控制台不再刷屏\n- **docx 大纲构建 O(n)**：页号改为 Map 索引，长文档不再 O(页数 × 标题数)\n- **搜索高亮**：命中循环内的 `toLowerCase` 提到循环外\n\n### 修复\n\n- **嵌入被外部样式隐藏的兼容修复**：主题 / CSS 片段 / 其他插件可能用 `.internal-embed:not(.image-embed) { display: none }` 隐藏全部非图片嵌入，其 (0,2,0) 特异性会压过本插件的 `.any-viewer-embed { display: block }`，导致已接管的嵌入渲染完成却 0×0 不可见；新增 `.internal-embed.any-viewer-embed.any-viewer-embed`（双类抬特异性，不用 !important）恢复显示——未接管的原始芯片仍尊重外部规则的隐藏意图\n- **渲染队列不再被超时提前放行**：此前一次卡死的渲染超时后队列立刻放行下一个同类任务，两个 exceljs 并发解析正是队列要防的死锁；现在队列槽位持有到底层渲染真正结束\n- **错误卡片与迟到渲染隔离**：超时/晚败的渲染完成后会向 stage 回写 DOM 覆盖错误提示；错误路径换用全新 stage，迟到写入落在游离节点\n- **sheet 快速切换工作表时**，被放弃的半成品批次不再派发 `content-replaced` 事件（避免搜索栏对未完成的 DOM 重跑）\n- **pptx 片段裁剪/定位的稳定检测改为按时间窗**（250ms）而非帧数，低帧率机器不再误判提前裁剪\n- **设置开关的 defaultValue 与真实默认值对齐**：此前声明式控件硬编码 `false`，经框架重置会背离 DEFAULT_SETTINGS\n- **view 阶段监听器随重渲染清理**：scroll / content-replaced 监听器改为逐次渲染显式拆除，不再挂在游离 stage 上滞留到窗格关闭\n\n### 变更\n\n- docx 片段 `#page=非法值`（如 `page=abc`）不再降级为标题查找，直接按「未解析 → 渲染整个文件」处理——避免无效的 20 帧重试与误导性徽标（0.6.0 行为调整，端结果一致）\n- sheet 截断提示分通道：标签页内不再提示「在标签页中打开」（无处可去），嵌入内保留原提示\n- Ribbon 图标 tooltip 改走 i18n（移除硬编码双语字符串）\n\n\n**Full Changelog**: https://github.com/tingke/obsidian-any-viewer/compare/0.6.0...0.6.1"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-11-19T09:18:09Z",
+   "prerelease": false,
+   "notes": "阅读体验包 + HTML 增强 + Style Settings 外观自定义：让「读」和「调」都到位。\n\n### 新增\n\n- **docx 大纲面板**：docx 标签页左侧显示 H1–H9 大纲树（含页码），点击跳转对应章节，可折叠；基于 docx-preview 的样式类名识别，零新增依赖\n- **docx `#标题` 片段**：`![[文档.docx#结论]]` 从该标题所在页起显示到文末（嵌入）；在标签页打开自动定位到该页（定位）。标题匹配精确优先、前缀兜底，找不到回退整个文件；嵌入徽标显示章节名\n- **预览内搜索**：docx / xlsx / pptx 标签页内 `Ctrl/Cmd+F` 呼出原生风格搜索条——全部命中高亮、计数、`Enter` / `Shift+Enter` 逐处跳转、`Esc` 关闭并还原 DOM；快捷键注册为正式命令，可在「设置 → 快捷键」改绑；`#page=N` 裁剪态下只搜索可见页\n- **阅读位置记忆**：标签页按文件记忆上次滚动位置（xlsx 另记活动工作表），再次打开自动恢复；500ms 防抖记录、3s 防抖持久化，数据存入 data.json v2 信封（旧格式自动兼容），LRU 上限 100 条。裁决规则：片段定位始终优先于记忆恢复；嵌入通道不参与\n- **HTML 源码模式**：html 嵌入标题栏与 html 标签页右上角均可一键切换「阅读 / 源码」，源码带语法高亮（零依赖 tokenizer，主题代码色板），超过 1MB 自动截断\n- **`#元素id` 元素单提取**：html 嵌入片段从「全文 + 滚动定位」升级为「只渲染该元素」——`![[网页.html#hero]]` 出来就是干净的 hero 区块（`<head>` 样式保留）；标签页定位语义不变\n- **标签页填充**：docx / xlsx / pptx / html 标签页内容顶格填满窗格，去掉卡片外框与留白（嵌入卡片样式不变）\n- **Style Settings 外观自定义**：安装 Style Settings 后可微调 15 项——密度与尺寸 7 项（标题栏高度 / 工具栏按钮 / 内容内边距 / 表格单元格内边距 / 表格字号 / 滚动条宽度 / 选中悬浮强调底）、文件图标颜色 4 项（门控开关，默认跟随主题色板）、形态 4 项（紧凑模式 / 圆角三态 / 嵌入去阴影 / 表格去斑马纹）；所有默认值与内置值一致，未安装 Style Settings 时视觉零变化；一致性由 `npm test` 静态校验\n- **繁化与本地化**：上述全部新特性 UI 文案 zh / en 双包；「在文档中搜索」命令进入系统快捷键设置\n\n### 变更\n\n- 标签页不再渲染嵌入式标题栏，「用系统应用打开 / 重新加载」与 html 阅读源码切换改由窗格操作区（右上角）承担\n- 嵌入标题栏按钮 / 文件名点击不再穿透给 Obsidian（此前点击「用系统应用打开」会同时打开一个新标签页）\n- html `#元素id` 嵌入语义变更（见上），`#page=N` 等其余片段语法不变；`#page=非法值` 在 docx 上降级为标题查找（同样回退整档，行为等价）\n- README 演示素材改为生成式 GIF / PNG（`promo/make_demo_gifs.py` 可重跑）\n\n\n**Full Changelog**: https://github.com/tingke/obsidian-any-viewer/compare/0.5.0...0.6.0"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-11-12T08:47:07Z",
+   "prerelease": false,
+   "notes": "本版本把 Any Viewer 从\"几个内嵌预览\"升级为**可切片的内嵌系统**：所有支持的文件类型都可以整份嵌入，也可以只嵌入特定页、工作表、单元格区域、行或元素锚点，尺寸语法与片段语法自由组合。\n\n### 新增\n\n- **显示语法（片段）**，用于 `![[文件]]` 嵌入：\n  - pptx / docx：`#page=3`、`#page=3~10`、`#3~`（区间自动归一化、越界钳制、起始越界回退整份）\n  - xlsx：`#Sheet2`、`#A3:E8`、`#Sheet2!A1:C8`、`#5:20`（激活工作表、单元格区域含合并单元格裁剪、行区间形式）\n  - html：`#元素id` 滚动锚定\n  - 片段与尺寸语法自由组合（`![[deck.pptx#page=3|300]]`）\n  - 嵌入标题栏显示片段徽标（\"第 2–4 页\" / \"Sheet2 · A1:D8\"）\n  - xlsx 片段嵌入隐藏工作表标签栏（片段已锁定区域）\n- **标签页定位**：片段嵌入点\"在标签页打开\"，标签页渲染完整文件并自动滚动/激活到片段位置（页、工作表、行、锚点）\n- **渲染串行队列**：重量级解析逐个执行并带 20 秒超时——同一笔记内大量同类型嵌入不再有并发解析死锁风险，标签页渲染可插队优先\n- **按文件名的兜底解析**：关闭\"检测所有文件扩展名\"时嵌入照常解析（全库按文件名匹配，优先来源目录）\n- **动画降级展示**：无法内置渲染的类型显示居中的内联 SVG 动画（文档 + 周期性摇动的挂锁，跟随主题，尊重系统\"减少动态效果\"设置）加一行文案——不再重复文件名和操作按钮\n\n### 变更\n\n- pptx 单页嵌入收敛为实际幻灯片高度（无滚动条/黑边）；多页区间与整份嵌入一致——固定视口高度、内容内部滚动\n- docx 页面水平居中；表格不再继承 Obsidian 预览样式（单元格/斑马纹/边框已提升特异性隔离）\n- 嵌入接管加全局兜底扫描：阅读模式渐进渲染 detach/reattach 的芯片不再永久残留\n- 未支持类型的降级展示重设计：居中动画 + 一行文案，交互（系统应用打开 / Shift 显示在文件夹）不变\n\n### 修复\n\n- 范围片段起始列大于 1 时表格列数错位、渲染范围外列（exceljs 路径）\n- 范围嵌入的合并单元格在切片边界出现空洞（现在按交集裁剪，跨界合并从首个界内单元格续排）\n- \"检测所有文件扩展名\"关闭时嵌入显示为永久芯片（basename 兜底 + 渐进渲染 detach/reattach 后不再丢失接管）\n- Obsidian 预览表格样式渗入 xlsx 嵌入（margin/边框被主题覆盖）\n- pptx 渐进渲染下页隐藏过早应用导致\"全部页都显示\"（页数稳定后才应用）\n\n\n**Full Changelog**: https://github.com/tingke/obsidian-any-viewer/compare/0.4.2...0.5.0"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-11-05T02:36:32Z",
+   "prerelease": false,
+   "notes": "- 货币数字格式渲染修复；pptx 标签页视图双重滚动条修复\n\n**Full Changelog**: https://github.com/tingke/obsidian-any-viewer/compare/0.4.1...0.4.2"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-11-05T02:09:42Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tingke/obsidian-any-viewer/compare/0.4.0...0.4.1"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-11-05T01:49:26Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tingke/obsidian-any-viewer/compare/0.3.0...0.4.0"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-11-04T09:25:27Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tingke/obsidian-any-viewer/compare/0.2.0...0.3.0"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-11-04T09:00:57Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/tingke/obsidian-any-viewer/commits/0.2.0"
+  }
+ ]
+}

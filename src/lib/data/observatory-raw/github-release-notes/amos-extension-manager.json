@@ -1,0 +1,36 @@
+{
+ "repo": "huangchen-byte/obsidian-amos-plugin-management",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1797558051000,
+ "releases": [
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-12-18T01:40:51Z",
+   "prerelease": false,
+   "notes": "修复插件列表筛选与隐藏样式层叠失效问题：\n\n- **插件卡片列表筛选修复**：提升 `src/styles/plugin-list.css` 与 `src/styles/card-grid.css` 中 `.pzn-row-hidden` 的选择器权重并在卡片 `display: flex` 规则之后显式声明隐藏规则（全程不使用 `!important`），修复 `1.0.1` 移除 `!important` 后搜索框、状态下拉筛选、分组下拉筛选与统计胶囊筛选无法隐藏卡片的问题。\n- **侧栏搜索与原生搜索框隐藏加固**：同步提高 `.pzn-side-hidden` 与 `.pzn-native-search` 的选择器权重，避免被宿主或主题高权重样式覆盖，并补充样式层叠自动化回归测试。\n\n**完整对比**：https://github.com/huangchen-byte/obsidian-amos-plugin-management/compare/1.0.2...1.0.3"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-12-17T16:11:16Z",
+   "prerelease": false,
+   "notes": "优化划词查译与语音朗读体验，修复微软神经语音、复合技术标识符及免费翻译回退链问题：\n\n- **划词朗读符号清洗与技术标识符拆读**：新增朗读预处理模块，解决 `/` 路径与 URL 被读作 `\"Slash\"` 的问题，支持连字符、下划线与驼峰技术标识符拆读以及内置常见开发者术语读法覆盖表；保持长句逐词同步高亮的原文偏移映射，并对有道词典已返回音标的标准连字符词保留有道原生发音。\n- **微软在线神经语音升级与音色更新**：接入 Microsoft Edge Read Aloud v2 神经语音直连（支持系统代理与时钟偏差自动校准，失败自动回退 Bing `/tfettts` 与本机 TTS），将已下线的中文音色 `zh-CN-XiaochenNeural` 替换为 `zh-CN-YunjianNeural`（云健）。\n- **复合标识符翻译与大小写查词修复**：有道词典查词保留原始大小写，修复 `XMLHttpRequest`、`REST`、`RAM` 等缩写与驼峰术语因强转小写导致的释义偏移，并过滤复合技术词无正式释义的嘈杂网络词条；词典未命中的连字符/下划线/驼峰标识符自动展开为空格后进入整句翻译。\n- **免费翻译回退链加固**：微软翻译优先直连免鉴权接口 `edge.microsoft.com/translate/translatetext`（规避 Bing 网页端 403），免费回退链在腾讯翻译不可用时新增 MyMemory 兜底。\n- **窗口与内置资料微调**：设置独立窗口默认宽度调整为 `1350px`，同步更新离线内置资料与文档说明。\n\n**完整对比**：https://github.com/huangchen-byte/obsidian-amos-plugin-management/compare/1.0.1...1.0.2"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-12-17T13:41:46Z",
+   "prerelease": false,
+   "notes": "修复 Obsidian 官方插件审核自动检查中发现的全部阻断项与规范警告：\n\n- **设置页与样式规范**：移除设置页重复插件名顶栏与已弃用的 `display()`；背景鲨鱼主题取色改用 `setCssStyles`；移除 CSS 中全部 `!important`、`:has()` 与 `clip-path`。\n- **DOM 与多窗口安全**：全仓改用 Obsidian `createEl` / `createSvg` 辅助函数，移除 `globalThis`、补齐 `window.setInterval` / `clearInterval` 与强类型无原型字典工具。\n- **文件系统访问清理**：移除旧版库外桌面词典 `node:fs` 只读迁移逻辑，完全仅通过 Obsidian `DataAdapter` 访问库内文件。\n- **文档与发布溯源**：根目录 `README.md` 切换为英文主文档（中文移至 `README-zh.md`），并在 GitHub Actions 发布工作流中启用 Artifact Attestations 构建溯源签名。\n\n**完整对比**：https://github.com/huangchen-byte/obsidian-amos-plugin-management/compare/1.0.0...1.0.1"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-12-16T01:35:45Z",
+   "prerelease": false,
+   "notes": "Amos Extension Manager（`amos-extension-manager`）首个正式版本发布，面向 Obsidian 桌面端（最低版本 `1.14.5`）提供一站式第三方插件管理与工作区增强能力。\n\n## 核心特性\n\n- **第三方插件管理增强**：卡片网格视图、中文别名与用途说明、可折叠原文说明、状态筛选（全部 / 已启用 / 已禁用 / 待更新）、侧边栏与列表独立排序、自定义分组管理及中文检索。\n- **更新说明与历史版本查看**：支持点击待更新标识查看版本区间内的 GitHub Release 说明，点击插件卡片版本号直接查看历史 Release 日志，并自动缓存至本地 `release-notes.json`。\n- **插件中文译注与离线内置资料**：内置 10,313 条社区插件中文参考资料，支持 `个人备注 > 生成缓存 > 内置资料 > 原生中文` 优先级，提供单个/批量补全与个人备注弹窗编辑。\n- **插件与主题界面按需汉化**：基于 Acorn 本地 AST 安全扫描词条，支持已安装插件与当前主题 Style Settings 汉化，词典离线保存在 `ui-translations.json`，支持断点续译、增量补翻、单插件切换与全局暂停/恢复。\n- **划词查译与语音朗读**：支持 `Ctrl + 划选` 与直接划选，单词短语查有道词典（含音标与考试标签），长句段落自动切换多源整句翻译；支持有道单词音频、微软在线神经语音（含中英文音色试听与五档语速）及本机离线 TTS。\n- **统一 AI 与机器翻译引擎配置**：预置 DeepSeek、通义千问、智谱 GLM、硅基流动、Kimi、OpenAI、OpenRouter、Ollama、自定义兼容接口以及 DeepL / DeepLX，密钥经由 Obsidian 原生 `SecretStorage` 管理。\n- **设置窗口尺寸记忆与宽屏布局**：自动记住设置独立窗口的宽高与位置，提供内容区宽度三档切换与左侧导航栏宽度三档切换。\n- **空白标签页背景鲨鱼**：在空白标签页背景渲染自适应亮暗主题的 ASCII 鲨鱼与鱼群，支持滑块即时预览各项参数。"
+  }
+ ]
+}

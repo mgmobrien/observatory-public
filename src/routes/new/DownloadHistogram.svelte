@@ -22,7 +22,7 @@
 	$: middle = [...downloads].sort((a, b) => a - b)[Math.floor(downloads.length / 2)];
 </script>
 
-<div class="pane chart-pane" style:--glow="#8b5cf6">
+<div>
 <PointChart
 	class="h-64 border-b border-foreground/40"
 	label="Plugins by downloads: {bins

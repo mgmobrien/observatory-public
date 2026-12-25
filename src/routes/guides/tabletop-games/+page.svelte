@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Cell } from '$lib/guides/Compare.svelte';
 	import Compare from '$lib/guides/Compare.svelte';
 	import Confidence from '$lib/guides/Confidence.svelte';
 	import GuideLayout from '$lib/guides/GuideLayout.svelte';
@@ -67,26 +68,33 @@
 		}
 	];
 
-	const upkeep = [
+	const makers = {
+		community: { link: 'Obsidian TTRPG Community', href: '/makers/obsidian-ttrpg-community' },
+		jareika: { link: 'Jareika', href: '/makers/jareika' },
+		urbanek: { link: 'Fabian Urbanek', href: '/makers/atlas-vtt' },
+		valentine: { link: 'Jeremy Valentine', href: '/makers/javalent' },
+		froelich: { link: 'Claire Froelich', href: '/makers/clairefro' }
+	};
+	const upkeep: Cell[][] = [
 		[
 			'Initiative Tracker',
-			'Obsidian TTRPG Community',
+			makers.community,
 			'13.2.1, December 2026',
 			'Computer and phone; the player view needs a computer'
 		],
 		[
 			'Fantasy Statblocks',
-			'Obsidian TTRPG Community',
+			makers.community,
 			'4.10.3, January 2026',
 			'Computer and phone'
 		],
-		['Dice Roller', 'Obsidian TTRPG Community', '11.4.2, March 2025', 'Computer and phone'],
-		['TTRPG Tools: Maps', 'Jareika', '2.5.2, December 2026', 'Computer and phone'],
-		['TTRPG Tools: Player Screen', 'Jareika', '2.2.3, August 2026', 'Computer only'],
-		['Atlas VTT', 'Fabian Urbanek', '0.24.0, December 2026', 'Computer only'],
-		['Calendarium', 'Jeremy Valentine', '2.1.0, September 2025', 'Computer and phone'],
-		['Chronos Timeline', 'Claire Froelich', '5.3.0, December 2026', 'Computer and phone'],
-		['Leaflet', 'Jeremy Valentine, in maintenance mode', '6.0.5, March 2024', 'Computer and phone']
+		['Dice Roller', makers.community, '11.4.2, March 2025', 'Computer and phone'],
+		['TTRPG Tools: Maps', makers.jareika, '2.5.2, December 2026', 'Computer and phone'],
+		['TTRPG Tools: Player Screen', makers.jareika, '2.2.3, August 2026', 'Computer only'],
+		['Atlas VTT', makers.urbanek, '0.24.0, December 2026', 'Computer only'],
+		['Calendarium', makers.valentine, '2.1.0, September 2025', 'Computer and phone'],
+		['Chronos Timeline', makers.froelich, '5.3.0, December 2026', 'Computer and phone'],
+		['Leaflet', { ...makers.valentine, after: ', in maintenance mode' }, '6.0.5, March 2024', 'Computer and phone']
 	];
 
 	/** Releases per month in 2026, to December 22, from our daily records. */
@@ -376,7 +384,7 @@
 	<h2>Who looks after each plugin</h2>
 	<Compare options={['Maintained by', 'Latest release', 'Where it runs']} rows={upkeep} />
 	<p class="small mt-3">
-		As of December 22, 2026. Jeremy Valentine (Javalent) wrote many of the older tabletop plugins.
+		As of December 22, 2026. <a href="/makers/javalent">Jeremy Valentine</a> (Javalent) wrote many of the older tabletop plugins.
 		Initiative Tracker’s readme says the
 		<a href="{community}/initiative-tracker">community now maintains it</a>, and if you installed
 		its “Community Edition” fork, its features are in the main plugin from version 13.1.0, but your
@@ -600,9 +608,6 @@ image: Maps/region.jpg
 	}
 	.needs {
 		margin: 0 0 10px;
-		padding: clamp(10px, 2.5vw, 24px);
-		border-radius: 14px;
-		background: hsl(var(--muted));
 		list-style: none;
 	}
 	.needs li {

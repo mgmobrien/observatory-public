@@ -33,13 +33,14 @@
 </div>
 
 <style>
+	/* As high as the page, so that the browser scrolls it together with everything else */
 	.sky {
-		position: fixed;
-		inset: 0 0 auto;
+		position: absolute;
+		inset: 0;
 		z-index: -1;
-		/* Taller than the screen, because it slides up a little while someone scrolls */
-		height: 110vh;
-		height: 110lvh;
+		/* Also tells the drawing how high a screen is */
+		min-height: 100vh;
+		min-height: 100lvh;
 		overflow: hidden;
 		pointer-events: none;
 		background: #f1f6fb;
@@ -49,11 +50,24 @@
 	}
 	canvas {
 		position: absolute;
-		inset: 0;
+		left: 0;
 		width: 100%;
-		height: 100%;
 		opacity: 0;
 		transition: opacity 3s;
+	}
+	/* The space station, on the rare occasions when it passes. backdrop.ts moves it once a second. */
+	.sky > :global(span) {
+		position: absolute;
+		top: -1.2px;
+		left: -1.2px;
+		width: 2.4px;
+		height: 2.4px;
+		border-radius: 50%;
+		background: #f4f6ff;
+		opacity: 0;
+		transition:
+			transform 1s linear,
+			opacity 1s linear;
 	}
 	.sky:global([data-ready]) canvas {
 		opacity: 1;

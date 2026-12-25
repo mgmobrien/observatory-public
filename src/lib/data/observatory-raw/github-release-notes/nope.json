@@ -1,0 +1,225 @@
+{
+ "repo": "mriwan/obsidian-nope",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1787309250000,
+ "releases": [
+  {
+   "tag": "0.7.5",
+   "name": "0.7.5",
+   "publishedAt": "2026-08-21T10:47:30Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- `[[Note#Heading]]` / `[[Note#^blockid]]` links to a citation or glossary note fell back to plain text instead of resolving — the anchor suffix was never stripped before the lookup."
+  },
+  {
+   "tag": "0.7.4",
+   "name": "0.7.4",
+   "publishedAt": "2026-08-19T16:00:42Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Wikilink-aware `author:`/`editor:` on citation atoms.** A list item can now be a real note link instead of only plain text: `\"[[Ashish Vaswani]]\"` uses the link text verbatim as the BibTeX name, `\"[[Ashish Vaswani|Vaswani, Ashish]]\"` uses the alias for `\"Last, First\"` order. \n\n## Documentation\n\n- `notitlepage` (not `titlepage`) fixed in docu an examples."
+  },
+  {
+   "tag": "0.7.3",
+   "name": "0.7.3",
+   "publishedAt": "2026-08-19T11:57:13Z",
+   "prerelease": false,
+   "notes": "A pipeline maintenance release.\n\n## Fixed\n\n- Image builds no longer break while the image's TeX Live year is the current release."
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2026-07-17T13:43:07Z",
+   "prerelease": false,
+   "notes": "An attestation-only release. Nothing changes in the plugin itself.\n\n## Fixed\n\n- `main.js` and `styles.css` are now attested separately and old attestations are removed."
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-07-17T12:59:54Z",
+   "prerelease": false,
+   "notes": "A packaging and documentation release. Nothing changes in how the plugin exports.\n\n## Fixed\n\n- Release assets now carry a valid build-provenance attestation. 0.7.0 attested `main.js` and `styles.css` with the wrong action, so the verification failed. The release workflow now also verifies the attestation before it publishes.\n\n## Documentation\n\n- New Placeholders page: reuse a frontmatter value in the running text through a custom template.\n- Developer docs reworked. `ARCHITECTURE.md` is a map into the code, `CONTRIBUTING.md` is the single contributor guide, `AGENTS.md` is a short agent entry, plus a `ROADMAP.md`.\n\n## Internal\n\n- Every pipeline filter and plugin module carries a header docstring.\n- The tlmgr repository resolution lives in one shared script instead of two copies."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-07-16T15:22:19Z",
+   "prerelease": false,
+   "notes": "Fenced code blocks now export. The image hash changes, so the first export rebuilds once.\n\n## New\n\n- **TikZ diagrams.** A note with `latex-env: tikz` and a `caption:` holds one ` ```tikz ` block. It renders live in Obsidian through [obsidian-tikzjax](https://github.com/artisticat1/obsidian-tikzjax) and exports as a native, numbered vector figure, compiled by the pipeline's own LaTeX run. The block's preamble is hoisted into the document preamble, and its packages are declared via `nope-tlmgr` (for example `[pgfplots]`).\n- **Raw LaTeX blocks.** A ` ```latex ` fence goes into the PDF unchanged. Good for one-off constructs like a `\\dirtree{…}` tree. A typo aborts the build with a normal LaTeX error. The fence is only for convenience. Plain LaTeX commands written straight into the text are passed through the same way.\n- **Custom code blocks via `nope-blocks`.** Two steps. First declare an identifier in the frontmatter (`nope-blocks: [myblock]`) so the pipeline expects that environment in the `.tex`. Then define the matching environment in your `.tex` template. Each `key: value` line in the fence becomes a `\\nope<key>` command, so a readable block in your note renders as whatever you want.\n- **Per-document LaTeX packages via `nope-tlmgr`.** List packages in the frontmatter (`nope-tlmgr: [cancel, pgfplots]`). The export installs missing ones into a persistent TeX tree. First run downloads, later runs reuse them.\n- **Documentation site.** The [NOPE wiki](https://mriwan.github.io/obsidian-nope/) documents every feature. It is built by the pipeline on each release and versioned.\n\n## Changed\n\n- **\"Extra LaTeX packages\" setting removed.** Package needs now live in the document via `nope-tlmgr`. Add a `nope-tlmgr:` line where you need them.\n- **Leaner image builds.** User packages no longer trigger an image rebuild."
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2026-07-13T13:11:09Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Restyle NOPE defaults from a custom template.** Callouts, fit tables, highlights and header logos render through overridable LaTeX names: `nopecallout`, `nopefittable`, `\\nopehl`, `\\nopelogo`. Define them in your template to restyle; defaults apply otherwise.\n\n## Fixes\n\n- **TeX Live 2026 broke image builds** (\"tlmgr itself needs to be updated\"). tlmgr now installs from the frozen historic repo matching the image's TL year — pinned images stay buildable permanently.\n- **Task-list checkboxes** (☐/☑/☒) are no longer stripped from the PDF. Custom templates from before 0.6.1: add `\\usepackage{amsmath,amssymb}` to the `NOPE-IMPORTS` block."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-07-09T09:14:34Z",
+   "prerelease": false,
+   "notes": "Distribution release: the pipeline image now comes prebuilt from GHCR. First setup drops from a 5–15 minute local build to a 1–3 minute pull and every install runs the exact same image. The new image is pulled automatically on the first export after the update.\n\n## New\n\n- **Prebuilt pipeline image.** Every release ships a ready-built multi-arch image at `ghcr.io/mriwan/nope-pipeline:<version>` (linux/amd64 and linux/arm64. The plugin pulls it by default instead of building locally. \n- **\"Use prebuilt image\" toggle** (Settings → Docker, on by default). Turn it off to build everything locally from the shipped Dockerfile.\n- **\"Image tag override\" setting.** Pin a specific image tag.\n- **Build provenance attestation.** Images are built by a public GitHub Action from the repo's Dockerfile and carry a signed attestation: `gh attestation verify oci://ghcr.io/mriwan/nope-pipeline:0.6.0 -R MrIwan/obsidian-nope`."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-07-08T14:42:46Z",
+   "prerelease": false,
+   "notes": "Architecture release: the pipeline runs standalone, mermaid needs no browser anymore and every export path is covered by automated tests. The image is rebuilt automatically on first export after the update.\n\n## New\n\n- **Extra LaTeX packages.** New settings section: list tlmgr packages (e.g. `cancel pgfplots`), installed into the image as an extra layer. Survives plugin updates; changes trigger an automatic rebuild (cached, seconds). Demo in `example-vault/Minimal LaTex/`.\n- **Per-feature example docs + automated pipeline tests.** `example-vault/Features/` holds one small export doc per feature (tables, citations, glossary, mermaid, …); `tests/run-tests.sh` exports all of them (plus the integration docs) headless and asserts on the output — runs on every push via GitHub Actions.\n\n## Changed\n\n- **Mermaid renders without a browser.** [merman](https://github.com/Latias94/merman) (headless Rust Mermaid, pinned 0.7.0) replaces mermaid-cli + Puppeteer + Chromium — chromium, node and npm are gone from the image. Ends the recurring \"Failed to launch the browser process\" breakage and most likely fixes mermaid on Windows.\n- **Pipeline resolves vault references itself.** Custom templates, branding overrides, bibliography/CSL and citation notes are materialized inside the container (`nope-prepare.lua`) instead of the plugin — only Bases still need the Obsidian API. The pipeline is fully usable standalone (`docker compose run pipeline <doc>.md`); errors surface as `>>> NOPE-ERROR:` in the log. Preview watch mode now also picks up branding/bib changes.\n- **One \"Add structured note\" command.** The ten \"Add …\" scaffold commands are merged into a single command that opens a fuzzy picker (table, mermaid, theorem, …). Hotkeys on the old individual commands need to be re-assigned.\n\n## Fixes\n\n- **Umlauts in folder names work again.** The container ran without a UTF-8 locale, so pandoc mangled non-ASCII characters in paths (`Geschäftsbericht/` → replacement characters) and every embed in such folders resolved to `[Not found]`. `build.sh` now forces `C.UTF-8`.\n- **Highlights with umlauts no longer crash the export.** `==highlight==` spans containing non-ASCII characters (ä/ö/ü/ß) broke pdflatex inside `soul`'s `\\hl{}`. All templates now load `soulutf8` (guarded, no-op where unavailable)."
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4",
+   "publishedAt": "2026-07-08T07:27:30Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Extra LaTeX packages.** New settings section: list tlmgr packages (e.g. `cancel pgfplots`), installed into the image as an extra layer. Survives plugin updates; changes trigger an automatic rebuild (cached, seconds). Demo in `example-vault/Minimal LaTex/`."
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-07-07T13:01:38Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Mermaid rendering— 0.4.2 rollback.** mermaid-cli is now **pinned to 10.9.1**"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-07-07T12:36:08Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Node 22 in the pipeline image.** Node 22 via NodeSource - All new Mermaid Diagrams are Supported"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-07-07T12:16:50Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Mermaid on Windows.** Add `--disable-gpu` and `--disable-dev-shm-usage` to Dockerfile. Fix for problems with wsl2."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-07-06T08:44:29Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Click the PDF, land in the note.** A new toolbar toggle in the PDF preview (mouse-pointer icon): while active, clicking anywhere in the PDF opens the note that is rendered at that spot in the last active editor tab. The nearest anchor above the click decides, so embedded notes, heading slices (`![[Note#Heading]]`), tables, equations and mermaid diagrams open their **source note at the right heading or block**; clicks on the title page or table of contents open the main document. Text selection and link clicks in the PDF keep working while the mode is on. Also switchable via the new command \"Toggle click-to-open in PDF preview\".\n- **\"Follow on Ctrl/Cmd+click\" setting** — both sync directions on demand, no toggle needed: Ctrl/Cmd+click in a note that is part of the previewed document scrolls the PDF to the clicked position; Ctrl/Cmd+click in the PDF opens the note rendered there. Plain clicks stay untouched and mod-clicking a wikilink still follows the link as usual. On by default.\n- **One-shot sync button in the preview toolbar** — the editor→PDF sync is now a crosshair button right in the toolbar: one click scrolls the PDF to the cursor position of the last active editor."
+  },
+  {
+   "tag": "0.3.5",
+   "name": "0.3.5",
+   "publishedAt": "2026-07-03T12:14:49Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Updates reach Obsidian 1.11 and 1.12 again**"
+  },
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2026-07-03T08:48:17Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **node@types/node** is replaced with node-modules.d.ts because [eslint-plugin](https://github.com/obsidianmd/eslint-plugin) does not resolve node@types. \n\n## Changed\n\n- **`book: true` now maps headings to the book structure.** With `book: true` in the document (or branding) frontmatter, `#` becomes a **part**, `##` a **chapter** and `###` a **section** — plain `article` keeps `#` as a section. Previously `book: true` only switched the document class and left `#` as a section, so you had to hand-write `\\chapter{}`. The table of contents and abstract render correctly in book mode as well.\n- **One switch for all numbering.** `numbersections: true` now both prints the numbers on headings (Part I, 1 Chapter, 1.1 Section) *and* turns wikilinks to embedded headings — `[[Note#Heading]]` or a bare `[[Note]]` whose body has headings — into numbered cross-references (\"Chapter 2\", \"Section 2.1\"). Heading numbers and reference numbers are always in sync, controlled by this single key; set it to `false` (or omit it) for no numbers and plain jump links. Depth is tunable with `secnumdepth:` (default 5).\n\n## Docs\n\n- **New \"Book Example\".**\n- **New \"Lists\" example.** The Example Document now shows plain-Markdown bullet and numbered lists (no special syntax needed) at the end of the Obsidian Markup section."
+  },
+  {
+   "tag": "0.3.3",
+   "name": "0.3.3",
+   "publishedAt": "2026-07-01T10:45:26Z",
+   "prerelease": false,
+   "notes": "## Improvements\n\n- **Settings are now searchable.** The settings tab was migrated to Obsidian's declarative settings API, so Nope's options now show up in Obsidian's global settings search. All existing settings and actions (output path, auto-open, Docker status/build, AI conventions skill) work as before. **Minimum Obsidian version is now 1.13.0.**\n- **PDF preview renders immediately.**\n\n## Fixes\n\n- **Base embeds with `file.hasLink(this)` now work on export.** Filters that pull in every note linking back to the current note — e.g. an overview note that transcludes all servers in a project — were resolving to nothing at export and left the section empty. `this` (and `this.file`) are now frozen into the query correctly, so the export matches what you see in Obsidian's live view."
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-06-30T13:40:45Z",
+   "prerelease": false,
+   "notes": "**Maintenance**\n\n- **Fixed spurious type errors in the Obsidian Community review** — The type-checked rules added with `eslint-plugin-obsidianmd` 0.3 (`recommendedTypeChecked`) flooded the plugin audit with `no-unsafe-*` warnings that never appeared locally. Cause: the audit environment runs without an installed `node_modules`, so `obsidian` and `@types/node` types don't resolve and every value degrades to `any`. The affected rules (`no-unsafe-assignment`, `-call`, `-member-access`, `-argument`, `-return`, plus `no-redundant-type-constituents`, `no-unnecessary-type-assertion` and `prefer-promise-reject-errors`) are now disabled in `eslint.config.mts`, since they cannot be satisfied without resolved types. Development-only; no runtime change. See [forum thread](https://forum.obsidian.md/t/plugin-audit-reports-spurious-type-errors-because-it-doesnt-resolve-obsidian-types/115198)."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-06-30T12:53:23Z",
+   "prerelease": false,
+   "notes": "**Security**\n\n- **pdf.js updated (3.11 → 4.7.76)** — The bundled PDF.js library used for the inline preview was updated, closing an advisory where a maliciously crafted PDF could execute arbitrary JavaScript when opened (`GHSA-wgrm-67xf-hhpq`).\n\n**Maintenance**\n\n- **Lint toolchain aligned with the Obsidian Community review** — Bumped `eslint-plugin-obsidianmd` (0.1.9 → 0.3.0) so the local lint runs the same type-checked rule set the plugin review uses, alongside `@types/node` 20 and a matching ESLint config. Development-only; no runtime change.\n\n**Changed**\n\n- **UI wording** — A few command and notice strings were reworded for sentence-case consistency (\"Follow editor\", \"Sync PDF preview to editor\", \"Open a note first.\")."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-06-30T09:04:33Z",
+   "prerelease": false,
+   "notes": "**New**\n\n- **Chapter & section cross-references (`nope-chapter-autoref`)** — A new global frontmatter switch (set in the main document or the branding file). When enabled, wikilinks to embedded headings — `[[Note#Heading]]` as well as a bare `[[Note]]` whose body has headings — resolve to numbered `\\autoref` references (\"Chapter 2\", \"Section 2.1\") instead of plain jump links.\n- **`book: true` support** — Added fallbacks for the book document class (`\\frontmatter` / `\\mainmatter` / `\\backmatter`, a `chapter` counter, and an `abstract` environment), so book-style documents render even when the template doesn't define them.\n- **\"Open build folder\" button** — The preview error banner now has a button that jumps straight to `pipeline/build`, where the LaTeX logs (`last_latex_run.log`, `last-build.log`) live, making export errors much faster to debug.\n\n**Docs**\n\n- **Custom LaTeX environments in the skill** — `SKILL.md` now documents how to use non-built-in `latex-env` values: define the environment in a custom LaTeX template (not in `header-includes`), wire it up with `nope-template`, and use `\\providecommand{…autorefname}` so `\\autoref` prints the right name (e.g. \"Praxisfall 1.1\").\n- **Chapter-autoref documentation & demo** — `nope-chapter-autoref` is documented in both `SKILL.md` and the README (section \"Chapter and section references\"). A ready-to-export demo set lives in `ExampleFiles/Chapter-Autoref-Test.md` with chapter notes in `ExampleFiles/HelperFiles/`.\n- **example-vault** - The Example vault i used for testing and demoing features is now added to the repo."
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2026-06-24T10:54:15Z",
+   "prerelease": false,
+   "notes": "- **Citation notes:** add `citekey` to a note and link it with `[[Note]]` — BibTeX is generated automatically, works alongside any `.bib`.\n- **Unicode-safe builds:** Greek letters, math symbols and sub/superscripts no longer crash the export.\n- **Custom templates:** `\"[[my-template]]\"` resolves without the `.tex` extension; `article`-based templates survive unnumbered headings.\n- **Preview** remembers Auto-render & Follow-cursor across close/reopen.\n- **Bases** render more reliably\n- **Timer**  each export logs phase timings to `build/timer.csv`."
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-06-22T11:08:11Z",
+   "prerelease": false,
+   "notes": "Fix community Review Error - Using fileManager.trashFile(tempFile)"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-06-22T09:48:24Z",
+   "prerelease": false,
+   "notes": "### New: Bases\n\nEmbed an Obsidian base view into a document with `![[Base.base#View]]`. What it produces depends on the `latex-env` of the surrounding note:\n\n- No `latex-env` — every note the view returns is transcluded, in the view's order (use a base as a document spine / table of contents).\n- `latex-env: table` + `caption` — the view is rendered as a numbered table with exactly the columns, order and sort of that view.\n\nThe query (filters, formulas, sort, columns) is evaluated by Obsidian's real Bases engine at export time, so what the view shows is what you get.\n\n### Breaking\n\n- Minimum Obsidian version is now **1.10.0** — the Bases API requires it, and the core Bases plugin must be enabled.\n\n### Notes\n\n- During export, a referenced base view briefly opens in a background tab while Obsidian renders it, then closes again. This short flash is expected. A base only yields data once Obsidian actually renders it."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-06-19T06:45:31Z",
+   "prerelease": false,
+   "notes": "- Fit-tables (longtable: false) no longer fail with Unknown float option 'H' in custom templates — float is now part of the NOPE-IMPORTS block."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-06-18T21:10:48Z",
+   "prerelease": false,
+   "notes": "## Bugs\n- Jump-to-cursor works again in embedded notes (previously main file only).\n- Text selection in the PDF preview fixed cleanly.\n\n## Maintenance\n- Community plugin check (no dynamic `<script>`, no `!important`)."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-06-18T20:42:18Z",
+   "prerelease": false,
+   "notes": "### Features\n- **Custom LaTeX templates**: point a doc/branding note at your own `.tex` via `nope-template`; `Create custom LaTeX template` drops a ready `nope_minimal.tex` starter. Without it, Eisvogel as before.\n- **Table layout**: new `longtable` key: default scales wide tables to fit one page (no more column overflow); `true` for long, multi-page tables.\n- **Quick-insert commands**: `Add table / theorem / lemma / definition / proof / mermaid diagram / equation / glossary term / abbreviation` scaffold an atomic note with the right frontmatter and drop the embed at your cursor.\n- **PDF preview on pdf.js**: renders reliably (incl. Windows), selectable text, working links, plus a toolbar with zoom, page number, a render-options menu and a download button.\n- **Self-updating Docker image**: rebuilds automatically when an update changes the pipeline; no manual rebuild.\n\n### Fixes\n- Cross-references resolve by type (\"Lemma 1.1\", \"Definition 1.3\" instead of \"Theorem\"); proof references now render as links.\n- `toc` / `toc-own-page` are respected again, and the stray blank page at the end (no glossary) is gone.\n- Emoji and other unsupported characters no longer crash the export — they're dropped with a notice."
+  },
+  {
+   "tag": "0.1.12",
+   "name": "0.1.12",
+   "publishedAt": "2026-06-17T10:42:29Z",
+   "prerelease": false,
+   "notes": "- Custom LaTeX templates: set `nope-template: \"[[…]]\"` in the document or branding frontmatter to use your own `.tex` template; without it, Eisvogel is used. Command `Create custom LaTeX template` writes a `nope_minimal.tex` starter to the vault.\n- Tables: new `longtable` frontmatter key. Default (`false`) scales wide tables to fit the page width; `true` uses a multi-page table with a repeating header.\n- New commands to insert atomic notes: `Add table / theorem / lemma / definition / proof / mermaid diagram / equation / glossary term / abbreviation`. Each creates a note with the required frontmatter and inserts the embed/reference at the cursor.\n- Cross-references now resolve by type (\"Lemma 1.1\", \"Definition 1.3\" instead of \"Theorem\"); references to proofs render as links.\n- Branding template: more documented frontmatter keys (Eisvogel and Pandoc); key descriptions moved from the frontmatter into the note body."
+  },
+  {
+   "tag": "0.1.11",
+   "name": "0.1.11",
+   "publishedAt": "2026-06-12T14:54:11Z",
+   "prerelease": false,
+   "notes": "## New: Live PDF preview\n\nThis release adds an Overleaf-style PDF preview directly inside Obsidian.\n\n### Features\n\n- **PDF preview view** — new command *Open PDF preview* opens the rendered\n  PDF of the current note in a split pane. Render with one click; download\n  and print via the built-in PDF toolbar.\n- **Auto-render** — toggle it on and the preview re-renders automatically\n  whenever the note or any of its embedded notes, images, glossary terms,\n  or diagrams change. Dependency tracking comes straight from the pipeline,\n  so it always matches what actually ends up in the PDF.\n- **Follow cursor** — the PDF scrolls to the section your cursor is in,\n  automatically (toggle) or on demand via the command\n  *Sync PDF preview to cursor* (hotkey-friendly). Jumps are anchor-precise,\n  not just page-precise, and the position survives re-renders."
+  },
+  {
+   "tag": "0.1.10",
+   "name": "0.1.10",
+   "publishedAt": "2026-06-12T08:32:54Z",
+   "prerelease": false,
+   "notes": "## 0.1.10\n\n- New **Docker** settings section: status chain (CLI → daemon → image) as colored chips\n- Configurable Docker path with auto-detect and native file picker\n- Image management: Build (cached), Build (no cache), and Remove in one place"
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2026-06-11T14:05:13Z",
+   "prerelease": false,
+   "notes": "## 0.1.9\n\nLive progress: one persistent notice per export/build, updating through all pipeline phases (build steps, Pandoc, mermaid, pdflatex passes, glossary)"
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2026-06-11T10:01:22Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

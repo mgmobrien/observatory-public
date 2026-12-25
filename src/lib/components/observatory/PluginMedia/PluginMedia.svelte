@@ -36,7 +36,7 @@
 	>
 		<figure class="min-w-0">
 			<div
-				class="pane relative overflow-hidden"
+				class="relative rounded-xl border bg-card overflow-hidden"
 				style="aspect-ratio: {shape.toFixed(3)}"
 			>
 				{#if item.kind === 'video'}

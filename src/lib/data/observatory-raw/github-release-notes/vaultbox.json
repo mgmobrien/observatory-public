@@ -1,0 +1,99 @@
+{
+ "repo": "grumpydev/vaultbox",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1793781855000,
+ "releases": [
+  {
+   "tag": "1.0.11",
+   "name": "1.0.11",
+   "publishedAt": "2026-11-04T08:44:15Z",
+   "prerelease": false,
+   "notes": "## Optional Bookmark Sync\n\n- Added a default-off **Bookmarks** toggle under **Configuration sync**, including for existing installations.\n- Syncs `bookmarks.json` using the vault's configured Obsidian configuration directory. Workspace layouts, plugin settings, and stored tokens remain excluded.\n- Uses the existing whole-file conflict checks instead of merging bookmark lists silently.\n- Turning the option off leaves local and Dropbox files in place and forgets bookmark tracking. Re-enabling compares current files as a fresh sync.\n- Updated the README and privacy policy.\n\n### Updating\n\nIn Obsidian, open **Settings > Community plugins > Check for updates**, update Vaultbox, and restart Obsidian. Enable **Bookmarks** under Vaultbox's **Configuration sync** settings on each device using Vaultbox where you want bookmark sync.\n\nRun **Simulate sync** before the first bookmark sync. If the devices already have different bookmarks, back up both versions and resolve the conflict before syncing; bookmark lists are not automatically combined.\n\n### Verification\n\n- Obsidian precheck passed.\n- 103 automated tests and the production build passed.\n- Real desktop Obsidian smoke test passed using a disposable vault and simulated Dropbox transport: upload/download, immediate Bookmarks pane refresh, full restart persistence, and safe disabling.\n- Physical iPad and live Dropbox API testing were not performed for this change.\n\nAddresses #5."
+  },
+  {
+   "tag": "1.0.10",
+   "name": "1.0.10: Complete simulation reports",
+   "publishedAt": "2026-09-10T07:42:57Z",
+   "prerelease": false,
+   "notes": "## Complete Simulation Reports\n\n- Simulate sync now opens a complete, read-only report with every planned path, grouped by operation. Local and remote deletions appear first.\n- Copy the full report using the copy icon, or use Select all and your device's copy action if clipboard access is unavailable.\n- Reopen the report using View simulation report beside Last sync during the current plugin session.\n- Fixed the short summary's count of omitted operations.\n\nThe sync execution logic is unchanged. This is the same build as 1.0.10-rc.1, now released as stable after the Obsidian precheck passed.\n\n### Updating\n\nUpdate Vaultbox through Obsidian Settings > Community plugins > Check for updates, then update Vaultbox and restart Obsidian. No manual file copying or BRAT installation is needed. Keep existing sync tracking intact.\n\nRun Simulate in Vaultbox settings to open the report. Review planned deletions before applying a sync. Reports are snapshots: simulate again after any changes. Reports include filenames and paths, so review them for private information before sharing. They do not include file contents or authentication credentials.\n\n### Verification\n\n- 73 tests passed, including all 184 downloads, 22 local deletes, and 2,000 no-ops in the reported scenario.\n- Production TypeScript build passed.\n- Browser UI checks passed at desktop and mobile widths, including clipboard denial fallback.\n- Obsidian precheck passed. Physical iPad UI verification remains outstanding."
+  },
+  {
+   "tag": "1.0.10-rc.1",
+   "name": "1.0.10-rc.1: Complete simulation report",
+   "publishedAt": "2026-09-10T06:11:59Z",
+   "prerelease": true,
+   "notes": "# Complete simulation report (test build)\n\nThis prerelease adds a complete, read-only simulation report for reviewing every planned operation, including local deletes. The sync execution logic is unchanged.\n\n- Local and remote deletes are grouped first; uploads, downloads, no-ops, and conflicts are also included without truncation.\n- Copy the whole report with the copy icon, or use **Select all** and your device's copy action if clipboard access is denied.\n- Reopen the snapshot using **View simulation report** beside **Last sync** during the current plugin session.\n- Fixed the short summary's count of omitted operations.\n\n## Trying This Build\n\nThis is a GitHub prerelease, not a Community Plugins update. Its plugin manifest displays version **1.0.10**; the release tag is **1.0.10-rc.1**.\n\nBack up your vault first. With Vaultbox disabled, replace only `main.js`, `manifest.json`, and `styles.css` in its existing plugin installation folder with the attached files. The folder is `<vault>/<configuration folder>/plugins/vaultbox/` (the configuration folder is usually `.obsidian`). Keep `data.json` intact: it contains your connection settings and sync tracking. Re-enable Vaultbox or restart Obsidian. Do not reset tracking.\n\nRun **Simulate** in Vaultbox settings. The complete report opens automatically. Review **Local deletes** first. The report is a snapshot, not a live plan; simulate again after any changes. Keep sync unapplied while reviewing unexpected deletions.\n\nReports contain filenames and paths. Review or redact those before sharing. Reports do not include file contents or authentication credentials.\n\n## Verification\n\n- 73 unit and integration tests passed, including 184 downloads, 22 local deletes, and 2,000 no-ops with every path retained.\n- Production TypeScript/build passed.\n- Isolated Chromium UI checks passed at 1280x900, 390x844, and 320x640, including clipboard success, denied-clipboard fallback, selection, and long paths.\n- Native iPad/Obsidian UI testing and the Obsidian pre-approval scan have not been performed for this build."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "Vaultbox 1.0.9",
+   "publishedAt": "2026-09-06T20:13:09Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Block multiple sync mutations whose paths appear equivalent after compatibility normalization, invisible-character removal, and whitespace normalization.\n- Keep actual file identities separate: this protection blocks ambiguous plans without merging or renaming files.\n- Include plugin version and bounded upload/remote-delete path diagnostics in the optional debug log, including Unicode code points.\n- Add unit and live Dropbox coverage for normal-space/non-breaking-space collisions.\n\nThis release adds protection and diagnostics for the remaining report in #4. The reporter's exact cause is still being investigated. Run Simulate sync first and preserve sync tracking while collecting diagnostics.\n\nValidation: Obsidian branch precheck, unit tests, production build, and five live Dropbox sync scenarios.\n\n**Full Changelog**: https://github.com/grumpydev/vaultbox/compare/1.0.8...1.0.9"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "Vaultbox 1.0.8",
+   "publishedAt": "2026-09-02T10:58:01Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- Normalize Unicode-equivalent local, Dropbox, and persisted sync-state paths to one canonical identity.\n- Repair legacy sync-state keys during successful recovery syncs.\n- Block sync plans containing multiple changes for the same canonical path.\n- Add an independent executor guard so duplicate-target plans cannot mutate Dropbox.\n- Restore the live Dropbox sync test harness and add a live Unicode filename regression scenario.\n\nThis fixes the unsafe upload-and-remote-delete plan reported after an interrupted iPadOS sync.\n\n**Full Changelog**: https://github.com/grumpydev/vaultbox/compare/1.0.7...1.0.8"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-08-29T12:38:02Z",
+   "prerelease": false,
+   "notes": "Vaultbox 1.0.7"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-07-13T20:06:16Z",
+   "prerelease": false,
+   "notes": "Fixes Dropbox folder picker pagination so folders beyond the first Dropbox listing page are shown when choosing a sync folder."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-06-23T06:30:28Z",
+   "prerelease": false,
+   "notes": "Vaultbox 1.0.5"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "Vaultbox 1.0.4",
+   "publishedAt": "2026-06-19T06:05:47Z",
+   "prerelease": false,
+   "notes": "## Changes\n- Escapes non-ASCII characters in Dropbox content API headers.\n- Fixes a likely cause of Dropbox /files/download JSON header decode errors on iOS for filenames containing emoji or other non-ASCII characters.\n\n## Validation\n- npm run build\n- npm run test"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "Vaultbox 1.0.3",
+   "publishedAt": "2026-06-19T05:28:57Z",
+   "prerelease": false,
+   "notes": "## Changes\n- Includes Obsidian review hardening in the release assets.\n- Uses a non-plugin-name settings heading.\n- Declares minAppVersion 1.12.3 for FileManager.trashFile() usage.\n- Uses the configured Obsidian config directory instead of assuming .obsidian.\n\n## Validation\n- npm run build\n- npm run test"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "Vaultbox 1.0.2",
+   "publishedAt": "2026-06-01T19:19:28Z",
+   "prerelease": false,
+   "notes": "Fixes Dropbox downloads to use Obsidian's raw response bytes instead of reconstructing file content from text. This should prevent false 'Dropbox file changed before download' errors, especially on mobile and for non-ASCII or binary vault files."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "Vaultbox 1.0.1",
+   "publishedAt": "2026-05-17T15:38:31Z",
+   "prerelease": false,
+   "notes": "Fixes file/folder path-shape conflicts by detecting them during sync planning before local or remote changes are applied. Also adds a narrow fallback for Obsidian modifyBinary File already exists errors when replacing an existing file."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-05-16T17:52:36Z",
+   "prerelease": false,
+   "notes": "Vaultbox 1.0.0"
+  }
+ ]
+}

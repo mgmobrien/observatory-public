@@ -1,0 +1,43 @@
+{
+ "repo": "drbanshan/banshan-skillhub",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1793848145000,
+ "releases": [
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-11-05T03:09:05Z",
+   "prerelease": false,
+   "notes": "The two captures now sit at the top of the readme, so the plugin view and the command line view are the first thing you see.\n\nNo behaviour change since 0.3.1. That release carries the substance: the github import that keeps working when a network has spent its anonymous api allowance, by reading the repository archive from `codeload.github.com` instead, the nested `skills/<category>/<skill>` layout, the Windows `npx` fix, and the command line documentation, including the Git Bash launcher trap that shows up as an empty reply and exit code 127.\n\nNeeds Obsidian 1.13.0 or newer."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-11-05T02:14:00Z",
+   "prerelease": false,
+   "notes": "Fixes what turned out to be broken after 0.3.0 shipped, and puts the command line where a reader can see it.\n\n## GitHub import on a tired network\n\n- Repository metadata is asked for once and kept, and file bytes come from `raw.githubusercontent.com`, so an import costs four api calls instead of about twenty.\n- When a network has spent its anonymous api allowance, the reply says so and roughly when it refills, instead of leaving you a status code.\n- When the allowance is gone the import reads the repository archive from `codeload.github.com`, one request that the api quota does not cover, and takes both the listing and the file bytes from that archive. An archive over 256 MB unpacked is refused with a message pointing at the `npx` route.\n\n## Skills folders that group their skills\n\n`skills/<category>/<skill>/SKILL.md` is read as the layout it is: the category expands and each skill is offered on its own rather than as one entry for the folder. A repository used for testing went from 5 entries to 39.\n\n## npx on Windows\n\n`npx is not available` is gone. The resolver takes the executable candidate and lets `cmd` resolve the name, which is what Windows needs for `npx.cmd`.\n\n## Command line\n\nThe readme opens with the command line now, and maps ordinary requests to the actions behind them, so you can ask an agent which skills you have, or have it install one into a project, link one, check what is installed, or clear them out. One shell trap is written down with the forms that work: Git Bash and MSYS lose the arguments following an action name that contains a colon, which arrives as an empty reply and exit code 127 before the plugin is involved.\n\n## Under the hood\n\n`test.cmd` runs on Windows again, reading its fixtures through `fileURLToPath` and matching paths with either separator.\n\nNeeds Obsidian 1.13.0 or newer."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-10-14T03:34:04Z",
+   "prerelease": false,
+   "notes": "Adds a command line interface for Skill Hub, plus the release and review automation around the plugin.\n\n## Command line actions\n\nRegister `banshan-skillhub` with Obsidian's command line interface and the plugin answers with tables or JSON:\n\n- Read: `info`, `list`, `show`, `search`, `scan`, `probe`\n- Change: `install`, `link`, `import`, `refresh`, `order`, `settings`, `uninstall`\n- Arguments are `key=value` pairs, so a value may begin with a dash. `dryrun=1` reports what an action would do without touching the filesystem, and `uninstall` asks for `confirm=1`.\n- Targets that are a drive root, your home directory, or inside the vault are refused. Links fall back to Windows junctions when the system declines a symlink.\n\nOff until you switch it on under Settings, Community plugins, Banshan Skill Hub. That tab also shows the two commands worth running first, filled in for the vault you have open.\n\n## Testing\n\n`test.cmd` at the repo root drives every action through the client and judges the reply and the filesystem, 76 checks. It detects the vault on its own or takes `vault=<folder>`. The report lands under `%TEMP%` and the exit code is the count of checks that failed.\n\n## Automation and tidy\n\n- Releases run through the official Obsidian workflow action: validate, build, attest the artifacts, open a draft release.\n- A review job runs the community directory's own lint rulesets on pull requests.\n- Findings from that review are cleared: a dead import, an unread catch binding, two redundant type assertions, five named colours moved to hex, and the clipped corner taken off the folder tab.\n\nNeeds Obsidian 1.13.0 or newer."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "Release - 0.2.0",
+   "publishedAt": "2026-07-23T04:24:15Z",
+   "prerelease": false,
+   "notes": "# Banshan Skill Hub 0.2.0\n\nThis release introduces a redesigned skill library focused on clearer organization, smoother imports, and faster installation workflows.\n\n## Highlights\n\n- Added folder-style bundles that automatically group skills from the same GitHub repository, local scan, or npx command.\n- Added expandable collection folders with full skill cards, tags, actions, and drag-to-reorder support.\n- Added folder pinning, custom ordering, editing, details, installation, and confirmed deletion.\n- Added support for importing a root-level `SKILL.md` from GitHub without downloading the full repository.\n- Fixed single-skill imports and display them as standalone blocks instead of folders.\n- Added individual and bulk installation for skills, bundles, and collections.\n- Improved selection visibility and automatically clear selections when leaving selection mode.\n- Fixed installation into empty target directories and creation of `.agents/skills`.\n- Improved native directory selection, panel colors, card outlines, spacing, and responsive folder expansion.\n\nRequires Obsidian 1.13.0 or later."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "Release - 0.1.0",
+   "publishedAt": "2026-07-17T17:22:39Z",
+   "prerelease": false,
+   "notes": "## Initial Release 0.1.0\n\nBanshan Skill Hub is now available as a desktop plugin for importing, organizing, and installing AI agent skills from a vault-managed library.\n\nThis first release includes GitHub, local folder, and `npx skills add ...` import flows; visual skill cards with tags, colors, emojis, and details; workflow collections with drag-and-drop ordering; and copy or symlink installation into `.agents/skills`.\n\nIt also includes configurable skill storage, install behavior, npx execution, custom sorting, and collection-based bulk install workflows."
+  }
+ ]
+}

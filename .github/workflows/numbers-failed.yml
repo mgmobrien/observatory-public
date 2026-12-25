@@ -1,0 +1,32 @@
+name: "Nightly numbers"
+
+# The nightly numbers arrive as a pull request that nobody watches, so say so when its checks fail.
+on:
+  workflow_run:
+    workflows: ["Check"]
+    types: [completed]
+    branches: ["numbers/**"]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    # Not for a branch with that name in someone else's copy
+    if: ${{ github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/gate
+      - name: Open or close the incident
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          RESULT: ${{ github.event.workflow_run.conclusion == 'success' && 'success' || 'failure' }}
+        run: |
+          scripts/gate/report-incident.sh "The nightly numbers failed their checks" "$RESULT" \
+            "The live site keeps showing the last good data until this is fixed."

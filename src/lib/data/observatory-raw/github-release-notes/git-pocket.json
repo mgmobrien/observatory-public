@@ -1,0 +1,50 @@
+{
+ "repo": "deauthe/obsidian-git-pocket",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1796726343000,
+ "releases": [
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-12-08T10:39:03Z",
+   "prerelease": false,
+   "notes": "Merge pull request #2 from deauthe/fix/unsupported-api-update\n\nfix: guard the 1.13 update() call so the settings tab works below 1.13 (0.4.1)"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-09-17T06:51:13Z",
+   "prerelease": false,
+   "notes": "fix: the settings tab rendered nothing below Obsidian 1.13, and commands ran unguarded\n\nTwo bugs, reported together because they compound: the settings tab was blank,\nso the plugin could not be configured, and the commands did not check whether\nit was configured before acting.\n\n- 0.2.0 deleted display() when it adopted getSettingDefinitions(). Obsidian\n  below 1.13 calls display() and knows nothing about the declarative API, so\n  the tab loaded and drew nothing. minAppVersion did not protect anyone: it\n  gates the community browser, not a sideloaded install, so the plugin ran on\n  1.7.7 with no way to sign in. display() is back, and it WALKS the same\n  definitions rather than restating them — two renderers over one source,\n  which is what I should have written the first time instead of choosing\n  between them. minAppVersion returns to 1.5.0.\n- Only sync() checked configuration. commitOnly, openSquash, push, pull and\n  the changes sheet all ran regardless, so the palette's \"Commit all changes\"\n  would stage and commit an entire vault for a plugin that had never been set\n  up. Every entry point now goes through requireSetup().\n- requireSetup OPENS the setup it is missing instead of reporting it. A notice\n  saying \"sign in first\", raised from a status bar, with a blank settings tab\n  behind it, is a dead end.\n- guard() now refreshes the status bar in its finally, so a run that ends\n  never leaves a phase word like \"Staging…\" standing.\n\nSeven tests cover the fallback renderer, driven through a DOM shim. Falsified:\nremoving display() reds all seven.\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-09-17T06:43:23Z",
+   "prerelease": false,
+   "notes": "feat: run sync, commit and squash from the settings tab\n\nThe palette, the ribbon and the status bar were the only ways in. On a phone\nthe palette is a long press away and the status bar is not rendered at all,\nso settings was the one surface always within reach that could not actually\ndo anything.\n\nAlso states plainly on the Shortcuts row why binding happens in Obsidian's\nHotkeys pane rather than here: the public API exposes the Hotkey shape and a\ncommand's declared defaults, and nothing that binds a key.\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-09-17T06:37:43Z",
+   "prerelease": false,
+   "notes": "fix: cross the findMergeBase any-boundary once, and delete what nothing reads\n\n- findMergeBase is declared Promise<any[]>, so annotating the target never\n  silenced no-unsafe-assignment — the right-hand side is what the rule reads.\n  One private mergeBase() helper now crosses that boundary with a real\n  assertion, which also collapses two identical try/catch blocks: both\n  callers wanted one oid or nothing, and both treat failure as no common base.\n- 'keyof GitPocketSettings & string' absorbed the '& string', which is what\n  the intersection warning was reporting. Every key is already a string.\n- lineWidthWarning was declared and defaulted and read by nothing, not even a\n  settings row. lastSyncedAt was written once per status refresh and read by\n  nothing. Both deleted rather than given a consumer: inventing a feature to\n  justify a field is backwards.\n- isRepo, getRemoteUrl, currentBranch and listBranches had no caller anywhere,\n  including the test harness. hasGitDir is what the plugin actually asks.\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-09-16T11:23:23Z",
+   "prerelease": false,
+   "notes": "fix: clear the community-directory review findings, and attest the build\n\n- Settings move to the 1.13 declarative API (getSettingDefinitions), so they\n  are indexed by settings search. display() is not kept as a fallback: it is\n  only reached when the definitions are empty, and carrying both would be two\n  copies of one UI with nothing keeping them in step. minAppVersion 1.13.0.\n- Ship no default hotkeys. The guidelines are right that they collide, and a\n  shortcut you bind once is no worse; the settings tab links to the pane.\n- The buffer import is spelled \"buffer/\", which is the npm package rather\n  than Node's builtin. Resolution is identical; the distinction is not\n  visible to a reviewer or a linter at the bare specifier.\n- The process shim is now static. Nothing needed the host's: NODE_ENV is\n  substituted at build time and async-lock only reads process.domain. That\n  removes the globalThis reference without a window reference that would be\n  undefined under Node.\n- Own PosixError interface instead of NodeJS.ErrnoException, typed\n  findMergeBase results, typed loadData - the three unsafe-any sites.\n- Drop the builtin-modules dependency for node:module's builtinModules.\n- Attest main.js/manifest.json/styles.css provenance in CI, which is also\n  why the release is no longer a draft built locally: an asset uploaded by\n  hand cannot carry an attestation.\n\nCo-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-09-16T11:05:40Z",
+   "prerelease": false,
+   "notes": "First release.\n\nGit for Obsidian that works on a phone: real git via isomorphic-git over Obsidian's own filesystem and network APIs, so push and fetch work on iOS and Android.\n\n- GitHub sign-in (fine-grained token, or OAuth device flow with your own app)\n- Searchable repository picker\n- Commit (Cmd/Ctrl+Shift+C) and Sync (Cmd/Ctrl+Shift+S) shortcuts, rebindable\n- Commit message templates\n- Squash unpushed commits grouped by day, with one-tap select-all per day and inline renaming\n- Startup prompt to pull when the remote branch is ahead\n- Auto-sync on a timer or when Obsidian loses focus"
+  }
+ ]
+}

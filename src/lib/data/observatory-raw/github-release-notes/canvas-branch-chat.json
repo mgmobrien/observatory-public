@@ -1,0 +1,127 @@
+{
+ "repo": "p4nt1um/canvas-branch-chat",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1793469179000,
+ "releases": [
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0 — 一键重排画布对话树 + AI 回答节点自动宽高适配",
+   "publishedAt": "2026-10-31T17:52:59Z",
+   "prerelease": false,
+   "notes": "## 0.5.0 (2026-10-27)\n**一键重排画布对话树 + AI 回答节点自动宽高适配**\n\n### 新功能\n- **一键重排画布对话树** (P1 #12)\n  - 命令面板新增「整理画布布局」：对整棵对话树做从左到右的紧凑树布局（Reingold–Tilford 变体）\n  - 深度 → X 轴（层间距 80px），兄弟 → Y 轴均匀分布（间距 40px，子树高度参与打包计算）\n  - 根节点保持原位不动；只改节点 x/y，不改宽高\n  - 布局后自动保存 + zoom-to-fit；当前视图非 Canvas 时 Notice 提示\n  - 多棵树（多个根）各自独立布局\n- **AI 回答节点自动宽高适配** (P1 #13)\n  - 流式结束后测量 Markdown 渲染高度，回写节点尺寸（宽度 = clamp(窗口×0.4, 400, 900)）\n  - 设置可控开关 + 最大高度软上限\n\n**Full Changelog**: https://github.com/p4nt1um/canvas-branch-chat/compare/0.4.5...0.5.0\n\n\n**Full Changelog**: https://github.com/p4nt1um/canvas-branch-chat/compare/0.4.5...0.5.0"
+  },
+  {
+   "tag": "0.4.5",
+   "name": "0.4.5 — 设置页控件不显示",
+   "publishedAt": "2026-08-06T17:28:08Z",
+   "prerelease": false,
+   "notes": "## 🔥 设置页控件不显示 (Obsidian 1.13+)\n\n### 根本原因\nObsidian 1.13+ 引入声明式设置 API。当插件实现 `getSettingDefinitions()` 时：\n- 设置页改用**声明式渲染**（只有 name/description，无控件）\n- `display()` **不再被调用**\n→ 导致设置页只显示标题，所有下拉框/滑动条/开关/按钮全部消失\n\n### 修复\n**移除 `getSettingDefinitions()`**，恢复纯 `display()` 渲染。所有控件恢复正常。\n\n### 包含 0.4.4 的修复\n- 移除 `fs` 模块（审核: Direct Filesystem Access）\n- 移除硬编码 `.obsidian` 路径\n- 修复 no-static-styles-assignment\n- 修复导出配置弹窗控件不显示\n\n---\n\n**安装:** 下载 `main.js`、`styles.css`、`manifest.json` 到 `.obsidian/plugins/canvas-branch-chat/`\n\n**Full Changelog**: https://github.com/p4nt1um/canvas-branch-chat/compare/0.4.4...0.4.5"
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4: 彻底清除审核问题 + 修复导出弹窗",
+   "publishedAt": "2026-08-06T16:35:03Z",
+   "prerelease": false,
+   "notes": "## 🐛 修复\n\n### 彻底移除 fs 模块\n- `loadEnvFile` 改用 Vault adapter API — 消除 \"Direct Filesystem Access\" warning\n- 移除 settings.ts 中 fs/path import\n\n### 修复硬编码 .obsidian 路径\n- 改用 `configDir` + `manifest.dir`（用户可自定义配置目录）\n- 符合 Obsidian 审核要求\n\n### 导出配置弹窗修复\n- 改用 Obsidian Setting API（与 branch-modal 保持一致）\n- 修复各配置项只有标题没有控件的问题\n\n## ✅ 社区审核项\n- 无 fs/electron 直接文件系统访问\n- 无硬编码 .obsidian 路径\n- 无插件层 createElement / 直接 style 赋值\n\n---\n\n## 📦 功能：导出交互式 HTML\n- 单文件 HTML，移动端友好，离线查看\n- Markdown 预渲染（代码块、表格、列表）\n- 对话回放（速度可调 + 进度条）\n- 全文搜索（高亮 + 导航）\n- 主题切换（亮色/暗色/跟随系统）\n\n### 📥 安装\n\n从源码构建：\n\n```bash\ngit clone https://github.com/p4nt1um/canvas-branch-chat.git\ncd canvas-branch-chat\nnpm install\nnpm run build\n```\n\n将生成的 `main.js`、`manifest.json`、`styles.css` 复制到插件目录。\n\n---\n\n**完整功能清单**：[README.md](https://github.com/p4nt1um/canvas-branch-chat/blob/main/README.md)"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2: 通过 Obsidian 社区审核",
+   "publishedAt": "2026-08-06T15:21:26Z",
+   "prerelease": false,
+   "notes": "## 🔧 修复\n\n### BEHAVIOR Warning（关键）\n- **移除直接文件系统访问** — 删除 `@electron/remote` 和 `fs` 模块使用\n- **改用 Vault API** — 始终通过 `app.vault.create()` 保存到 Obsidian Vault\n- 符合 Obsidian 社区插件审核规范\n\n### SOURCE CODE Error\n- **修复直接设置 style 属性** — 使用 `setCssProps` 替代 `el.style.xxx`\n- 通过 Obsidian 社区审核标准\n\n---\n\n## 📦 包含 0.4.1 全部修复\n\n- 配置弹窗 UI 不显示控件（Setting API → 直接 DOM 操作）\n- 添加 Modal 布局 CSS\n\n---\n\n## 🌐 导出交互式 HTML\n\n- 单文件 HTML，移动端友好，离线查看\n- Markdown 预渲染（代码块、表格、列表）\n- 对话回放（速度可调 + 进度条）\n- 全文搜索（高亮 + 导航）\n- 主题切换（亮色/暗色/跟随系统）\n\n### 📥 安装\n\n从源码构建：\n\n```bash\ngit clone https://github.com/p4nt1um/canvas-branch-chat.git\ncd canvas-branch-chat\nnpm install\nnpm run build\n```\n\n将生成的 `main.js`、`manifest.json`、`styles.css` 复制到插件目录。\n\n---\n\n**完整功能清单**：[README.md](https://github.com/p4nt1um/canvas-branch-chat/blob/main/README.md)\n**审核状态**: ✅ 通过 Obsidian 社区审核"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1: 导出交互式 HTML（修复配置弹窗 UI）",
+   "publishedAt": "2026-08-06T14:44:08Z",
+   "prerelease": false,
+   "notes": "## 🐛 修复\n\n- **配置弹窗 UI 不显示控件** — Setting API 在 Modal 中渲染不完全，替换为直接 DOM 操作\n- 添加 Modal 布局 CSS（export-setting-row、export-label）\n- checkbox 复用 Obsidian 原生 .checkbox-container 样式\n\n## 📦 包含 0.4.0 全部功能\n\n### 🌐 导出交互式 HTML\n- 单文件 HTML，移动端友好，离线查看\n- Markdown 预渲染（代码块、表格、列表）\n- 对话回放（速度可调 + 进度条）\n- 全文搜索（高亮 + 导航）\n- 主题切换（亮色/暗色/跟随系统）\n- 移动端适配（响应式 + 触摸优化）\n\n### 📥 安装\n\n从源码构建：\n\n```bash\ngit clone https://github.com/p4nt1um/canvas-branch-chat.git\ncd canvas-branch-chat\nnpm install\nnpm run build\n```\n\n将生成的 `main.js`、`manifest.json`、`styles.css` 复制到插件目录。\n\n---\n\n**完整功能清单**：[README.md](https://github.com/p4nt1um/canvas-branch-chat/blob/main/README.md)"
+  },
+  {
+   "tag": "v0.4.0",
+   "name": "v0.4.0: 导出交互式 HTML + 移动端适配",
+   "publishedAt": "2026-08-06T14:27:24Z",
+   "prerelease": false,
+   "notes": "## 🎉 新功能\n\n### 🌐 导出交互式 HTML\n右键节点 → 🌐 导出交互式 HTML，生成单文件 HTML，分享给没有 Obsidian 的人。\n\n**特性：**\n- **单文件**：CSS/JS 全部内嵌，无需联网，离线查看\n- **移动端适配**：响应式布局，触摸友好，手势操作\n- **Markdown 预渲染**：代码块、表格、列表完美显示\n- **文件命名**：`根节点第一句话_YYYYMMDD_HHMMSS.html`\n\n### 📱 移动端适配\n- 响应式布局（< 600px 纵向排列）\n- 触摸优化（最小触摸区域 44x44px）\n- 手势操作（双击回到顶部）\n\n### 🎬 对话回放\n- 逐步高亮节点（1秒/节点）\n- 自动滚动到当前节点\n- 回放速度可调（0.5x / 1x / 2x）\n- 进度条显示\n\n### 🔍 全文搜索\n- 实时搜索节点内容\n- 搜索结果黄色高亮\n- 上一个/下一个结果导航\n- 键盘快捷键（Enter/Escape）\n\n### 🌓 主题切换\n- 亮色主题\n- 暗色主题\n- 跟随系统（自动切换）\n\n## 📦 技术细节\n\n- 新增依赖：`marked`（Markdown 预渲染）\n- 7 个新文件（export-*.ts），共 1968 行\n- CSS 变量实现主题切换（`--bg`, `--text`, `--accent`）\n- 预渲染 Markdown → HTML，生成的 HTML 文件更轻量（~30KB）\n\n## 🐛 修复\n\n- 配置弹窗添加主题描述\n\n## 📝 文档更新\n\n- 更新 README.md（新增导出 HTML 功能说明）\n- 更新 CHANGELOG.md（v0.4.0 版本历史）\n- 更新 locale/zh.ts 和 locale/en.ts（翻译）\n\n## 📥 安装\n\n从源码构建：\n\n\\`\\`\\`bash\ngit clone https://github.com/p4nt1um/canvas-branch-chat.git\ncd canvas-branch-chat\nnpm install\nnpm run build\n\\`\\`\\`\n\n将生成的 `main.js`、`manifest.json`、`styles.css` 复制到插件的 `/obsidian/plugins/canvas-branch-chat/` 目录。\n\n## ⚠️ 破坏性变更\n\n- 无\n\n---\n\n**完整功能清单**：[README.md](https://github.com/p4nt1um/canvas-branch-chat/blob/main/README.md)\n\n**Full Changelog**: https://github.com/p4nt1um/canvas-branch-chat/compare/0.3.4...v0.4.0"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-08-06T12:11:27Z",
+   "prerelease": false,
+   "notes": "## 🎉 新功能\n### 🌐 导出交互式 HTML\n右键节点 → 🌐 导出交互式 HTML，生成单文件 HTML，分享给没有 Obsidian 的人。\n**特性：**\n- **单文件**：CSS/JS 全部内嵌，无需联网，离线查看\n- **移动端适配**：响应式布局，触摸友好，手势操作\n- **Markdown 预渲染**：代码块、表格、列表完美显示\n- **文件命名**：`根节点第一句话_YYYYMMDD_HHMMSS.html`\n### 📱 移动端适配\n- 响应式布局（< 600px 纵向排列）\n- 触摸优化（最小触摸区域 44x44px）\n- 手势操作（双击回到顶部）\n### 🎬 对话回放\n- 逐步高亮节点（1秒/节点）\n- 自动滚动到当前节点\n- 回放速度可调（0.5x / 1x / 2x）\n- 进度条显示\n### 🔍 全文搜索\n- 实时搜索节点内容\n- 搜索结果黄色高亮\n- 上一个/下一个结果导航\n- 键盘快捷键（Enter/Escape）\n### 🌓 主题切换\n- 亮色主题\n- 暗色主题\n- 跟随系统（自动切换）\n## 📦 技术细节\n- 新增依赖：`marked`（Markdown 预渲染）\n- 7 个新文件（export-*.ts），共 1968 行\n- CSS 变量实现主题切换（`--bg`, `--text`, `--accent`）\n- 预渲染 Markdown → HTML，生成的 HTML 文件更轻量（~30KB）\n## 🐛 修复\n- 无\n## 📝 文档更新\n- 更新 README.md（新增导出 HTML 功能说明）\n- 更新 CHANGELOG.md（v0.4.0 版本历史）\n- 更新 locale/zh.ts 和 locale/en.ts（翻译）\n\n**Full Changelog**: https://github.com/p4nt1um/canvas-branch-chat/compare/0.3.4...0.4.0"
+  },
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2026-07-27T03:49:20Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/p4nt1um/canvas-branch-chat/compare/0.3.2...0.3.4"
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-07-19T11:46:50Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/p4nt1um/canvas-branch-chat/compare/0.3.1...0.3.2"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-07-19T11:39:49Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/p4nt1um/canvas-branch-chat/compare/0.3.0...0.3.1"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-07-19T07:59:51Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/p4nt1um/canvas-branch-chat/compare/0.3.0...v0.3.0\n\nREADEME 改动：\n • 📸 新增预览截图区（Canvas 分叉对话 + 语言设置），放在 tagline 下方\n •🏷️ 中英文功能表补全：分支合并、回放、多语言\n •📥 安装链接改为 /releases/latest（不再指向老版本 v0.1.0）"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-07-15T11:04:14Z",
+   "prerelease": false,
+   "notes": "主要变更：\n\n🔧 代码质量\n\n彻底清除所有 eslint-disable 指令和 unsafe 警告，代码全部通过严格 lint 检查\n消除剩余 TypeScript / 构建 Warning，零警告编译\n\n⚙️ CI/CD\n\n新增 GitHub Actions Release Workflow，支持自动构建发布\n加入 Artifact Attestations 构建来源认证\nInternal: v0.2.2 → v0.2.3 两轮 lint 修复，代码质量对齐 Obsidian 社区审核标准。"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "",
+   "publishedAt": "2026-07-12T18:55:35Z",
+   "prerelease": false,
+   "notes": "# v0.2.2\n\n## 🎬 对话回放\n\n右键任意节点 → **▶️ 回放对话**，三种遍历模式逐节点聚焦回顾整个对话树。\n\n### 三种遍历模式\n\n| 模式 | 说明 | 快捷键 |\n|------|------|--------|\n| **T 时间线** | 按节点创建时间顺序（`createdAt` 时间戳） | T |\n| **B 广度优先** | BFS 层序，同层按创建时间排序 | B |\n| **D 深度优先** | 沿分支走到底再回溯 | D |\n\n### 控制\n\n- **空格** — 暂停 / 继续\n- **← / →** — 上一个 / 下一个\n- **Esc** — 退出回放\n- **三档速度** — 慢 / 中 / 快，实时切换\n\n### 视觉\n\n- 全局总览 → 逐节点聚焦 → 每 4 张回一次总览锚定方位\n- pending 节点灰暗，current 节点高亮+阴影，played 节点保留标记\n- 全部使用 Obsidian Canvas 原生 API（`zoomToFit` / `zoomToBbox`），动画流畅不抖动\n\n## ✨ 智能追问改进\n\n**分级降级提取**，不再只依赖标题：\n\n1. 标题（`#` ~ `####`）\n2. 数字列表（`1.` `2.` …）\n3. Bullet（`-` `*`）\n4. 第 1 行非空语句\n\n上级 ≥3 个时只取上级，不足时自动降级。全部不足 2 个时阈值降到 2 再走一遍，仍不满足取第 1 行。正则提取不足时 fallback 到 LLM 生成候选问题。\n\n## 📝 总结流程改进\n\n多选合并时，**先创建 user 节点显示提示词**，再创建 assistant 节点显示总结结果。与追问流程一致，提示词不再\"隐身\"。\n\n```\n源节点 ──→ user(提示词) ──→ assistant(总结结果)\n```\n\n## 🔧 内部改进\n\n- 节点新增 `createdAt` 时间戳，回放排序使用真实创建时间\n- 旧节点无时间戳时 fallback 到坐标排序\n- 控制条按钮使用 `pointerdown` 事件，避免 Canvas 事件捕获冲突\n- 控制条 `position: fixed` 挂载在 `document.body`，不受 Canvas transform 影响\n- 全部使用 Obsidian Canvas 原生 API，不自建 viewport 动画系统\n\n## 🛡️ 代码质量（社区审核修复）\n\n- 消除所有 `eslint-disable` — `as any` 改为 `as unknown as { 具体类型 }`\n- `fetch()` → `window.fetch()`（popout 兼容）\n- `document` → `activeDocument`（popout 兼容）\n- `setTimeout` → `window.setTimeout`（popout 兼容）\n- `querySelectorAll` → `findAll`（Obsidian API）\n- inline style 全部改为 CSS class 驱动\n- `innerHTML` → `textContent`\n- `Record<string, any>` → `Record<string, unknown>`\n- 新增 GitHub Actions release workflow + artifact attestations\n\n---\n\n**完整 changelog**: `8d3d8a6..33c6d84`（21 commits）"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-07-12T18:12:24Z",
+   "prerelease": false,
+   "notes": "Obsidian审核问题修复"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "",
+   "publishedAt": "2026-07-12T17:29:57Z",
+   "prerelease": false,
+   "notes": "🎬 对话回放 — 右键 → ▶️ 回放对话 \n\n• 三种遍历：T 时间线 / B 广度优先 / D 深度优先 \n• 控制：空格暂停、←/→ 翻页、Esc 退出、T/B/D 切换 \n• 三档速度，控制条顶部浮动 \n• 全局总览 → 逐节点聚焦 → 每 4 张回总览  \n\n✨ 智能追问改进 — 标题 > 数字列表 > bullet > 第 1 行，分级降级 \n\n📝 总结改进 — 先创建 user 节点显示提示词，再出总结结果 \n\n🔧 原生 API、pointerdown 事件、createdAt 时间戳等底层改进"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "v0.1.1 — Obsidian分支画板，对话即地图",
+   "publishedAt": "2026-07-12T09:04:17Z",
+   "prerelease": false,
+   "notes": "v0.1.1 — Obsidian 社区插件审核修复\n\n🐛 Bug Fixes\n\nmanifest: 描述移除 \"Obsidian\"（审核要求）\nstyles: 所有直接 style 属性赋值改为 CSS class\nsettings: HTML 标题元素改为 Setting.setHeading()\n\n🔧 Code Quality\n\ntestConnection 从 fetch 改为 Obsidian 内置 requestUrl\nstreamChat 保留 fetch + eslint-disable（requestUrl 不支持 SSE 流式读取）\n全面清理 any 类型，改为具体类型或添加 eslint-disable 注释\nsetTimeout → window.setTimeout（popout 兼容）\n未处理的 Promise 添加 void 前缀\n移除 builtin-modules 依赖，改为硬编码列表\n清理未使用的 import 和变量\n\n✨ 新功能（v0.1.1开发）\n\n#13 分支合并：多分支合并到汇总节点，AI 自动整合\n#15 上下文分级压缩：近全远摘 + 金字塔摘要引导\n#16 分叉框架预设：13 个内置框架（正反合、SWOT、六顶思考帽等）\n#21 Skills 集成：/skill-name 语法注入 SKILL.md prompt，暂不支持skills中的工具或脚本调用\n#22 智能追问：从 AI 回答提取候选问题，批量深挖\n\n📝 其他\n砍掉 #17 行业场景模板（#16 + #5 已覆盖需求）"
+  },
+  {
+   "tag": "v0.1.0",
+   "name": "v0.1.0 — Obsidian分支画板，对话即地图",
+   "publishedAt": "2026-07-11T04:14:01Z",
+   "prerelease": false,
+   "notes": "## 🎉 Canvas Branch Chat v0.1.0\n\n**对话即地图，地图即笔记。**\n在 Obsidian Canvas 上实现 Flowith 式的分叉对话——从任意节点拉线分叉、标注方向、每个分支独立对话、自动继承上下文，最终自然形成一张可回溯的思维地形图。\n\n### ✨ 核心功能\n\n- 🔀 从节点分叉 — 右键任意节点，输入方向，创建新的 AI 对话分支\n- 🔀 多方向批量分叉 — 一次输入多个方向，并行生成\n- 🏷️ 方向标注 — 分叉方向显示在连接线上\n- 🔗 上下文继承 — 沿直系祖先链自动收集对话历史\n- 💬 继续追问 — 在当前分支链上追加对话\n- 🎨 多模型配置 — 每个模型独立别名/颜色/图标/系统提示词\n- 🏷️ 指定模型分叉 — 不同模型不同视角\n- 🔬 连通性测试 — 一键验证 API + 获取模型列表\n- 👁️ 节点视觉区分 — 用户灰色、AI 用模型色\n- 🌈 分支颜色编码 — 8 色调色板自动分配\n- 📤 导出 Markdown — 层级缩进 + 双链引用\n- 📝 节点自动命名 — 摘要写入元数据\n- ⚡ 流式刷新 — token 级实时更新\n- 🏷️ 快捷模板 — 分叉弹窗中的模板 chips\n- \n### 📦 安装\n\n1. 下载 main.js、manifest.json、styles.css\n2. 放到 <vault>/.obsidian/plugins/canvas-branch-chat/\n3. Obsidian → 设置 → 第三方插件 → 启用"
+  }
+ ]
+}

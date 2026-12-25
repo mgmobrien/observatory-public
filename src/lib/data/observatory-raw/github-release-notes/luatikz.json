@@ -1,0 +1,176 @@
+{
+ "repo": "sharbelmarshi/obsidian-LuaTikz-plugin",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797585678000,
+ "releases": [
+  {
+   "tag": "1.11.0",
+   "name": "LuaTikz 1.11.0",
+   "publishedAt": "2026-12-18T09:21:18Z",
+   "prerelease": false,
+   "notes": "# LuaTikz 1.11.0\n\nNew features:\n1. Search field for electrical components\n2. Left ribbon quick add-in\n3. Improved text detection\n4. Improved shapes"
+  },
+  {
+   "tag": "1.10.0",
+   "name": "LuaTikz 1.10.0",
+   "publishedAt": "2026-11-21T01:36:08Z",
+   "prerelease": false,
+   "notes": "This release adds a **Picture** panel to the visual editor for everything that belongs to the whole diagram rather than one object- the `tikzpicture` defaults you were retyping on every picture, plus where the finished image sits in the note and how wide it is. It also fixes two long-standing TikZJax problems: math symbols came out as the wrong characters, and Hebrew/Arabic labels were deleted outright.\n\n### Picture options in the visual editor\n\nA new **Picture** toolbar button, next to Style, opens the options that apply to the whole `tikzpicture`:\n\n| Control | Writes |\n|---------|--------|\n| Align in note | `% align=` five stops: left, left of centre, centered, right of centre, right |\n| Nudge X | `% offset-x=` in em, shifting the diagram off its alignment |\n| Width in note | `% width=` full width, 90%, 75%, …, or natural size |\n| Arrow tips | `>=latex`, or `>={Stealth}` / `>={Latex}` / `>={Triangle}` from `arrows.meta` |\n| Line width | `thin`, `thick`, `very thick`, … as a picture-level default |\n| Node font | `every node/.style={font=\\Large}` |\n| Scale | `scale=…` (`1` is the identity and is never written out) |\n| Node distance | `node distance=2cm` |\n\nTogether they produce exactly the header people retype on every diagram:\n\n```tikz\n\\begin{tikzpicture}[>=latex, thick, every node/.style={font=\\Large}]\n```\n\n### Placing and sizing a diagram in the note\n\nThree directives, all stripped before the source reaches LaTeX, so they work on both engines. The Picture panel writes them for you, and Settings → **Diagram placement** sets vault-wide defaults for the first two.\n\n**Alignment** now has five stops instead of three. The quarter positions put the diagram a quarter of the way in, which is what a figure beside running prose usually wants- hard left reads as detached, dead centre wastes the margin. A diagram too wide to fit falls back to the full column rather than overflowing.\n\n**Width** scales the finished diagram to the reading column, which TikZ cannot express because it sizes a picture in absolute LaTeX units:\n\n```tikz\n% width=100%\n```\n\nPercentages (`100%`, `80%`, or a bare `80`) and CSS lengths (`420px`, `12cm`) are accepted; `auto` keeps the natural size.\n\n**Nudge X** moves the diagram off its alignment without giving the alignment up- `% align=center` plus `% offset-x=-3` is \"centered, three em to the left\".\n\nUnlike the older `align` and `grid` directives, `width` and `offset-x` require the leading `%`. `width=8cm` and `x=-3` on a line of their own are ordinary TikZ- a pgfplots option list spread over several lines- and stripping them would silently resize someone's plot.\n\n### Code block languages are yours now\n\nIf another plugin already registered ```` ```tikz ````, LuaTikZ failed to load entirely:\n\n```\nLuaTikz failed to load: Error: Code block postprocessor for language tikz is already registered\n```\n\nRegistration is now per-language and fault-tolerant. A language another plugin owns is reported in a notice and skipped; LuaTikZ keeps rendering its remaining fences. Settings → **Code block languages** takes a comma-separated list (default `tikz, luatikz`), so you can move LuaTikZ onto a fence of its own entirely. Fence detection, autocomplete, linting and the stylesheet all follow the configured list. Changing it takes effect the next time Obsidian loads the plugin, since there is no API to unregister a post-processor.\n\n## Circuit components\n\n- **Dependent (controlled) sources** joined the Circuit menu: dependent voltage source, dependent current source, and a blank one. They are written as the real circuitikz bipoles (`american controlled voltage source`, `american controlled current source`, `empty controlled source`) and draw as the american rhombus, so an independent source reads as a circle and a dependent one as a diamond at a glance — on the canvas and in the compiled output alike.\n- The **resistor zigzag** was redrawn: seven shallow teeth instead of four tall ones, in the toolbar icon, the canvas glyph and the compiled symbol. A placed resistor now brings `\\ctikzset{bipoles/resistor/height=.16, bipoles/resistor/width=.6}` with it — once per fence, and never if the fence already sets it — because circuitikz's stock zigzag is taller and wider than the glyph the canvas previews while you place one. What you place is now what compiles.\n\n## Fixed: TikZJax rendered the wrong math symbols\n\n`\\Rightarrow` came out as `)`. `G^{-1}` came out as `G` with a raised `¡`. Fractions lost their symbols. Greek letters at subscript size turned into Latin-1 punctuation.\n\nThe cause is that TikZJax's DVI→SVG converter writes each glyph as a raw TeX **font position** and names the TeX font (`cmsy10`, `cmmi7`, `cmex10`) in `font-family`. Nobody has those fonts installed, so every glyph was drawn through a fallback font that means something else at that code point — and cmsy position 41 is `⇒` while ASCII 41 is `)`.\n\nThe old repair had three holes, all now closed:\n\n- a hand-written table for three **10pt** fonts only, so every script size (`cmmi7`, `cmsy7`, `cmmi5`) was left broken — which is why superscripts, subscripts and fractions were the worst affected;\n- `font-family` was read from the `<text>` element alone, but the SVG optimizer hoists a shared font onto the enclosing `<g>`, and whole formulas were skipped as a result;\n- anything that looked like ASCII was passed straight through, which is exactly how `\\Rightarrow` survived as `)`.\n\nFont positions are now decoded through the real TeX encodings — math symbols, math italic, OT1 text and the extension font, at every size — with XML entities handled and math variables italic again, as TeX sets them.\n\nDelimiters taller than `\\big4`, which TeX builds from stacked extension pieces, are the one case still drawn from the raw font.\n\n## Fixed: Hebrew and Arabic vanished on TikZJax\n\n`\\he{…}` and `\\ar{…}` labels did not render at all on the mobile engine — their text was being deleted before the source reached TeX. The reason was real: TikZJax ships a small TeX with the Computer Modern fonts and nothing else, so no font in it can set a Hebrew or Arabic glyph.\n\nTeX does not have to draw them. Its converter honours `\\special{dvisvgm:raw …}` and substitutes the current position, so LuaTikZ now has TeX reserve a box of the right width and emit an empty `<text>` element at its centre; the plugin fills that element with the real string, a font stack the reader actually has, and `direction=\"rtl\"`. The text never passes through TeX at all, which also sidesteps its 8-bit input encoding.\n\nTwo bounded limitations, both reported on the block: the reserved width is estimated from the characters rather than measured from a font, and the emitted element carries no picture transform, so RTL labels inside a rotated or scaled `tikzpicture` keep their upright position and size. Local LuaLaTeX remains the engine for real shaping.\n\n## Fixed: line numbers drifting below a diagram\n\nIn Live Preview with the TikZJax engine, everything below a rendered block drew at its real position while the gutter kept painting line numbers against stale heights, so clicking a line put the cursor somewhere else.\n\nA code block is a CodeMirror block widget, and CodeMirror caches the height it measured when the widget was inserted. A diagram arrives long after that — the block first shows \"Rendering…\" and then swaps in output that is usually far taller. With LuaLaTeX the output is an `<img>`, whose `load` event Obsidian already re-measures on; TikZJax appends an inline `<svg>`, which fires no load event and whose mutations the editor's DOM observer ignores. Rendered blocks are now observed for height changes and the editor is asked to re-measure, which closes the loop for every engine.\n\n## Changed: the floating preview is read-only\n\nClicking the floating preview used to insert a `(x, y)` coordinate at the cursor, and silently appended a `;` to an unfinished `\\draw` line to make room for it. The visual editor does all of that on the canvas now, with real objects you can drag afterwards, so the click-to-pick shortcut was removed rather than kept as a second, weaker way to do the same thing. Hovering a shape still highlights the statement that drew it."
+  },
+  {
+   "tag": "1.9.7",
+   "name": "1.9.7",
+   "publishedAt": "2026-08-15T17:22:25Z",
+   "prerelease": false,
+   "notes": "# LuaTikZ 1.9.7  Load-failure fixes\n\nA stability patch. Two separate bugs could stop LuaTikZ from loading at all, showing **\"LuaTikz failed to load\"** with a `RangeError` or `Config merge conflict` in the console. Both are fixed. No feature or behaviour changes otherwise.\n\n## Fixed: failed to load when another plugin provides autocompletion\n\nLuaTikZ configured CodeMirror's autocomplete with the `override` field. That field has no merge rule, so as soon as any other installed plugin also set it, the editor configuration threw\n\n```\nConfig merge conflict for field override\n```\n\nduring startup, and Obsidian aborted the whole plugin.\n\nTikZ completions are now registered as **language data**, which is additive. Two consequences:\n\n- LuaTikZ can no longer conflict with another plugin's autocompletion, whatever it configures.\n- `override` had also been replacing every completion source in the editor, for all files, so other plugins' completions were being suppressed globally. They now coexist properly.\n\n## Fixed: failed to load when notes were already open\n\nThe hover-highlight extension used two CodeMirror state fields, one reading the other through the transaction's *previous* state. Obsidian installs plugin editor extensions into already-open notes by reconfiguring them, and in that transaction the previous state predates the plugin, so the lookup threw\n\n```\nRangeError: Field is not present in this state\n```\n\nagain during load. This is why the failure looked intermittent: starting with no notes open worked, while restoring a session with an open note did not.\n\nThe two fields are now a single field, which cannot race its own installation."
+  },
+  {
+   "tag": "1.9.6",
+   "name": "1.9.6",
+   "publishedAt": "2026-08-12T18:03:10Z",
+   "prerelease": false,
+   "notes": "polished"
+  },
+  {
+   "tag": "1.9.5",
+   "name": "1.9.5",
+   "publishedAt": "2026-08-12T16:32:32Z",
+   "prerelease": false,
+   "notes": "minor bug fixes"
+  },
+  {
+   "tag": "1.9.4",
+   "name": "1.9.4",
+   "publishedAt": "2026-08-10T02:05:15Z",
+   "prerelease": false,
+   "notes": "# LuaTikZ 1.9.4\n\nThis release turns the visual editor into a much more complete drawing tool: a full circuitikz component palette, real fill styling (shades, gradients, patterns), configurable arrow tips, and a paint-bucket tool, plus several reliability fixes, including one for the \"diagram.tex not found\" error on cached diagrams.\n\n## Circuit components\n\n- New **Circuit** toolbar menu with 16 circuitikz elements: Resistor (zigzag **and** rectangular box), Capacitor, Inductor, Voltage source (**+ −** circle **and** single-cell plates), Current source, Battery, Diode, LED, Switch, Lamp, Ammeter, Voltmeter, junction **Dot**, and Ground.\n- **Click to place**: pick a component and a translucent preview of its exact schematic glyph follows your cursor; one click drops it (a 2 cm span, snap-aligned). No dragging needed — and the endpoints stay draggable afterwards to reroute or rotate.\n- Components are written as plain circuitikz (`\\draw (0,0) to[R] (2,0);`, `\\node[ground] at (…) {};`) and stay **first-class editable objects**. More generally, any `to[...]` path — including hand-written `to[bend left]` is now visually editable instead of source-only.\n- The canvas wireframe draws real schematic glyphs (zigzag, plates, coil, ±, diode triangle, …), and once the compiled symbol appears, the approximate wireframe hides so you see only the real component.\n- Voltage sources use the American **+ −** style, kept upright at any orientation via an auto-inserted, version-safe `\\ctikzset` line.\n\n## Color, fills, and arrows\n\n- **Shade sliders** on the Stroke and Fill palettes mix any color toward white or black as readable xcolor expressions (`red!60`, `red!60!black`).\n- **Stroke \"None\"** well (red slash): removes the outline entirely (`draw=none`) distinct from the default well, which restores black.\n- **Fill styles**: solid, vertical/horizontal/radial gradients, ball shade, written as native shading options (`top color=`, `inner color=`, `ball color=`, `shading angle=`).\n- **Fill patterns**: the full TikZ `patterns` library plus three editor patterns bold **diagonal stripes** and **wider-spaced NE/NW lines** (declared automatically per fence). A pattern can sit over a solid fill color; `\\usetikzlibrary{patterns}` is inserted for you.\n- **Arrow tips**: choose Arrow (default), Stealth, Latex, Triangle, Circle, Square, Diamond, Bar, or Hooks (`arrows.meta` specs like `-{Stealth}`); direction and tip combine freely, legacy `-latex` specs are recognized.\n\n## Paint fill (bucket) tool\n\n- New **Paint fill** tool (key `K`): click inside **any** visually closed region — a shape, a circle split by a line, overlapping shapes, a closed freehand outline. Simple shapes get `fill=…` set directly; composite regions are flood-filled on a raster of the actual scene and traced into a `\\fill … -- cycle;` path (holes handled via `even odd rule`), inserted beneath the bounding strokes. Unclosed regions are reported instead of guessed.\n\n## Function plot\n\n- LaTeX-style input now works: `0.02\\cos(200t)`, `\\frac{x}{2}`, `\\sqrt[3]{x}`, `2\\pi x`, `e^{-x}`, `\\left(…\\right)`.\n- The variable no longer has to be `x` — any single free letter (`t`, `y`, …) is plotted.\n- Expressions with two free variables get a clear explanation naming them, instead of a silent failure.\n\n## Fixes\n\n- **Cached diagrams no longer break with \"…tex not found\"**: the startup temp-folder sweep could delete in-flight compile files when a cache-evicted diagram recompiled at launch, sticking the block in an error until a manual re-render. The sweep is now age-gated, and the compiler additionally self-heals by retrying once if its input file vanishes mid-compile.\n- **iPad/TikZJax pattern rendering**: patterned fills rendered invisible on the mobile engine (its converter drops pattern definitions); the missing tile definitions are now re-injected, so all patterns render on iPad too.\n- **Toolbar on narrow panes**: the toolbar wraps into extra rows instead of becoming an invisible horizontal scroll strip that hid the Shapes (Arc & co.) and Circuit buttons.\n- Node text, gradients, arrow tips, circuits, and patterns were all verified end-to-end on **both** engines (LuaLaTeX and the bundled TikZJax used on mobile)."
+  },
+  {
+   "tag": "1.9.3",
+   "name": "1.9.3",
+   "publishedAt": "2026-08-08T18:41:20Z",
+   "prerelease": false,
+   "notes": "obsidian's review issues"
+  },
+  {
+   "tag": "1.9.2",
+   "name": "1.9.2",
+   "publishedAt": "2026-08-08T18:28:17Z",
+   "prerelease": false,
+   "notes": "## 1.9.2\n\n### Visual editor\n- **Shapes menu**: all shape tools now live in one toolbar button, with a new **Triangle** tool.\n- **Function plotter**: new plot tool: enter `f(x)` and a range, get native TikZ output (`plot (\\x, {…})` with `domain` and `samples`). Plots are fully editable and draggable.\n- **Rotation**: drag the grip above any selection to rotate it (Shift = 15° steps).\n- **Shape snap**: draw freehand and hold still at the end: the stroke turns into a clean line, triangle, rectangle, circle, or polygon.\n- **Objects panel**: list every object, hide/show it with a checkbox, or delete it.\n- **Hebrew support**: Hebrew typed into a text node is wrapped in `\\he{…}` automatically.\n- **Real color syntax**: the color picker now writes readable xcolor mixes (`cyan!75!black`) instead of raw RGB.\n- **Better selection**: click inside filled shapes, and tap the same spot again to cycle through stacked objects.\n- **Transformed pictures**: pictures using `rotate`, `shift`, `scale`, `x=`/`y=`, `rotate around` are now fully editable; only true coordinate-system overrides (`cm=`) stay source-only, with a clear message naming the option.\n- Any object can now be deleted, including source-only statements.\n\n### Fixes\n- **iPad**: drawn objects no longer appear duplicated beside themselves.\n- **Settings tab** works again on Obsidian 1.13+ (with settings search support).\n- Cmd+⌫ deletes the selection; dragging selected objects works reliably."
+  },
+  {
+   "tag": "1.9.1",
+   "name": "1.9.1",
+   "publishedAt": "2026-08-06T17:02:00Z",
+   "prerelease": false,
+   "notes": "minor bug fixes"
+  },
+  {
+   "tag": "1.9.0",
+   "name": "1.9.0",
+   "publishedAt": "2026-08-06T16:29:50Z",
+   "prerelease": false,
+   "notes": "# LuaTikZ 1.9.0\n\n## Visual editor\n\nDraw TikZ by hand. The floating preview now has an **Edit** mode that expands into a full visual editor - sketch with mouse, finger, or Apple Pencil, and every stroke is written into your existing ```tikz fence as clean, native TikZ.\n\n- **Press Edit on the floating preview** and it animates into a full-pane editor; **Done** collapses it back. The fence in your note remains the only source of truth, and every operation is a normal, undoable edit.\n- **18 tools**: Select, Pan, Line, Arrow, Path, Bézier, Freehand, Rectangle, Rounded rectangle, Circle, Ellipse, Arc, Grid, Diamond, Polygon, Star, Text, and Math nodes.\n- **Draw on the real diagram**: the compiled LuaLaTeX/TikZJax output is embedded in the canvas, calibrated to exact TikZ coordinates, so you sketch on top of what your diagram actually looks like.\n- **Freehand ink that stays editable**- strokes are smoothed, simplified, and fitted to Bézier paths with an adjustable smoothing setting; grab the control points afterwards like any other curve.\n- **Select, move, resize, duplicate, style**: drag endpoints and control points, box-select (objects fully inside the box), snap to a configurable grid and to other objects' points — snapping works in TikZ coordinates, so points land on exact values like `(1.5, 0.5)`.\n\n## Touch and stylus\n\n- One finger pans, two fingers pinch-zoom; an explicit **Finger draw** toggle makes one finger draw.\n- A **pen always draws**, takes priority over touch, and stray palm contacts are ignored while it's near the glass.\n- The **floating preview (and Edit mode) now works on iPad, Android tablets, and phones**, rendering through TikZJax. Near-full-screen layout, 44 px touch targets, safe-area aware.\n\n## Lossless two-way source sync\n\n- Visual edits patch **only the tokens that changed** — comments, indentation, custom styles, and statement order are preserved byte-for-byte.\n- Anything the editor can't safely round-trip (`\\foreach`, `to[bend]`, scopes, named/polar coordinates, transforms…) is **never rewritten or deleted**: it stays in your source, renders in the compiled output, and appears as a locked ghost on the canvas.\n- Optional **source panel** with TikZ syntax highlighting; **hover an object on the canvas and its statement lights up in the code**. Each completed operation is one undo step.\n## Notes\n- Quiet icon toolbar with tooltips, full light/dark/custom-theme support, LTR-pinned UI in RTL notes, keyboard shortcuts (`V H L A P B F R C E T`, Del, Esc, Ctrl/Cmd+Z/D/C/V), and an animated grow/shrink transition between preview and editor."
+  },
+  {
+   "tag": "1.8.2",
+   "name": "LuaTikz 1.8.2",
+   "publishedAt": "2026-07-30T18:13:22Z",
+   "prerelease": false,
+   "notes": "minor bug fixes from the last release"
+  },
+  {
+   "tag": "1.8.1",
+   "name": "LuaTikz 1.8.1",
+   "publishedAt": "2026-07-30T16:27:00Z",
+   "prerelease": false,
+   "notes": "Fixed cross-platform LuaLaTeX rendering on Linux and Windows by adding guarded font fallbacks, loading RTL support only when needed, and improving custom preamble handling, cache invalidation, and LaTeX error-line mapping."
+  },
+  {
+   "tag": "1.8.0",
+   "name": "LuaTikz 1.8.0",
+   "publishedAt": "2026-07-30T15:05:18Z",
+   "prerelease": false,
+   "notes": "# LuaTikz 1.8.0\n\n1. feat: hover a shape in the preview highlights its code\n2. fix: Starter block on new fence \n3. feat: exporting to PNG besides the SVG and export split button with SVG / PNG\n4. fix: \\usetikzlibrary{pgfplots} aborts the compile. NOTE: this library is added by default, the fix addresses if adding it by mistake the diagram will still render.\n5. Error explaining: explain \"Dimension too large\" in the error card\n6. chore: drop unused inherits dependency"
+  },
+  {
+   "tag": "1.7.0",
+   "name": "LuaTikz 1.7.0",
+   "publishedAt": "2026-07-13T09:12:47Z",
+   "prerelease": false,
+   "notes": "# Release 1.7.0\n\nLuaTikz now has full library injection\nTikzjax mobile renderer has a real runtime\npicking coordinates is more accurate now\nline numbering added to the code block\n3d diagrams are supported via the the default premables"
+  },
+  {
+   "tag": "1.6.5",
+   "name": "1.6.5",
+   "publishedAt": "2026-07-07T02:25:31Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n### TikZJax & LuaLaTeX (both engines)\n- Fix render crash **\"Offset is outside the bounds of the DataView\"** — broken SHA-256 padding in cache key hashing broke every render path\n\n### LuaLaTeX (desktop)\n- Fix **pdftocairo not found** when poppler is installed — `pdftocairo` rejects `--version`; probe with `-v` instead\n- Fix temp **working directory missing leading `/`** on macOS/iCloud vaults (`/Users/...` not `Users/...`)\n- Fix SVG export: pass correct output prefix to `pdftocairo -svg`\n- Use `window.require` for Electron spawn (Obsidian lint compatibility)\n\n### Obsidian community review\n- No static Node stdlib imports; temp file I/O via vault adapter\n- Dynamic `child_process` access for desktop LuaLaTeX only"
+  },
+  {
+   "tag": "1.6.3",
+   "name": "LuaTikz 1.6.3",
+   "publishedAt": "2026-07-07T01:46:59Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/SharbelMarshi/obsidian-LuaTikz-plugin/compare/1.6.2...1.6.3"
+  },
+  {
+   "tag": "1.6.2",
+   "name": "LuaTikz 1.6.2",
+   "publishedAt": "2026-07-07T01:38:57Z",
+   "prerelease": false,
+   "notes": "Major editor and preview update since 1.3.5. Desktop keeps LuaLaTeX + TikZJax; **mobile is now supported** via bundled TikZJax.\n\n### Live preview & coordinate picking (desktop)\n\n- Floating inline live preview while editing inside a `tikz` block\n- Click the preview to insert `(x, y)` coordinates at the cursor\n- **Shift+click** snaps to horizontal or vertical from the last numeric coordinate in source\n- **`ccycle`** closes orthogonal shapes at 90° — type `ccycle` instead of `cycle` to snap the last corner and rewrite to `cycle`\n- Preview keeps the last good diagram visible while you edit incomplete paths\n- Pinned preview survives command palette / transient focus loss\n\n### Editor\n\n- Inline line numbers inside `tikz` blocks and `\\begin{tikzpicture}` (including empty lines)\n- Active-line highlight and matching `\\begin`/`\\end` pair highlight\n- Structural lint: unmatched envs/braces, unclosed `[` options, empty option keys, missing `\\usetikzlibrary`, PGFPlots `compat` hint\n- Auto-insert blank `tikzpicture` when opening a new ` ```tikz ` fence\n- Semicolon reminder on unfinished `\\draw`/`\\path` lines (off / hint / auto-append)\n- Auto-close `{`, `[`, `(`, `$` with smart Backspace\n- Auto `;` when starting a bare `\\draw` line\n\n### Autocomplete & snippets\n\n- Expanded snippet catalog: shapes, text, gates, wires, circuits, plots, coordinates\n- Named-node anchors (`node.north east`, etc.) and `\\LogicWire` node completion\n- Relative coordinate snippets (midpoint, `-|`, `++`)\n- `% align=` and `% grid=` directive completions\n- Context-aware suggestions inside `\\begin{axis}` and empty blocks\n\n### Commands\n\n- Open helper reference (searchable cheat sheet)\n- Insert TikZ template… (blank picture, flowchart, axis, logic circuit)\n- Format TikZ block\n- Wrap selection in `\\node{}` or `$...$`\n- Insert plot from function… (PGFPlots wizard)\n- What can I use here? (category snippet picker)\n\n### Rendering & appearance\n\n- **Mobile (iOS/Android):** TikZJax rendering in reading view; no local TeX required\n- Dark mode styles: auto-invert, brightness boost, or none; diagrams refresh on theme change\n- `% align=left/center/right` for block alignment in reading view\n- `% grid=N` injects an N cm background grid (stripped before render)\n\n### Errors & diagnostics\n\n- LaTeX log lines mapped back to note/editor lines\n- In-editor error highlight with column range\n- **Go to line** on error cards in reading view\n- **Fix** popup for one-click repairs (missing `;`, braces, typos, empty options)\n- Pre-render validation for empty option values\n\n### Helpers\n\n- New macros: `\\TextRTL`, `\\ResistorRow`\n- Existing helpers unchanged: `\\Circle`, `\\Arrow`, `\\Rect`, logic gates, wires, circuit symbols\n\n### Settings (new)\n\n- Starter block on new fence\n- Structural lint\n- Semicolon reminder\n- Auto-close brackets\n- Dark mode handling"
+  },
+  {
+   "tag": "1.6.1",
+   "name": "LuaTikz 1.6.1",
+   "publishedAt": "2026-07-07T01:27:18Z",
+   "prerelease": false,
+   "notes": "failed"
+  },
+  {
+   "tag": "1.6.0",
+   "name": "LuaTikz 1.6.0",
+   "publishedAt": "2026-07-07T01:09:23Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/SharbelMarshi/obsidian-LuaTikz-plugin/compare/1.3.5...1.6.0"
+  },
+  {
+   "tag": "1.3.5",
+   "name": "LuaTikz 1.3.5",
+   "publishedAt": "2026-06-30T06:09:29Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/SharbelMarshi/obsidian-LuaTikz-plugin/compare/1.3.4...1.3.5"
+  },
+  {
+   "tag": "1.3.4",
+   "name": "LuaTikz 1.3.4",
+   "publishedAt": "2026-06-30T05:26:57Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/SharbelMarshi/obsidian-LuaTikz-plugin/compare/1.3.3...1.3.4"
+  },
+  {
+   "tag": "1.3.3",
+   "name": "LuaTikz 1.3.3",
+   "publishedAt": "2026-06-30T02:38:40Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/SharbelMarshi/obsidian-LuaTikz-plugin/compare/1.3.2...1.3.3"
+  },
+  {
+   "tag": "1.3.2",
+   "name": "LuaTikz 1.3.2",
+   "publishedAt": "2026-06-30T01:51:54Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/SharbelMarshi/obsidian-LuaTikz-plugin/compare/1.3.1...1.3.2"
+  },
+  {
+   "tag": "1.3.1",
+   "name": "LuaTikz 1.3.1",
+   "publishedAt": "2026-06-30T01:02:03Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/SharbelMarshi/obsidian-LuaTikz-plugin/commits/1.3.1"
+  }
+ ]
+}

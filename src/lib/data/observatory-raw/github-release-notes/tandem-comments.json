@@ -1,0 +1,85 @@
+{
+ "repo": "leonpawelzik/obsidian-tandem-comments",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1796477525000,
+ "releases": [
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2026-12-05T13:32:05Z",
+   "prerelease": false,
+   "notes": "## Tandem Comments 0.6.1\n\nA small release that makes multi-line comments possible on mobile.\n\n### Fixed\n\n- **Enter on mobile.** Touch keyboards have no Shift+Enter, so there was no way to start a new line in a comment. On phones and tablets, Enter now always inserts a line break in new comments, replies, suggestions and edits. Saving happens with a button: new comments get **Comment** and **Cancel**, the reply box gets **Reply**. With a hardware keyboard, Cmd/Ctrl+Enter still sends. Nothing changes on desktop (#53, #54).\n\n### Thanks\n\nThanks to anon3792737 for reporting this in #53.\n\nExisting comments, suggestions and settings remain compatible.\n\n**Full changelog:** https://github.com/leonpawelzik/obsidian-tandem-comments/compare/0.6.0...0.6.1"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-12-01T12:07:38Z",
+   "prerelease": false,
+   "notes": "## Tandem Comments 0.6.0\n\nThis release adds comments on a whole note, @-mentions in comments, and highlights inside callouts. Comments also stay on the right passage when the quoted text appears more than once in a note.\n\n### New\n\n- **Comments on the whole note.** Run **Add comment** without a selection, use the new **Add comment to note** command (also in Reading View), or the new icon in the sidebar header. **Comment on note** in a note's context menu opens its threads in the sidebar without opening the note, for example on a Kanban card. These threads show \"Whole note\" instead of a quote and come first in the sidebar (#43, #48).\n- **@-mentions.** Add names under **Settings → Review workflow → Mention names**. Typing `@` in a comment, reply, edit or suggestion explanation then suggests matching names. Mentions are plain text; nobody is notified. With the setting left empty, nothing changes (#50).\n- **Warning for hidden comments.** The plugin reads only the last comment block of a note. If a tool appends a second block, the sidebar now says how many comments are hidden in the other one, instead of silently dropping them (#49).\n\n### Fixed\n\n- Comments inside callouts are now highlighted in Live Preview (#44, #45).\n- In a table cell where a word appears more than once, the highlight now marks the right occurrence (#45).\n- Comments no longer jump to another passage with the same text when you edit or delete their quote, insert text above repeated lines, move a line, or type in a neighboring table cell (#47).\n- Deleting a comment's quote now moves the comment to \"Orphaned\", as described in the README. Undo, cut and paste, or moving the line brings it back (#47).\n- Clicking a checkbox inside a callout no longer hides the comment highlight until the note is reopened (#46, #47).\n\n### Thanks\n\nThanks to @senritsu for the callout highlights and the table fix in #45, to @phildesignsthings for the mention autocomplete in #50, and to @Richard-UMPV for the idea behind whole-note comments in #43.\n\nExisting comments, suggestions and settings remain compatible. The comment block gains two optional fields (`\"scope\": \"note\"` for whole-note comments and `\"orphaned\": true` for deleted quotes). Version 0.5.4 shows whole-note comments as orphaned and keeps them in the file. If you use the AI skill, export it again after updating so assistants know about whole-note comments.\n\n**Full changelog:** https://github.com/leonpawelzik/obsidian-tandem-comments/compare/0.5.4...0.6.0"
+  },
+  {
+   "tag": "0.5.4",
+   "name": "0.5.4",
+   "publishedAt": "2026-10-12T10:56:26Z",
+   "prerelease": false,
+   "notes": "## Tandem Comments 0.5.4\n\nThis patch release stops Live Preview from jumping while you scroll through notes with large comment blocks, and makes AI assistants, including Codex, work through every open comment instead of skipping some.\n\n### Fixed\n\n- Scrolling toward the end of a note with a large comment block no longer jumps backwards. The hidden block now takes up no space in Live Preview, wherever the viewport is. In a stress note with 30 threads, the largest scroll jump dropped from 19,662 px to 23 px (#36, #38).\n- Pressing Delete at the end of a note, or typing after moving the cursor down past the last line, no longer corrupts the hidden comment block. Selecting the whole note and deleting still works as expected.\n- AI assistants no longer leave comments looking ignored. Previously, some models edited the text but never replied in the threads or updated the anchors, so comments stayed open and lost their highlights (#35, #39).\n\n### Improved\n\n- New **Export for Codex** button in **Settings → Advanced & integrations**, next to **Export for Claude Code**. It writes the skill to `~/.agents/skills`, where Codex looks for it.\n- The exported skill now makes the assistant go through every open comment: it edits only what you commented on, replies in each thread, keeps highlights attached to the new wording, leaves threads open for you to resolve, and reports back per comment. Replies are signed with the assistant's own name.\n- The comment block carries a short extra hint for assistants that work without the skill. Existing blocks pick it up the next time a thread changes.\n- New **Feedback** section in the settings with links to report an issue or star the project on GitHub (#37).\n\nIn local tests with a smaller Codex model, the share of handled comments went from as low as 1 of 44 to 43 or 44 of 44. If you use the skill, export it again after updating.\n\n### Thanks\n\nThanks to @Medill-East for the diagnosis and core idea behind the scroll fix in #36, and to everyone who reported these problems.\n\nExisting comments, suggestions, settings, and the stored document format remain compatible. No migration is needed.\n\n**Full changelog:** https://github.com/leonpawelzik/obsidian-tandem-comments/compare/0.5.3...0.5.4"
+  },
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2026-09-29T14:52:03Z",
+   "prerelease": false,
+   "notes": "## Tandem Comments 0.5.3\n\nThis patch release makes large comment threads faster to work with and improves reliability when editing notes, switching files, and refreshing the sidebar.\n\n### Improved\n\n- Faster sidebar refreshes by reusing unchanged comment cards and rendered Markdown.\n- Faster editing and comment-anchor lookup in notes with many comments, with less repeated parsing and table-highlight work.\n- Clicking a highlight focuses its existing sidebar card without rerendering the thread.\n- In local comparisons with 0.5.2, refreshing a sidebar with 500 entries used **88% less time** (198.8 ms → 23.4 ms). The large-note typing benchmark used **69% less time** (2.326 ms → 0.733 ms). Results vary by note and device.\n\n### Fixed\n\n- Overlapping sidebar refreshes no longer duplicate cards or display stale content from another file.\n- Edited comment anchors are preserved when closing an editor or switching files before the delayed save runs.\n- Concurrent anchor saves no longer drop a later pending update or overwrite newer note content.\n- Mixed quote/comment-block edits retain matching comment anchors, including multi-range sync or AI edits when the stored anchor is unchanged.\n- Orphaned table comments recover when their quoted text is restored, even if no other comments are currently highlighted.\n- Sidebar focus styling clears on refresh and does not remain on multiple cards.\n- Replaced Markdown embeds release their components instead of accumulating in the sidebar.\n- Deleting an edited open file no longer triggers a pending-anchor save error.\n\n### Documentation\n\n- Updated the README with the current sidebar workflow, commands, settings, Markdown comments, and internal-link navigation.\n- Replaced the demo with the comment → AI edit suggestion → review and accept workflow from #34.\n\nExisting comments, suggestions, settings, and the stored document format remain compatible. No migration is needed.\n\n**Full changelog:** https://github.com/leonpawelzik/obsidian-tandem-comments/compare/0.5.2...0.5.3"
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-08-27T11:44:54Z",
+   "prerelease": false,
+   "notes": "## Tandem Comments 0.5.2\n\nThis patch release makes internal links in sidebar comments work like they do elsewhere in Obsidian.\n\n### Improved\n\n- Click internal links, including `[[wikilinks]]`, to open the target note.\n- Hold **Cmd/Ctrl** while clicking, or middle-click, to open the target in a new pane.\n- Hover over an internal link to see Obsidian’s standard Page Preview.\n- Link interactions no longer trigger the comment’s inline-editing behavior.\n- External and unresolved links continue to follow Obsidian’s standard behavior.\n\n### Thanks\n\nThanks to @shawnandoah for contributing this improvement in #30."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-08-13T11:59:11Z",
+   "prerelease": false,
+   "notes": "## Tandem Comments 0.5.1\n\nThis patch release replaces 0.5.0 and fixes the release packaging.\n\n### Fixed\n\n- Added the required `main.js` and `manifest.json` files as GitHub Release assets.\n- Included `styles.css` as a release asset.\n- No plugin functionality changed compared with 0.5.0."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-08-11T16:52:33Z",
+   "prerelease": false,
+   "notes": "## New: Richer, easier-to-manage conversations\n\n- **Read comments the way they were written.** Comment bodies now render Markdown, including emphasis, links, lists, and paragraph breaks.\n- **Fix a comment without editing the source.** Double-click any thread entry, or focus it and press **Enter** or **F2**, to edit it inline. Save with the buttons or **Cmd/Ctrl+Enter**; press **Escape** to cancel.\n- **Remove only what you mean to remove.** Individual replies and suggestion explanations can now be deleted without discarding the rest of the thread. Deleting a normal comment's root entry still removes the whole comment.\n- **See who is speaking at a glance.** Author names receive stable, readable colors in light and dark themes, with optional per-author overrides.\n\n## New: A sidebar and settings that fit your workflow\n\n- Comment and suggestion actions now use consistent overflow menus. **Copy** and **Delete Comment** remain available even for empty hand-authored threads, and **Resolve** is an always-visible checkmark with a tooltip.\n- The settings tab is reorganized into clearer sections with validation, live previews, and confirmations for destructive actions.\n- New preferences control highlight opacity, author-name colors, sidebar sorting, comment submission shortcuts, timestamps, Reading View indicators, and export destinations.\n- Settings changes apply live, and existing stored settings are normalized and migrated automatically.\n\n## Reliability\n\n- Inline editing preserves the original author and timestamp, rejects empty edits, and detects conflicts instead of overwriting a thread entry that changed while the editor was open.\n- Markdown rendering uses Obsidian's built-in renderer and sanitizer.\n- Sidebar menus and editing controls remain keyboard accessible.\n\n## Thanks\n\nA big thank you to @RobTheRobot64 for bringing Markdown rendering to comment bodies in #14; @aaryan-rampal for author colors in #19 and per-entry deletion in #20; nkampel for suggesting per-author colors in #18; and dho-wc for requesting inline comment editing in #22."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-07-23T17:11:43Z",
+   "prerelease": false,
+   "notes": "## New: Edit suggestions\n\n- **Review changes before they touch your prose.** Select text and choose **Suggest edit** to propose a replacement while leaving the note unchanged.\n- Suggestions use the same quote anchors and discussion threads as comments. The sidebar shows the original and proposed text side by side, with **Accept** and **Decline** actions.\n- Accepting applies the replacement and updates the comment block in one undoable edit. Declining keeps the original prose untouched.\n- Accepted and declined suggestions follow the existing resolve setting: remove them to keep files clean, or retain them as history.\n- AI assistants can now propose edit suggestions through the exported Claude skill, so you stay in control of which changes reach the note.\n\n## Reliability\n\n- Open anchors are rebased when an accepted edit changes surrounding text.\n- Pending reanchors survive acceptance, Undo, and Redo, including edits at the end of the prose.\n- Ambiguous or missing passages are never accepted silently.\n- Malformed suggestion data no longer breaks copy, export, acceptance, or decline.\n- Trailing Markdown such as footnote definitions remains separated correctly when the final suggestion is removed.\n\n## Thanks\n\nA big thank you to nkampel for suggesting edit suggestions in #15 and for describing the AI-assisted editing workflow that shaped this first version."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-07-06T07:51:24Z",
+   "prerelease": false,
+   "notes": "## New features & improvements\n\n- **Automatic author name for collaborative vaults.** Comments are now signed with an author detected from your OS account, with a per-device override in settings, so shared vaults no longer need manual name entry. (#6, thanks @flhps)\n- **Cleaner editing surface.** The comment block now stays pinned to the end of the file and is hidden entirely in Live Preview. Your prose stays pristine while you write; Reading View still shows the comment pill. (#10)\n\n## Fixes\n\n- Comment highlights now render inside tables in Live Preview. (#4, thanks @ggomez91)\n- The comment block is parsed correctly even when footnote definitions sit after it. (#7)\n- Commands now carry icons, so they show up in the iOS mobile toolbar. (#8, thanks @Johnathan)\n- Sidebar scroll position is preserved across re-renders, no more jumping to the top. (#11, thanks @RobTheRobot64)\n\n## Thanks\n\nA big thank you to our first-time contributors, @ggomez91, @flhps, @Johnathan and @RobTheRobot64. Your PRs made this release."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-06-12T08:05:49Z",
+   "prerelease": false,
+   "notes": "## New: copy and export comments\n\n- **Copy button** on every sidebar comment card — copies the comment as Markdown (quoted passage as blockquote + the full thread with authors and timestamps) to the clipboard\n- **Export** button in the sidebar header and a new **Export comments of active file** command — writes all of a file's comments to a companion note next to the source file, with Open / Resolved / Orphaned sections and a backlink to the source. Re-exporting overwrites the note, so it always reflects the current state.\n- **New settings**:\n  - *Include quote when copying* — toggle whether the quoted passage is copied along with the comment\n  - *Export note name* — name template with `{{filename}}` and `{{date}}` placeholders (default: `{{filename}} – Comments`)\n  - *Export scope* — all comments (default) or open only\n\nThanks to u/AndyKaprany on Reddit for the suggestion!"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-06-10T15:27:22Z",
+   "prerelease": false,
+   "notes": "Initial public release.\n\n- Quote-anchored comment threads stored in a ```tandem-comments fenced block at the end of the file — prose stays untouched\n- Comment sidebar with reply, resolve, re-anchor, and delete\n- Editor highlights and reading-view pills for anchored passages\n- Orphan detection with fuzzy re-anchoring\n- Optional Claude Code skill export so AI assistants can read and write comments"
+  }
+ ]
+}

@@ -1,0 +1,169 @@
+{
+ "repo": "vcarus/obsidian-explorer-order-editor",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1795268148000,
+ "releases": [
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-11-21T13:35:48Z",
+   "prerelease": false,
+   "notes": "**Quitting Obsidian no longer shows \"Saving...\" when nothing changed.** The plugin asked Obsidian to wait on every quit so that a reorder made a moment earlier could reach the order note. Obsidian shows its \"Saving...\" overlay and delays closing whenever anything asks it to wait, however briefly, so every quit was slowed down — including the ones with nothing to save (#8).\n\nThe plugin now asks Obsidian to wait only while an order change is still on its way to disk. A reorder followed immediately by quitting is still saved before the window closes."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-10-24T02:00:59Z",
+   "prerelease": false,
+   "notes": "**Move the order note out of the vault root.** A new **Order note location** row in settings shows where the note that stores your orders lives, and **Move…** puts it in any folder you pick, keeping its file name (#7). The plugin already followed the note when you moved or renamed it in the file explorer, or renamed a folder it is in — this makes that reachable without unhiding the note first.\n\nThere is deliberately no path to type: the location only ever changes to where the note actually is, so a typo can never leave the plugin looking at a note that doesn't exist. Moving is unavailable until the note exists — it is created the first time you save an order — and while kept copies of an unreadable version sit beside it, since the move would leave them behind."
+  },
+  {
+   "tag": "1.4.7",
+   "name": "1.4.7",
+   "publishedAt": "2026-08-12T03:58:50Z",
+   "prerelease": false,
+   "notes": "**Fixes for an unreadable `data.json`.** Obsidian never throws when a plugin's own data file cannot be read or parsed — it hands back an empty-looking value — so this plugin had been treating \"could not read it\" as \"nothing was ever stored here\". Two things could follow from that: an order note whose json block had gone missing could get a fresh empty one written over it, and a settings save could replace a `data.json` it had failed to read, resetting every setting and dropping the backup copy of your orders.\n\nNow it refuses to write over a file it could not read, and says so. Settings fall back to their defaults with a row in the settings tab explaining that they are defaults and will not be saved, and it recovers on its own once the file is readable again — repair or delete it and the plugin picks it up, or press **Read it again**. Settings changes are also verified after writing, so a full disk or a read-only folder no longer leaves a toggle that silently disagrees with the file.\n\nSaved orders were never at risk in any of this: they live in the order note, not in `data.json`."
+  },
+  {
+   "tag": "1.4.6",
+   "name": "1.4.6",
+   "publishedAt": "2026-08-11T13:47:37Z",
+   "prerelease": false,
+   "notes": "Fixes several ways a saved order could go missing with no error and nothing to point at.\n\n- An order made moments before quitting Obsidian is now saved instead of lost. Quitting is not a plugin unload, so the previous save-on-exit never ran on that path.\n- A write that fails now says so, instead of leaving the order reported as saved and gone at the next restart.\n- The move commands no longer act on the note open in the editor when the file explorer has focus but no row does.\n- While the tree auto-scrolls during a drag, the insertion line now follows the pointer, so the drop lands where the line says it will.\n- Renaming the order note moves the setting with it instead of recreating a duplicate at the old path; deleting it now says what will happen.\n- Closing and reopening the file explorer no longer leaves drag listeners behind."
+  },
+  {
+   "tag": "1.4.5",
+   "name": "1.4.5",
+   "publishedAt": "2026-08-11T09:21:45Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.4.4",
+   "name": "1.4.4",
+   "publishedAt": "2026-08-11T03:19:37Z",
+   "prerelease": false,
+   "notes": "This release is about one thing: what happens when the order note cannot be read, and making sure that never costs you the orders it holds. Ordering itself is unchanged.\n\n- **New: start over.** When the note is unreadable and nothing can be recovered from it, settings now offers to rebuild it empty. The unreadable note is kept as a copy first, so this costs the saved orders and none of the bytes.\n- **Saved orders no longer go missing silently.** Several cases where a bad hand edit, a sync conflict, or a move made while the note was broken could quietly replace your orders are fixed. Repair now works from the note as it actually is at that moment, and refuses rather than guessing.\n- **Repair says what it did.** It names every copy it kept, and the row that deletes those copies is now available while the note is still unreadable — the state that creates them."
+  },
+  {
+   "tag": "1.4.3",
+   "name": "1.4.3",
+   "publishedAt": "2026-08-09T08:46:00Z",
+   "prerelease": false,
+   "notes": "The plugin no longer reads a list of every file in your vault.\n\n## Two settings rows stopped enumerating the vault\n\nBoth are rows you only ever see when there is something to clean up: \"Delete the kept copies of unreadable order notes\" and \"Remove orders for missing folders\". Each of them used to answer its question by listing the entire vault and then discarding almost all of it.\n\nA kept copy of the order note is always written next to the order note itself, so only that one folder is read now. And a saved order is stored under its folder's path, so asking whether that folder still exists is a single lookup per saved order — no part of the answer grows with the size of your vault.\n\nNone of this is visible on screen. The same rows appear at the same moments and do the same thing. What changes is that the plugin no longer needs, or takes, a list of everything you have.\n\n## Also in this release\n\n- \"Remove orders for missing folders\" worked out which folders still existed before showing you the confirmation, then acted on that answer afterwards, so a folder deleted while the confirmation was open would have been missed. It now checks at the moment it writes."
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2026-08-09T05:19:12Z",
+   "prerelease": false,
+   "notes": "Appearance fixes in the reorder dialog.\n\n## The \"open this folder\" button no longer looks like a broken border\n\nIt sat behind a hairline rule meant to separate it from the move-up and move-down buttons, and in light mode that rule read as one edge of a box whose other three sides had failed to render. The rule is gone. The real problem was that all three buttons were the same shape — two chevron pairs and a lone chevron pointing a third way — so a line was doing work the icons should have been doing themselves. The button is now a chevron inside a circle, distinct at a glance, and it nudges toward the folder it opens when you hover or focus it.\n\nThat motion is dropped if your system asks for reduced motion.\n\n## Also in this release\n\n- The subfolder walkthrough in the README has been re-recorded. The old one predated 1.4 and showed a control this release has changed, on the one image the README points at for exactly that control.\n- Two stylesheet rules that had outlived the features they styled have been removed. They changed nothing on screen; they were just shipping."
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2026-08-09T04:40:31Z",
+   "prerelease": false,
+   "notes": "Polish for 1.4.0's **Sort by**.\n\n## Sorted by a date? Now you can see the dates\n\nEach row shows the date it was sorted on, so a date sort can be checked rather than taken on faith — until now it arranged your files by a number nothing on screen would show you. The values line up as a column, and hovering one gives the full date and time that the short form leaves out.\n\nSort by name and the dates go away again: there, the names you are already reading are the sort key.\n\nWhen a filename is long enough that it and its date cannot share a line, the date moves to its own line rather than costing the name its characters. Folders show no date at all — Obsidian records none for them, which is also why they always sort first.\n\n## The dialog got its vertical space back\n\n**Sort by** has moved out of the strip it had above the list and onto the right-hand end of the path line, which was sitting half empty directly above it. That strip cost around 33px of the dialog's scarcest dimension to hold one button; the path line is already as tall as the button, so the control now costs no vertical space at all.\n\nPart of that was self-inflicted in 1.4.0. Keeping Save and Cancel on screen meant making the dialog's content a flex column, which quietly stopped two adjacent margins from merging the way they had — so the gap under the path doubled. It is back to what it was."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-08-09T04:07:28Z",
+   "prerelease": false,
+   "notes": "## Sort a folder by name or date\n\nObsidian's sort setting applies to the whole vault, so \"keep this one folder newest first and leave everything else alphabetical\" was not something you could ask for. Now you can: the reorder dialog has a **Sort by** button offering name, creation date and modification date, each in both directions.\n\nIt is also the fastest way to start ordering a large folder. Sort by modified date, move the two things you care about to the top, save — instead of dragging a hundred rows into place.\n\nPicking a sort rearranges the dialog and nothing else. Nothing is written until you press **Save**, and **Cancel** leaves the folder exactly as it was — which matters, because sorting replaces an order you may have arranged by hand.\n\nWhat gets saved is that arrangement, not a rule that keeps re-applying. A file added later joins the end of the folder, the same as any other item the order does not mention.\n\nFolders always come first, whichever sort you pick: Obsidian records no dates for folders at all.\n\n## Fixes\n\n- **Save and Cancel could be pushed off the bottom of the dialog** in a folder with many items, or in a short window. The list now gives up its own height instead, so the buttons stay put.\n- **Dragging over the file explorer felt sluggish**, worst over a collapsed folder. `dragover` fires per mouse message — measured at 392 times a second on a high-polling-rate mouse — and the plugin was writing to the DOM on every one of them, in between layout reads. It now does that work once per boundary crossed rather than once per event.\n- **The settings rows that perform an action** (repair, clear, delete) now have their own buttons, rather than the whole row being clickable.\n- **Two files whose names differ only by Unicode normalization** could be ordered differently on different devices, because the comparison treated them as equal. They now have a stable, deterministic order everywhere."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2026-08-09T02:31:00Z",
+   "prerelease": false,
+   "notes": "Three fixes, all of them things that broke without looking broken.\n\n## Dragging in the tree stopped working after the file explorer was rebuilt\n\nMoving the file explorer to the other sidebar, or closing and reopening it, left drag-to-reorder dead until the plugin was reloaded. The listeners were attached once to that view's element, and a rebuilt file explorer has a new one.\n\nSaved orders kept rendering correctly the whole time, because that part is installed differently, so there was nothing to suggest the drag had come loose — checking that the tree looked right could never have found it.\n\n## An order could be written to a note the vault had not indexed yet\n\nThe companion to the startup bug fixed in 1.3.0, on the writing side. In the same startup window, a write would try to create a note that already existed. Obsidian checks the filesystem before creating and refuses, so **the note was never in danger** — but the write was lost while the in-memory order still showed the change, so nothing looked wrong until the next restart. It now waits for the vault to catch up.\n\n## A missing json block was not always recognised as damage\n\nWhen the order note is changed from outside — another device syncing, a hand edit — a missing json block is only benign if nothing was ever stored there. That test consulted what was in memory but not the backup in `data.json`, so it could miss the case where memory was legitimately empty: a vault that had saved no order yet, or one just after \"Clear every saved order\". It now checks both, exactly as loading does."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-08-09T01:58:08Z",
+   "prerelease": false,
+   "notes": "## Fixed: saved orders were ignored after restarting Obsidian\n\n**This affected every cold start since 1.0, and updating is worth doing now.** If your orders applied while you set them but were back to the default sort the next time you opened Obsidian, this was why.\n\nThe plugin asked Obsidian for the order note during startup, at a point where Obsidian's file index has not been built yet. The answer — \"no such file\" — is correct at that moment and wrong a moment later, but it was read as \"no orders have ever been saved\", which left the plugin holding an empty index that reported itself perfectly healthy. Nothing rendered, no repair was offered, and nothing appeared in the console. The note itself was never touched, so the one place you would look for damage looked fine.\n\nIt now checks that answer against the vault's filesystem adapter, which needs no index, before concluding the note is absent.\n\n**One thing worth checking.** While the plugin was holding an empty index, saving or dragging would have written that emptiness over the note. If you reordered something after a restart on 1.2.1 or earlier, open `explorer-order.md` and confirm it still lists every folder you had ordered. If it lists only one, earlier content may be recoverable from `indexBackup` in `.obsidian/plugins/explorer-order-editor/data.json`, from your vault's `.trash`, or from sync/version history.\n\nThanks to @jon0101010 for the report in #1, and for the detail that made it findable: that the order applied correctly when set, vanished on restart, and offered no repair row.\n\n## The right-click menu is now one entry\n\nEverything this plugin adds sits under a single **Explorer order** item, with **Set order** and **Clear order** inside it — and the four move actions too, when you have them switched on. Since 1.2 most reordering happens by dragging in the tree, so the menu you open for something else should not be carrying six of our entries.\n\n## Move hotkeys can move folders\n\nThe four move commands act on the file explorer's focused row while the explorer has keyboard focus, and on the note you have open otherwise. Previously they only ever acted on the open note, which meant no hotkey could move a folder at all, since the open note never is one.\n\n## Clear every saved order\n\nA new row on the settings tab clears all saved orders at once, after a confirmation naming how many folders are affected. It appears only when there is something to clear. Undoing an ordering pass over a whole tree no longer means revisiting every folder in it. Your files and folders are not touched."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-08-08T16:40:17Z",
+   "prerelease": false,
+   "notes": "Housekeeping. Nothing about reordering changes — if 1.2.0 works for you, this only tidies up after it.\n\n**Dropped the compatibility read of a settings key renamed in 1.0.** `hideSortspec` became `hideIndexFile` when the per-folder `sortspec.md` files stopped existing, and the old key stayed readable so an install coming from 0.5.1 or earlier would carry its choice across the rename. That now only covers a vault whose plugin data has not been written since before 1.0 — and saving an order, clearing one, or touching any setting writes it. Such a vault falls back to the default instead, which is \"hide the order note in the file explorer\". If a note you wanted visible isn't, that is the toggle.\n\n**The description you see in the plugin list** now says the dragging happens in the file explorer itself. It was written when a dialog was the only place you could drag anything.\n\nThe README has also been reorganized around the four ways to reorder — drag a row, arrange a folder in the dialog, the right-click menu, a hotkey — and now shows the file explorer drag rather than only describing it."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-08-08T16:07:42Z",
+   "prerelease": false,
+   "notes": "## Drag rows in the file explorer\n\nDrop a file or folder on the **top or bottom edge** of another row to place it there. A line shows where it will land. Dropping on the **middle** of a folder row still moves the item into that folder, exactly as before — nothing you already do with drag-and-drop changes.\n\nDropping on an edge inside a different folder does both at once: the item moves there, and it lands in the position you dropped it rather than at the end.\n\nHolding a drag near the top or bottom of the file list now scrolls it, faster the closer to the edge you get, so a long move no longer has to be done in stages.\n\nBoth are controlled by **Drag to reorder in the file explorer** (on by default). Turn it off to leave the tree's drag-and-drop exactly as Obsidian ships it.\n\n## Changes you will notice\n\n**Move up / Move down / Move to top / Move to bottom are no longer in the right-click menu by default.** Four extra items is a lot to add to a menu you open constantly, now that dragging a row does the same job without any menu. Turn on **Show move actions in the file explorer menu** to get them back.\n\nThe four commands are unaffected: they are still registered, still in the command palette, and **any hotkey you have bound to one keeps working** whether that setting is on or off.\n\n**The sortspec.md import is gone.** 1.0 said this would happen and asked you to run it once. If you have orders from a version before 1.0 still sitting in per-folder `sortspec.md` files, this release can no longer import them — those files are untouched on disk, but the plugin does not read them. Set the orders again from the dialog, or install 1.1.0 first, run **Import orders from sortspec.md files**, then update.\n\nEveryone else is unaffected: a vault that started on 1.0 or later never had those files, and the two settings rows were never visible to it.\n\n## Under the hood\n\nRemoving the migration layer took about 2400 lines out of the plugin. The reordering itself is unchanged — same order note, same format, same one line per folder."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-08-08T10:26:22Z",
+   "prerelease": false,
+   "notes": "Reordering one item no longer means opening the dialog.\n\nRight-click any file or folder in the file explorer and use **Move up**, **Move down**, **Move to top** or **Move to bottom**. Only the moves that would actually do something appear, so an item already at the top offers two entries rather than four greyed-out ones.\n\nThe same four are available as commands, so you can give them hotkeys under **Settings → Hotkeys**. As commands they act on the note you currently have open, which lets you reorder it in the sidebar without leaving the editor.\n\nMoving an item in a folder you have never ordered simply records the order you can already see, with that one item moved — you don't have to arrange the whole folder first.\n\nThe dialog is unchanged, and still the right tool for arranging a whole folder at once."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-08-08T10:02:02Z",
+   "prerelease": false,
+   "notes": "**Explorer Order Editor no longer needs a second plugin.** Until now it wrote a configuration file and left the actual reordering to Custom File Explorer sorting. It now renders saved orders in the file explorer itself, so installing and enabling this plugin is the whole setup.\n\nOrders are stored differently as a result. Instead of a `sortspec.md` inside every folder you have ordered, there is one note — `explorer-order.md` at the vault root — holding every order, one folder per line. It is still plain text inside your vault, so it syncs with your notes and diffs in version control, and one line per folder means a git merge resolves conflicts per folder rather than on the whole file.\n\n## If you used an earlier version\n\nYour existing orders are still in their `sortspec.md` files, and nothing happens to them automatically. Open **Settings → Explorer Order Editor** and use **Import orders from sortspec.md files** once. It reads only orders this plugin wrote, skips folders that already have one, and is safe to run more than once. It deletes nothing.\n\nOnce you have checked that everything looks right, **Delete imported sortspec.md files** removes the old files — only for folders whose order actually made it into the new note, and only sections this plugin wrote. Both rows disappear once no `sortspec.md` is left, and a vault that starts on 1.0 never sees them.\n\nThe import will be removed in a future version, so run it once rather than leaving it for later.\n\n## Other changes\n\nAny filename can be ordered now. The old format had reserved words and characters it could not express, so names like `order-desc: a-z.md` had to be skipped; worse, a wrong guess could suspend sorting for the entire vault. Neither limitation exists any more, and the dialog's \"these can't be ordered\" list is gone with them.\n\nA folder with a manual order now respects your explorer sort setting for everything you did not place by hand — new files land where \"name\" or \"modified time\" would put them, not always at the bottom alphabetically. The dialog also opens in the order the tree is actually showing, rather than its own approximation.\n\nIf the order note ever becomes unreadable — a bad hand edit, a sync conflict — the plugin repairs it the next time you save, and keeps the unreadable version beside it so nothing is thrown away. It recovers line by line, so one damaged line costs one folder rather than the file.\n\nRequires Obsidian 1.13 or newer. Users on older versions continue to be offered 0.4.2."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-08-07T08:37:51Z",
+   "prerelease": false,
+   "notes": "Toggling **Hide sortspec.md in the file explorer** used to pause for about a second before the file explorer caught up, every single time. It now updates as soon as the rewrite finishes.\n\nThe pause was a wait for Obsidian's metadata cache anchored on whichever `sortspec.md` the vault happened to list first — a file the pass had usually not touched, so the change it was waiting for was never coming and the wait always ran to its timeout. The wait is now anchored on a file that was actually just rewritten. Finding the old anchor also scanned the whole vault a second time; that scan is gone.\n\nNo change to what gets written."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-08-07T08:25:40Z",
+   "prerelease": false,
+   "notes": "**Requires Obsidian 1.13 or newer.** On an older Obsidian you keep 0.4.2, which is complete and fully working — `versions.json` maps each release to the app version it needs, so Obsidian goes on offering you the newest one you can run. You are not locked out; you just stop receiving updates until you update the app.\n\n### What changed\n\nThe settings tab is now *declared* to Obsidian rather than drawn by hand. Obsidian deprecated the hand-drawn form in 1.13, and settings built that way no longer show up in Obsidian's own settings search — so from this release you can find \"hide sortspec.md\" or \"automatically refresh\" by typing them into the settings search box.\n\nSupporting both forms at once is possible, but it means describing the same three settings twice and keeping the two descriptions in agreement forever. Raising the requirement instead was the cleaner trade for a plugin this size.\n\nNothing about ordering, saving, or the file format changes."
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-08-07T06:52:33Z",
+   "prerelease": false,
+   "notes": "Getting ready for the community plugin directory.\n\n- **`sortspec.md` is now hidden in the file explorer by default.** It is a byproduct of using the plugin rather than something you wrote, and ordering twenty folders otherwise puts twenty files into your tree. Only the file explorer is affected — search, the quick switcher and the graph still show it — and the setting turns it back on.\n- The plugin description now says up front that **Custom File Explorer sorting** has to be installed for any of this to be visible.\n\nIf you are upgrading and had never opened the settings tab, you inherit the new default. Folders whose order was already saved keep their current sections until each is next saved; toggling the setting off and on rewrites them all at once."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-08-07T05:53:58Z",
+   "prerelease": false,
+   "notes": "Performance, no behaviour change to what gets written.\n\n- **One refresh per dialog session, not one per save.** `custom-sort`'s refresh command re-sorts the vault, and 0.4.0's tree walking meant one save — and so one whole-vault re-sort, plus its own wait — for every folder you visited. With the file explorer hidden behind the dialog the whole time, all but the last of those re-sorted something nobody could see. The refresh now runs once, after the dialog closes.\n- **Less work on every keystroke** in a large folder: the check for \"has anything been dragged yet\" was being recomputed once per on-screen control instead of once per change.\n\nEvery save still lands on disk immediately and atomically, exactly as before; only the redraw is batched."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-08-07T05:29:55Z",
+   "prerelease": false,
+   "notes": "### Walk the tree without closing the dialog\n\nAn order covers one folder and does not cascade, so arranging a whole vault used to mean right-click, arrange, close, find the next folder, right-click again — once per folder.\n\n- Every folder row now has a **›** button that opens that folder in the same dialog.\n- The path at the top of the dialog steps back out. Each level is clickable, so getting from four levels deep back to the vault root is one click.\n- Nothing is saved behind your back: if you have dragged rows the control reads **Save and open \"…\"** and does exactly that; if you have not touched anything, opening a folder writes nothing — passing through a folder never leaves a `sortspec.md` behind in it.\n\nThe dialog still saves one folder at a time, to one `sortspec.md`, exactly as before."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-08-07T02:42:27Z",
+   "prerelease": false,
+   "notes": "### Fixed: a file name could switch off custom sorting for the whole vault\n\nNames beginning with `asc`, `desc`, `order-asc`, `order-desc`, `sorting:`,\n`target-folder:` or `::::` — in any capitalization, and as a prefix, so\nordinary names like `description.md` or `ascending notes.md` count — were\nwritten in a form Custom File Explorer sorting reads as a malformed\ninstruction. That doesn't skip one line: it suspends that plugin and saves the\nsuspension, so every folder in the vault silently loses its order until you\nre-enable it by hand. These names are now written so they can only be read as\nnames.\n\nIf you have hit this, re-enable Custom File Explorer sorting once after\nupdating; the orders themselves were never lost, only stopped being applied.\n\n### Fixed: a name could drag an unrelated file out of place\n\nNames beginning with `with-metadata:`, `bookmarked:` or `with-icon:` were\nwritten as a line Custom File Explorer sorting reads as \"match items by this\nmetadata field / bookmark / icon\". Besides losing that item's own position,\nthe line stayed live as a matching rule and could pull an unrelated file into\nthat spot. There is no way to write these as literal names, so they are now\nskipped, and the dialog says why.\n\n### New: renames and deletes keep the order intact\n\nA saved order is a list of names, so renaming an item used to leave the old\nname behind and the new one unlisted — and anything unlisted sorts last, so\nwhatever you renamed quietly dropped to the bottom of its folder. The saved\norder is now rewritten to match, in place. Deleting an item, or moving it out\nof a folder, removes it from that folder's order the same way.\n\nExpect the renamed item to sit at the bottom for about half a second before\nreturning: Obsidian reports a rename only after the file explorer has already\nredrawn.\n\n### Also\n\n- The vault root's context menu works by right-clicking empty space in the\n  file explorer. The root commands are still there for hotkeys.\n- The order the dialog suggests for a folder you haven't ordered yet now\n  compares runs of digits as numbers, so `2` comes before `10`."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-08-06T09:02:03Z",
+   "prerelease": false,
+   "notes": "First public release.\n\nSet a manual order for the folders and notes inside a folder by dragging them in a dialog. Right-click a folder in the file explorer and choose **Set explorer order**; the vault root has a command instead, since it has no right-click menu of its own. The result is written to a `sortspec.md` file inside that folder, so the order lives in the vault as plain text — filenames stay untouched, and it survives sync setups that exclude `.obsidian/`.\n\n**Requires [Custom File Explorer sorting](https://obsidian.md/plugins?id=custom-sort).** This plugin only writes configuration; that plugin does the actual reordering. Without it the file explorer keeps sorting alphabetically, and the settings tab and a startup notice will tell you so.\n\n### In this release\n\n- Drag to reorder folders and notes, on desktop and on mobile\n- Reopening a folder restores the order you saved, rather than resetting to alphabetical\n- **Clear explorer order** removes what this plugin wrote — and only what it wrote, so hand-written `sorting-spec` sections are never deleted by it\n- Other front matter keys and note body text are preserved byte for byte; a section covering several folders at once blocks the save rather than being rewritten\n- Optionally hide `sortspec.md` from the file explorer, and refresh Custom File Explorer sorting automatically after each save\n\n### Known limitations\n\nA few names cannot be expressed in Custom File Explorer sorting's syntax at all — names containing `...`, names with leading or trailing whitespace, and names whose first word is one of its reserved tokens such as `%` or `--%`. Those are listed separately in the dialog, are not draggable, and always sort last. Everything else in the folder still saves normally.\n\n### Installing\n\nNot in the community plugin directory yet, so install with [BRAT](https://github.com/TfTHacker/obsidian42-brat): run **BRAT: Plugins: Add a beta plugin for testing** and paste `https://github.com/vcarus/obsidian-explorer-order-editor`. See the README for the full steps."
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "repo": "terekhinao/obsidian-gitlab-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1795190701000,
+ "releases": [
+  {
+   "tag": "1.0.23",
+   "name": "1.0.23",
+   "publishedAt": "2026-11-20T16:05:01Z",
+   "prerelease": false,
+   "notes": "# GitLab Gitless Sync 1.0.23\n\nThis release republishes the corrected `1.0.22` build through plugin update channels.\n\n## What changed\n\n- Corrects the release distribution bundle so updates no longer receive the stale lifecycle-setting labels.\n- Makes release publishing idempotent: retrying a tag now replaces its existing release assets instead of leaving old files behind.\n- Keeps the `1.0.22` sync, merge, recovery, and data-protection fixes.\n\n## Folder Notes compatibility\n\nFolder Notes’ “Auto-create when creating notes” option may convert files created by other plugins into `Untitled/Untitled.md`. Sync now fails closed instead of overwriting such files. Disabling that Folder Notes option on mobile is recommended.\n\n## Updating\n\n### Obsidian Community Plugins\n\nIf installed from the Community plugins directory, open **Settings → Community plugins →\nCheck for updates**, then press **Update** next to **GitLab Gitless Sync**.\n\n### Manual update\n\nFor the current GitHub-only distribution, close Obsidian and replace `main.js`,\n`manifest.json`, and `styles.css` in `<vault>/.obsidian/plugins/gitlab-gitless-sync/`,\nkeeping `data.json`. The plugin version should show `1.0.23`.\n\nVerified with 295 automated tests, TypeScript checking, ESLint, and a production archive build."
+  },
+  {
+   "tag": "1.0.22",
+   "name": "1.0.22",
+   "publishedAt": "2026-11-20T15:13:57Z",
+   "prerelease": false,
+   "notes": "# GitLab Gitless Sync 1.0.22\n\nThis release substantially improves merge correctness, mobile crash recovery, and protection against silent data loss.\n\n## Highlights\n\n- Reworked three-way auto-merge: overlapping edits become conflicts, context is preserved, duplicate insertions and reordered lines are fixed, and very large notes no longer crash sync.\n- Added crash-safe GitLab transaction recovery: interrupted mobile commits are identified by transaction markers, recovered from the accepted commit, and not duplicated.\n- Protected user edits during recovery, including edits made while Obsidian was closed or while another plugin raced to create a file.\n- Fixed cases where conflict copies could be deleted or overwritten after a transient write failure.\n- Validated settings before saving and made state reset atomic with sync.\n- Clarified lifecycle settings: visibility triggers work on desktop and mobile; foreground is recommended on mobile, while background is unstable on mobile.\n\n## Folder Notes compatibility\n\nFolder Notes’ “Auto-create when creating notes” option may convert files created by other plugins into `Untitled/Untitled.md`. Sync now fails closed instead of overwriting such files. Disabling that Folder Notes option on mobile is recommended.\n\n## Updating\n\n### Obsidian Community Plugins\n\nIf installed from the Community plugins directory, open **Settings → Community plugins →\nCheck for updates**, then press **Update** next to **GitLab Gitless Sync**.\n\n### Manual update\n\nFor the current GitHub-only distribution, close Obsidian and replace `main.js`,\n`manifest.json`, and `styles.css` in `<vault>/.obsidian/plugins/gitlab-gitless-sync/`,\nkeeping `data.json`. The plugin version should show `1.0.22`.\n\nVerified with 294 automated tests, TypeScript checking, ESLint, and a production archive build."
+  },
+  {
+   "tag": "1.0.21",
+   "name": "1.0.21",
+   "publishedAt": "2026-11-08T20:18:48Z",
+   "prerelease": false,
+   "notes": "Sync progress visibility fix.\n\n- Shows one persistent progress notification during sync on both desktop and mobile.\n- Updates the same notification as sync moves through GitLab checks, conflict resolution,\n  downloads, commits, and local materialization.\n- Shows streamed pull progress as `applied/total` while a large remote change set is written.\n- Closes the progress notification when sync finishes or fails, without leaving an empty status\n  bar item behind.\n\nThis restores the visible progress behavior from before 1.0.20 while preserving the\nmemory-bounded, resumable sync introduced in that release."
+  },
+  {
+   "tag": "1.0.20",
+   "name": "1.0.20",
+   "publishedAt": "2026-11-08T19:52:16Z",
+   "prerelease": false,
+   "notes": "Mobile sync reliability for large, incremental GitLab syncs.\n\nOn iPhone, a large remote change set could burst the API and hit a GitLab rate limit, returning\n`429` and, after about a minute, a request timeout. This release makes big raw-file transfers\nreliable:\n\n- **Paced requests.** Request starts are spaced so a sync stays under GitLab's per-minute limit\n  instead of firing a burst. A large remote change set can take a little longer on purpose.\n- **Honors `Retry-After`.** A `429` now waits for GitLab's `Retry-After` (or 60 seconds when it is\n  missing or invalid) and retries up to three times, so a throttled transfer resumes on its own.\n- **Safe reads only.** Idempotent GETs that time out are retried, but a failed commit upload is\n  never retried automatically — a timed-out push is ambiguous and must not create a duplicate\n  commit.\n- **Persisted backoff.** The wait is saved locally before the request is re-sent, so automatic\n  foreground, background, edit, and interval triggers hold off until the backoff window passes even\n  if Obsidian is suspended mid-wait.\n- **Fewer duplicate reads.** A normal sync now reads the branch once and memoizes remote file reads\n  within a single plan, cutting redundant requests.\n\nNormal sync keeps using the incremental raw-file endpoints on every device; the `archive.zip`\ndownload remains Connect/bootstrap-only. No Reset or reconnecting is required — just install the\nupdate.\n\n## Connect self-signed certificate opt-in\n\nFixes desktop Connect failing with `self signed certificate in certificate chain` on a network that\nuses TLS interception. The Vault setup block now shows a default-off toggle **Allow self-signed\ncertificate for Connect**.\n\n- It disables TLS verification **only** for the desktop Node HTTPS archive download used by the\n  initial Connect operation.\n- Normal incremental sync, raw reads, commit uploads, and Obsidian `requestUrl` certificate handling\n  are unchanged.\n- Enable it only when Connect reports a certificate error against a GitLab and network you trust —\n  an intercepted connection could otherwise expose your GitLab token.\n- The control is hidden after a successful Connect; its stored value stays dormant because normal\n  sync never uses the archive fallback."
+  },
+  {
+   "tag": "1.0.18",
+   "name": "1.0.18",
+   "publishedAt": "2026-11-08T17:37:25Z",
+   "prerelease": false,
+   "notes": "Mobile sync reliability for large, incremental GitLab syncs.\n\nOn iPhone, a large remote change set could burst the API and hit a GitLab rate limit, returning\n`429` and, after about a minute, a request timeout. This release makes big raw-file transfers\nreliable:\n\n- **Paced requests.** Request starts are spaced so a sync stays under GitLab's per-minute limit\n  instead of firing a burst. A large remote change set can take a little longer on purpose.\n- **Honors `Retry-After`.** A `429` now waits for GitLab's `Retry-After` (or 60 seconds when it is\n  missing or invalid) and retries up to three times, so a throttled transfer resumes on its own.\n- **Safe reads only.** Idempotent GETs that time out are retried, but a failed commit upload is\n  never retried automatically — a timed-out push is ambiguous and must not create a duplicate\n  commit.\n- **Persisted backoff.** The wait is saved locally before the request is re-sent, so automatic\n  foreground, background, edit, and interval triggers hold off until the backoff window passes even\n  if Obsidian is suspended mid-wait.\n- **Fewer duplicate reads.** A normal sync now reads the branch once and memoizes remote file reads\n  within a single plan, cutting redundant requests.\n\nNormal sync keeps using the incremental raw-file endpoints on every device; the `archive.zip`\ndownload remains Connect/bootstrap-only. No Reset or reconnecting is required — just install the\nupdate.\n\n## Connect self-signed certificate opt-in\n\nFixes desktop Connect failing with `self signed certificate in certificate chain` on a network that\nuses TLS interception. The Vault setup block now shows a default-off toggle **Allow self-signed\ncertificate for Connect**.\n\n- It disables TLS verification **only** for the desktop Node HTTPS archive download used by the\n  initial Connect operation.\n- Normal incremental sync, raw reads, commit uploads, and Obsidian `requestUrl` certificate handling\n  are unchanged.\n- Enable it only when Connect reports a certificate error against a GitLab and network you trust —\n  an intercepted connection could otherwise expose your GitLab token.\n- The control is hidden after a successful Connect; its stored value stays dormant because normal\n  sync never uses the archive fallback."
+  },
+  {
+   "tag": "1.0.17",
+   "name": "1.0.17",
+   "publishedAt": "2026-08-30T12:24:04Z",
+   "prerelease": false,
+   "notes": "Empty folder cleanup and per-device labels.\n\n- Removes folders left empty after a sync applies a deletion made on another device. Git cannot store an empty directory, so such folders previously stayed behind on every other device with no way to remove them through sync.\n- Names the local device in commit messages and conflict copies from the author name setting combined with the detected platform, instead of always writing `iPhone`. A desktop sync now reads `Sync vault from macbook-work (Mac)`, and a conflict copy is named after the device that produced it.\n- Falls back to the detected platform when no author name is configured, and strips characters that are not valid in a vault path."
+  },
+  {
+   "tag": "1.0.16",
+   "name": "1.0.16",
+   "publishedAt": "2026-08-29T10:43:24Z",
+   "prerelease": false,
+   "notes": "Obsidian Community Plugins review compatibility update.\n\n- Adds the required inline explanation to the Node transport ESLint directive.\n- Contains no runtime behavior changes from `1.0.15`."
+  },
+  {
+   "tag": "1.0.15",
+   "name": "1.0.15",
+   "publishedAt": "2026-08-29T10:23:58Z",
+   "prerelease": false,
+   "notes": "GitLab connection reliability update.\n\n- Restores repository archive downloads when Obsidian's HTTP transport receives `406 Not Acceptable` from GitLab.\n- Correctly handles the generated root directory in GitLab ZIP archives while retaining path traversal and symlink protections.\n- Shows persistent loading notices during connection checks and downloads.\n- Disables Connect controls while work is in progress to prevent duplicate connection attempts.\n- Adds safer request diagnostics without exposing GitLab token values."
+  },
+  {
+   "tag": "1.0.14",
+   "name": "1.0.14",
+   "publishedAt": "2026-08-11T18:19:58Z",
+   "prerelease": false,
+   "notes": "Initial Community Plugins release.\n\n- Sync Obsidian vaults with GitLab without requiring local Git.\n- Supports desktop and mobile, including iPhone.\n- Includes manual sync and automatic sync modes for startup, edits, timers, and mobile app lifecycle events.\n- Uses data-safe sync defaults: text files are auto-merged when possible, and conflicting versions are kept as separate files.\n- Stores the GitLab token securely in Obsidian SecretStorage."
+  },
+  {
+   "tag": "1.0.13",
+   "name": "1.0.13",
+   "publishedAt": "2026-08-11T18:04:11Z",
+   "prerelease": false,
+   "notes": "Initial Community Plugins release.\n\n- Sync Obsidian vaults with GitLab without requiring local Git.\n- Supports desktop and mobile, including iPhone.\n- Includes manual sync and automatic sync modes for startup, edits, timers, and mobile app lifecycle events.\n- Uses data-safe sync defaults: text files are auto-merged when possible, and conflicting versions are kept as separate files.\n- Stores the GitLab token securely in Obsidian SecretStorage."
+  },
+  {
+   "tag": "1.0.12",
+   "name": "1.0.12",
+   "publishedAt": "2026-08-11T17:15:13Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.11",
+   "name": "1.0.11",
+   "publishedAt": "2026-07-27T19:17:05Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

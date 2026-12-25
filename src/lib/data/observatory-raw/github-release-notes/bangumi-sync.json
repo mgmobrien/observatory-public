@@ -1,0 +1,925 @@
+{
+ "repo": "threeyang3/bangumi-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1793518856000,
+ "releases": [
+  {
+   "tag": "6.15.3",
+   "name": "6.15.3",
+   "publishedAt": "2026-11-01T07:40:56Z",
+   "prerelease": false,
+   "notes": "# 6.15.3\n\n## 数据保护修复\n\n- 强制同步保留已有自定义属性；属性表单默认值仅展示，未修改直接确认不会覆盖旧值。显式 false、清空文本与空列表可正常保存。\n- 修复空 frontmatter 属性赋值吞掉相邻字段或 YAML 结束标记的问题。\n- 标签合并不再静默过滤标点标签或截断集合；无效或超限输入明确报错。\n- 最终写入复核身份、路径与原文快照；写入期间的用户编辑保留并报告冲突。\n- 回滚核对写后版本，保护后续编辑与换身份的文件；重载后继续保持冲突阻断。普通同步同会话回滚能够恢复旧封面字节。\n\n## 入口与设置修复\n\n- 删除确认时重新检查身份与写许可。\n- 控制面板部分成功后提供保留／回滚入口；普通同步和预览均正确传递强制同步选项。\n- 自动同步设置保存后更新定时器；串行设置保存避免陈旧快照覆盖新配置。\n- 搜索已同步状态按 Subject ID 判断，支持手动改名与路径消歧。\n\n## 验证与升级\n\n66 个测试文件、602 项测试通过；生产 Obsidian Sandbox 完成数据保护、恢复、设置与表单入口验证。实体手机未验证。\n\n已有 recovery journal 不应手动删除。旧日志若缺少可核验的写后版本，会保留当前文件并要求人工核验。\n\n已知非阻断问题：保存条目后的旧搜索刷新回调可能将旧条目重新显示在新结果中；本补丁不包含该展示问题的修复。"
+  },
+  {
+   "tag": "6.15.2",
+   "name": "6.15.2",
+   "publishedAt": "2026-10-29T14:42:20Z",
+   "prerelease": false,
+   "notes": "# 6.15.2\n\n## 修复\n\n- 模板备份现在将启用的文件模板内容快照存入 manifest，支持同一 Vault 或跨 Vault 恢复。\n- 导入提供“仅恢复规则”和“恢复规则及模板文件”。文件恢复创建新目录并重新绑定引用，保留原文件与未激活草稿。\n- 应用前预检全部有效模板，显示缺失引用、空白／条件结构错误及受影响分类；有错误时阻止导入，并可重新选择文件。\n\n## 改进\n\n- 导入前自动备份当前配置，应用时再次检查模板和配置是否发生变化。\n- 真实 ID 预览明确提示未加载个人收藏评分、短评、标签及个人章节进度。\n\n旧版 manifest 可继续恢复规则；没有内嵌快照时，请重新选择随包导出的 Markdown。文件恢复失败产生的新目录保留，便于检查。"
+  },
+  {
+   "tag": "6.15.1",
+   "name": "6.15.1",
+   "publishedAt": "2026-10-28T15:36:54Z",
+   "prerelease": false,
+   "notes": "# 6.15.1\n\n## 改进\n\n- 模板预览提供动画、小说、漫画、画集、游戏、音乐、三次元七组虚构离线数据，包含对应资料及适用的角色、章节和收藏信息。\n- 全局节点可切换七类示例，书籍节点可切换三类示例；切换样本始终使用当前节点的有效模板规则。\n- 增加完整／缺失资料场景，检查空值、条件和中文名缺失时的路径回退。\n\n## 修复\n\n- 预览中的简单 Dataview `this.属性` 从本次生成的 frontmatter 显示，避免依赖不存在的笔记上下文。空值显示为 `—`。\n- 复杂 Dataview 表达式、查询及脚本在预览中显示为代码；生成的 Markdown 保留原表达式。\n\n内置数据均为虚构示例，预览不创建临时笔记。真实 ID 在线预览保留；示例类型和资料场景仅用于离线示例。"
+  },
+  {
+   "tag": "6.15.0",
+   "name": "6.15.0",
+   "publishedAt": "2026-10-27T02:02:00Z",
+   "prerelease": false,
+   "notes": "# 6.15.0\n\n## 新功能\n\n- 统一作品模板分类树：五个大类、三个书籍分组和 25 个细分类别，共用内容与路径设置入口。\n- 内容与路径独立继承，直接查看有效来源；自定义草稿和文件引用在切换来源后保留。\n- 支持只读 Markdown 与首选路径预览，可使用示例或真实 Bangumi 条目 ID。\n- 模板管理提供验证、唯一目录导出、manifest 导入及导入前自动备份。\n\n## 改进\n\n- 自动迁移旧模板、路径与共享笔记配置，保留旧字段作为备份；不会自动改写或移动已有笔记。\n- 引用模板文件变化后自动刷新运行时快照，并使旧预览失效；活动事务继续使用原快照。\n- 共享笔记独立管理；桌面窄窗口采用单列模板工作区。\n\n## 修复\n\n- 修复少年漫画等元数据误选小说模板，以及跨大类同名分类串用模板。\n- 导出不再覆盖已有文件；缺失、空白或条件结构不完整的模板阻止受影响条目生成，不再静默回退。\n- 修复模板预览的文件路径规范化与插件卸载后的弹窗清理。\n\n预览展示新建正文与首选路径；收藏状态、本地内容保护、封面下载及批量碰撞分配仍以同步流程为准。跨 Vault 导入后，文件引用需按目标 Vault 重新选择。实体移动设备尚未验证。"
+  },
+  {
+   "tag": "6.14.1",
+   "name": "6.14.1",
+   "publishedAt": "2026-10-26T14:41:02Z",
+   "prerelease": false,
+   "notes": "# 6.14.1\n\n## 修复\n\n- 修复章节状态列表含引号等合法 YAML 写法时被漏读的问题。局部章节修改保留未选章节；同步不再因漏读而误清除云端状态。\n- 修复普通“同步状态”继续使用过期云端预览的问题。执行前复核选中条目的收藏及相关章节／平台数据，数据变化或无法读取时中止并要求重新比较。\n\n## 改进\n\n- 非法章节状态、重复章节 ID 或非列表属性会明确报错，不再静默解释为空状态。\n- 普通状态同步冻结本次确认的字段选择，并检查账号变化。复核最多并行处理三个条目，跳过条目不发请求，全面同步不重复执行已有预检。\n- 通过自动化回归、生产 Obsidian 隔离环境及专用测试账号的评分拉取、写回与过期预览测试。测试评分已恢复，未选字段保持不变。\n\n写前复核会增加所选条目的必要读取请求；校验后的外部变化仍可能与写入交错。本地回滚不能撤销已经成功写入 Bangumi 的修改。实体 iOS／Android 未在本轮测试。"
+  },
+  {
+   "tag": "6.14.0",
+   "name": "6.14.0",
+   "publishedAt": "2026-10-26T02:06:50Z",
+   "prerelease": false,
+   "notes": "# Bangumi Sync 6.14.0\n\n本版增加全面同步，并补齐预览新鲜度、身份识别、撤销和导入的安全边界。\n\n## 新功能\n\n- 全面同步一次比较当前账号全部收藏，按字段审阅已有笔记差异，并选择导入缺失笔记。本地独有笔记保持不变。\n- 执行前复核所选条目的云端数据、本地内容和新增身份；数据过期、身份冲突或无法复核时，在首次写入前停止并要求重新比较。\n\n## 改进\n\n- 扫描目录留空时从默认及各类型模板推导共同根目录，统一控制面板、同步和导入／导出范围；配置不一致或目录异常时明确提示。\n- 控制面板同时保留全面同步与恢复入口，插件弹窗样式隔离，恢复诊断默认折叠，失败提示保持可见。\n- 已失效的预览只提供刷新和关闭；执行前的属性表单失败或取消仍可重试有效预览。\n- 校验与详情读取受共享并发限制，列表分页展示；普通状态比较不增加章节目录请求。\n\n## 修复\n\n- 批量撤销拒绝覆盖后续编辑，文件移动或消失时报告未完成，并保留部分恢复进度供重试。\n- 用户数据导入在实际写回时检查原始内容，避免覆盖并发编辑。\n- 章节局部更新保留范围外标记；本地取消章节标记能向云端发送清除状态，部分上传失败不再计为完全成功。\n- 完整读取章节分页，接受合法的零总数空响应，并保留对缺页、重复 ID 和异常总数的检查。\n- 搜索空页停止无进展分页，迟到响应不会覆盖新的搜索结果。\n- 单条收藏无法复核时提示可能的账号可见性／NSFW 限制，继续阻止写入。\n\n## 使用边界与升级\n\n- **本地导入回滚不会撤销已经成功写入 Bangumi 的修改，也不会撤销此前完成的状态更新。** 部分成功后请检查结果，失败不表示所有操作都已还原。\n- 写前复核无法阻止其他设备在复核完成后继续修改云端；Bangumi 与 Vault 不构成跨系统原子事务。\n- 改变模板根目录前，让扫描范围覆盖旧、新目录；填 `/` 可选择整个 Vault。扫描范围之外的历史笔记不会被自动发现或移动。\n- 509 项自动化测试及生产 Obsidian 隔离沙盒验证通过。专用账号的真实 API 冒烟覆盖评分双向同步、过期预览拒绝、缺失笔记导入，以及注入详情失败后的回滚和重新导入；测试评分已还原。\n- 手机端证据仍为桌面窄屏模拟，尚未完成实体 iOS／Android 测试。\n- 最低 Obsidian 版本为 1.8.7。升级前备份 Vault，下载同一 Release 的 main.js、manifest.json、styles.css，替换插件目录中的对应文件并重载。"
+  },
+  {
+   "tag": "6.13.1",
+   "name": "6.13.1",
+   "publishedAt": "2026-10-21T00:45:21Z",
+   "prerelease": false,
+   "notes": "# Bangumi Sync 6.13.1\n\n本版改进桌面与手机端操作体验，修复连续编辑和搜索状态问题，并减少界面更新的重复工作。\n\n## 改进\n\n- 控制面板保留四个主要入口，其余操作统一放入“更多”；手机端筛选可展开，触摸按钮和选择区域更易操作。\n- 批量编辑显示字段名称，导入和状态对比明确标注数据来源；恢复界面优先显示影响和可用操作。\n- 搜索结果先显示，再逐项确认收藏状态；确认失败可单独重试，更改类型或排序会从第一页重新查询。\n- 搜索状态更新复用封面与标题，表格离屏构建并减少冗余节点；清空或关闭搜索释放结果引用，相同条件不重复查询。\n\n## 修复\n\n- 保存云端收藏后再次编辑使用刷新后的数据，避免旧评分或标签覆盖新值。\n- 取消编辑不会污染原有标签；评分初始数值与滑块一致。\n- 清空、关闭或更换搜索后，过期响应不再覆盖当前结果；重复加载和失败重试不会跳页。\n- 窗口缩放时保留条目信息、已选条目和分页；修复手机弹窗溢出、样式影响其他插件及键盘操作问题。\n\n## 验证与升级\n\n- 405 项自动化测试通过，已在 production Obsidian Sandbox 验证编辑、撤销、搜索、权限门控及响应式布局。\n- 同机性能对照中搜索状态更新中位耗时下降，桌面表格基本持平；不承诺所有设备和场景均提速。\n- 手机测试为桌面窄屏模拟，尚未验证 iOS／Android 真机；网络验证使用固定数据，未执行真实账户云端写入。\n- 最低 Obsidian 版本仍为 1.8.7。下载本 Release 的 main.js、manifest.json、styles.css，替换插件目录内同名文件并重载插件。"
+  },
+  {
+   "tag": "6.13.0",
+   "name": "6.13.0",
+   "publishedAt": "2026-10-16T05:43:14Z",
+   "prerelease": false,
+   "notes": "# Bangumi Sync 6.13.0\n\n本版改进大批量同步的资料加载、关联链接补全与进度展示，并增加默认关闭的详细诊断日志设置。\n\n## 改进\n\n- 手动预览并发加载条目详情，同一次预览成功取得的完整详情在导入时复用，减少重复请求。\n- 根据实际模板按需获取角色、制作公司兜底与章节资料；Bangumi API 请求共享并发预算，单条操作结束后恢复当前设置。\n- 关联链接在主事务提交后按目标文件整批合并，减少共享目标的重复读取和写入；无变化时跳过修改。\n- 同步窗口和状态栏显示实际处理阶段，未知总量的阶段不显示百分比；正式执行耗时与之后的保留/回滚耗时分别显示。\n- “高级”设置新增“详细诊断日志”。默认只保留批次摘要、警告和错误，关闭时不构造逐条详细日志。\n\n## 修复\n\n- 过期或关闭的预览不再发出尚未开始的详情请求；更换取消信号不会复活旧请求。\n- 自动同步补齐同批条目的关联链接。\n- 提交后补链期间取消正确显示已取消，保留已提交文件，不提供失效回滚。\n- 修正 Obsidian requestUrl 默认异常行为对重试的影响：429/5xx 按既有退避策略重试，401 不重试。\n\n## 验证与升级\n\n- 393 项自动化测试通过，并在本机 Obsidian production Sandbox 核验 1303 条导入、1304 个关联文件及取消、重试、设置和界面行为。\n- Sandbox 使用合成数据与本机 HTTP fixture，尚未验证真实账户及各种网络环境。\n- 最低 Obsidian 版本仍为 1.8.7。下载本 Release 的 main.js、manifest.json、styles.css，替换插件目录内同名文件后重载插件。\n- 建议先用少量收藏验证自己的模板；如需提供诊断信息，可临时启用详细诊断日志，完成后关闭，并避免公开 Token 和私密内容。"
+  },
+  {
+   "tag": "6.12.2",
+   "name": "6.12.2",
+   "publishedAt": "2026-10-12T01:40:15Z",
+   "prerelease": false,
+   "notes": "# Bangumi Sync 6.12.2\n\n## Performance\n\n- 大批量同步收尾时，恢复日志通过预先建立的路径索引匹配文件，减少重复遍历和路径规范化带来的主线程阻塞（Issue #22）。\n- 恢复日志事实使用增量索引，相同事实复用快照，变化时才复制对应数组。\n- 原文快照复用 SHA-256 计算，普通恢复日志使用紧凑 JSON，减少重复计算和序列化体积。\n\n## Validation\n\n- 306 项自动化测试通过；真实 Obsidian 隔离测试库覆盖 1303 条记录、并发 5 的新建和更新，逐条检查正文。\n- 验证日志写入失败时阻止笔记修改，以及插件重载后的恢复回滚。\n- 本机合成数据补测中新建收尾计算约 4757.9 ms → 8.6 ms；实际整体同步速度仍受正文规模、网络、磁盘和后台调度影响。\n\n## Compatibility and testing\n\n- 最低 Obsidian 版本仍为 1.8.7；没有新增配置项或恢复日志 schema 迁移。\n- 保留每次笔记修改前完整持久化恢复日志、日志轮转和失败阻断。\n- 可在 Obsidian 社区插件设置中检查更新并安装 6.12.2，再使用原有收藏和并发设置复测。手动安装时，将本 Release 的 main.js、manifest.json、styles.css 放入 Vault 的 .obsidian/plugins/bangumi-sync/，然后重载插件。\n- 本机测试未使用 Issue #22 报告者的原始数据或 Performance trace；欢迎反馈实际写入和收尾耗时，不能仅凭合成测试保证消除全部同步卡顿。"
+  },
+  {
+   "tag": "6.12.1",
+   "name": "6.12.1",
+   "publishedAt": "2026-09-16T03:18:52Z",
+   "prerelease": false,
+   "notes": "# Bangumi Sync 6.12.1\n\n## Fixed\n\n- 同一插件实例的 Vault 操作现在从远端准备、主事务到关联链接收尾保持互斥，避免重复触发同步、迁移或批量操作时发生交叉写入。\n- 插件重载或卸载会取消正在等待的工作并关闭旧 manager，旧实例不能在新实例加载后继续修改 Vault。\n- 显式路径迁移现在与普通同步一样，在首次 rename 前持久化 recovery journal；rename、路径状态保存或 rollback 失败时会保留恢复门禁。\n- 非法或旧版持久化并发数会规范化到 `1–5`，底层并发执行也不会再因 `0` worker 误报成功。\n- Recovery journal 使用实际插件版本，不再写入历史硬编码版本号。\n\n## Maintenance\n\n- 更新构建与测试工具链，完整依赖审计和生产依赖审计均为 0 vulnerabilities。\n- Vitest 配置改为显式 ESM 配置，避免新版 Vite 的配置加载兼容警告。\n- 补充事务重入、提交后处理、卸载取消、路径迁移日志与 rollback failure 回归测试。\n\n## Compatibility\n\n- 无需迁移现有 Markdown、frontmatter、路径状态或 recovery journal。\n- 最低 Obsidian 版本保持 1.8.7。\n- 本版本是 6.12.0 的单一补丁更新，不包含新的用户配置项或破坏性行为变更。"
+  },
+  {
+   "tag": "6.12.0",
+   "name": "6.12.0",
+   "publishedAt": "2026-09-12T10:59:21Z",
+   "prerelease": false,
+   "notes": "# Bangumi Sync 6.12.0\n\n## Changed\n\n- 同名条目的路径规划现在持久化模板首选路径和规范化碰撞组键。\n- 后续加入第三个同名条目，或年份不再唯一时，会在同一事务中重新规划完整的 managed 碰撞组。\n- `simple-until-collision` 继续优先使用唯一年份；同年或缺少年份时使用 Bangumi ID 稳定消歧。\n- `always-year`、`always-id` 和 `custom-template` 发生二次冲突时只追加一次 Bangumi ID，不再重复年份或策略后缀。\n- 旧 managed 路径状态会在首次相关同步时补全碰撞元数据；上下文无法完整加载时保持原组不动。\n- README 与文档体系重新整理，项目介绍、用户指南、维护者文档和版本历史分开维护。\n\n## Safety\n\n- 用户手工重命名的文件继续受保护，不参与自动路径移动。\n- 完整碰撞组的 rename、Markdown 写入和路径状态仍属于同一个 recovery journal 事务。\n- 恢复校验和配置快照会比较新增的碰撞元数据；journal 会验证其字段类型。\n\n## Compatibility\n\n- 无需修改 Markdown、frontmatter 或 Subject ID。\n- 无需手工编辑 `subjectPathStates` 或批量重命名文件。\n- 最低 Obsidian 版本保持 1.8.7。\n\n## Scope\n\n- 本版本集中完成 Issue #5 的路径稳定性硬性需求和文档结构调整。\n- 大型库体验、依赖边界整理和扩大 UI E2E 不作为本版本发布条件。"
+  },
+  {
+   "tag": "6.11.2",
+   "name": "6.11.2",
+   "publishedAt": "2026-08-08T08:59:50Z",
+   "prerelease": false,
+   "notes": "# Bangumi Sync 6.11.2\n\n## Fixed\n\n- Recovery journal 的配置事实递归脱敏；legacy journal 的 blocking issue、result error/warning、attempt error 和 diagnostic message 中的已知 Token 也会在迁移时清除。\n- current journal 损坏或不支持时独立校验并回退有效 previous；无效 current/previous 会分别保留备份，temp 单独诊断。\n- journal cleanup 现在是终态事务的一部分。terminal marker 写入失败只允许 Retry rollback；marker 已写入后的 cleanup 失败只允许 Retry cleanup，重启后不会改变已明确的 Commit 或 rollback 方向。\n- binary create/modify 写入后 reject 或写后校验失败会传播为 uncertain mutation，由上层 active journal 自动恢复；网络失败仍单独计为普通下载失败。\n- uncertain binary mutation 会停止后续条目并整批回滚，禁止部分批次 Commit。\n- 已知 6.11.1 configuration journal 使用独立 migration staging 去除明文 Token，不再覆盖唯一 legacy temp source；迁移失败保留原文件或完整安全 staging，不生成 secret backup。\n- `accessTokenChanged=true` 只接受 hash 匹配的 previous Token；无法确认时继续保持写门禁。\n- 关联链接改为主事务提交并清理 journal 后的 post-commit best-effort 操作；失败只产生 warning。\n- temp-only legacy journal 迁移重试成功后会提升为 current，并进入可继续操作的 configuration recovery。\n- 包含 configuration recovery facts 的非 terminal journal 在插件重启后仍恢复为 `configuration-rollback-failed`，不会降级为普通 journal recovery。\n- legacy source 丢失但 sanitized migration staging 仍有效时，可在同一运行期直接 Retry migration，无需重启插件。\n- terminal marker 写入失败进入 `journal-finalization-failed`；terminal marker 已写入后的 cleanup 失败进入 `journal-cleanup-failed`。\n- 批量封面只有完成 binary、Markdown 和 journal finalization 才计为 downloaded/skipped；`{ downloaded: 0, skipped: 0, failed: 1 }` 显示失败统计，存在 recovery 时明确提示打开 Recovery Center，不再显示“没有可下载项目”。\n- legacy current/previous/temp configuration journal 在任何 backup 前先安全脱敏；migration failure 保留原 source，Recovery Center 只允许 Retry migration。\n- post-commit relations 只有在 path states、terminal marker、transaction commit、incremental finish 和 journal cleanup 全部成功后才执行；回滚批次不返回 relations。\n- 空字符串 previous Token 也会计算有效 SHA-256；rolled-back、rollback-failed 和 finalization failure 不再把同步 progress 报为 completed。\n\n## Compatibility\n\n- 兼容现有 schema-1 journal、Markdown、frontmatter、Subject ID 和设置格式；仅对已知 6.11.1 configuration journal 形状执行安全迁移，不宣称任意 schema-1 格式兼容。\n- 无需迁移或批量重命名 Vault 文件。\n- 最低 Obsidian 版本保持 1.8.7。\n\n## Scope\n\n- 本版本只处理 recovery journal、配置恢复和 binary mutation 的确定性安全缺陷。\n- 未修改 Issue #1。"
+  },
+  {
+   "tag": "6.11.1",
+   "name": "v6.11.1",
+   "publishedAt": "2026-08-04T12:28:29Z",
+   "prerelease": false,
+   "notes": "# Bangumi Sync 6.11.1\n\n## Bug fixes\n\n- 完整校验 recovery journal。可解析但字段缺失、成员类型错误或恢复快照非法的 schema-1 journal 会备份为 `.corrupt-structure-<timestamp>.json`，插件继续加载并保持写门禁。\n- 按 recovery reason 限制 Retry、Rescan 和 Manual Confirm；corrupt、orphan temporary、configuration rollback failure 不再能被空回滚错误解除。\n- 每个恢复成功路径在清 journal 前重新扫描并执行完整诊断。\n- 重启恢复改为先恢复 original/temporary/final 路径，再恢复内容与 binary；rename + content 更新只需一次 Retry。\n- 图片质量与“更新已有图片”设置现在实际应用到稳定 `SyncManager`。关闭更新时已有封面计为 skipped，且不会下载、修改或创建 journal。\n- 已有封面更新前保存原始 binary、长度与 SHA-256；Markdown 后续失败或插件重载后可恢复原 binary，并在写回后复核 hash。\n- manager 的 commit、rollback 和 recovery 终态统一广播；控制面板会从 committing/rolling-back 返回 idle 或 recovery-required。\n- 设置页保存改为字段 patch，并基于最新正式 settings 合并；运行期筛选、同步统计和 subject path state 不再被旧设置页快照覆盖。\n\n## Data safety\n\n- corrupt journal 的人工解除要求明确接受无法验证原内容的风险，并在清除前完成全局本地诊断。\n- orphan temporary 必须按真实路径手工处理，再 Rescan 和 Confirm。\n- configuration rollback failure 必须重新读取磁盘设置、选择一致终态、持久化并重新应用 manager 后才能解除。\n- 已有 binary 大于 16 MiB 时拒绝不可逆覆盖。\n\n## Compatibility\n\n- 无需迁移现有 Markdown、frontmatter、Subject ID 或设置。\n- 最低 Obsidian 版本保持 1.8.7。"
+  },
+  {
+   "tag": "6.11.0",
+   "name": "v6.11.0",
+   "publishedAt": "2026-08-04T04:47:46Z",
+   "prerelease": false,
+   "notes": "# Bangumi Sync 6.11.0\n\n## Stable release\n\n这是运行期事务与恢复闭环的稳定收敛版本，不是功能扩展版本。升级不需要迁移现有 Markdown、frontmatter 或 Subject ID。\n\n## Fixed\n\n- 消除嵌套配置共享引用与设置保存 TOCTOU；candidate settings、配置 lease 和串行持久化保证磁盘与运行时一致。\n- 修复 scan root 外具体路径漏检，完整记录并验证 rename original/temporary/final 与隐藏 temporary file。\n- 内容指纹改为标准 SHA-256，严格按原始 UTF-8 字节比较，CRLF 与 LF 不等价。\n- 新增原子持久 recovery journal；插件重载后恢复写门禁、事务事实和 Recovery Center 上下文。\n- 损坏或不支持的 journal 保留诊断备份；孤立 temporary file 不再静默忽略或删除。\n- 统一状态同步、批量编辑、导入、封面、关联链接、单集与共享笔记的 Subject ID 写入校验。\n- 封面资源纳入事务：Markdown 失败时清理未引用的新封面，失败则保留恢复事实。\n- 恢复统计区分自动恢复动作、人工验证与历史失败；多窗口同步 manager 终态。\n\n## Recovery guarantees\n\n- 活动事务在首次 Vault 修改前持久化，并在关键阶段写前更新。\n- 插件或 Obsidian 重载后仍禁止新的危险写入。\n- 用户可从 Recovery Center 重试回滚、重新扫描或在手工修复后确认。\n- journal 只在明确 committed、完整 rolled-back 或人工验证成功后删除。\n\n## Remaining non-blocking work\n\n- 大型 Vault 的扫描性能优化。\n- Recovery Center 的视觉与诊断导出体验优化。\n- 更高级的批量碰撞规划与代码组织重构。"
+  },
+  {
+   "tag": "6.10.5",
+   "name": "v6.10.5",
+   "publishedAt": "2026-08-03T11:12:33Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- 修复保存设置会替换 `SyncManager` 并丢失 pending transaction 与 recovery-required 写门禁。\n- 修复旧同步窗口在设置保存后可能调用错误管理器，以及多个恢复窗口终态不同步。\n- 修复恢复扫描使用可变扫描目录，改为固定使用批次开始时的 scan root。\n- 修复人工恢复只检查路径和 ID、不验证被覆盖文件原始内容的问题。\n- 修复批次新建文件修改 Subject ID 后可能绕过残留路径检查的问题。\n- 修复人工恢复成功仍把历史 rollback failure 显示为当前失败的问题。\n\n## Changed\n\n- `SyncManager` 在插件运行期间保持稳定实例，设置通过原位 `updateConfig()` 更新。\n- pending / recovery 期间冻结会改变事务语义的路径、模板、命名与路径状态配置；Access Token 等安全配置仍可更新。\n- 恢复上下文保存固定 scan root、严格内容指纹和具体 created path；历史尝试与当前终态统计分离。\n\n## Compatibility\n\n- 不需要迁移现有 Markdown，兼容 6.10.0 至 6.10.4，不改变 Subject ID 与用户自定义路径保护规则。\n- 恢复上下文仍为当前运行期内存状态；插件重启自动恢复与磁盘事务日志继续留到 6.11.0，并由 Issue #5 跟踪。"
+  },
+  {
+   "tag": "6.10.4",
+   "name": "v6.10.4",
+   "publishedAt": "2026-08-03T05:42:27Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Fixed manual recovery failing to detect a newly created subject file that should be absent.\n- Fixed manual recovery failing to detect an original subject file that is now missing.\n- Fixed manual recovery clearing the gate without re-persisting and verifying the original `subjectPathStates`.\n- Fixed retry and manual confirmation being able to mutate recovery state concurrently.\n- Fixed automatic rollback failures reaching recovery without a complete result snapshot.\n- Fixed recovery completion leaving rollback-failed content on screen instead of fully rerendering the terminal state.\n- Fixed Recovery Center becoming unreachable after the recovery window or sync result was closed.\n- Fixed peripheral writes such as cover download and related-link scanning bypassing recovery-required.\n- Fixed rejected recovery handlers leaving action buttons permanently disabled.\n- Fixed hard-coded English strings in the recovery workflow.\n\n## Changed\n\n- Added a reopenable Recovery Center command with recovery cause, affected subjects, latest attempt, history, structured diagnostics, retry, manual confirmation, and rescan actions.\n- Added UI and service-layer recovery gates for collection and single-subject sync, path migration, covers, related links, status sync, batch edits, user-data import/export, episode status/comments, and shared notes.\n- Recovery confirmation uses only local Vault and plugin-state checks; it does not call Bangumi network APIs.\n\n## Compatibility\n\n- Requires Obsidian 1.8.7 or later.\n- Existing notes and `subjectPathStates` remain compatible; no migration is required.\n- Runtime recovery context is not restored after a plugin restart. Persistent transaction logging remains tracked by Issue #5."
+  },
+  {
+   "tag": "6.10.3",
+   "name": "v6.10.3",
+   "publishedAt": "2026-08-03T02:43:51Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Made keep/rollback decisions atomic so rapid clicks and competing actions cannot commit and roll back the same batch.\n- Kept failed rollback transactions available for retry instead of discarding recovery context.\n- Prevented empty transactions from being reported as successful automatic rollbacks.\n- Recomputed outcome counts after rollback so reverted writes and renames are not shown as completed work.\n\n## Changed\n\n- All sync, search, preview, automatic-sync, and path-migration entry points are blocked while a decision or recovery is pending.\n- Deferred related-link updates run only after the user keeps a partial batch.\n- Rollback failures now show the operation, path, and error message; local recovery confirmation checks temporary files, duplicate IDs, blocking diagnostics, and path-state consistency.\n\n## Compatibility\n\n- Requires Obsidian 1.8.7 or later.\n- Existing notes and `subjectPathStates` remain compatible with 6.10.0–6.10.2.\n- No manual migration is required."
+  },
+  {
+   "tag": "6.10.2",
+   "name": "v6.10.2",
+   "publishedAt": "2026-08-02T11:48:10Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Prevented a new sync from silently committing a previous partial batch.\n- Made collision renames recoverable from staging, final-rename, write, and path-state persistence failures.\n- Cleared incremental batch paths after commit and every rollback outcome so deleted files cannot remain link targets.\n- Counted context-only collision renames in completion statistics.\n\n## Changed\n\n- Partial success now requires an explicit choice to keep successful results or roll back the batch.\n- Independent subjects and collision groups now use isolated transactions, so one unrelated failure does not undo other successful groups.\n- Rollback diagnostics report deleted files, restored contents, restored paths, and failures; related-link postprocessing failures are warnings.\n\n## Compatibility\n\n- Requires Obsidian 1.8.7 or later.\n- Existing ID-safe paths and `subjectPathStates` remain compatible with 6.10.0 and 6.10.1.\n- No manual migration is required."
+  },
+  {
+   "tag": "6.10.1",
+   "name": "v6.10.1",
+   "publishedAt": "2026-08-02T10:24:33Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- 修复文件名中的全角斜杠在碰撞比较时被误当作目录分隔符。\n- 修复碰撞重命名发生后内容生成或写入失败导致旧文件停留在半完成路径。\n- 修复搜索添加未使用统一路径规划、旧文件碰撞上下文按标题匹配及成功事务残留。\n\n## 改进\n\n- 普通同步、控制面板、预览执行和搜索添加统一使用同一 prepare/render/commit 管线。\n- 仅对相关碰撞候选推断旧版插件管理路径，自定义文件名继续受到保护。\n- 同步结果拆分路径动作与写入动作，自动回滚会明确报告恢复文件、内容、路径和失败数。\n\n## 验证\n\n- 20 个测试文件、80 项自动化测试通过。\n- Ubuntu/Windows CI、Lint、TypeScript 与生产构建通过后发布。"
+  },
+  {
+   "tag": "6.10.0",
+   "name": "v6.10.0",
+   "publishedAt": "2026-08-02T08:54:28Z",
+   "prerelease": false,
+   "notes": "## 新功能\n\n- 以 Bangumi 条目 ID 作为本地文件唯一身份，新增双向注册表、冲突诊断、Markdown 报告导出和路径迁移预览。\n- 默认保持简洁文件名；仅在不同 ID 生成同一路径时，优先按年份对称消歧，同年或缺少年份时追加 Bangumi ID。\n- 新增始终追加年份、始终追加 ID 和自定义模板命名策略，并在设置页展示普通路径与冲突路径预览。\n\n## 改进\n\n- 统一同步、状态同步、用户数据导入和共享笔记的 ID 解析规则，旧版 `BangumiID`、规范 Bangumi 链接和封面路径仍可迁移识别。\n- 文件名非法字符改用可读的全角字符，碰撞检测覆盖大小写、Unicode 兼容形式和 Windows 路径限制。\n- 同步结果明确区分创建、更新、未变化、重命名、冲突解决、跳过与失败，并正确展示部分成功。\n- 新增 Node.js 22 的 Ubuntu/Windows CI，覆盖 lint、测试和生产构建。\n\n## 修复\n\n- 修复 Issue #1：1989 与 2024 版《乱马1/2》等同名同类型条目不再互相覆盖或被错误标记为同步成功。\n- 所有覆盖写入先校验目标文件 ID；不同 ID、身份冲突和重复 ID 会阻止写入并给出可操作错误。\n- 批量重命名、创建和更新纳入事务，取消或失败后可恢复原路径、原内容并清理新文件。\n- 保留用户手动重命名路径；旧路径默认只预览、不自动迁移，必须由用户显式选择。\n- 修复正文中的无关 Bangumi 链接被误判为文件身份冲突，以及 401 等不可重试 HTTP 错误被重复请求的问题。"
+  },
+  {
+   "tag": "6.9.8",
+   "name": "v6.9.8",
+   "publishedAt": "2026-06-06T13:13:05Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- 修复云端评分为空时无法覆盖本地评分的 bug：`SubjectDocumentService.updateRate` 在 cloudValue 为 `null` 时不再静默返回原内容；新增 `removeRate`（底层走新增的 `removeFrontmatterField` 帮助函数），状态同步执行器在 cloud 决策且 cloudValue 为空时显式调用 `removeRate`，与 `removeComment` / `removeTags` 行为一致。\n- 修复 SP/OP/ED 集数使用小数编号（如 `29.1`、`0.5`）时云端→本地同步丢失状态的问题：frontmatter `ep_statuses` 行的解析、`updateEpStatusInContent` 内的查找/替换/删除正则、`parseEpisodeBox` 的 `data-ep` 提取、右键菜单的集数读取、吐槽 callout 的读取与匹配全部从 `(\\d+)` / `parseInt` 升级为 `(\\d+(?:\\.\\d+)?)` / `parseFloat`，并对 `hasEpisodeComment` 动态拼接的正则做了转义。典型场景：bgm.tv/subject/369304 的 SP “29.1 闲话前编”。"
+  },
+  {
+   "tag": "6.9.7",
+   "name": "v6.9.7",
+   "publishedAt": "2026-06-01T15:56:34Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- 修复有 SP/OP/ED 集数的条目（例如 https://bgm.tv/subject/369304 ）在云端 → 本地同步时集数信息丢失的问题。`parseEpisodes` 此前会过滤掉 `type !== 0` 的章节，导致正文 `.ep-box` 中根本没有 SP 元素，云端状态无法落盘，进而每次状态同步都显示集数状态存在差异。\n- 修复\"检查并同步状态\"流程中 SP 状态被永久丢失的 bug。`applyEpisodeStatusUpdates` 在清空 frontmatter `ep_statuses` 后只覆盖已有 `.ep-box`，云端新出现的 SP 状态如果本地没有对应元素会直接被清空；现在清空后会按云端数据重建 frontmatter。\n- 修复右键菜单单条更新会顺手清空其他集状态的副作用。`updateLocalStatus` 改为走细粒度 `updateEpStatusInContent`，避免触发\"先清空再重建\"流程。"
+  },
+  {
+   "tag": "6.9.6",
+   "name": "v6.9.6",
+   "publishedAt": "2026-05-30T10:46:40Z",
+   "prerelease": false,
+   "notes": "## 改进\n\n- 设置面板中硬编码的\"模板语法\"标题改为走 i18n 国际化"
+  },
+  {
+   "tag": "6.9.5",
+   "name": "v6.9.5",
+   "publishedAt": "2026-05-17T14:56:44Z",
+   "prerelease": false,
+   "notes": "## 改进\n- 将状态同步内部拆分为快照构建、后台补全、执行写回和门面服务，降低控制面板与弹窗的业务耦合。\n- 新增会话级本地条目快照缓存，让控制面板预热、状态同步和批量编辑复用同一份本地解析结果。\n- 将批量编辑的 frontmatter 解析、显示值格式化和草稿值转换收口到文档层，减少重复实现。\n\n## 修复\n- 修复批量编辑逐项编辑模式下普通字符串 frontmatter 属性可能显示为空的问题。\n- 为文档层 frontmatter 工具补充测试 stub 与显示值测试，提升 Node 测试环境稳定性。"
+  },
+  {
+   "tag": "6.9.4",
+   "name": "\"v6.9.4\"",
+   "publishedAt": "2026-05-17T13:09:22Z",
+   "prerelease": false,
+   "notes": "## 改进\n- 重构批量编辑窗口桌面端布局，改为更大的专属 modal 和清晰的上下卡片分段\n- 优化逐项编辑的属性选择、已选属性和编辑表格层次，提升长标题与多属性场景下的可读性\n- 优化统一操作区的操作列表与新增操作输入布局，减少原先控件堆叠造成的拥挤感\n\n## 样式\n- 为批量编辑窗口补充独立的 `header / body / footer` 结构样式与桌面端尺寸规则\n- 调整移动端批量编辑卡片、按钮和表格退化布局，使其与新的 DOM 结构一致\n\n## 测试\n- `npm run lint`\n- `npm run test`\n- `npm run build`"
+  },
+  {
+   "tag": "6.9.3",
+   "name": "\"v6.9.3\"",
+   "publishedAt": "2026-05-17T11:27:39Z",
+   "prerelease": false,
+   "notes": "## 修复\n- 修复统一“同步状态”第二步差异弹窗在部分输入结构下渲染中断、打开后变成空白的问题\n- 为 `StatusSyncModal` 增加字段选择归一化、差异数据归一化和安全渲染兜底，避免单个条目结构异常导致整张弹窗失败\n- 在弹窗渲染失败时改为在窗口内展示错误信息并输出更完整的调试日志，便于继续定位问题\n\n## 测试\n- `npm run lint`\n- `npm run test`\n- `npm run build`"
+  },
+  {
+   "tag": "6.9.2",
+   "name": "v6.9.2",
+   "publishedAt": "2026-05-17T10:17:42Z",
+   "prerelease": false,
+   "notes": "## 修复\n- 修复状态同步范围选择弹窗在旧/残缺字段选择结构下渲染中断的问题，避免出现 `Cannot read properties of undefined (reading 'rate')`\n- 为范围选择弹窗增加字段选择归一化与分区安全渲染，避免单个分区异常导致整张弹窗后半段消失\n- 清理 `StatusSyncScopeModal` 文件头部重复导入，消除构建与运行时不稳定因素\n\n## 测试\n- 增加残缺字段选择结构的归一化测试，覆盖缺失 `user` / `platform` 分支的场景"
+  },
+  {
+   "tag": "6.9.1",
+   "name": "v6.9.1",
+   "publishedAt": "2026-05-17T09:54:13Z",
+   "prerelease": false,
+   "notes": "## 修复\n- 修复“同步状态范围选择”弹窗只显示部分内容的问题，恢复完整的标题、双栏字段卡片和底部操作按钮\n- 调整范围选择弹窗的 modal 容器、滚动区域和 footer 布局，避免在 Obsidian 中出现内容裁切和按钮缺失\n\n## 改进\n- 范围选择弹窗改为更稳定的 header/body/footer 结构，继续保持之前确认过的桌面双栏、移动端单栏样式方向"
+  },
+  {
+   "tag": "6.9.0",
+   "name": "v6.9.0",
+   "publishedAt": "2026-05-17T06:17:52Z",
+   "prerelease": false,
+   "notes": "## 新增\n- 同步状态恢复为统一入口，执行前先弹出字段范围选择窗口，可分别勾选用户数据和平台数据字段\n\n## 改进\n- 控制面板功能栏重构为默认态/选中态两套固定 8 键布局，移动端继续 4x2，桌面端继续单行\n- 同步状态差异弹窗支持按本轮勾选字段增量展示与执行，不再绑定用户/平台二选一模式\n\n## 清理\n- 移除旧的短评同步、标签同步与平台专用状态同步入口残留\n- 删除只为旧拆分方案服务的翻译键、字段预设与临时清理脚本"
+  },
+  {
+   "tag": "6.8.11",
+   "name": "v6.8.11",
+   "publishedAt": "2026-05-16T18:02:29Z",
+   "prerelease": false,
+   "notes": "## 新功能\n- 将“同步状态”拆分为“同步用户数据”和“同步平台数据”两个独立入口，控制面板按钮与命令可分别触发。\n\n## 改进\n- 默认模板、模板文档和平台 frontmatter 写回中移除 `连载状态` 字段。\n- 平台同步不再基于本地完结状态跳过候选，统一对支持的平台字段进行比较。\n\n## 测试\n- 通过 `npm run lint`、`npm run test`、`npm run build`。\n- Sandbox 中完成控制面板打开、用户数据同步命令执行与 `dev:errors` 检查。"
+  },
+  {
+   "tag": "6.8.10",
+   "name": "v6.8.10",
+   "publishedAt": "2026-05-16T17:34:18Z",
+   "prerelease": false,
+   "notes": "## 修复\n- 动画和三次元平台状态解析兼容 `播放开始 / 播放结束`，修复已完结条目在状态同步中被误判为 `连载中`\n- 平台数据差异默认选择云端，执行状态同步时会默认回写云端平台字段修正\n\n## 改进\n- 抽出平台字段 diff helper，减少状态同步 service 中重复对象拼装\n- 新增 infobox 媒体起止日期解析回归测试和平台字段默认决策测试，纯逻辑测试扩展到 30 项"
+  },
+  {
+   "tag": "6.8.9",
+   "name": "v6.8.9",
+   "publishedAt": "2026-05-16T11:38:23Z",
+   "prerelease": false,
+   "notes": "## 改进\n- 抽出 `src/document/` 文档服务层，统一短评、frontmatter、section、平台字段与单集状态快照读写\n- 抽出 `StatusSyncService`，把状态同步的 diff 构建、后台补全、默认决策和执行写回从 UI 编排层收口\n- 新增 frontmatter 访问与 markdown section 读写测试，纯逻辑测试扩展到 26 项\n\n## 修复\n- `statusSyncModal` 不再回退到全局 `window`，继续符合 Obsidian 的 popout window 兼容规范\n- 补齐架构、开发、版本历史与 README，确保文档和发布元信息同步到 6.8.9"
+  },
+  {
+   "tag": "6.8.8",
+   "name": "v6.8.8",
+   "publishedAt": "2026-05-16T09:49:00Z",
+   "prerelease": false,
+   "notes": "## 改进\n- 同步状态改为快速首屏 + 后台补全：用户数据差异先展示，单集状态与平台数据后台增量加载。\n- 打开控制面板后自动预热本地已同步条目的用户数据快照，状态同步时复用缓存，减少重复文件读取。\n- 无缓存首开后也会继续触发检查并同步状态，自动同步入口不再漏跑。\n- 平台数据对比继续按本地完结状态前置排除，对比阶段不再请求章节列表。\n\n## 修复\n- 修复正文 callout 中多段短评读取/写入不一致的问题，统一短评提取模块。\n\n## 验证\n- npm run build\n- Obsidian Sandbox 重载插件并检查 dev:errors\n- Sandbox 150 个已同步条目状态同步首屏约 31-77ms 打开，后台补全约 6.5-6.9s"
+  },
+  {
+   "tag": "6.8.7",
+   "name": "v6.8.7",
+   "publishedAt": "2026-05-16T06:15:53Z",
+   "prerelease": false,
+   "notes": "## 新功能\n- 同步状态拆分为用户数据与平台数据两段流程，在同一弹窗内分组展示。\n- 平台数据同步新增连载状态、集数、话数、卷数/册数对比，并仅对本地未明确完结的条目请求云端。\n\n## 改进\n- 本地未完结但云端已完结时，会一并回写完结状态、结束信息和最新平台计数。\n- 默认模板补齐连载状态、开始、结束、进度等字段，漫画模板补充卷数。\n- 动画、三次元和漫画的 infobox 解析补齐平台进度字段。\n\n## 修复\n- 短评提取逻辑模块化，统一用于状态同步、控制面板和用户数据提取，修复多段短评只读取第一段的问题。"
+  },
+  {
+   "tag": "6.8.6",
+   "name": "v6.8.6",
+   "publishedAt": "2026-05-15T16:59:05Z",
+   "prerelease": false,
+   "notes": "## 新增\n- 模板设置支持按 category 单独配置，可分别为 TV、剧场版、漫画、小说、画集等指定模板来源\n\n## 改进\n- 未单独设置模板的 category 现在自动继承所属大类模板，例如 TV/OVA/WEB/剧场版 继承动画模板，绘本/公式书/写真继承画集模板\n- 模板设置页新增 category 级模板入口，并在未覆盖时明确显示继承来源"
+  },
+  {
+   "tag": "6.8.5",
+   "name": "v6.8.5",
+   "publishedAt": "2026-05-13T11:30:44Z",
+   "prerelease": false,
+   "notes": "## 新功能\n- 批量编辑新增逐项编辑模式，可先选属性再按条目逐格修改。\n- 批量编辑保留统一操作模式，并支持自定义属性加入编辑表格。\n\n## 改进\n- 批量编辑底层改用 processFrontMatter 写回，逐项编辑只提交实际改动。\n- 批量编辑窗口扩大并优化为更适合连续审查的原生表格布局。"
+  },
+  {
+   "tag": "6.8.4",
+   "name": "v6.8.4",
+   "publishedAt": "2026-05-13T10:37:46Z",
+   "prerelease": false,
+   "notes": "## 改进\n- 导入字段差异比较窗口新增“全部智能合并”操作，便于批量处理冲突字段。\n- 智能合并规则统一为：列表类属性合并去重，文本直接拼接，其余类型默认覆盖导入值。\n\n## 修复\n- 修复导入字段对比时本地“短评”提取错误的问题，不再误吞后续“简介”等 callout 内容。\n- 同步修正导出链路中的短评提取边界，保持导出与导入比较逻辑一致。"
+  },
+  {
+   "tag": "6.8.3",
+   "name": "v6.8.3",
+   "publishedAt": "2026-05-13T09:57:32Z",
+   "prerelease": false,
+   "notes": "## 新功能\n- 导出用户数据时改为单个备份文件，按条目的 category 在文件内分组保存。\n- 导入用户数据时同时支持新的单文件备份格式和旧版多文件备份格式。\n- 控制面板新增排序依据和排序方向，可按收藏时间、标题、状态、评分排序。\n\n## 改进\n- 导出时会从正文短评 callout 提取短评，并在导入时继续按正文短评进行对比和写回。\n- 导入字段差异比较窗口扩大显示区域，并增强条目分组与差异表格的可读性。\n\n## 修复\n- 解决短评导入时被误判为本地缺少 frontmatter 属性的问题。\n- 优化单文件备份相关文案与导入提示，明确新旧格式兼容关系。"
+  },
+  {
+   "tag": "6.8.2",
+   "name": "v6.8.2",
+   "publishedAt": "2026-05-13T08:28:21Z",
+   "prerelease": false,
+   "notes": "## 新功能\n- 控制面板增加按收藏时间、标题、状态、评分排序。\n- 控制面板样式回归为更接近 Obsidian 原生的布局与交互。\n\n## 改进\n- 排序条件与筛选状态会一并持久化。\n- 构建产物已同步更新。"
+  },
+  {
+   "tag": "6.8.1",
+   "name": "v6.8.1",
+   "publishedAt": "2026-05-13T06:35:57Z",
+   "prerelease": false,
+   "notes": "## 新功能\n- 导出与导入新增“用户信息 / 自定义属性 / 正文内容”分层开关，可按层选择备份或回导。\n- 新增按属性逐项审查导入模式，支持逐属性处理冲突、缺失字段和别名映射。\n\n## 改进\n- 旧版 legacy 导出兼容增强，评分明细拆分后归入自定义属性。\n- 自定义属性识别改为排除法，未知本地属性也能稳定参与导出导入。\n- 对多值字段和短评等内容的比较与合并规则进一步优化。\n\n## 修复\n- 修复缺失字段界面当前决策不够直观的问题。\n- 修复导出数据与导入功能不对称的问题，提升回导一致性。"
+  },
+  {
+   "tag": "6.8.0",
+   "name": "v6.8.0",
+   "publishedAt": "2026-05-10T18:26:40Z",
+   "prerelease": false,
+   "notes": "### 新增\n- 导入用户数据前弹出属性管理弹窗，可批量忽略或设置别名自定义属性\n- 导入时自动对比本地与导入数据的差异：本地为空 + 导入非空自动导入，有差异的属性展示对比列表供用户逐条选择保留本地/导入/跳过\n- 支持批量操作：全部保留本地 / 全部保留导入 / 全部跳过\n\n### 修复\n- 导入功能不再跳过全部条目：区分\"本地无文件\"与\"无差异\"，修复 `smart` 策略始终跳过已有值条目的问题"
+  },
+  {
+   "tag": "6.7.6",
+   "name": "v6.7.6",
+   "publishedAt": "2026-05-10T18:07:01Z",
+   "prerelease": false,
+   "notes": "### 修复\n- 多段短评覆盖本地时末尾重复：`findCommentBlock` 遇到无 `>` 前缀的空行时不再提前截断，而是向前看判断是否仍有 callout 内容"
+  },
+  {
+   "tag": "6.7.5",
+   "name": "v6.7.5",
+   "publishedAt": "2026-05-10T18:02:29Z",
+   "prerelease": false,
+   "notes": "### 修复\n- 多段短评同步到本地时只保留第一段：修复 `findCommentBlock` 在 callout 内遇到无 `>` 前缀的空行时提前截断，以及 `normalizeComment` 和模板渲染未将 Bangumi 单换行段落分隔转为 Markdown 双换行"
+  },
+  {
+   "tag": "6.7.4",
+   "name": "v6.7.4",
+   "publishedAt": "2026-05-10T17:44:51Z",
+   "prerelease": false,
+   "notes": "### 修复\n- 从云端同步单集状态到本地时增加 episode 字段空值检查，防止 API 返回畸形数据时崩溃\n- 同步本地单集状态到云端全部失败时正确抛出错误，不再静默成功"
+  },
+  {
+   "tag": "6.7.3",
+   "name": "v6.7.3",
+   "publishedAt": "2026-05-10T17:33:21Z",
+   "prerelease": false,
+   "notes": "### 修复\n- \"对比状态\"单个条目获取章节状态失败时不再中断整个对比流程，改为跳过该条目继续处理\n- 云端章节状态获取增加空值保护，防止 API 返回畸形数据时崩溃"
+  },
+  {
+   "tag": "6.7.2",
+   "name": "v6.7.2",
+   "publishedAt": "2026-05-10T15:55:12Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- 数据保护/导出/导入时 Real 类型的国家、语言、每集长、电视台、主演、编剧字段不再被误判为自定义属性\n\n## 改进\n\n- 并发同步错误信息包含条目 ID，便于排查"
+  },
+  {
+   "tag": "6.7.1",
+   "name": "v6.7.1",
+   "publishedAt": "2026-05-10T13:37:11Z",
+   "prerelease": false,
+   "notes": "## 改进\n\n- 内置作者模板 `作品大类` 属性从硬编码改为 `{{typeLabel}}` 变量，保持与代码逻辑一致"
+  },
+  {
+   "tag": "6.7.0",
+   "name": "v6.7.0",
+   "publishedAt": "2026-05-10T10:00:54Z",
+   "prerelease": false,
+   "notes": "## 新功能\n\n- Real 类型（电影/日剧/欧美剧/华语剧/电视剧/演出/综艺）内置模板重设计，支持导演、编剧、主演、国家、语言、每集长、电视台、IMDb 等字段解析\n- Real 类型支持章节获取与显示\n\n## 改进\n\n- 从 infobox 提取别名（支持字符串和数组格式）\n- 模板渲染统一 YAML 转义，修复特殊字符（引号、反斜杠、换行）导致 frontmatter 损坏\n- 官网字段多个链接只取第一个，避免多行 YAML 问题\n- `name_cn_with_type` 加入自动填充变量列表\n\n## 修复\n\n- 控制面板全选复选框再次点击可正确取消全选\n- Real 作者自用模板未被使用的配置问题"
+  },
+  {
+   "tag": "6.6.0",
+   "name": "v6.6.0",
+   "publishedAt": "2026-05-10T07:14:45Z",
+   "prerelease": false,
+   "notes": "## 新功能\n\n- 书籍大类新增 画集/绘本/公式书/写真 细分类别\n- 三次元大类新增 日剧/欧美剧/华语剧/电视剧/电影/演出/综艺/其他 细分类别\n\n## 改进\n\n- 模板选择改为按 category 查找，每个 category 可独立配置模板\n- `{{type}}` 统一为大类（book/anime/music/game/real）\n- `name_cn_with_type` 使用 category 作为后缀\n- CustomTemplates 改为 category 键值对结构\n\n## 修复\n\n- 修复三次元作者自用模板未生效的问题\n- 修复三次元\"其他\"分类使用了动画模板的问题\n- 修复无 platform 的三次元条目未匹配自定义模板的问题"
+  },
+  {
+   "tag": "6.5.4",
+   "name": "v6.5.4",
+   "publishedAt": "2026-05-09T19:46:30Z",
+   "prerelease": false,
+   "notes": "### 新增\n- 新增 `{{platform}}` 模板变量，可直接使用 Bangumi API 的平台/具体类型字段（如\"公式书\"、\"TV\"、\"电影\"），适用于模板内容和路径模板\n\n### 修复\n- 修复已同步条目再次同步时\"具体类型\"等 API 衍生属性不更新的问题"
+  },
+  {
+   "tag": "6.5.2",
+   "name": "v6.5.2",
+   "publishedAt": "2026-05-09T19:16:10Z",
+   "prerelease": false,
+   "notes": "## 修复\n- 画集类型的\"具体类型\"改为优先使用 `platform` 字段（如\"公式书\"），回退到 infobox `类型` 字段\n- 确保所有调用 `parseAlbumInfo` 的路径都传递 `platform` 参数"
+  },
+  {
+   "tag": "6.5.1",
+   "name": "v6.5.1",
+   "publishedAt": "2026-05-09T18:04:40Z",
+   "prerelease": false,
+   "notes": "## 修复\n- 三次元条目的\"具体类型\"（如电视剧/电影/纪录片）改为从 `platform` 字段获取，修复了之前错误显示为类型标签（如\"剧情、喜剧、爱情\"）的问题\n\n## 新增\n- 三次元类型新增作者自用模板，包含剧情/演技/制作评分、精彩片段、存储、资源属性、相关等自定义属性\n- 三次元模板新增集数展示、记录、感想部分，与动画模板对齐"
+  },
+  {
+   "tag": "6.5.0",
+   "name": "v6.5.0",
+   "publishedAt": "2026-05-09T17:43:35Z",
+   "prerelease": false,
+   "notes": "## 新增功能\n- 允许每个条目类型（动画/小说/漫画/画集/游戏/音乐/三次元）分别设置同步到本地的路径模板，留空则使用默认模板"
+  },
+  {
+   "tag": "6.4.0",
+   "name": "v6.4.0",
+   "publishedAt": "2026-05-09T13:43:09Z",
+   "prerelease": false,
+   "notes": "## 改进\n- 自定义属性填写弹窗布局紧凑化：字段改为水平排列（标签左、输入框右），固定 4 列网格，每个条目独立卡片分隔\n- 移动端自定义属性弹窗改为 2 列布局，触控区域保持 44px 高度"
+  },
+  {
+   "tag": "6.3.2",
+   "name": "v6.3.2",
+   "publishedAt": "2026-05-09T12:38:17Z",
+   "prerelease": false,
+   "notes": "## 改进\n- \"扫描并关联相关条目\"完成后弹窗展示更新详情，列出每个修改条目新增的关联链接"
+  },
+  {
+   "tag": "6.3.1",
+   "name": "v6.3.1",
+   "publishedAt": "2026-05-09T12:11:03Z",
+   "prerelease": false,
+   "notes": "## 修复\n- \"扫描并关联相关条目\"完成后弹窗显示异常，改为在 modal 中展示完整统计信息（检查 N 个条目，更新 N 个，跳过 N 个，失败 N 个）"
+  },
+  {
+   "tag": "6.3.0",
+   "name": "v6.3.0",
+   "publishedAt": "2026-05-09T11:55:30Z",
+   "prerelease": false,
+   "notes": "## 改进\n- \"扫描并关联相关条目\"使用并查集查找连通分量，确保同系列所有条目互相关联（如间谍过家家1/2/3全部互链，即使 Bangumi API 只返回直接关联）"
+  },
+  {
+   "tag": "6.2.4",
+   "name": "v6.2.4",
+   "publishedAt": "2026-05-09T11:29:18Z",
+   "prerelease": false,
+   "notes": "## 修复\n- \"扫描并关联相关条目\"和\"批量下载封面\"命令中 syncModal 可能为 null 导致崩溃"
+  },
+  {
+   "tag": "6.2.3",
+   "name": "v6.2.3",
+   "publishedAt": "2026-05-09T11:12:36Z",
+   "prerelease": false,
+   "notes": "## 改进\n- \"扫描并关联相关条目\"命令增加详细调试日志，便于排查扫描路径、条目匹配等问题"
+  },
+  {
+   "tag": "6.2.2",
+   "name": "v6.2.2",
+   "publishedAt": "2026-05-09T11:06:07Z",
+   "prerelease": false,
+   "notes": "## 修复\n- \"扫描并关联相关条目\"命令的扫描路径与控制面板不一致，导致部分本地条目未被扫描到"
+  },
+  {
+   "tag": "6.2.1",
+   "name": "v6.2.1",
+   "publishedAt": "2026-05-09T10:57:41Z",
+   "prerelease": false,
+   "notes": "## 新增\n- 命令\"扫描并关联相关条目\"：扫描所有本地已同步条目，为相关条目补充双向链接，支持进度显示和去重"
+  },
+  {
+   "tag": "6.2.0",
+   "name": "v6.2.0",
+   "publishedAt": "2026-05-09T09:57:25Z",
+   "prerelease": false,
+   "notes": "## 修复\n- 批量同步时同批次相关条目（如同一系列的两季）无法互相检测到对方，现在会在批量同步完成后补充双向链接\n\n## 改进\n- 内置模板 frontmatter 中的\"相关\"属性改为常驻显示，即使为空也会出现在属性中"
+  },
+  {
+   "tag": "6.1.0",
+   "name": "v6.1.0",
+   "publishedAt": "2026-05-09T08:35:43Z",
+   "prerelease": false,
+   "notes": "## 修复\n- 条件渲染块（`{{#if}}`）内的模板变量（如 `{{staff}}`）不再残留为原始文本\n- 简介中包含 `---` 等分隔线符号时不再打断 callout 块格式\n\n## 改进\n- 批量同步超过 10 条时跳过自定义属性弹窗，直接使用模板默认值，提升大批量同步效率"
+  },
+  {
+   "tag": "6.0.9",
+   "name": "v6.0.9",
+   "publishedAt": "2026-05-09T07:06:57Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- 修复动画条目\"动画公司\"属性几乎无法获取的问题，当 infobox 中没有 `动画制作` 字段时，现在会从关联人物数据中提取 `relation === \"动画制作\"` 的公司名称作为回退"
+  },
+  {
+   "tag": "6.0.8",
+   "name": "v6.0.8",
+   "publishedAt": "2026-05-09T06:10:39Z",
+   "prerelease": false,
+   "notes": "## 改进\n\n- 帮助链接区域改用原生按钮，去除 Setting 组件包裹，按钮现在填满卡片宽度"
+  },
+  {
+   "tag": "6.0.7",
+   "name": "v6.0.7",
+   "publishedAt": "2026-05-09T06:05:28Z",
+   "prerelease": false,
+   "notes": "## 改进\n\n- 修复帮助链接按钮未填满卡片宽度的问题，通过更精确的选择器覆盖 Obsidian 默认样式"
+  },
+  {
+   "tag": "6.0.6",
+   "name": "v6.0.6",
+   "publishedAt": "2026-05-09T06:01:07Z",
+   "prerelease": false,
+   "notes": "## 改进\n\n- 优化通用设置页帮助链接区域样式，按钮填满卡片宽度，移动端堆叠显示"
+  },
+  {
+   "tag": "6.0.5",
+   "name": "v6.0.5",
+   "publishedAt": "2026-05-09T05:54:46Z",
+   "prerelease": false,
+   "notes": "## 改进\n\n- 精简通用设置页帮助链接区域，去掉重复标题，只保留按钮"
+  },
+  {
+   "tag": "6.0.4",
+   "name": "v6.0.4",
+   "publishedAt": "2026-05-09T05:42:56Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- 修复自定义属性弹窗中模板变量（如 `{{rating_music}}`）显示为原始文本的问题，现在有回退值时显示回退值，无回退值时显示为空"
+  },
+  {
+   "tag": "6.0.3",
+   "name": "v6.0.3",
+   "publishedAt": "2026-05-09T05:32:22Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- 修复控制面板导入时自定义属性弹窗无字段仍弹出的问题，无自定义属性时自动跳过\n- 修复条目中文名为空时生成空文件名路径（如 `ACGN/novel/小说/.md`）导致 \"File already exists\" 报错，现在依次回退到原名和条目 ID"
+  },
+  {
+   "tag": "6.0.2",
+   "name": "v6.0.2",
+   "publishedAt": "2026-05-08T18:03:42Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- 自定义属性弹窗在同步预览后始终出现，不再依赖模板预检（无自定义属性时可点\"跳过\"）\n- CRLF 换行的模板文件 frontmatter 属性提取兼容\n- 图片文件名中特殊 Unicode 字符不再被误识别为路径分隔符\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "6.0.1",
+   "name": "v6.0.1",
+   "publishedAt": "2026-05-08T17:08:42Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- 同步预览流程网络波动时弹窗不出现：SyncModal 保持打开并显示\"Preparing preview...\"直到预览弹窗就绪\n- 预览流程增加 try-catch，异常不再静默消失\n- 新增统一的 `cleanupSyncState()` 清理方法，消除多处重复的资源清理代码\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "6.0.0",
+   "name": "v6.0.0",
+   "publishedAt": "2026-05-08T16:36:45Z",
+   "prerelease": false,
+   "notes": "## 新功能\n\n- 设置面板改为分页布局（通用 / 路径 / 模板 / 同步 / 高级 / 字段），提升浏览效率\n- 新增「字段」标签页，按类别展示所有可用模板变量及示例\n- 同步流程的自定义属性请求增加 15s 超时保护，网络波动时不阻塞后续弹窗\n\n## 修复\n\n- 云端多段短评写入 YAML frontmatter 时自动转义换行（`\\n` → `\\n`），避免属性显示异常\n- 新增 `{{my_comment_raw}}` 变量供正文 callout 使用，保留原始多行格式\n- `my_comment_raw` 加入自动填充变量集合，确保模板属性分类正确\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "5.10.1",
+   "name": "v5.10.1",
+   "publishedAt": "2026-05-08T14:56:25Z",
+   "prerelease": false,
+   "notes": "## 改进\n\n- 设置面板分页样式优化：去除容器背景和边框，改用 Obsidian 原生风格的底部指示线，整体更简洁、更贴近 Obsidian 原生 UI 风格\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "5.10.0",
+   "name": "v5.10.0",
+   "publishedAt": "2026-05-08T13:25:28Z",
+   "prerelease": false,
+   "notes": "## 新功能\n\n- 设置面板改为分页布局（通用 / 路径 / 模板 / 同步 / 高级），提升设置页面的可浏览性和组织性\n\n## 改进\n\n- 移动端标签页头支持横向滚动，适配窄屏幕\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "5.9.0",
+   "name": "v5.9.0",
+   "publishedAt": "2026-05-07T17:31:33Z",
+   "prerelease": false,
+   "notes": "## 改进\n\n- 全局样式全面采用 Obsidian 原生视觉风格，移除自定义主题（渐变、衬线字体、装饰阴影）\n- bangumi-info callout 改用 flex-wrap 响应式布局，替代硬编码宽屏断点，图片和表格按空间自动换列\n- 表格列宽按内容自适应（table-layout: auto），首列标签收缩不扩张\n\n## 修复\n\n- 桌面端控制面板外层多余纵向滚动条\n- popout 窗口兼容性：`window` → `activeWindow`（mobile.ts / timing.ts）\n- 批量编辑器移除按钮补充 `aria-label`\n\n## 代码质量\n\n- 通过 Obsidian ESLint 规范审查（零错误）\n- 无 `innerHTML`、无 `fetch()`、无 `as any`、无 lookbehind 正则"
+  },
+  {
+   "tag": "5.8.6",
+   "name": "v5.8.6",
+   "publishedAt": "2026-05-07T06:24:56Z",
+   "prerelease": false,
+   "notes": "## 改进\n\n- 移除自定义主题样式（渐变、衬线字体、装饰性阴影），全面采用 Obsidian 原生视觉风格\n- 深色模式自动适配，无需额外适配代码\n- 减少视觉干扰，保持高信息密度\n- 按钮、输入框、表格等控件样式与 Obsidian 核心 UI 一致\n- 保留全部布局、响应式和无障碍功能"
+  },
+  {
+   "tag": "5.8.5",
+   "name": "v5.8.5",
+   "publishedAt": "2026-05-06T07:37:27Z",
+   "prerelease": false,
+   "notes": "## 修复\n- 修复 callout 内表格因 table-layout: auto 导致宽度溢出产生滚动条\n- 修复宽屏布局 flex 子项 min-height: auto 阻止缩小，导致 callout 固定高度时内容溢出\n\n## 改进\n- 补充 release targetCommitish 发布规范文档\n- 新增 AGENTS.md 发布流程检查项"
+  },
+  {
+   "tag": "5.8.3",
+   "name": "v5.8.3",
+   "publishedAt": "2026-05-06T05:31:34Z",
+   "prerelease": false,
+   "notes": "## v5.8.3\n\n### 改进\n- 全局 UI 主题大统一：将“添加收藏”弹窗、标签、状态角标等所有遗留组件统一为纸张感暖色主题及 12px/999px 圆角。\n- 搜索界面画龙点睛：移动端“添加”按钮改为自适应宽度并右对齐，增强了 Sticky 顶栏的遮挡质感与清晰度。\n- 优化移动端卡片间距与对齐逻辑，视觉体验更加精致。"
+  },
+  {
+   "tag": "5.8.2",
+   "name": "v5.8.2",
+   "publishedAt": "2026-05-06T04:53:49Z",
+   "prerelease": false,
+   "notes": "## v5.8.2\n\n### 改进\n- 深度优化搜索界面审美：统一搜索框、选择器与按钮的圆角及色调，强制继承“纸张感”暖色主题，消除视觉补丁感。\n- 精修搜索结果卡片：优化标题层级显示（中文加粗，原名缩小），使列表视觉更加轻盈、信息重心更明确。\n- 对齐控件规格：修复移动端搜索栏控件高度不一致的问题，增强触控友好度。"
+  },
+  {
+   "tag": "5.8.1",
+   "name": "v5.8.1",
+   "publishedAt": "2026-05-06T04:13:50Z",
+   "prerelease": false,
+   "notes": "## v5.8.1\n\n### 改进\n- 深度优化桌面端 UI 审美：通过统一背景色调与边框风格，消除了面板“分层感”和“套娃”视觉。\n- 修复桌面端 double scrollbars 问题：锁定弹窗外层溢出，仅允许内容区域（列表/表格）滚动。\n- 优化弹窗呼吸感：调整桌面端内边距，使布局更加美观、一体化。"
+  },
+  {
+   "tag": "5.8.0",
+   "name": "v5.8.0",
+   "publishedAt": "2026-05-06T03:17:20Z",
+   "prerelease": false,
+   "notes": "## v5.8.0\n\n### 改进\n- 深度优化移动端搜索界面：搜索输入框与搜索、清空按钮实现单行并排显示，类型与排序选择器位于第二行并排显示，布局严格参考 `preview-v2.html`。"
+  },
+  {
+   "tag": "5.7.9",
+   "name": "v5.7.9",
+   "publishedAt": "2026-05-06T03:16:51Z",
+   "prerelease": false,
+   "notes": "## v5.7.9\n\n### 改进\n- 优化移动端控制面板底栏布局，状态文本与分页信息同列显示，翻页按钮跨行居中\n- 优化移动端搜索弹窗，类型和排序选择器支持同行显示\n- 清理冗余的移动端媒体查询样式"
+  },
+  {
+   "tag": "5.7.8",
+   "name": "v5.7.8",
+   "publishedAt": "2026-05-06T03:16:45Z",
+   "prerelease": false,
+   "notes": "## v5.7.8\n\n### 改进\n- 移除控制面板和搜索界面的双层边框嵌套，只保留单层面板\n- 桌面端底栏改为 flex 单行布局：翻页按钮与状态文本同行显示\n- 移动端底栏翻页按钮跨两行垂直居中，与中间文本总高度对齐\n- 无分页时状态文本居中显示"
+  },
+  {
+   "tag": "5.7.7",
+   "name": "v5.7.7",
+   "publishedAt": "2026-05-06T03:16:41Z",
+   "prerelease": false,
+   "notes": "## v5.7.7\n\n### 改进\n- 底栏 Grid 布局优化\n- 桌面端操作栏改为单排 flex-wrap\n- 搜索栏输入框与筛选控件统一在一行"
+  },
+  {
+   "tag": "5.7.6",
+   "name": "v5.7.6",
+   "publishedAt": "2026-05-06T03:16:36Z",
+   "prerelease": false,
+   "notes": "## v5.7.6\n\n### 改进\n- 移动端操作栏恢复两行四列 grid 布局\n- 底栏翻页与状态文本同行显示"
+  },
+  {
+   "tag": "5.7.5",
+   "name": "v5.7.5",
+   "publishedAt": "2026-05-06T03:16:32Z",
+   "prerelease": false,
+   "notes": "## v5.7.5\n\n### 改进\n- 移动端控制面板布局优化"
+  },
+  {
+   "tag": "5.7.4",
+   "name": "v5.7.4",
+   "publishedAt": "2026-05-06T03:16:29Z",
+   "prerelease": false,
+   "notes": "## v5.7.4\n\n### 改进\n- 筛选栏、操作栏、状态栏、分页布局重构"
+  },
+  {
+   "tag": "5.7.3",
+   "name": "v5.7.3",
+   "publishedAt": "2026-05-06T03:16:25Z",
+   "prerelease": false,
+   "notes": "## v5.7.3\n\n### 改进\n- 控制面板与搜索界面紧凑布局优化"
+  },
+  {
+   "tag": "5.7.2",
+   "name": "v5.7.2",
+   "publishedAt": "2026-05-06T03:16:20Z",
+   "prerelease": false,
+   "notes": "## v5.7.2\n\n### 改进\n- 移动端与插件样式优化"
+  },
+  {
+   "tag": "5.7.1",
+   "name": "v5.7.1",
+   "publishedAt": "2026-05-04T15:37:34Z",
+   "prerelease": false,
+   "notes": "## 新增功能\n- **同步数量\"全部\"选项**：同步选项弹窗和设置页的同步数量旁新增\"全部\"按钮，点击后不限制同步数量，一次同步所有条目"
+  },
+  {
+   "tag": "5.7.0",
+   "name": "v5.7.0",
+   "publishedAt": "2026-05-04T14:35:33Z",
+   "prerelease": false,
+   "notes": "## 新增功能\n- **API 重试机制**：请求遇到 429 或 5xx 错误时自动重试 3 次（指数退避 1s→2s→4s）\n- **错误详情展示**：同步完成后可折叠查看每个失败条目的具体错误信息\n- **同步并发数可配置**：设置页新增并发数滑块（1-5），控制同时处理的条目数量\n- **新增 11 个模板变量**：`from`（原作）、`musicMake`（音乐制作）、`audioDirector`（音响监督）、`artDirector`（美术监督）、`animeChief`（总作画监督）、`start`（开始日期）、`end`（结束日期）、`script`（剧本）、`art`（原画）、`producer`（制作人）、`price`（售价）\n\n## 改进\n- **并发同步统一**：控制面板同步和手动同步均已支持并发处理\n- **双向链接批量更新**：相关条目链接按目标文件分组，每个文件只读写一次\n- **路径查找索引**：扫描本地文件夹后构建 id→path 反转索引，路径解析从 O(N) 降至 O(1)\n- **分页动态间隔**：收藏列表获取前 5 页间隔 50ms，之后 100ms，支持取消信号\n- **路径模板渲染统一**：8 次独立替换合并为单次正则匹配\n- **清理幽灵变量**：移除 `voice1`~`voice9`（已被 `characterCV` 替代）"
+  },
+  {
+   "tag": "5.6.0",
+   "name": "v5.6.0",
+   "publishedAt": "2026-05-04T12:34:42Z",
+   "prerelease": false,
+   "notes": "## 新功能\n\n- **性能优化**：文件扫描优先使用 metadataCache，减少不必要的文件读取\n- **路径解析优化**：相关条目路径解析避免遍历所有文件\n- **模板渲染优化**：使用单次正则匹配，减少匹配次数\n- **并发同步**：批量同步支持并发处理，默认并发数为 3\n\n## 改进\n\n- **类型标签修复**：书籍类型现在显示具体分类（小说、漫画、画集），而非统一显示\"书籍\"\n- **其他类型优化**：音乐、游戏、三次元类型也优先使用细分类别\n- **代码质量**：符合 Obsidian 插件规范，通过 lint 和 build 检查"
+  },
+  {
+   "tag": "5.5.0",
+   "name": "v5.5.0",
+   "publishedAt": "2026-05-04T09:29:43Z",
+   "prerelease": false,
+   "notes": "## 新功能\n\n- 同步弹窗新增暂停/恢复、取消按钮\n- 取消同步后可回滚本次新建的文件（移到回收站而非永久删除）\n- 关闭弹窗后同步继续后台运行，状态栏显示实时进度\n\n## 改进\n\n- 合并三个重复的 `processCollection` 方法，减少约 220 行重复代码\n- 提取 `prepareSyncData()` 共享逻辑\n- 修复 `syncManager` 中的硬编码中文字符串，统一走 i18n"
+  },
+  {
+   "tag": "5.4.0",
+   "name": "v5.4.0",
+   "publishedAt": "2026-05-02T15:17:45Z",
+   "prerelease": false,
+   "notes": "## 新增功能\n\n- **批量下载封面图片**：新增命令\"批量下载封面图片\"，一键扫描所有本地条目，将 `封面` 属性中的网络链接下载到本地封面路径，并替换 frontmatter 和正文中的链接为本地路径"
+  },
+  {
+   "tag": "5.3.5",
+   "name": "v5.3.5",
+   "publishedAt": "2026-05-02T14:44:39Z",
+   "prerelease": false,
+   "notes": "## 改进\n\n- **国际化完善**：修复集数右键菜单、条目笔记管理、控制面板、同步管理器、主入口等 6 个模块中 20+ 处硬编码中文，统一走 i18n 翻译\n- **项目文档更新**：CLAUDE.md 项目结构补充 `src/note/`、`src/utils/`、`common/utils/` 等目录"
+  },
+  {
+   "tag": "5.2.1",
+   "name": "v5.2.1",
+   "publishedAt": "2026-04-29T11:19:23Z",
+   "prerelease": false,
+   "notes": "## 改进\n- 自定义属性填写窗口改为更宽的布局，并加强选择器优先级，避免被 Obsidian 默认 modal 样式覆盖\n- 短字段在窗口中会以更紧凑的网格方式排列，减少单个条目填写时的纵向占用\n\n## 修复\n- 修复控制面板同步到本地前，单个条目详情请求失败会导致整批同步中断的问题\n- 修复几处 lint / TypeScript 规范问题，确保当前代码可通过 npm run lint 与 npm run build"
+  },
+  {
+   "tag": "5.1.0",
+   "name": "5.1.0",
+   "publishedAt": "2026-04-28T15:04:33Z",
+   "prerelease": false,
+   "notes": "## 新功能\n- 新增按需创建/追加共享条目笔记功能，可通过命令面板或控制面板按钮触发。\n- 新增共享笔记管理器，支持将相关条目归并到同一笔记文件，并为当前条目写回锚点笔记链接。\n\n## 改进\n- 共享笔记的 笔记ID 改为多行列表属性格式，更适合 Obsidian 属性气泡渲染和手动增删。\n- 共享笔记 ID 汇聚逻辑改为基于本地 相关 属性链接图递归收集，不再依赖逐条网络探测，创建速度更快。\n- 共享笔记检索逻辑改为扫描本地笔记的 笔记ID 属性值，追加时更容易命中已存在的共享笔记。\n- 笔记路径模板与共享笔记模板迁移逻辑已补齐，旧设置会自动升级到新的 笔记ID 格式。\n\n## 修复\n- 修复共享笔记仍可能写出旧 id 字段的问题。\n- 修复相关条目双向链接和 相关 属性在部分已同步条目上补全不稳定的问题。\n- 修复创建共享笔记时控制台刷出大量 /collections/... 404 噪音的问题。"
+  },
+  {
+   "tag": "4.9.2",
+   "name": "4.9.2",
+   "publishedAt": "2026-04-28T13:03:47Z",
+   "prerelease": false,
+   "notes": "## 改进\n- 统一本地模板、控制面板、搜索弹窗和状态同步弹窗的收藏状态文案，按条目类型自动区分看 / 读 / 玩 / 听。\n- 统一五种收藏状态的显示风格，全部使用“文字 + 图标”的一致格式，避免不同界面风格不一致。\n\n## 修复\n- 修复本地 frontmatter 状态在写回带符号文案后，双向同步解析可能失配的问题。\n- 修复状态同步与搜索结果中部分状态文案和本地笔记显示不一致的问题。"
+  },
+  {
+   "tag": "4.9.1",
+   "name": "4.9.1",
+   "publishedAt": "2026-04-28T12:38:51Z",
+   "prerelease": false,
+   "notes": "- 修复 Bangumi 收藏更新接口在返回 `2xx + 空响应体` 时被误判为失败的问题，搜索并添加已收藏条目时不再出现假报错。\n- 修复用户数据导出时 `记录` 和 `感想` 多段正文只导出首行的问题，现在会完整导出整段内容。\n- 调整用户数据导出筛选逻辑，改为基于“全部本地 frontmatter 属性减去 Bangumi 可重建字段”的负面过滤，兼容自定义模板里的自定义属性。\n- 收敛 frontmatter 解析、定时器辅助和同步/导出路径中的重复实现，降低后续维护成本。"
+  },
+  {
+   "tag": "4.9.0",
+   "name": "v4.9.0",
+   "publishedAt": "2026-04-28T11:05:28Z",
+   "prerelease": false,
+   "notes": "## 新功能\n\n- **设置界面帮助链接**：在设置面板添加帮助文档区块\n  - 模板设计指南（本地文件）\n  - GitHub 仓库链接\n  - 获取 Access Token 链接\n- **新命令**：检查并同步状态\n  - 打开控制面板后自动触发状态同步\n\n## 改进\n\n- 增强用户引导，方便查阅文档\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "4.8.0",
+   "name": "v4.8.0",
+   "publishedAt": "2026-04-28T10:25:05Z",
+   "prerelease": false,
+   "notes": "## 新功能\n\n- **单集评论管理**: 新增 episode 模块，支持单集吐槽评论\n- **右键菜单**: 在单集框上右键可添加评论、标记观看状态\n- **单集状态同步**: 支持云端同步单集观看进度\n\n## 改进\n\n- 增量同步冲突处理优化\n- 状态同步面板 UI 改进\n- 新增状态同步踩坑文档 (docs/STATUS_SYNC_PITFALLS.md)\n- ESLint 配置更新以符合 Obsidian 插件标准\n\n## 修复\n\n- 多项 bug 修复和代码清理\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "4.7.3",
+   "name": "v4.7.3",
+   "publishedAt": "2026-04-28T05:25:34Z",
+   "prerelease": false,
+   "notes": "## 代码清理与功能增强版本\n\n### 新增功能\n- **导出模板**：一键将当前所有模板保存到指定文件夹\n\n### 改进\n- 打开本地文件时自动关闭控制面板\n- 删除约 1100 行冗余代码，代码更精简\n\n### 删除的冗余代码\n- 未使用的 V3 版本别名\n- 未使用的函数和类型\n- 未使用的弹窗文件（功能已被 statusSyncModal 整合）\n\n### 技术改进\n- 合并 `src/file/fileManager.ts` 到 `common/file/fileManager.ts`\n- 使用推荐的 `vault.process` API\n\n**完整更新日志**: https://github.com/threeyang3/bangumi-sync/compare/4.7.2...4.7.3"
+  },
+  {
+   "tag": "4.7.2",
+   "name": "v4.7.2",
+   "publishedAt": "2026-04-28T03:46:03Z",
+   "prerelease": false,
+   "notes": "## v4.7.2 ESLint 问题修复版本\n\n### 修复内容\n- 修复模板字符串中 unknown 类型错误（5 处）\n- 移除无 await 的 async 方法（handleAddComplete）\n- 移除未使用的导入和变量（t, typeLabel, sortLabel, error）\n- 更新 tsconfig.json lib 为 ES2017（支持 Object.entries）\n- 移除已弃用的 baseUrl 配置\n\n### 技术细节\n- `catch (error)` 改为 `catch (error: unknown)` 并使用 `error instanceof Error` 检查\n- 移除 `async` 关键字从不需要 await 的方法\n- 清理未使用的导入和变量声明"
+  },
+  {
+   "tag": "4.7.1",
+   "name": "v4.7.1",
+   "publishedAt": "2026-04-27T17:17:33Z",
+   "prerelease": false,
+   "notes": "代码质量优化版本\n\n- 修复 UI 文本国际化问题：批量编辑器、短评同步、标签同步弹窗\n- 修复状态同步弹窗中硬编码的中文收藏状态文本\n- 迁移 vault.modify 到 vault.process（共 11 处）\n- 启用 TypeScript 严格模式（strict: true）\n- 修复 strictPropertyInitialization 和 strictFunctionTypes 错误"
+  },
+  {
+   "tag": "4.7.0",
+   "name": "v4.7.0",
+   "publishedAt": "2026-04-27T16:05:24Z",
+   "prerelease": false,
+   "notes": "## 新功能\n\n### 搜索条目\n\n- 新增「搜索条目」命令，可通过命令面板或控制面板按钮打开搜索弹窗\n- 支持关键词搜索 Bangumi 条目\n- 支持按类型筛选（动画、游戏、书籍、音乐、三次元）\n- 支持多种排序方式（匹配度、热度、排名、评分）\n- 分页加载搜索结果\n\n### 状态显示\n\n- 显示条目的本地同步状态（已同步/未同步）\n- 显示条目的云端收藏状态（想看/在看/看过/搁置/抛弃/未收藏）\n- 已收藏条目显示「编辑」按钮，未收藏显示「添加」按钮\n\n### 添加/编辑收藏\n\n- 支持设置收藏状态、评分、标签、短评\n- 支持填写评分明细（音乐、人设、剧情、美术等）\n- 支持选择是否同步到云端、是否创建本地文件\n- 编辑已收藏条目时自动填充现有数据\n\n## 修复\n\n- 修复添加新条目到收藏时返回 404 错误的问题\n- 修复通过搜索添加条目时集数信息缺失的问题\n- 修复搜索弹窗宽度不足的问题\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "4.6.5",
+   "name": "v4.6.5",
+   "publishedAt": "2026-04-27T13:03:08Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n### 修复\n- 修复 `safeStringify` 函数中对象字符串化问题\n- 简化逻辑：所有非基本类型统一使用 `JSON.stringify`\n- 避免 `[object Object]` 问题\n\n## 安装方式\n\n下载 `main.js`、`manifest.json`、`styles.css` 三个文件，放入 Obsidian 库的 `.obsidian/plugins/bangumi-sync/` 目录即可。"
+  },
+  {
+   "tag": "4.6.4",
+   "name": "v4.6.4",
+   "publishedAt": "2026-04-27T11:29:55Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n### 新功能\n- 新增状态同步弹窗（统一同步评分、短评、标签、状态）\n- 新增 `{{name_cn_with_type}}` 路径模板变量，生成带类型后缀的文件名（如 `金牌得主(动画)`）\n\n### 修复\n- 修复动画类型获取问题：使用 `platform` 字段获取具体类型（TV、OVA、剧场版、WEB）\n- 修复 popout 窗口兼容性问题：\n  - `setTimeout` 改为 `activeWindow.setTimeout`\n  - `document.createElement` 改为 `activeDocument.createElement`\n  - `window.clearInterval` 改为 `activeWindow.clearInterval`\n- 路径模板自动迁移：将 `{{name_cn}}` 替换为 `{{name_cn_with_type}}`\n\n## 安装方式\n\n下载 `main.js`、`manifest.json`、`styles.css` 三个文件，放入 Obsidian 库的 `.obsidian/plugins/bangumi-sync/` 目录即可。"
+  },
+  {
+   "tag": "4.6.3",
+   "name": "v4.6.3",
+   "publishedAt": "2026-04-27T05:57:23Z",
+   "prerelease": false,
+   "notes": "## Summary\n\n- Fix object stringification issues to avoid `[object Object]` errors\n\n## Changes\n\n### Bug Fixes\n\n- Add `safeStringify` helper function to safely convert any value to string\n- Replace inline type checks with `safeStringify` for consistency\n- Fix ESLint warnings about potential `[object Object]` stringification\n\n## Test plan\n\n- [x] Build succeeds without TypeScript errors\n- [x] No ESLint warnings for object stringification\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "4.6.2",
+   "name": "v4.6.2",
+   "publishedAt": "2026-04-27T05:08:10Z",
+   "prerelease": false,
+   "notes": "## Summary\n\n- Add `{{name_cn_with_type}}` path template variable for unique file names with type suffix\n- Fix Obsidian plugin review issues\n\n## Changes\n\n### New Features\n\n- **Path template variable**: `{{name_cn_with_type}}` generates file names with type suffix (e.g., `金牌得主(动画)`, `金牌得主(漫画)`)\n- **Default path template**: Updated to `ACGN/{{type}}/{{name_cn_with_type}}.md`\n- **Related links**: Display name now uses file name with type suffix\n\n### Bug Fixes\n\n- Fix enum type comparison issue\n- Fix object stringification issue (avoid `[object Object]`)\n- Fix async method without await expression\n- Remove unused variables and imports\n\n## Test plan\n\n- [x] Build succeeds without TypeScript errors\n- [x] Path template preview shows correct format\n- [x] Related links use correct display names\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "4.6.1",
+   "name": "v4.6.1",
+   "publishedAt": "2026-04-26T16:30:22Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### User Data Protection\n- **Force sync data protection**: User-custom data (rating details, custom properties, records, thoughts) is now preserved during force sync\n- **User data export**: Export local user data to JSON files, one file per subject type (anime/novel/comic/game/music/real)\n- **User data import**: Import user data from backup files with missing field handling\n\n### Bug Fixes\n- **Critical fix**: Fixed body content loss when updating related links (the `updateRelated`, `updateTags`, `removeTags` methods now correctly preserve content after frontmatter)\n- Fixed YAML parsing error when \"相关\" field is empty (using conditional rendering in templates)\n- Fixed popout window compatibility (using `activeWindow` for timers)\n- Added CSS `:focus-visible` styles for better keyboard navigation\n\n### New Commands\n- `Export user data` - Export local user-custom data\n- `Import user data` - Import user data from backup files\n\n### Settings\n- Added \"Data protection\" settings section with toggles for:\n  - Preserve rating details\n  - Preserve custom properties\n  - Preserve records\n  - Preserve thoughts\n\n## Full Changelog\nhttps://github.com/threeyang3/bangumi-sync/compare/4.5.3...4.6.1"
+  },
+  {
+   "tag": "4.5.3",
+   "name": "v4.5.3",
+   "publishedAt": "2026-04-23T12:57:57Z",
+   "prerelease": false,
+   "notes": "## 相关条目双向链接优化\n\n### 新功能\n- **同批次同步实时关联**：同步时实时更新已同步状态，同一批次同步的相关条目可正确关联\n- **双向链接**：同步条目时自动更新相关条目的链接属性\n- **链接格式优化**：相关链接用双引号包围，确保 YAML frontmatter 格式正确\n- **自动去重**：避免重复添加相同链接（如条目删除后重新同步）\n\n### 问题修复\n- 修复 UI 文本大小写问题，符合 Obsidian 插件规范\n\n## 安装方法\n\n1. 下载 `main.js`、`manifest.json` 和 `styles.css`\n2. 复制到 `你的Vault/.obsidian/plugins/bangumi-sync/` 目录\n3. 重启 Obsidian 或重新启用插件\n\n## 相关链接\n\n- [Bangumi API 文档](https://bangumi.github.io/api/)\n- [获取 Access Token](https://next.bgm.tv/demo/access-token)"
+  },
+  {
+   "tag": "4.5.2",
+   "name": "v4.5.2",
+   "publishedAt": "2026-04-23T10:53:30Z",
+   "prerelease": false,
+   "notes": "## 问题修复\n\n- 修复封面本地链接未正确传递的问题\n- 修复模板中\"相关\"字段未使用 `{{related}}` 变量的问题\n- 修复开启\"下载封面图片\"且选择\"本地链接\"时，封面仍显示网络链接的问题\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "4.5.1",
+   "name": "v4.5.1",
+   "publishedAt": "2026-04-23T10:23:27Z",
+   "prerelease": false,
+   "notes": "## 更新概要\n\n- 新增相关条目自动关联功能\n- 修复 UI 文本大小写问题，符合 Obsidian 插件规范\n\n## 新功能\n\n### 相关条目自动关联\n- 新增设置项：自动关联相关条目（默认启用）\n- 同步条目时，自动获取相关条目（前传、续集、衍生、改编等）\n- 已同步的相关条目自动添加双向链接\n- 新增模板变量：`{{related}}`（YAML 数组格式）\n\n## 问题修复\n\n- 修复 UI 文本大小写问题（如 \"Access Token\" → \"Access token\"）\n- 修复控制面板标题大小写\n- 移除未使用的导入\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "4.5.0",
+   "name": "v4.5.0",
+   "publishedAt": "2026-04-23T06:21:34Z",
+   "prerelease": false,
+   "notes": "多语言支持：插件 UI 现支持中英文双语，自动跟随 Obsidian 语言设置。"
+  },
+  {
+   "tag": "4.4.2",
+   "name": "v4.4.2",
+   "publishedAt": "2026-04-23T05:23:01Z",
+   "prerelease": false,
+   "notes": "## v4.4.2 Plugin Review Fixes\n\n### Fixes\n\n- **Object stringification**: Fixed potential `[object Object]` issue in infobox parser\n- **Sentence case**: All UI text now uses English sentence case (Obsidian requirement)\n- **Type assertions**: Removed unnecessary type assertions\n- **Async method**: Removed `async` from method with no `await`\n- **Unused imports**: Cleaned up unused imports\n- **Settings heading**: Removed plugin name from settings heading\n\n### Upgrade Notes\n\nThis version changes all UI text to English to comply with Obsidian community plugin guidelines. No functional changes."
+  },
+  {
+   "tag": "4.4.1",
+   "name": "v4.4.1",
+   "publishedAt": "2026-04-23T04:43:56Z",
+   "prerelease": false,
+   "notes": "## v4.4.1 代码质量修复版本\n\n### 修复内容\n\n- **Promise 处理**：修复事件监听器中的 async 调用未处理的问题\n- **类型安全**：移除不必要的 `as any` 类型断言\n- **代码规范**：新增代码规范参考文档\n\n### 详细变更\n\n- `src/panel/controlPanel.ts`: 6 个 async 方法调用添加 `void` 操作符\n- `src/panel/commentSyncModal.ts`: `executeSync()` 添加 `void`\n- `src/panel/tagSyncModal.ts`: `executeSync()` 添加 `void`\n- `src/panel/batchEditorModal.ts`: 移除不必要的 `as any` 断言\n- `docs/CODE_STANDARDS.md`: 新增 Obsidian 插件代码规范参考文档\n\n### 升级说明\n\n此版本为代码质量修复，无功能变更，可直接升级。"
+  },
+  {
+   "tag": "4.4.0",
+   "name": "v4.4.0",
+   "publishedAt": "2026-04-22T16:55:38Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n### 封面链接优化\n- 封面属性改为纯链接格式，不再包含 Markdown 图片语法\n- 新增\"封面链接类型\"设置，可选择网络链接或本地链接\n- 选择本地链接时，封面属性使用下载到本地的图片相对路径\n\n### 其他改进\n- 优化封面图片处理逻辑，支持按设置选择链接类型\n\n## 安装方法\n\n1. 下载 `main.js`、`manifest.json`、`styles.css`\n2. 复制到 `你的Vault/.obsidian/plugins/bangumi-sync/` 目录\n3. 重启 Obsidian\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "4.3.4",
+   "name": "v4.3.4 修复代码质量问题",
+   "publishedAt": "2026-04-22T13:44:19Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n本次版本修复了 ObsidianReviewBot 在 PR #12202 中提出的代码质量问题：\n\n### 修复的问题\n\n- **枚举类型比较问题**：使用 SubjectType 枚举代替数字字面量进行比较\n- **case 块词法声明**：用花括号包裹包含词法声明的 case 块\n- **Promise 处理**：为异步回调添加 void 操作符\n- **异步事件监听器**：使用 void IIFE 模式包装异步事件处理\n- **ConfirmModal**：更新以正确处理异步回调\n\n## 安装方式\n\n1. 下载 main.js、manifest.json、styles.css\n2. 放入 Obsidian 库的 .obsidian/plugins/bangumi-sync/ 目录\n3. 重启 Obsidian 并启用插件\n\n🤖 Generated with Claude Code"
+  },
+  {
+   "tag": "4.3.3",
+   "name": "v4.3.3 模板系统优化版本",
+   "publishedAt": "2026-04-22T11:36:36Z",
+   "prerelease": false,
+   "notes": "## 新增功能\n\n### 两套模板系统\n- **标准模板**：只含 Bangumi 数据，适合普通用户\n- **作者自用模板**：含自定义变量（评分明细、存储、版本等），适合资源管理\n- 模板设置支持选择：标准模板、作者自用模板、从文件选择、自定义内容\n\n### 响应式布局\n- bangumi-info callout 支持宽屏并排显示（图片在左，表格在右）\n- 窄屏时上下排列，保持良好的阅读体验\n\n### 笔记路径模板\n- 新增笔记路径模板设置\n- 支持自定义笔记链接路径，如 `ACGN/笔记/`\n- 生成格式：`[[ACGN/笔记/《进击的巨人》笔记|《进击的巨人》笔记]]`\n\n### 动画公司字段改进\n- 改进动画公司字段获取逻辑\n- 支持从 Copyright 字段提取动画公司信息\n- 提高动画公司数据的获取成功率\n\n## 更新文档\n- 更新模板设计指南，添加自定义变量说明\n- 更新 CLAUDE.md 和 README.md\n\n## 安装方式\n\n### 从社区插件市场安装（推荐）\n在 Obsidian 设置中进入\"社区插件\"，搜索 \"Bangumi Sync\" 并安装。\n\n### 手动安装\n下载 `main.js`、`manifest.json` 和 `styles.css`，复制到 `你的Vault/.obsidian/plugins/bangumi-sync/` 目录。"
+  },
+  {
+   "tag": "4.3.2",
+   "name": "v4.3.2 代码质量优化版本",
+   "publishedAt": "2026-04-22T09:12:41Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n### 代码质量优化\n- 移除默认快捷键，避免与用户设置冲突\n- 将 console.log 替换为 console.debug\n- 修复 Promise 未处理的问题\n- 使用 CSS 类代替内联样式\n- 使用 fileManager.trashFile 代替 vault.trash\n- 移除无 await 的 async 方法\n\n### 修复\n- 修复 Obsidian 插件提交检查发现的问题"
+  },
+  {
+   "tag": "4.3.1",
+   "name": "v4.3.1 模板细节优化版本",
+   "publishedAt": "2026-04-22T08:13:45Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n- 移除所有模板中的别名属性\n- 优化属性顺序：用户个人数据移到 Bangumi 评分和链接前面\n- 漫画模板移除冗余的连载状态属性\n- 小说、漫画、游戏、画集模板添加 ##记录、##感想 部分\n- 扩展动画公司字段备选名称，提高获取成功率"
+  },
+  {
+   "tag": "4.3.0",
+   "name": "v4.3.0 性能与体验优化版本",
+   "publishedAt": "2026-04-22T08:13:28Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n- 控制面板数据缓存 10 分钟，减少加载延迟\n- 新增默认属性值设置，批量同步时自动填充\n- README 添加 Dataview 插件依赖说明\n- 修复 API 返回 204 状态码时的 JSON 解析错误"
+  },
+  {
+   "tag": "v4.2.0",
+   "name": "v4.2.0 标签优化版本",
+   "publishedAt": "2026-04-21T05:00:03Z",
+   "prerelease": false,
+   "notes": "## 新功能\n\n- **标签格式优化**：标签改为 YAML 数组格式，兼容新版 Obsidian 标签识别\n- **标签双向同步**：在控制面板中对比本地与云端标签差异\n  - 保留本地版本\n  - 保留云端版本\n  - 合并本地和云端标签\n\n## 修复\n\n- 修复 API 返回 204 状态码时的 JSON 解析错误\n\n## 安装\n\n下载 `bangumi-sync-v4.2.0.zip` 解压后将文件复制到 `你的Vault/.obsidian/plugins/bangumi-sync/` 目录。\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "v4.1.0",
+   "name": "v4.1.0 用户体验增强版本",
+   "publishedAt": "2026-04-20T16:07:07Z",
+   "prerelease": false,
+   "notes": "## 新增功能\n\n- **模板设计指南**: 新增 docs/TEMPLATE_GUIDE.md 文档\n- **模板高级语法**: 支持条件渲染 {{#if}} 和默认值 {{var|default}}\n- **默认快捷键**: Ctrl+Shift+B（控制面板）、Ctrl+Shift+S（同步）、Ctrl+Shift+Q（快速同步）\n- **键盘导航**: 控制面板支持方向键、PageUp/PageDown、Enter、Escape\n- **冲突检测**: 同步时检测本地与云端数据冲突，提供解决选项\n- **图片管理**: 支持选择图片质量（小/中/大），可选更新已存在图片\n\n## 改进\n\n- **项目结构重构**: 删除多版本目录，统一为单一版本结构\n- **代码简化**: 移除 V3/V4 版本标识，统一日志前缀\n- **漫画模板**: 作画字段支持条件渲染，无作画时自动隐藏\n\n## 安装\n\n下载 bangumi-sync-v4.1.0.zip，解压到 .obsidian/plugins/bangumi-sync/ 目录。"
+  },
+  {
+   "tag": "v4.0.0",
+   "name": "v4.0.0 集数追踪版本",
+   "publishedAt": "2026-04-20T08:47:04Z",
+   "prerelease": false,
+   "notes": "## 新功能\n\n### V4 集数追踪\n- 动画：显示所有集数，以数字框形式展示\n- 小说：显示卷数信息\n- 漫画：显示话数信息\n- 观看状态同步：已看集数高亮显示\n- 悬浮提示：显示集数标题、放送日期、时长\n\n## 修复\n- 漫画模板选择问题：正确识别漫画类型并应用漫画模板\n- 小说字段解析：书系、册数、官网字段正确导入\n- 支持从版本信息中提取书系和册数\n- 支持链接数组格式的官网字段\n\n## 安装\n1. 下载 bangumi-sync-v4.0.0.zip\n2. 解压到 Obsidian 插件目录\n3. 重启 Obsidian 并启用插件"
+  },
+  {
+   "tag": "v3.3.0",
+   "name": "v3.3.0",
+   "publishedAt": "2026-04-19T16:23:28Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n- 修复动画元数据获取问题，支持多种备选字段名（导演/监督、动画制作/制作、音乐/音乐制作等）\n- 所有模板添加 `Bangumi链接` 属性\n- 短评保留换行符（放在正文 callout 中）\n- 动画模板新增\"精彩片段\"属性\n- 控制面板新增短评列\n- 新增短评双向同步功能\n\n## 安装\n\n下载 `bangumi-sync-v3.3.0.zip`，解压后将 `main.js`、`manifest.json`、`styles.css` 复制到 Obsidian 插件目录：\n```\n你的Vault/.obsidian/plugins/bangumi-sync-v3/\n```"
+  },
+  {
+   "tag": "v3.1.0",
+   "name": "v3.1.0",
+   "publishedAt": "2026-04-18T17:56:34Z",
+   "prerelease": false,
+   "notes": "## Bangumi Sync V3.1.0\n\n### 新增功能\n\n- **标签列显示**：控制面板表格中新增标签列，显示用户标签（最多3个）\n- **强制同步**：新增\"强制同步\"按钮，可覆盖已存在的本地文件\n- **删除本地文件**：新增\"删除选中\"功能，可删除已同步的本地文件（移动到回收站）\n\n### 改进\n\n- **面板尺寸优化**：控制面板宽度调整为 1440px\n- **syncByCollections 支持 overwrite 参数**\n\n### 安装方法\n\n1. 下载 \\`bangumi-sync-v3.1.0.zip\\` 并解压\n2. 将文件复制到 \\`你的Vault/.obsidian/plugins/bangumi-sync-v3/\\`\n3. 重启 Obsidian 并启用插件"
+  },
+  {
+   "tag": "v3.0.0",
+   "name": "V3.0.0 - Bangumi Sync V3",
+   "publishedAt": "2026-04-18T11:03:20Z",
+   "prerelease": false,
+   "notes": "## Bangumi Sync V3\n\n### 新特性\n- **控制面板**: 展示所有收藏条目，标记同步状态\n- **批量编辑**: 统一新增/修改/删除 frontmatter 属性\n- **撤销支持**: 批量编辑后可撤销\n- **打开文件**: 直接打开已同步的本地文件\n- **筛选持久化**: 记住上次的筛选条件\n\n### 安装\n1. 下载 bangumi-sync-v3.zip\n2. 解压到 .obsidian/plugins/bangumi-sync-v3/ 目录\n3. 在 Obsidian 设置中启用插件\n\n### 命令\n- 打开收藏管理面板 - 打开控制面板\n- 同步 Bangumi 收藏 (V3) - 打开同步选项弹窗\n- 快速同步 V3 - 使用默认设置同步"
+  },
+  {
+   "tag": "v2.0.0",
+   "name": "V2.0.0 - Bangumi Sync V2",
+   "publishedAt": "2026-04-18T06:33:39Z",
+   "prerelease": false,
+   "notes": "## Bangumi Sync V2\n\n### 新特性\n- **扫描本地文件夹检测已同步条目**（不依赖缓存）\n- **使用用户自己的标签**\n- **智能数量限制**\n- **手动同步预览**：导入前可预览并勾选条目\n- **评分明细输入**：手动同步时可填写评分明细\n\n### 安装\n1. 下载 bangumi-sync-v2.zip\n2. 解压到 .obsidian/plugins/bangumi-sync-v2/ 目录\n3. 在 Obsidian 设置中启用插件\n\n### 完整更新日志\n查看 [CLAUDE.md](https://github.com/threeyang3/bangumi-sync/blob/main/CLAUDE.md)"
+  },
+  {
+   "tag": "v1.0.0",
+   "name": "V1.0.0 - Bangumi Sync",
+   "publishedAt": "2026-04-18T06:26:10Z",
+   "prerelease": false,
+   "notes": "## Bangumi Sync V1\n\n### 功能\n- 从 Bangumi 同步收藏数据到 Obsidian\n- 支持动画、游戏、书籍、音乐、三次元等条目类型\n- 增量同步（基于缓存）\n- 自定义模板\n- 自动同步\n\n### 安装\n1. 下载 bangumi-sync-v1.zip\n2. 解压到 .obsidian/plugins/bangumi-sync/ 目录\n3. 在 Obsidian 设置中启用插件"
+  }
+ ]
+}

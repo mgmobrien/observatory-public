@@ -100,7 +100,7 @@
 	}
 </script>
 
-<div class="scatter pane chart-pane flex h-full min-h-[24rem] flex-col" style:--glow="#3b82f6">
+<div class="scatter flex h-full min-h-[24rem] flex-col">
 	<ChartKey class="mb-2" items={key} bind:hidden />
 	<div class="relative ml-9 flex-1 border-b border-foreground/40">
 		{#each lines as line (line)}
@@ -137,7 +137,7 @@
 						class:wide-name={wideNames.has(id)}
 						class:narrow-name={narrowNames.has(id)}
 						class:to-left={x > 60}
-						class="block h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-1 ring-card"
+						class="block h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-1 ring-ground"
 					>
 						<span
 							class="label pointer-events-none absolute top-1/2 max-w-[150px] -translate-y-1/2 truncate whitespace-nowrap text-xs font-semibold"

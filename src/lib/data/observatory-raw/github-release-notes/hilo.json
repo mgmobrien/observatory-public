@@ -1,0 +1,99 @@
+{
+ "repo": "opellen/Hilo",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1791614303000,
+ "releases": [
+  {
+   "tag": "0.1.12",
+   "name": "0.1.12 — Rounded style, image-in-highlight fix",
+   "publishedAt": "2026-10-10T06:38:23Z",
+   "prerelease": false,
+   "notes": "- **New:** Rounded highlight style. A rounded-rectangle fill that stays in one piece with inline formatting inside and on the active line (#9).\n- **Fix:** Highlights containing an inline image or other long embedded widget are now recognized in Live Preview, and the {color} token no longer shows (#10)."
+  },
+  {
+   "tag": "0.1.11",
+   "name": "0.1.11 — Show color token in Source mode",
+   "publishedAt": "2026-08-11T15:13:13Z",
+   "prerelease": false,
+   "notes": "Adds an option to keep the `{color}` token visible while editing in Source mode ([#5](https://github.com/opellen/Hilo/issues/5)).\n\n## What's new\n\n### 👁️ Show color token in Source mode (**Settings → Hilo**, off by default)\n\nBy default Hilo hides the `{color}` token everywhere and reveals it only when the cursor touches it. If you prefer Source mode to show the raw markdown as-is, turn on the new toggle:\n\n- **Source mode**: `=={yellow}text==` displays with the token visible at all times — what you see is exactly what's stored.\n- **Live Preview**: unchanged — the token stays hidden and reveals on cursor contact, regardless of the toggle.\n- **Reading view**: unchanged.\n\nThe toggle applies immediately to open notes, including when you switch between Live Preview and Source mode.\n\nRequested by @TepidKey in #5.\n\n## Compatibility\n\n- No breaking changes. Same `minAppVersion` (1.5.0). Default off — existing behavior is untouched unless you opt in.\n- Test suite: 163/163 pass.\n\n## Install\n\n**Marketplace**: Settings → Community plugins → Browse → search \"Hilo\".\n\n**Manual**: download `main.js`, `manifest.json`, and `styles.css` below and drop them into your vault's `.obsidian/plugins/hilo/` folder, then enable Hilo under Community plugins."
+  },
+  {
+   "tag": "0.1.10",
+   "name": "0.1.10 — Style switching fix for Obsidian 1.13",
+   "publishedAt": "2026-08-11T14:31:29Z",
+   "prerelease": false,
+   "notes": "Two community-driven fixes: style switching now applies immediately on Obsidian 1.13 (no restart needed), and the Lowlight underline is theme-aware with a grey-color bug fixed.\n\n## Fixes\n\n### 🪟 Style changes apply immediately again ([#8](https://github.com/opellen/Hilo/issues/8))\n\nObsidian 1.13 moved Settings from an in-window modal to its own popout window. Hilo applied the style body-class via `activeDocument`, which during a Settings interaction resolves to the Settings window — so the class landed there while the windows hosting your notes kept the old style until a restart.\n\nThe style class now goes to every note-hosting window (main + popouts), and newly opened popout windows pick up the current style on creation. Thanks @PostPollux for the report.\n\n### 🌗 Lowlight underline is now theme-aware ([#7](https://github.com/opellen/Hilo/pull/7), by @PostPollux)\n\n- **Grey colors no longer produce a red underline** — achromatic inputs now keep 0% saturation instead of defaulting to a red hue.\n- **Dark themes brighten the underline** (+15pp lightness) so it reads against dark backgrounds; light themes keep the previous darkening (−30pp).\n- The Lowlight underline is no longer affected by \"Auto improve readability\" — only the background is compensated; the underline derives from the raw palette color.\n\n## Compatibility\n\n- No breaking changes. Same `minAppVersion` (1.5.0).\n- Test suite: 161/161 pass (+4 regression tests for the multi-window style application).\n\n## Install\n\n**Marketplace**: Settings → Community plugins → Browse → search \"Hilo\".\n\n**Manual**: download `main.js`, `manifest.json`, and `styles.css` below and drop them into your vault's `.obsidian/plugins/hilo/` folder, then enable Hilo under Community plugins."
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9 — Auto improve readability",
+   "publishedAt": "2026-08-01T00:41:18Z",
+   "prerelease": false,
+   "notes": "Adds an \"Auto improve readability\" option (default on) that keeps highlight colors readable across light and dark themes, plus theme live-switch and a small popout-window compatibility fix. Existing installs migrate automatically.\n\n## What's new\n\n### 🌗 Auto improve readability (**Settings → Hilo**)\n\nNew toggle at the bottom of the Hilo settings tab. When on (the default), highlight backgrounds are compensated at render time so colors stay readable on both light and dark themes:\n\n- On dark themes, colors brighter than HSV Value 0.5 are darkened down to it.\n- On light themes, colors darker than HSV Value 0.5 are brightened up to it.\n- Hue and saturation are preserved. The stored palette hex values are never modified — compensation is render-time only.\n- Underlined style bypasses compensation so the thin band keeps its full brightness (it needs it to remain visible against the theme background).\n\nToggle off to render every color exactly as stored, in every style.\n\n### Theme live-switch\n\nHighlight colors now update immediately when you change Obsidian's theme (Settings → Appearance), no plugin reload required. This covers both the builtin theme-derived palette (which was already responsive via CSS vars) and the new readability compensation (which needs to recompute on theme change).\n\n### Popout-window compatibility\n\n`resolveBuiltinDisplayHex` and `getThemeMode` now read `activeDocument` instead of the main window's `document.body`, so popout windows resolve their swatches and theme mode against their own DOM.\n\n## Compatibility\n\n- No breaking changes for note content.\n- Same `minAppVersion` (1.5.0).\n- Auto-migration: existing `{palettes, activePalette, style}` saves gain `autoReadability: true` on load. Prefer the exact original colors? Toggle it off after upgrading.\n- Test suite: 153/153 pass (+10 new `compensateForReadability` tests).\n\n## Credits\n\nThanks to **[@PostPollux](https://github.com/PostPollux)** for the [#6](https://github.com/opellen/Hilo/pull/6) implementation covering HSV compensation, migration, theme-change hook, and comprehensive test coverage.\n\n## Install\n\n**Marketplace**: Settings → Community plugins → Browse → search \"Hilo\".\n\n**Manual**: download `main.js`, `manifest.json`, and `styles.css` below and drop them into your vault's `.obsidian/plugins/hilo/` folder, then enable Hilo under Community plugins."
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8 — Live-refresh fix + activeDocument compat",
+   "publishedAt": "2026-07-20T11:28:18Z",
+   "prerelease": false,
+   "notes": "Small quality-of-life patch — settings-tab color edits now paint into open notes immediately, and popout-window compatibility is tightened.\n\n## Fixes\n\n- **Live-refresh on settings save** — editing a color's hex in Settings → Hilo now repaints the color in every open note the moment the settings modal closes. Previously the change didn't render until the next cursor click / viewport shift, because the plugin was dispatching an empty transaction into an internal API (`iterateCodeMirrors`) that returns no markdown views on recent Obsidian builds. Fixed by dispatching a dedicated CodeMirror `StateEffect` into each open markdown editor via `iterateAllLeaves` (a public API).\n- **`resolveBuiltinDisplayHex` uses `activeDocument`** — the settings-tab preview swatch for locked builtin rows now reads its computed color from the currently focused document, so popout windows resolve against their own DOM instead of always falling back to the main window's `document.body`.\n\n## Compatibility\n\n- No breaking changes.\n- Same `minAppVersion` (1.5.0).\n- 143/143 tests pass.\n\n## Install\n\n**Marketplace**: Settings → Community plugins → Browse → search \"Hilo\".\n\n**Manual**: download `main.js`, `manifest.json`, and `styles.css` below and drop them into your vault's `.obsidian/plugins/hilo/` folder, then enable Hilo under Community plugins."
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7 — Builtin theme-derived color palette",
+   "publishedAt": "2026-07-20T09:24:29Z",
+   "prerelease": false,
+   "notes": "Builtin theme-derived color palette (from @PostPollux's [#4](https://github.com/opellen/Hilo/pull/4)) plus a couple of polish fixes. Existing installs migrate automatically.\n\n## What's new\n\n### 🎨 Color palette dropdown (**Settings → Hilo**)\n\nHilo now ships with two color catalogs, switchable via a new **Color palette** dropdown at the top of the settings tab.\n\n- **Builtin (Theme)** — 8 colors bound to Obsidian's theme CSS variables (`--color-red` through `--color-pink`). Switching your Obsidian theme updates highlight colors immediately, no reload. This is the default on fresh installs.\n- **Custom** — the previous 3-pastel starter (yellow / red / green), fully editable.\n\nBoth palettes coexist. A highlight written under one palette keeps rendering when you switch to another; on slug conflicts the active palette wins.\n\nYou can also add your own colors on top of the builtin 8 — the theme-owned rows stay locked, but any color you add is fully editable.\n\n### Fixes\n\n- **Unknown-slug fallback** — highlights whose slug isn't in the active catalog now fall back to Obsidian's native `==text==` yellow. Previously (as of 0.1.5) they rendered invisible when the Underlined-style neutralizer stripped their background but no color class was attached.\n- **Locked builtin rows** now show a visual disabled cue (`opacity: 0.55`, `cursor: not-allowed`) so it's clear at a glance which fields are theme-owned vs. user-editable.\n\n### Migration\n\nIf you're upgrading from 0.1.6 or earlier, your saved `{colors, style}` shape is upgraded automatically to the new `{palettes, activePalette, style}` shape. Your custom palette is preserved verbatim; the active palette becomes Builtin so you see the new default experience. Switch back to Custom at any time via the dropdown.\n\n## Compatibility\n\n- No breaking changes for note content — `==text==` and `=={slug}text==` unchanged.\n- Same `minAppVersion` (1.5.0).\n- 143/143 tests pass (up from 127 at 0.1.6; +16 new tests around palette shape, migration, and cross-palette rendering).\n\n## Credits\n\nThanks to **[@PostPollux](https://github.com/PostPollux)** for the substantial PR ([#4](https://github.com/opellen/Hilo/pull/4)) implementing the builtin palette, migration, and the unknown-slug bug fix.\n\n## Install\n\n**Marketplace**: Settings → Community plugins → Browse → search \"Hilo\".\n\n**Manual**: download `main.js`, `manifest.json`, and `styles.css` below and drop them into your vault's `.obsidian/plugins/hilo/` folder, then enable Hilo under Community plugins."
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6 — Per-style screenshots and CSS hygiene",
+   "publishedAt": "2026-07-14T06:37:15Z",
+   "prerelease": false,
+   "notes": "Documentation and internal-quality release — no user-visible behavior changes since [0.1.5](https://github.com/opellen/Hilo/releases/tag/0.1.5).\n\n## What's new\n\n### 📸 Per-style screenshots in the Visual styles section\n\nEach of the three styles — Default, Lowlight, and Underlined — now has its own compact preview screenshot in the README, so the visual signature of each is readable at a glance without opening the plugin.\n\n## Internal (no user impact)\n\n- **CSS neutralizer scoped to Underlined** — the `:has()`-based rules that prevent Obsidian's native highlight background from bleeding through the Underlined style now only apply under `body.od-style-underlined`, limiting selector-invalidation cost to sessions with that style active. Default and Lowlight sessions no longer evaluate these selectors at all.\n- **Lint rationale comments** — inline explanations for three marketplace-lint items that are intentional trade-offs:\n  - `:has()` — empirically required for the ancestor-direction DOM shape; performance limited by the scope above.\n  - `box-decoration-break` — flagged for Obsidian 1.4.5 partial support, but our `minAppVersion` (1.5.0, Chromium 116+) has full support.\n  - `PluginSettingTab.display()` — deprecated in Obsidian 1.13.0 in favor of `getSettingDefinitions()`; we stay on the legacy API until `minAppVersion` is raised past 1.12.\n\n## Compatibility\n\n- No breaking changes.\n- Same `minAppVersion` (1.5.0).\n- Byte-identical output verified for Default / Lowlight / Underlined via render tests.\n\n## Install\n\n**Marketplace**: Settings → Community plugins → Browse → search \"Hilo\".\n\n**Manual**: download `main.js`, `manifest.json`, and `styles.css` below and drop them into your vault's `.obsidian/plugins/hilo/` folder, then enable Hilo under Community plugins."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5 — Underlined style, color previews, and mobile toolbar icons",
+   "publishedAt": "2026-07-14T05:56:30Z",
+   "prerelease": false,
+   "notes": "Three community-driven enhancements contributed by [@PostPollux](https://github.com/PostPollux) ([#1](https://github.com/opellen/Hilo/pull/1), [#2](https://github.com/opellen/Hilo/pull/2), [#3](https://github.com/opellen/Hilo/pull/3)) — no breaking changes.\n\n## What's new\n\n### 🎨 New \"Underlined\" highlight style ([#2](https://github.com/opellen/Hilo/pull/2))\n\nA third style joining Default and Lowlight — a thin band of color at the bottom of the text, no fill. Works cleanly on both light and dark themes.\n\n### 👁 Live style preview in Settings ([#2](https://github.com/opellen/Hilo/pull/2))\n\nEach style is now rendered as a live sample under the Highlight style dropdown so you can see its visual signature before selecting.\n\n### 🖍 Color previews in submenus ([#3](https://github.com/opellen/Hilo/pull/3))\n\nEach color in the Highlight / Change color right-click submenus is now rendered in its own hex — the palette is visually recognizable at a glance.\n\n### 📱 Command icons for the mobile toolbar ([#1](https://github.com/opellen/Hilo/pull/1))\n\nThe Open color palette and Unhighlight commands now carry meaningful lucide icons (highlighter / eraser) instead of the default \"?\" placeholder when added to the mobile toolbar.\n\n## Docs\n\n- README's Visual styles section rewritten to cover all three styles side by side; the Settings screenshot has been recaptured to include the new live preview panel.\n\n## Compatibility\n\n- No breaking changes.\n- No new settings required — existing vaults inherit the new features on first load.\n- Same `minAppVersion` (1.5.0).\n\n## Install\n\n**Marketplace**: Settings → Community plugins → Browse → search \"Hilo\".\n\n**Manual**: download `main.js`, `manifest.json`, and `styles.css` below and drop them into your vault's `.obsidian/plugins/hilo/` folder, then enable Hilo under Community plugins.\n\n## Thanks\n\nHuge thanks to [@PostPollux](https://github.com/PostPollux) — first-time contributor with three polished, well-documented PRs and thorough back-and-forth on the review. Contributions like this are what make community plugins worth building."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4 — Menu icons and color previews",
+   "publishedAt": "2026-07-13T16:27:38Z",
+   "prerelease": false,
+   "notes": "Two community-driven improvements from @PostPollux ([PR #1](https://github.com/opellen/Hilo/pull/1), [PR #3](https://github.com/opellen/Hilo/pull/3)).\n\n## What's new\n- **Command icons for mobile toolbar** — the Open color palette and Unhighlight commands now show meaningful lucide icons (highlighter / eraser) instead of the default question-mark placeholder when added to the mobile toolbar.\n- **Color preview in submenus** — each color in the Highlight / Change color submenus is now rendered in its own hex, so the palette is visually recognizable at a glance.\n\nThanks @PostPollux for the polished contributions."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3 — Screenshots, demo video, and Scaff credit",
+   "publishedAt": "2026-07-13T15:20:23Z",
+   "prerelease": false,
+   "notes": "Documentation-only release — no functional changes since [0.1.2](https://github.com/opellen/Hilo/releases/tag/0.1.2). `main.js`, `manifest.json`, and `styles.css` are byte-identical to 0.1.2 except for the version bump.\n\n## What's new\n\n- **README screenshots** — hero (multi-color highlights with inline markdown and a mid-line 3-way split), right-click color menu, and Settings → Hilo panel.\n- **Demo video** — a 39-second demo on YouTube: https://youtu.be/fLbVhfi5H6c\n- **Scaff credit** — a \"Built with\" section pointing to [Scaff](https://github.com/opellen/Scaff), the markdown-based AI harness used to build Hilo.\n\n## Install\n\nMarketplace: Settings → Community plugins → Browse → search \"Hilo\".\n\nManual: download `main.js`, `manifest.json`, and `styles.css` below and drop them into your vault's `.obsidian/plugins/hilo/` folder, then enable Hilo under Community plugins."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2 — README fix",
+   "publishedAt": "2026-06-30T05:47:09Z",
+   "prerelease": false,
+   "notes": "Patch release — removes the `(coming soon)` text from the Community Plugins install section in both README.md and README.ko.md. The Obsidian directory review interpreted it as unfilled placeholder text.\n\nNo code changes; identical `main.js` / `styles.css` to 0.1.1."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1 — Marketplace review fixes",
+   "publishedAt": "2026-06-30T05:35:38Z",
+   "prerelease": false,
+   "notes": "Marketplace review fixes — no user-facing feature changes.\n\n## Fixes\n- **manifest description** no longer includes the word \"Obsidian\" (redundant in marketplace context).\n- **No more dynamic `<style>` elements**. Color definitions now use inline CSS custom properties (`--hl-bg`, `--hl-underline`) per highlight element, with generic rules in `styles.css`. Removes the prior `applyHighlightColors` style-injection path that the directory rejects.\n- **Popout window compatibility**: body classname toggle now uses `activeDocument` instead of `document`.\n- **TypeScript / ESLint cleanup**: replaced `(app as any).commands` and `(editor as any).cm` accesses with typed local interfaces; annotated regex replacer callbacks; wrapped 7 async event handlers in settings tab with `void (async () => {…})()`.\n- **`builtin-modules` dependency** removed in favor of Node's built-in `node:module`.\n\n## Internal\n- `settings.save()` now triggers an empty CodeMirror dispatch via `workspace.iterateCodeMirrors` so editor decorations pick up new colors immediately.\n- 127 tests, all green; typecheck clean.\n\n## Install\nDownload `main.js`, `manifest.json`, `styles.css` and place them in your vault's `.obsidian/plugins/hilo/` folder."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0 — Initial release",
+   "publishedAt": "2026-06-30T03:40:57Z",
+   "prerelease": false,
+   "notes": "Initial release of Hilo — multi-color highlights for Obsidian using the native `==text==` markdown syntax.\n\n## Highlights\n- Inline markdown (`**bold**`, `[[wikilinks]]`, `*italics*`) renders correctly inside a highlight.\n- Slug-based token format (`=={color}text==`) keeps notes portable — hex values live in plugin settings.\n- Consistent rendering across Source, Live Preview, and Reading view.\n- iA Writer–style lowlight mode with per-color darker underline.\n- Migration support for existing Highlightr `<mark>` highlights.\n- English + Korean UI (auto-detected from Obsidian language setting).\n\n## Install\nDownload `main.js`, `manifest.json`, `styles.css` and place them in your vault's `.obsidian/plugins/hilo/` folder. Then enable **Hilo** under **Settings → Community plugins**.\n\nSee [README](https://github.com/opellen/Hilo/blob/main/README.md) for full usage and configuration."
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+name: "Built site"
+description: "Installs the packages, fetches the site that the build job made, and starts it. Check out first."
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "24"
+        cache: npm
+    - run: npm ci
+      shell: bash
+    - uses: actions/cache/restore@v4
+      with:
+        path: .svelte-kit
+        key: site-${{ github.run_id }}-${{ github.sha }}
+        fail-on-cache-miss: true
+    - name: Start the built site
+      shell: bash
+      run: |
+        # The data files that the build made are also read from here. The site has a copy of static/.
+        for made in page-data plugins plugin-lookup; do
+          cp -al ".svelte-kit/output/client/observatory/$made" static/observatory/
+        done
+        # Requests go to a folder here, where the tests can read them.
+        # A made-up secret and a stand-in for the AI provider, which the tests start themselves
+        for setting in "REQUESTS_DIR=$RUNNER_TEMP/requests" CRON_SECRET=test-secret AI_GATEWAY_URL=http://localhost:4999 AI_GATEWAY_API_KEY=test; do
+          echo "$setting" >> "$GITHUB_ENV"
+          export "${setting?}"
+        done
+        # Holds the keys on the live site, and answers most of /api
+        SITE_URL=http://localhost:5180 npm run dev:keeper > "$RUNNER_TEMP/keeper.log" 2>&1 &
+        npx vite preview --port 5180 > "$RUNNER_TEMP/preview.log" 2>&1 &
+        curl --retry 30 --retry-connrefused --retry-delay 1 -fsS -o /dev/null http://localhost:5180/

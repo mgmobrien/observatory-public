@@ -1,0 +1,232 @@
+{
+ "repo": "ben4202121/buddybridge",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1795867863000,
+ "releases": [
+  {
+   "tag": "2.8.0",
+   "name": "2.8.0",
+   "publishedAt": "2026-11-28T12:11:03Z",
+   "prerelease": false,
+   "notes": "## v2.8.0\n\n### 新增\n- **print 模式支持模型选择**：`defaultModel` 现在同时作用于 `print`（每条消息传 `--model`）与 ACP；免费账号不再被迫使用 CLI 默认模型（可能是付费模型）\n- **引导式重新登录**：登录失效时错误卡明确提示；重新登录横幅内联显示「启动 CLI」命令并支持一键复制；登录成功后自动检测 CLI 日志中的 `userId changed`，横幅自动收起（并销毁旧 ACP 进程，让新凭据生效）\n- **「自动检测」按钮**：设置页「CodeBuddy 路径」右侧新增按钮，一键清空自定义路径、恢复自动探测；路径输入自动 trim（只填空格等同留空）\n- **macOS 支持补全**：自动探测 `~/.codebuddy-cli/bin`、npm 全局、Homebrew、`~/.local/bin`，并优先使用 WorkBuddy 自带 Node（`versions/<ver>/bin/node`）\n- **官方 CLI 优先**：Windows/macOS 的候选顺序改为官方独立 CLI 优先，WorkBuddy 内置 lite CLI 仅作最后兜底；新增路径形态识别（official / bundled / unknown），内置 CLI 报错时直接引导安装官方 CLI\n\n### 修复\n- **登录失效不再表现为「无响应」**：识别 `result.is_error`、ACP `stopReason=refusal` + `_meta errorMessage`、纯文本 401；即使 CLI 以退出码 0 结束也会显示错误卡\n- **ACP 终态交付**：真实 CLI 可能不发送 `session_end`，现在由 `session/prompt` 结果交付 done 并写回 `acpSessionId`，重启后仍可 `session/load` 续接\n- **ACP 权限请求不再卡死**：`session/request_permission` 自动回 `cancelled` 并提示，未知服务端发起的请求回 `-32601`\n- **路径修改立即生效**：修改 CLI / Node 路径会销毁旧 ACP manager（此前旧进程会继续用旧路径回答）\n- **修正 `/login` 引导**：CLI 2.187 起 `/login` 只能作为 CLI 界面内的斜杠命令；作为命令行参数会被当成普通提问发给模型\n- **工具卡路径**：`file_path` 按 `/` 与 `\\` 双分隔符取 basename，macOS 上不再显示整条绝对路径\n\n### 说明\n- 默认传输仍为 `print`（每条消息新进程）；ACP 可在设置页切换\n- WorkBuddy 积分不适用于 CodeBuddy CLI；模型的免费/收费标注来自 CLI 本地缓存，可能过时，后续版本将改用 ACP 实时模型目录\n- 版本号同步更新：`package.json` / `manifest.json` / `versions.json` = 2.8.0\n\n### New\n- **Model selection now works in print mode**: `defaultModel` is passed as `--model` for both `print` (per message) and ACP; free-tier accounts are no longer forced onto the CLI default model (which may be paid)\n- **Guided re-login**: expired-login errors now show a clear card; the re-login banner shows the CLI launch command inline with one-click copy; after a successful login the plugin detects the `userId changed` line in the CLI log and hides the banner automatically (and disposes the stale ACP process so new credentials take effect)\n- **\"Auto-detect\" button**: a new button next to the CodeBuddy path clears the custom path and restores auto-detection; path input is trimmed (whitespace-only counts as empty)\n- **macOS support completed**: auto-detects `~/.codebuddy-cli/bin`, npm global, Homebrew and `~/.local/bin`, and prefers the Node bundled with WorkBuddy (`versions/<ver>/bin/node`)\n- **Official CLI first**: candidate order on Windows/macOS now prefers the official standalone CLI; the WorkBuddy-bundled lite CLI is only a last resort. Path-shape classification (official / bundled / unknown) drives guidance when the bundled CLI fails\n\n### Fixed\n- **Expired login no longer looks like \"no response\"**: detects `result.is_error`, ACP `stopReason=refusal` + `_meta errorMessage`, and plain-text 401s — even when the CLI exits with code 0\n- **ACP terminal delivery**: real CLI builds may not send `session_end`; the `session/prompt` result now delivers `done` and writes back `acpSessionId`, so `session/load` still works after a restart\n- **ACP permission requests no longer hang**: `session/request_permission` is answered with `cancelled` plus a notice; unknown server-initiated requests get `-32601`\n- **Path changes take effect immediately**: changing the CLI or Node path disposes the old ACP manager (previously the old process kept answering with the old path)\n- **Corrected `/login` guidance**: since CLI 2.187, `/login` is a slash command inside the CLI UI; passing it as a command-line argument is sent to the model as a normal prompt\n- **Tool-card paths**: `file_path` is basenamed on both `/` and `\\`, so macOS no longer shows the full absolute path\n\n### Notes\n- The default transport remains `print` (new process per message); ACP can be enabled in Settings\n- WorkBuddy credits do not apply to the CodeBuddy CLI; free/paid model tags come from the CLI's local cache and may be stale — a later version will use the live ACP model catalog\n- Version bumped in `package.json` / `manifest.json` / `versions.json` to 2.8.0"
+  },
+  {
+   "tag": "2.7.7",
+   "name": "2.7.7",
+   "publishedAt": "2026-10-25T12:34:33Z",
+   "prerelease": false,
+   "notes": "v2.7.7 — 修复大任务被误杀(中)\n\n  修复:v2.7.1 引入的\"空闲超时\"原本只认 stdout——长任务(知识库摄入、长篇拆解等)把进展写到\n  stderr,stdout 一静默超过 timeoutSeconds\n  就被误判卡死、杀掉进程,弹「无响应,请重试」。本次让 stderr 的进展也算活跃:只要 CLI\n  还在任一通道输出,就不算卡死;仅两路都静默超时才判超时。修复后小任务、大任务都稳定,不再\n  间歇性无响应。\n\n  v2.7.7 — Fix: long tasks falsely killed by idle-timeout (EN)\n\n  Fix: since v2.7.1 the idle-timeout only counted stdout as \"alive\". Long tasks\n  (knowledge-base ingestion, long analyses) log their progress to stderr, so once\n  stdout stayed silent past timeoutSeconds they were misjudged as hung, the CLI process\n  was killed, and the UI showed「无响应,请重试」. This release counts stderr activity\n  as alive too: as long as the CLI emits on either channel it is not hung; only total\n  silence on both channels triggers a timeout. Small and large tasks are now stable —\n  no more intermittent \"no response\"."
+  },
+  {
+   "tag": "2.7.6",
+   "name": "2.7.6",
+   "publishedAt": "2026-10-22T13:15:43Z",
+   "prerelease": false,
+   "notes": "v2.7.6 — macOS 支持 / macOS Support\n\n  BuddyBridge 现在完整支持 macOS/Linux 独立 CLI 环境。\n  BuddyBridge now fully supports the standalone CLI on macOS/Linux.\n\n  🆕 新增 / What's new\n\n  - 进程组终止（macOS/Linux）：取消/超时/回收时用负 PID SIGKILL 连 CLI\n    子进程整树终止，不再遗留幽灵进程。\n    Process-group kill (macOS/Linux): cancel/timeout/recycle now SIGKILLs the whole CLI\n    process group via negative PID — no orphaned children left behind.\n  - macOS/Linux 版初始化引导提示词：自动装官方独立 CodeBuddy CLI、定位系统 Node、export\n    登录，POSIX 路径（~/.codebuddy、Homebrew、nvm）。\n    macOS/Linux init-guide prompt: auto-installs the official standalone CodeBuddy CLI,\n    locates the system Node, export login, POSIX paths (~/.codebuddy, Homebrew, nvm).\n  - 引导条就绪自动收起：可见期间每 5\n    秒轻量检测，环境就绪即自动隐藏，免手动「重新检测」。\n    Auto-hide init banner: while visible it polls every 5s and hides itself once ready\n    — no manual \"re-check\".\n\n  🔧 修复 / Fixes\n\n  - 非 Windows 平台只杀主进程、遗留子进程的问题（幽灵进程）。\n    Non-Windows kills only signaled the main process, leaving children alive.\n  - Windows 行为保持原样（taskkill 分支未动）。\n    Windows behavior is unchanged (taskkill branch untouched).\n\n  📦 其他 / Other"
+  },
+  {
+   "tag": "2.7.4",
+   "name": "BuddyBridge2.7.4",
+   "publishedAt": "2026-10-20T14:37:05Z",
+   "prerelease": false,
+   "notes": "v2.7.4\n档 1 无感初始化：内置初始化提示词升级至 v3（执行原则前置 + 已知陷阱前置，含 CODEBUDDY_CONFIG_DIR 环境污染→验证登录假阴性、prefix -g 动态全局路径、登录 5 分钟授权窗口等），让 WorkBuddy\n少做无用功、第一时间交付 CodeBuddy 路径与 Node 路径两个地址。\n修复引导条「配置完成后重新检测」按钮无效（原布尔状态与 DOM 漂移所致）。\n修复「检测通过但一输内容就报错」：重新检测现纳入 Vault 授权判断（登录 + 授权双条件）；引导条新增「一键授权 Vault」按钮，授权完成自动收起引导条。\nv2.7.4 (EN)\nSeamless init: built-in setup prompt upgraded to v3 — execution principles + known-pitfalls placed up front (incl. CODEBUDDY_CONFIG_DIR env pollution causing false-negative login verification, dynamic\nprefix -g global prefix, 5-minute login window). WorkBuddy avoids redundant work and returns both required paths (CodeBuddy + Node) up front.\nFixed the banner's “Re-check after setup” button not responding (member-boolean drifted from the actual DOM state).\nFixed “check passed but chatting still errors”: re-check now also verifies Vault authorization (sign-in + authorized double condition); added an “Authorize Vault” button on the banner that auto-hides it\nonce done."
+  },
+  {
+   "tag": "2.7.3",
+   "name": "2.7.3",
+   "publishedAt": "2026-10-20T12:34:31Z",
+   "prerelease": false,
+   "notes": "## v2.7.3\n\n  - 档 1 无感初始化：内置初始化提示词升级至 v3（执行原则前置 + 已知陷阱前置，含 CODEBUDDY_CONFIG_DIR 环境污染→验证登录假阴性、`prefix -g` 动态全局路径、登录 5 分钟授权窗口等），让 WorkBuddy\n  少做无用功、第一时间交付 CodeBuddy 路径与 Node 路径两个地址。\n  - 修复引导条「配置完成后重新检测」按钮无效（原布尔状态与 DOM 漂移所致）。\n  - 修复「检测通过但一输内容就报错」：重新检测现纳入 Vault 授权判断（登录 + 授权双条件）；引导条新增「一键授权 Vault」按钮，授权完成自动收起引导条。\n\n  ## v2.7.3 (EN)\n\n  - Seamless init: built-in setup prompt upgraded to v3 — execution principles + known-pitfalls placed up front (incl. CODEBUDDY_CONFIG_DIR env pollution causing false-negative login verification, dynamic\n  `prefix -g` global prefix, 5-minute login window). WorkBuddy avoids redundant work and returns both required paths (CodeBuddy + Node) up front.\n  - Fixed the banner's “Re-check after setup” button not responding (member-boolean drifted from the actual DOM state).\n  - Fixed “check passed but chatting still errors”: re-check now also verifies Vault authorization (sign-in + authorized double condition); added an “Authorize Vault” button on the banner that auto-hides it\n  once done."
+  },
+  {
+   "tag": "2.7.1",
+   "name": "BuddyBridge v2.7.1",
+   "publishedAt": "2026-09-21T13:03:16Z",
+   "prerelease": false,
+   "notes": "中文版\n\n  v2.7.1 — 修复长任务误报「请求超时」\n\n  - 问题：执行耗时较长、含多步工具调用的任务（如自然语言「把文章摄入知识库」）时，偶发「请求超时（已等待 301\n    秒）」，但任务实际仍在后台继续执行。\n  - 根因：原为固定 300 秒总超时，长任务一旦超过即被误杀；且超时仅终止了外层 shell，Windows 下 CLI\n    子进程未真正停止，导致「报错但任务又做了」。\n  - 修复：\n    - 超时由「固定总时长」改为「空闲超时」（默认 60 秒）——每次输出都会刷新计时，只有连续无响应才判定卡死。\n    - 超时终止改用 taskkill /T /F 杀整棵进程树，彻底杜绝幽灵进程。\n    - 默认超时 300 秒 → 60 秒，可在设置中调整。\n\n  English\n\n  v2.7.1 — Fix false \"request timeout\" on long-running tasks\n\n  - Problem: Tasks that run long with multiple tool calls (e.g. \"ingest an article into the knowledge base\")\n    occasionally hit \"request timeout (waited 301s)\" even though the task kept running in the background.\n  - Root cause: A fixed 300s total timeout killed long tasks prematurely; and it only terminated the outer shell,\n    leaving the CLI child process on Windows still running — hence \"error shown but work actually done\".\n  - Fixes:\n    - Replaced the fixed total timeout with an idle timeout (default 60s) — the timer resets on every output, and only\n      \"no output for N consecutive seconds\" triggers a kill.\n    - Timeout termination now uses taskkill /T /F to kill the whole process tree, eliminating ghost processes.\n    - Default timeout changed from 300s to 60s, adjustable in settings.\n\n  ---\n\n**Full Changelog**: https://github.com/ben4202121/buddybridge/compare/2.7.0...2.7.1"
+  },
+  {
+   "tag": "2.7.0",
+   "name": "BuddyBridge v2.7.0",
+   "publishedAt": "2026-09-19T11:37:50Z",
+   "prerelease": false,
+   "notes": "中文版\n\n  v2.7.0 — LLM Wiki 知识库技能\n\n  🧠 新增：LLM Wiki 知识库管理\n\n  在 Vault 里直接构建、维护你的个人知识库，四个命令搞定：\n  - /wiki-init — 一键初始化目录结构（raw/ 原始资料 → wiki/ 结构化页面 → assets/ 附件）\n  - /wiki-ingest [路径] — 把 raw/ 里的资料摄入成带 wikilink、来源引用的 wiki 页面\n  - /wiki-query <问题> — 用知识库回答问题，每条断言标注出处\n  - /wiki-lint — 健康检查：孤岛、断链、缺 frontmatter、未解决冲突\n\n  🔐 新增：一键授权\n\n  设置页新增「一键授权」按钮，自动把当前 Vault 写入 CodeBuddy 的授权目录与权限白名单——不用再手改\n  settings.json。\n\n  🧹 命令下拉清理\n\n  删除了一批 Claude Code 专用命令（CodeBuddy 不识别、点了没反应）。下拉现在只保留真正能用的 11\n  个命令：CodeBuddy 内置 7 个 + LLM Wiki 4 个。/wiki-* 命令只在开启 LLM Wiki\n  开关后显示，避免点到无效命令。\n\n  🛒 修复：官方技能市场\n\n  适配 CodeBuddy CLI 新版市场格式，设置页「技能」分组的官方插件清单恢复显示（209\n  个插件），描述跟随界面语言。\n\n  📄 其他\n\n  - 新增 NOTICE.md（MIT 许可证声明与第三方致谢）\n  - 设置版本升级 v13，界面文案中英双语\n\n  ---\n\n  English\n\n  v2.7.0 — LLM Wiki Skill\n\n  🧠 New: LLM Wiki knowledge base\n\n  Build and maintain a personal knowledge base directly inside your Vault with four commands:\n  - /wiki-init — one-shot directory scaffold (raw/ → wiki/ → assets/)\n  - /wiki-ingest [path] — turn raw/ materials into structured wiki pages with wikilinks and source\n    citations\n  - /wiki-query <question> — answer questions from your knowledge base, each claim citing its source\n  - /wiki-lint — health check: orphans, broken links, missing frontmatter, unresolved conflicts\n\n  🔐 New: one-click authorization\n\n  A new \"Authorize\" button in settings writes the current Vault into CodeBuddy's trusted directories\n  and permission allowlist automatically — no more hand-editing settings.json.\n\n  🧹 Cleaner command menu\n\n  Removed a batch of Claude Code–only commands (unrecognized by CodeBuddy, silent no-ops). The\n  dropdown now lists only the 11 commands that actually work: 7 built-in CodeBuddy + 4 LLM Wiki.\n  /wiki-* commands appear only when the LLM Wiki toggle is on, so you never hit a dead command.\n\n  🛒 Fix: official skill marketplace\n\n  Adapted to CodeBuddy CLI's new marketplace format; the official plugin list in Settings → Skills is\n  back (209 plugins), with descriptions following the UI language.\n\n  📄 Misc\n\n  - Added NOTICE.md (MIT license notice and third-party acknowledgments)\n  - Settings schema v13; bilingual UI strings\n\n  ---\n\n\n**Full Changelog**: https://github.com/ben4202121/buddybridge/compare/2.6.0...2.7.0"
+  },
+  {
+   "tag": "2.6.0",
+   "name": "BuddyBridge v2.6.0",
+   "publishedAt": "2026-09-14T13:09:28Z",
+   "prerelease": false,
+   "notes": "发布说明 / Release Notes — v2.6.0\n\n  中文：\n\n  ▎ 模型切换 + 积分保护\n  ▎ - 设置页「传输」新增「默认模型」下拉：跟随 CLI 默认 + 完整模型列表，免费模型（hy3 /\n  ▎ hy4-preview）自动标注\n  ▎ - 切换即时全生效：改模型后下一条消息自动切换（重建进程并续接上下文，不丢历史）\n  ▎ - 聊天面板顶部新增「当前模型」指示器，一眼看清当前跑的模型（不靠问模型）\n  ▎ - print 模式不受影响\n\n  English:\n  ▎ - Takes effect immediately: switching applies on your next message (process\n  ▎ restarts and resumes context, no history lost)\n  ▎ - New \"current model\" indicator at the top of the chat panel (read from --model,\n  ▎ not from asking the model)\n  ▎ - print mode unaffected\n\n**Full Changelog**: https://github.com/ben4202121/buddybridge/compare/2.5.0...2.6.0"
+  },
+  {
+   "tag": "2.5.0",
+   "name": "BuddyBridge v2.5.0",
+   "publishedAt": "2026-09-09T13:27:58Z",
+   "prerelease": false,
+   "notes": "## v2.5.0\n\n  ### 新增\n  - **ACP 常驻进程传输（P1，首个完整版）**：设置页新增「传输」分组，`transportMode` 切到 `acp`\n  后，CodeBuddy CLI 以常驻 ACP 进程运行——持久会话（`session/load`\n  跨进程续接）、进程内多轮上下文、真正的 agent 工具调用流式展示\n  - **自愈**：ACP 进程意外退出后，下一轮自动重生并 `session/load`\n  续接既有会话，多轮上下文不丢；`session/load` 找不到会话时自动 `session/new` 新开\n  - **ACP 权限模式设置项**：`default / acceptEdits / dontAsk / bypassPermissions` 四种可选，新连接生效\n  - 设置结构自动迁移 v10 → v11（新增字段回落默认，旧数据无损）\n\n  ### 改进\n  - ACP 模式下，为绕 cmd 换行截断而编码的 U+2028\n  会在发送前还原为自然换行，模型看到干净的多行正文（`--print` 旧路径行为不变）\n\n  ### 说明\n  - 默认传输仍为 `print`（每条消息新进程，旧行为不变）；`acp` 为常驻进程模式，可随时在设置页切回\n  - 每会话一个常驻 ACP 进程，空闲 10 分钟自动回收；跨会话仍可并行流式\n\n  ### New\n  - **ACP persistent-process transport (P1, first full version)**: a new \"Transport\" group in Settings\n  — switch `transportMode` to `acp` and the CodeBuddy CLI runs as a persistent ACP process:\n  persistent sessions (`session/load` reconnects across processes), in-process multi-turn context, and\n  true streaming display of agent tool calls\n  - **Self-healing**: if an ACP process dies unexpectedly, the next turn automatically respawns it and\n  reconnects via `session/load`, preserving multi-turn context; when `session/load` cannot find the\n  session, it falls back to `session/new`\n  - **ACP permission-mode setting**: choose among `default / acceptEdits / dontAsk /\n  bypassPermissions`, applied to new connections\n  - Settings auto-migrate v10 → v11 (new fields fall back to defaults; existing data untouched)\n\n  ### Improved\n  - In ACP mode, the U+2028 encoding used to work around cmd newline truncation is decoded back to\n  natural newlines before sending, so the model sees clean multi-line text (the `--print` legacy path\n  is unchanged)\n\n  ### Notes\n  - The default transport remains `print` (new process per message, unchanged legacy behavior); `acp`\n  is the persistent-process mode and can be switched back anytime in Settings\n  - One persistent ACP process per conversation, auto-recycled after 10 minutes idle;\n  cross-conversation streaming stays concurrent\n\n**Full Changelog**: https://github.com/ben4202121/buddybridge/compare/2.4.0...2.5.0"
+  },
+  {
+   "tag": "2.4.0",
+   "name": "BuddyBridge v2.4.0",
+   "publishedAt": "2026-09-03T14:54:27Z",
+   "prerelease": false,
+   "notes": "v2.4.0 Release Notes / 版本说明\n\n  中文\n\n  新增\n\n  1. 附加文件 —— 把文件带进对话\n  - 右键笔记或拖拽文件到聊天面板即可附加到当前会话；以 chip 显示在输入框上方，点 × 移除\n  - 单文件：注入全文，适合\"帮我深度分析这篇\"\n  - 多文件：注入路径清单并提示模型「逐一阅读并全部纳入参考」，模型自行读取每篇再作答\n  - 非 md 文件（pdf 等）只提供路径，由 CodeBuddy 自行读取；附加文件在整个会话内持续生效\n\n  2. 官方技能调用 —— 一键启用 CodeBuddy 官方技能\n  - 设置页新增「技能」分组：官方市场 206 个插件、输入框实时搜索、复制安装命令（codebuddy plugin install <name>）、已安装列表勾选即启用\n  - 启用后请完全退出并重开 CodeBuddy/WorkBuddy 生效\n\n  修复\n\n  - 修复附加多篇时模型只处理第一篇的问题\n  - 修复长文件附加时整条消息发送失败的问题（自动截断，可让 AI 读取原文件）\n\n  ---\n\n  English\n\n  New\n\n  1. Attach Files — bring files into the conversation\n  - Right-click a note or drag a file onto the chat panel to attach it to the current conversation; chips appear above the input, click ✕ to remove\n  - Single file: full content is injected — great for \"analyze this in depth\"\n  - Multiple files: a path list is injected with an instruction to read each one and consider all — the model reads them itself (ideal for comparing / summarizing several)\n  - Non-markdown files (PDF, etc.) are passed by path only, read by CodeBuddy on demand; attachments stay active for the whole conversation\n\n  2. Official Skills — enable CodeBuddy skills in one click\n  - New \"Skills\" group in Settings: 206 official plugins in the marketplace, live search box, copy-install command (codebuddy plugin install <name>), and an installed list with enable checkboxes\n  - Fully quit and restart CodeBuddy/WorkBuddy after enabling\n\n  Fixes\n\n  - Fixed the model only addressing the first file when multiple files were attached\n  - Fixed whole-message send failure when attaching a long file (auto-truncated with a hint to let the AI read the original)\n\n  ---\n\n**Full Changelog**: https://github.com/ben4202121/buddybridge/compare/2.3.1...2.4.0"
+  },
+  {
+   "tag": "2.3.1",
+   "name": "BuddyBridge v2.3.1",
+   "publishedAt": "2026-09-02T12:34:57Z",
+   "prerelease": false,
+   "notes": "v2.3.1 Release Notes / 版本说明\n\n  ---\n\n  🎯 v2.3.1 — Tool Call Visibility (P1.3 Event Layer) / 工具调用可视化（P1.3 事件层）\n\n  This release makes the plugin show the AI's tool-call process: previously, operations like\n  reading/writing/searching files were invisible; now they appear in real time as tool cards.\n  本次升级让插件看得见 AI 的工具调用过程：此前 AI\n  读取/写入/搜索文件等操作完全不可见，现在以工具卡形式实时展示。\n\n  ---\n\n  ✨ New Features / 新增功能\n\n  1. Tool Call Cards / 工具调用卡片\n  - When the AI invokes a tool (read file, edit file, search, etc.), a tool card appears in the reply\n    — shows the tool name + summary: file operations display the file name (e.g. 🔧 Read sample.txt),\n    command operations show the command.\n  - AI 调用工具（读文件、改文件、搜索等）时，回复中显示工具卡：展示工具名 +\n    摘要——文件操作显示文件名（如 🔧 Read sample.txt），命令操作显示命令原文。\n  - Collapsible/expandable, with icons by type (Read 📄 / Edit ✏️ / Search 🔍). /\n    工具卡支持折叠/展开，按类型配图标（读取 📄 / 编辑 ✏️ / 搜索 🔍）。\n\n  2. Log Noise Removal / 消除日志噪音\n  - The [BB] unknown event warnings that spammed the console on every request are gone (three benign\n    metadata event types are now handled silently).\n  - 每次请求会在控制台刷屏的 [BB] unknown event 警告已消除（三类良性元数据事件静默处理）。\n  - Genuinely unknown event types still keep their debug log — troubleshooting capability is\n    preserved. / 真正未知的新事件类型仍保留调试日志，排查能力不减。\n\n  ---\n\n  🛠 Fixes & Improvements / 修复与改进\n\n  - Parser now recognizes the CLI's real event format (tool_use), implemented from actual captured\n    packet data, not guesswork. / 解析层识别 CLI\n    真实事件格式（tool_use），基于真实抓包数据实现，非猜测。\n  - Smart tool-input summarization: absolute paths collapse to file names, long content is truncated.\n    / 工具输入智能收敛：绝对路径只显示文件名，长内容自动截断。\n  - Foundation for the full P1 ACP session: the system/init event now exposes the CLI's complete 42\n    tools / 63 slash commands list. / 为 P1 完整 ACP 会话铺路：system/init 事件已暴露 CLI 全部 42\n    个工具 / 63 个命令列表。\n\n  ---\n\n  ✅ Testing / 测试\n\n  - 201/201 automated tests pass (7 new tool-parsing cases), 86.72% line coverage. / 自动化测试\n    201/201 通过（新增 7 个工具解析用例），行覆盖 86.72%。\n  - Full pipeline verified by replaying real CLI capture data. / 已用真实 CLI 抓包数据回放验证全链路。\n\n  ---\n\n  Try it: after upgrading, send a command like \"read a file\" to see the AI's tool-call cards.\n  试用：升级后发一条\"读取某个文件\"的指令，即可看到 AI 的工具调用卡片。\n\n**Full Changelog**: https://github.com/ben4202121/buddybridge/compare/2.3.0...2.3.1"
+  },
+  {
+   "tag": "2.3.0",
+   "name": "BuddyBridge v2.3.0",
+   "publishedAt": "2026-08-31T11:16:23Z",
+   "prerelease": false,
+   "notes": "中文\n\n  v2.3.0 — 上下文用量可视化 + 界面国际化 + 自动发布\n\n  ✨ 新功能\n\n  - 上下文用量条（P2.5）：输入框下方新增常驻用量指示，实时显示当前会话占上下文窗口的比例（上下文\n    24,512 / 200,000 (12%)）。接近上限自动变色预警 —— ≥80% 橙色、≥100%\n    红色。分母（窗口大小）可在设置页调整。\n  - 界面国际化（P2.7）：跟随 Obsidian 界面语言自动切换中/英文（含设置页、聊天界面、命令描述）。系统注\n    入标记也随界面语言切换，英文界面下为 [System injection·Current note:\n    …]。你的消息文本始终原样转发，绝不翻译（中文发中文、英文发英文）。\n \n\n  🛠 修复与优化\n\n  - 用量数据从流式 message.usage 实时解析（仅解析层改动，传输/spawn 逻辑保持不变）。\n  - 设置版本升级至 v9（新增 contextWindowSize），旧设置自动迁移。\n  - 测试覆盖提升：195 项全部通过（新增用量解析、i18n 词典完整性、设置迁移等用例）。\n\n  ---\n\n  English\n\n  v2.3.0 — Context usage indicator, UI internationalization & auto-release\n\n  ✨ What's New\n\n  - Context usage bar (P2.5): A persistent indicator under the input box shows how much of the context\n    window the current conversation is using (Context 24,512 / 200,000 (12%)). Color-coded warnings\n    when nearing the limit — orange at ≥80%, red at ≥100%. The denominator (window size) is\n    configurable in settings.\n  - UI internationalization (P2.7): The plugin UI follows your Obsidian language (中文 / English) —\n    including the settings tab, chat panel, and slash-command descriptions. System injection markers\n    switch too ([System injection·Current note: …] in English). Your message text is always forwarded\n    verbatim — never translated (send Chinese in Chinese, English in English).\n \n\n  🛠 Fixes & Improvements\n\n  - Usage is parsed live from stream message.usage (parse-layer only; transport/spawn logic\n    untouched).\n  - Settings schema bumped to v9 (new contextWindowSize), with automatic migration for existing users.\n  - Test coverage up: all 195 tests pass (new cases for usage parsing, i18n dictionary integrity,\n    settings migration, etc.).\n\n  ---\n\n\n**Full Changelog**: https://github.com/ben4202121/buddybridge/compare/2.2.0...2.3.0"
+  },
+  {
+   "tag": "2.2.0",
+   "name": "BuddyBridge v2.2.0",
+   "publishedAt": "2026-08-30T02:12:11Z",
+   "prerelease": false,
+   "notes": "v2.2.0 Release Notes\n\n  中文\n\n  BuddyBridge v2.2.0\n\n  本次更新重点修复了 Windows 下多行内容发送被截断的关键问题，并带来并发流式、发送队列与对话分支能力。\n\n  🔧 关键修复\n  - 修复 Windows cmd\n    传输层在第一个换行处截断命令行参数的问题：此前分支转写、当前笔记注入、多行问题在发送给 CodeBuddy\n    时会被截得只剩第一行，导致 AI\"看不到当前笔记 / 收不到内容\"。现在换行以行分隔符完整传输，实测 AI\n    能正确读取完整上下文。\n  - 修复当前文档感知：新增三档路径回退（激活文件 → 记忆路径 → 最近打开），切换笔记 /\n    打开面板后不再丢失当前文章。\n\n  ✨ 新功能\n  - 并发流式：多个会话可同时流式回复，互不阻塞；停止按钮按会话定向生效。\n  - 发送队列：同一会话消息按序发送，避免并发串扰。\n  - 对话分支（阶段一）：在任意消息处创建分支会话，并注入截至分支点的对话转写作为背景。\n  - 空流自愈：网关异常只回占位内容时，给出明确的失败提示而不是空回复。\n  - 聊天区字号设置：可调节气泡与输入框字体大小。\n\n  🧪 质量\n  - 测试 137 → 167 项全部通过，构建通过。\n\n  ---\n\n  English\n\n  BuddyBridge v2.2.0\n\n  This release fixes a critical bug where multi-line content was truncated when sent on Windows, and\n  adds concurrent streaming, a send queue, and conversation forking.\n\n  🔧 Key Fixes\n  - Fixed Windows cmd transport truncating command-line arguments at the first newline: fork\n    transcripts, current-note injection, and multi-line questions were being cut down to the first\n    line, so the AI couldn't see the current note or the actual question. Newlines are now transmitted\n    intact as line separators — verified that the AI reads the full context correctly.\n  - Fixed current-document awareness with a three-tier path fallback (active file → remembered path →\n    most recently opened); switching notes or reopening the panel no longer loses the current article.\n\n  ✨ New Features\n  - Concurrent streaming: multiple conversations can stream replies in parallel without blocking; the\n    Stop button targets the right session.\n  - Send queue: messages in the same conversation are sent in order, preventing cross-talk.\n  - Conversation forking (Phase 1): fork a new conversation from any message, with the prior\n    transcript injected as background context.\n  - Empty-stream self-healing: when the gateway returns only placeholder content, show a clear failure\n    message instead of an empty reply.\n  - Adjustable chat font size for bubbles and input area.\n\n  🧪 Quality\n  - Tests grown from 137 to 167, all passing; build passes."
+  },
+  {
+   "tag": "2.1.0",
+   "name": "BuddyBridge v2.1.0",
+   "publishedAt": "2026-08-28T12:46:33Z",
+   "prerelease": false,
+   "notes": "🇨🇳 中文版\n\n  # BuddyBridge v2.1.0\n\n  ## ✨ 新功能\n\n  - **注入格式改造**：上下文注入统一为 `[系统注入·当前笔记: 路径]` / `[系统注入·Vault: 路径]`，AI\n  能明确区分\"系统指令\"与\"用户贴的内容\"，不再误读\n  - **会话上限方向 A**：达到上限时禁止新建对话，并提示「对话已满（最多 N  个），请先删除\n  旧对话再新建」，不再静默自动删除最旧会话\n  - **CI 自动化**：GitHub Actions 在每次 push / PR 时自动运行 TypeScript 类型检查 + Jest 覆盖测试 +\n  生产构建\n\n  ## 🐛 修复\n\n  - **切笔记感知**：切换当前笔记后正确回答新笔记，不再答成上一篇\n  - **/clear 语义修正**：清空当前对话（不新建标签页），并重置 CLI 会话——上下文彻底清除，不再残留\n  - **停止即时生效**：点击「停止」立即终止 CLI 进程树，不再长时间等待\n\n  ## 🔧 工程\n\n  - CI 全绿（jest.config.js 入库 + 平台相关测试修复）\n  - 测试 137/137 通过，行覆盖 80%+\n\n  ---\n\n  🇬🇧 English version\n\n  # BuddyBridge v2.1.0\n\n  ## ✨ Features\n\n  - **Context injection format**: Unified to `[系统注入·当前笔记: path]` / `[系统注入·Vault: path]` so\n  the AI clearly distinguishes system instructions from user-provided content\n  - **Conversation limit (direction A)**: Creating new conversations is blocked at the limit with a\n  notice「对话已满」— no more silently auto-deleting the oldest conversation\n  - **CI automation**: GitHub Actions runs TypeScript type checks + Jest coverage + production build\n  on every push/PR\n\n  ## 🐛 Bug fixes\n\n  - **Active note tracking**: Switching notes now correctly answers about the current note, instead of\n  staying stuck on the previous one\n  - **/clear semantics**: Clears the current conversation (without opening a new tab) and resets the\n  CLI session — context is fully wiped, nothing lingers\n  - **Instant stop**: Clicking \"Stop\" immediately terminates the CLI process tree instead of waiting a\n  long time\n\n  ## 🔧 Engineering\n\n  - CI fully green (jest.config.js committed + platform-specific test fixes)\n  - 137/137 tests passing, 80%+ line coverage"
+  },
+  {
+   "tag": "2.0.3",
+   "name": "BuddyBridge v2.0.3",
+   "publishedAt": "2026-08-27T12:06:59Z",
+   "prerelease": false,
+   "notes": "BuddyBridge v2.0.3\n✨ 本版亮点\n全新基线整合：以 v2.0.3 补丁包为新基线，移除孤立的斜杠命令代码，代码结构更清晰、更易维护\n思考块与工具调用持久化：AI 的思考过程与工具调用在流式结束后仍可折叠展示，聊天记录完整可回溯\n设置页全面重构：连接配置 / 上下文注入 / 外观 / 管理 四组设置；支持带版本号的 JSON 导入导出；恢复默认有二次确认\n上下文注入去重：同一会话内，当前笔记 / Vault 上下文未变化时不再重复注入，避免对话历史堆积重复路径行\n🛠 稳定性修复（P0 系列）\n测试基础设施完善，测试 137/137 通过\nshell 参数转义（escapeCmdArg），防止特殊字符注入\n插件侧请求超时控制，超时产出明确错误提示\n会话数量上限管理\nCLI 退出码分类：区分正常收尾 / 致命错误 / 良性警告\n设置数据迁移（settings v7 / dataVersion），旧数据无损升级\n🐛 Bug 修复\n启动横幅过滤改为按行锚定匹配（isStartupBanner），不再误吞回复正文\n修复会话内上下文注入重复堆叠导致 AI 误判用户重复贴笔记的问题\n📝 其他\n构建产物 main.js 已随版本更新\n最低 Obsidian 版本 1.7.2\nEnglish version\n\nBuddyBridge v2.0.3\n✨ Highlights\nNew codebase baseline: adopted the v2.0.3 cumulative patch as the new baseline; removed orphaned slash-command code for a cleaner, more maintainable structure\nPersistent thinking & tool-call blocks: AI thinking steps and tool calls stay visible as collapsible blocks after streaming finishes, keeping the full conversation\ntraceable\nSettings page overhaul: four groups (Connection / Context Injection / Appearance / Management); versioned JSON import & export; reset-to-default now has a confirmation\ndialog\nContext-injection dedup: within the same conversation, the current-note / vault context is no longer re-injected when unchanged, preventing duplicated path lines from\npiling up in the history\n🛠 Stability fixes (P0 series)\nTest infrastructure improvements — 137/137 tests passing\nShell argument escaping (escapeCmdArg) to prevent special-character injection\nPlugin-side request timeout with a clear timeout error card\nConversation count cap management\nCLI exit-code classification: normal finish / fatal error / benign warning\nSettings data migration (settings v7 / dataVersion) with lossless upgrade for existing data\n🐛 Bug fixes\nStartup-banner filtering now anchors on line start (isStartupBanner) so it no longer swallows reply content\nFixed duplicated context injection within a session that made the AI think the user had re-pasted the same note\n📝 Misc\nBuilt main.js shipped with the release\nMinimum Obsidian version: 1.7.2"
+  },
+  {
+   "tag": "2.0.2",
+   "name": "BuddyBridge2.0.2",
+   "publishedAt": "2026-08-27T11:48:22Z",
+   "prerelease": false,
+   "notes": "中文版\n\n  ## BuddyBridge v2.0.2\n\n  ### ✨ 本版亮点\n  - **全新基线整合**：以 v2.0.2 补丁包为新基线，移除孤立的斜杠命令代码，代码结构更清晰、更易维护\n  - **思考块与工具调用持久化**：AI 的思考过程与工具调用在流式结束后仍可折叠展示，聊天记录完整可回溯\n  - **设置页全面重构**：连接配置 / 上下文注入 / 外观 / 管理 四组设置；支持带版本号的 JSON 导入导出；恢复默认有二次确认\n  - **上下文注入去重**：同一会话内，当前笔记 / Vault 上下文未变化时不再重复注入，避免对话历史堆积重复路径行\n\n  ### 🛠 稳定性修复（P0 系列）\n  - 测试基础设施完善，测试 137/137 通过\n  - shell 参数转义（escapeCmdArg），防止特殊字符注入\n  - 插件侧请求超时控制，超时产出明确错误提示\n  - 会话数量上限管理\n  - CLI 退出码分类：区分正常收尾 / 致命错误 / 良性警告\n  - 设置数据迁移（settings v7 / dataVersion），旧数据无损升级\n\n  ### 🐛 Bug 修复\n  - 启动横幅过滤改为按行锚定匹配（isStartupBanner），不再误吞回复正文\n  - 修复会话内上下文注入重复堆叠导致 AI 误判用户重复贴笔记的问题\n\n  ### 📝 其他\n  - 构建产物 main.js 已随版本更新\n  - 最低 Obsidian 版本 1.7.2\n\n  ---\n\n  English version\n\n  ## BuddyBridge v2.0.2\n\n  ### ✨ Highlights\n  - **New codebase baseline**: adopted the v2.0.2 cumulative patch as the new baseline; removed orphaned slash-command code for a cleaner, more maintainable structure\n  - **Persistent thinking & tool-call blocks**: AI thinking steps and tool calls stay visible as collapsible blocks after streaming finishes, keeping the full conversation\n  traceable\n  - **Settings page overhaul**: four groups (Connection / Context Injection / Appearance / Management); versioned JSON import & export; reset-to-default now has a confirmation\n  dialog\n  - **Context-injection dedup**: within the same conversation, the current-note / vault context is no longer re-injected when unchanged, preventing duplicated path lines from\n  piling up in the history\n\n  ### 🛠 Stability fixes (P0 series)\n  - Test infrastructure improvements — 137/137 tests passing\n  - Shell argument escaping (escapeCmdArg) to prevent special-character injection\n  - Plugin-side request timeout with a clear timeout error card\n  - Conversation count cap management\n  - CLI exit-code classification: normal finish / fatal error / benign warning\n  - Settings data migration (settings v7 / dataVersion) with lossless upgrade for existing data\n\n  ### 🐛 Bug fixes\n  - Startup-banner filtering now anchors on line start (isStartupBanner) so it no longer swallows reply content\n  - Fixed duplicated context injection within a session that made the AI think the user had re-pasted the same note\n\n  ### 📝 Misc\n  - Built main.js shipped with the release\n  - Minimum Obsidian version: 1.7.2"
+  },
+  {
+   "tag": "1.0.20",
+   "name": "1.0.20",
+   "publishedAt": "2026-08-13T12:27:55Z",
+   "prerelease": false,
+   "notes": "新增\n\n停止对话：AI 回复过程中，发送按钮变为红色「停止」按钮，点击立即终止回复并标记「（已停止）」，方便\n发错消息后及时修正\n文件名可点击：回复中提到的、知识库内真实存在的文件名自动变成可点击链接，点击直接打开对应笔记\n修复\n\n自定义主色调无效：修复主色调设置不生效的问题（实际是调用了不存在的 Plugin.setCssProps 且 CSS 变量\nkey 前缀错误），现在改颜色立即生效、重启后保留、可正常重置\nNew\n\nStop conversation: While the AI is streaming a reply, the send button turns into a red \"Stop\"\nbutton — click it to instantly cancel the response, which is then marked as \"(Stopped)\". Handy when\nyou sent a wrong message and want to correct it\nClickable filenames: Filenames mentioned in replies that actually exist in your vault are\nautomatically turned into clickable links — click to open the note directly\nFixed\n\nCustom primary color not applying: Fixed the issue where the accent color setting had no effect\n(it called a non-existent Plugin.setCssProps and used a wrong CSS-variable key prefix). Color\nchanges now take effect instantly, persist across restarts, and can be reset normally"
+  },
+  {
+   "tag": "1.0.19",
+   "name": "1.0.19",
+   "publishedAt": "2026-08-13T11:48:39Z",
+   "prerelease": false,
+   "notes": "## v1.0.19\n\n### 新增\n- 停止对话：AI 回复过程中，发送按钮变为红色「停止」按钮，点击立即终止回复并标记「（已停止）」，方便发错消息后及时修正\n- 文件名可点击：回复中提到的、知识库内真实存在的文件名自动变成可点击链接，点击直接打开对应笔记\n\n### 修复\n- 自定义主色调无效：修复主色调设置不生效的问题（实际是调用了不存在的 `Plugin.setCssProps` 且 CSS 变量 key 前缀错误），现在改颜色立即生效、重启后保留、可正常重置\n\n### New\n- Stop conversation: while the AI is streaming a reply, the send button turns into a red \"Stop\" button — click it to instantly cancel the response, which is then marked as \"(Stopped)\". Handy when you sent a wrong message and want to correct it\n- Clickable filenames: filenames mentioned in replies that actually exist in your vault are automatically turned into clickable links — click to open the note directly\n\n### Fixed\n- Custom primary color not applying: fixed the issue where the accent color setting had no effect (it called a non-existent `Plugin.setCssProps` and used a wrong CSS-variable key prefix). Color changes now take effect instantly, persist across restarts, and can be reset normally"
+  },
+  {
+   "tag": "1.0.16",
+   "name": "1.0.16",
+   "publishedAt": "2026-08-02T13:47:58Z",
+   "prerelease": false,
+   "notes": "### 修复\n  - 修复 AI 一直回复「Vault 路径已确认」的问题\n  - 过滤 CLI 启动确认消息\n  - 多标签独立发送状态\n  - 流式响应时禁用输入框\n\n  ### 新增\n  - 当前文档指示栏\n  - 错误卡片渲染\n  - 斜杠命令（27 个）\n  - 自定义主色调\n  - 空状态快捷提示\n\n  ### Fixed\n  - Fixed AI always responding with \"Vault path confirmed\"\n  - Filtered CLI startup confirmation messages\n  - Independent sending state per conversation tab\n  - Input disabled during streaming\n\n  ### New\n  - Current file indicator\n  - Error card rendering\n  - Slash commands (27)\n  - Custom accent color\n  - Empty state quick tips"
+  },
+  {
+   "tag": "1.0.15",
+   "name": "1.0.15",
+   "publishedAt": "2026-08-01T10:42:18Z",
+   "prerelease": false,
+   "notes": "### 新增\n  - 自定义主色调：设置页添加颜色选择器，支持自定义聊天面板主题色\n  - 设置页重构：分四组（通用 / CodeBuddy / 外观 / 管理），添加重置按钮\n  - 当前文档指示栏：聊天面板顶部显示当前打开的文件名\n  - 斜杠命令列表更新：支持 27 个命令，输入 / 自动弹出命令列表\n\n  ### New\n  - Custom accent color: color picker in settings to customize the chat panel theme color\n  - Settings redesign: grouped into 4 sections (General / CodeBuddy / Appearance / Management), with reset button\n  - Current file indicator: shows the currently open file name at the top of the chat panel\n  - Slash commands update: 27 commands supported, command list pops up when typing /"
+  },
+  {
+   "tag": "1.0.13",
+   "name": "1.0.13",
+   "publishedAt": "2026-06-29T13:01:33Z",
+   "prerelease": false,
+   "notes": "Release Notes — BuddyBridge v1.0.13\n\n  English\n\n  ⚠️ Minimum Obsidian version changed to 1.7.2+ (was 1.5.0). This release uses\n  workspace.revealLeaf() to reliably open the chat panel on fresh Obsidian installs\n  where the right sidebar has no existing leaf. Also fixed activateView() fallback\n  logic, replaced builtin-modules with Node.js built-in module.builtinModules, cleaned\n  up TypeScript warnings, removed the stale project/ copy, and added/expanded unit\n  tests for types, api, and chat/manager.\n\n  中文\n\n  ⚠️ 最低 Obsidian 版本要求变更为 1.7.2+（之前为 1.5.0）。本版本使用\n  workspace.revealLeaf() 来确保在全新安装的\n  Obsidian（右侧边栏没有任何面板）上也能正常打开聊天面板。同时改进了 activateView()\n  回退逻辑、用 Node.js 内置的 module.builtinModules 替代了 builtin-modules 依赖、清理了\n  TypeScript 警告、删除了旧的 project/ 副本，并新增/扩展了 types、api、chat/manager\n  的单元测试。\n\n  Full Changelog: f65b7fe..3bae55d"
+  },
+  {
+   "tag": "1.0.12",
+   "name": "1.0.12",
+   "publishedAt": "2026-06-29T12:21:12Z",
+   "prerelease": false,
+   "notes": "English\n\n  ⚠️ Minimum Obsidian version changed to 1.7.2+ (was 1.5.0). This release uses\n  workspace.revealLeaf() to reliably open the chat panel on fresh Obsidian installs\n  where the right sidebar has no existing leaf. Also fixed activateView() fallback\n  logic, replaced builtin-modules with Node.js built-in module.builtinModules, cleaned\n  up TypeScript warnings, removed the stale project/ copy, and added/expanded unit\n  tests for types, api, and chat/manager.\n\n  中文\n\n  ⚠️ 最低 Obsidian 版本要求变更为 1.7.2+（之前为 1.5.0）。本版本使用\n  workspace.revealLeaf() 来确保在全新安装的\n  Obsidian（右侧边栏没有任何面板）上也能正常打开聊天面板。同时改进了 activateView()\n  回退逻辑、用 Node.js 内置的 module.builtinModules 替代了 builtin-modules 依赖、清理了\n  TypeScript 警告、删除了旧的 project/ 副本，并新增/扩展了 types、api、chat/manager\n  Thought for 7s (ctrl+o to expand)"
+  },
+  {
+   "tag": "1.0.11",
+   "name": "1.0.11",
+   "publishedAt": "2026-06-28T09:23:22Z",
+   "prerelease": false,
+   "notes": "v1.0.11 更新说明\n\n  修复\n\n  - 重启后恢复历史对话：修复了 BuddyBridgeChatView 未正确持有导致启动时无法加载已保存对话的问题。\n  - “思考中”状态残留：流式响应结束后会重新渲染消息，清除占位思考指示器。\n  - 思考块标签语义：标签现在正确反映思考是否结束，折叠/展开不再改变文字含义。\n  - Windows 启动失败：优化 CLI 路径查找顺序，优先使用 .cmd/.exe；对 .cmd/.bat 启动添加 shell: true，避免 Node 18+ 报 EINVAL。\n\n  优化\n\n  - 输入框自动增高：textarea 会根据输入内容自动扩展，减少滚动条。\n  - 代码合规：动态样式改为 CSS 自定义属性，折叠显隐改为 CSS 类切换，符合 Obsidian 插件审核规范。\n\n  兼容性\n\n  - minAppVersion 保持 1.5.0\n\n  兼容性\n\n  - minAppVersion 保持 1.5.0\n\n  ---\n  v1.0.11 Release Notes\n\n  Fixes\n\n  - Restored conversation history after restarting Obsidian.\n  - Cleared the stuck “thinking” indicator after streaming completes.\n  - Fixed thinking-block label semantics so it reflects completion state.\n  - Improved Windows CLI startup: prefer .cmd/.exe and use shell: true for batch wrappers.\n\n  Improvements\n\n  - Auto-growing textarea.\n  - Style changes now use CSS custom properties/classes instead of inline styles.\n\n  Compatibility\n\n  - minAppVersion remains 1.5.0\n\n  ---"
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2026-06-27T10:24:10Z",
+   "prerelease": false,
+   "notes": "Release Notes v1.0.9\n\n  ---\n  中文\n\n  🎨 聊天面板 UI 全面升级\n\n  - Assistant 消息支持 Markdown 渲染：代码块、表格、列表、引用、标题等现在都能正确显示。\n  - 思考过程可折叠：默认收起，点击标题展开，减少视觉干扰。\n  - 工具调用卡片化：读 / 写 / 搜索类工具自动显示不同图标，支持折叠。\n  - 统一图标体系：新建、关闭、空状态、思考、工具等按钮全部使用 Obsidian/Lucide SVG 图标。\n  - 更精致的视觉细节：引入设计令牌、按钮/tab 过渡动效、输入框 focus 高亮、空状态卡片、以及\n  prefers-reduced-motion 适配。\n  - 修复卡死问题：解决 renderMessages 改为异步后未正确 await 导致的「一直思考中」问题。\n  - 右侧面板行为优化：使用 getRightLeaf(false) 避免重复创建侧边面板。\n\n  ---\n  English\n\n  🎨 Chat Panel UI Overhaul\n\n  - Markdown rendering for Assistant messages: Code blocks, tables, lists, blockquotes, and headings\n  now render correctly.\n  - Collapsible thinking blocks: Collapsed by default; click the header to expand.\n  - Tool-call cards: Read / write / search tools show different icons and can be collapsed.\n  - Unified icon system: New-chat, close, empty-state, thinking, and tool buttons all use\n  Obsidian/Lucide SVG icons.\n  - Polished visual details: Design tokens, button/tab transitions, input focus rings, empty-state\n  card, and prefers-reduced-motion support.\n  - Fixed stuck-thinking bug: Resolved the async race introduced when renderMessages became async and\n  callers didn't await.\n  - Right sidebar behavior: Use getRightLeaf(false) to avoid duplicate sidebar panels."
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-06-17T14:23:43Z",
+   "prerelease": false,
+   "notes": "## BuddyBridge 1.0.8\n\n  ### 新增\n  - 设置页增加 WorkBuddy 路径填写提示（含自定义安装指引）\n  - README 增加手动查找 CodeBuddy 路径说明\n  - README 增加权限授权提示词章节\n  - 新增 workbuddy/ 目录，含初始化提示词文件\n\n  ### 修复\n  - API 版本兼容性优化\n\n  ### What's New\n  - Added WorkBuddy path hint in settings with custom install guide\n  - Added manual CodeBuddy path finding instructions in README\n  - Added permission authorization section in README\n  - Added workbuddy/ setup prompts for new environment initialization\n\n  ---\n\n  **注意**：本插件为非官方第三方集成，需要配合 WorkBuddy / CodeBuddy 本地服务使用。\n  **Note**: This is an unofficial third-party plugin. Requires WorkBuddy / CodeBuddy local service."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-06-16T13:56:50Z",
+   "prerelease": false,
+   "notes": "## BuddyBridge 1.0.7\n\n### 修复\n- 修正作者信息为 ben4202121\n- 优化插件描述\n\n### What's New\n- Fixed author name to ben4202121\n- Updated plugin description for clarity\n\n---\n\n**注意**：本插件为非官方第三方集成，需要配合 WorkBuddy / CodeBuddy 本地服务使用。\n**Note**: This is an unofficial third-party plugin. Requires WorkBuddy / CodeBuddy local service."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-06-16T04:27:51Z",
+   "prerelease": false,
+   "notes": "BuddyBridge - 连接workbuddy与 Obsidian。修复审核问题。"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-06-15T15:24:06Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-06-15T14:55:59Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-06-15T14:24:58Z",
+   "prerelease": false,
+   "notes": "chore: bump version to 1.0.1"
+  },
+  {
+   "tag": "v1.0.1",
+   "name": "v1.0.1 - 工具调用折叠、界面优化",
+   "publishedAt": "2026-06-15T12:23:15Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.0",
+   "name": "",
+   "publishedAt": "2026-06-14T06:15:17Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

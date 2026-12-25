@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { Card } from '$lib/components/ui/card';
 	import {
 		timeAgo,
 		type MaintenanceLevel,
@@ -61,8 +60,7 @@
 			: [];
 </script>
 
-<Card class="bg-accent/40">
-	<section class="p-6" aria-labelledby="maintenance-heading">
+<section class="border-t pt-5" aria-labelledby="maintenance-heading">
 		<div class="flex flex-wrap items-baseline justify-between gap-2 pb-4">
 			<h2 id="maintenance-heading" class="text-sm font-medium text-muted-foreground">
 				Maintenance
@@ -99,5 +97,4 @@
 				{/each}
 			</dl>
 		{/if}
-	</section>
-</Card>
+</section>

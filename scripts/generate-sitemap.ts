@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { blockedPlugins } from '../src/lib/blocked-plugins';
 import { people } from '../src/lib/loadouts/people';
+import { families } from '../src/lib/themes';
 
 const SITE_URL = 'https://observatory.md';
 
@@ -71,7 +72,10 @@ function getStaticRoutes(): string[] {
 }
 
 function getDynamicRoutes(): string[] {
-	const routes: string[] = people.map((person) => `/loadouts/${person.id}`);
+	const routes: string[] = [
+		...people.map((person) => `/loadouts/${person.id}`),
+		...families.map(({ id }) => `/themes/${id}`)
+	];
 
 	try {
 		const pluginDirectory = JSON.parse(
@@ -102,6 +106,18 @@ function getDynamicRoutes(): string[] {
 			for (const file of fs.readdirSync(makersDir)) {
 				routes.push(`/makers/${file.slice(0, -'.json'.length)}`);
 			}
+		}
+
+		const themesDir = 'static/observatory/page-data/themes';
+		if (fs.existsSync(themesDir)) {
+			for (const file of fs.readdirSync(themesDir)) {
+				routes.push(`/themes/${file.slice(0, -'.json'.length)}`);
+			}
+		}
+
+		// Not each award: a month's page has them all, and hundreds of short pages a year would drown the rest
+		for (const file of fs.readdirSync('src/lib/data/observatory-derived/awards')) {
+			routes.push(`/awards/${path.basename(file, '.json')}`);
 		}
 
 		const departed = JSON.parse(

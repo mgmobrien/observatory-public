@@ -1,0 +1,106 @@
+{
+ "repo": "okkio-31mon/epub-reader-highlighter",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1790245730000,
+ "releases": [
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2026-09-24T10:28:50Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/okkio-31mon/epub-reader-highlighter/compare/0.5.2...0.5.3"
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-09-04T08:25:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/okkio-31mon/epub-reader-highlighter/compare/0.5.1...0.5.2"
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-09-04T07:51:52Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/okkio-31mon/epub-reader-highlighter/compare/0.5.0...0.5.1"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-08-27T10:46:15Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/okkio-31mon/epub-reader-highlighter/compare/0.4.1...0.5.0"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-08-20T03:34:22Z",
+   "prerelease": false,
+   "notes": "Compliance release. No functional changes.\n\n- `minAppVersion` is raised to 1.8.7, the version that introduced `getLanguage()` and `App.loadLocalStorage` / `saveLocalStorage`, which 0.4.0 already used. Older Obsidian installs an earlier release, as recorded in `versions.json`.\n\n---\n\n僅為相容性修正，功能無變更。\n\n- `minAppVersion` 提高至 1.8.7，即 0.4.0 已使用的 `getLanguage()` 與 `App.loadLocalStorage` / `saveLocalStorage` 所需的版本。較舊的 Obsidian 會依 `versions.json` 安裝先前的版本。"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-08-19T12:49:12Z",
+   "prerelease": false,
+   "notes": "## Storage\n\n- Annotations are stored as one file per book in a vault folder, set under **Annotation storage** in the settings (`epub-highlights` by default). Ordinary vault files: any sync tool carries them, and editing one book transfers only that file.\n- Migration runs once and writes a backup of `data.json` first. A book already present in the folder is merged highlight by highlight. The annotations in `data.json` are kept unchanged, so a downgrade still reads them.\n- The pagination cache moved to per-device storage, and an unused block left by earlier versions was removed. The plugin's data file went from 626 KB to a few KB.\n- Obsidian does not list `.json` files, so the folder appears empty in the sidebar. Open the vault in a file manager, or enable Settings → Files and links → Detect all file extensions.\n\n## Anchoring\n\n- A highlight whose anchor no longer resolves is located again by its text, so highlights no longer disappear after switching devices or editing nearby highlights.\n- A replaced epub file is detected on open. The previous annotations are kept in a file marked as previous, and the book starts a new record.\n\n## Highlights\n\n- Highlighting over existing highlights merges them into one, taking the new extent and color.\n- Removing a highlight no longer affects whether nearby highlights are shown.\n\n---\n\n## 儲存\n\n- 批註改為每本書一個檔案，存放在庫內的資料夾，位置在設定的「批註儲存」中指定（預設 `epub-highlights`）。它們是普通的庫內檔案，任何同步工具都會帶上，改動一本書只傳輸該檔案。\n- 遷移只執行一次，開始前先寫一份 `data.json` 備份。資料夾中已存在的書會逐條合併。`data.json` 內原有的批註保持不變，降級回舊版仍可讀取。\n- 分頁快取改存於本機，並移除早期版本留下的未使用資料。外掛資料檔案由 626 KB 降至數 KB。\n- Obsidian 不列出 `.json` 檔案，故該資料夾在側邊欄顯示為空。可用檔案管理器開啟庫資料夾，或啟用「選項 → 檔案與連結 → 偵測所有副檔名」。\n\n## 定位\n\n- 高亮定位失效時會依原文重新找回，換裝置或編輯前後的高亮都不再導致高亮消失。\n- 開啟書籍時偵測 epub 檔案是否已被更換。原有批註保留於標記為舊版的檔案中，該書重新建立記錄。\n\n## 高亮\n\n- 在既有高亮上重新劃線會合併為一條，採用新的範圍與顏色。\n- 刪除一條高亮不再影響鄰近高亮的顯示。"
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-08-19T09:28:23Z",
+   "prerelease": false,
+   "notes": "## Highlights drawn in the wrong chapter (#3)\n\nA highlight stores a CFI, which includes the chapter it belongs to. Resolving that CFI against a *different* chapter's document doesn't fail — it walks the same node path there and lands on unrelated text, which then gets painted. Reading any chapter drew every highlight in the book over it. Exports were unaffected, since they read the stored text rather than the page.\n\nEach highlight is now matched to its own chapter before it is drawn, and the text under the resolved range must still be the text that was highlighted — so a book whose content shifted shows nothing rather than the wrong passage.\n\n## Renaming or moving a book kept its highlights\n\nHighlights are filed under a book's vault path, so renaming an epub, moving it to another folder, or renaming the folder around it orphaned every highlight it had. The record now follows the book — including a folder rename, which Obsidian reports once for the folder rather than once per file — and folds into any record already sitting at the destination. A reader open at the time follows too.\n\n## Highlight menu\n\nClicking a highlight now opens a menu beside it:\n\n- **Recolor** from the presets, from the custom colors this book already uses (most recently used first), or from the wheel — changing a highlight's color was not possible before.\n- **Note**, **copy**, **delete**, without opening the highlights panel.\n\nRecoloring and deleting apply to every span of a highlight, so a cross-page one changes as a whole. Deleting is undone with `Cmd/Ctrl+Z`.\n\n---\n\n## 高亮畫在錯誤的章節上（#3）\n\n每條高亮存的 CFI 裡包含它所屬的章節。但把這個 CFI 拿到**別的章節**的文件裡解析並不會失敗——它會照著同樣的節點路徑走下去，落在一段無關的文字上，然後被畫上顏色。結果是：讀任何一章，全書的高亮都會被試著畫在那一章上。匯出不受影響，因為匯出讀的是存下來的原文而不是畫面。\n\n現在每條高亮在繪製前會先比對章節，而且範圍底下的文字必須仍然是當初標記的那段文字——書的內容如果變動過，寧可不顯示，也不畫在錯的位置。\n\n## 改名或搬動書籍不再遺失高亮\n\n高亮是按書在庫裡的路徑歸檔的，所以改 epub 的檔名、把它搬到別的資料夾、或是改它所在資料夾的名字，都會讓高亮變成孤兒。現在記錄會跟著書走——包含資料夾改名這種情況（Obsidian 只會通知一次資料夾層級的變動，不會逐一通知裡面的每本書）——如果目的地已經有一筆記錄，會合併而不是覆蓋。改名當下開著的閱讀畫面也會跟著更新。\n\n## 高亮選單\n\n點擊一條高亮，旁邊會出現一排操作：\n\n- **改顏色**：預設色、這本書用過的自訂色（最近用的排前面），或取色輪。改高亮的顏色在此之前是做不到的\n- **備註**、**複製**、**刪除**，不用再打開高亮清單\n\n改色和刪除會作用在該高亮的所有片段上，所以跨頁高亮會整條一起變。刪除可用 `Cmd/Ctrl+Z` 復原。"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-08-19T06:41:55Z",
+   "prerelease": false,
+   "notes": "Fixes the two errors that failed 0.3.0's community review, and adds custom export templates.\n\n## Custom export template\n\nA switch in the settings replaces the field toggles with a template box, so each entry is written the way you want it:\n\n```\n> **{{index}}.** {{text}}\n{{#note}}\n> {{note}}\n{{/note}}\n*{{chapter}} · p.{{page}}*\n```\n\nAvailable: `{{index}}` `{{text}}` `{{note}}` `{{page}}` `{{chapter}}` `{{book}}` `{{date}}` `{{time}}` `{{color}}`. Anything between `{{#note}}` and `{{/note}}` is written only when a note exists, so entries without one leave no empty label behind. Turning the switch off brings the toggles back.\n\n## Merging got considerably better\n\n- A highlight is now recognised anywhere in a block, not only in a leading quote line — notes written with a custom template merge correctly.\n- Short highlights are matched too, taking the longest match so a brief passage can't shadow the longer one containing it.\n- Copies that differ only in template, language or fields are no longer filed as edited versions. Merging five exports of one book went from 42 KB carrying 129 duplicate entries to 14 KB with none.\n- A book moved inside the vault leaves a record behind under its old path; merging now reads every record carrying the book's name instead of the first one it finds.\n\n## Also\n\n- Custom colors are named from their hue — \"light pink\" rather than \"custom\" — in the export, the `{{color}}` variable and the color chips.\n- A group heading is omitted when there is only one group.\n- Exports carry a running number.\n- Chapter names resolve through the spine, so a chapter whose TOC path differs from its spine path no longer degrades to \"Chapter 7\", and a chapter split across files keeps its name.\n\n## Review fixes\n\nThe merge preview renders into a component the modal owns rather than the plugin, whose lifetime is the whole session; icon sizing moved out of element styles into a class; the UI language is read through `getLanguage()` where available; `!important` is gone from the stylesheet.\n\nReleases are now built on GitHub and the artifacts carry attestations, so the published files can be verified against the source.\n\n---\n\n修復了 0.3.0 未通過社群審查的兩個問題，並加入自訂匯出模板。\n\n## 自訂匯出模板\n\n設定裡打開開關，欄位開關會換成一個模板框，每條高亮怎麼寫由你決定。可用變數：`{{index}}` `{{text}}` `{{note}}` `{{page}}` `{{chapter}}` `{{book}}` `{{date}}` `{{time}}` `{{color}}`。`{{#note}}` 和 `{{/note}}` 之間的內容只在有備註時才輸出，沒備註的條目不會留下空標籤。關掉開關就回到原本的欄位開關。\n\n## 合併大幅改善\n\n- 現在能認出區塊裡任何位置的高亮，不再只看開頭的引用行，所以用自訂模板寫的筆記也能正確合併\n- 短句也認得，並且取最長的匹配，短句不會蓋掉包含它的長句\n- 只是模板、語言或欄位不同的副本，不再被當成「你改過的版本」。同一本書合併 5 份匯出，從 42KB、129 條重複，降到 14KB、零重複\n- 書在儲存庫裡搬過位置會在舊路徑留下一筆記錄，合併現在會把同名的記錄全部一起用\n\n## 另外\n\n- 自訂色依色相自動命名（「淺粉」而不是「自訂」），匯出內容、`{{color}}` 變數和色點都適用\n- 只有一個分組時不再輸出多餘的分組標題\n- 匯出的高亮帶序號\n- 章節名稱改由書脊解析，目錄路徑和書脊路徑對不上時不再退化成「章節 7」，一章拆成多個檔案時也會沿用同一個名稱\n\n## 審查修復\n\n合併預覽改由彈窗自己持有的元件承載，不再掛在生命週期等同整個工作階段的外掛本身；圖示尺寸從行內樣式改為 class；介面語言透過 `getLanguage()` 讀取；樣式表移除所有 `!important`。\n\n發布改為在 GitHub 上建置並簽署產物，發布的檔案可驗證來源。"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0 — Export settings and merging",
+   "publishedAt": "2026-08-18T15:14:11Z",
+   "prerelease": false,
+   "notes": "Export now has real settings, and exported notes can be merged back together.\n\n## Export\n\n- **Export folder** — set a default in the plugin settings, or change it for one export from the dialog (\"Set as default\" writes it back).\n- **Grouping** — none, by chapter, or by color.\n- **Sort order** — book order or the order you highlighted. Set a default in settings, override it for a single export.\n- **Fields** — toggle chapter, page number, date, note, color name, and running numbers.\n- **Color chips** — the export dialog shows one chip per color the book uses; ticking chips selects those highlights. Your choice is remembered per book.\n- **Timestamped files** — every export writes a new file (`Book - Highlights 2026-08-18-1830.md`). Nothing is ever overwritten.\n\nExported notes contain no hidden markers.\n\n## Merging\n\n**Merge exported highlight notes** (command palette, or the button in the settings) folds several exports of one book into a single new note. Pick the notes, the grouping and the sort order, preview the result, then write it out. Duplicate highlights are kept once; anything that matches no highlight — your own writing, or a quote you edited — is preserved under \"Other content\". The source notes are never modified.\n\n## Also in this release\n\n- Cross-page highlighting has proper icons and an entry in the quick guide.\n- Recently used custom colors now only list colors that still have highlights.\n- Chapter names come from the table of contents instead of falling back to \"Chapter 7\".\n\n---\n\n匯出這一版有了完整的設定：匯出資料夾、分組（不分組／按章節／按顏色）、排序（書中順序／劃線時間）、欄位開關和序號。設定裡是全域預設值，匯出彈窗可以只改這一次。彈窗上排的色點按書記住你上次的選擇。每次匯出都是一個帶日期時間的新檔案，永不覆蓋舊檔，筆記裡也不留任何隱藏標記。\n\n新增「合併已匯出的高亮摘錄」：把同一本書的多份匯出合成一份新檔案，可先預覽。重複的高亮只保留一條，對應不上任何高亮的內容（你自己寫的、或被改動過的原文）保留在「其他內容」裡，原檔案始終不會被修改。\n\n另外：跨頁高亮有了正式的圖示和使用說明；最近使用的顏色只列出還有高亮在用的；章節名稱改從目錄取得，不再退化成「章节 7」。"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-07-07T04:52:09Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-07-06T10:28:25Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-06-23T10:55:54Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-06-22T17:15:10Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.0",
+   "name": "",
+   "publishedAt": "2026-06-22T16:28:28Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

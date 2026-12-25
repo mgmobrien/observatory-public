@@ -1,0 +1,71 @@
+{
+ "repo": "mm0x1/obsidian-autism-task-planner",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1776490435000,
+ "releases": [
+  {
+   "tag": "1.0.8",
+   "name": "v1.0.8",
+   "publishedAt": "2026-04-18T05:33:55Z",
+   "prerelease": false,
+   "notes": "## v1.0.8\n\nFixes remaining issues flagged by ObsidianReviewBot:\n\n- Removed explicit `constructor` methods from `TaskPlannerView` and `TaskPlannerSettingsTab` — this resolves a false-positive in the `obsidianmd/prefer-active-doc` rule caused by a prototype chain bug (the rule's `REPLACEMENTS` object accidentally matches `constructor` via `Object.prototype`). The plugin instance is now assigned after view construction in the `registerView` callback.\n- Rephrased the default start time description to avoid the `HH:mm` notation that triggered the sentence-case rule in the bot's stricter configuration.\n- Removed unused `App` and `WorkspaceLeaf` imports."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "v1.0.7",
+   "publishedAt": "2026-04-17T23:36:29Z",
+   "prerelease": false,
+   "notes": "## v1.0.7\n\nAddresses all required issues flagged by ObsidianReviewBot:\n\n- Sentence case applied to all UI text\n- Removed `detachLeavesOfType` from `onunload` (prevented user-moved leaves from persisting their position)\n- Fixed floating promises and promise-in-void-context issues\n- Replaced manual `<h2>`/`<h3>` elements in settings with `Setting.setHeading()`\n- Removed unnecessary type assertions\n- Removed `async` from `onClose` (it had no `await` expression)\n- Replaced `innerHTML` assignments with Obsidian's `setText()` helper\n- Bumped `minAppVersion` to `1.7.2` to cover `revealLeaf` and `ColorComponent` API requirements"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "v1.0.6 — Fix: task duplicates from delete + reorder",
+   "publishedAt": "2026-04-05T14:53:04Z",
+   "prerelease": false,
+   "notes": "## Bug fix\n\n**Deleting tasks and then reordering created duplicate entries in the file.**\n\nDeleting a line shifts every line below it up by one in the file, but the in-memory `lineIndex` values of remaining tasks were never updated. A subsequent reorder would read wrong file lines using those stale positions, writing scrambled content while leaving old lines untouched — producing duplicates.\n\n`syncDeleteToFile` and `syncBulkDeleteToFile` now update `lineIndex` on all remaining tasks after each successful write.\n\n## Design improvement\n\n`modifyLines()` now accepts an optional `onSuccess` callback. Any sync operation that changes the number of lines in the file passes its index-update logic there. This ensures:\n- Index updates only happen when the file write actually succeeds\n- The requirement is visible at the callsite — a future method that splices lines and omits `onSuccess` is an obvious gap to spot in review"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "v1.0.5 — Fix: reorder scrambles file after second drag",
+   "publishedAt": "2026-04-05T14:39:11Z",
+   "prerelease": false,
+   "notes": "## Bug fix\n\n**Dragging tasks more than once produced scrambled file order.**\n\n`task.lineIndex` was set at parse time and never updated when a reorder was synced to the file. On the second drag, `syncReorderToFile` read file lines using the original (now wrong) positions, writing scrambled content back.\n\nFix: `syncReorderToFile` now updates each task's `lineIndex` to its new position in the file immediately after writing, so all subsequent reorders and file operations use correct positions."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "v1.0.4 — Bug fixes and code cleanup",
+   "publishedAt": "2026-04-05T14:31:13Z",
+   "prerelease": false,
+   "notes": "## Bug fixes\n\n- **Reorder after Reset All restored completed state** — reordering tasks after clicking Reset All would put them back to completed. Root cause: the reorder sync was using a stale in-memory snapshot of each line (`task.raw`) that still held the old `- [x]` content. Now reads the live file content instead.\n- **Completing a `- [ ]` checkbox task didn't write to file** — the file sync guard was blocking all checkbox lines (`- [`), including unchecked ones. Now only skips already-completed `- [x]` lines.\n- **Category edits were gated on the wrong sync toggle** — category changes now always write to file (explicit user action), regardless of toggle state.\n- **Delete button was gated on sync completions toggle** — delete now always removes the line from file.\n- **Reset All did N sequential file writes** — now a single bulk write.\n- **`chore` and `chores` both appeared in dropdowns** — parser now normalises `-chore` → `chores`.\n\n## Code quality\n- Extracted `modifyLines()` helper shared by all sync methods\n- `capitalizeFirst` moved to the correct module"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "v1.0.3 — Fix: Clear completed removes tasks from file",
+   "publishedAt": "2026-04-05T14:15:20Z",
+   "prerelease": false,
+   "notes": "## Bug fix\n\n**Clear completed** now deletes non-recurring completed tasks from the markdown file in a single write operation. Previously it only removed them from the panel — reloading the note caused them to reappear."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "v1.0.2 — Recurring tasks",
+   "publishedAt": "2026-04-04T20:52:36Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n**Recurring tasks** — add `~` to the end of any task to mark it as recurring:\n\n\\`\\`\\`\n- feed the cat 2m -chores ~\n- take vitamins 1m -health ~\n\\`\\`\\`\n\n- Recurring tasks show a small **↻** badge in the UI\n- **Clear completed** skips recurring tasks — they stay in the list\n- A new **Reset all** button appears (in the footer) whenever recurring tasks are completed — click it each morning to reset them all to incomplete\n- Completion still syncs to file as `- [x]` normally; Reset all removes the checkbox"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-04-04T19:08:55Z",
+   "prerelease": false,
+   "notes": "- Fix: scrolling on mobile no longer triggers accidental drags. Drag only starts from the ⠿ handle.\n- Fix: plugin id no longer contains 'obsidian' (changed to autism-task-planner)\n- Add MIT license"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-04-04T18:55:17Z",
+   "prerelease": false,
+   "notes": "Initial release"
+  }
+ ]
+}

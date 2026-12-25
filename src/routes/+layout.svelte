@@ -59,7 +59,6 @@
 </svelte:head>
 
 <ModeWatcher />
-<Backdrop />
 <LoadingBar />
 <a
 	href="#main"
@@ -68,6 +67,7 @@
 	Skip to content
 </a>
 <div class="relative flex min-h-screen flex-col">
+	<Backdrop />
 	<ObservatoryHeader />
 	<Breadcrumbs />
 	<main id="main" class="flex-1">

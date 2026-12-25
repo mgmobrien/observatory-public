@@ -1,0 +1,715 @@
+{
+ "repo": "erikars/task-list-kanban",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1797554649000,
+ "releases": [
+  {
+   "tag": "2.36.0",
+   "name": "2.36.0",
+   "publishedAt": "2026-12-18T00:44:09Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- **Relative-date columns:** Build time-horizon boards with Overdue, Today, Tomorrow, or custom day ranges based on due, scheduled, or start dates. Moving or creating a task writes the column's date; ranges write their first day, while open-past ranges write their last day. Boards, embeds, and dashboard counts refresh at local midnight. Available with Tasks Plugin and Dataview schemas. [#268](https://github.com/ErikaRS/task-list-kanban/pull/268). Fixes [#267](https://github.com/ErikaRS/task-list-kanban/issues/267) and [#178](https://github.com/ErikaRS/task-list-kanban/issues/178).\n- **File-based columns:** Match open tasks from a specific Markdown file, move complete task blocks into that file by changing columns, and create tasks directly there. Column paths stay fixed when files are renamed. [Implementation](https://github.com/ErikaRS/task-list-kanban/commit/490e867). Fixes [#263](https://github.com/ErikaRS/task-list-kanban/issues/263).\n- **Fold all / Unfold all:** Use two independent controls beside the task count to fold or unfold nested subtasks and notes across the current board. Commands apply once to currently rendered cards, preserve individual folding preferences, and leave task Markdown untouched. [Implementation](https://github.com/ErikaRS/task-list-kanban/commit/29aa54e). Fixes [#248](https://github.com/ErikaRS/task-list-kanban/issues/248).\n\n## Bug Fixes\n\n- Refuse conflicting cross-lane drops when columns and swimlanes use the same file, priority, or status property, so tasks land where the drop indicates. The target column takes precedence. [Implementation](https://github.com/ErikaRS/task-list-kanban/commit/490e867). Fixes [#263](https://github.com/ErikaRS/task-list-kanban/issues/263).\n\n## Internal Changes\n\n- Updated Vite to 8.4.4 to address GHSA-p4f5-76q4-ffq7 in development tooling. [Implementation](https://github.com/ErikaRS/task-list-kanban/commit/900ae8e).\n\n[Full changelog](https://github.com/ErikaRS/task-list-kanban/compare/2.35.0...2.36.0)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.35.0",
+   "name": "2.35.0",
+   "publishedAt": "2026-12-17T17:05:43Z",
+   "prerelease": false,
+   "notes": "## Features\n- **Collapse empty sections** is now a view setting instead of a board setting. Find it under **View**, save it in saved views, set it plugin-wide in **Default view**, and use it in embedded boards via the `view` option. Boards keep their existing choice, and an existing global default for this setting moves to **Default view**. Refs [#249](https://github.com/ErikaRS/task-list-kanban/issues/249)\n\n🤖 posted by Claude"
+  },
+  {
+   "tag": "2.34.0",
+   "name": "2.34.0",
+   "publishedAt": "2026-12-17T17:02:16Z",
+   "prerelease": false,
+   "notes": "## Features\n- Nested tasks are now shown as subtasks by default: indented task rows appear inside their parent task's card instead of as separate cards. Boards that haven't explicitly set \"Treat nested tasks as subtasks\" will switch to the new layout on upgrade; turn it off in board settings to keep the old behavior. Refs [#264](https://github.com/ErikaRS/task-list-kanban/issues/264)\n\n## Bug Fixes\n- Fixed a line of dots appearing above the sticky headers in the Table layout when cards scrolled underneath them. Fixes [#240](https://github.com/ErikaRS/task-list-kanban/issues/240)\n\n🤖 posted by Claude"
+  },
+  {
+   "tag": "2.33.2",
+   "name": "2.33.2",
+   "publishedAt": "2026-12-16T00:28:05Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes & Security Hardening\n- Validated column colors to `#RRGGBB` hex values and switched accent styles from `background` to `background-color` so untrusted board files cannot inject arbitrary CSS values\n- Prevented recursive embedded board rendering when a task card inside a board or embed contains a `task-list-kanban` code block\n- Eliminated catastrophic regex backtracking (ReDoS) when parsing malformed Dataview inline fields and Tasks recurrence lines\n- Hardened vault-relative path and board-rename validation (rejecting backslashes, drive prefixes, control characters, dot-prefixed paths, and writes inside Obsidian's config directory)\n- Applied external link hardening (`rel=\"noopener noreferrer\"`) and heavy-embed stripping (`<iframe>`, `<audio>`, `<video>`) to the Archived column to match main board cards\n- Guarded column IDs, legacy manual-order migrations, and property/status alias lookups against object-prototype key collisions\n- Fixed `Add card` command settings precedence so board overrides take priority over global board defaults, and switched its file writes to atomic `vault.process`\n\n## Internal Changes\n- Pinned GitHub Actions workflows to commit SHAs, upgraded the release workflow to `v4`, and added `npm test` to the release workflow\n- Removed unused dependencies (`svelte-select`, `@smui-extra/autocomplete`), moved build-only Sass packages to `devDependencies`, and patched the `semver` dev advisory\n\n🤖 posted by Gemini"
+  },
+  {
+   "tag": "2.33.1",
+   "name": "2.33.1",
+   "publishedAt": "2026-12-15T23:22:35Z",
+   "prerelease": false,
+   "notes": "## Performance Improvements\n\n- **Faster board interactions on large boards:** Switching card action modes (Done / Advance / Select) now updates checkboxes directly without re-rendering Markdown on every card. Adjusting display-only settings (such as card width, task colors, or filepaths) no longer re-filters, re-sorts, or re-groups the board, saved view application batches updates into a single commit, and mobile scroll listeners avoid layout reads when panels are closed.\n- **Faster vault scanning, archive browsing, and multi-board loading:** Archive pagination now time-slices scanning to keep the UI responsive on large vaults. Single-file renames and board-index metadata edits update incrementally instead of triggering full vault rescans, display-only board setting changes no longer trigger task rescans, and live boards, embedded boards, dashboard stats, and the archive column share a parsed task-tree cache with bounded concurrent file reads.\n- **Reduced task parsing and sorting overhead:** Added string fast-paths, pre-compiled property regexes, cached column matchers and status rank maps, shared collator sorting, and memoized task-line derivations to avoid redundant work during refreshes.\n\n## Bug Fixes\n\n- **Reliable bulk delete and duplicate:** Selecting and deleting or duplicating multiple cards from the same file now batches writes atomically per file and coalesces parent/child blocks so row indices do not drift.\n- **Hardened settings persistence and global defaults:**\n  - Global board defaults and board snapshots now include **Replace `#archived` with status** and archive status markers.\n  - Clearing a global default Quick action no longer throws a `SyntaxError`.\n  - Collapsed column state is preserved for inherited global columns, and board setting overrides are parsed per field so a single malformed value cannot wipe unrelated board settings.\n  - Closing board or global settings now reliably runs cleanup and flushes pending edits.\n- **Safer file writes and column rename migration:** Task, subtask, manual-order, task-creation, and column-rename writes now use Obsidian's atomic `vault.process` pipeline while preserving UTF-8 BOMs and CRLF line endings, skipping no-op writes, and passing the board's previous path scope during column rename migrations.\n\n## Internal Changes\n\n- Unified task parsing, card rendering, filtering, actions, archive reading, and column migration onto a single `TaskForest` model backed by a shared plugin-level file cache.\n- Centralized board setting definitions in a compile-time `SETTING_DESCRIPTORS` registry, decomposed board UI and task action modules, consolidated board context and filter AST handling, and slimmed duplicated styles.\n\n[Full changelog](https://github.com/ErikaRS/task-list-kanban/compare/2.33.0...2.33.1)\n\n🤖 posted by Gemini"
+  },
+  {
+   "tag": "2.33.0",
+   "name": "2.33.0",
+   "publishedAt": "2026-12-14T03:15:53Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- **Quick action.** Set up a **Quick action** in board settings (or in plugin-wide board defaults) to add or update a preset mix of task metadata in one click. It can set Due, Scheduled and Start dates, priority, a status marker, tags and text, which makes it handy for snoozing, deferring or triaging tasks. Open cards get a lightning-bolt button, and non-Done columns offer it in the **Select** mode bulk menu. If no dates are configured, one click applies it. If dates are configured, a quick-pick menu offers **Tomorrow**, **In 3 days**, **In 1 week**, **In 1 month** or **Pick date…**. Quick action only adds or updates fields and never clears them. Pair it with filters such as `start:<=$TODAY` to hide snoozed tasks. Read-only embedded boards don't show it. Fixes [#245](https://github.com/ErikaRS/task-list-kanban/issues/245).\n- **Apply note tags to tasks.** Turn on **Apply note tags to tasks** under **Task properties** to treat tags in a note's YAML `tags` (or legacy `tag`) property as if they were written on every task in that note. They work like task-line tags in columns, tag swimlanes, filters, excluded tags, tag accent colors, the archive column, embedded boards, dashboard counts and card display. Add `-#tag` to a task line to opt that task out of one note tag. When a board action would remove a note tag, such as dragging a card to another column, the board writes `-#tag` on the task line rather than editing the note's properties. Moving the task back removes the marker. Fixes [#24](https://github.com/ErikaRS/task-list-kanban/issues/24).\n- **Fill-width columns for the Table layout.** The view editor has a new **Columns: Fixed / Fill** setting. **Fill** stretches Table columns to share the board's width and places cards side by side. When columns don't fit at card width, it looks and scrolls like **Fixed**. Columns is its own saved-view property, has a plugin-wide default, and also applies to embedded boards. [#262](https://github.com/ErikaRS/task-list-kanban/pull/262) · Refs [#213](https://github.com/ErikaRS/task-list-kanban/issues/213).\n- **Turn off subtask delete confirmations per board.** When you confirm deleting a nested row, check **Don't ask again for this board** to skip future prompts on that board. Other boards keep asking, and the choice is remembered after reopening the board. Fixes [#255](https://github.com/ErikaRS/task-list-kanban/issues/255).\n\n## Bug Fixes\n\n- **Dragging a card to a different swimlane and column at once now works.** These drops used to write the swimlane change first, and the column move then failed because the line had already changed. Both changes are now written together. In column-first List layouts, you can also now drop onto collapsed section headers in another column, and dropping onto a header in a different lane (including **Unassigned**) now changes the card's column as well.\n\n[Full changelog](https://github.com/ErikaRS/task-list-kanban/compare/2.32.0...2.33.0)\n\n🤖 posted by Claude Code"
+  },
+  {
+   "tag": "2.32.0",
+   "name": "2.32.0",
+   "publishedAt": "2026-12-12T20:00:39Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- **Move a subtask to another column without moving its parent.** With **Treat nested tasks as subtasks** on, a subtask stays in its parent's column until its own line places it elsewhere, through a tag, text, priority or status that matches another column. It then becomes its own card in that column. Its whole subtree goes with it, and a faded `↳ parent` line sits above it. The parent keeps a faded, read-only `→ Column` row where the subtask was, and still counts it in its progress. To move a subtask, drag its row onto another column; the row gets that column's tag, text or status. Drag the card back onto its parent's column (or **Uncategorized**) to put it back, onto another column to move it again, or onto **Done** to tick it, which also returns it to its parent. An open `[ ]` status never moves a subtask. Done and cancelled subtasks stay ticked on their parent. Subtasks of a cancelled or archived parent stay hidden with it. Drops that can't move a subtask are refused, and no column lights up for them. Read-only embedded boards show the same layout. [#261](https://github.com/ErikaRS/task-list-kanban/pull/261) · Fixes [#246](https://github.com/ErikaRS/task-list-kanban/issues/246).\n- **Hide moved subtasks.** Cards get a **Hide moved subtasks** toggle next to **Hide completed subtasks**. It hides the `→ Column` rows of subtasks that have their own cards. Both toggles now appear on every editable card that has a progress bar. [#261](https://github.com/ErikaRS/task-list-kanban/pull/261)\n\n## Bug Fixes\n\n- **Adding a subtask opens a clean editor.** The new subtask's editor used to open pre-filled with raw `- [ ] New subtask` Markdown, repeating the checkbox the row already shows, and you had to delete the placeholder by hand. It now opens right away with only the text, and **New subtask** is selected so typing replaces it. Closing the editor without typing keeps the placeholder and writes nothing. Editing any checkbox subtask row now shows only its text. Change a row's status with the status button or status picker; you can no longer turn a row into a plain list item by deleting its `[ ]` marker. Note rows (`- Note`) still edit as raw Markdown, so you can still turn them into checkbox tasks. [#254](https://github.com/ErikaRS/task-list-kanban/pull/254) · Fixes [#253](https://github.com/ErikaRS/task-list-kanban/issues/253).\n\n## Internal Changes\n\n- Task parsing now builds a tree of every task line in a file. Columns, cards, previews, progress and filter matches are all derived from that tree, which replaces the per-task column logic. Boards look the same as before. [#258](https://github.com/ErikaRS/task-list-kanban/pull/258) · [#260](https://github.com/ErikaRS/task-list-kanban/pull/260)\n\n[Full changelog](https://github.com/ErikaRS/task-list-kanban/compare/2.31.0...2.32.0)\n\n🤖 posted by Claude Code"
+  },
+  {
+   "tag": "2.31.0",
+   "name": "2.31.0",
+   "publishedAt": "2026-12-09T00:22:18Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- **Set a task's priority from the card.** Cards get a **Set priority** flag button that opens a menu of None, Highest … Lowest with the current priority checked; picking one writes it right away. The mobile editor and new-task form get a matching **Priority** dropdown, and a priority picked in the new-task form overrides the column's or lane's. On Tasks-plugin boards each level shows the emoji it writes (⏫ High). Priority is available on boards using the Tasks plugin or Dataview schema and is written in that format, so it matches priority columns and swimlanes; an unlisted Dataview value such as `[priority:: 2]` is kept unless you change it. Hidden in read-only embeds. [#250](https://github.com/ErikaRS/task-list-kanban/pull/250) · Fixes [#244](https://github.com/ErikaRS/task-list-kanban/issues/244).\n- **State a board's intent in a banner.** A board can show its focus, such as \"Get a hold of planning\", in a banner above the toolbar. Set it from the new **Intent** field in the **View** menu, or edit it in place in the banner. Clearing the banner hides it until you type an intent in the View menu again. The intent belongs to that board only: it has no global default, isn't part of saved views, and isn't shown in embedded boards. [#251](https://github.com/ErikaRS/task-list-kanban/pull/251) · Fixes [#220](https://github.com/ErikaRS/task-list-kanban/issues/220).\n- **Card metadata buttons sit in the grip gutter.** On Table cards, the **Set priority** and **Edit task dates** buttons now start their own rows, to the left of the priority and date chips, lined up with **Go to file** under the drag grip. These rows always show so the buttons are always reachable, and the row dividers are gone. The action row below the task text now holds only **Add subtask**. List cards are unchanged. [#250](https://github.com/ErikaRS/task-list-kanban/pull/250)\n\n## Bug Fixes\n\n- **The date editor shows a task's actual dates in timezones west of UTC.** It used to open showing the day before each date. Dates you didn't change were never rewritten, so no files were affected. [#250](https://github.com/ErikaRS/task-list-kanban/pull/250)\n\n[Full changelog](https://github.com/ErikaRS/task-list-kanban/compare/2.30.1...2.31.0)\n\n🤖 posted by Claude Code"
+  },
+  {
+   "tag": "2.30.1",
+   "name": "2.30.1",
+   "publishedAt": "2026-12-06T22:20:27Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- **The task ⋯ menu opens again.** Since 2.29.0, clicking ⋯ on a card did nothing, so Go to file, Choose status…, Move to, Duplicate, Cancel, Archive and Delete were unreachable from the menu. [3faadb0](https://github.com/ErikaRS/task-list-kanban/commit/3faadb0)\n- **Board settings no longer put the scrollbar over the settings.** The settings panel now keeps room for its scrollbar, so controls at the right edge stay visible and clickable. [37747a4](https://github.com/ErikaRS/task-list-kanban/commit/37747a4)\n\n[Full changelog](https://github.com/ErikaRS/task-list-kanban/compare/2.30.0...2.30.1)\n\n🤖 posted by Claude"
+  },
+  {
+   "tag": "2.30.0",
+   "name": "2.30.0",
+   "publishedAt": "2026-12-06T03:48:47Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- **Collapse empty board sections automatically.** Turn on **Collapse empty sections** in board settings under **Display**, or set it in global board defaults. Table folds empty columns and groups; List also folds empty sections within a populated column or group. Headers stay visible so you can expand them to add tasks, and sections open automatically when tasks appear. Manual fold and expansion choices survive reopening only while they differ from the automatic default: an expanded empty section resets when a task appears, and a folded populated section resets when it empties. Filtering follows the same rules, and read-only embedded boards show the same folds. Off by default. [#243](https://github.com/ErikaRS/task-list-kanban/pull/243) · Fixes [#221](https://github.com/ErikaRS/task-list-kanban/issues/221).\n\n[Full changelog](https://github.com/ErikaRS/task-list-kanban/compare/2.29.0...2.30.0)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.29.0",
+   "name": "2.29.0",
+   "publishedAt": "2026-12-06T03:05:31Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- **Choose a task's status in one step.** Right-click its checkbox, press and hold it on touch, or choose **Choose status…** from the task menu. The picker offers configured statuses and statuses used in the board's source notes, grouped into Open, Done or cancelled, and Hides card. It also works on subtasks and, in Select mode, on selected cards to update them together. A plain click keeps its existing behavior. [#241](https://github.com/ErikaRS/task-list-kanban/pull/241) · Fixes [#175](https://github.com/ErikaRS/task-list-kanban/issues/175).\n- **Color cards by path, tag, status, or priority.** Configure task accent colors in board settings or global board defaults, with a fallback for unmatched tasks. File rules override folder rules; tag rules use the first match in your chosen order. Status and priority colors use the selected Tasks Plugin or Dataview schema. Colors also appear in embedded boards and never change task Markdown. [#239](https://github.com/ErikaRS/task-list-kanban/pull/239) · Fixes [#168](https://github.com/ErikaRS/task-list-kanban/issues/168).\n\n## Bug Fixes\n\n- Fixed off-center checkmarks when the theme's checkbox size differs from the size of status markers on cards, subtasks, and column headers. [#241](https://github.com/ErikaRS/task-list-kanban/pull/241).\n\n## Internal Changes\n\n- Aligned community lint with the Obsidian directory scanner, made warnings fail validation, and added the checks to pull-request and release builds. [#242](https://github.com/ErikaRS/task-list-kanban/pull/242).\n\n[Full changelog](https://github.com/ErikaRS/task-list-kanban/compare/2.28.0...2.29.0)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.28.0",
+   "name": "2.28.0",
+   "publishedAt": "2026-12-06T00:12:15Z",
+   "prerelease": false,
+   "notes": "## Behavior changes\n\n**Dragging cards and subtasks has changed.**\n- **Desktop:** drag only by the grip to the left of the checkbox. Dragging\n  anywhere else on a card no longer moves it; it selects text instead. The\n  grip is larger, faintly visible at rest, and no longer crowds the card's\n  color strip.\n- **Phones and tablets:** press and hold anywhere on a card or subtask to pick\n  it up, then drag it.\n\nYou can still move a card with **Move to** in its ⋯ menu.\n\n## Features\n- Long-press drag on phones and tablets: hold a card or subtask for half a second, then drag it to another column, lane, collapsed section, manual-order position, or subtask position. The board scrolls when you drag near its top or bottom edge, a quick swipe still scrolls, and a tap still does what it did before [#237](https://github.com/ErikaRS/task-list-kanban/pull/237)\n- Select and copy card text with the mouse: finishing a text selection no longer opens the editor [#237](https://github.com/ErikaRS/task-list-kanban/pull/237)\n\n## Internal Changes\n- Board drop targets (cells, manual-order slots, collapsed headers, and subtask rows) now share one drop-zone action, used by both mouse and touch dragging [#237](https://github.com/ErikaRS/task-list-kanban/pull/237)\n\n🤖 posted by Claude Code"
+  },
+  {
+   "tag": "2.27.0",
+   "name": "2.27.0",
+   "publishedAt": "2026-12-05T21:56:26Z",
+   "prerelease": false,
+   "notes": "## Features\n- Card actions now match across the Table and List layouts. Edit task dates (calendar) and Add subtask (list-plus) are the same icon buttons in both, so the date editor is now available in List mode. Table cards show the date row only when a task has dates or the editor is open. Folded cards keep Add subtask visible, and it unfolds the card. Fixes [#225](https://github.com/ErikaRS/task-list-kanban/issues/225) [#231](https://github.com/ErikaRS/task-list-kanban/pull/231)\n- Cards and subtask rows show a drag handle just left of the checkbox while hovered [#231](https://github.com/ErikaRS/task-list-kanban/pull/231)\n\n## Bug Fixes\n- With **Treat nested tasks as subtasks** off, nested tasks no longer appear twice (once on their own card and again inside the parent card). Parent cards now leave out nested tasks that have their own cards and still show other nested content, such as notes and code. Fixes [#222](https://github.com/ErikaRS/task-list-kanban/issues/222) [#233](https://github.com/ErikaRS/task-list-kanban/pull/233)\n- Manual sorting: dragging a card no longer unpins the cards below the drop point, or cards hidden by an active filter. A drag never unpins other cards. Fixes [#218](https://github.com/ErikaRS/task-list-kanban/issues/218) [#219](https://github.com/ErikaRS/task-list-kanban/pull/219)\n- Manual sorting: adding a task and switching between saved views (for example, to a folder-grouped view) no longer resets pinned card positions to file order. Pins are removed only when a task is deleted, archived, or leaves its column. Fixes [#224](https://github.com/ErikaRS/task-list-kanban/issues/224) [#223](https://github.com/ErikaRS/task-list-kanban/pull/223) [#229](https://github.com/ErikaRS/task-list-kanban/pull/229)\n\n## Internal Changes\n- Updated development dependencies to resolve security alerts in cross-spawn, glob, minimatch and ws, including upgrading svelte-preprocess to v6. The built plugin is unchanged. [#234](https://github.com/ErikaRS/task-list-kanban/pull/234) [#235](https://github.com/ErikaRS/task-list-kanban/pull/235)\n\n🤖 posted by Claude"
+  },
+  {
+   "tag": "2.26.0",
+   "name": "2.26.0",
+   "publishedAt": "2026-11-29T04:12:29Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- Embed a live, read-only board in any note with a `task-list-kanban` code block. Embeds support Reading view and Live Preview, Table and List layouts, saved views, filter overrides, and automatic refresh when tasks or settings change. Click a card or the board name to open the full board. Fixes [#207](https://github.com/ErikaRS/task-list-kanban/issues/207).\n- Fold any card's nested content, including cards containing only sub-bullets or notes. The fold control now works whether or not nested tasks are treated as subtasks. Fixes [#215](https://github.com/ErikaRS/task-list-kanban/issues/215).\n- Hide completed subtasks on individual cards while keeping notes and open work visible. Closed parents stay visible when needed to show open descendants; newly completed subtasks briefly remain checked before fading out. Cancelled subtasks now count as completed in the progress bar. Fixes [#216](https://github.com/ErikaRS/task-list-kanban/issues/216).\n\n## Bug Fixes\n\n- Made overdue rescheduling available in every board layout, including column-first List layout. When grouped by due, scheduled, or start date, a calendar button beside board settings reschedules visible open overdue tasks to today. Fixes [#214](https://github.com/ErikaRS/task-list-kanban/issues/214).\n\n## Maintenance\n\n- Updated vulnerable minimatch dependencies used by development tooling. [#217](https://github.com/ErikaRS/task-list-kanban/pull/217).\n- Added a Node.js 22 lockfile check to catch clean-install failures before release builds.\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.25.1",
+   "name": "2.25.1",
+   "publishedAt": "2026-11-23T21:37:01Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n- Fixed new controls and layouts appearing unstyled after updating the plugin without restarting Obsidian, including the Table/List layout toggle, the dense list cards' hover toolbar, and the list layout's maximum width. The previous version's styles were kept in place and blocked the new ones; component styles now load correctly after an in-place update. Fixes [#212](https://github.com/ErikaRS/task-list-kanban/issues/212)\n\n🤖 posted by Claude"
+  },
+  {
+   "tag": "2.25.0",
+   "name": "2.25.0",
+   "publishedAt": "2026-11-23T21:25:20Z",
+   "prerelease": false,
+   "notes": "## Features\n- Desktop list layout: boards can now render as a stacked list on desktop, not just on mobile. Switch between Table and List in the view editor, and the layout is saved with saved views and the default view. Fixes [#186](https://github.com/ErikaRS/task-list-kanban/issues/186)\n  - Dense one-line task cards in the list layout\n  - Fold a single group within a column in the list layout\n\n## Bug Fixes\n- Multiline task descriptions and notes are now stored as plain Markdown lines instead of `<br>` tags. Older `<br>` breaks are converted the next time you edit the text. Nested items stay interactive, and failed subtask status changes or moves now show a notice instead of failing silently. Fixes [#210](https://github.com/ErikaRS/task-list-kanban/issues/210)\n- Archiving an open task or moving a task to Done now adds a completion date, and reopening a task clears it. Fixes [#211](https://github.com/ErikaRS/task-list-kanban/issues/211)\n\n🤖 posted by Claude"
+  },
+  {
+   "tag": "2.24.0",
+   "name": "2.24.0",
+   "publishedAt": "2026-11-01T22:38:47Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- **Match columns and swimlanes by text.** Organize tasks using literals such as `@office`, `@home`, or `[[Project A]]`. Text matching is case-sensitive and matches standalone tokens. Moving a card adds, removes, or replaces its matching text while preserving unrelated source formatting. Matching text stays visible on cards and is preserved when completing tasks. Column rule changes can optionally update existing open tasks. Fixes [#177](https://github.com/ErikaRS/task-list-kanban/issues/177). [Implementation](https://github.com/ErikaRS/task-list-kanban/commit/0ce7fc59e3a146d58cf2907779772fc0cd951a80); design [#209](https://github.com/ErikaRS/task-list-kanban/pull/209).\n- **Add tasks to today's daily note.** Choose **Today's daily note** in the file picker or set it as the board's default task destination. Missing notes and folders are created on first add, using the core Daily notes template and the board's heading and insertion position. The destination follows the current day, including across midnight, and respects board scope. Use core Daily notes settings or an inheritable **Daily note path** override. Available from desktop, mobile, and **Add card**. Fixes [#208](https://github.com/ErikaRS/task-list-kanban/issues/208). [Picker implementation](https://github.com/ErikaRS/task-list-kanban/commit/3b5556f5ad138560f21463ebd7c092f80d3edf2c), [note creation and default destination](https://github.com/ErikaRS/task-list-kanban/commit/1371e00f8db3b80f1a148dd750b1be8cd4d381f3).\n\n## Development\n\n- Streamlined test coverage and switched to isolated thread workers with Vite preprocessing to speed up the suite; added `npm run test:watch`.\n- Updated Svelte preprocessing to the modern Sass API and the Vite config to ES modules, eliminating manual deployment warnings.\n\n[Full changelog](https://github.com/ErikaRS/task-list-kanban/compare/2.23.1...2.24.0)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.23.1",
+   "name": "2.23.1",
+   "publishedAt": "2026-10-25T19:45:33Z",
+   "prerelease": false,
+   "notes": "## Security updates\n- Updated Zod, Happy DOM, Vitest, fast-uri, and Vite to address reported security vulnerabilities. Includes the Vite update in [#205](https://github.com/ErikaRS/task-list-kanban/pull/205).\n- Preserved board settings inheritance and sparse overrides when migrating settings validation to Zod 4.\n\nValidation: production build and all 1,020 tests pass; full and production dependency audits report zero known vulnerabilities.\n\n[Full changelog](https://github.com/ErikaRS/task-list-kanban/compare/2.23.0...2.23.1)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.23.0",
+   "name": "2.23.0",
+   "publishedAt": "2026-10-18T03:55:14Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- Choose a heading and top/bottom position for newly created tasks. Fixes [#189](https://github.com/ErikaRS/task-list-kanban/issues/189).\n\n**Full changelog:** https://github.com/ErikaRS/task-list-kanban/compare/2.22.0...2.23.0\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.22.0",
+   "name": "2.22.0",
+   "publishedAt": "2026-10-18T01:03:50Z",
+   "prerelease": false,
+   "notes": "## Features\n- Browse archived tasks in an optional Archived column, with 50-task pages, filtering, source-file links, and safe restoration to Done. Enable it from **View → Show archived column**; visibility can also be stored in saved views. Fixes [#174](https://github.com/ErikaRS/task-list-kanban/issues/174).\n\n## Maintenance\n- Updated dependencies, including security fixes for devalue and Moment, and updated the release build runtime to Node.js 22. [#204](https://github.com/ErikaRS/task-list-kanban/pull/204)\n- Consolidated redundant tests while preserving source coverage. [#203](https://github.com/ErikaRS/task-list-kanban/pull/203)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.21.0",
+   "name": "2.21.0",
+   "publishedAt": "2026-09-30T01:48:47Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- Added **Keep column tag when completing**, an optional board setting that returns a reopened task to its previous column. The tag is also retained when a task is archived. Fixes [#192](https://github.com/ErikaRS/task-list-kanban/issues/192). [#202](https://github.com/ErikaRS/task-list-kanban/pull/202)\n- Completing or archiving a task now preserves its priority, and editing a completed task keeps its tags. [#202](https://github.com/ErikaRS/task-list-kanban/pull/202)\n\n## Bug Fixes\n\n- Changing column matching rules no longer rewrites completed tasks. [#202](https://github.com/ErikaRS/task-list-kanban/pull/202)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.20.1",
+   "name": "2.20.1",
+   "publishedAt": "2026-09-30T00:57:50Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- New tasks created in a due, scheduled, start, or priority swimlane now inherit that lane's property value and remain in the chosen lane. A date entered in the new-task form takes precedence. Fixes [#188](https://github.com/ErikaRS/task-list-kanban/issues/188). [#198](https://github.com/ErikaRS/task-list-kanban/pull/198)\n\n## Internal Changes\n\n- Updated styles and scanner-facing code so the community directory lint checks pass without errors or warnings. [#197](https://github.com/ErikaRS/task-list-kanban/pull/197)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.20.0",
+   "name": "2.20.0",
+   "publishedAt": "2026-09-26T21:51:27Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- Added a command and an Overdue swimlane button to reschedule visible open tasks with past due, scheduled, or start dates to today. The action asks for confirmation and leaves filtered-out, done, and cancelled tasks alone. Fixes [#193](https://github.com/ErikaRS/task-list-kanban/issues/193) [#195](https://github.com/ErikaRS/task-list-kanban/pull/195)\n- Added an Advance card action mode. Select Advance beside the board task count, then use a card's arrow to move it to the next workflow column, through Done and Archived. Refs [#163](https://github.com/ErikaRS/task-list-kanban/issues/163) [eea3623](https://github.com/ErikaRS/task-list-kanban/commit/eea3623)\n\n## Bug Fixes\n\n- Task name sorting now orders numbered names naturally, so Task 2 appears before Task 10. Fixes [#65](https://github.com/ErikaRS/task-list-kanban/issues/65) [d00786d](https://github.com/ErikaRS/task-list-kanban/commit/d00786d)\n- Swimlane header counts now exclude completed tasks, matching the board's open task total. [#195](https://github.com/ErikaRS/task-list-kanban/pull/195)\n\n## Internal Changes\n\n- Added a community lint command that checks against the Obsidian directory scanner's rules. [#196](https://github.com/ErikaRS/task-list-kanban/pull/196)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.19.0",
+   "name": "2.19.0",
+   "publishedAt": "2026-09-26T18:27:21Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- Added `-` exclusions for content, tag, and file filters, including quoted phrases. Added explicit parenthesized `OR` groups so alternatives can be combined with other conditions. Date filters remain positive-only. Fixes [#169](https://github.com/ErikaRS/task-list-kanban/issues/169).\n- Updated the expanded filter editor with typed conditions, an exclusion toggle, and OR/AND controls that stay in sync with the search bar. Existing comma-separated tag and file alternatives keep their previous meaning.\n- Invalid boolean syntax now reports an error only when Search or Enter is used. The draft remains available for correction, and the last applied filter stays active.\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.18.2",
+   "name": "2.18.2",
+   "publishedAt": "2026-09-24T21:53:04Z",
+   "prerelease": false,
+   "notes": "## Bug fixes\n\n- Kept the View and source-file panels above the mobile navigation so their controls remain reachable.\n- Positioned new and edit task sheets above the Android keyboard as Obsidian resizes its workspace. [#176](https://github.com/ErikaRS/task-list-kanban/issues/176)\n- Restored the add-task button in empty sections and kept the task text box fully within the editor sheet.\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.18.1",
+   "name": "2.18.1",
+   "publishedAt": "2026-09-24T21:18:24Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- Restored task creation from the mobile Uncategorized section and made each section’s floating add button appear and stay reachable while scrolling.\n- Kept the mobile task editor and its actions above the on-screen keyboard, without shrinking the board while editing. Refs [#176](https://github.com/ErikaRS/task-list-kanban/issues/176).\n- Made mobile View settings and source-file options fill the available board area so their controls remain usable on narrow screens.\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.18.0",
+   "name": "2.18.0",
+   "publishedAt": "2026-09-24T16:10:53Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- Mobile boards now show full-width task rows with tighter section headers, making more tasks visible at once. [#176](https://github.com/ErikaRS/task-list-kanban/issues/176)\n- Creating and editing tasks now use the same mobile sheet, with explicit Save or Create and Cancel controls, file selection, and date fields where available. [#176](https://github.com/ErikaRS/task-list-kanban/issues/176)\n- Each mobile board section has its own floating add button, which keeps the selected column and group when creating a task. [#176](https://github.com/ErikaRS/task-list-kanban/issues/176)\n- The mobile toolbar groups View and Search on the left and source files and Settings on the right; active searches remain visible. [#176](https://github.com/ErikaRS/task-list-kanban/issues/176)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.17.5",
+   "name": "2.17.5",
+   "publishedAt": "2026-09-24T03:28:48Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- Fixed the **Open files** button and menu layout so Obsidian themes and CSS snippets are less likely to override it. Fixes [#191](https://github.com/ErikaRS/task-list-kanban/issues/191).\n\n## Documentation\n\n- Added guidance for testing and writing styles that hold up across different Obsidian setups.\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.17.4",
+   "name": "2.17.4",
+   "publishedAt": "2026-09-24T02:22:44Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n- Polished the mobile stacked board with one-line, selection-aware headers; touch-friendly task creation; quieter group hierarchy; and consistent keyboard-safe editing for tasks and subtasks. Fixes [#176](https://github.com/ErikaRS/task-list-kanban/issues/176)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.17.3",
+   "name": "2.17.3",
+   "publishedAt": "2026-09-21T14:46:01Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n- Refined mobile task editing so the board remains visible while the keyboard is open, and removed redundant task counts from expanded mobile headers. Fixes [#176](https://github.com/ErikaRS/task-list-kanban/issues/176)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.17.2",
+   "name": "2.17.2",
+   "publishedAt": "2026-09-21T14:30:31Z",
+   "prerelease": false,
+   "notes": "## Internal Changes\n\nReduce warnings through:\n\n- Improved compatibility with current Obsidian APIs and strengthened plugin maintenance tooling.\n- Added lint checks before manual-test deployments.\n- Fixed the release build’s dependency installation so automated release assets can be generated reliably.\n- Added release-asset provenance attestations.\n\nExpected outcome:\n\n- Fewer warnings on [TLK Obsidian community page](https://community.obsidian.md/plugins/task-list-kanban)"
+  },
+  {
+   "tag": "2.17.0",
+   "name": "2.17.0",
+   "publishedAt": "2026-09-20T08:02:55Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- Added flexible **Selected paths** scope: include individual Markdown files or folders, with daily-note date templates. Fixes [#172](https://github.com/ErikaRS/task-list-kanban/issues/172)\n- Added **Group by folder** swimlanes, with root-level tasks collected under **Root**. Fixes [#164](https://github.com/ErikaRS/task-list-kanban/issues/164)\n- Added **Open files** to open a chosen, persistent subset of source notes matching the current board filter. Fixes [#180](https://github.com/ErikaRS/task-list-kanban/issues/180)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.16.0",
+   "name": "2.16.0",
+   "publishedAt": "2026-09-20T08:02:47Z",
+   "prerelease": false,
+   "notes": "## Features\n- Added collapsible swimlanes for grouped boards, so you can fold individual groups and focus on the work that matters. Refs [#165](https://github.com/ErikaRS/task-list-kanban/issues/165)\n\n## Internal Changes\n- Unified desktop board rendering around a shared axis projection, preserving existing board interactions while simplifying the layout foundation. [2e791da](https://github.com/ErikaRS/task-list-kanban/commit/2e791da54bff540ecdc678ba3eaf3039e503b492)\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.15.0",
+   "name": "2.15.0",
+   "publishedAt": "2026-09-08T04:14:56Z",
+   "prerelease": false,
+   "notes": "## Features\n- Added inline sticky group headers Refs [#184](https://github.com/ErikaRS/task-list-kanban/issues/184) [[85b0df9](https://github.com/ErikaRS/task-list-kanban/commit/85b0df98319da8da02ff3eeaca7ed4fb858c088d)]\n\n## Bug Fixes\n- Hide grouped swimlanes when all tasks within the lane belong to collapsed columns. Fixes [#166](https://github.com/ErikaRS/task-list-kanban/issues/166) [[596233a](https://github.com/ErikaRS/task-list-kanban/commit/596233a2d9bd96fd11e7ad68ef68fd58c9e6084d)]\n- Render status-based group headers using the shared status marker component with theme-aware styling. Fixes [#167](https://github.com/ErikaRS/task-list-kanban/issues/167) [[92c3b58](https://github.com/ErikaRS/task-list-kanban/commit/92c3b58c66564119b00a612839e5e3514cd3d3f4)]\n\n🤖 posted by Antigravity"
+  },
+  {
+   "tag": "2.14.5",
+   "name": "2.14.5",
+   "publishedAt": "2026-09-08T02:03:59Z",
+   "prerelease": false,
+   "notes": "## Features\n- Added optional status-based archiving. Boards can use configured checkbox markers instead of `#archived`, while preserving tags for boards that still use tag-based archiving.\n\n🤖 posted by Codex"
+  },
+  {
+   "tag": "2.14.4",
+   "name": "2.14.4",
+   "publishedAt": "2026-09-07T16:52:41Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- Preserve original task formatting when moving cards between columns.\n- Prevent text drags while editing a task from accidentally moving the card. Fixes [#171](https://github.com/ErikaRS/task-list-kanban/issues/171)."
+  },
+  {
+   "tag": "2.14.3",
+   "name": "2.14.3",
+   "publishedAt": "2026-09-07T02:53:13Z",
+   "prerelease": false,
+   "notes": "## Mobile board fixes\n\n- Fixed sticky mobile headers so their column-color accents align with the scrolling edge as sections become sticky.\n- Updated the board-flow documentation to use the current column-dominant and group-dominant settings.\n\nRefs [#176](https://github.com/ErikaRS/task-list-kanban/issues/176)"
+  },
+  {
+   "tag": "2.14.2",
+   "name": "2.14.2",
+   "publishedAt": "2026-09-07T02:44:03Z",
+   "prerelease": false,
+   "notes": "## Mobile board hierarchy\n\n- Renamed board-flow settings to describe the resulting mobile hierarchy more clearly:\n  - Column dominant ascending (LTR)\n  - Column dominant descending (RTL)\n  - Group dominant ascending (TTB)\n  - Group dominant descending (BTT)\n- Made mobile outer and inner sections visually consistent across column-dominant and group-dominant layouts.\n\nRefs [#176](https://github.com/ErikaRS/task-list-kanban/issues/176)"
+  },
+  {
+   "tag": "2.14.1",
+   "name": "2.14.1",
+   "publishedAt": "2026-09-07T02:34:14Z",
+   "prerelease": false,
+   "notes": "## Mobile board refinements\n\n- Collapsed columns on mobile now keep their names horizontal for easier scanning.\n- Group headers have clearer visual separation in column-dominant layouts.\n- Group-dominant layouts now give more emphasis to outer groups and less to nested column headers, while preserving column color indicators.\n- Empty board cells are more compact while retaining Add task and drop-target behavior.\n\nRefs [[#176](https://github.com/ErikaRS/task-list-kanban/issues/176)](https://github.com/ErikaRS/task-list-kanban/issues/176)"
+  },
+  {
+   "tag": "2.14.0",
+   "name": "2.14.0",
+   "publishedAt": "2026-09-07T02:07:08Z",
+   "prerelease": false,
+   "notes": "## Mobile board layout\n\n- Boards on Obsidian Mobile now use a full-width, vertically scrolling layout instead of compressing the desktop grid.\n- Mobile layout follows the board flow direction:\n  - LTR/RTL: columns are shown first.\n  - Grouped TTB/BTT: groups are shown first, with columns nested beneath.\n- RTL and BTT preserve reversed workflow-column order.\n- Task counts are shown at the board, section, and cell levels.\n- The board rail moves to the top on mobile for more usable board width.\n- Narrow desktop windows and split panes continue to use the desktop matrix and their configured rail placement.\n\nRefs [[#176](https://github.com/ErikaRS/task-list-kanban/issues/176)](https://github.com/ErikaRS/task-list-kanban/issues/176)"
+  },
+  {
+   "tag": "2.13.4",
+   "name": "2.13.4",
+   "publishedAt": "2026-09-06T23:27:35Z",
+   "prerelease": false,
+   "notes": "## Features\n- Added a focused, keyboard-aware editor when editing existing tasks on mobile. It stays above the Android keyboard, supports task dates, and provides explicit Save and Cancel controls while desktop keeps inline editing. Fixes [#176](https://github.com/ErikaRS/task-list-kanban/issues/176)."
+  },
+  {
+   "tag": "2.13.3",
+   "name": "2.13.3",
+   "publishedAt": "2026-09-06T21:48:20Z",
+   "prerelease": false,
+   "notes": "## Improvements\n- Restored the Android board layout improvements from [#181](https://github.com/ErikaRS/task-list-kanban/pull/181): responsive columns, improved horizontal navigation, and keyboard-aware new-task editing.\n- This release intentionally excludes the later mobile composer redesign.\n\n## Bug Fixes\n- Improved adding tasks from a narrow Android board when the keyboard obscures the editor. Fixes [#176](https://github.com/ErikaRS/task-list-kanban/issues/176) [#181](https://github.com/ErikaRS/task-list-kanban/pull/181)"
+  },
+  {
+   "tag": "2.13.2",
+   "name": "2.13.2",
+   "publishedAt": "2026-09-06T21:19:52Z",
+   "prerelease": false,
+   "notes": "## Rollback\n- Reverted the Android board and mobile task-composer changes from [#181](https://github.com/ErikaRS/task-list-kanban/pull/181), restoring the pre-2.13.1 behavior while the mobile experience is reworked.\n\n## Included\n- Retains the previously merged Dependabot dependency updates."
+  },
+  {
+   "tag": "2.13.0",
+   "name": "2.13.0",
+   "publishedAt": "2026-07-12T02:59:44Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- Added command-palette and hotkey-bindable workflows for board and card management: create cards from anywhere, open current board settings, and run selected-card actions for done, archive, cancel, duplicate, and delete. Fixes [#148](https://github.com/ErikaRS/task-list-kanban/issues/148) ([9c5ab60](https://github.com/ErikaRS/task-list-kanban/commit/9c5ab60), [e56abd4](https://github.com/ErikaRS/task-list-kanban/commit/e56abd4))\n\n- Added new board creation from the dashboard, ribbon, and command palette, plus confirmed board deletion from dashboard card menus. Fixes [#148](https://github.com/ErikaRS/task-list-kanban/issues/148) ([5ecd311](https://github.com/ErikaRS/task-list-kanban/commit/5ecd311))\n\n- Added overdue and due-today counts to dashboard cards for boards using Tasks Plugin or Dataview due-date metadata, so the dashboard can show which boards need attention. Follow-up for [#132](https://github.com/ErikaRS/task-list-kanban/issues/132) ([9d327e3](https://github.com/ErikaRS/task-list-kanban/commit/9d327e3))\n\n## Bug Fixes\n\n- Removed a redundant dashboard button shown in the single-board state. ([2af05e0](https://github.com/ErikaRS/task-list-kanban/commit/2af05e0))"
+  },
+  {
+   "tag": "2.12.0",
+   "name": "2.12.0",
+   "publishedAt": "2026-07-12T01:05:02Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- Added a multi-board dashboard panel for browsing boards, seeing board folders, last-opened/modified context, and exact open/done task counts. Fixes [#132](https://github.com/ErikaRS/task-list-kanban/issues/132)\n- Added a persistent board rail for one-click switching between boards, with left or top docking, drag reorder, and a resizable left rail. Fixes [#130](https://github.com/ErikaRS/task-list-kanban/issues/130)\n- Added plugin-level global defaults for board settings, including inherited settings and override reset behavior. Fixes [#8](https://github.com/ErikaRS/task-list-kanban/issues/8)\n- Added saved views so filter, sort, grouping, flow direction, and column width combinations can be saved and reused. Fixes [#159](https://github.com/ErikaRS/task-list-kanban/issues/159)\n- Added dashboard board curation, including hide/show, reorder, rename, last-opened timestamps, and per-column count breakdowns.\n\n## Internal Changes\n\n- Refactored settings and saved-view helpers to share resolution, validation, and rendering logic.\n- Removed obsolete release planning notes and completed the related implementation specs."
+  },
+  {
+   "tag": "2.11.1",
+   "name": "2.11.1",
+   "publishedAt": "2026-07-06T19:13:59Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n- Fixed the View dropdown so it stays anchored below the View button while fitting inside the current Obsidian board pane, preventing the top of the dropdown from being clipped in some vault layouts. Fixes [#159](https://github.com/ErikaRS/task-list-kanban/issues/159) [8f3ba67](https://github.com/ErikaRS/task-list-kanban/commit/8f3ba67902392869f38cf254ddd36f63545284ab)"
+  },
+  {
+   "tag": "2.11.0",
+   "name": "2.11.0",
+   "publishedAt": "2026-07-06T16:00:03Z",
+   "prerelease": false,
+   "notes": "## Features\n- Added plugin-level global board defaults so boards can inherit shared default columns, layout settings, and default view behavior. Addresses [#8](https://github.com/ErikaRS/task-list-kanban/issues/8).\n- Added global saved views that appear across boards with a global badge, can be applied like local saved views, and are managed from plugin settings. Addresses [#159](https://github.com/ErikaRS/task-list-kanban/issues/159).\n\n## Bug Fixes\n- Fixed view popover positioning so it stays anchored and visible within the viewport. Fixes [#159](https://github.com/ErikaRS/task-list-kanban/issues/159).\n- Fixed horizontal LTR/RTL swimlane labels so tag rows remain readable. Fixes [#161](https://github.com/ErikaRS/task-list-kanban/issues/161)."
+  },
+  {
+   "tag": "2.10.0",
+   "name": "2.10.0",
+   "publishedAt": "2026-07-05T19:36:27Z",
+   "prerelease": false,
+   "notes": "## Features\n- **Saved Views & Standalone View Editor**: Added a new expandable/collapsible view editor panel for on-board configuration. You can now save and apply sparse view configuration presets (including sort, group, flow direction, and card width settings). Legacy saved filters and groupings are automatically migrated into the new unified saved views format. Closes [#159](https://github.com/ErikaRS/task-list-kanban/issues/159)"
+  },
+  {
+   "tag": "2.9.1",
+   "name": "2.9.1",
+   "publishedAt": "2026-07-05T05:21:22Z",
+   "prerelease": false,
+   "notes": "## Features\n- Board settings are now saved sparsely: new board frontmatter stays empty until a setting changes, and changed boards write only explicit overrides while legacy fully-materialized settings remain compatible. [7d068d5](https://github.com/ErikaRS/task-list-kanban/commit/7d068d546ed93858330cebc3eaf00ccff74abf49)\n\n## Bug Fixes\n- Protected the filter/search editor from Obsidian theme and plugin CSS collisions so its inputs, buttons, suggestions, and expanded controls stay usable and correctly sized across themes. [b78d846](https://github.com/ErikaRS/task-list-kanban/commit/b78d8460f8c5fbb4aae249dd06a7fddbab5ba298)"
+  },
+  {
+   "tag": "2.9.0",
+   "name": "2.9.0",
+   "publishedAt": "2026-07-04T19:15:41Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- Added a unified filter search bar that replaces the old filter sidebar with a single query syntax for content, tags, files, and date conditions. The bar supports quoted phrases, `tag:`, `file:`, and date tokens such as `due:<$TODAY`, plus typed suggestions and a structured editor for building the same query visually. Fixes [#127](https://github.com/ErikaRS/task-list-kanban/issues/127) and [#128](https://github.com/ErikaRS/task-list-kanban/issues/128)\n\n- Added date-aware filtering for task properties such as due, scheduled, start, done, and created dates, including `$TODAY` conditions that update at local midnight. Saved filters can now include date conditions and optional names. Fixes [#21](https://github.com/ErikaRS/task-list-kanban/issues/21)\n\n- Added an option to combine past date-property groups into a single **Overdue** swimlane when grouping by dates, with automatic rebucketing as the local day changes.\n\n- Added unified saved filters that can store any full filter query, replacing the older per-filter-type saved lists while preserving legacy saved filters on read.\n\n## Bug Fixes\n\n- Fixed dragging tasks between swimlanes when grouping by writable properties such as due date, scheduled date, start date, or priority. Fixes [#157](https://github.com/ErikaRS/task-list-kanban/issues/157)\n\n- Fixed the inline date editor so the `+ Date` controls open reliably, stay open while editing, and save multiple field changes in one write. Fixes [#158](https://github.com/ErikaRS/task-list-kanban/issues/158)\n\n- Fixed search matching so content and tag filters include rendered subtask and note rows on cards.\n\n- Fixed several Svelte component type errors surfaced by adding `svelte-check` to the production build.\n\n## Internal Changes\n\n- Added Svelte component type checking to `npm run build`.\n\n- Batched multi-task actions so bulk moves, archive, cancel, restore, and swimlane drops perform one read and at most one write per affected file.\n\n- Refactored grouped-board drop handling into a single tested drop plan, making unsupported swimlane moves explicit and easier to maintain.\n\n- Consolidated writable task-property and date-editing paths so date metadata writes use focused source-line edits instead of whole-line rewrites.\n\n- Removed the retired chip-select filter components and old filter-sidebar settings."
+  },
+  {
+   "tag": "2.8.2",
+   "name": "2.8.2",
+   "publishedAt": "2026-06-29T01:28:06Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n- Protected the tag group mode toggle and input layout from custom theme overrides by adding `!important` CSS rules. This fixes the layout breaking/stacking and button styling issues in vaults using custom themes. [b13b96a](https://github.com/ErikaRS/task-list-kanban/commit/b13b96a203f47e30fb9073e57140be045f47d3d7)"
+  },
+  {
+   "tag": "2.8.1",
+   "name": "2.8.1",
+   "publishedAt": "2026-06-29T01:23:17Z",
+   "prerelease": false,
+   "notes": "Bug fix: stabilize tag group controls rendering"
+  },
+  {
+   "tag": "2.8.0",
+   "name": "2.8.0",
+   "publishedAt": "2026-06-29T01:16:09Z",
+   "prerelease": false,
+   "notes": "## Features\n- Added ordered include lists for tag-based grouping, so saved/active tag swimlanes can keep a deliberate custom order. Refs [#149 ](https://github.com/ErikaRS/task-list-kanban/issues/149)\n- Rendered markdown links, tags, and formatting inside subtasks. Refs [#154](https://github.com/ErikaRS/task-list-kanban/issues/154)\n\n## Bug Fixes\n- Preserved unchanged task instances during refreshes to fix rendering glitches. Refs [#153](https://github.com/ErikaRS/task-list-kanban/issues/153)\n- Fixed custom task status marker rendering. Refs [#151](https://github.com/ErikaRS/task-list-kanban/issues/151), [#155](https://github.com/ErikaRS/task-list-kanban/issues/155)\n- Fixed priority sorting so missing values order correctly. Refs [#156](https://github.com/ErikaRS/task-list-kanban/issues/156)\n- Replaced vulnerable transitive frontmatter parsing with patched direct `js-yaml` usage."
+  },
+  {
+   "tag": "2.7.3",
+   "name": "2.7.3",
+   "publishedAt": "2026-06-22T14:13:19Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- Restored persisted board filters when reopening a Kanban board. Saved content, tag, and file filters now rehydrate correctly when board settings load after the initial view render, so users no longer need to manually reselect saved filters each time. Fixes [#150](https://github.com/ErikaRS/task-list-kanban/issues/150)\n\n## Internal Changes\n\n- Added regression coverage for reopening boards with persisted content, tag, and file filters."
+  },
+  {
+   "tag": "2.7.2",
+   "name": "2.7.2",
+   "publishedAt": "2026-06-22T02:12:11Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n- (Re)fixed an issue where the `+ Task`, `+ Subtask`, and column/subtask collapse zippies inherited clunky backgrounds, borders, padding, and box-shadows from active community themes. These controls have been migrated from HTML `<button>` elements to cleanly styled `div` and `span` elements with custom keyboard accessibility mappings."
+  },
+  {
+   "tag": "2.7.1",
+   "name": "2.7.1",
+   "publishedAt": "2026-06-22T01:14:50Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n- Fixed styling overrides in community themes that caused clunky backgrounds, borders, and box shadows to render on buttons (such as `+Task`, `+Subtask`, and collapse buttons)."
+  },
+  {
+   "tag": "2.7.0",
+   "name": "2.7.0",
+   "publishedAt": "2026-06-21T23:45:52Z",
+   "prerelease": false,
+   "notes": "## Features\n- **Nested Task Display (Subtasks)**: Added support for treating nested markdown task lists as child subtasks inside the parent task card, rather than rendering them as separate board cards. This is configurable via the new \"Treat nested tasks as subtasks\" setting under Task Properties. (Fixes [#1](https://github.com/ErikaRS/task-list-kanban/issues/1), [#125](https://github.com/ErikaRS/task-list-kanban/issues/125))\n  - **Interactive Subtask Drag-Reordering**: Reorder subtasks and raw list items directly on cards, with indentation levels adjusting dynamically as you drag.\n  - **Card Completion Progress**: Displays a progress bar and completion percentage (e.g. `2/4 (50%)`) for cards containing subtasks.\n  - **Subtask Lifecycle Actions**: Added \"+ Subtask\" button for creating child tasks, subtask-level editing/status cycling, and deletion of subtasks with nested children (secured with a confirmation modal)."
+  },
+  {
+   "tag": "2.6.0",
+   "name": "2.6.0",
+   "publishedAt": "2026-06-21T04:06:14Z",
+   "prerelease": false,
+   "notes": "## Features\n- Added a group direction control for board grouping layouts.\n- Added configurable task status cycling from board checkboxes.\n\n## Bug Fixes\n- Made swim lane titles sticky while scrolling horizontally. Fixes [#147](https://github.com/ErikaRS/task-list-kanban/issues/147)\n- Fixed vertical matrix column headers so they remain sticky while scrolling.\n- Offset sticky cards correctly below swimlane headers.\n- Sorted uncategorized property values first when using descending property sort.\n- Fixed overly aggressive column label tooltips and duplicate checkbox tooltips.\n\n## Internal Changes\n- Updated development vault/test fixture state.\n- Documented status cycling and parsed nested task model details."
+  },
+  {
+   "tag": "2.5.0",
+   "name": "2.5.0",
+   "publishedAt": "2026-06-20T00:29:36Z",
+   "prerelease": false,
+   "notes": "## Features\n- Added status-defined columns so custom columns can match checkbox markers like unchecked, in-progress, or blocked. Moving tasks into and out of these columns updates the source task marker. Fixes [#142](https://github.com/ErikaRS/task-list-kanban/issues/142)\n- Added priority-defined columns for Tasks Plugin priority metadata, including matching, display, and write-back when tasks move between columns.\n- Added Dataview priority column support with case-insensitive matching and Dataview priority write-back.\n- Improved mixed column behavior so boards can combine name, explicit tag, status, and priority columns, with consistent cleanup when tasks move between different column types.\n\n## Internal Changes\n- Generalized column placement migration so definition changes can update existing tasks across tag, status, and priority rules.\n- Updated the development vault fixtures and release attribution docs."
+  },
+  {
+   "tag": "2.4.0",
+   "name": "2.4.0",
+   "publishedAt": "2026-06-18T16:13:44Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- Top-to-bottom and bottom-to-top board layouts now render as true transposed grids: board columns become rows, grouped swimlanes become columns, tasks flow horizontally, and bottom-to-top preserves reversed row order. Addresses [#144](https://github.com/ErikaRS/task-list-kanban/issues/144) and completes [#81](https://github.com/ErikaRS/task-list-kanban/issues/81). [cf7387b](https://github.com/ErikaRS/task-list-kanban/commit/cf7387b) [8ec9064](https://github.com/ErikaRS/task-list-kanban/commit/8ec9064)\n\n- Tasks Plugin and Dataview boards can now write date metadata from board actions. Completing a task adds a missing completion date, and task cards plus the new-task composer can set or clear due, scheduled, and start dates in the selected schema's native format. Fixes [#86](https://github.com/ErikaRS/task-list-kanban/issues/86) and advances [#61](https://github.com/ErikaRS/task-list-kanban/issues/61). [430ffb4](https://github.com/ErikaRS/task-list-kanban/commit/430ffb4) [bd63537](https://github.com/ErikaRS/task-list-kanban/commit/bd63537)\n\n## Bug Fixes\n\n- Stabilized task-store refresh behavior, delete publishing, missing-property grouping, kanban frontmatter handling, and source-line editing, with regression coverage for the reviewed edge cases. [7be1d06](https://github.com/ErikaRS/task-list-kanban/commit/7be1d06)\n\n## Documentation\n\n- Updated the README with the current board controls and task property/date editing behavior."
+  },
+  {
+   "tag": "2.3.1",
+   "name": "2.3.1",
+   "publishedAt": "2026-06-14T23:41:28Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n- Fixed custom task status markers not being preserved when task cards are rendered.\n\n## Internal Changes\n- Updated esbuild to resolve a security advisory."
+  },
+  {
+   "tag": "2.3.0",
+   "name": "2.3.0",
+   "publishedAt": "2026-06-08T04:36:53Z",
+   "prerelease": false,
+   "notes": "## Features\n- Added task sorting by task name, expanding board sort options for users who want alphabetical task ordering. Refs [#65](https://github.com/ErikaRS/task-list-kanban/issues/65)\n- Added status marker ordering for grouping and sorting, including support for rendering custom status markers on task cards. Refs [#143](https://github.com/ErikaRS/task-list-kanban/issues/143)\n- Finished swimlane grouping manual order support, including property grouping, grouped manual ordering, and natural priority swimlane ordering."
+  },
+  {
+   "tag": "2.2.0",
+   "name": "2.2.0",
+   "publishedAt": "2026-06-08T02:37:09Z",
+   "prerelease": false,
+   "notes": "## Features\n- Added a Manual sort mode for custom task order within each column. Tasks can be dragged into a persistent order, pinned tasks are marked on the card, and unpinned tasks continue to follow file order. Related: [#5](https://github.com/ErikaRS/task-list-kanban/issues/5), [#65](https://github.com/ErikaRS/task-list-kanban/issues/65).\n- Added task property support with selectable Tasks, Dataview, and None schemas. The plugin can now parse structured task metadata such as dates, priorities, scheduled/start/done values, recurrence, and Dataview inline fields. Partially addresses [#21](https://github.com/ErikaRS/task-list-kanban/issues/21), [#61](https://github.com/ErikaRS/task-list-kanban/issues/61), and [#86](https://github.com/ErikaRS/task-list-kanban/issues/86). [#141](https://github.com/ErikaRS/task-list-kanban/pull/141)\n- Added property-based sorting within columns, including typed date, number, text, and priority comparison with missing values sorted last. Partially addresses [#65](https://github.com/ErikaRS/task-list-kanban/issues/65). [#141](https://github.com/ErikaRS/task-list-kanban/pull/141)\n- Added Pretty and Debug property display modes for task cards, making parsed task metadata visible from the board. Related: [#61](https://github.com/ErikaRS/task-list-kanban/issues/61), [#86](https://github.com/ErikaRS/task-list-kanban/issues/86). [#141](https://github.com/ErikaRS/task-list-kanban/pull/141)\n- Added autocomplete to settings inputs and tag exclusion support for cleaner task cards and tag lists. Partially addresses [#138](https://github.com/ErikaRS/task-list-kanban/issues/138). [#139](https://github.com/ErikaRS/task-list-kanban/pull/139)\n- Added a confirmation prompt before removing columns in settings. [#141](https://github.com/ErikaRS/task-list-kanban/pull/141)\n\n## Maintenance\n- Upgraded Vitest to 4.x to address CVE-2026-47429 in the development test stack. [#140](https://github.com/ErikaRS/task-list-kanban/pull/140)\n- Updated PostCSS from 8.5.6 to 8.5.15. [#134](https://github.com/ErikaRS/task-list-kanban/pull/134)"
+  },
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1",
+   "publishedAt": "2026-06-02T15:49:34Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n- Fixed task creation in grouped boards so new tasks receive the correct group metadata.\n- Tightened kanban header, task card, and add-new spacing for a denser board layout.\n\n## Documentation\n- Documented tag prefix grouping behavior in the README."
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2026-06-02T04:24:00Z",
+   "prerelease": false,
+   "notes": "### 🚀 Features\n- **Tag-Prefix Grouping**: Group tasks by tags matching a prefix (or all tags if prefix is left empty). Fixes [#136](https://github.com/ErikaRS/task-list-kanban/issues/136). Prefix groupings can be saved.\n\n### 🎨 Bug Fixes & UI Polish\n- **Header Layout & Spacing**: Improved usability of header layout"
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2026-06-01T04:22:22Z",
+   "prerelease": false,
+   "notes": "It's Task List Kanban 2.0! On the surface, this looks like a style change plus a group by file option. But underneath, this changes the rendering from column based to grid based. This is the prerequisite for adding a lot more swimlane/group by functionality. (Coming soon: more expansive task properties that can leverage this flexibility.)\n\n## Features\n\n- Added file-based swimlanes so boards can group tasks by source file across horizontal and vertical flow directions. Partially addresses [#11](https://github.com/ErikaRS/task-list-kanban/issues/11)\n- Added drag-and-drop support for file swimlanes, allowing tasks to move between source files while also updating their target column. \n- Reworked board rendering around a shared matrix model, giving grouped and ungrouped boards the same underlying layout behavior across left-to-right, right-to-left, top-to-bottom, and bottom-to-top flows.\n\n## Internal Changes\n\n- Extracted reusable board layout pieces, including shared column headers, board cells, and matrix derivation logic.\n- Updated the Svelte dev dependency from `5.53.12` to `5.56.0` [#129](https://github.com/ErikaRS/task-list-kanban/pull/129)\n\n## Verification\n\n- `npm run build`\n- `npm test`"
+  },
+  {
+   "tag": "1.11.1",
+   "name": "1.11.1",
+   "publishedAt": "2026-05-31T00:19:21Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n- Fixed an issue where the vault root folder (represented by `\"\"`) was incorrectly evaluated as falsy in folder scope checks and exclude filter path matching, preventing tasks at the root of the vault from being loaded. Fixes [#126](https://github.com/ErikaRS/task-list-kanban/issues/126)"
+  },
+  {
+   "tag": "1.11.0",
+   "name": "1.11.0",
+   "publishedAt": "2026-04-13T03:33:28Z",
+   "prerelease": false,
+   "notes": "## Features\n\n### Column settings\n- Reworked column configuration into a structured editor with per-column controls for labels, colors, visibility, and drag reordering, making column setup much easier to manage on each board. Prep for changes below.\n- Added explicit tag-based column mapping so column labels can differ from the tags that place tasks into them, including migration support when match rules change. Refs [#32](https://github.com/ErikaRS/task-list-kanban/issues/32) \n- Added support for renaming the built-in `Uncategorized` and `Done` columns, with custom names. Ref [#13](https://github.com/ErikaRS/task-list-kanban/issues/13)\n- Added multi-tag column matching with AND semantics, allowing a column to require multiple tags and prefer the most specific matching column when rules overlap. Refs [#31](https://github.com/ErikaRS/task-list-kanban/issues/31) \n\n### Other\n- Improved the affordance for adding a task to a different file. Refs [#111](https://github.com/ErikaRS/task-list-kanban/issues/111) \n- Fixed board totals so Done tasks no longer inflate the main board count. Refs [#119](https://github.com/ErikaRS/task-list-kanban/issues/119) \n- Fixed the collapsed Done column so its archive action remains available even when the column is collapsed. Refs [#120](https://github.com/ErikaRS/task-list-kanban/issues/120) \n\n\n## Internal Changes\n\n- Upgraded Vite to resolve Dependabot alerts. \n- Updated the test vault\n- Cleaned up tests to have less redundant setup"
+  },
+  {
+   "tag": "1.10.2",
+   "name": "1.10.2",
+   "publishedAt": "2026-03-30T02:40:38Z",
+   "prerelease": false,
+   "notes": "Bug Fixes\n\n  - Fixed board corruption when a user column named \"Done\" collides with the built-in done column. Existing settings with this\n  collision now gracefully ignore the redundant column. The settings UI also blocks saving when a column name conflicts with a\n  built-in column. Fixes https://github.com/ErikaRS/task-list-kanban/issues/110"
+  },
+  {
+   "tag": "1.10.1",
+   "name": "1.10.1",
+   "publishedAt": "2026-03-22T03:23:29Z",
+   "prerelease": false,
+   "notes": "Bug Fixes\n\n  - Use Obsidian's font size setting for kanban content, so boards respect the user's configured text size. https://github.com/ErikaRS/task-list-kanban/issues/106\n  - Support native Obsidian link modifiers (ctrl/cmd+click behavior) https://github.com/ErikaRS/task-list-kanban/issues/107\n  - Suppress known svelte-select compiler warnings in build output"
+  },
+  {
+   "tag": "1.10.0",
+   "name": "1.10.0",
+   "publishedAt": "2026-03-21T21:00:55Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- One-click add task — When a default task file is set, clicking \"Add new\" immediately creates a task without showing the file picker dropdown. Also remembers the last used file for one-click add. Fixes https://github.com/ErikaRS/task-list-kanban/issues/34 (https://github.com/ErikaRS/task-list-kanban/commit/cab5a90)\n- Inline task creation — After selecting a file (or when a file is already selected), a text input appears directly on the board to name your new task immediately, removing the need to find it in the file list. Fixes https://github.com/ErikaRS/task-list-kanban/issues/92 (https://github.com/ErikaRS/task-list-kanban/commit/3cfa951)\n- Duplicate task — New \"Duplicate\" option in the task dropdown menu creates a copy of any task in the same file. Fixes https://github.com/ErikaRS/task-list-kanban/issues/36 (https://github.com/ErikaRS/task-list-kanban/commit/ce4bb19)"
+  },
+  {
+   "tag": "1.9.0",
+   "name": "1.9.0",
+   "publishedAt": "2026-03-15T03:02:31Z",
+   "prerelease": false,
+   "notes": "## New Features\n\n  - Exclude paths setting — Filter out directories or files from task scanning (e.g., templates)\n  (https://github.com/ErikaRS/task-list-kanban/issues/27)\n  - Multi-folder scope — Scan tasks from multiple folders into a single kanban board (https://github.com/ErikaRS/task-list-kanban/issues/10)\n  - Default task file setting — Set a default file for the \"Add new\" menu, skipping the file picker (https://github.com/ErikaRS/task-list-kanban/issues/34)\n- Improved visibility of save dialogue and added a banner for unsaved changes\n\n## Other Changes\n\n  - Fixed dependabot security alerts in transitive dependencies\n  - Deduplicated business logic across store, task, and filter modules\n  - Documentation updates"
+  },
+  {
+   "tag": "1.8.2",
+   "name": "1.8.2",
+   "publishedAt": "2026-03-08T22:26:53Z",
+   "prerelease": false,
+   "notes": "Bug Fixes\n\n  - Fixed tag filter selection state not recomputing correctly from select input\n  https://github.com/ErikaRS/task-list-kanban/issues/96\n  - (Potentially) fixed vertical scrolling not working in horizontal flow mode https://github.com/ErikaRS/task-list-kanban/pull/93\n  - (Potentially) fixed settings gear not showing on Android tablet https://github.com/ErikaRS/task-list-kanban/issues/18\n  - Limited \"Add new files\" scope to kanban folder only https://github.com/ErikaRS/task-list-kanban/issues/91\n  - Replaced self-closing non-void HTML tags to resolve Svelte 5 warnings\n  - Upgraded SMUI autocomplete stack for Svelte 5 compatibility"
+  },
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2026-03-08T00:08:52Z",
+   "prerelease": false,
+   "notes": "Potential fix for [Issue 18](https://github.com/ErikaRS/task-list-kanban/issues/18), missing settings icon on Samsung S8."
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2026-02-22T21:29:57Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- Added the ability to cancel tasks from within the kanban board. \n- Improved task status rendering so checkbox/status visuals better match your active Obsidian theme/plugin styling.\n\n## Fixes\n\n- Fixed runtime compatibility issues around Svelte component API/version mismatches that could prevent the Kanban view from opening.\n- Included dependency and lockfile refreshes from the abandoned release line.\n\n## Documentation\n\n- Updated README content for cancellation behavior and release workflow guidance.\n- Added and updated feature specs for cancellation and cancellation-marker configuration."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-02-19T04:20:23Z",
+   "prerelease": false,
+   "notes": "## Features\n\n- **Collapsible columns** — any column can now be collapsed or expanded with a single click on the ▼/▶ button in the column header. Collapsed state persists across sessions (stored in frontmatter). Fixes https://github.com/ErikaRS/task-list-kanban/issues/74\n  - In horizontal flows (LTR/RTL): collapsed columns shrink to a vertical bar with the column name rotated\n  - In vertical flows (TTB/BTT): collapsed columns shrink to a horizontal strip \n  - Drag-and-drop to a collapsed column moves the task without auto-expanding the column\n  - Collapsing a column while in selection mode safely exits selection mode\n\n- **Task counts** — every column header now shows a live task count (`3 tasks`, `1 task`, `0 tasks`). Collapsed columns show the bare number. Fixes https://github.com/ErikaRS/task-list-kanban/issues/87\n\n- **Board total count** — a right-aligned total appears above all columns: `Total: X tasks`. When filters are active it shows `X of Y tasks` and updates in real-time.\n\n## Bug Fixes\n\n- **Multi-select with Done/Select toggle and bulk drag** — Dragging any selected task moves all selected tasks to the target column at once, including collapsed columns. Fixes https://github.com/ErikaRS/task-list-kanban/issues/90\n- **Always show empty columns** — always show columns, even if they currently have no tasks. Fixes https://github.com/ErikaRS/task-list-kanban/issues/88"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-01-31T22:02:53Z",
+   "prerelease": false,
+   "notes": "This release adds column layout controls, fixing https://github.com/ErikaRS/task-list-kanban/issues/80\n\n- In addition to the default left-to-right column layout, supports right to left as well as top-to-bottom and bottom-to-top layouts.\n- In top-to-bottom and bottom-to-top layouts, the column is laid out horizontally instead of vertically."
+  },
+  {
+   "tag": "1.3.5",
+   "name": "1.3.5",
+   "publishedAt": "2026-01-05T03:40:12Z",
+   "prerelease": false,
+   "notes": "# New Features:\n  - Column width configuration: Customize the width of kanban columns with flexible units (px, %, vw, rem, em)"
+  },
+  {
+   "tag": "1.3.4",
+   "name": "1.3.4",
+   "publishedAt": "2025-11-24T20:11:46Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n- Fixed an issue where columns with spaces or special characters (like \"In Progress\" or \"Done!\") would generate invalid tags when serializing tasks. Tasks in these columns now correctly fall back to kebab-case tags (e.g., `#in-progress`) or their original valid tags. Fixes [#79](https://github.com/ErikaRS/task-list-kanban/issues/79).\n\n## Internal Changes\n- Documentation: Restructured `AGENTS.md` into domain-specific READMEs for better project organization."
+  },
+  {
+   "tag": "1.3.3",
+   "name": "1.3.3",
+   "publishedAt": "2025-11-23T01:25:39Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n  This release addresses three bug fixes:\n\n  - **Fixed long file names wrapping**: File names now properly wrap on task cards instead of extending past the card boundaries\n  ([#70](https://github.com/ErikaRS/task-list-kanban/issues/70))\n  - **Fixed editing newly created tasks**: Tasks created using the \"Add New\" button can now be edited immediately ([#71](https://github.com/ErikaRS/task-list-kanban/issues/71))\n  - **Fixed nested tag support**: Nested tags (e.g., `#PL/C-重要`) are now properly recognized and preserved, maintaining correct case and special characters like `/`\n  ([#20](https://github.com/ErikaRS/task-list-kanban/issues/20))\n\n## Full Changelog\n\n  **Full Changelog**: https://github.com/ErikaRS/task-list-kanban/compare/1.3.1...1.3.2"
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2025-11-19T17:06:05Z",
+   "prerelease": false,
+   "notes": "Update version to 1.3.1 because of update [issue](https://github.com/ErikaRS/task-list-kanban/issues/69#issuecomment-3553678080)."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2025-11-15T01:14:14Z",
+   "prerelease": false,
+   "notes": "# Better task interaction controls\n\nThis release improves task interaction controls by \n- Adding a checkbox which moves a task to the Done column without using the menu\n- Adding support for bulk selection of tasks\n- Add click based go to task support by clicking on the file name below the task (previously interactive)\n\n# Fixes bugs\n- [#62](https://github.com/ErikaRS/task-list-kanban/issues/62) - Move task to Done with checkbox\n- [#64](https://github.com/ErikaRS/task-list-kanban/issues/64) - Bulk movement of tasks between columns\n- [#12](https://github.com/ErikaRS/task-list-kanban/issues/12) - Quick move to Done without using menu\n- [#7](https://github.com/ErikaRS/task-list-kanban/issues/7) - Click to navigate to task in file"
+  },
+  {
+   "tag": "1.2.16",
+   "name": "1.2.16",
+   "publishedAt": "2025-11-13T02:35:16Z",
+   "prerelease": false,
+   "notes": "Bug fix release. Fixes a [bug](https://github.com/ErikaRS/task-list-kanban/issues/51#issuecomment-3522636453) where filters were not being persisted across applications loads."
+  },
+  {
+   "tag": "1.2.15",
+   "name": "1.2.15",
+   "publishedAt": "2025-11-08T20:59:21Z",
+   "prerelease": false,
+   "notes": "Fixes \"Task moves to “[Uncategorized” after dragging to Done column](https://github.com/ErikaRS/task-list-kanban/issues/67)\""
+  },
+  {
+   "tag": "1.2.14",
+   "name": "1.2.14",
+   "publishedAt": "2025-10-28T18:43:10Z",
+   "prerelease": false,
+   "notes": "# Release Notes - v1.2.14\n\nImproved card rendering and behavior by moving to Obsidian's native MarkdownRenderer.\n\n## Bug Fixes\n\n- Fixed tags at line start being incorrectly interpreted as headings. Fixes [#26](https://github.com/ErikaRS/task-list-kanban/issues/26) [[7f3fba2](https://github.com/ErikaRS/task-list-kanban/commit/7f3fba262f63b9c0a78deeda37e876e79558c7c9)]\n- Fixed wiki-links not being clickable or showing hover previews. Fixes [#37](https://github.com/ErikaRS/task-list-kanban/issues/37) [[7f3fba2](https://github.com/ErikaRS/task-list-kanban/commit/7f3fba262f63b9c0a78deeda37e876e79558c7c9), [62cfc58](https://github.com/ErikaRS/task-list-kanban/commit/62cfc58521700d72110491de5b7cacd90189466f)]\n- Fixed internal/external links in task content not being clickable. Fixes [#25](https://github.com/ErikaRS/task-list-kanban/issues/25) [[7f3fba2](https://github.com/ErikaRS/task-list-kanban/commit/7f3fba262f63b9c0a78deeda37e876e79558c7c9)]\n\n## Internal Changes\n\n- Replaced Showdown markdown parser with Obsidian's native MarkdownRenderer for better integration and consistency with Obsidian's markdown ecosystem [[7f3fba2](https://github.com/ErikaRS/task-list-kanban/commit/7f3fba262f63b9c0a78deeda37e876e79558c7c9)]"
+  },
+  {
+   "tag": "1.2.13",
+   "name": "1.2.13",
+   "publishedAt": "2025-10-23T23:30:49Z",
+   "prerelease": false,
+   "notes": "The filters have undergone some big changes, visually and functionally: Filters are now in a collapsible sidebar. You can save filters and last filter state is remembered on reload. You can also filter by file now (one file at a time). See the README for details. \n\n## Features\n- Added file filter allowing users to filter tasks by source file. Fixes [#54](https://github.com/ErikaRS/task-list-kanban/issues/54). Implemented by: [67f37e6](https://github.com/ErikaRS/task-list-kanban/commit/67f37e6), [34608c7](https://github.com/ErikaRS/task-list-kanban/commit/34608c7), [5b6230d](https://github.com/ErikaRS/task-list-kanban/commit/5b6230d), [59d5272](https://github.com/ErikaRS/task-list-kanban/commit/59d5272), [044f803](https://github.com/ErikaRS/task-list-kanban/commit/044f803)\n- Added saved filters feature allowing users to save, delete, deselect, and quickly apply filter combinations across content, tag, and file filters. Fixes [#51](https://github.com/ErikaRS/task-list-kanban/issues/51) [#55](https://github.com/ErikaRS/task-list-kanban/issues/55). Implemented by: [99a67b6](https://github.com/ErikaRS/task-list-kanban/commit/99a67b6), [8cd2091](https://github.com/ErikaRS/task-list-kanban/commit/8cd2091), [d206fda](https://github.com/ErikaRS/task-list-kanban/commit/d206fda), [4be8e7a](https://github.com/ErikaRS/task-list-kanban/commit/4be8e7a)\n- Added resizable filter sidebar with improved UX and drag handle. Implemented by: [887a3d0](https://github.com/ErikaRS/task-list-kanban/commit/887a3d0)\n\n## Small Improvements\n- Support for * and + list markers for tasks. Fixes [#58](https://github.com/ErikaRS/task-list-kanban/issues/58). Implemented by: [2459ce7](https://github.com/ErikaRS/task-list-kanban/commit/2459ce7)\n- Persistent filter section expanded/collapsed state. Implemented by: [e0aff17](https://github.com/ErikaRS/task-list-kanban/commit/e0aff17)\n- UI polish on filter UI. Implemented by: [e202239](https://github.com/ErikaRS/task-list-kanban/commit/e202239), [28c03e5](https://github.com/ErikaRS/task-list-kanban/commit/28c03e5)\n\n## Bug Fixes\n- Fixed memory leak by wrapping file-menu event listener in registerEvent. Fixes [#56](https://github.com/ErikaRS/task-list-kanban/issues/56). Implemented by: [fe12e97](https://github.com/ErikaRS/task-list-kanban/commit/fe12e97)\n- Fixed dependabot security alerts by upgrading vite to 7.0.8. Implemented by: [46c39d8](https://github.com/ErikaRS/task-list-kanban/commit/46c39d8)\n\n## Internal Changes\n- Converted filters from horizontal layout to vertical resizable sidebar. Implemented by: [fd976fc](https://github.com/ErikaRS/task-list-kanban/commit/fd976fc)\n- Refactored planning artifacts: renamed plans/ to specs/ and updated naming convention. Implemented by: [e430041](https://github.com/ErikaRS/task-list-kanban/commit/e430041)"
+  },
+  {
+   "tag": "1.2.12",
+   "name": "1.2.12",
+   "publishedAt": "2025-10-15T14:55:05Z",
+   "prerelease": false,
+   "notes": "Fixed the perpetual update [issue](https://github.com/ErikaRS/task-list-kanban/issues/57) caused by mismatched versions in the manifest file."
+  },
+  {
+   "tag": "1.2.11",
+   "name": "1.2.11",
+   "publishedAt": "2025-09-01T22:21:08Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Add support for ignored status markers that are not treated as tasks even if they're in a tracked directory\n* Reorganize the README to have a clearer \"basic to advanced\" flow\n* Make the author value in manifest.json consistent with community list by @claremacrae in https://github.com/ErikaRS/task-list-kanban/pull/48\n\n## New Contributors\n* @claremacrae made their first contribution in https://github.com/ErikaRS/task-list-kanban/pull/48\n\n**Full Changelog**: https://github.com/ErikaRS/task-list-kanban/compare/1.2.10...1.2.11"
+  },
+  {
+   "tag": "1.2.10",
+   "name": "1.2.10",
+   "publishedAt": "2025-09-01T19:54:59Z",
+   "prerelease": false,
+   "notes": "### New features\n\n- Column color support: Customize column color for better visual organization\n\n### Bug fixes\n\n- Preserve done marker on archive\n- Improve parsing of obsidian backlinks\n\n### Full Changelog\n-  [1.2.9...1.2.10](https://github.com/ErikaRS/task-list-kanban/compare/1.2.9...1.2.10)"
+  },
+  {
+   "tag": "1.2.9",
+   "name": "1.2.9",
+   "publishedAt": "2025-08-10T17:53:52Z",
+   "prerelease": false,
+   "notes": "- Update dependencies to latest versions\n- Preserve indentation on original task when moving tasks between columns\n- Add support for custom done statuses (useful for users of plugins like Obsidian Tasks)"
+  },
+  {
+   "tag": "1.2.8",
+   "name": "1.2.8",
+   "publishedAt": "2024-09-01T10:09:35Z",
+   "prerelease": false,
+   "notes": "Reverted fallback behaviour for tags, to existing behaviour."
+  },
+  {
+   "tag": "1.2.7",
+   "name": "1.2.7",
+   "publishedAt": "2024-09-01T09:39:01Z",
+   "prerelease": false,
+   "notes": "Updates tags to show up in footer instead.\n\nThanks for the PR https://github.com/chrskerr/task-list-kanban/pull/14 [@source-toad](https://github.com/source-toad)"
+  },
+  {
+   "tag": "1.2.6",
+   "name": "1.2.6",
+   "publishedAt": "2024-08-31T23:05:27Z",
+   "prerelease": false,
+   "notes": "Changes:\n\n- Bug fix for non-latin tags and column names"
+  },
+  {
+   "tag": "1.2.5",
+   "name": "1.2.5",
+   "publishedAt": "2024-07-10T11:16:44Z",
+   "prerelease": false,
+   "notes": "Changes:\n\n- [bug fix] https://github.com/chrskerr/task-list-kanban/issues/4 the plugin no longer mangles block link syntax\n- [feature] the display of the task filename can now be disabled from the kanban settings"
+  },
+  {
+   "tag": "1.2.4",
+   "name": "1.2.4",
+   "publishedAt": "2024-07-09T09:12:47Z",
+   "prerelease": false,
+   "notes": "Resolves https://github.com/chrskerr/task-list-kanban/issues/6"
+  },
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2024-07-01T01:45:43Z",
+   "prerelease": false,
+   "notes": "Empty release since I got the tags wrong"
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2024-07-01T01:34:31Z",
+   "prerelease": false,
+   "notes": "Fixed bug https://github.com/chrskerr/task-list-kanban/issues/2 by improving the parsing of the task string."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2024-06-03T09:31:27Z",
+   "prerelease": false,
+   "notes": "Updated manifest.json"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2024-06-03T09:14:29Z",
+   "prerelease": false,
+   "notes": "Changes:\n\n- Kanban boards can now be scoped to a specific folder, to only show tasks for that folder or child folders\n- Kanban boards can now be created from the file menu"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "Project Kanban 1.1.0",
+   "publishedAt": "2024-02-23T06:20:34Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.0",
+   "name": "Project Kanban 1.0.0",
+   "publishedAt": "2024-02-21T10:57:57Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

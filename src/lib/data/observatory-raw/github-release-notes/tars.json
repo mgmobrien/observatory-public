@@ -1,0 +1,295 @@
+{
+ "repo": "tarslab/obsidian-tars",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1787885284000,
+ "releases": [
+  {
+   "tag": "3.6.0",
+   "name": "3.6.0",
+   "publishedAt": "2026-08-28T02:48:04Z",
+   "prerelease": false,
+   "notes": "## 🆕 3.6.0 New providers\n\n- **MiniMax** (#125, #126)\n- **LongCat** (#120)\n\n## 🔧 3.6.0 Improvements\n\n- **Model lists now come from the provider.** Claude, DeepSeek, Qwen, OpenAI, Doubao, Ollama, Gemini and Zhipu now ask their own API which models exist, rather than offering a list baked into the plugin that goes stale. A model missing from the list can still be set under \"Override input parameters\". (#119, #121)\n- **Thinking appears in a callout for more models, however they send it.** A provider reports reasoning either in its own field or wrapped in `<think>` tags, and some model families use each — Zhipu uses both. Both are handled now, and the blank lines models leave around their thinking are trimmed. (#116)\n- **Adding an assistant opens its own settings page**, where its tag and API key are.\n- **Azure asks for a deployment name, in a text field.** It was a dropdown of model names, which can never be right: an Azure deployment is named by whoever created it.\n\n## 🐛 3.6.0 Fixes\n\n- **ModelScope and other gateways no longer fail CORS.** The bundled OpenAI SDK stamps `X-Stainless-*` telemetry headers onto every request, and a gateway whose allowlist does not name them rejects the request entirely. They are no longer sent. (#108)\n- **Kimi and Grok no longer stop an answer part-way.** A streamed frame that arrived split across two network reads was parsed in halves, which ended the stream mid-sentence and reported nothing. It only happened when the packets landed that way, which is why it looked random.\n- **OpenRouter no longer reports a rejected request as a success.** An HTTP error produced no text and no error, and the editor still said the text had been generated.\n- **Image generation works on mobile.** It used a Node API that mobile does not have, and threw every time.\n- **\"Override input parameters\" reaches Claude, Gemini and image generation.** Every key beyond a provider's own settings was being dropped there in silence.\n- **A provider's own settings no longer leak into its request body** — only declared parameters are sent.\n- **Adding a second assistant of the same provider now names it** (`Qwen2`), instead of saving it with no tag — which left it impossible to trigger, while still showing an entry reading `# :` in the command palette.\n- **Clearing an assistant's tag now says so** instead of silently keeping the previous one while the field looks empty.\n- **Azure says which field is missing** when its endpoint is blank, rather than failing obscurely.\n\n---\n\n## 🆕 3.6.0 新增服务商\n\n- **MiniMax 海螺** (#125, #126)\n- **LongCat 龙猫** (#120)\n\n## 🔧 3.6.0 改进\n\n- **模型列表改为向服务商获取。** Claude、DeepSeek、Qwen、OpenAI、Doubao、Ollama、Gemini、Zhipu 现在调用官方接口获取模型列表，不再使用插件里写死、会过期的列表。列表里没有的模型，仍然可以在「覆盖输入参数」里设置。(#119, #121)\n- **更多模型的推理内容会显示为 callout，无论它用哪种方式传出来。** 服务商要么用单独的字段返回推理内容，要么用 `<think>` 标签包裹，有些系列两种都用——智谱就是。现在两种都支持，模型在推理内容前后留下的多余空行也会被去掉。(#116)\n- **新增 AI 助手后直接进入它自己的设置页**，标签和 API key 都在那里。\n- **Azure 的「模型」改为填部署名称的输入框。** 原来是模型名下拉框，那不可能对：Azure 的部署名是创建者自己起的。\n\n## 🐛 3.6.0 修复\n\n- **ModelScope 等网关不再被 CORS 拦截。** 内置的 OpenAI SDK 会给每个请求打上 `X-Stainless-*` 遥测请求头，而允许列表里没有列出它们的网关会直接拒绝整个请求。现在不再发送这些头。(#108)\n- **Kimi 和 Grok 的回答不再中途断掉。** 一个流式数据帧如果被拆到两次网络读取里，就会被拆成两半去解析，导致回答从中间中断且不报任何错。它只在数据包恰好那样落下时发生，所以看起来像是随机的。\n- **OpenRouter 不再把被拒绝的请求报告成成功。** HTTP 错误既不产生文本也不产生报错，而编辑器仍然提示「文本生成成功」。\n- **图像生成在手机端可用了。** 它用了移动端没有的 Node API，此前每次都会抛错。\n- **「覆盖输入参数」对 Claude、Gemini 和图像生成生效了。** 此前这三处会静默丢弃服务商自身设置以外的所有键。\n- **服务商自身的设置不再混进请求体**——只发送声明过的参数。\n- **给同一个服务商添加第二个助手时会自动命名**（如 `Qwen2`），不再存成空标签——空标签的助手永远无法触发，却仍会在命令面板留下一条 `# :` 的条目。\n- **清空助手标签时会给出提示**，而不是在输入框看起来是空的情况下静默保留原值。\n- **Azure 端点为空时会指明缺哪一项**，不再以晦涩的方式失败。"
+  },
+  {
+   "tag": "3.5.3",
+   "name": "3.5.3",
+   "publishedAt": "2026-08-27T03:27:05Z",
+   "prerelease": false,
+   "notes": "## ⚠️ 3.5.3 Breaking\n\n- **Requires Obsidian 1.13.0 or later.** Please update Obsidian before updating the plugin.\n\n## 🔧 3.5.3 Improvements\n\n- **Settings page rebuilt**: settings can now be found through Obsidian's settings search, and each AI assistant has its own page showing its model, with a warning when the API key is missing.\n- Security updates for bundled dependencies.\n\n## 🐛 3.5.3 Fixes\n\n- \"Copy Error Info\" no longer reports success when the copy failed.\n- The reset button for \"Delay before answer\" now also updates the number shown next to the slider.\n\n---\n\n## ⚠️ 3.5.3 不兼容变更\n\n- **需要 Obsidian 1.13.0 或更高版本。** 请先升级 Obsidian 再更新插件。\n\n## 🔧 3.5.3 改进\n\n- **设置页重建**：设置项现在可以通过 Obsidian 的设置搜索找到；每个 AI 助手独立成页，列表中显示其所选模型，API key 未填时标记警告。\n- 打包依赖的安全更新。\n\n## 🐛 3.5.3 修复\n\n- 「复制错误信息」在复制失败时不再提示成功。\n- 「回答前的延迟」的重置按钮现在会同步更新滑块旁显示的数字。"
+  },
+  {
+   "tag": "3.5.2",
+   "name": "3.5.2",
+   "publishedAt": "2026-03-06T10:17:30Z",
+   "prerelease": false,
+   "notes": "## 🔧 3.5.2 Improvements\n\n- **Settings page refactored**: Refactored settings page using the new `SettingGroup` API introduced in Obsidian 1.11+\n  - Minimum Obsidian version requirement raised to 1.11.0\n- **New Claude models**: Added claude-sonnet-4-6, claude-opus-4-6, claude-sonnet-4-5, claude-opus-4-5, claude-haiku-4-5\n\n## 🔧 3.5.2 改进\n\n- **设置页面重构**: 使用 Obsidian 1.11+ 新增的 `SettingGroup` API 重构设置页面\n  - 最低 Obsidian 版本要求提升至 1.11.0\n- **Claude 新模型**: 新增 claude-sonnet-4-6、claude-opus-4-6、claude-sonnet-4-5、claude-opus-4-5、claude-haiku-4-5"
+  },
+  {
+   "tag": "3.5.1",
+   "name": "3.5.1",
+   "publishedAt": "2025-10-20T01:53:54Z",
+   "prerelease": false,
+   "notes": "## 3.5.1 Fixes\n* fix:  #117 Message Tags with \"/\""
+  },
+  {
+   "tag": "3.5.0",
+   "name": "3.5.0",
+   "publishedAt": "2025-09-26T08:56:32Z",
+   "prerelease": false,
+   "notes": "## 🆕 3.5 New Features\n\n- **X.ai Grok Integration**:\n  - 🆕 Added support for [X.ai Grok](https://x.ai) provider, covering text generation and image understanding capabilities\n  - 💡 Feature highlights: Supports text generation, reasoning, and image vision capabilities\n\n## 🆕 3.5 新功能\n\n- **X.ai Grok 集成**:\n  - 🆕 新增对 [X.ai Grok](https://x.ai) 提供商的支持\n  - 💡 功能亮点: 支持文本生成、推理和图像视觉能力"
+  },
+  {
+   "tag": "3.4.3",
+   "name": "3.4.3",
+   "publishedAt": "2025-09-07T08:37:08Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.4.2",
+   "name": "3.4.2",
+   "publishedAt": "2025-07-22T10:07:36Z",
+   "prerelease": false,
+   "notes": "## 🔧 3.4.2 Fixes\n\n- **Kimi Model Fix**: Resolved issue with unavailable models appearing in Kimi model list by switching to official ListModels API\n\n## 🔧 3.4.2 修复\n\n- **Kimi 模型修复**: 修复 Kimi 模型列表显示不可用模型的问题，改用官方 ListModels API 接口"
+  },
+  {
+   "tag": "3.4.0",
+   "name": "3.4.0",
+   "publishedAt": "2025-07-21T07:11:03Z",
+   "prerelease": false,
+   "notes": "## 🆕 3.4 New Features\n\n- **Interactive Status Bar**:\n  - 🖱️ **Click for Details**: Clickable status bar displays generation statistics or error details\n  - 📊 **Detailed Stats Panel**: Shows comprehensive information including rounds, model, vendor, character count, and duration\n  - 🔍 **Hover Preview**: Quick status overview on mouse hover\n  - ❌ **Error Handling**: Auto-clearing error states with stack trace and copy functionality\n- **Kimi Model Fix**: Resolved compatibility and stability issues with Kimi provider\n\n## 🆕 3.4 新功能\n\n- **交互式状态栏**:\n  - 🖱️ **点击查看详情**: 状态栏支持点击交互，显示生成统计信息或错误详情\n  - 📊 **详细统计面板**: 显示轮次、模型、供应商、字符数、用时等完整信息\n  - 🔍 **悬停预览**: 鼠标悬停即可快速查看基本状态信息\n  - ❌ **错误处理**: 错误状态自动超时清理，提供堆栈跟踪和复制功能\n- **Kimi 模型修复**: 修复 Kimi 模型的兼容性问题"
+  },
+  {
+   "tag": "3.3.0",
+   "name": "3.3.0",
+   "publishedAt": "2025-07-15T08:32:27Z",
+   "prerelease": false,
+   "notes": "## 🆕 3.3 New Features\n\n- **Kimi Advanced Features**:\n  - 🧠 **Reasoning Mode**: Support for reasoning model outputs\n  - 🔍 **Image Vision**: Multimodal image analysis and understanding capabilities\n- **New Kimi Models**:\n  - `kimi-thinking-preview`: Reasoning-capable thinking model\n  - `kimi-k2-0711-preview`: Latest generation conversational model\n  - `moonshot-v1-32k-vision-preview`: Multimodal model with image understanding\n\n## 🆕 3.3 新增功能\n\n- **Kimi 高级特性**:\n  - 🧠 **推理模式**: 支持推理模型的思考过程输出\n  - 🔍 **图像理解**: 支持多模态图像分析和理解能力\n- **Kimi 新模型**:\n  - `kimi-thinking-preview`: 具备推理能力的思考模型\n  - `kimi-k2-0711-preview`: 最新一代对话模型\n  - `moonshot-v1-32k-vision-preview`: 支持图像理解的多模态模型"
+  },
+  {
+   "tag": "3.2.0",
+   "name": "3.2.0",
+   "publishedAt": "2025-07-10T06:15:43Z",
+   "prerelease": false,
+   "notes": "## 3.2 New Capabilities\n\n- **Claude Advanced Features**:\n  - 🧠 **Thinking Mode**: Enable Claude's internal reasoning process with configurable token budget\n  - 🔍 **Web Search**: Real-time internet search capability for up-to-date information\n- **Technical Improvements**:\n  - Updated @anthropic-ai/sdk to version ^0.56.0 for latest API features\n\n\n## 🆕 3.2 新增功能\n\n- **Claude 高级特性**:\n  - 🧠 **思考模式**: 启用 Claude 内部推理过程，支持可配置的令牌预算\n  - 🔍 **网页搜索**: 实时互联网搜索功能，获取最新信息\n- **技术改进**:\n  - 升级 @anthropic-ai/sdk 至 ^0.56.0 版本，支持最新 API 功能"
+  },
+  {
+   "tag": "3.1.1",
+   "name": "3.1.1",
+   "publishedAt": "2025-06-19T07:35:08Z",
+   "prerelease": false,
+   "notes": "## Improvements\n\nOptimized settings page\n\n## 改进\n\n优化设置页面"
+  },
+  {
+   "tag": "3.1.0",
+   "name": "3.1.0",
+   "publishedAt": "2025-06-11T03:00:37Z",
+   "prerelease": false,
+   "notes": "## 🌟 3.1 Enhanced Vision Capabilities\n\nExtended image and document understanding across multiple providers:\n\n- **OpenAI**: Added Image Vision support\n- **OpenRouter**: Added Image Vision and PDF Vision support\n- **Qwen**: Added Image Vision support\n- **SiliconFlow**: Added Image Vision support\n\n## 🌟 3.1 多模态能力增强\n\n视觉支持扩展:\n\n- **OpenAI**: 图像理解\n- **OpenRouter**: 图像理解 + PDF 文档理解\n- **Qwen**: 图像理解\n- **SiliconFlow**: 图像理解"
+  },
+  {
+   "tag": "3.0.0",
+   "name": "3.0.0",
+   "publishedAt": "2025-06-08T16:08:52Z",
+   "prerelease": false,
+   "notes": "## 🆕 New Features\n\n- **Image Generation Support**: Added gpt-image-1 model for image generation and editing\n- **Model Expansion**: Support for Claude Vision, Claude Sonnet-4, Claude Opus-4\n\n### 🆕 新功能\n\n- **图像生成支持**: 增加 gpt-image-1 模型进行图像生成和编辑\n- **模型扩展**: 支持 Claude Vision, Claude Sonnet-4, Claude Opus-4"
+  },
+  {
+   "tag": "2.8.0",
+   "name": "2.8.0",
+   "publishedAt": "2025-05-28T16:13:30Z",
+   "prerelease": false,
+   "notes": "## Improvements\n\n- Added default system message in settings page\n\n## 改进\n\n- 设置页面增加了默认的系统消息"
+  },
+  {
+   "tag": "2.7.0",
+   "name": "2.7.0",
+   "publishedAt": "2025-04-28T14:48:43Z",
+   "prerelease": false,
+   "notes": "## Improvements\n\n- Smart formatting optimization: Automatically adds appropriate leading line breaks for special content like tables and code blocks, ensuring correct rendering\n- Markdown format fixes: Automatically corrects formatting issues such as table empty lines and redundant elements caused by Obsidian's auto-completion\n\n## 改进\n\n- 智能格式优化：自动为标题、表格和代码块等特殊内容添加适当的前导换行，确保正确渲染\n- Markdown格式修复：自动纠正Obsidian自动补全可能导致的表格空行和多余元素等格式问题"
+  },
+  {
+   "tag": "2.6.2",
+   "name": "2.6.2",
+   "publishedAt": "2025-04-05T07:33:00Z",
+   "prerelease": false,
+   "notes": "## Improvements\n\n- Added internal link settings to the settings page\n\n## 改进\n\n- 设置页面，新增内部链接设置"
+  },
+  {
+   "tag": "2.6.1",
+   "name": "2.6.1",
+   "publishedAt": "2025-04-02T08:13:31Z",
+   "prerelease": false,
+   "notes": "## Improvements\n\n- Improved settings page with enhanced tag descriptions and role emojis\n\n## 改进\n\n- 设置页面，改进标签描述，添加角色emoji"
+  },
+  {
+   "tag": "2.6.0",
+   "name": "2.6.0",
+   "publishedAt": "2025-04-01T03:43:20Z",
+   "prerelease": false,
+   "notes": "## Improvements\n\n- During text generation, even if users manually move the cursor or click elsewhere, the plugin automatically readjusts it to the correct insertion position.\n\n## 改进\n\n- 文本生成过程中，即使用户手动移动光标，点击其他位置，插件也会自动将其调整回正确的生成位置。"
+  },
+  {
+   "tag": "2.5.0",
+   "name": "2.5.0",
+   "publishedAt": "2025-03-27T15:48:05Z",
+   "prerelease": false,
+   "notes": "## Improvements\n\n- Added \"Cancel generation\" command to cancel generation for streaming completions.\n\n## 改进\n\n- 增加 “取消生成” 命令，对于流式生成，可以取消生成。"
+  },
+  {
+   "tag": "2.4.0",
+   "name": "2.4.0",
+   "publishedAt": "2025-03-21T13:46:04Z",
+   "prerelease": false,
+   "notes": "## 中文版本\n\n- 增加 [OpenRouter](https://openrouter.ai) 服务商\n\n## English Version\n\n- Added [OpenRouter](https://openrouter.ai) service provider"
+  },
+  {
+   "tag": "2.3.0",
+   "name": "2.3.0",
+   "publishedAt": "2025-03-18T14:03:44Z",
+   "prerelease": false,
+   "notes": "## 中文版本\n\n提高内容生成的响应速度和渲染性能\n\n## English Version\n\nImproved content generation performance and rendering efficiency"
+  },
+  {
+   "tag": "2.2.0",
+   "name": "2.2.0",
+   "publishedAt": "2025-03-18T08:50:05Z",
+   "prerelease": false,
+   "notes": "## 中文版本\n\n- 🔨修复在生成内容过程中，遇到格式复杂，特殊符号的情况下，光标定位不准确，导致输出混乱的问题\n- Claude 增加 claude-3-7-sonnet-latest模型\n\n## English Version\n\n- 🔨 Fixed cursor positioning issues with complex formatting and special characters that caused output rendering problems\n- Added claude-3-7-sonnet-latest model to Claude"
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2025-03-04T01:58:46Z",
+   "prerelease": false,
+   "notes": "## 中文版本\n\n🔥标签建议，重新设计的触发逻辑更符合软件设计，性能优化显著。  \n输入`#`，借用obsidian自身的标签补全后，再输入空格触发。  \n移动端如果不方便输入`#`，输入完整的标签（不带#），来触发。\n\n## English Version\n\n🔥 Tag suggestions with redesigned trigger logic that better aligns with software design principles and significantly improved performance.  \nType `#` and use Obsidian's native tag completion, then press space to trigger.  \nOn mobile devices where typing `#` might be inconvenient, you can type the complete tag (without #) to trigger."
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2025-03-01T10:12:17Z",
+   "prerelease": false,
+   "notes": "## 中文版本\n\n- 🔥加入标签命令，所有标签都在命令列表里。标签命令基于选中/光标处的段落，插入相应的标签。  \n  快速回答：把光标移到该行（或者选择多个段落），从命令列表中选择助手标签（比如#DeepSeek:），进行回答。\n- 🔥自定义提示词模板, 首次使用请执行”加载模板文件”命令\n- 🔥状态栏，实时显示生成的字符数量, 轮次，耗时。\n\n## English Version\n\n- 🔥 Added tag commands, all tags are available in the command list. Tag commands insert the appropriate tags based on selected sections or the section at cursor position.\n  Quick response: Move the cursor to the line (or select multiple sections), choose an assistant tag (like #DeepSeek:) from the command list to generate a response.\n- 🔥 Custom prompt templates, run the \"Load template file\" command when using for the first time\n- 🔥 Status bar that displays real-time information about character count, rounds, and time spent."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2025-02-20T07:12:10Z",
+   "prerelease": false,
+   "notes": "## 中文版本\n\n- 修复 1.x 版本的 Kimi 服务报错，status code 404。Kimi 服务的 `baseURL` 更新。如果之前已经配置好，请删除重新新增，或者将 `baseURL` 改为页面显示的默认值\n\n## English Version\n\n- Fixed Kimi service error in version 1.x (status code 404). The Kimi service `baseURL` has been updated. If previously configured, please delete and re-add, or change the `baseURL` to the default value shown on the page"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2025-02-15T10:13:06Z",
+   "prerelease": false,
+   "notes": "## 中文版本\n\n- 🔥 新增[SiliconFlow 硅基流动](https://siliconflow.cn)，支持 DeepSeek V3/R1 等等数十种大模型\n\n## English Version\n\n- 🔥 Added [SiliconFlow](https://siliconflow.cn), supporting dozens of large language models including DeepSeek V3/R1 and more"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2025-02-14T09:34:08Z",
+   "prerelease": false,
+   "notes": "## 中文版本\n\n- 🔥 适配移动端\n- 编译环境从 Node 转到浏览器\n- Doubao 改为非流式请求，QianFan 移动端改为非流式请求\n- 废弃 `proxyUrl`\n- Qwen 服务的 `baseURL` 更新。如果之前已经配置好，可以删除重新新增，或者将 `baseURL` 改为页面显示的默认值\n\n## English Version\n\n- 🔥 Adapted for mobile devices\n- Compilation environment switched from Node to browser\n- Doubao changed to non-streaming requests, QianFan mobile changed to non-streaming requests\n- Deprecated `proxyUrl`\n- Updated Qwen service `baseURL`. If previously configured, you can delete and re-add, or change the `baseURL` to the default value displayed on the page"
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2025-02-10T08:50:00Z",
+   "prerelease": false,
+   "notes": "## 中文版本\n- Azure: 支持 o1，deepseek-r1，gpt-4o 等等， 思维链以callout方式输出\n\n## English Version\n- Azure: Support o1, deepseek-r1, gpt-4o, etc., with chain-of-thought output in callout format\n\n## Thanks\n\n@kawnnor #49"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2025-02-07T16:20:46Z",
+   "prerelease": false,
+   "notes": "## 中文版本\n1. DeepSeek：增加推理模型 deepseek-reasoner， 思维链以callout方式输出  \n2. Zhipu：增加网络搜索选项，更新模型选项  \n3. Claude：更新模型选项  \n4. 界面优化：设置页面，在新增助手时，自动展开  \n5. 调试：丰富了控制台的日志输出  \n6. 工程化: 增加 eslint 和 prettier  \n7. Fix： text accumulation in fetchTextForTag function\n\n## English Version\n\n1. DeepSeek: Added reasoning model deepseek-reasoner, outputting CoT in callout format\n2. Zhipu: Added web search option, updated model options\n3. Claude: Updated model options\n4. UI Optimization: Automatically expand when adding a new assistant in the settings page\n5. Debugging: Enhanced console log output\n6. Engineering: Added eslint and prettier\n7. Fix: text accumulation in fetchTextForTag function\n\n##  Thanks\n\n@SleepingLucas 增加推理模型 deepseek-reasoner #39 \n@moziar Zhipu增加网络搜索选项 #40"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2024-12-05T09:22:39Z",
+   "prerelease": false,
+   "notes": "新增 Gemini 服务商"
+  },
+  {
+   "tag": "0.6.4",
+   "name": "0.6.4",
+   "publishedAt": "2024-12-02T09:23:31Z",
+   "prerelease": false,
+   "notes": "优化设置页面，突出自定义标签，增加对兼容OpenAI协议的说明"
+  },
+  {
+   "tag": "0.6.3",
+   "name": "0.6.3",
+   "publishedAt": "2024-11-04T08:47:09Z",
+   "prerelease": false,
+   "notes": "- Fix 提示“文本生成成功”，但是没有内容。豆包，claude，千帆修复错误提示。"
+  },
+  {
+   "tag": "0.6.2",
+   "name": "0.6.2",
+   "publishedAt": "2024-10-30T03:52:51Z",
+   "prerelease": false,
+   "notes": "-  OpenAI 配置提供代理url选项\n-  Qwen 修复错误提示，如 api key错误会弹窗提示"
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2024-09-11T06:07:59Z",
+   "prerelease": false,
+   "notes": "fix 标注部分 (callout) 忽略bug"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2024-09-09T08:26:54Z",
+   "prerelease": false,
+   "notes": "新增 Ollama 本地服务提供商"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2024-09-06T03:13:27Z",
+   "prerelease": false,
+   "notes": "- [支持 Azure OpenAI Service](https://github.com/TarsLab/obsidian-tars/pull/19) (@kawnnor )"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2024-08-20T10:29:39Z",
+   "prerelease": false,
+   "notes": "fix: Claude bug ,丢失开头内容，有些content_block_delta event 没有正确检测到"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2024-08-16T06:55:45Z",
+   "prerelease": false,
+   "notes": "- 新增AI服务商 Claude,  Claude配置提供代理url选项\n- 修复在有些AI服务商覆盖输入参数不生效问题\n\nEn：\n- Added AI service provider Claude, with a proxy URL option in the Claude configuration.\n- Fixed the issue where overriding input parameters did not take effect for some AI service providers."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2024-08-13T02:16:46Z",
+   "prerelease": false,
+   "notes": "新增命令'选择光标处的消息'\nfix 多轮对话消息bug"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2024-07-20T09:05:56Z",
+   "prerelease": false,
+   "notes": "增加供应商deepseek"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2024-07-08T02:49:10Z",
+   "prerelease": false,
+   "notes": "add provider: doubao, qianFan, qwen \n新增AI提供商，豆包，百度千帆，阿里千问"
+  }
+ ]
+}

@@ -228,7 +228,7 @@
 					it was added.
 				</li>
 			</ul>
-			<div class="mt-6 flex flex-wrap gap-3">
+			<div class="mt-6 flex flex-wrap gap-x-6 gap-y-2">
 				<a class="link-button link-button-main" href="/new">See this week's new plugins</a>
 				<a class="link-button" href="/categories/ai-assistance">See the AI plugins</a>
 			</div>

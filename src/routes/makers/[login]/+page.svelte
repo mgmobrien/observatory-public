@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
+	import PluginAwards from '$lib/components/observatory/Awards/PluginAwards.svelte';
 	import MakerPeople from '$lib/components/observatory/MakerPeople/MakerPeople.svelte';
 	import ComparePlugins from '$lib/components/observatory/NextPlugins/ComparePlugins.svelte';
 	import MakerTimeline from '$lib/components/observatory/MakerTimeline/MakerTimeline.svelte';
@@ -94,11 +95,12 @@
 						? ', with'
 						: 'With'} plugins in Obsidian's list since {month(first)}{/if}
 			</p>
+			{#if maker.awards}{#key login}<div class="mt-3 max-w-3xl"><PluginAwards awards={maker.awards} /></div>{/key}{/if}
 			{#if ours}
 				<p class="mt-2 text-sm">These plugins are made by System 3, which also makes this site.</p>
 			{/if}
 		</div>
-		<div class="flex flex-wrap gap-2">
+		<div class="flex flex-wrap gap-x-6 gap-y-2">
 			{#if plugins.length}
 				<a class="link-button link-button-main" href="/following{writePicks(plugins.map(({ id }) => id))}"
 					>{plugins.length === 1 ? 'Follow this plugin' : `Follow ${plugins.length === 2 ? 'both' : `all ${plugins.length}`} plugins`}</a
@@ -187,7 +189,7 @@
 		>
 			<div class="lg:col-span-2">
 				<h2 id="work" class="text-2xl font-semibold tracking-tight">What {name} makes</h2>
-				<dl class="pane mt-5 divide-y px-4 sm:px-5">
+				<dl class="mt-5 divide-y">
 					{#each profile.projects as project (project.url)}
 						<div class="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[11rem_1fr]">
 							<dt class="break-words font-semibold">
@@ -250,9 +252,9 @@
 				Found in {name}'s public repositories. Obsidian hasn't reviewed them, so read the page on GitHub before you
 				install one.
 			</p>
-			<ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<ul class="mt-5 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
 				{#each unlisted as repo (repo.name)}
-					<li class="link-card flex flex-col p-5">
+					<li class="link-card flex flex-col">
 						<div class="flex items-baseline justify-between gap-4">
 							<h3 class="min-w-0 break-words font-semibold">
 								<a class="text-link cover-link" rel="nofollow" href="{github}/{repo.name}">{repo.manifest.name}</a>
@@ -279,9 +281,9 @@
 					? 'The most starred of their public repositories, without the plugins above'
 					: 'Public repositories, without the plugins above'}
 			</p>
-			<ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<ul class="mt-5 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
 				{#each otherRepos as repo (repo.name)}
-					<li class="link-card flex flex-col p-5">
+					<li class="link-card flex flex-col">
 						<div class="flex items-baseline justify-between gap-4">
 							<h3 class="min-w-0 break-words font-semibold">
 								<a class="text-link cover-link" rel="nofollow" href="{github}/{repo.name}">{repo.name}</a>
@@ -323,7 +325,7 @@
 		</section>
 	{/if}
 
-	<aside class="pane mt-14 flex max-w-3xl flex-wrap items-center justify-between gap-x-8 gap-y-4 p-5">
+	<aside class="mt-14 flex max-w-3xl flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t pt-6">
 		<p class="min-w-0 flex-1 basis-72">
 			<strong class="font-semibold">Is this you?</strong> The page can be yours: correct it, add to it, or have it
 			removed.

@@ -36,10 +36,10 @@
 		{title}
 	</h2>
 
-	<ul class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+	<ul class="mt-6 grid grid-cols-2 gap-x-8 gap-y-3 lg:grid-cols-4">
 		{#each similar as plugin, i (plugin.id)}
 			<li
-				class="link-card flex min-w-0 flex-col p-3 sm:p-4"
+				class="link-card flex min-w-0 flex-col"
 				class:max-sm:hidden={i >= PHONE_CARDS && !showAll}
 			>
 				<a

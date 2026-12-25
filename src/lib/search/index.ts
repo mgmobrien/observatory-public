@@ -21,7 +21,7 @@ export interface SearchMatches<T> {
 /** How much a word counts, by where it appears */
 const FIELDS = [
 	{ weight: 8, text: (p: DirectoryPlugin) => p.name },
-	{ weight: 5, text: (p: DirectoryPlugin) => p.author },
+	{ weight: 5, text: (p: DirectoryPlugin) => `${p.author} ${p.listedAuthor ?? ''}` },
 	{ weight: 2, text: (p: DirectoryPlugin) => `${p.categoryName} ${(p.tags ?? []).join(' ')}` },
 	{ weight: 2, text: (p: DirectoryPlugin) => p.description }
 ];

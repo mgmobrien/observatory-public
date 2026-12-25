@@ -25,7 +25,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const isHtmlPage = contentType?.includes('text/html');
 	const isImmutableAsset = event.url.pathname.startsWith('/_app/immutable/');
 
-	if (isHtmlPage && !isImmutableAsset) {
+	// A page that sets its own, such as one a visitor saved, knows better
+	if (isHtmlPage && !isImmutableAsset && !response.headers.has('cache-control')) {
 		// Pages only change with a deployment, which starts with an empty edge cache, so a
 		// good page can be kept for a day. Errors are retried after a minute.
 		const maxAge = response.status === 200 ? 86400 : 60;

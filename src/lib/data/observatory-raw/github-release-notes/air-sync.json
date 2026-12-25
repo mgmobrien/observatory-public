@@ -1,0 +1,295 @@
+{
+ "repo": "takezoh/obsidian-air-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1790785981000,
+ "releases": [
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-09-30T16:33:01Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Dropbox: pulls and conflict resolution work again.** Dropbox deprecated the `rev` download parameter, so reading a file at a specific revision failed with HTTP 400 and affected files stopped syncing. Air Sync now requests the revision through the path (`rev:<rev>`) instead of the deprecated field."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-09-27T05:38:22Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Empty folders left behind when a file is deleted or renamed away are now removed on the other device, so they no longer accumulate. A folder that still contains anything — including hidden files — is kept.\n- Sync failures now name the failing operation and the reason (for example a rate limit or a permission issue) instead of only a count or a bare \"Sync error\" message.\n\nThis cleans up folders emptied by a sync; a folder that is already empty on both sides, or that you keep empty on purpose, is left as it is."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-09-25T02:02:10Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Stopped a sync from freezing Obsidian on very large vaults. Matching a rename against the synced scope could scan the whole vault for every entry, which blocked the app for over a minute on a ~40,000-item vault; the check is now bounded and completes in under a second.\n- Fixed Google Drive connections missing files when a folder newly entered the synced root, by re-reading just that folder instead of the whole tree.\n- Kept the remote connection healthy across sign-in and settings changes: a backend's authentication settings are no longer overwritten at the connect step, and a disposed connection is rebuilt instead of reused.\n- Pinned each service's OAuth app mode to the client ID it actually authorizes, so switching between the built-in app and a custom app cannot silently use the wrong one.\n\n## Added\n\n- The custom-app OAuth choice for each service is now a simple on/off toggle, and each service's settings render in one place without a duplicate heading.\n- Show the default remote folder path on the unbound folder row, so the destination is visible before you bind it.\n\n## Compatibility\n\n- Upgrading keeps your existing connections: stored credentials and profiles are preserved, so you do not have to sign in again. Google Drive's local metadata cache is rebuilt once by an ordinary scan."
+  },
+  {
+   "tag": "0.1.50",
+   "name": "0.1.50",
+   "publishedAt": "2026-09-19T15:24:27Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Stopped a remote file — and, for a folder, everything under it — from silently disappearing from sync when two cloud objects claimed the same path. Air Sync now keeps both, tracks each by its own object identity, and settles the clash by renaming one on the cloud side instead of dropping it.\n- Treated Google Drive folders that share a name as one vault folder. Files in the second folder no longer vanish, and renaming a folder no longer takes a same-named sibling's contents with it.\n- Rejected a Google Drive remote folder that has been moved to Trash at every binding path — the Picker, a cached folder id, and a hand-typed custom folder id — instead of reusing it or displaying it as an ordinary folder.\n- Kept a rename a rename. The remote object's identity is carried across a rename instead of being re-derived from the new path, so a rename is no longer mistaken for a replacement that discards the merge base and re-downloads the file.\n- Fixed Google Drive advanced connections that could stop seeing files when folders newly entered the synced root, or after a cursor expiry, until a manual Rescan.\n- Collapsed repeated OneDrive delta items by stable object id so duplicates no longer cause spurious work.\n- Made error logs durable: a failure during connect, sign-in, or folder selection now reaches `.airsync/logs/` instead of sitting in memory.\n- Included Google's OAuth error body when a token refresh fails, so the cause is visible.\n- Made a sync repair queue its own follow-up cycle, instead of leaving the renamed copy and the status waiting for an unrelated trigger.\n\n## Added\n\n- Diagnostics that explain why a specific file is not syncing: each excluded path and the rule that dropped it, unresolved observations, and the paths a full scan cached."
+  },
+  {
+   "tag": "0.1.49",
+   "name": "0.1.49",
+   "publishedAt": "2026-09-14T14:53:10Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Preserved edits made while a file is being uploaded. Air Sync now carries the newer local revision into the next sync instead of treating it as part of the completed upload.\n- Prevented an upload from being recorded as synced when the remote file is replaced or its contents change during transfer."
+  },
+  {
+   "tag": "0.1.48",
+   "name": "0.1.48",
+   "publishedAt": "2026-09-13T05:11:26Z",
+   "prerelease": false,
+   "notes": "## Added\n\n- Added a **Prefer local** conflict strategy. When both the local and remote copies can be proven to be edits of the same previously synced file, Air Sync keeps the local copy at the original path.\n\n## Fixed\n\n- Made **Prefer local** conservative for ambiguous, first-sync, deletion, and rename conflicts: competing readable versions are preserved instead of being overwritten.\n- Kept conflict decisions consistent from planning through execution and history publication, so a sync cycle cannot change policy midway through a conflict."
+  },
+  {
+   "tag": "0.1.47",
+   "name": "0.1.47",
+   "publishedAt": "2026-09-11T18:10:33Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Prevented newly created notes from being uploaded before Obsidian's create, open, rename, and edit events have settled. These events now share the normal debounce window, so only the final path and content are uploaded.\n- Made ambiguous rename and case-alias conflicts converge conservatively by preserving every readable version under deterministic conflict names instead of repeatedly blocking or overwriting an original.\n- Preserved exact-path sync history when an unreliable rename relationship is discarded, avoiding false conflicts when only the local or remote copy changed.\n- Kept successful conflict-preservation work publishable across retries while withholding incomplete remote checkpoints."
+  },
+  {
+   "tag": "0.1.46",
+   "name": "0.1.46",
+   "publishedAt": "2026-09-05T19:26:38Z",
+   "prerelease": false,
+   "notes": "Air Sync 0.1.46 improves the reliability of cloud account connections and rename handling across supported providers.\n\n## Fixed\n\n- Made OAuth credential updates atomic so sync does not continue until refreshed credentials are safely available, reducing the risk of losing a connection after restart.\n- Kept custom OAuth callbacks bound to the connection that initiated sign-in and tightened malformed-callback handling.\n- Updated OAuth redirect compatibility for the deployed authentication service while preserving support for existing released plugin versions.\n- Aligned live rename validation with provider-resolved names and paths across Google Drive, Dropbox, and OneDrive."
+  },
+  {
+   "tag": "0.1.45",
+   "name": "0.1.45",
+   "publishedAt": "2026-09-05T13:03:54Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Improved file and folder rename synchronization, including case-only renames and folders containing newly added or edited files.\n- Improved convergence after interrupted rename synchronization, while preserving conflicting file contents.\n\n**Full changelog:** https://github.com/takezoh/obsidian-air-sync/compare/0.1.44...0.1.45"
+  },
+  {
+   "tag": "0.1.44",
+   "name": "0.1.44",
+   "publishedAt": "2026-09-03T15:21:07Z",
+   "prerelease": false,
+   "notes": "Air Sync 0.1.44 makes a rename that also changes a file's contents sync correctly, and keeps files you excluded from sync out of those decisions.\n\n## Fixed\n\n- Renaming a file and editing its contents between syncs now arrives as both the new name and the new content, instead of only one of the two.\n- When the remote copy changed as well, such a rename is now handed to your configured conflict strategy instead of being left unresolved.\n- Files excluded by the dot-path setting or your ignore patterns (for example `desktop.ini`) no longer take part in rename detection, so renaming a folder that mixes included and excluded files — or a rename that only changes letter case — completes as expected.\n- A sync that cannot finish no longer leaves a partial result behind; the next run replans from scratch."
+  },
+  {
+   "tag": "0.1.43",
+   "name": "0.1.43",
+   "publishedAt": "2026-09-01T16:11:18Z",
+   "prerelease": false,
+   "notes": "Air Sync 0.1.43 improves rename safety and makes files with pending remote changes faster to open.\n\n## Added\n\n- Opening a file can now prioritize its already-authorized remote download on Google Drive, Dropbox, and OneDrive without interrupting normal batch sync.\n\n## Fixed\n\n- Made rename and deletion decisions safer when sync evidence is incomplete or ambiguous.\n- Fixed source validation in the Obsidian community lint environment."
+  },
+  {
+   "tag": "0.1.42",
+   "name": "0.1.42",
+   "publishedAt": "2026-08-26T03:20:52Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Fixed case-only renames being misinterpreted as destructive changes, which could remove the same logical file locally and in cloud storage. Ambiguous rename evidence now fails safely without advancing the sync checkpoint.\n- Added reliable case-only rename handling for Dropbox through a recoverable two-step move.\n- Preserved authoritative remote deletions during incremental sync and rejected malformed metadata checkpoints before they could skip pending work.\n- Improved cloud connection diagnostics by preserving backend error details for troubleshooting."
+  },
+  {
+   "tag": "0.1.41",
+   "name": "0.1.41",
+   "publishedAt": "2026-08-08T17:47:20Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Fixed Google Drive downloads failing for non-JSON files such as Markdown. The shared response handling now preserves lazy body access across all cloud backends."
+  },
+  {
+   "tag": "0.1.40",
+   "name": "0.1.40",
+   "publishedAt": "2026-08-08T13:01:03Z",
+   "prerelease": false,
+   "notes": "## Added\n\n- Choose which parts of Obsidian's configuration to sync, including plugins, snippets, themes, custom icons, and root JSON configuration files.\n- Google Drive folder selection now works through a full-page authorization flow on desktop and mobile.\n\n## Fixed\n\n- Improved Google Drive connection and folder binding reliability during setup.\n- Added mobile guidance for selecting a Google Drive folder: tap to open it, long-press to select it, then tap Insert.\n- If the folder appears empty, the mobile guidance now tells you to switch between list and grid view."
+  },
+  {
+   "tag": "0.1.39",
+   "name": "0.1.39",
+   "publishedAt": "2026-08-08T12:50:51Z",
+   "prerelease": false,
+   "notes": "## Added\n\n- Choose which parts of Obsidian's configuration to sync, including plugins, snippets, themes, custom icons, and root JSON configuration files.\n- Google Drive folder selection now works through a full-page authorization flow on desktop and mobile.\n\n## Fixed\n\n- Improved Google Drive connection and folder binding reliability during setup.\n- Added mobile guidance for selecting a Google Drive folder: tap to open it, long-press to select it, then tap Insert."
+  },
+  {
+   "tag": "0.1.38",
+   "name": "0.1.38",
+   "publishedAt": "2026-08-08T11:39:26Z",
+   "prerelease": false,
+   "notes": "## Added\n\n- Choose which parts of Obsidian's configuration to sync, including plugins, snippets, themes, custom icons, and root JSON configuration files.\n- Google Drive folder selection now works through a full-page authorization flow on desktop and mobile.\n\n## Fixed\n\n- Improved Google Drive connection and folder binding reliability during setup."
+  },
+  {
+   "tag": "0.1.37",
+   "name": "0.1.37",
+   "publishedAt": "2026-07-22T17:36:06Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- The first sync no longer stalls after you finish connecting or pick a remote folder mid-session. Previously the plugin would go idle until the next foreground/vault/online event — most visible on mobile, where a user could complete setup, stay in the foreground with no edits, and see nothing transfer.\n\n## Changed\n\n- The settings tab now registers with Obsidian 1.13's global settings search, so Air Sync options are discoverable from the new search UI. Continues to work on 1.11.4+.\n- Config sync timing notes are broken out into their own settings item so they're easier to find.\n\n## Docs\n\n- Corrected the Troubleshooting section to match how auth and sync actually behave.\n- Corrected the Conflict and file-handling docs to match the implementation.\n- Expanded custom OAuth app setup, the vault/cloud data model, and mobile guidance."
+  },
+  {
+   "tag": "0.1.36",
+   "name": "0.1.36",
+   "publishedAt": "2026-07-08T04:28:43Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Config sync no longer misses remote-only files (e.g. under `.obsidian/`) until a manual Rescan — enabling config sync, or changing its dot-path or ignore settings, now triggers the needed catch-up automatically.\n- The \"Dot-prefixed paths to sync\" setting no longer silently drops nested entries like `foo/.bar`.\n\n## Changed\n\n- Config sync is no longer marked experimental.\n- Settings now clarify that config sync changes aren't applied instantly — they ride along on the next sync run, and require reloading the affected plugin (or restarting Obsidian) to take effect."
+  },
+  {
+   "tag": "0.1.35",
+   "name": "0.1.35",
+   "publishedAt": "2026-07-07T09:29:35Z",
+   "prerelease": false,
+   "notes": "## Added\n\n- **Config sync (experimental)**: Sync Obsidian's own settings across devices."
+  },
+  {
+   "tag": "0.1.34",
+   "name": "0.1.34",
+   "publishedAt": "2026-07-05T03:27:25Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Improved typed-lint compatibility across different ESLint and TypeScript toolchains.\n- Reduced false-positive `no-unsafe-*` and type-assertion warnings in header handling, hashing, error parsing, protocol callback params, and backend helpers.\n- Added a reproducible `lint:bot-repro` workflow to validate the same typed-lint-sensitive files in an isolated toolchain environment.\n\n## Changed\n\n- Updated wording around config directory sync support."
+  },
+  {
+   "tag": "0.1.33",
+   "name": "0.1.33",
+   "publishedAt": "2026-07-04T09:58:26Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Fixed Google Drive large-file uploads on runtimes that expose the resumable upload `Location` response header with different casing, including Android-style `Location` headers.\n- Improved diagnostics when Google Drive starts a resumable upload but does not return an upload URL.\n- Reduced repeated retry loops for the same permanent local-origin sync failure after the required cold recovery pass, while keeping transient and rate-limit failures retryable immediately after recovery.\n\n## Changed\n\n- Sync failure quarantine now uses stable internal failure codes instead of human-readable error messages, so diagnostic wording and header ordering do not affect recovery behavior."
+  },
+  {
+   "tag": "0.1.32",
+   "name": "0.1.32",
+   "publishedAt": "2026-06-27T09:22:19Z",
+   "prerelease": false,
+   "notes": "### Added\n- **OneDrive (custom app)** and **Dropbox (custom app)** backends — bring your own public PKCE client id (Entra application ID / Dropbox app key) instead of using the built-in connection. For OneDrive the custom backend also lets you pick the account type (personal / common / work & school / specific tenant GUID), which is what enables work or school (Azure AD) accounts that the built-in OneDrive connection cannot reach.\n\n### Changed\n- The built-in OneDrive backend now explicitly notes in its settings that it supports **personal Microsoft accounts only**, and points users with work / school accounts at the new OneDrive (custom app) backend.\n- The backend selector in settings now groups built-in backends (Google Drive, OneDrive, Dropbox) above the custom-app variants.\n\n### Fixed\n- OneDrive (custom app): an empty custom tenant value now fails closed (the backend reports as unauthorized) instead of silently falling back to the personal tenant. Previously only the settings UI guarded this; a non-UI auth path could authorize against the wrong tenant.\n\n### Docs\n- Corrected stale \"REPLACE_ME\" placeholder notes — the shipped OneDrive and Dropbox client ids are the real committed public identifiers, not placeholders."
+  },
+  {
+   "tag": "0.1.31",
+   "name": "0.1.31",
+   "publishedAt": "2026-06-18T02:38:17Z",
+   "prerelease": false,
+   "notes": "## Added\n\n- **Smarter large-file throttling during sync.** The transfer pool now tracks how many bytes are in-flight, not just how many files. Small text files run at full concurrency; large attachments self-throttle so peak memory stays predictable on both mobile and desktop."
+  },
+  {
+   "tag": "0.1.30",
+   "name": "0.1.30",
+   "publishedAt": "2026-06-17T02:14:53Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Mobile cold start no longer runs a redundant second sync.** Opening the app from a cold start used to fire a duplicate full scan right after startup — a brief \"Syncing…\" flash followed by a second \"Everything up to date\" notice. Air Sync now re-syncs on returning to the foreground only after the app has actually left it, so the wasteful startup re-scan is gone."
+  },
+  {
+   "tag": "0.1.29",
+   "name": "0.1.29",
+   "publishedAt": "2026-06-16T04:37:25Z",
+   "prerelease": false,
+   "notes": "## Added\n\n- **Adaptive transfer concurrency.** Syncs now scale how many files they transfer in parallel based on observed throughput, and back off and retry per action when the backend pushes back — faster syncs on good connections, steadier behavior on flaky ones.\n- **Adaptive full-scan listing for Google Drive.** Full-vault scans on Google Drive now adapt their listing concurrency, speeding up scans of large vaults.\n\n## Fixed\n\n- **Dropbox folder renames no longer re-download the whole folder.** Renaming a remote folder in Dropbox is now detected as a rename instead of re-pulling every file one by one.\n- **Steadier behavior under bursty load.** Hardened the adaptive concurrency pool's burst response and full-scan drain, and fixed several edge cases in the sync plan executor and its retry path.\n\n## Changed\n\n- Removed the \"Preview\" label from the Dropbox and OneDrive options in settings and reordered the backend list."
+  },
+  {
+   "tag": "0.1.28",
+   "name": "0.1.28",
+   "publishedAt": "2026-06-13T08:37:14Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Duplicate \"Everything up to date\" notice on mobile.** Returning to the app on mobile could fire several sync triggers back-to-back, showing the \"Everything up to date\" notice twice. The plugin now shows a single notice per resume.\n- **Edits made while a sync was already running could be slow to sync.** A note edited or renamed during an in-progress sync cycle could drop off the fast change-tracking path and wait for the next full vault scan to pick it up — slower than necessary on large vaults edited continuously. Such edits now stay on the fast path and sync on the next cycle. (No edits were ever lost, only delayed.)"
+  },
+  {
+   "tag": "0.1.27",
+   "name": "0.1.27",
+   "publishedAt": "2026-06-11T18:22:07Z",
+   "prerelease": false,
+   "notes": "## Added\n\n- **Sync with OneDrive (Preview).** Air Sync can now sync your vault into a folder\n  inside OneDrive's app folder, alongside Google Drive and Dropbox. Sign in with\n  your Microsoft account and pick the destination folder from an in-app list.\n\n## Changed\n\n- **Dropbox sign-in is now fully in-app.** Authorization returns straight to Obsidian\n  instead of bouncing through a browser relay page, and you choose the destination\n  folder from an in-app modal that lists the folders in Dropbox's app folder — no\n  browser round-trip required.\n\n## Fixed\n\n- **Smaller local storage footprint.** The base copy used for three-way conflict\n  merges is now compressed in the local database, reducing on-disk usage."
+  },
+  {
+   "tag": "0.1.26",
+   "name": "0.1.26",
+   "publishedAt": "2026-06-10T16:00:18Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Mobile: iOS Safari sync recovery** — On iOS, Safari closes IndexedDB connections when the app is backgrounded or under memory pressure. The stale connection handle was causing every subsequent sync transaction to fail with \"The database connection is closing\", leaving sync broken until the app was force-quit. Air Sync now detects this error and automatically reopens the connection, so sync self-heals on the next cycle without a task-kill."
+  },
+  {
+   "tag": "0.1.25",
+   "name": "0.1.25",
+   "publishedAt": "2026-06-08T23:27:56Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Sync with Dropbox (Preview).** Sync your vault into a folder inside Dropbox's app folder, with a picker to choose which one.\n- **Choose which Google Drive folder to sync into.** Pick an existing Drive folder during setup; Air Sync builds a convention-based remote vault inside it instead of assuming a fixed location.\n- **Separate \"sync complete\" notifications from logging** so you can keep completion notices without the verbose log, or vice versa.\n- **Conflict resolution history** — resolved conflicts are now recorded for later review.\n\n### Fixed\n- Exclude OS junk files (`.DS_Store`, `desktop.ini`, `thumbs.db`) from sync on every backend.\n- Crash-safe deletes: the remote cache is now persisted at checkpoint commit so an interrupted sync can't lose deletions.\n- Google Drive: persist a rotated refresh token, cap pagination so a misbehaving server can't loop forever, and harden delta handling against stale writes."
+  },
+  {
+   "tag": "0.1.24",
+   "name": "0.1.24",
+   "publishedAt": "2026-06-08T17:23:51Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Sync with Dropbox (Preview).** Sync your vault into a folder inside Dropbox's app folder, with a picker to choose which one.\n- **Choose which Google Drive folder to sync into.** Pick an existing Drive folder during setup; Air Sync builds a convention-based remote vault inside it instead of assuming a fixed location.\n- **Separate \"sync complete\" notifications from logging** so you can keep completion notices without the verbose log, or vice versa.\n- **Conflict resolution history** — resolved conflicts are now recorded for later review.\n\n### Fixed\n- Exclude OS junk files (`.DS_Store`, `desktop.ini`, `thumbs.db`) from sync on every backend.\n- Crash-safe deletes: the remote cache is now persisted at checkpoint commit so an interrupted sync can't lose deletions.\n- Google Drive: persist a rotated refresh token, cap pagination so a misbehaving server can't loop forever, and harden delta handling against stale writes."
+  },
+  {
+   "tag": "0.1.23",
+   "name": "0.1.23",
+   "publishedAt": "2026-06-08T17:01:50Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Sync with Dropbox (Preview).** Sync your vault into a folder inside Dropbox's app folder, with a picker to choose which one.\n- **Choose which Google Drive folder to sync into.** Pick an existing Drive folder during setup; Air Sync builds a convention-based remote vault inside it instead of assuming a fixed location.\n- **Separate \"sync complete\" notifications from logging** so you can keep completion notices without the verbose log, or vice versa.\n- **Conflict resolution history** — resolved conflicts are now recorded for later review.\n\n### Fixed\n- Exclude OS junk files (`.DS_Store`, `desktop.ini`, `thumbs.db`) from sync on every backend.\n- Crash-safe deletes: the remote cache is now persisted at checkpoint commit so an interrupted sync can't lose deletions.\n- Google Drive: persist a rotated refresh token, cap pagination so a misbehaving server can't loop forever, and harden delta handling against stale writes."
+  },
+  {
+   "tag": "0.1.22",
+   "name": "0.1.22",
+   "publishedAt": "2026-06-08T16:27:28Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Sync with Dropbox (Preview).** Sync your vault into a folder inside Dropbox's app folder, with a picker to choose which one. While in Preview, you enter your own Dropbox app key in settings (Air Sync's own key isn't built in yet).\n- **Choose which Google Drive folder to sync into.** Pick an existing Drive folder during setup; Air Sync builds a convention-based remote vault inside it instead of assuming a fixed location.\n- **Separate \"sync complete\" notifications from logging** so you can keep completion notices without the verbose log, or vice versa.\n- **Conflict resolution history** — resolved conflicts are now recorded for later review.\n\n### Fixed\n- Exclude OS junk files (`.DS_Store`, `desktop.ini`, `thumbs.db`) from sync on every backend.\n- Crash-safe deletes: the remote cache is now persisted at checkpoint commit so an interrupted sync can't lose deletions.\n- Google Drive: persist a rotated refresh token, cap pagination so a misbehaving server can't loop forever, and harden delta handling against stale writes."
+  },
+  {
+   "tag": "0.1.21",
+   "name": "0.1.21",
+   "publishedAt": "2026-06-08T13:00:53Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Choose which Google Drive folder to sync into.** Pick an existing Drive folder during setup; Air Sync builds a convention-based remote vault inside it instead of assuming a fixed location.\n- **Separate \"sync complete\" notifications from logging** so you can keep completion notices without the verbose log, or vice versa.\n- **Conflict resolution history** — resolved conflicts are now recorded for later review.\n\n### Fixed\n- Exclude OS junk files (`.DS_Store`, `desktop.ini`, `thumbs.db`) from sync on every backend.\n- Crash-safe deletes: the remote cache is now persisted at checkpoint commit so an interrupted sync can't lose deletions.\n- Google Drive: persist a rotated refresh token, cap pagination so a misbehaving server can't loop forever, and harden delta handling against stale writes."
+  },
+  {
+   "tag": "0.1.20",
+   "name": "0.1.20",
+   "publishedAt": "2026-06-05T03:11:39Z",
+   "prerelease": false,
+   "notes": "This release moves the manual sync control to the status bar and keeps your screen awake during sync on mobile.\n\n## Added\n\n- **Your screen stays awake during sync on mobile.** Air Sync now holds a screen wake lock while a sync is running, so a large or slow sync finishes instead of stalling when the screen would otherwise turn off.\n\n## Changed\n\n- **Manual sync moved to the status bar.** \"Sync now\" and the live sync status now sit together in the status bar instead of the ribbon. The `Air Sync: Sync now` command is unchanged."
+  },
+  {
+   "tag": "0.1.19",
+   "name": "0.1.19",
+   "publishedAt": "2026-06-04T00:06:45Z",
+   "prerelease": false,
+   "notes": "This release focuses on sync reliability — hidden files, interrupted syncs, and protecting your notes from wrong deletions.\n\n## Fixed\n\n- **Hidden / config files now sync reliably.** Dot-prefixed paths (`.obsidian`, `.airsync`, and nested folders like `foo/.bar`) are excluded from Obsidian's in-memory index, which made them get re-detected every cycle and never converge. They're now read and written through the raw adapter, so they sync to completion. (A hidden path still only syncs when you enable *Sync dot paths* and it isn't ignored.)\n- **Interrupted syncs recover instead of getting stuck on \"Synced\".** Quitting mid-sync — or a cycle with a failed action — could leave the vault half-synced while the status still read *Synced*. The delta cursor is now committed only after a fully successful cycle, and the next run forces a full reconcile to rediscover anything left behind.\n- **Folder renames no longer trigger spurious deletes.** Renaming a folder on the remote could strand the moved files and resurrect them on a later sync. Renames now rewrite baselines to the new path; if the destination is already occupied, the bulk rename is skipped and files converge one by one.\n- **Erroneous deletions are now prevented structurally.** The old volume-based safety check — which could silently drop a legitimate single-file deletion — is replaced by authoritative local-absence checks, gated on the workspace being fully loaded, so a file missing only from a half-loaded index is never deleted. Genuine deletions still propagate.\n\n## Added\n\n- **\"Rescan vault\" action** in settings to force a full reconcile on demand.\n\n## Internal\n\n- Hardened test harness (decision-table suite, convergence/conflict tests, coverage gates) and lint guards enforcing the architecture's design principles."
+  },
+  {
+   "tag": "0.1.18",
+   "name": "0.1.18",
+   "publishedAt": "2026-05-25T14:26:17Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.17",
+   "name": "0.1.17",
+   "publishedAt": "2026-03-29T04:00:36Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.16",
+   "name": "0.1.16",
+   "publishedAt": "2026-03-29T03:55:21Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.15",
+   "name": "0.1.15",
+   "publishedAt": "2026-03-21T02:49:19Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.14",
+   "name": "0.1.14",
+   "publishedAt": "2026-03-19T23:11:29Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.13",
+   "name": "0.1.13",
+   "publishedAt": "2026-03-19T01:43:21Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

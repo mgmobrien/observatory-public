@@ -1,15 +1,12 @@
 <script lang="ts">
 	import type { WriteUp } from '$lib/plugin-profile';
 	import Pieces from './Pieces.svelte';
-	import Voices from './Voices.svelte';
 
 	export let name: string;
 	export let writeUp: WriteUp;
 	export let repo: string | undefined;
 
-	$: ({ about, uses, suits, needs, notes, changes, related, voices } = writeUp);
-
-	$: ours = repo?.toLowerCase().startsWith('no-instructions/');
+	$: ({ about, uses, suits, needs, notes, changes, related } = writeUp);
 
 	const part = 'grid gap-x-10 gap-y-2 py-6 lg:grid-cols-[13rem_minmax(0,42rem)]';
 	const heading = 'font-semibold';
@@ -48,24 +45,6 @@
 			<div class={part}>
 				<h3 class={heading}>Where your notes go</h3>
 				<p><Pieces pieces={notes} /></p>
-			</div>
-		{/if}
-		{#if voices}
-			<div class={part}>
-				<h3 class={heading}>What people say</h3>
-				<div class="space-y-4">
-					<p>
-						{voices.intro}
-						{#if ours}{name} is made by System 3, which also makes this site.{/if}
-					</p>
-					<Voices groups={voices.groups} />
-					{#if voices.more.length}
-						<details>
-							<summary class="cursor-pointer font-medium">More of what people say</summary>
-							<div class="mt-4 space-y-4"><Voices groups={voices.more} /></div>
-						</details>
-					{/if}
-				</div>
 			</div>
 		{/if}
 		{#if changes}
@@ -109,9 +88,7 @@
 			We wrote this from {name}’s
 			<a href="https://github.com/{repo}" rel="nofollow" class="text-link">own page on GitHub</a>{#if changes}{' '}and its
 				<a href="https://github.com/{repo}/releases" rel="nofollow" class="text-link">release notes</a
-				>{/if}{voices
-				? ', as well as from what people wrote about it. We haven’t tested it ourselves.'
-				: ', and we haven’t tested it.'}
+				>{/if}, and we haven’t tested it.
 		</p>
 	{/if}
 </section>

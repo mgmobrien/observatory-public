@@ -1,0 +1,57 @@
+{
+ "repo": "normanify/post-quantum-webdav",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1788667857000,
+ "releases": [
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-09-06T04:10:57Z",
+   "prerelease": false,
+   "notes": "Bug fixes:\n\n- **Prevent same-device edits from being overwritten**: the sync loop now refreshes each file's ownership (mtime + device id) from the local file before comparing with remote, so re-editing a file shortly after it synced no longer makes the device download its own older copy and destroy the new content.\n- **Eliminate re-upload churn**: \"same version\" is now detected by content fingerprint (chunk hashes) instead of timestamps, so unchanged files are never re-transferred — syncs stay stable with zero redundant traffic.\n- **Harden conflict resolution**: the winner of a same-timestamp tiebreak uploads instead of downloading the stale remote copy, and equal-mtime re-edits on the same device are correctly treated as local changes.\n\nTesting:\n\n- Added a multi-device simulation suite covering three-device create/edit/delete/concurrent-modify scenarios with a deterministic clock (88 tests total).\n\nInstall/update from Settings → Community plugins."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-09-05T13:46:00Z",
+   "prerelease": false,
+   "notes": "Bug fixes:\n\n- **Propagate deletions between devices**: files deleted on one device now delete on remote, and other devices follow remote deletions (files moved to trash). Previously deletions never propagated and remotely-deleted files could be resurrected on next sync.\n- **Skip re-transfer of unchanged files**: content-identical files (matching chunk hashes) are no longer re-transferred, eliminating the tiebreak re-upload churn.\n- Resolve delete-modify conflicts so a remote deletion actually wins when appropriate, and clear tombstones when a file is re-created locally.\n\nInstall/update from Settings → Community plugins."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-09-05T00:53:53Z",
+   "prerelease": false,
+   "notes": "### Changes\n\n- **Fix blocking review error**: replace `fileManager.trashFile` (requires 1.6.6) with `vault.trash` (since 0.9.7) — no-unsupported-api resolved\n- **Clear review warnings**: typed `MldsaApi`/`MlkemApi` wrappers in pqc-provider, typed `JSON.parse` casts in storage/sync-engine, typed `setControlValue` + declarative `getSettingDefinitions()` settings tab, remove unnecessary assertions, meaningful catch blocks, `json: unknown` + `window.setTimeout` in webdav client\n- **minAppVersion raised to 1.13.0** for the declarative settings API (`getSettingDefinitions`/`setDestructive`)\n\n### Install\n\nCopy `main.js`, `manifest.json`, `styles.css` into `.obsidian/plugins/post-quantum-webdav/`."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-09-04T15:33:58Z",
+   "prerelease": false,
+   "notes": "Compliance fixes for Obsidian Community Plugins review.\n\n- Removed unsafe `as any` casts: typed `Vault.adapter` as `DataAdapter`, `PqcPluginApi extends Plugin`, and `SerializablePersistedState`\n- Switched `vault.delete` to `fileManager.trashFile`\n- Removed dead code: `computeChunkSignature`, unused `encoder`/`decoder`, unused imports (`ChunkInfo`, `base64ToBytes`, `pqcDsa`), unintended empty conflict loop, and dead `sig`/`elapsed`/`t0`/`totalChunks` locals\n- Build is byte-for-byte reproducible; e2e 10/10 passing"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-09-04T15:04:36Z",
+   "prerelease": false,
+   "notes": "PQC WebDAV Sync 1.0.2\n\n- Use typed Vault.configDir instead of hardcoded .obsidian path\n- Add release attestation workflow (attest-build-provenance)\n- Remaining Obsidian review warnings are advisory only (safe-, unused vars)"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1: Obsidian review fixes",
+   "publishedAt": "2026-09-04T15:00:58Z",
+   "prerelease": false,
+   "notes": "Resolves the Obsidian community plugin review blockers:\n\n- Use Setting().setHeading() for consistent UI (was raw HTML headings)\n- Bump minAppVersion to 1.4.0 to support setDisabled / modern UI APIs\n- Use typed Vault.configDir instead of hardcoded .obsidian path\n- Add LICENSE (MIT) and README\n- Remove deprecated setDynamicTooltip()\n- Add release attestation workflow (attest-build-provenance)"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0: Post-Quantum Cryptography for Obsidian",
+   "publishedAt": "2026-09-04T14:35:19Z",
+   "prerelease": false,
+   "notes": "Post-quantum encrypted WebDAV sync plugin for Obsidian.\n\n- ML-DSA-65 / ML-KEM-768 post-quantum cryptography\n- Chunked upload/download with integrity verification\n- Multi-device conflict resolution (vector clocks + LWW)\n- Configurable chunk size, parallel limit, and upload timeout\n- Full per-file / per-chunk progress in console and status bar"
+  }
+ ]
+}

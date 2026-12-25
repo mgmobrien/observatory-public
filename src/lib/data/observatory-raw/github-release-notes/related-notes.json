@@ -1,0 +1,85 @@
+{
+ "repo": "mrboxtobox/obsidian-related-notes",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797220136000,
+ "releases": [
+  {
+   "tag": "4.3.1",
+   "name": "4.3.1",
+   "publishedAt": "2026-12-14T03:48:56Z",
+   "prerelease": false,
+   "notes": "## Maintenance release\n\nNothing changes in the plugin itself. The code that runs in Obsidian is identical to 4.3.0, so there is no reindexing and suggestions stay the same.\n\n## Maintenance\n\n- Fixed two security advisories in `cross-spawn`, a build-time dependency used only by the linter (GHSA-w3gc-668g-rf8f and GHSA-m6qr-m48x-3xhh). Both are specific to Windows and neither affected the published plugin, which bundles only its own source.\n\n**Requires Obsidian 0.15.0 or later.**"
+  },
+  {
+   "tag": "4.3.0",
+   "name": "4.3.0",
+   "publishedAt": "2026-07-30T11:52:46Z",
+   "prerelease": false,
+   "notes": "## Better matches, especially for longer notes\n\nRelated-notes suggestions are computed from bigrams — adjacent word pairs — as well as individual words. Those bigrams were being built from 10-word fragments rather than from the note as a whole, which had three effects:\n\n- **Every tenth word pair was missing.** A pair straddling a fragment boundary was never recorded, so roughly 10% of the phrase information in every note was silently dropped.\n- **Long notes were over-weighted on phrases.** A limit meant to cap each note at 200 word pairs could never take effect, so a 1,000-word note contributed around 900 — drowning out its individual words and skewing what it matched against.\n- **A lower-detail mode for very long notes never ran at all**, along with a separate limit for CJK text.\n\nNotes are now analyzed as a whole before being indexed, so phrase information is complete and the limits apply as intended. Expect suggestions to shift, generally toward better matches on notes longer than a few hundred words.\n\n## Faster indexing\n\nBecause the phrase limit now works, there is less to index on long notes. Indexing 2,000-word notes is roughly **2.2x faster** than in 4.2.0 (measured over 200 documents: 3,449ms to 1,551ms). Shorter notes are modestly faster too.\n\n## Your index will rebuild once\n\nThis release changes what is stored in the index, so the existing cache cannot be reused and is rebuilt automatically the first time you open Obsidian after updating. That happens in the background and only once. Thanks to the indexing work in 4.2.0 and this release, rebuilding is far quicker than it used to be.\n\n## Internal\n\nRegression tests now assert that the batch size used for yielding cannot influence what gets indexed — the defect above existed because a performance mechanism was quietly determining scoring. Also covered: that indexing actually goes through the whole-document path rather than a per-fragment one, that word-pair limits are reachable, and that a stale index version is rejected rather than mixed with new data.\n\n**Requires Obsidian 0.15.0 or later.**"
+  },
+  {
+   "tag": "4.2.0",
+   "name": "4.2.0",
+   "publishedAt": "2026-07-30T11:23:25Z",
+   "prerelease": false,
+   "notes": "## Long notes now show up in related notes\n\nIf you have notes longer than roughly 800 words, they were being scored as almost completely unrelated to everything — including to near-duplicates of themselves. A 3,200-word note scored 99.4% dissimilar from an identical copy, so it never made it into the top results.\n\nThe cause was a saturation penalty applied to the similarity score: once a bloom filter passed 40% occupancy, the score was multiplied by `(1 - saturation)²`. Saturation is a real problem, but that was a penalty rather than a correction, and it discarded true matches. It also inverted ranking — identical long notes scored below barely-related short ones.\n\nSimilarity is now computed from estimated set cardinalities (Swamidass–Baldi) instead of raw bit counts, which corrects for hash collisions without any fudge factor. Self-similarity is 1.0 at every document length, and unrelated notes still score near zero.\n\n**No reindexing needed.** Your cache stores bloom filters, which haven't changed — only the scoring. Expect to see longer notes appearing in results where they previously didn't.\n\n## Indexing and lookups are dramatically faster\n\nIndexing slept a fixed 16ms after every ten words, plus more per file and per batch. A 1,000-word note took about 1.6 seconds to index, nearly all of it idle rather than working. On a large vault that added up to tens of seconds of pure waiting per indexing pass, and up to several seconds per lookup.\n\nThrottling now yields when it has actually held the main thread for a frame, rather than sleeping on a fixed schedule. The plugin stays responsive — measured at 0.2ms median UI delay while indexing — and finishes orders of magnitude sooner.\n\n## Maintenance\n\n- Fixed 14 security advisories in build-time dependencies, including one critical. None affected the published plugin, which bundles only its own source.\n- Upgraded the toolchain off end-of-life eslint 8 and Node 18.\n- Fixed two test files that had never actually run, and added regression tests for everything above.\n\n**Requires Obsidian 0.15.0 or later.**"
+  },
+  {
+   "tag": "4.1.1",
+   "name": "4.1.1",
+   "publishedAt": "2026-03-31T19:09:03Z",
+   "prerelease": false,
+   "notes": "## Security patch\n\nFix 9 dependency vulnerabilities (4 high, 3 moderate, 2 low):\n\n- **rollup**: Arbitrary File Write via Path Traversal\n- **minimatch**: ReDoS via combinatorial backtracking\n- **flatted**: Prototype Pollution via parse()\n- **js-yaml**: Prototype pollution in merge\n- **picomatch**: Method Injection in POSIX Character Classes\n- **brace-expansion**: ReDoS and zero-step sequence DoS\n- **vite**: server.fs.deny bypass, HTML file settings, public directory serving\n- **ajv**: ReDoS with $data option\n\nAll are devDependencies (build/test tooling) — no impact on the plugin bundle shipped to users."
+  },
+  {
+   "tag": "4.1.0",
+   "name": "4.1.0 - Custom Title Setting",
+   "publishedAt": "2025-08-07T15:47:17Z",
+   "prerelease": false,
+   "notes": "## New Features\n- **Custom Title Setting**: Added a new setting to customize the text displayed instead of \"Related Notes\"\n  - Applies to the sidebar view title\n  - Updates section headers when adding links to notes  \n  - Includes proper handling of special characters\n\n## How to use\n1. Go to Settings → Community plugins → Related Notes → Settings\n2. Find the new \"Custom title\" field under Basic Settings\n3. Enter your preferred text (e.g., \"My Connections\", \"Linked Notes\", etc.)\n4. The change will be reflected immediately in the sidebar and future link sections\n\nThis feature allows you to personalize the plugin to match your note-taking style and workflow.\n\n<img width=\"2202\" height=\"1356\" alt=\"CleanShot 2025-08-07 at 11 52 35@2x\" src=\"https://github.com/user-attachments/assets/c20fd993-00ef-467d-969b-385a58bd2353\" />\n\n<img width=\"2880\" height=\"1610\" alt=\"CleanShot 2025-08-07 at 11 51 10@2x\" src=\"https://github.com/user-attachments/assets/81bb05f6-3d34-4eb3-9199-75cd11c9e99f\" />"
+  },
+  {
+   "tag": "4.0.0",
+   "name": "4.0.0",
+   "publishedAt": "2025-06-20T14:35:03Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2025-06-20T07:00:55Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2025-06-20T04:40:50Z",
+   "prerelease": false,
+   "notes": "# Related Notes 2.0.0\n\n## Major Features\n- Bloom filter similarity algorithm for efficient note matching\n- Multi-bloom filter support for better performance\n- Enhanced word indexing and similarity calculations\n\n## Improvements\n- Better performance with large note collections\n- Improved accuracy in finding related notes\n- Enhanced user interface and settings\n\n## Technical Details\n- Uses bloom filters for memory-efficient similarity detection\n- Optimized algorithms for faster processing\n- Comprehensive error handling and logging\n\nFull changelog available in the repository."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2025-04-06T18:09:09Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2025-02-27T18:55:02Z",
+   "prerelease": false,
+   "notes": "# Related Notes Plugin v1.0.3 Release Notes\n\n*These release notes were generated by Claude, Anthropic's AI assistant.*\n\n## Key Features\n\n### Smart Note Suggestions\n- Automatically identifies semantically related notes based on content similarity\n- Shows up to 20 related notes (configurable) in a dedicated sidebar\n- Displays common terms between notes to explain why they're related\n- Adaptive similarity detection for both small and large vaults\n\n### Performance Optimizations\n- Hybrid indexing approach for large vaults (10,000+ notes)\n- Priority-based indexing for frequently accessed notes\n- On-demand computation for less frequently used notes\n- Smart caching to improve performance and reduce processing time\n- Incremental updates that only process changed files\n\n### User Interface\n- Clean, minimalist design that integrates with Obsidian's aesthetic\n- Dedicated sidebar view with intuitive controls\n- Status bar indicator showing indexing progress\n- One-click linking to create connections between related notes\n- Comprehensive settings tab with configuration options\n\n### Settings & Configuration\n- Adjustable maximum suggestions slider (1-20 notes)\n- Toggle for detailed memory and NLP statistics\n- Force re-indexing option with progress reporting\n- Cancel button for stopping long-running operations\n\n## Technical Highlights\n\n- Deferred initialization to minimize impact on Obsidian startup time\n- Sophisticated tokenization system with special handling for code blocks and technical terms\n- Locality-Sensitive Hashing (LSH) for efficient similarity computation\n- Adaptive parameters that adjust based on vault size\n- Persistent caching between sessions for faster startup\n- Main thread optimization to keep the UI responsive during processing\n- Improved CSS architecture with styles moved from inline JavaScript to CSS classes for better theme compatibility\n\n## Bug Fixes\n\n- Fixed cancel button disappearing when toggling stats during re-indexing\n- Fixed duplicate notes appearing in the related notes list\n- Resolved indexing cancellation error handling\n- Fixed TypeScript type errors for improved stability\n- Corrected hash band method to prevent errors with different signature lengths\n- Fixed hardcoded configuration directory path to respect user's custom Obsidian configuration directory\n\n## Getting Started\n\n1. Install the plugin from Obsidian's Community Plugins\n2. Open any note to see related content in the sidebar\n3. Click the lightning bolt icon in the ribbon to toggle the Related Notes view\n4. Adjust settings as needed in the plugin settings tab"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0: Initial release",
+   "publishedAt": "2025-02-25T06:39:57Z",
+   "prerelease": false,
+   "notes": "# Related Notes Plugin v1.0.0 Release Notes\n\n*These release notes were generated by Claude, Anthropic's AI assistant.*\n\n## Key Features\n\n### Smart Note Suggestions\n- Automatically identifies semantically related notes based on content similarity\n- Shows up to 20 related notes (configurable) in a dedicated sidebar\n- Displays common terms between notes to explain why they're related\n- Adaptive similarity detection for both small and large vaults\n\n### Performance Optimizations\n- Hybrid indexing approach for large vaults (10,000+ notes)\n- Priority-based indexing for frequently accessed notes\n- On-demand computation for less frequently used notes\n- Smart caching to improve performance and reduce processing time\n- Incremental updates that only process changed files\n\n### User Interface\n- Clean, minimalist design that integrates with Obsidian's aesthetic\n- Dedicated sidebar view with intuitive controls\n- Status bar indicator showing indexing progress\n- One-click linking to create connections between related notes\n- Comprehensive settings tab with configuration options\n\n### Settings & Configuration\n- Adjustable maximum suggestions slider (1-20 notes)\n- Toggle for detailed memory and NLP statistics\n- Force re-indexing option with progress reporting\n- Cancel button for stopping long-running operations\n\n## Technical Highlights\n\n- Deferred initialization to minimize impact on Obsidian startup time\n- Sophisticated tokenization system with special handling for code blocks and technical terms\n- Locality-Sensitive Hashing (LSH) for efficient similarity computation\n- Adaptive parameters that adjust based on vault size\n- Persistent caching between sessions for faster startup\n- Main thread optimization to keep the UI responsive during processing\n\n## Getting Started\n\n1. Install the plugin from Obsidian's Community Plugins\n2. Open any note to see related content in the sidebar\n3. Click the lightning bolt icon in the ribbon to toggle the Related Notes view\n4. Adjust settings as needed in the plugin settings tab\n\n---\n\nThank you for using Related Notes! We hope this plugin helps you discover new connections and insights within your knowledge base."
+  }
+ ]
+}

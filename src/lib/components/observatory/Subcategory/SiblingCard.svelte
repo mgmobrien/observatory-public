@@ -78,7 +78,7 @@
 	onDestroy(() => index !== null && tip.set(null));
 </script>
 
-<div class="flex-1 p-4 pb-3">
+<div class="flex-1 pb-3">
 	<h3 class="font-semibold">
 		<a class="text-link cover-link" {href}>{card.name}</a>
 	</h3>
@@ -88,7 +88,7 @@
 		this week
 	</p>
 </div>
-<ul class="flex flex-wrap gap-x-3 gap-y-1 px-4 pb-2 text-xs">
+<ul class="flex flex-wrap gap-x-3 gap-y-1 pb-2 text-xs">
 	{#each bands as { name, dot }}
 		<li class="flex min-w-0 items-center gap-1.5">
 			<span class="h-2.5 w-2.5 shrink-0 rounded-full {dot}" aria-hidden="true"></span>
@@ -107,7 +107,7 @@
 		{#each paths as path, i}
 			<path
 				d={path}
-				class="stroke-card transition-[fill-opacity,stroke-opacity] {bands[i].area} {pointed && pointed !== bands[i].name
+				class="stroke-ground transition-[fill-opacity,stroke-opacity] {bands[i].area} {pointed && pointed !== bands[i].name
 					? '[fill-opacity:0.4] [stroke-opacity:0.4]'
 					: ''}"
 				stroke-width="1"

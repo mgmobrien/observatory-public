@@ -1,0 +1,197 @@
+{
+ "repo": "losecloud/Obsidian-Word-Memo",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1796944645000,
+ "releases": [
+  {
+   "tag": "0.2.19",
+   "name": "0.2.19",
+   "publishedAt": "2026-12-10T23:17:25Z",
+   "prerelease": false,
+   "notes": "**0.2.19 主包：艾宾浩斯到期与尾巴合并、词根词缀引用区、微信读书词组候选、发音屏蔽、查词词单条目与笔记去重**\n\n- 说明：0.2.18 只打了 tag、未建 Release，本版详情一并覆盖 0.2.18 的改动。\n\n## 艾宾浩斯 / 复习\n- 到期判定改为按自然日：今天任何时刻到期的词都算「今日到期」，\n  不再漏到「提前复习」；今天刚复习过的词也不再计入「提前复习明日」\n  （storage.js `getDueWords`）。\n- 结算前把剩余到期词并入本轮继续练（`_sm2MergeTailAtEnd`）：\n  合计 ≤50 直接并；本轮已满 50 且只剩 ≤5 个尾巴也并入（最多 55），\n  不再出现「本轮 1 · 剩余 1」这种零散收尾轮。\n- 到期队列过滤词书已删除、词条不存在、无释义的记录；\n  首页「复习 N」不再残留点进去练不了的幽灵单词。\n- 结算页剩余数改用「可练且本轮未作答」口径\n  （`_sm2PendingDue` / `_sm2AnsweredWords`），提前退出时未作答的词仍正确保留。\n\n## 查词 / 词典\n- 查词详情底部新增「词根词缀引用区」：词根词缀词频 / 优词词根\n  各截取与当前词对应的词条，灰底引用样式，超长内容折叠 4 行。\n- 页面设置 → 查词词典新增「显示词根词缀词典」开关（默认关闭），\n  保存后立即重绘当前详情；两本词典未安装时静默跳过。\n- 查词清单新增「我的词单」条目：词典查不到但词书/收藏里有的词\n  （尤其固定搭配）也能按一条结果展示，点击查看释义并写笔记，\n  词条区标题显示「📖 我的词单」。\n- 我的笔记去重：详情笔记与清单笔记不再同时展开；两处编辑实时同步\n  （`refreshListNote`）。\n- 同步 0.2.18：词典名强制显示正式名（设置页、查词结果标签、详情下拉）；\n  重装词典后不再退化为文件名，启动时自愈 dict-manifest 名称；\n  查词引擎 iframe 加时间戳，避免缓存旧版 browse-dict.html。\n\n## 背单词 / 选释义 / 发音\n- 选释义答对后、切题前，点其它错误选项可在右侧查词栏查看该干扰词详情，\n  同时停止自动切题倒计时；不改变本题判定（`showSidebarWordDetail`）。\n- 发音屏蔽：点卡片左上角按钮立即掐断当前音频与语音队列\n  （`_stopAllSpeech`），屏蔽后自动发音、音标、喇叭、拼写校验都不再出声；\n  保存设置不再丢失屏蔽表（`_mutedMap`）。\n- 同步 0.2.18：音标点击朗读；拼写模式长词拼错 1 处（黄色）\n  SM-2 扣分减半。\n\n## 微信读书画线导出\n- 固定搭配识别：2~5 个英文词整体收录（`hitting a plateau` /\n  `in the wake of` / `set sb./sth. apart`），自动截取英文段并忽略后面的中文译文。\n- 「生成词书」→「其他」栏新增「单一词汇」开关：开启后只收单个单词、\n  排除识别出的固定搭配。\n- 手动兜底：预览区划选任意文字，点浮出的 ✅「加入候选」按钮确认收录，\n  按书籍持久化；候选数量、预览圈选、生成词书确认弹窗同步更新。\n- 想法批注继承：来自「想法」的候选（如 anchor=noble、批注=novel 新奇的）\n  生成词书时自动写入该词的「我的笔记」（已有笔记不覆盖），\n  确认弹窗以批注图标提示。\n- 生成词书补释义：词形回退 `obsessed→obsess`、`notoriously→notorious`、\n  `by-product→byproduct`；弹窗显示「共 N 个，其中 X 个有释义可直接练习」。"
+  },
+  {
+   "tag": "0.2.17",
+   "name": "0.2.17",
+   "publishedAt": "2026-11-13T00:49:34Z",
+   "prerelease": false,
+   "notes": "**0.2.17 插件：基础词典与牛津10简明、柯林斯高阶双权威比对校正（义项重排、僻义清理、乱码断词等累计 1.6 万+ 条）**\n\n基础词典 · 权威比对\n- 与牛津10简明、柯林斯高阶逐条比对：高频词按柯林斯义项顺序重排，\n  缺失的首位义补齐（A1–C2 分级覆盖）\n- 错义替换 284 条、核心义补充 3,310 条；词性组重复合并、完全重复义项删除\n- 牛津第 1 义被排到末尾时提回首位；词性组之间按义频重排\n- 删除古旧/废弃义项与「古」标记，规范领域缩写（`[无]`→`[无线电]`）\n- 累计校正 1.6 万+ 条，覆盖释义缺失、错义、碎片化与排序异常\n\n基础词典 · 结构修复\n- 252 条音标/拼写乱码整条重写：adrenocorticotro、anthropomorphic、\n  antiferromagnet、annihilationism、antivivisection\n- 295 条中间断词修复：antevert「使（子宫等）前倾」、apology、calm、\n  board、bellow\n- 848 条无中文别名补齐（abattis、acarid、haggadah），30 条生僻别名人工补全\n- 480 条 `vbl.` 改为 `v.`；63 条「尤指…的」截断补全；90 条括号内分号改顿号\n- 24 条同词性重复义项去重（consequence、feature、femur）；\n  9 条 200 字以上释义压缩（head、open、short、stroke）\n- 1,342 条英文缩写补 `abbr.`；139 条 `{橄}` 类花括号改 `[橄]`；\n  28 条括号不配对修正\n\n记得么 Pro / 背单词\n- 「一目十行」整页浏览：按视口自动分页，浏览后进入「重点攻克」，\n  已判不熟的词直接呈现「不知道」状态\n- 长按卡片标记「不熟」：单击查看释义不闪色，长按总时长与读条一致\n- 「不再学习」按钮悬浮可切词单移词；从「上一题」返回可撤销误点\n- 已答错后再次点对可改判「不知道」，进度段、例句高亮同步转黄\n\n干扰项与判题\n- 选项释义必须含中文，过滤 `vt.=cosmeticize` 类交叉引用\n- 同词族屈折/派生变体（cosmetic / cosmetics / cosmeticize）不互相做干扰项\n\n本地存储与同步\n- 用户配置内存缓存 + 合并落盘（空闲写、最多攒 1.5s），\n  作答不再反复解析数 MB 配置\n- `user/` 文件镜像节流（练习期间最多 10s 一次，关页/手动保存强制写）\n- 复习排期在目标日附近小幅浮动，摊平每天 200+ 与 <100 的波峰\n\n词典下载\n- 基础词典走 raw 通道，主仓库与三家国内镜像已同步"
+  },
+  {
+   "tag": "0.2.16",
+   "name": "0.2.16",
+   "publishedAt": "2026-11-04T10:47:54Z",
+   "prerelease": false,
+   "notes": "**0.2.16 主包：拼写模式布局与发音时序、释义就地编辑、答对反悔、干扰项英美变体排除、稳跳题与侧栏状态**\n\n## 背单词（拼写模式）\n- 右侧单词信息精简为 `40% (2/5) 2d`：去掉「正确率」三字与 `ago`；\n  CEFR 等级右侧新增当前单词的来源词单，顺序为「正确率 → 来源词单 → CEFR」\n- 「不再学习 / 收藏该词」从题干区移到拼写区下方，位于卡片右下角留白区，\n  平时透明隐藏、鼠标移入该角落才浮出，减少答题干扰\n- 发音时序：进入题目不再自动发音（先按语义主动拼写）；\n  作答完成后按「结果音效 → 音节拆分动画 → 单词标准发音 → 切题」执行，\n  音节动画与音效同时起播，不再等发音结束\n- 点「不知道」揭示答案后重新敲字母：清空已暴露的正确拼写与音节动画，\n  从当前输入重新拼写，错字照样填入并标红（自我强化的即时反馈）\n\n## 背单词（模式1 / 模式2 就地编辑）\n- 模式1：正确作答后，在「正确选项」按钮右下角浮出编辑按钮，\n  仅悬浮该角落才显示；点击后选项释义变可编辑，再点同位置对勾写回用户配置\n- 模式2：题干区右下角热区浮出编辑按钮，一次进入「释义 + 例句」双编辑，\n  确认后一起写回并重新渲染拼写空栏；已输入字母重新叠回\n- 两处按钮外观与「记得么」的 `label-edit-btn` 统一：透明底、无边框、仅图标，\n  编辑态变为主色对勾；切题 / Esc 自动还原未确认修改\n\n## 背单词（答题与复习）\n- 模式1 答对后可反悔：反悔窗口内的「不知道」保持可点，统计落盘推迟到切题，\n  与「记得么」`commitRememberCorrect` 口径一致\n- 复习轮首个词的右上角「上一题」标记改为显示上一轮最后练的词，\n  不再显示空或复习轮内的前一个词\n- 修复新词「闪现即跳过」：渲染新题前清理上一题遗留的自动切换 / 记得么倒计时 /\n  拼写发音回调定时器，避免旧定时器把刚出现的新词瞬间切走（进度段空白、上一题误记未答对）\n- 「换个模式」弹窗默认选中本轮实际使用的模式（多选则全选），\n  不再因 `currentMode` 或临时覆盖被清空而选错\n- 继续学习 / 开启新一轮不再强制展开左侧栏，保持用户此前的折叠状态\n\n## 例句填充\n- 清洗例句时保留 `/` 与 `|` 并列分隔符（修复 `chance/opportunity` 被连成 `chanceopportunity`）\n- 「本地词典补缺」「词单刷新」两条取例句路径也写入 `exampleSource`，\n  练习例句末统一标注「——牛津10简明 / 柯林斯高阶」\n- 拼写例句里的规则变形词只挖词干（`awaiting` → `await` + `ing`），\n  句子语法完整、不泄露拼写答案；不规则变形仍整词挖空并用原型长度\n\n## Pro 干扰项\n- 排除英美拼写变体：优先读基础词典释义里的交叉引用（`n. <美>=colour`、`n.=appetizer`），\n  再用规则兜底 `center/centre`、`organise/organize`、`travelling/traveling`、\n  `defence/defense`、`analyse/analyze` 等\n- 已入池干扰词之间也做同样排除，避免两个变体同时出现在一题；\n  `four/for`、`hour`、`prise/prize`、`dog/dogue` 等不会误判\n\n## 插件端（Obsidian）\n- 悬浮取词改为必须真正停留 0.5 秒：光标离开单词立即取消计时，\n  修复「鼠标划过就出释义」的过度灵敏（PDF 文字层尤其明显）\n- 取词范围限定为阅读内容：文件列表 / 搜索 / 大纲 / 反链 / 标签 / 属性等侧栏界面文字、\n  笔记标题（文件名）与属性区不再取词"
+  },
+  {
+   "tag": "0.2.15",
+   "name": "0.2.15",
+   "publishedAt": "2026-10-30T03:05:57Z",
+   "prerelease": false,
+   "notes": "**0.2.15 主包：拼写例句逐字回填与下划线实测校正、例句填充多选即时补位、首页学习/复习快捷入口、跨词单共享统计与 SM-2、AI 写作纠错决策记忆、欧路生词本全量拉取**\n\n**拼写模式 · 例句逐字回填**\n- 例句下划线改为可回填空位：`_renderSpellExample` 把目标词/变形词换成连续 `_`，\n  下方叠加 `.example-blank` 字母层，输入的字母按槽位叠回例句原位（`_syncExampleBlanks`），\n  拼错的字母与主拼写区一样标红（`.example-blank-char.wrong`）\n- 下划线宽度实测校正：新增 `_fitSpellBlankUnderlines`，实测隐藏目标词（ghost）像素宽与单个 `_`\n  宽，动态把 `_` 补到「词宽 + 2 个平均字符（两端各 1 个）」——修复字体回退到系统字体、\n  例句斜体时长单词（如 accommodation）下划线短于单词本身的问题\n- 连字符等符号槽预置：brand-new 第 6 位的 `-` 直接显示在槽里无需输入，\n  用户照打时吞掉该键、多打的连字符判错标红；自动提交按可编辑槽计数，不受符号槽干扰\n- 点「不知道」（num2）揭示完整单词时，例句空位同步一次性填充同一单词，两处一一对应；\n  例句变形词（awaiting）按拼写目标（await）撑宽，字母不偏左\n\n**例句填充（页面设置）**\n- 下拉改多选：`exampleFillDicts` 可同时勾选「柯林斯高阶」与「牛津10简明 OALD10 Lite」，\n  练习时随机取一个来源、上次成功的来源排到最后，取不到自动换另一本兜底\n- 缺例句即时补位：词单里只有 \"apparent.\" 这类占位例句时，进题立刻向词典取一次并只重绘例句区，\n  不再依赖只预热前 100 词的窗口（排位靠后的词此前永远补不到）；已输入的字母重绘后叠回\n- 复习词同样预填例句（`prefillExamples(this.sessionWords.slice(0, 100))`）\n- 例句并发查询按请求 id 配对（`__exampleLookupCallbacks['id:'+reqId]`），\n  预热与当前词即时补位同时查询同一单词时结果不再串台，8 秒超时按 id 清理\n\n**首页 · 快捷入口**\n- 欢迎页新增「学习新词 / 复习生词」并列按钮（`.welcome-quick-actions`，深浅主题适配）：\n  学习新词随机挑一本用户词单（`startRandomBookLearning`，仅剩示例词书时才用示例单词）\n- 复习按钮实时显示到期数「复习生词(N)」；今日练完自动变「提前复习(N)」可提前练明日，\n  都无到期则置灰「暂无复习」（`updateSm2Panel` 同步）\n- 欢迎页上传区取消 400px 定宽，改为左右 50px 自适应留白\n\n**复习与统计 · 跨词单共享**\n- 同一单词在所有词单共用一套正确率：新增 `Storage.saveWordStatsShared`，练习落盘时\n  按词形写回全部词书条目；启动时 `mergeSharedWordData` 一次性归并历史数据\n  （次数按模式求和、`sharedWordDataMigrated` 标记防重复累加）\n- 记忆状态共享：`getWordMemory` 本词单无记录时继承同词形其它词单已学状态，\n  `setWordMemory` 同步写全部副本；「太简单」`markWordTooEasy` 跨词单一并标记，\n  换词单也不会再练到；到期复习列表同词形只出现一次，降低重复曝光\n- SM-2 续接：今日到期练完后按钮改「意犹未尽，提前练习明日？」，\n  剩余数按今日/明日两级取值，不再误显「已复习完」\n- 结算散点图右上「快而准」象限由淡红改主色浅底（`--scatter-quad-tr` 跟随主题），\n  canvas 手动解析嵌套 `var()` 取到实际色值（fillStyle 不解析 var）\n\n**欧路生词本**\n- 列表/单词接口加 `cache: 'no-store'`：欧路接口是纯 GET，此前点「连接」看似重发、\n  实拿浏览器缓存旧响应，生词本清单与单词数一直不更新\n- 超 100 词生词本自动翻页拉全量：`eudicFetchWords` 取满首页后依次探测\n  `page`（1 起 / 0 起）、`offset`、`page_index` 四种分页方案，找到有效方案记在\n  `_eudicPageSchemeIdx` 本会话直接复用，连拉至尾页去重（此前只能拿到前 100 条）\n- 同步/重新拉取后作废旧计数缓存并重取，生词本列表上的 `(n)` 不再停留在同步前的数字\n- 重拉提示改「更新释义 N」且内容相同不计数：force 重拉不再每次都报「重写释义 104」\n  这种全量数字；批量同步不再中途重复弹 toast，统一由外层 `runFavEudicSync` 播报一次\n\n**AI 工坊 · 写作纠错**\n- 决策记忆：忽略/接受过的建议写入 `decisions`（`_writingCorrectionSignature` 取\n  wrong→correct 核心改动做签名），同一处错误不因增量重发、AI 换上下文窗口而「复活」，\n  已决策片段随请求告知 AI 禁止重复列出\n- 同位置多轮残留建议一并清理（位置区间重叠判定）：处理完 \"has a→have an\" 不会紧接着\n  又弹同位置的 \"a→an\"\n- 幻觉与过期结果拦截：原文已找不到的片段不入池；`seq` 请求序号丢弃过期响应，\n  不让旧结果覆盖新文本的错误池\n\n**查词侧栏**\n- 新增「分栏对照」按钮（`fi-rr/fi-sr-table-columns`，实心图标表示开启）：\n  状态存 localStorage(`dictSidebarSplit`)，引擎就绪后 `set-split` 下发，刷新不丢\n- 基础词典命中固定排在 AI 入口之前兜底（顺序：所选词典 → 基础词典 → AI 在线翻译）\n- 中文查询不再追加形近词列表，避免中文词后面挂一串英文近形词\n\n**收藏词单**\n- 自建词单（含链接欧路的词单）与全局收藏项的表格单元格编辑直接落盘：\n  此前因虚拟表无 `_sourceBookId` 被静默丢弃、刷新即还原\n- 保存后停留在当前词单（`openFavoritesWordList(favListId)`），不再跳回首选词单\n\n**词典数据**\n- 基础词典 englishwords-dict.json 释义校正：284 条错义替换、3310 条补充核心义、\n  13 条切碎词条修补；catalog/manifest 体积同步刷新\n- 词典名统一全称「牛津10简明 OALD10 Lite」（设置下拉、AI 工坊词典类目、清单三处同步）\n\n**其他**\n- 移动端词典下载优先页面流式 fetch 拿真实进度、经桥 `save-dict` 落盘，\n  fetch 失败（iOS TLS/WKWebView 偶发拦截）降级插件侧 easy-sync 一次性下载\n- 正文容器补 `overflow-x: hidden`，裁掉负外边距造成的几像素横向溢出与水平滚动条\n- web2ob.py 兼容 Python 3.9：README 共享块读写改 `open(newline=\"\")`\n  （`read_text` 不支持 newline 参数曾致打包失败）\n- 词典浏览工具 browse-dict：词条详情新增词典切换下拉（ai-picker 风格，\n  面板 `position:fixed` 由 JS 定位，不被滚动容器裁掉）"
+  },
+  {
+   "tag": "0.2.14",
+   "name": "0.2.14",
+   "publishedAt": "2026-10-21T04:04:05Z",
+   "prerelease": false,
+   "notes": "﻿**0.2.14 插件：移动端词典下载全链修复（writeBinary→ArrayBuffer + 回读校验 + Retry 3 次）、大词典改走 Release 资产 + 国内反代镜像、下载失败弹可读化 modal**\n\n**插件端**\n- 移动端写入契约修正：新增 `toWriteBuffer(content)` 把 Uint8Array 视图还原成 ArrayBuffer 供 `vault.adapter.writeBinary`；传视图会被静默写成非二进制内容（iPad `write verify failed` 即由此触发）\n- 写后回读校验 `verifyWrite(adapter, vaultPath, expectedBytes, diag)`：写入完成后用 adapter 回读比对字节数，把 iOS 上的「假成功」变成显式错误；失败时回填 `diag.exists / diag.expected / diag.actual`\n- `writeEntry` 二进制写入回读不符时回退到 `adapter.write`（UTF-8 文本）+ 再校验一次，词典/清单为文本，绕开静默坏写\n- 词典安装桥接 `download-dict` 改由插件侧 `requestUrl` 直接下载并落盘，页面不再自己 fetch 后把整份内容经桥回传（省一次大字符串搬运，也绕开 app:// 下 WKWebView 跨域）\n- `requestUrl` 到 raw.githubusercontent.com 偶发 TLS 握手失败（iPad 报「TLS错误导致安全连接失败」），改为 `for attempt=1..3` 自动重试、退避 `1200*(attempt-1)` ms，失败报「下载失败（已重试 3 次）：…」\n- 清单/词典写入路径统一走适配器（adapter.exists / adapter.writeBinary / adapter.write），避开 vault 索引异步刷新的竞态\n\n**主包**\n- 下载端通道改由 catalog 自动生成 URL 降级链：主地址失败自动按序切换下一条通道，不让整条下载链被单点 CDN 抖动打断；失败序列弹自定义 modal（不再是 toast）\n- 下载失败错误可读化：`friendlyErrorMessage(errRaw)` 把 TLS/SSL 握手、403/404/422/429/5xx、超时、无写入权限、所有通道失败等底层报错映射成中文说明（含用户可操作的处置建议，如「切换网络/手机热点后重试」）\n- `showDownloadErrorModal(err)`：内置 modal（沿用 `.modal/.modal-overlay/.modal-header/body/footer` 范式，深浅色适配），上方红边提示块显示可读说明、下方 pre 显示报错源码；footer `fi-rr-copy`「复制报错信息」按钮一键复制两段，点击后图标变 `fi-rr-check` 反馈 1.2s\n\n**分发通道**\n- 停用 jsDelivr 镜像：GitHub 单文件 20MB 上限（超限 403），无法承载 collins-dict.json（58MB）/ 牛津10简明（73MB）这类大词典，无法一劳永逸\n- 替换为三家国内 GitHub 反代镜像（前缀式拼完整 URL，无单文件限制、支持 Range、返回 `access-control-allow-origin: *`）：gh.monlor.com（实测 6.76MB/s 最快）→ gh.nxnow.top → gh-proxy.com\n- 大词典主通道改为 GitHub Release 资产：在**主仓库** Losecloud/Word-Memo tag dict-v1 上传 collins-dict.json 与 oaldpe10-lite-dict.json（字节数与本地完全一致），放主仓库避免触发插件版本自动审查；`releaseAsset: True` 标记的条目 url 走 Release + mirrors 走三家反代 + raw 直连兜底\n- dict-v1 tag 为词典专用，**与版本 tag 无关、勿动**；覆盖更新用 `gh release upload dict-v1 <文件名> --clobber`\n\n**查词引擎**\n- 牛津同义词词典（HTML 词条含 `<span class=\"CK\">`）自动走 `.thesaurus-html` 结构化排版，根容器 CK/JS/CY/CX 块展开、DC/YX 重复主词隐藏、YB+CB 主词条目渲染"
+  },
+  {
+   "tag": "0.2.13",
+   "name": "0.2.13",
+   "publishedAt": "2026-10-17T13:03:31Z",
+   "prerelease": false,
+   "notes": "**0.2.13 插件：移动端三大核心问题修复（词典下载 / 登录与绑定 / 导入配置）+ 配置落盘防覆盖 + 写作与 AI 修复**\n\n- 移动端词典下载：新增宿主 `download-dict` 动作，改由插件侧用 `requestUrl` 直接下载再落盘到\n  `data/`，绕开 `app://` 协议下页面 `fetch` 的跨域限制；配合 `verifyWrite` 写后按字节数回读校验，\n  移动端 `adapter.write` 静默失败不再被当作成功\n- 移动端登录 / 绑定 / 导入：`_bridgeRequest` 在桥接宿主（`capacitor:` / `app:`）下直连\n  `postMessage`，去掉与 `app://` 下 `fetch`「200 假成功」通道的影响，修复登录界面历史用户为空、\n  绑定文件夹无反应、导入配置无实际更新\n- 移动端词典检索：查词引擎以 cache-bust 加载 `dict-manifest.js`\n  （`loadScript('../data/dict-manifest.js', true)`），清单为空时不再清理缓存，使新装词典立即可检索\n- 用户配置防覆盖：登录时先读 `user/` 真实配置再渲染（`_loadConfigForLogin` / `_adoptFileConfig`），\n  并加 `_loginLoading` / `_loginLoadFailed` 硬闸，阻断空壳默认配置回写覆盖真实文件（曾致 6MB→1KB）\n- 宿主写盘校验：`user_*.json` 与词典文件落盘后新增 `verifyWrite` 字节数回读校验，\n  不一致即如实报错并附实际路径，不再把未写入当成功\n- CEFR 写作：修复输入时 `innerHTML` 重建后光标偶发跳到文首（改为同步恢复光标）；\n  题目区域 `#writingTopicText` 支持直接点击编辑 / 粘贴题目；\n  移除每次按键输出的「评级计算详情」日志\n- AI 调用：测试连接去掉 `max_tokens=1` 小上限；`callOpenAIAPI` 遇推理模型思考占满预算\n  （`content` 空但 `reasoning_content` 有内容）时自动放大预算重试一次，避免误报「返回内容为空」；\n  翻译 / AI 命题的小额上限由 500 提到 1500\n- AI 模型下拉：新增「其他服务商」降级备选分组，选中即切换激活服务商并同步设置页页签"
+  },
+  {
+   "tag": "0.2.12",
+   "name": "0.2.12",
+   "publishedAt": "2026-10-17T08:39:13Z",
+   "prerelease": false,
+   "notes": "**0.2.12 插件：修复移动端桥接被 Obsidian 首页 HTML 顶替（登录历史 / 配置写入 / 导入配置）**\n\n- 根因：移动端 `capacitor:` 宿主下，`fetch('/__wm__/…')` 会落到宿主自身页面并**返回 200 的\n  Obsidian 首页 HTML**（而不是失败），使 `_bridgeRequest` 的 fetch 通道「假成功」、\n  **永不回退到 postMessage**——真实数据被 Obsidian 首页 HTML 顶替。\n  表现为：登录界面历史用户为空、用户配置写不进 `user/`、导入配置无实际更新。\n- 修复：桥接宿主（`capacitor:` / `app:`）下 `_bridgeRequest` **直接走 postMessage**，跳过 fetch 通道\n- 移除 0.2.11 的临时诊断面板（已完成取证）"
+  },
+  {
+   "tag": "0.2.11",
+   "name": "0.2.11",
+   "publishedAt": "2026-10-17T08:23:03Z",
+   "prerelease": false,
+   "notes": "**0.2.11 插件：新增移动端诊断面板（临时取证版）**\n\n- 诊断面板：移动端（桥接 iframe）左下角新增「诊断」按钮，点击后一次性展示：\n  `location.protocol` / 父窗口、`initHttpBridge()` 结果、`postMessage ping` **原始返回**、\n  `users` 与 `user` 桥接的**原始返回**（含插件回传的 `userDir`）、当前用户与目录标记\n- 目的：移动端没有控制台，把桥接链路的真实返回搬到界面上，一次性定位\n  「读不到 `user/` 配置」「导入无效」「词典装后检索不到」的根因\n- 桌面端不受影响（仅桥接宿主显示该按钮）\n- `main.js`：由 `tools/web2ob.py` 重建"
+  },
+  {
+   "tag": "0.2.10",
+   "name": "0.2.10",
+   "publishedAt": "2026-10-17T07:39:29Z",
+   "prerelease": false,
+   "notes": "**0.2.10 插件：移动端批量修复（词典安装/下载/配置读取/取词手势/工坊单击/系统底栏）**\n\n- 词典安装：解压应用包时「重新登记用户词典」在移动端改用 `vault.adapter` 版清单更新，\n  原实现用桌面 Node `fs`，移动端会抛错被静默吞掉，清单被内嵌空清单覆盖后用户词典登记不回去\n- 词典下载：改为「页面 `fetch` 优先、`requestUrl` 兜底」，避免部分网络/设备下 `requestUrl` 的\n  TLS 栈不可用（表现为下载报 TLS 错误）\n- 用户配置：桥接探测在 `app://` 宿主改为直接走 `postMessage`，修掉 `_httpReady` 恒为 `false`，\n  使登录历史、绑定文件夹、导入配置等依赖桥接的功能全部失效的问题\n- 入口解析：移动端只加载解压目录 `.word-memo/` 内的发行版入口，不再命中随 Obsidian Sync\n  同步来的桌面入口 `index - 词忆.html`\n- 设置置灰：悬浮取词/取景框开关改为在 `addToggle` 之后 `setDisabled`，修复「看似置灰仍可操作」\n- 取词手势：下滑「上一题详情」加练习态守卫，退出练习后不再在其它页面误弹\n- 工坊卡片：`:hover` 规则限定为 `@media (hover: hover)`，触屏下单次点击即可进入\n- 界面：手机端展开本插件右侧视图时隐藏 Obsidian 系统底栏"
+  },
+  {
+   "tag": "0.2.9",
+   "name": "0.2.9",
+   "publishedAt": "2026-10-17T04:37:01Z",
+   "prerelease": false,
+   "notes": "**0.2.9 插件：修复移动端入口误命中、词典安装不生效、iPad 下载被拦、user 配置读取失败**\n\n- 移动端入口：`resolveSrc` / `resolveSrcSync` 在移动端只加载解压目录 `.word-memo/` 内的发行版入口，\n  不再命中随 Obsidian Sync 同步来的桌面入口 `index - 词忆.html`；此前会因此启动失败，\n  且应用从 vault 根加载导致已装词典读不到（读的是根目录的词典清单）\n- 词典安装：解压应用包时「重新登记用户词典」在移动端改用 `vault.adapter` 版清单更新，\n  原实现用桌面 Node `fs`，移动端会抛错被静默吞掉，清单被内嵌空清单覆盖后用户词典登记不回去\n- 词典下载：新增桥接动作 `fetch-url`，移动端改由插件经 Obsidian `requestUrl` 代取；\n  `app://` 下页面直连 GitHub 的跨域下载会被 WKWebView 拦（iPad 表现为 load failed）\n- 用户配置：`normalizeUserDir` 拒绝以 `.` 开头的隐藏目录段（不被 Sync 同步）并回退 `user`；\n  桥接读写失败时回传实际使用的 `userDir` 便于定位"
+  },
+  {
+   "tag": "0.2.7",
+   "name": "0.2.7",
+   "publishedAt": "2026-10-16T13:37:20Z",
+   "prerelease": false,
+   "notes": "**0.2.7 插件：用户配置目录移出点开头目录（跨端同步）、绑定/登录的防丢数据保护、移动端词典安装与发音打通**\n\n插件端\n- 用户配置目录改为 vault 根下的**可同步目录**（默认 `user`）：Obsidian Sync 不同步以「.」开头的目录，\n  旧路径 `.word-memo/user/` 下的配置永远上不了云；桌面端 StaticServer 的 `/__wm__/` 桥接与\n  移动端 postMessage 桥接统一改用 `normalizeUserDir(obSettings.userDir)`\n- 新增设置分区「配置存储 → 用户配置目录」（相对 vault 根，默认 `user`）：\n  路径规范化——统一分隔符、去首尾斜杠、拒绝 `..` 越级与 Windows 非法字符（含盘符冒号），\n  非法值回落默认；修改后立即生效，无需重启插件\n- 旧配置自动迁移：桌面端启动时把 `.word-memo/user/` 下的 `user_*.json` 搬到新目录，\n  目标已有同名则保留目标那份（更可能来自云端同步、属较新数据）\n- **防丢数据**：绑定本地文件夹改为「先只读比较 → 两份都有内容时弹框由用户选 → 选择前不写任何文件」；\n  登录路径新增安全闸——文件有内容而双方都没有 `updatedAt`（历史配置）时一律不写回文件，\n  改为在昵称旁提示手动保存；登录时的分类迁移不再刷新 `updatedAt`\n  （它曾把陈旧缓存误判成“更新”，进而在写回时覆盖另一端刚保存的配置）\n- 移动端词典安装/卸载打通：postMessage 桥新增 `save-dict` / `delete-dict`，\n  经 `vault.adapter` 写入 `.word-memo/data/` 并重建 `dict-manifest.js`\n  （新增 `upsertDictManifestByAdapter` / `removeDictManifestEntryByAdapter`，原 `upsertDictManifest` 依赖 Node `fs`，移动端不可用）\n- 设置页移动端适配：`悬浮取词` / `取景框` 在移动端置灰（手机无鼠标悬停、取景框依赖 Windows OCR）；\n  `背单词模式 → 右侧查词` 移动端默认「均不显示」（手机右侧栏是覆盖式弹层，会遮挡题干）\n- 修复「未读取 user/ 目录」黄叹号在 Obsidian 端的误报：桥接探测是异步的，\n  探测进行中不再下结论，探测结束即重算提示；`file://` 短路路径同样标记探测已完成\n\n应用端（随插件一起打包）\n- 发音链路新增**在线真人录音（静态 mp3）**一层：本地音频包 → 在线真人录音 → 浏览器语音；\n  Edge 网关不可用时也先走这一层。手机端由此摆脱苹果系统语音（旧链路在手机上只能落到系统 TTS）。\n  仅对**单个词**使用源站录音，多词短语/例句仍合成整句；口音跟随设置（英音/美音）\n- 设置弹窗新增「Obsidian设置」页签，点按即唤起宿主插件设置（仅 Obsidian 端可见，浏览器端自动隐藏）\n- 查词引擎的基础设置改为**宿主下发值优先**（其来源是 vault 里的用户配置文件，而非浏览器缓存），\n  引擎就绪时下发一次、每次保存设置再下发，快照不会变陈旧\n- 词典安装在无内置 http 服务的环境（移动端 `app://`）改经 postMessage 桥落盘，\n  `save-dict` / `delete-dict` 不再落到 `localhost:8377` 而报 `Load failed`\n- 浏览器 / `file://` 打开时的提示改进：登录后若既无桥接也无目录授权，\n  明确告知「当前显示的是本机浏览器缓存」并给出一键绑定本地文件夹入口"
+  },
+  {
+   "tag": "0.2.6",
+   "name": "0.2.6",
+   "publishedAt": "2026-10-16T10:33:08Z",
+   "prerelease": false,
+   "notes": "**0.2.6 插件：移动端（iOS）启动链路根治——解压根因修复，并让加载失败不再静默**\n\n- 插件端 / 解压根因（0.2.4、0.2.5 两轮修复无效的真正原因）：移动端适配器（Capacitor）\n  没有 getBasePath 方法，startServer 仍无条件调用，抛出的异常被 try/catch 吞掉，\n  解压一个文件都没写，故 vault 里始终没有 .word-memo/ 目录；\n  现改为按 typeof adapter.getBasePath === 'function' 判空，移动端直接以相对目录\n  .word-memo 为解压目标，不再依赖绝对根路径\n- 插件端 / 去掉 Node 依赖：extractAppBundle 原用 Buffer.readUInt32BE / readUInt16BE /\n  toString('ascii') 解析 WMB1 容器，decompressBundle 也返回 Buffer.from(ab)——\n  iOS WebView 没有 Node 的 Buffer 全局，走到这一步必抛 ReferenceError；\n  现统一改为 DataView + TextDecoder + Uint8Array 解析（桌面端 Buffer 本就是\n  Uint8Array 子类，行为不变）\n- 插件端 / 移动端写入适配：vault.adapter 只接受 vault 相对路径，且 writeBinary\n  不保证自动创建父目录；writeEntry 现先按 '/' 分段逐级 mkdir（typeof adapter.mkdir\n  判空降级，不存在时交给写入阶段暴露错误），再执行 writeBinary\n- 插件端 / Windows 桌面端一并修复：writeEntry 的防目录穿越原本只比对 path.sep（'\\'），\n  而路径是以 '/' 拼接的，导致 Windows 下每个条目都被误拦、整包写不进 .word-memo/\n  （macOS 因 sep 为 '/' 而侥幸无碍，移动端走另一分支也不受影响）；\n  现两种分隔符都判，桌面端解压恢复正常\n- 插件端 / 加载失败可见化：解压异常记录到 plugin.extractError，并显示在\n  「未找到入口文件：index - 词忆.html」提示中；新增 iframe error 监听与 10 秒加载\n  看门狗（startLoadWatch / showFrameHint / clearFrameHint），在 iframe 上方显示提示条，\n  白屏不再无声，可直接判断是否被 iOS 的 app:// CSP 拦截\n- 插件端 / 解压前置校验：移动端缺少 DecompressionStream（iOS 16.4 以下）时，\n  抛出明确文案「当前 WebView 不支持原生 gzip 解压（iOS 需 16.4 及以上），请升级系统后重试」\n- 插件端 / 资源路径兜底：resolveSrc 中 adapter.getResourcePath 调用加 try/catch，\n  适配器不支持资源路径时按「未就绪」处理，交由既有重试逻辑接管"
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2026-10-16T08:16:34Z",
+   "prerelease": false,
+   "notes": "0.2.5 插件：移动端入口文件查找修复（fallback 路径同时查 .word-memo/，并轮询等待异步解压落盘）\n\n插件端\n- 移动端启动「未能启动词忆：未找到入口文件 index - 词忆.html」bug 修复：\n  FrameView.resolveSrc 改为异步（async resolveSrc），按 (vault 根 → .word-memo/) 顺序用 adapter.exists 检查；\n  mountFrame 增加 500ms × 12（6 秒）轮询重试，覆盖移动端 vault.adapter.writeBinary 异步落盘 + 索引延迟刷新的窗口；\n  桌面端无任何行为变化（StaticServer 路径不走 fallback）"
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-10-16T06:41:11Z",
+   "prerelease": false,
+   "notes": "0.2.4 插件：移动端适配、用户配置写入乱码根治、长会话音频缓存释压\n0.2.4 主包：艾宾浩斯提前练习按钮修复、单词清单笔记全文检索、收藏该词可选目标词单\n\n插件端\n- 移动端可装可运行：取消 manifest isDesktopOnly，\n  顶替桌面专属的 Node http/fs/child_process；内嵌包由 brotli 改 gzip（移动端 WebView 原生 DecompressionStream 解压，免第三方 brotli 解码器拖累首启）；\n  内置静态服务在移动端跳过，FrameView.resolveSrc 走 vault.adapter.getResourcePath 分支；\n  应用内 fetch('/__wm__/...') 在移动端跨域 / 同源被拦时自动降级为 postMessage 桥，由宿主用 vault.adapter 代读写 user_*.json\n- 用户配置写入乱码根治：插件内置服务的 5 个 POST handler（user 写入 / save-dict / delete-dict / weread 转发）\n  改为按 Buffer 收集后整体 UTF-8 解码，避免 per-chunk 切断产生 U+FFFD；\n  同步修复已损坏的用户配置文件（furnace 增强义项、persecute / provision 等少量不可恢复项除外）\n- 长会话拼写练习不再灰屏：新增 clearAudioCache() 激进释放 _ttsAudioEl 缓冲与 speechSynthesis 队列，\n  每练 50 词 + 结算画面自动清理；移动端无 Node execFile / 图片 OCR 一律跳过\n\n主包\n- 艾宾浩斯「提前练习明日」按钮生效：侧边栏按钮补齐漏传的 ahead 参数；\n  结算页「继续复习」同步修复提前练习模式剩余数计算（取 getDueWords({ahead:true}).length）与跳转参数\n- 单词清单页搜索新增「我的笔记」栏：笔记全文检索，结果按「命中首选词典 → 命中其他词典 → 匹配笔记 → 其他待命中首选词典 → 基础词典 → AI」顺序插入；\n  笔记预览截取命中词前后上下文（24/80 字），命中文字用 dl-note-hl 高亮，tag 与基础词典一致灰色样式\n- 收藏该词可选目标词单：toggleFavorite 新增 targetListId 参数，\n  默认收藏到首选词单（按钮文案平滑过渡为首选词单名，favLblOutUp/InUp/InDown 动画）；\n  悬浮收藏按钮时下方浮出其余收藏词单列表（纯文本，滚轮循环切换），点击即改投目标词单；\n  星标前缀随词单名字体色，未收藏时透明占位保齐\n\n工程\n- web2ob.py：压缩方式 brotli → gzip，新增 WM_APP_STAMP 常量（构建端预计算 sha1，宿主免 Node crypto，移动端可读）\n- 主包 main.js 体积随压缩方式调整为 5.7 MB（超出 Obsidian Sync 单文件 5MB 上限，按决策先以移动端可用性优先，体积精简后续单独迭代）"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-10-07T12:51:35Z",
+   "prerelease": false,
+   "notes": "0.2.3 主包：艾宾浩斯合成图表、复习节奏自决、超前练习、记得么正确率修复\n\n### 学习数据页 · 艾宾浩斯\n- 新增艾宾浩斯合成图表并设为默认 sheet：左轴保持率、右轴词数，堆叠柱（上下全圆角）叠加保持率平滑曲线；左轴上限按今日保持率动态调整，「今日」数据实时计算并与右侧面板同源，今日各堆叠数量与保持率标签、悬浮 tooltip、30 天视图标签防重叠、坐标字体与主题色均适配深浅模式\n- 图表 tabs 与时间范围按钮左右 space-between，删除「数据趋势」标题\n- 复习顺序下拉：按词书分组（默认）/ 逾期最久优先 / EF 低的优先\n- 复习节奏自决：取消每日到期上限，按现有到期单词量正常提醒，由用户自行决定复习节奏\n- 超前练习：今日到期复习完成后，可提前练习明日到期单词（每轮最多 50 个）；「今日到期」数字在今日复习完成后切换为「明日预计」并显示真实量\n- 错误次数细分「选错 / 拼错 / 忘记」三桶（wrongByMode），词单表格显示细分；存量按词书迁移（扇贝考研→选错、百词斩→拼错、不背单词→忘记）\n\n### 练习模式\n- 记得么模式进度条正确率修复：「不记得 / 不知道」计入错误（此前分母不含该结果，正确率始终 100%）\n- 答题计时修复：暂停期间不再计时，结算平均答题时间不再出现负数（-0.4s）\n- 选释义 Pro 模式兜底：单词无形近词时退回普通干扰项补齐（不关闭 Pro），仅词典不可用才降级\n\n### 查词\n- 柯林斯不规则变体与派生词高亮（strike→struck、vulgarity 等）\n\n### 界面\n- ld-grid 及其内部两个艾宾浩斯图表/窗口（historySection / sm2Panel）限制最高高度 600px，内容过多时各自内部滚动，不再撑高页面\n- 主页窄屏（769-1440px）侧栏开合时默认导入封面位置修复（封面全宽铺满、不再随侧栏偏移）\n- 欢迎页导入区宽度 400px 并居中"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-10-04T07:09:03Z",
+   "prerelease": false,
+   "notes": "**0.2.2 插件：拼写模式状态化答题与题干区配色、练习分组续练与典雅数量下拉、词书级 Pro 开关、查词基础词典隔离、词单释义词性空格、file:// 直开兜底、笔记高度拖拽持久化**\n\n### 背单词 / 拼写模式\n- 点「不知道」不再自动切题，停留本题揭示答案，「提示」按钮转为「下一个」，\n  待用户手动切题；揭示时全部字母一次性淡入并同步音节拆分动画，\n  揭示字母与隔音符 `·` 用黄色主题色\n- 题干区 `.meaning-display` 背景随答题状态切换：默认 `--primary-light`、答对绿、\n  预警黄、答错红，例句 `border-left` 同步着色；切题时经 `@property` 色标直接做颜色插值，\n  取代淡入淡出，避免割裂感\n- 答题动画修复：过程一旦判定为预警 / 错误，当即播放对应动画；仅「干净答对」\n  （未用提示、无拼错容错）才亮绿，切题时不再重复播放预警 / 错误动画\n- 切题时自动折叠「如何记忆？」记忆方法卡片\n\n### 同义替换 / 熟词僻义\n- 「再来一次」改为按组续练下一组，进度区显示「当前第 n 组」\n- 单词数量改为典雅下拉：20 / 30 / 50 / 100 词并注明几轮练完，选择计入缓存下次复用\n- 结算移除「返回工坊」按钮；`.stats-summary` 固定 4 列，熟词僻义补「回答错误」格，\n  普通练习取消「正确」格\n\n### 词书设置\n- 「背诵模式」下拉：选中项右侧新增词书级 Pro 标准开关（悬浮显示，按该模式是否有 Pro 分支判断），\n  触发器补「 Pro」标签并右对齐\n\n### 查词与词单\n- 查词下拉「基础词典」条目改 `baseOnly`，不再连带前置其他词典释义\n- 同义替换 / 熟词僻义内置词单释义词性后补空格（含干扰项）；AI 释义模板标点统一\n- 查词详情「我的笔记」高度可拖拽，落盘 `noteHeightList` / `noteHeightDetail` 随配置持久化\n\n### 数据与兼容\n- 词库更新：新增词典 `size` 字段，词根词缀词频 / 英汉 / 牛津同义词等目录刷新\n- `file://` 直开兜底：storage 跳过内置服务探测，nebula 词根词缀词频 / 基础词典改走本地目录句柄或 script 兜底\n- 仓库改名，raw / clone 链接由 `reciting` 更新为 `Word-Memo`\n\n### 界面\n- 右上角 user-dropdown 补 uicon 前缀（个人信息 / 学习数据 / 绑定本地文件夹 / 退出登录）"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-10-03T07:37:53Z",
+   "prerelease": false,
+   "notes": "## 0.2.1\n\n### 练习与复习\n- 悬浮/点击单词时展示音节拆分动画（handicap → han·di·cap），点击区域收缩至文字本体\n- 进入拼写模式即上锁防误触，避免与上一题选项热键冲突时误触提示\n- 记忆方法内容多行展示时，标题行不再随之换行\n- 收藏词单练习与侧栏展示同源，释义统一走收藏词单（欧路更新后不再读到词典旧释义）\n\n### 查词与例句\n- 查词引擎补齐例句提取与刷新：刷新得到新例句后立即应用单词高亮；支持在同词多条例句间轮换，不会再出现「点了没反应」\n- 释义与例句支持就地编辑：鼠标悬浮时出现编辑按钮，可改写并写回对应词典/当前收藏词单\n- 释义区取消悬浮缩放动画，不再干扰按钮点击\n\n### Obsidian 端\n- 新增「背单词模式」设置分区：练习作答时右侧栏查词详情的显示时机（均不显示/答错显示/均显示）\n- 清单页查不到词条时可就地记录「我的笔记」，复用统一笔记样式\n\n### 其他\n- Service Worker 不再拦截跨域请求，本地 TTS 网关与词典接口不可达时不再被伪造成 503\n- 图标统一：确认类改用 `checkbox`，疑问/错误类改用 `question-square` / `cross-circle`"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-10-01T10:30:51Z",
+   "prerelease": false,
+   "notes": "## 词忆 · Word Memo 0.2.0\n\n本次重点：**在应用内也能悬浮取词**、**例句填充补齐最后一类死角**，以及笔记区与作答性能的一批体验修复。\n\n### 新增\n\n- **应用内悬浮取词**：把 Obsidian 端的取词能力引入应用本体。鼠标在应用内停留即可识别——**文本**直接取词、**图片**自动取景经系统 OCR 识别生词，翻译详情送至右侧栏查词面板。练习模式例句中的生词、阅读联想 / 文字游戏等工坊应用内的词同样适用（可在插件设置中开关）。\n\n### 改进\n\n- **例句填充更完整**：\n  - 例句有效性改为「成句」判定（英文词数 > 5），排除 `projector.`、`abandon ship` 这类词本身或短语搭配被误当作例句的情况；\n  - 词典连例句都没有时（如 `glacier`），**回落取英英定义整句**作例句，补齐最后一类死角；\n  - 自动填充的例句末尾标注来源 **「——柯林斯高阶」**，来源一目了然（仅展示层后缀，不影响发音与扑克锦囊填空）。\n- **「我的笔记」区**：滚动条仅作用于上方详情区，笔记区固定贴底；新增「最近编辑于 YYYY/MM/DD HH:mm」时间；「如何记忆」每条记忆方法右侧新增 **一键添加笔记** 按钮，点击即并入当前单词笔记。\n- **作答性能**：答错 / 不知道时先渲染视觉反馈（动画、音效、例句、按钮态），再做统计落盘与错题写入等后台工作，并清理了大量调试日志，切换手感与答对一致。\n\n### 修复\n\n- **收藏（badge）在 Obsidian 端报「找不到单词」**：单词定位在原下标失效或跨词书复习时会落空，现改为「按索引 → 按词名 → 内存词书」逐级回退定位，并写回正确词书。\n\n### 说明\n\n- 仅桌面端（`isDesktopOnly: true`），Obsidian 1.4.0+。\n- 安装：将下方 `main.js`、`manifest.json`、`styles.css` 三个文件放入 `<你的库>/.obsidian/plugins/word-memo/`，再在 **设置 → 第三方插件** 中启用 **Word Memo**。"
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2026-10-01T00:44:56Z",
+   "prerelease": false,
+   "notes": "## 词忆 0.1.9\n\n### AI 设置\n- **模型与供应商绑定**：模型解析与下拉限定到当前激活厂商，修复切换厂商后误用其它厂商模型导致 `400 Model does not exist` 的问题；切换厂商时自动清理失效的模型下拉缓存。\n- **自定义模型列表交互**：点击模型项即设为首选（选中背景高亮），悬浮才显示「编辑 / 删除」图标按钮（仅图标、无边框），最右固定显示「⭐ 首选 / 已启用」状态小字；首选项自动置顶。\n- **查词 AI 入口**：主页与 Obsidian 右侧栏的查词「AI在线翻译」入口显示实际调用的模型名，并随激活厂商与首选同步。\n\n### Obsidian\n- 修复侧栏无法切换 AI 供应商 sheet 的问题（侧栏模式补齐厂商切换事件绑定）。\n\n### 修复\n- 修复学习数据页 `ld-section` 的 padding 缺失。\n\n### 安装\n在 Obsidian 社区插件中搜索 **Word Memo** 安装，或从本页 Release 附件下载 `main.js` / `manifest.json` / `styles.css` 放入 `.obsidian/plugins/word-memo/` 并启用。"
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2026-09-30T05:30:10Z",
+   "prerelease": false,
+   "notes": "## 英文扑克\n\n- **AI 炸弹规划**：新增 `aiBombPlan`，人机不再一开局就把炸弹甩光。按难度预留 1~2 手炸弹留到结尾翻盘（简单 1 / 普通 1 / 困难 2），只有「非储备」的炸弹才允许在恐慌封台、恐慌夺权、无普通词可领等场合出手。\n- **收官优先**：手里若正好有能一次出完剩余手牌的炸弹，领出或压炸弹时直接打出去收官，顺带拿到「炸弹收官」额外加分；自己手牌 ≤ 6 张进入收官冲刺后不再保留炸弹。\n- **结算复盘对齐**：炸弹标识统一为前置的实心 `fi-rr-bomb`，复盘格式统一为「炸弹 + 单词 + 音标 + 释义」，锦囊项追加换行例句；移除了「你拼出的词」里后置的闪电标识。\n- **锦囊复盘去重**：锦囊词后来真的在牌局里拼出来了，就不再算作「没拼出来」。\n- **对局记录**：固定 160px 高度 + 纵向滚动，重绘后保持滚动位置，不再把牌桌撑开。\n\n## 练习\n\n- **暂停**：背单词、同义词、熟词僻义三个模式新增「暂停」，练习区覆盖毛玻璃遮罩，原按钮变「继续」，可点遮罩或按钮恢复；倒计时支持暂停并按剩余时间恢复。跳过 / 暂停 / 退出统一补上 UIcons 前缀。\n- **选释义超时**：超时后再点正确选项，英文揭晓动画不再被吞掉。\n- **记得么模式**：例句正确态恢复主题色 + 斜体 + 下划线高亮；点「不记得」后左侧按钮改为中性的「下一个」。\n- **例句标签三态**：答对绿色、warning 橙色、答错红色，按练习模式分别适配。\n\n## 词书与查词\n\n- **收藏词单支持「补缺」**：虚拟收藏词单可直接读取，并按来源回写原词书、自定义收藏词单或全局收藏项。\n- **欧路同步**：与欧路单词本关联的收藏词单可覆盖更新释义，前端清洗词性 / 时态 / 比较级 / 单词本身等噪声；新增词单级覆盖开关与「强制重拉」按钮。\n- **查单词栏**：加回 logo 图标，Obsidian 右侧栏垂直居中已修复；查词结果清单只显示词典中文名，设置页下拉仍显示中英全称。\n- **图标选择器**：「全部」分支持搜索极简（UIcons）图标。\n\n## 其他\n\n- 中窄屏（< 1400px）统计卡精简为仅图标 + 数值。\n- 蒲公英聚类激活态边框不再被控件容器裁切。"
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-09-29T14:31:58Z",
+   "prerelease": false,
+   "notes": "## 词忆 Word Memo 0.1.7\n\n### 新增\n- **图片 / 扫描档 OCR 取词（Obsidian 端）**：悬浮在图片或扫描版 PDF 上即可识别英文并查词。采用 Windows 系统 OCR 加智能取景框（自动判定鼠标所在单词的上下左右边界，边界不确定时扩大区域重试），并提供「识别中 / 识别成功 / 识别失败」的即时反馈，以及可选的取景框可视化。\n\n### 改进\n- **英文扑克**：新增「王炸」「恐慌抢权」「炸弹锦囊」机制，修正容错着色，完善打牌音效包。\n- **CEFR 写作**：评估区改为左右布局，优化移动端的计时、字数统计与评分展示。\n- **封面控制面板**：星云 / 混沌 / 蒲公英三条滑条改为自绘，修复浅色模式下待填充条发黑、以及调节圆点偏上的问题。\n- **设置页**：缓存设置卡片化、基本设置按功能板块化，界面内的 emoji 统一替换为 uicon 极简图标。\n- **词典命名**：统一为「中文名 + 英文名」（如 基础词典 Basic、优词词根 Youci Root、柯林斯高阶 Collins COBUILD 等），老用户的旧缓存名会自动迁移。\n\n### 修复\n- 基础词典无法真正禁用的问题：现在对基础词典执行禁用时会明确提示「内置兜底词典，无法禁用」。\n- 修正词典拖拽过程中 ghost 的样式，还原词忆既有的 UI 风格。\n- 其他若干小 bug 与细节优化。\n\n### 安装\n在 Obsidian 的「设置 → 第三方插件 → 浏览」中搜索 `Word Memo` 安装；或从本 Release 下载 `main.js`、`manifest.json`、`styles.css` 三个文件放入插件目录。"
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-09-28T13:07:44Z",
+   "prerelease": false,
+   "notes": "词忆 (Word Memo) 0.1.6\n\n本次更新带来可自定义的 CEFR 主题配色、全新扑克质感的英文扑克牌面，并让 Web 端的微信读书转发开箱即用。\n\n## 主题样式\n- 页面设置新增「主题样式」：内置四套 CEFR 六级色库，点选即预览、随设置落盘。\n- 蒲公英词卡与混沌星云的 CEFR 等级配色改由主题变量实时读取，与所选色库始终一致。\n\n## 英文扑克\n- 牌面改为薄扑克质感：手牌与牌河一律叠放半张，字母与副字母贴左上角，一眼认牌。\n- 牌角新增花牌图标（辅音黑、元音红、王牌金），大小王的「辅 / 元音」两字竖向显示。\n- 选牌描边收窄，悬浮与选中只在原位抬升，不再遮挡右侧叠着的牌。\n- 提示模式：可拼出的词以与结论同款的样式排在结论右侧，点一下即按该词重排选牌；当前拼法不再重复列出。\n- 对局提示更智能：炸弹锦囊额外显示该词的练习历史；闲置提示区分「台面是王炸」「手牌已无更大牌」；人机仅在恐慌（有人快出完）时才动用王炸，不再为压一张单牌就烧掉最高优先级。\n\n## 其他\n- 微信读书划线转发：Web 端以 file:// 直开时，自动探测本机可用的转发端口（含 Obsidian 插件内置服务的 39217~39226），无需再手动启动本地服务。\n- 写作应用的操作提示（复制 / 删除等）恢复为视窗正中浮出；仅「我的收藏」弹窗内仍保持在顶部，避免压住正文。\n\n--------\n\nA note on the build: main.js is a brotli+base64 container (WMB1 magic) holding the app's HTML/CSS/JS. It is not obfuscated or encrypted — it can be unpacked reproducibly, and the build script (tools/web2ob.py) lives in the companion repo Losecloud/VocRec. This release is 4.84 MB. No remote code is downloaded or executed at runtime; all third-party libraries ship inside the bundle."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-09-27T15:12:49Z",
+   "prerelease": false,
+   "notes": "词忆 (Word Memo) 0.1.5\n\n本次更新在 0.1.4 新上线的「英文扑克」上大幅补强牌型与对局策略，并修正拼写模式的反馈着色。\n\n## 英文扑克\n\n- **新增「王炸」**：大王 + 小王一起出，优先级最高，能压任何牌，只有王炸能压王炸。\n  大小王一旦被当作字母牌去凑成单词炸弹，就失去王炸身份、退化为普通炸弹。\n- **王炸支持「编组」**：可先把大小王编成一手，轮到自己时再点「跟牌」放出。\n- **恐慌抢牌权**：当除自己外有玩家手牌少于 8 张时，其余玩家会「恐慌」——更主动地甩炸弹夺回牌权；当某玩家手牌 ≤ 5 张时，其座位旁浮出气泡「我就剩 N 张牌了」。\n- **炸弹锦囊**：手牌右侧新增按钮（确实组得出炸弹时才可点）。点击后基于剩余可出牌与单词正确率加权推荐一组炸弹，答对一道该词的例句拼写题即可自动组牌；支持「骰子 · 换一个」重掷，按难度给出占位提示（困难「输入单词」、普通提示 20% 字母、简单提示一半字母）。\n  - 锦囊只用剩余可出的牌，充分考虑大小王，排除今日已用过的炸弹词；手里有王炸时避免给出消耗大小王的推荐。\n- **收官奖励**：不再区分是否赢家，只要**最后出的一手是炸弹**即额外加「炸弹字母数」的分；最后出的是王炸则固定 +10。\n- **跟单牌体验**：当前墩为单牌时，自动高亮可出的更大单牌与王牌，其余点了也出不掉的单牌灰置为不可选。\n- **AI 出牌更克制**：不再用 12 字母长炸弹去压 3 张的小牌；长词炸弹的分值不再畸高。\n- 修复已选好的备牌在等待他人出牌时被清空的 bug；修复大小王当替代牌时经常拼不出单词的 bug。\n\n## 拼写模式\n\n- 字母格只区分对 / 错（绿 / 红），黄 / 红等级只体现在进度条与答题动画上；提示出的字母保持绿色，不再被误染红。\n- 修复点击提示时的报错，以及拼对后无法切换到下一题的问题。\n\n---\n\nA note on the build: main.js is a brotli+base64 container (WMB1 magic) holding the app's HTML/CSS/JS. It is not obfuscated or encrypted — it can be unpacked reproducibly, and the build script (tools/web2ob.py) lives in the companion repo Losecloud/VocRec. This release is 4.81 MB. No remote code is downloaded or executed at runtime; all third-party libraries ship inside the bundle. Network use is documented in the README: opt-in dictionary downloads, the user's own AI/API keys, and two public hot-topic ranking endpoints."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-09-26T15:36:34Z",
+   "prerelease": false,
+   "notes": "词忆 (Word Memo) 0.1.4\n\n本次更新聚焦 AI 工坊新玩法与写作评估，另含记忆可视化、EF 算法与练习计时的改进。\n\n## AI 工坊\n\n- **新增「英文扑克」**：掼蛋式拼词扑克——出单牌弃牌、出单词甩牌，用词书里的单词凑出「金色炸弹」压制对手。支持选词书开局、AI 与提示开关、炸弹门槛与失误率等设置；配置页与同义替换练习同宽，改用内置 uicon 极简图标。\n- **CEFR 写作 · 全文 AI 综合评估**：点击右下 CEFR 等级按钮即对该篇作文发起深层评估——任务回应 / 连贯与衔接 / 词汇资源 / 语法范围与准确性四项各 0–9 分（0.5 分档）。按钮内嵌一条小进度条显示请求过程，返回后自动更正等级与配色，并弹出结果弹窗：基本统计、CEFR 六级词数柱状图、四维 9 段评分条与逐条评语。同一篇作文内容未变时再次点击直接复用缓存结果，不重复计费。\n- **CEFR 写作 · AI 纠错**：错误以低透明红色色块就地标注，点击浮出纠正卡（精确片段 + 中文解释，过长片段裁到改动核心附近）；正在分析的文字下方以「逐点独立呼吸浮动」的圆点提示分析中，区分不同批次段落。\n- **写作工具条**换用内置 uicon 极简图标；「收藏」与「我的」可把当前作文存入用户配置并随时检索回填，检索结果自动定位到命中段落（开头 10 词 + … + 命中段）。\n\n## 记忆可视化与算法\n\n- **星团配色改为按分类名稳定取色**：理性物质派（政法与军事 / 经济与产业 / 空间与交通 / 科学与技术 / 时间与数量）走冷色，感性意识派（语言与沟通 / 生活与休闲 / 医疗与身心 / 感知与运动 / 思维与意志）走暖色，未分类用中性兜底色——蒲公英聚类与混沌星云同一套语义。\n- 难度口径由「错误率」改为「正确率」展示（重点难词 = 正确率 ≤ 50%），与直觉一致。\n- **记忆拟合图重做**：横轴固定为 EF 值域 1.3（最难）→ 3.0（最易），新增最小二乘回归得到的「实际拟合线」与「理想标定线」对照，附图例与 info 说明弹窗；同一词书内的重复词条先归并再绘制，与「浏览词单」口径一致。\n- **EF 计算优化**：各练习模式按「记忆提取难度」加权（选义 0.5、记得么 0.8、选义 Pro 1.0、拼写 1.2），权重只作用于 EF 上升项，答错 / 用提示的扣分不缩放（答错是强证据）；平均答题耗时按模式归一，使跨模式可比。\n\n## 练习与稳定性\n\n- 新增答题计时：单题用时与倒计时进度可视化；一并修复判错时「下一题」自动切换计时未清除等问题。\n- 词义分类体系更新：旧标签「专业学科/医学」「基础领域/医疗」归入「医疗与身心」，「伤症症状」承接病名与症状，释义含「药 / 剂」者归「诊疗药物」，避免二级分类悬空。\n- 更换应用 logo（heavy / medium 两档），提升辨识度；搜索图标同步更新。\n- **Obsidian 端新增 `/weread` 转发通道**：微信读书官方网关的 CORS 只放行 `weread.qq.com`，页面无法直连；现由插件内置服务在 Node 侧代填 Authorization 后转发，Obsidian 用户无需再自行运行 `node tools/serve.js`，Key 只在内存中过手、不落盘。\n\n## 文档与构建\n\n- README 修正难词口径描述（错误率 ≥ 50% → 正确率 ≤ 50%）。\n\n---\n\nA note on the build: main.js is a brotli+base64 container (WMB1 magic) holding the app's HTML/CSS/JS. It is not obfuscated or encrypted — it can be unpacked reproducibly, and the build script (tools/web2ob.py) lives in the companion repo Losecloud/VocRec. This release is 4.79 MB and bundles the new English Poker module (`js/english-poker.js`) alongside the rest of the app. No remote code is downloaded or executed at runtime; all third-party libraries ship inside the bundle. The plugin also starts a local static server on 127.0.0.1 to serve its UI to the preview iframe. Network use is documented in the README: opt-in dictionary downloads, the user's own AI/API keys, and two public hot-topic ranking endpoints."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-09-25T10:27:17Z",
+   "prerelease": false,
+   "notes": "词忆 (Word Memo) 0.1.3\n\n本次更新集中于词典体系与可视化封面，另含学习模式交互增强。\n\n## 词典体系\n\n- **修复导入 320MB 级词典（如 oaldpe）导致页面崩溃**：导入改为按格式分流——`.mdx` 走 MDX 解析；`.json` / `.js` 内容本身就是最终数据格式，改由原始字节直传落盘（`raw=1` 通道），不再经历 `file.text() → JSON.parse → JSON.stringify → 服务端 JSON.parse` 的多副本往返。\n- **修复文件名双后缀**：`oaldpe-dict.json` 曾被拼成变量名 `OALDPE_DICT_DICT` 并落盘为 `oaldpe-dict-dict.json`。改为先剥离 `-dict` 后缀再拼变量名；变量名保留 Unicode 字母（含中文名词典）。\n- **修复词典样式 / 图片 / 真人发音不加载**：资源目录（mdd）改按文件名主干探测，而非可被显示名改写的名称；`/save-dict` 回传 mdd、导入时保留已知 mdd、启动时比对清单自愈。\n- **Obsidian 端启动提速**：扫描用户词典时不再全量读入 `.json`（oaldpe 达 320MB）。\n- **修复「首选查词词典」悄悄变动**：此前「当前浏览的词典」与「用户首选」共用一个存储键，导致临时查看其他词典、禁用词典兜底、导入新词典都会覆写首选，用户始终选不中想要的。现已拆分为两个概念，并一并修复：禁用词典时撤销首选、设为首选不再静默失败、失效首选不再标记「首选」。\n- 导入失败提示区分「`file://` 直开」与「本地服务未启动」，给出对应引导。\n\n## 混沌星云\n\n- **修复「星团同类」连线整体失效**：分类权重 `0.6 × 1/3` 在浮点下为 `0.19999999999999998`，低于连线门槛 `0.2`，使「仅一级分类相同」的词对被判为无关联（全量词典实测 5254 对），并与孤立词判定自相矛盾——有同类却不画线。改为权重查表，精确命中门槛。\n- **孤立词圆标常驻灰色**：与词单中任何其他词都不成连线的词，无需悬停即显示灰色圆标；悬停 / 选中时的周圈发光一并转灰。\n\n## 学习与复习\n\n- **「记得么」模式**：答对浮出释义与例句（绿色主色调）、「不记得」按橙色呈现并可转「如何记忆？」；新增反悔窗口——浮出后可点「不记得」改判。\n- **「看单词选释义」Pro 版**：长按激活（填充条扫入作进度反馈），干扰项改取自基础词典的形近 / 近似词释义；基础词典缺失时引导下载，运行时读不到则退回普通干扰项。\n- **「换个模式」弹窗**取代系统 `confirm`：默认沿用当前模式（即再来一轮），可多选，后续每个词从所选模式中随机轮换。\n- 结算页按钮显示本轮复习进度「本轮复习数 / 到期总数」；新增词书级「自动切换下一题」秒数。\n- 修复复习窗口卡死：当剩余单词全为不可练（无释义 / 已标太简单）时误判「已学完」，现改为提示并推进。\n\n## 体验与稳定性\n\n- 原生 `alert` 改为网页顶部静默提示（不打断操作、不改变选中状态）；`confirm` 等防误点确认仍保留原生阻断式交互。\n- 基础词典在 `file://` 直开时改由 `data/englishwords-dict.js` 的 `<script>` 兜底（浏览器禁止页面直接读取本地 json）。\n- 混沌星云与蒲公英封面的星团分类改为惰性加载基础词典，未就绪期间正常渲染，不再为等 8.8MB 白屏。\n- 「关于」页改为读取线上 README，不再内嵌快照。\n\n## 文档\n\n- README 重写为中英双版；修复插件详情页全文居中（`<div align=\"center\">` 未闭合，导致标题跑到页面中间）。\n- manifest 描述更新，补充蒲公英聚类与 WebGL 混沌星云。\n\n---\n\nA note on the build: main.js is a brotli+base64 container (WMB1 magic) holding the app's HTML/CSS/JS. It is not obfuscated or encrypted — it can be unpacked reproducibly, and the build script (tools/web2ob.py) lives in the companion repo Losecloud/VocRec. No remote code is downloaded or executed at runtime; all third-party libraries ship inside the bundle. The plugin also starts a local static server on 127.0.0.1 to serve its UI to the preview iframe. Network use is documented in the README: opt-in dictionary downloads, the user's own AI/API keys, and two public hot-topic ranking endpoints."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-09-24T16:23:14Z",
+   "prerelease": false,
+   "notes": "Word Memo, a vocabulary lookup and review plugin.\n\nA note on the build: main.js is a gzip+base64 container (WMB1 magic) holding the\napp's HTML/CSS/JS. It is not obfuscated or encrypted — it can be unpacked\nreproducibly, and the build script (tools/web2ob.py) lives in the companion repo\nLosecloud/reciting. No remote code is downloaded or executed at runtime; all\nthird-party libraries ship inside the bundle. The plugin also starts a local\nstatic server on 127.0.0.1 to serve its UI to the preview iframe. Network use is\ndocumented in the README: opt-in dictionary downloads, the user's own AI/API keys,\nand two public hot-topic ranking endpoints."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-09-24T16:02:28Z",
+   "prerelease": false,
+   "notes": "Word Memo 0.1.0：插件源码与构建产物首次归档\n\n\n词忆 (Word Memo)\n\n一款专攻难词、趣味高效的单词记忆工具，并深度集成到 Obsidian：悬浮取词、划词翻译、右侧栏查词。"
+  }
+ ]
+}

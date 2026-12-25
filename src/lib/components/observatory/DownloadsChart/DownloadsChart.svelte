@@ -289,7 +289,7 @@
 						stroke-linejoin="round"
 						stroke-linecap="round"
 						vector-effect="non-scaling-stroke"
-						class="stroke-card/70"
+						class="stroke-ground/70"
 					/>
 					<path
 						d={lineBefore}

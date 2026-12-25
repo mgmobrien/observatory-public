@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { formatCount, formatDate } from '$lib/downloads/axis';
@@ -134,7 +135,7 @@
 		<Treemap label="New plugins by category" {tiles} shape="flat" noscroll />
 	</section>
 
-	<nav class="mt-8 flex flex-wrap gap-2" aria-label="Days">
+	<nav class="mt-8 flex flex-wrap gap-x-6 gap-y-2" aria-label="Days">
 		{#each days as [date, list] (date)}
 			<a class="link-button" href="#{date}"
 				>{shortDay(date)} <span class="text-muted-foreground">{formatCount(list.length)}</span></a
@@ -155,7 +156,7 @@
 							href="/plugins/{plugin.id}">{plugin.name}</a
 						>
 						<span class="text-sm text-muted-foreground">
-							{plugin.author ? `by ${plugin.author}` : ''}{#if plugin.category}{plugin.author
+							{#if plugin.author}by <MakerName name={plugin.author} maker={plugin.maker} />{/if}{#if plugin.category}{plugin.author
 									? ', in '
 									: 'in '}<a class="text-link" href="/categories/{plugin.category.id}"
 									>{plugin.category.name}</a

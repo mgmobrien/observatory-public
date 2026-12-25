@@ -1,0 +1,267 @@
+{
+ "repo": "nonkuri/obsidian-vivlio",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1790916735000,
+ "releases": [
+  {
+   "tag": "0.18.3",
+   "name": "0.18.3",
+   "publishedAt": "2026-10-02T04:52:15Z",
+   "prerelease": false,
+   "notes": "## 日本語の本で通常改行を既定で保持\n\n- 本の言語が `ja`（既定）や `ja-JP` の場合、段落内の通常改行を `<br>` として保持します。空行は引き続き段落の区切りです。\n- 英語など他の言語では、通常改行を段落内の折り返しとして扱います。画面の表示言語や縦書き・横書きには依存しません。\n- `vfm.hardLineBreaks` に明示した `true` / `false` を優先します。\n\n## 既存原稿の移行\n\n編集のために行を折り返している日本語原稿では、更新後に行数・ページ数が変わることがあります。従来の扱いを維持するには `vivlio.yaml` に次を指定してください。\n\n```yaml\nvfm:\n  hardLineBreaks: false\n```\n\n単独ノートのフロントマターでは `vivlio-vfm: { hardLineBreaks: false }` と指定できます。`true` は言語によらず通常改行を保持します。行末の半角スペース2つや `<br>` は、どちらの設定でも明示的な改行です。\n\n## 修正\n\n- 通常改行を保持したとき、複数行の `%%コメント%%` が出力に残る問題を修正しました。\n- コールアウトと俳句・短歌の本文先頭に余分な改行が入る問題を修正しました。\n- 改行後の全角スペースを保持します。散文でCSSの字下げに置き換えるのは段落先頭のスペースだけです。句・歌では段落先頭の空白も保持します。\n- README（日英）、マニュアル、設定画面の説明、設定リファレンス、句集・歌集サンプルの説明を更新しました。\n\n## 検証\n\n- プレビュー・PDF・EPUBのHTML変換経路で、言語別の既定値、明示設定とフロントマターの優先順位、段落・改行・コメント・字下げ・コールアウト・句・歌・引用・リスト・表・ルビ・コードを回帰テストで確認しました。\n- 自動テスト一式、型検査、本番ビルドを実施しました。リポジトリ全体のlintには既存エラーが残っています。\n- Obsidian本体の操作と、書き出したPDF・EPUBファイルを開く検証は行っていません。\n- リリース資産は `main.js`・`manifest.json`・`styles.css` の3点です。Obsidianの最低バージョンは1.8.7のままです。\n\n## English\n\nJapanese books (`lang: ja` or `ja-*`) now preserve ordinary line breaks by default. Other languages retain soft wrapping. Explicit `vfm.hardLineBreaks` settings take precedence. To keep the previous layout for manually wrapped Japanese manuscripts, set `vfm: { hardLineBreaks: false }` in `vivlio.yaml`, or `vivlio-vfm: { hardLineBreaks: false }` in a single note's frontmatter. Blank lines still separate paragraphs.\n\nThis release also fixes multiline comment leakage, extra leading breaks in callouts and verse works, and lost ideographic spaces after line breaks. Documentation and setting descriptions have been updated. Automated tests, type checking and the production build pass; existing repository lint errors remain. Generated HTML was checked for all three output modes; Obsidian UI and exported PDF/EPUB reader checks were not performed."
+  },
+  {
+   "tag": "0.18.2",
+   "name": "0.18.2",
+   "publishedAt": "2026-10-02T01:50:41Z",
+   "prerelease": false,
+   "notes": "## english-novel の DPUB 脚注番号を修正\n\n- 横書きの `english-novel` と `footnote: dpub` の組み合わせで、脚注本文の番号が0になる表示問題を修正しました。0.18.1で確認していた既存の問題への対応です。\n- 脚注本文にある番号付きバックリンクを印刷時も表示し、誤った生成番号を抑止します。本文中の参照と同じ番号を表示し、章ごとに1から始まります。\n- README（日英）とマニュアルに脚注番号の表示を追記しました。同梱テーマのため、利用者が追加CSSを用意する必要はありません。\n\n## 検証\n\n- `test/footnotes.check.ts` を追加し、同梱Vivliostyleと実ブラウザで横書き `english-novel` の `dpub`・`gcpm`・`pandoc` を確認しました。\n- 短い注、複数段落と箇条書き、インライン注、同じ注への再参照、章ごとの番号リセットを確認しました。`gcpm` の生成番号と `pandoc` の章末注も維持しています。\n- 自動テスト一式、型検査、本番ビルドを実施しました。\n- Obsidian本体での操作検証と、書き出したPDF・EPUBファイルを開く検証は行っていません。\n- リリース資産は `main.js`・`manifest.json`・`styles.css` の3点です。Obsidianの最低バージョンは1.8.7のままです。"
+  },
+  {
+   "tag": "0.18.1",
+   "name": "0.18.1",
+   "publishedAt": "2026-10-02T01:35:40Z",
+   "prerelease": false,
+   "notes": "## 複数段落の脚注の欠落を修正\n\n- `footnotes: gcpm`・`footnotes: dpub` で、最初の段落に続く脚注の内容が欠落する不具合を修正しました。空行とインデントで続けた段落、箇条書き、コードブロックを保持します。\n- 脚注番号、同じ脚注への複数の参照、短い脚注、インライン脚注の動作を維持しています。`pandoc` モードでも複数段落の脚注を引き続き使えます。\n- README（日英）とマニュアルに対応範囲・記法を追記しました。日本語READMEのリリース手順も現在のワークフローに合わせました。\n\n## 対応範囲と検証\n\n- VFMの脚注変換を補い、後続のブロックを保持します。縦中横など、でんでんマークダウンとVFMで意図的に異なる記法の仕様は変更していません。\n- `gcpm` の複数ブロックは、HTMLの読み込みで脚注の外へ移動しないよう、表示形式を保った `span` に変換します。独自テーマで脚注内の `p`・`ul`・`pre` などを直接指定している場合は、表示を確認してください。\n- 型検査、自動テスト一式、本番ビルドを実施。複数段落・箇条書き・コード・同じ注への再参照・後続の短い注・インライン脚注・独自属性を回帰テストで確認しました。\n- 実ブラウザと同梱Vivliostyle Coreで、縦書き・横書きの `gcpm`・`dpub` を組版し、第2段落以降から最終段落まで保持されることを確認しました。\n- `english-novel` テーマの横書き `dpub` では、短い注も含め脚注本文の生成番号が0になる既存の表示問題を確認しました。今回の内容欠落の修正には含めていません。横書きでは既定の `gcpm` を推奨します。\n- Obsidian本体での操作検証と、PDF・EPUBファイルを開く検証は行っていません。リポジトリ全体のlintには既存エラーが残っています。\n- リリース資産は `main.js`・`manifest.json`・`styles.css` の3点です。Obsidianの最低バージョンは1.8.7のままです。"
+  },
+  {
+   "tag": "0.18.0",
+   "name": "0.18.0",
+   "publishedAt": "2026-09-25T11:28:41Z",
+   "prerelease": false,
+   "notes": "## エディタとプレビューの双方向連動\n\n- エディタでカーソルを動かすと、該当段落の先頭があるページへプレビューが追従します。段落内の移動だけでは再ビルドしません。\n- プレビューの文章をクリックすると、元ノートの段落先頭へカーソルとスクロール位置を移動します。開いている原稿は既存タブを使い、開いていない原稿は画面を分割せず新規タブで開きます。\n- 見出し・箇条書き・コードブロック、ノートの埋め込み、論文形式で結合した原稿にも対応します。原稿が閲覧モードなら編集モードへ切り替えます。\n- ツールバーの「カーソル連動：オン／オフ」に現在の状態を表示します。ペインを開いたときはオンで、押すとそのペインの両方向の連動を切り替えられます。\n- リンクのクリック、文字の範囲選択、修飾キー付きのクリックは通常どおり使えます。\n- 埋め込みの構文がMarkdownパーサーによって複数ノードに分かれる場合も、ノート全体・見出し指定の埋め込みを展開できるよう修正しました。\n\n## 対応範囲と使い方\n\n- 連動は段落単位です。複数ページにまたがる段落への追従先は先頭ページであり、クリックした文字そのものへは移動しません。\n- 再ビルド中や、編集した原稿がプレビューへ未反映の間は位置移動を待ちます。自動更新が無効の場合は「再ビルド」を押してください。\n- 自動生成された目次など、対応する原稿の段落がない部分は移動対象外です。同期用の対応情報はPDF・EPUBへ出力しません。\n- README（日英）、マニュアル、仕様書に操作方法・新規タブの動作・制限を追記しました。\n\n## 検証\n\n- 型検査、自動テスト一式、本番ビルドを実施。原稿が未反映の場合、再ビルド中、既存タブの再利用、新規タブでの表示、閲覧モードからの切り替え、連動オフを回帰テストで確認しました。\n- Chromeと同梱Vivliostyleを使い、縦書きと論文形式で、行番号・埋め込み元・見出し／箇条書き／コード、遅延組版中のページ移動とクリックの対応を検証しました。\n- Obsidian本体での自動操作検証は行っていません。リポジトリ全体のlintには既存エラーが残っています。\n- リリース資産は `main.js`・`manifest.json`・`styles.css` の3点です。対応するObsidianの最低バージョンは1.8.7のままです。"
+  },
+  {
+   "tag": "0.17.4",
+   "name": "0.17.4",
+   "publishedAt": "2026-09-25T10:37:24Z",
+   "prerelease": false,
+   "notes": "## テーマの相対パス指定\n\n- `theme: ./style.css`、`theme: ../styles/book.css` を、その指定を書いたYAMLファイルのフォルダから解決できるようにしました。frontmatterの `vivlio-theme` では、そのノートのフォルダが基準です。\n- 原稿・YAML・CSSの相対位置を保てば、フォルダを移動・改名してもテーマ指定を書き換える必要がありません。Windowsのバックスラッシュ区切りにも対応します。\n- 同梱テーマ名と、`装丁/shared.css` など従来のVaultルート基準の指定は維持します。プラグイン全体のテーマ設定も従来どおりです。\n- ウィザードとノートのプロパティ編集では、新しく選ぶCSSを相対指定で保存します。既存の指定はそのまま保持します。\n- 相対指定のファイルが見つからない場合は別の場所を探さず、警告して既定テーマを使います。Vault外のCSSは参照できません。\n\n## サンプルとドキュメント\n\n- 図版付き縦書き段組み・縦書き印刷用マガジン・横書き印刷用マガジンのYAMLを相対指定へ変更しました。README、マニュアル、設定リファレンスも更新しています。\n- マガジンの0.17.4版ZIPは以下から取得できます。旧0.17.3版ZIPは維持します。新ZIPの変更はREADMEとYAMLのみで、CSS・原稿・画像・組見本PDFは従来の内容です。\n  - [縦書き印刷用マガジン ZIP](https://raw.githubusercontent.com/nonkuri/obsidian-vivlio/0.17.4/sample/downloads/vivlio-sample-vertical-magazine-0.17.4.zip) ／ [SHA-256](https://raw.githubusercontent.com/nonkuri/obsidian-vivlio/0.17.4/sample/downloads/vivlio-sample-vertical-magazine-0.17.4.zip.sha256)\n  - [横書き印刷用マガジン ZIP](https://raw.githubusercontent.com/nonkuri/obsidian-vivlio/0.17.4/sample/downloads/vivlio-sample-horizontal-magazine-0.17.4.zip) ／ [SHA-256](https://raw.githubusercontent.com/nonkuri/obsidian-vivlio/0.17.4/sample/downloads/vivlio-sample-horizontal-magazine-0.17.4.zip.sha256)\n\n## 検証・対応範囲\n\n- 型検査、既存テスト一式、本番ビルドを実行しました。相対パス・設定の優先順位・Windows区切り・従来指定・移動と改名・見つからない場合・Vault外への参照を回帰テストで確認しています。\n- プレビュー・PDF・EPUB向けのビルドで相対テーマを確認しました。縦・横マガジンは実ブラウザでも、トンボあり／なしの各4ページについて本文・画像・塗り足しを検証しました。\n- サンプルZIPのCRC、収録ファイルの一致とSHA-256を確認しました。\n- リポジトリ全体のlintは既存コードと生成物のエラーが残っており未通過です。変更したTypeScriptファイルのlintで、今回の追加箇所への指摘はありません。\n- リリース資産は `main.js`・`manifest.json`・`styles.css` の3点です。サンプルはリリース資産に添付しません。\n\nデスクトップ版Obsidian 1.8.7以降が必要です。"
+  },
+  {
+   "tag": "0.17.3",
+   "name": "0.17.3",
+   "publishedAt": "2026-09-23T07:24:30Z",
+   "prerelease": false,
+   "notes": "## 修正\n\n- 自作CSSから `novel` などのグリッドを持つ同梱テーマを読み込んだ際、字数・行数が未指定だと判型に応じた文字サイズの自動計算が働かず、四六判などで本文が用紙をはみ出す問題を修正しました。\n- 対象は `novel`・`novel-2col`・`essay`・`haiku`・`tanka`・`bunko` です。別のCSSを経由する読み込みでも、未指定の字数・行数・段数を継承します。本で明示した設定と文字サイズは優先され、保存済みの設定ファイルは変更しません。\n\n## 章扉サンプル\n\n- [novel-title-page.css](https://github.com/nonkuri/obsidian-vivlio/blob/0.17.3/sample/novel-title-page.css) を追加しました。縦組み・一段組の章／短編タイトルを独立した左ページに置き、本文も次の左ページから始めます。\n- 長いタイトルが折り返す余地を確保し、章扉の柱・ノンブルを非表示にします。字数・行数の必須指定はありません。[使い方](https://github.com/nonkuri/obsidian-vivlio/blob/0.17.3/manual/05a-theme-writing.md#章タイトルを独立したページにする) を参照してください。\n\n## 検証・対応範囲\n\n- 全11プリセット判型と独自寸法について、単独ノート／複数ノートの計24例を実ブラウザで組版し、章扉・本文開始の左右、長いタイトルと本文の収まりを確認しました。\n- 継承、入れ子の読み込み、明示設定の優先、既存の回帰テスト、型検査、本番ビルドを確認しました。\n- 自動計算は読み込み元の同梱テーマの既定グリッドを使用します。任意のCSS式から字数・行数を推定するものではありません。グリッドの変更には本設定を使用してください。\n- 配布資産は `main.js`・`manifest.json`・`styles.css` の3点です。サンプルCSSは上記のリポジトリから利用できます。\n\nデスクトップ版Obsidian 1.8.7以降が必要です。"
+  },
+  {
+   "tag": "0.17.2",
+   "name": "0.17.2",
+   "publishedAt": "2026-09-23T04:05:25Z",
+   "prerelease": false,
+   "notes": "## 修正\n\n- 句集・歌集サンプル、マニュアル、設定例、検証用フィクスチャで、実在する著名人と同名だった例示名を、架空であることが明確な名前へ変更しました。\n- 句集・歌集の配布ZIPを修正版へ差し替え、現行ドキュメントから旧ZIPへの案内を削除しました。\n- プラグイン本体に組み込まれる設定説明からも旧例示名を削除しました。\n\n## 検証\n\n- リポジトリの現行テキスト、プラグイン配布物、修正版ZIP内の原稿・PDF・EPUBに旧例示名が含まれないことを検査しました。\n- 句集・歌集の1・2・3作品／頁、EPUB、全回帰テスト、型検査、本番ビルドを実施しました。\n\nデスクトップ版Obsidian 1.8.7以降が必要です。"
+  },
+  {
+   "tag": "0.17.1",
+   "name": "0.17.1",
+   "publishedAt": "2026-09-23T03:41:08Z",
+   "prerelease": false,
+   "notes": "## 修正\n\n- 小説・二段組小説・エッセイ・句集・歌集の本扉で、著者・訳者・発行所がページ中央付近へ寄っていた配置を修正しました。書名は上部、書誌情報は下半分に置き、上下の余白が均衡するようにしています。\n- 前の配置へ単純に戻した場合に生じる、書名と著者名のページ端への寄りすぎは避けています。\n\n## 検証\n\n- 縦書き5テーマについて、短い書名、通常の書誌情報、長い書名と訳者・発行所を含む構成の計15例を実ブラウザで確認しました。\n- 本扉が1ページに収まり、書名が上部、著者欄が下半分かつページ端の内側に配置されることを回帰テストへ追加しました。\n- 全回帰テスト、型検査、本番ビルドを実施しました。\n\nデスクトップ版Obsidian 1.8.7以降が必要です。"
+  },
+  {
+   "tag": "0.17.0",
+   "name": "0.17.0",
+   "publishedAt": "2026-09-23T03:27:22Z",
+   "prerelease": false,
+   "notes": "## 追加\n\n- 句集用 `haiku`、歌集用 `tanka` の内蔵テーマと作成プリセットを追加しました。テーマCSSを別途配置する必要はありません。\n- `[!haiku]` / `[!tanka]` で一句・一首の境界を指定し、`versePerPage` で1・2・3作品／ページを選べます。詞書、作者、ルビ、意図した改行を保持します。\n- 章題は左ページ始まりの半扉、連作見出しは冒頭の作品と同じページに配置します。EPUBは固定のページ枠を外してリフローします。\n\n## 修正\n\n- 小説・二段組小説・エッセイ・句集・歌集の本扉を見直しました。書名をやや右上、著者名を左下に配置し、ページ端への分離と中央への密集を抑えています。\n\n## ドキュメントとサンプル\n\n- README、マニュアル、テーマ別の原稿記法、設定リファレンスを更新しました。\n- 初版の句集・歌集サンプルZIPは配布を終了しました。[修正版の原稿、6種類のPDF、2種類のEPUB](https://raw.githubusercontent.com/nonkuri/obsidian-vivlio/0.17.2/sample/downloads/vivlio-sample-verse-0.17.2.zip)と[使い方](https://github.com/nonkuri/obsidian-vivlio/blob/0.17.2/sample/verse-README.md)を利用してください。\n- サンプルはリポジトリから配布します。このリリースの添付資産はObsidianが使用する `main.js`・`manifest.json`・`styles.css` のみです。\n\n## 検証と制限\n\n- 回帰テスト、型検査、本番ビルドを実施。縦書き5テーマの本扉15例と、表紙・目次・ノンブルの32例をブラウザで確認しました。\n- 句集・歌集の1・2・3作品／ページ、章扉の左右、連作見出し、長い作品の全量保持、EPUB構造を検証しました。\n- 天地揃えと長文の注釈を中心とする構成は標準対象外です。長い作品の収まりは推定と警告に加え、プレビューでも確認してください。\n\nデスクトップ版Obsidian 1.8.7以降が必要です。"
+  },
+  {
+   "tag": "0.16.0",
+   "name": "0.16.0",
+   "publishedAt": "2026-09-23T02:10:09Z",
+   "prerelease": false,
+   "notes": "## 追加\n- 一般書・エッセイ向けの `essay` テーマと作成プリセットを追加しました。\n- note・tip・warning・quoteを種類ごとに描き分けるcalloutに対応し、前後の境界が分かるデザインにしました。\n- 現代的でユーモアのあるエッセイサンプル「やる気は充電中」を追加しました。[vivlio-sample-essay-0.16.0.zip](https://raw.githubusercontent.com/nonkuri/obsidian-vivlio/0.17.0/sample/downloads/vivlio-sample-essay-0.16.0.zip) に原稿・YAML・画像・16ページのPDF・EPUBを収録しています。\n\n## 修正\n- YAMLで指定した表紙や前後付けが、保管庫内の別フォルダの同名ファイルを参照する問題を修正しました。`./images/cover.png` は本のフォルダを基準に解決します。\n- SVGの表示寸法よりviewBoxを優先し、図が想定より大きくなる問題を修正しました。\n- `![説明|50mm](画像.png)` のサイズ指定がキャプションに残る問題を修正しました。\n\n## ドキュメント\n- 画像サイズの指定方法、Obsidian由来の記法とVivlioの拡張、GFMとの違い、SVGの寸法について追記しました。\n- essayテーマの使い方、フォント設定、callout、サンプルの利用方法を追加しました。\n\n## 検証\n- 全回帰テスト・型検査・本番ビルド成功。\n- Chromeで四六判・文庫判の組版、画像寸法、callout、PDF・EPUB生成を検証。\n\nObsidian 1.8.7以降のデスクトップ版が必要です。プラグイン本体は `main.js`・`manifest.json`・`styles.css` です。サンプルZIPはリポジトリ側へ移設しました。プラグインの添付資産には含めません。"
+  },
+  {
+   "tag": "0.15.0",
+   "name": "0.15.0",
+   "publishedAt": "2026-09-22T22:37:44Z",
+   "prerelease": false,
+   "notes": "# Vivlio 0.15.0\n\nマニュアル・操作ガイド向けのテーマを改善しました。手順、注意書き、設定表、コードを読み分けやすくし、複数の原稿にまたがる図表番号と参照を揃えます。\n\n## 変更内容\n\n- 見出しの罫線、番号付き手順、キー表記、注意・ヒント・補足の枠を整備。コードは明るい背景と濃い文字で表示します。\n- `theme: manual` の本文にあるキャプション付き図表を通し採番し、`data-ref=\"fig\"` / `data-ref=\"tbl\"` の参照をPDF・EPUBへ反映します。章の順序と見出しは原稿どおりです。\n- 長い手順・注意書き・コードはページをまたげます。短い表は一緒に置き、長表は表題・列見出しを繰り返します。図は説明の近くに保ち、キャプションと一緒に配置します。\n- 扉・奥付の余白と、長い設定名・URLの折り返しを改善しました。\n- 日英README、設定マニュアル、テーマガイド、仕様書、サンプルの説明を更新しました。\n\n## 既存のマニュアルを更新する場合\n\n本文の既定の字下げを `1em` から `0` に変更しました。以前の見た目を保つ場合は、`vivlio.yaml` に `paragraphIndent: 1em` を指定してください。図表番号は自動で付くので、キャプションに手書きしていた番号は取り除いてください。`vivlio:manual` をimportした自作テーマでは、採番ではなくスタイルだけが適用されます。\n\n## サンプル\n\n[マニュアルサンプルをダウンロード](https://github.com/nonkuri/obsidian-vivlio/releases/download/0.15.0/vivlio-sample-manual-0.15.0.zip)\n\n4原稿・模式図2点・設定表・36行のチェックリスト、A5・16ページのPDF、EPUB、導入手順を収録しています。図は説明用の模式図で、実際のアプリ画面ではありません。Vaultへ `manual` フォルダをコピーし、`vivlio.yaml` からプレビューできます。\n\n検証：既存テスト、型検査、ビルド、A5・A4の実組版、図表参照、長表・注意書きの分割、EPUB内の図とラベル。PDFは全ページを目視確認しました。Obsidian実機での書き出しと外部EPUBリーダーでの見た目は今回の検証に含みません。\n\n## English\n\nThe manual theme now distinguishes procedures, callouts, settings, code and keyboard keys. Captioned figures and tables receive book-wide numbers, with cross-note references preserved in PDF and EPUB. Long callouts and tables can span pages; table captions and headers repeat on continuation pages.\n\n**Compatibility:** manual paragraphs now default to no first-line indent. Set `paragraphIndent: 1em` to restore the previous indent. Remove hand-written figure/table numbers from captions. Custom themes importing `vivlio:manual` receive styles only, without the numbering pass.\n\nThe attached manual sample includes four Japanese source notes, two schematic SVG figures, a 36-row checklist, a 16-page A5 PDF and an EPUB. Install the plugin using the three loose assets `main.js`, `manifest.json` and `styles.css`."
+  },
+  {
+   "tag": "0.14.0",
+   "name": "0.14.0",
+   "publishedAt": "2026-09-22T12:59:29Z",
+   "prerelease": false,
+   "notes": "# 0.14.0 — 論文・レポート用paperテーマ\n\n複数のノートから論文を組むための `paper` テーマと「論文・レポート（A4・横組み）」プリセットを追加しました。章・節・図表の番号を原稿に手入力せず、論文全体で自動採番できます。\n\n- 本文原稿を自然につなぎ、章・節・図表の通し番号を目次とID参照にも反映します。\n- ノートの `vivlio-paper-role` で要旨・参考文献・付録・番号なし原稿を指定できます。付録はA、A.1形式になります。\n- 図をキャプションと一体でページ上部へ浮動配置し、後続の本文で余白を埋めます。参考文献・付録へ図が持ち越されるのを防ぎます。\n- 長表では表題・列見出し・「続き」を再掲します。一段組で長表の後の本文が版面外へ流れる問題と、参考文献URLの重複表示も修正しました。\n- 日本語・英語のREADME、設定・テーマのマニュアル、仕様書と検証記録を更新しました。\n\n## 論文サンプル\n\n[vivlio-sample-paper-0.14.0.zip](https://github.com/nonkuri/obsidian-vivlio/releases/download/0.14.0/vivlio-sample-paper-0.14.0.zip) に、原稿7ファイル、図5点、表6点、数式・脚注、48行の付録表、合成データと再現コード、実機出力PDFを収録しています。手入力番号や追加CSSは使っていません。\n\nZIP内の `paper` フォルダをVaultへコピーし、`vivlio.yaml` を右クリックしてプレビューしてください。図は生成済みで、組版にPythonは不要です。\n\n実機PDFは全15ページを確認済みです。図3・図4が同じページに収まり、以前の大きな余白は解消しています。図表の順序、目次、長表の全48行、最終段落の表示を確認しました。フォント・環境によって改ページ位置は変わります。\n\n## 検証\n\n通常テスト、型チェック、配布用ビルドに加え、同梱Vivliostyle・Chromeで3種類のノンブル設定を検証しました。EPUBへの図・数式・付録の収録も自動検査しています。EPUB読書アプリでの表示確認は未実施です。\n\n**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.13.0...0.14.0"
+  },
+  {
+   "tag": "0.13.0",
+   "name": "0.13.0",
+   "publishedAt": "2026-09-22T06:01:51Z",
+   "prerelease": false,
+   "notes": "裏表紙画像の設定に対応しました。設定画面の表紙欄、vivlio.yaml、ノートのプロパティから指定できます。\n\n```yaml\nbackCover: images/back-cover.jpg\nbackCoverFit: contain\n```\n\n- PDF・プレビューでは、裏表紙の内側を白紙にし、最後の物理的な偶数ページへ配置します。縦書きでは右、横書きでは左ページです。ノンブルの開始値には依存しません。\n- 裏表紙と追加した白紙にはノンブル・柱を出さず、ページ番号も進めません。裏表紙は目次・PDFしおりから除外します。\n- 標準4テーマに対応し、画像の収め方を cover（全面を埋めて切り抜き）または contain（全体を収める）から選べます。\n- PDF書き出しのスイッチは「表紙・裏表紙を含める」に変更しました。ひとつのスイッチで両方を切り替えます。裏表紙が未指定なら追加されません。\n- EPUBでは白紙を追加せず、末尾に裏表紙画像を追加します。本棚サムネイルは引き続き表紙画像を使います。\n- ノートのプロパティは vivlio-back-cover / vivlio-back-cover-fit です。\n\n4テーマ・表紙の有無・本文ページ数・奥付・塗り足しを含む32通りの実ブラウザー/PDF検証、既存テスト、型チェック、配布用ビルドが成功しています。\n\n**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.12.3...0.13.0"
+  },
+  {
+   "tag": "0.12.3",
+   "name": "0.12.3",
+   "publishedAt": "2026-09-22T05:39:57Z",
+   "prerelease": false,
+   "notes": "表紙画像を付けたPDFで、扉が表紙の裏に配置される問題を修正しました。\n\n- 標準4テーマ（novel、novel-2col、manual、english-novel）で扉と目次を奇数ページから開始します。\n- 表紙・扉・目次の構成では「表紙画像 → 白紙 → 扉 → 白紙 → 目次」の順になります。\n- 縦書きは左ページ、横書きは右ページから開始します。章・各部の開始ページを明示した設定は引き続き優先されます。\n- 表紙裏の白紙はページ番号から除外し、扉裏の白紙は数えます。\n\n4テーマそれぞれの表紙あり・なしで実ブラウザーの組版とPDF出力を検証済みです。既存テスト・型チェック・配布用ビルドも成功しています。\n\n**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.12.2...0.12.3"
+  },
+  {
+   "tag": "0.12.2",
+   "name": "0.12.2",
+   "publishedAt": "2026-09-21T20:52:00Z",
+   "prerelease": false,
+   "notes": "Windows形式のパスを設定したときに、テーマ・表紙・前付け・フォントなどが見つからない問題を修正しました。\n\n- `theme`、`cover`、`coverPage`、`sections.*`、Vault内の `embedFonts[].src` と設定画面の `extraCssPath` を参照前に正規化します。\n- フォントのUNCパスを絶対パスとして判定し、Vault外ファイルの許可設定を適用します。\n- YAMLでのパス表記と引用符の注意点をマニュアルに追記しました。\n\n全テスト・型チェック・配布用ビルド、およびGitHub CIが成功しています。\n\n**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.12.1...0.12.2"
+  },
+  {
+   "tag": "0.12.1",
+   "name": "0.12.1",
+   "publishedAt": "2026-09-20T10:41:16Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.12.0...0.12.1"
+  },
+  {
+   "tag": "0.12.0",
+   "name": "0.12.0",
+   "publishedAt": "2026-09-20T10:34:54Z",
+   "prerelease": false,
+   "notes": "## 新機能\n\n- 「設定 → Vivlio → プレビュー」で単ページ・見開き・自動表示を選べるようになりました。\n- 画面フィットと固定ズーム（10〜1000%）を設定できます。\n- ビューアで変更した表示モードとズーム・画面フィットを、Vault 共通の設定として保存・復元します。「ビューアでの変更を記憶する」は初期値オンです。\n- 設定はプレビューを開くとき・再組版時に反映され、Obsidian 再起動後も復元されます。記憶をオフにすると、次の再組版でプラグイン設定へ戻ります。\n\n表示設定は PDF・EPUB の組版や `vivlio.yaml` には影響しません。日英 README、設定マニュアル、仕様書を更新しました。\n\n## Features\n\n- Configure single-page, facing-page or automatic spread display in Settings → Vivlio → Preview.\n- Choose fit to screen or a fixed zoom from 10% to 1000%.\n- Remember viewer display changes as vault-wide defaults, restored on rebuild and restart. Remembering is enabled by default and can be disabled.\n- Display preferences do not affect PDF/EPUB typesetting or book YAML configuration.\n\n## Installation\n\nDownload `main.js`, `manifest.json` and `styles.css` into your vault's `.obsidian/plugins/vivlio/` directory, then reload the plugin. Requires desktop Obsidian 1.8.7 or later.\n\n**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.11.1...0.12.0"
+  },
+  {
+   "tag": "0.11.1",
+   "name": "0.11.1",
+   "publishedAt": "2026-09-12T09:07:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.11.0...0.11.1"
+  },
+  {
+   "tag": "0.11.0",
+   "name": "0.11.0",
+   "publishedAt": "2026-09-12T08:06:44Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.10.2...0.11.0"
+  },
+  {
+   "tag": "0.10.2",
+   "name": "0.10.2",
+   "publishedAt": "2026-09-08T11:41:19Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.10.1...0.10.2"
+  },
+  {
+   "tag": "0.10.1",
+   "name": "0.10.1",
+   "publishedAt": "2026-09-07T12:46:08Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.10.0...0.10.1"
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2026-09-07T12:15:46Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.9.0...0.10.0"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-09-07T09:50:07Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.8.0...0.9.0"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-09-06T04:38:02Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.7.0...0.8.0"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-09-05T23:51:41Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.6.3...0.7.0"
+  },
+  {
+   "tag": "0.6.3",
+   "name": "0.6.3",
+   "publishedAt": "2026-09-05T22:39:34Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.6.2...0.6.3"
+  },
+  {
+   "tag": "0.6.2",
+   "name": "0.6.2",
+   "publishedAt": "2026-09-05T14:46:16Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.6.1...0.6.2"
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2026-09-05T10:10:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.6.0...0.6.1"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-09-05T07:06:51Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.5.3...0.6.0"
+  },
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2026-09-05T06:43:35Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.5.2...0.5.3"
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-09-05T05:50:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.5.1...0.5.2"
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-09-05T05:29:14Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.5.0...0.5.1"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-09-05T05:14:36Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.4.0...0.5.0"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-09-05T01:09:21Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.3.0...0.4.0"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-09-05T00:21:16Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.2.0...0.3.0"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-09-04T15:04:51Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.1.3...0.2.0"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-09-04T13:36:54Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/nonkuri/obsidian-vivlio/compare/0.1.2...0.1.3"
+  }
+ ]
+}

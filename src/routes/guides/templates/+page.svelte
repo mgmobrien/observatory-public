@@ -545,9 +545,6 @@ Follow up: {{DATE+7}}`;
 <style lang="postcss">
 	.scroller {
 		overflow-x: auto;
-		padding: clamp(10px, 2.5vw, 28px);
-		border-radius: 14px;
-		background: hsl(var(--muted));
 	}
 	.grid-table {
 		width: 100%;
@@ -586,9 +583,6 @@ Follow up: {{DATE+7}}`;
 		color: hsl(var(--foreground) / 0.75);
 	}
 	@media (max-width: 600px) {
-		.scroller {
-			padding: 10px 6px;
-		}
 		.grid-table {
 			border-spacing: 2px;
 			font-size: 12px;

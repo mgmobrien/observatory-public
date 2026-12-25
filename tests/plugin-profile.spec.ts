@@ -119,56 +119,6 @@ test.describe('Our own write-ups', () => {
 		expect(suits).toEqual(['It is built for one school.']);
 	});
 
-	test('show what people say with dates, and the most serious open problem first', () => {
-		const voice = (claim: string, more = {}) => ({
-			claim,
-			people: 1,
-			sources: [{ url: 'https://example.com/a', date: '2026-03-01', kind: 'blog' as const }],
-			...more
-		});
-		const empty = { complaints: [], switchedFrom: [], switchedTo: [], usedBeside: [] };
-		const { voices } = prepareWriteUp(
-			profile({
-				voices: {
-					...empty,
-					praise: [voice('One'), voice('Two'), voice('Three')],
-					knownProblems: [
-						voice('Slow'),
-						voice('Lost notes, never confirmed', { serious: true, status: 'unknown' }),
-						voice('Lost notes, fixed', { serious: true, status: 'fixed' }),
-						voice('Lost notes', { serious: true, status: 'open' })
-					],
-					people: 3,
-					newestSourceDate: '2026-03-01'
-				}
-			}),
-			'x/y',
-			{}
-		);
-		expect(voices?.intro).toBe(
-			'We found only three people writing about it, most recently in March 2026, so this may not be typical.'
-		);
-		const texts = (groups: NonNullable<typeof voices>['groups'] = []) =>
-			groups.map(({ items }) => items.map(({ text }) => text));
-		expect(texts(voices?.groups)).toEqual([
-			['One', 'Two'],
-			['Lost notes', 'Slow']
-		]);
-		expect(texts(voices?.more)).toEqual([
-			['Three'],
-			['Lost notes, fixed', 'Lost notes, never confirmed']
-		]);
-		expect(voices?.groups[0].items[0].sources).toEqual([
-			{ text: 'Article, Mar 2026', href: 'https://example.com/a' }
-		]);
-	});
-
-	test('say who makes Relay next to what people say about it', async ({ request }) => {
-		const ours = 'is made by System 3, which also makes this site.';
-		expect(await (await request.get('/plugins/system3-relay')).text()).toContain(`Relay ${ours}`);
-		expect(await (await request.get('/plugins/obsidian-git')).text()).not.toContain(ours);
-	});
-
 	test('hold plain text only', () => {
 		const wrong: string[] = [];
 		for (const file of files) {
@@ -199,6 +149,7 @@ test.describe('Our own write-ups', () => {
 		const { description } = JSON.parse(fs.readFileSync(`${DIR}/dataview.json`, 'utf-8'));
 		const html = await (await request.get('/plugins/dataview')).text();
 		expect(html).toContain('data-testid="write-up"');
+		expect(html).not.toContain('What people say</h3>');
 		expect(html).toContain(description);
 		for (const [, href] of html.matchAll(/<a[^>]*href="(https:[^"]+)"[^>]*title=/g)) {
 			expect(href).toMatch(/^https:\/\/github\.com\/blacksmithgu\/obsidian-dataview#/);

@@ -1,0 +1,463 @@
+{
+ "repo": "jtprogru/obsidian-vault-full-statistics-plugin",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797235510000,
+ "releases": [
+  {
+   "tag": "1.28.1",
+   "name": "1.28.1",
+   "publishedAt": "2026-12-14T08:05:10Z",
+   "prerelease": false,
+   "notes": "Maintenance release. The plugin code and styles are unchanged from 1.28.0.\n\n### Security\n- Pin `glob` to 14.0.9 and `minimatch` to 11.0.13 in the Jest dependency tree to address npm audit findings. These packages are used for development only.\n\n### Changed\n- Update `@swc/core` to 1.16.30, `@types/node` to 26.6.12 and `oxlint` to 1.97.0."
+  },
+  {
+   "tag": "1.28.0",
+   "name": "1.28.0",
+   "publishedAt": "2026-12-14T08:01:32Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Prefer classification tags over folders** under **What gets counted → Note classification**. Turn it on to use folders as defaults: if any Own, Source or Concept tag matches, the note gets all matching tag categories and no folder categories. For example, a note tagged `#thought` in a Source folder counts only as Own, while an unrelated tag like `#topic` leaves the folder rule in effect. The option is off by default. Switching it recalculates statistics in the background without reloading the plugin or changing past days’ snapshots ([#90](https://github.com/jtprogru/obsidian-vault-full-statistics-plugin/issues/90))."
+  },
+  {
+   "tag": "1.27.0",
+   "name": "1.27.0",
+   "publishedAt": "2026-12-12T21:11:45Z",
+   "prerelease": false,
+   "notes": "### Added\n- Exclude folders and tags under **Side view → Own vs source**. A match in either list hides the note from this card only, even if it also has an own or source tag. Subfolders and nested tags are included. Both lists start empty; vault totals, other cards and history stay unchanged ([#80](https://github.com/jtprogru/obsidian-vault-full-statistics-plugin/issues/80)).\n\n### Changed\n- The **Own vs source** bar and legend now compare the same two categories. The vault-wide concept count remains available under **Metrics → Concepts**.\n\n### Fixed\n- Rounded percentages on the card now add up to 100%. For example, 1 own note and 7 sources display as 13% and 87% instead of 13% and 88%."
+  },
+  {
+   "tag": "1.26.1",
+   "name": "1.26.1",
+   "publishedAt": "2026-12-06T19:58:19Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- Opening an external Markdown file no longer adds it to the vault note count ([#78](https://github.com/jtprogru/obsidian-vault-full-statistics-plugin/issues/78))."
+  },
+  {
+   "tag": "1.26.0",
+   "name": "1.26.0",
+   "publishedAt": "2026-11-08T14:34:19Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Count embedded links** in **What gets counted**, enabled by default, with English and Russian labels. Disable it to exclude all `metadata.embeds` from Links and QoV while retaining regular and frontmatter links. Vault and folder totals recalculate immediately; today’s snapshot updates after metrics settle and past days remain unchanged. Repeated embeds count separately regardless of target existence; embedded content is not traversed recursively. Orphans, Trace, Tangles, storage and CSV formats are unchanged.\n\n### Changed\n- Development commands moved from `Taskfile.yml` to a `Makefile`, dropping [Task](https://taskfile.dev) as a prerequisite for what `make` does out of the box. The previous targets are unchanged — `install`, `build`, `test`, `lint`, `dev`, `version` — and `make` on its own lists everything. New: `check` runs the pipeline CI runs (lockfile install, lint, test, build), `deploy VAULT=/path/to/vault` builds and copies `main.js`, `styles.css` and `manifest.json` into a vault, `tag` creates the release tag from `package.json` and refuses when the tag exists or `manifest.json` disagrees on the version, plus `ci-install`, `typecheck`, `test-watch`, `coverage`, `lint-fix` and `clean`. Nothing the plugin ships changed, and the workflows still call `npm` directly, so `make` is not needed on the runners ([#61](https://github.com/jtprogru/obsidian-vault-full-statistics-plugin/pull/61))."
+  },
+  {
+   "tag": "1.25.0",
+   "name": "1.25.0",
+   "publishedAt": "2026-08-29T13:58:58Z",
+   "prerelease": false,
+   "notes": "Note classification stops being tag-only. Own, source and concept notes can now be recognised by the folder they live in, which is how many vaults are actually organised — a folder of concepts does not need every note in it tagged `#concept` to be counted. Alongside that, a plugin reload no longer damages the day's history row.\n\n### Added\n- **Concept folders**, **Own folders** and **Source folders** settings (`Settings → What gets counted → Note classification`). Notes under a configured folder now count toward that classification even without the matching tag, for vaults that sort own/source/concept notes by location instead of tagging each one individually. Closes [#55](https://github.com/jtprogru/obsidian-vault-full-statistics-plugin/issues/55).\n\n### Fixed\n- Reloading the plugin no longer stamps a zeros row into today's history. A rescan zeroes the collector's metrics before the backlog drains, and the snapshot taken in that window used to overwrite the day's real reading; an empty reading is now never recorded, and the snapshot debounce waits for the vault to go quiet instead of firing ten seconds after the rescan started. Closes [#54](https://github.com/jtprogru/obsidian-vault-full-statistics-plugin/issues/54).\n- The **Note classification** settings entry now counts folders alongside tags in its summary and only warns when own or source has neither a tag nor a folder. A vault classified purely by folder no longer reads `0 own / 0 source` under a warning. Closes [#57](https://github.com/jtprogru/obsidian-vault-full-statistics-plugin/issues/57)."
+  },
+  {
+   "tag": "1.24.2",
+   "name": "1.24.2",
+   "publishedAt": "2026-08-11T14:53:12Z",
+   "prerelease": false,
+   "notes": "A maintenance release. The build toolchain moved to TypeScript 7 and the rest of the dev dependencies were refreshed. Nothing the plugin ships or does changed — no source file was touched, and the linter rule set is identical to the previous one.\n\n### Changed\n- `typescript` upgraded 6.0.3 → 7.0.2. Neither of the two packages that blocked the major is left in the tree.\n- `ts-jest` replaced with `@swc/jest`: it needs the JavaScript compiler API that TypeScript 7 no longer exposes. Type-checking of the specs is unaffected — they live under `src/`, which `tsc -noEmit` covers on the build step. Test runner is still Jest; the suite runs in roughly a third of the time.\n- `eslint`, `typescript-eslint`, `@eslint/js` and `globals` replaced with `oxlint`: `typescript-eslint` refuses to run on TypeScript 7 and has no release supporting it ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)). `eslint.config.mjs` was ported one-for-one to `.oxlintrc.json`, keeping every rule and the spec/mocks overrides.\n- Dev dependencies bumped to their latest patches: `@types/node` 26.1.2 → 26.2.0, `esbuild` 0.28.1 → 0.28.2, `oxlint` 1.77.0 → 1.78.0.\n- The release workflow pins `actions/attest-build-provenance` 4.2.2 instead of 4.1.1."
+  },
+  {
+   "tag": "1.24.1",
+   "name": "1.24.1",
+   "publishedAt": "2026-08-04T06:53:25Z",
+   "prerelease": false,
+   "notes": "A maintenance release. The build toolchain picked up a newer `@types/node`; nothing the plugin ships or does changed.\n\n### Changed\n- Bumped the dev dependency `@types/node` to `^26.1.2`."
+  },
+  {
+   "tag": "1.24.0",
+   "name": "1.24.0",
+   "publishedAt": "2026-08-04T06:38:03Z",
+   "prerelease": false,
+   "notes": "Every editable list now carries its own name. On a page like **Inbox health** the label `Inbox folders` used to sit in a separate row above its list, and Obsidian packs consecutive plain rows into one card — so the label ended up sharing a card with the `Show inbox health` toggle while the folders it named lived in the next card down, past a lone `+` button. The name has moved into the list's own header, where it sits beside that `+` and directly above the entries it belongs to.\n\nThe explanation that used to ride along with the label now shows inside the list while the list is empty, which is when it is actually needed. Once you have added an entry, the list speaks for itself.\n\nNothing about what the plugin counts or stores changed, and no setting was renamed or given a new default.\n\n### Changed\n- **List names moved into the list header** on all eight editable lists: excluded folders, own/source/concept tags, canonical tags, inbox folders, inbox review tags, folder groups and the tangles exclusion list. `Excluded folders` is the one exception — it is the whole content of its own page, so the page title already names it and the header would only repeat it.\n- **List descriptions moved into the empty state.** Each list explains what belongs in it while it holds nothing, then gets out of the way.\n\n### Fixed\n- The English catalogue carried Russian examples in three places — the inbox folder placeholder (`e.g. 00. Входящие`), the folder-groups placeholder and the folder-groups description. An English interface now shows English examples; the Russian catalogue keeps its own.\n\n### Removed\n- Search aliases for the four list labels that no longer have a row of their own (`ignore`, `skip`, `classification`, `zettelkasten`, `literature`). Obsidian's settings search indexes rows and page names, not list headers, so these had nowhere left to live. The pages holding them — **Excluded folders**, **Note classification** — are still found by name.\n\n### Tests\n- The list helpers in the settings spec look lists up by their header instead of by \"the definition that follows this row\", so the tests no longer encode the layout that was the problem.\n- Three new guards: no plain row may exist without a control, a renderer or an action (the exact shape of the old label rows); every list except the standalone one carries a header; and a list's empty state repeats its description."
+  },
+  {
+   "tag": "1.23.0",
+   "name": "1.23.0",
+   "publishedAt": "2026-08-03T18:12:37Z",
+   "prerelease": false,
+   "notes": "The plugin speaks Russian. Every string in the interface — status bar, both side panels, all settings pages, notices, the tangles report and the inbox markdown — now comes from a locale catalogue, and numbers are formatted for the active language.\n\nEnglish remains the default. Updating the plugin changes nothing about what you see; Russian and follow-Obsidian are things you switch on yourself.\n\n### Added\n- **`Language` setting**: `English` (default), `Русский`, `Auto (follow Obsidian)`. Switching redraws the settings tab, both panels and the status bar immediately. Command names and the ribbon tooltip follow after a plugin reload — Obsidian caches those at registration — and a notice says so.\n- **`Keep hero labels in English`**, shown only when the interface is not English. The three hero tiles keep their Latin labels and the `12.35K` compact format, which fit a narrow sidebar better than «заметок» / «слов» and «12,35 тыс.». Tooltips stay translated.\n- Russian translation of all ~245 interface strings, with Russian plural forms («1 папка» / «3 папки» / «7 папок») and terminology that follows Obsidian's own Russian locale where it has a word for something.\n\n### Changed\n- Numbers, including those in the sparkline and the hero panel, are formatted for the active language: `1,234` in English, `1 234` in Russian. Under `Auto` the formatting follows Obsidian's language even where the plugin has no translation, so a German interface reads English but groups digits the German way.\n- Percentages are written one way everywhere. The panel and the status bar used to compute them separately — identical in English, but Russian would have rendered the status bar as «67 %» with a non-breaking space while the panel kept «67%». Both are now tight.\n- The tangles report note is created with a localised name and body; the CSV export keeps its English file name and column headers, since it is an interchange format and a renamed file would simply appear twice.\n- Status bar statistics keep stable English identifiers in their CSS classes (`obsidian-vault-full-statistics--item-notes` and friends) regardless of language, so existing CSS snippets keep working.\n\n### Removed\n- `BytesFormatter` and `ScalingUnitFormatter`, unused in production since well before this release."
+  },
+  {
+   "tag": "1.22.0",
+   "name": "1.22.0",
+   "publishedAt": "2026-08-03T15:06:40Z",
+   "prerelease": false,
+   "notes": "The settings tab became an index. The first screen used to be one scroll of 28 rows (40 with individual status bar items on), mixing a lone toggle, two blocks of checkboxes and four editable lists with the four navigable pages added in 1.21.0. Now it holds one toggle and ten navigable entries under three headings, each entry summarising its own state.\n\n### Changed\n- **Settings are organised into pages.** Top level: `Show individual items` and `Status bar items`, then **What gets counted** (excluded folders, note classification), **Side view** (metrics, folder breakdown, sources with trace, taxonomy drift, inbox health, history) and **Tools** (tangles). No setting was removed, renamed or given a new default — everything moved one level down and is still reachable from `Settings → Search`.\n- Every entry now carries a state summary: `11 of 12`, `3 own / 6 source`, `No folders`, `On + top 5`. Previously only four of them did.\n- Two more configurations that silently render nothing are flagged with a warning marker: every status bar item turned off, and an empty own or source tag list (the own/source ratio, which the hero panel is built on, has no meaning then).\n- The twelve status bar toggles and the five side view metric toggles are generated from one ordered list each. `StatusBarView` reads the same list to decide which statistics are enabled, so the settings tab and the status bar can no longer drift apart.\n- **`minAppVersion` raised from 1.13.0 to 1.13.1.** `displayValue` and `status` on a settings page landed in 1.13.1, and 1.21.0 already shipped them — the manifest has been understating the requirement since that release.\n\n### Fixed\n- The per-statistic status bar toggles are no longer hidden when `Show individual items` is off. Cycling mode walks only the enabled statistics and skips the rest, so those toggles were doing their job the whole time while the settings tab claimed otherwise and hid them.\n\n### Documentation\n- README's settings reference follows the new hierarchy and describes the index-plus-pages layout."
+  },
+  {
+   "tag": "1.21.0",
+   "name": "1.21.0",
+   "publishedAt": "2026-08-03T13:37:24Z",
+   "prerelease": false,
+   "notes": "Settings are rebuilt on Obsidian 1.13's declarative settings API. The plugin's settings are now searchable from the settings panel, the long sections became navigable pages, and the tag/folder lists gained drag-to-reorder.\n\n### Added\n- Plugin settings appear in Obsidian's settings search. Typing \"own tags\", \"tangles\" or \"inbox\" in `Settings → Search` now finds the plugin's rows — previously the entire tab was invisible to search.\n- Folder breakdown, Taxonomy drift, Inbox health and Tangles became navigable pages. Each shows its current state on the entry (`3 groups`, `AND ≥ 5/5`, `Off`) and flags configurations that silently render nothing: folder breakdown enabled with no groups, taxonomy drift with no canonical tags, inbox health with neither folders nor review tags.\n- Every list (excluded folders, own/source/concept tags, canonical tags, inbox folders and review tags, folder groups, tangle exclusions) supports drag-to-reorder and Delete/Backspace removal.\n- Excluded folders and inbox folders are added through the vault folder picker instead of a blank text row; the history export and tangles report folders use Obsidian's folder suggester.\n- Numeric thresholds reject negatives and fractions with an inline error instead of silently snapping back to the default.\n\n### Changed\n- **`minAppVersion` raised from 1.7.2 to 1.13.0.** The declarative settings API does not exist on older builds. Obsidian withholds plugin updates from users on an older app version, so they stay on 1.20.2, which continues to work.\n- The settings tab migrated from the deprecated `PluginSettingTab.display()` to `getSettingDefinitions()`. Obsidian 1.13.0 deprecated `display()`; it still renders as a fallback, but its rows never reach the settings search index.\n- `DEFAULT_SETTINGS` moved from `main.ts` to `settings.ts` so the definitions can reference it, and `settings.ts` now imports `main.ts` as a type-only import, removing the runtime module cycle between them.\n- `styles.css` dropped the overrides of Obsidian's internal `.setting-item` structure that the hand-rolled list editors needed. Core renders list rows now, so those rules were both dead and fragile against the 1.13 settings redesign.\n- `tsconfig.json` no longer depends on `ignoreDeprecations`. `baseUrl` was unused — every import in `src/` is either relative or the bare `obsidian` package — so it is simply gone, and `moduleResolution` moves from the removed `node10` to `bundler`, which is what actually describes the esbuild pipeline. The previous config only compiled because `ignoreDeprecations: \"6.0\"` suppressed two options TypeScript had already removed; it fails outright on TypeScript 7, whereas the new config typechecks clean on both 6.0.3 and 7.0.2.\n\n### Fixed\n- `setControlValue` is overridden rather than inherited. The inherited implementation persists through the plugin's `saveData`, which would have written a bare settings object and dropped the 30-day history snapshots — this plugin stores `{settings, history}` as one payload.\n\n### Tests\n- 23 tests covering the settings tab, which was previously untestable below `parseFolderGroups` because everything lived inside `display()` and needed a DOM. They assert that all 41 settings reach the UI (32 bound controls, 9 list editors), that every control declares the shipped default, that visibility predicates and validators behave, and that list delete/reorder move the right entries and only rescan the vault when the value actually feeds the collector."
+  },
+  {
+   "tag": "1.20.2",
+   "name": "1.20.2",
+   "publishedAt": "2026-06-28T18:45:55Z",
+   "prerelease": false,
+   "notes": "Maintenance release: toolchain, dependency, and CI updates only — no changes to the plugin's runtime behavior.\n\n### Changed\n- Toolchain upgraded to current majors: TypeScript 5.9 → 6.0 (`tsconfig.json` updated with an explicit `rootDir` and `types`, and `ignoreDeprecations: \"6.0\"` for the `baseUrl`/`node10` module-resolution deprecations), Jest and `@types/jest` → 30, `@types/node` → 26, `esbuild` → 0.28, plus a grouped dev-dependencies bump.\n- ESLint upgraded 8 → 10 and migrated from the legacy `.eslintrc`/`.eslintignore` to a flat `eslint.config.mjs` (built on `typescript-eslint`); all existing rules and the spec/mocks overrides are preserved.\n\n### CI\n- Workflows hardened: explicit least-privilege `permissions`, third-party actions pinned to commit SHAs, and a Dependabot config added for npm and GitHub Actions.\n- GitHub Actions bumped: `actions/checkout` → 7, `softprops/action-gh-release` → 3.0.1.\n\n### Documentation\n- README gains a Privacy section documenting the plugin's no-network and read-only (no file mutation) guarantees."
+  },
+  {
+   "tag": "1.20.1",
+   "name": "1.20.1",
+   "publishedAt": "2026-06-08T18:12:02Z",
+   "prerelease": false,
+   "notes": "### Changed\n- `styles.css`: `column-gap`/`row-gap` replaced with the `gap` shorthand in `.vfs-folder-list` and `.vfs-spark-grid` to silence the Obsidian plugin validator's multi-column warning.\n\n### CI\n- Release workflow now signs `main.js`, `styles.css`, and `manifest.json` with `actions/attest-build-provenance` so users can cryptographically verify release assets came from this repository.\n- Release notes are auto-extracted from `CHANGELOG.md` for the published tag instead of being empty."
+  },
+  {
+   "tag": "1.20.0",
+   "name": "1.20.0",
+   "publishedAt": "2026-06-06T15:47:10Z",
+   "prerelease": false,
+   "notes": "### Added\n- Status bar can now display the total word count of the vault. A new \"Show words\" toggle joins the existing per-metric toggles; it is on by default and shows up alongside notes/links/tags in the rotation. Closes #23."
+  },
+  {
+   "tag": "1.19.0",
+   "name": "1.19.0",
+   "publishedAt": "2026-06-04T20:46:58Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.18.1",
+   "name": "1.18.1",
+   "publishedAt": "2026-05-14T21:29:17Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.18.2",
+   "name": "1.18.2",
+   "publishedAt": "2026-05-14T21:29:14Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.18.0",
+   "name": "1.18.0",
+   "publishedAt": "2026-05-14T19:55:42Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.17.1",
+   "name": "1.17.1",
+   "publishedAt": "2026-05-14T10:53:15Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.17.0",
+   "name": "1.17.0",
+   "publishedAt": "2026-05-14T09:53:14Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.16.3",
+   "name": "1.16.3",
+   "publishedAt": "2026-05-13T12:27:34Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.16.2",
+   "name": "1.16.2",
+   "publishedAt": "2026-05-13T11:59:54Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.16.1",
+   "name": "1.16.1",
+   "publishedAt": "2026-05-13T11:57:25Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.16.0",
+   "name": "1.16.0",
+   "publishedAt": "2026-05-13T11:53:33Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.15.2",
+   "name": "1.15.2",
+   "publishedAt": "2026-05-13T11:49:23Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.15.1",
+   "name": "1.15.1",
+   "publishedAt": "2026-05-13T11:49:19Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.15.0",
+   "name": "1.15.0",
+   "publishedAt": "2026-05-12T13:34:55Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.14.2",
+   "name": "1.14.2",
+   "publishedAt": "2026-05-11T10:28:19Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.14.1",
+   "name": "1.14.1",
+   "publishedAt": "2026-05-09T17:40:21Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.14.0",
+   "name": "1.14.0",
+   "publishedAt": "2026-05-09T16:43:46Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.13.1",
+   "name": "1.13.1",
+   "publishedAt": "2026-05-09T14:17:24Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.13.0",
+   "name": "1.13.0",
+   "publishedAt": "2026-05-09T13:58:36Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.12.0",
+   "name": "1.12.0",
+   "publishedAt": "2026-05-09T12:46:13Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.11.0",
+   "name": "1.11.0",
+   "publishedAt": "2026-05-09T12:02:46Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.10.3",
+   "name": "1.10.3",
+   "publishedAt": "2026-05-09T11:47:14Z",
+   "prerelease": false,
+   "notes": "Same content as v1.10.3; tag without v prefix for Obsidian community-catalog install."
+  },
+  {
+   "tag": "v1.10.3",
+   "name": "v1.10.3",
+   "publishedAt": "2026-05-09T11:39:27Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "v1.10.2",
+   "name": "1.10.2",
+   "publishedAt": "2026-05-09T11:25:54Z",
+   "prerelease": false,
+   "notes": "Native OS save dialog for CSV export, save anywhere on disk."
+  },
+  {
+   "tag": "v1.8.1",
+   "name": "v1.8.1",
+   "publishedAt": "2026-05-08T20:45:28Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "v1.8.0",
+   "name": "v1.8.0",
+   "publishedAt": "2026-05-08T19:41:35Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "v1.7.4",
+   "name": "v1.7.4",
+   "publishedAt": "2026-05-08T19:05:35Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "v1.7.3",
+   "name": "v1.7.3",
+   "publishedAt": "2026-05-08T18:33:59Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "v1.7.2",
+   "name": "v1.7.2",
+   "publishedAt": "2026-05-08T18:33:57Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "v1.7.1",
+   "name": "v1.7.1",
+   "publishedAt": "2026-05-08T18:33:53Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "v1.7.0",
+   "name": "v1.7.0",
+   "publishedAt": "2026-05-08T17:32:07Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "v1.6.2",
+   "name": "v1.6.2",
+   "publishedAt": "2026-05-08T17:11:12Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "v1.6.1",
+   "name": "v1.6.1",
+   "publishedAt": "2026-05-08T16:59:28Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "v1.6.0",
+   "name": "v1.6.0",
+   "publishedAt": "2026-05-08T16:59:27Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "v1.5.1",
+   "name": "v1.5.1",
+   "publishedAt": "2026-05-08T16:38:18Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-04-30T13:59:36Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2026-04-30T09:24:58Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-04-30T08:57:46Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2025-05-11T09:55:32Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.5",
+   "name": "1.2.5",
+   "publishedAt": "2025-05-11T09:27:21Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2025-01-19T15:17:53Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2025-01-09T07:04:05Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2025-01-08T16:51:41Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2025-01-07T16:59:14Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2024-10-01T11:58:28Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2024-09-30T13:39:25Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2024-09-30T13:34:47Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2024-09-29T20:12:22Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2024-09-29T20:09:56Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2024-09-29T19:58:09Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/jtprogru/obsidian-vault-full-statistics-plugin/compare/0.2.1...0.2.2"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "v0.2.0",
+   "publishedAt": "2024-09-29T19:44:51Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/jtprogru/obsidian-vault-full-statistics-plugin/commits/0.2.0"
+  }
+ ]
+}

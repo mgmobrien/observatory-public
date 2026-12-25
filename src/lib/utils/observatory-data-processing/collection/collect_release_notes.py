@@ -11,8 +11,8 @@ touches plugins that changed:
     {"repo", "status", "checkedAt", "obsidianUpdated", "releases":
         [{"tag", "name", "publishedAt", "prerelease", "notes"}]}
 
-The notes are written by strangers. Store them as they are, treat them as data, and
-never put them in a page as HTML.
+The notes are written by strangers. Store them as they are, except for anything that
+looks like a password, treat them as data, and never put them in a page as HTML.
 """
 
 import json
@@ -50,6 +50,13 @@ MAX_PAGES = 20
 # The longest of 43,000 notes from 2025 had 42,638 characters, and 95% had under 1,010.
 MAX_NOTE_LENGTH = 20_000
 
+# Makers sometimes publish a key in their own notes. We don't spread it further.
+SECRETS = re.compile(
+    r"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|\bsk-[A-Za-z0-9_-]{32,}|AKIA[0-9A-Z]{16}"
+    r"|AIza[\w-]{35}|xox[baprs]-[\w-]{10,}|eyJ[\w-]{20,}\.eyJ[\w-]{20,}(?:\.[\w-]+)?"
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+)
+
 RELEASE_FIELDS = """
 fragment ReleaseFields on ReleaseConnection {
   pageInfo { hasNextPage endCursor }
@@ -60,6 +67,7 @@ fragment ReleaseFields on ReleaseConnection {
 
 def parse_release(node: Dict[str, Any]) -> Dict[str, Any]:
     notes = (node.get("description") or "").replace("\r\n", "\n").strip()
+    notes = SECRETS.sub("[removed]", notes)
     release = {
         "tag": node["tagName"],
         "name": (node.get("name") or "").strip(),

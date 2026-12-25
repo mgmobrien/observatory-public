@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import type { DepartureNote } from '$lib/departed-plugins';
@@ -114,7 +115,7 @@
 			{#each plugins as plugin}
 				<li>
 					<a href="/plugins/{plugin.id}" class="text-link font-medium">{plugin.name}</a>
-					{#if plugin.author}by {plugin.author}{/if}
+					{#if plugin.author}by <MakerName name={plugin.author} maker={plugin.maker} />{/if}
 					<span class="text-muted-foreground"
 						>· last listed {formatDay(plugin.lastListed)}{plugin.reason
 							? ` · “${plugin.reason}”`
