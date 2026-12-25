@@ -79,13 +79,14 @@ jobs:
           path: ${{ runner.temp }}
           run-id: ${{ needs.already-checked.outputs.run || github.run_id }}
           github-token: ${{ github.token }}
+      # The two ids aren't keys. They are secrets so that they stay out of the logs, which anyone can read.
       - name: Sign in to Vercel
         id: sign-in
         if: steps.fetch.outcome == 'success'
         continue-on-error: true
         uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
         with:
-          team: ${{ vars.VERCEL_ORG_ID }}
+          team: ${{ secrets.VERCEL_ORG_ID }}
       # Releases wait for one another, so a later one always comes later here too.
       # Runs in a folder of its own, where Vercel's program finds nothing but the site.
       - name: Publish the site that was checked
@@ -94,7 +95,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         env:
-          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_TELEMETRY_DISABLED: "1"
           VERSION: ${{ needs.already-checked.outputs.tested || github.sha }}
         run: |
