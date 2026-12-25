@@ -76,7 +76,7 @@ export function textsOf(file, source) {
 			// Bold words that open a paragraph and end with a period are its label
 			.replace(/<(strong|b)\b[^>]*>[^<]*[.?]<\/\1>/g, (label) => `<${blank(label).slice(2)}>`)
 			// Words around a link or a bold word belong to one text
-			.replace(/<\/?(?:a|b|strong|em|i|span|code|MakerName)\b(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*>/g, blank)
+			.replace(/<\/?(?:a|b|strong|em|i|span|code|time|MakerName)\b(?:[^>{]|\{(?:[^{}]|\{[^{}]*\})*\})*>/g, blank)
 			.replace(/\{[#:/@][^}]*\}/g, (tag) => `<${blank(tag).slice(2)}>`)
 			.replace(/\{(?:[^{}]|\{[^{}]*\})*\}/g, (value) => `$X${blank(value).slice(2)}`);
 		for (const { index, 1: text } of markup.matchAll(/>([^<>]+)(?=<)/g)) add(index, text);

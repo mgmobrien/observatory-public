@@ -32,7 +32,7 @@
 
 <figure>
 	<figcaption class="small mt-7">
-		<span class="key note" /> From your notes <span class="key google ml-3" /> From an online calendar, in drawings of our own
+		In these drawings of ours, <span class="key note" /> comes from your notes and <span class="key google" /> from an online calendar.
 	</figcaption>
 	<div class="four">
 		<div>

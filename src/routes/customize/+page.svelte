@@ -245,7 +245,7 @@
 						on:click={() => copy(
 								askForPage(wish),
 								/\[.+\]/.test(wish)
-									? 'Copied, now fill in the words in [brackets] and send it'
+									? 'Copied, so you can fill in the words in [brackets] and send it'
 									: 'Copied, now paste it to your assistant'
 							)}
 					>

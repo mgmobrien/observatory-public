@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { choppyPlaces, choppyRuns } from '../scripts/gate/check-sentences.mjs';
-import { chartsOn } from '../src/lib/share';
+import fs from 'node:fs';
+import { choppyPlaces, choppyRuns, textsOf } from '../scripts/gate/check-sentences.mjs';
+import { typicalText } from '../src/lib/downloads/change';
+import { LOOK_CHOICES } from '../src/lib/embed/looks';
 
 // Very short sentences in a row, such as "59 downloads. All downloads so far." See docs/style-guide.md.
 
@@ -24,58 +26,40 @@ test('The check finds the forms it is for, and leaves ordinary text alone', () =
 		expect(choppyRuns(text), text).toEqual([]);
 });
 
-/** A page for every kind of page with charts */
-const CHART_PAGES = [
-	'/',
-	'/this-week',
-	'/leaders',
-	'/plugins',
-	'/categories',
-	'/makers',
-	'/new',
-	'/updates',
-	'/departed',
-	'/themes',
-	'/boom',
-	'/guides/falling-downloads',
-	'/plugins/dataview',
-	'/plugins/tag-wrangler',
-	'/makers/zsviczian',
-	'/categories/ai-assistance',
-	'/categories/ai-assistance/ai-chat'
-];
+test('The line under a chart is one sentence', () => {
+	const file = 'src/lib/cards/pages.ts';
+	for (const [line, text] of textsOf(file, fs.readFileSync(file, 'utf8'))) {
+		// A place before a name, and the title before the line for people who can't see the picture
+		if (!/^\$X\. \$X\.?$/.test(text)) expect(text, `${file}:${line}`).not.toMatch(/[\p{L}\p{N}][.?!] [\p{Lu}$]/u);
+	}
+});
 
-for (const page of CHART_PAGES) {
-	test(`Charts of ${page} have one sentence under their title`, async ({ request }) => {
-		for (const chart of chartsOn(page)) {
-			for (const look of ['', '?look=focus']) {
-				const address = `/embed${page === '/' ? '' : page}/chart/${chart}${look}`;
-				const response = await request.get(address);
-				expect(response.status(), address).toBe(200);
-				// Lines in the same letters belong to one text, such as a subtitle on two lines
-				const texts = new Map<string, string>();
-				for (const [, letters, text] of (await response.text()).matchAll(
-					/<text x="[^"]*" y="[^"]*" ([^>]*)>([^<]*)</g
-				))
-					texts.set(letters, `${texts.get(letters) ?? ''} ${text}`);
-				const [title, subtitle] = texts.values();
-				expect(title, address).toBeTruthy();
-				expect(subtitle, address).not.toMatch(/\p{L}{2}[.?!] \p{Lu}/u);
-			}
-		}
-	});
-}
+test('An embedded chart says its number and finding in one sentence', async ({ request }) => {
+	for (const { id } of LOOK_CHOICES) {
+		const html = await (await request.get(`/embed/plugins/dataview/chart/versions?look=${id}`)).text();
+		expect(html, id).toMatch(/>[\d.]+[KM]? downloads so far, shaded by version</);
+	}
+});
 
-// Parts that the code puts together can only be read on the finished page
-for (const page of [...CHART_PAGES, '/following?plugins=dataview,copilot', '/themes/minimal', '/requests', '/guides', '/data']) {
+test('Sentences built from numbers are whole', () => {
+	for (const change of [-0.05, 0, 0.12])
+		for (const [up, down] of [[10, 50], [30, 30], [50, 10]])
+			expect(choppyRuns(typicalText({ change, up, down, plugins: 60 }))).toEqual([]);
+});
+
+// Only pages whose words don't change with the nightly numbers. Others show new plugins every day, and
+// a description in its maker's words must never stop an update.
+for (const page of ['/guides', '/guides/sync', '/guides/calendar-plugins', '/requests', '/data', '/customize', '/privacy', '/take-ownership', '/how-we-make-this']) {
 	test(`${page} has no very short sentences in a row`, async ({ page: tab }) => {
 		await tab.goto(page);
-		const texts = await tab.locator('main p, main figcaption, main h1, main h2, main h3').evaluateAll((all) =>
-			all
-				// Descriptions and quotes are in their makers' words, and are inside lists or marked as quotes
-				.filter((one) => !one.closest('li, blockquote, table') && !one.querySelector('q'))
-				.map((one) => (one as HTMLElement).innerText)
-		);
+		const texts = await tab
+			.locator('main p, main figcaption, main h1, main h2, main h3')
+			.evaluateAll((all) =>
+				all
+					// Quotes and tables have their own rhythm
+					.filter((one) => !one.closest('li, blockquote, table') && !one.querySelector('q'))
+					.map((one) => (one as HTMLElement).innerText)
+			);
 		expect(texts.length).toBeGreaterThan(0);
 		expect(texts.flatMap((text) => choppyRuns(text))).toEqual([]);
 	});
