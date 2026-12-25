@@ -28,7 +28,7 @@ const VIEW = 1.22;
 /** The top of the page looks at the sky up to this high above the horizon, in radians */
 const HIGH = 1.4;
 /** The moon is small, and only stands in a margin beside the page with room for it, so never on a phone */
-const MOON_RADIUS = 18;
+const MOON_RADIUS = 26;
 const PAGE_WIDTH = 1208;
 const MOON_MARGIN = 96;
 /** Square pixels of screen for each star, on a visit with the fewest */
@@ -372,7 +372,7 @@ export function startBackdrop(
 		light.arc(left + size / 2, top + size / 2, size / 2, 0, 2 * PI);
 		light.fill();
 		light.globalCompositeOperation = 'source-over';
-		light.globalAlpha = risen * 0.8;
+		light.globalAlpha = risen * 0.9;
 		light.drawImage(moonlight.canvas, left, top, size, size);
 		light.globalAlpha = 1;
 	}
@@ -518,6 +518,7 @@ function paintMoon(light: CanvasRenderingContext2D, face: ImageBitmap, { lit, ti
 	light.canvas.width = light.canvas.height = size;
 	light.translate(size / 2, size / 2);
 	light.rotate(north);
+	light.imageSmoothingQuality = 'high';
 	light.drawImage(face, -size / 2, -size / 2, size, size);
 	const picture = light.getImageData(0, 0, size, size);
 	// Where the sun is, seen from the moon: to our right, up, and toward us
@@ -529,10 +530,12 @@ function paintMoon(light: CanvasRenderingContext2D, face: ImageBitmap, { lit, ti
 		const out = hypot(right, up);
 		const near = sqrt(max(0, 1 - out * out));
 		const high = aside * (right * sin(tilt) + up * cos(tilt)) + toward * near;
-		const day = min(1, max(0, high / 0.35 + 0.06)) ** 0.8;
+		// It looks flat and evenly bright up to its edge, and dark only close to the shadow
+		const rise = min(1, max(0, (high + 0.02) / 0.18));
+		const day = rise * rise * (3 - 2 * rise);
 		const edge = min(1, max(0, ((1 - out) * size) / 2));
 		// The night side only just shows
-		picture.data[i * 4 + 3] = 255 * edge * (0.03 + 0.97 * day);
+		picture.data[i * 4 + 3] = 255 * edge * (0.015 + 0.985 * day);
 	}
 	light.putImageData(picture, 0, 0);
 }

@@ -313,7 +313,7 @@ ${fence}`;
 	<p>
 		Obsidian has tables, cards, lists and, <a href={link.views}>since version 1.14</a>, boards. Plugins add
 		the rest, and more than 200 in Obsidian’s list now mention Bases. These are among the most downloaded for each kind of
-		view. We haven’t tested them, and there are
+		view. Our <a href="/guides/calendar-plugins">guide to calendar plugins</a> has a calendar to paste. We haven’t tested the others, and there are
 		<a href="/categories/vault-organization/bases-lists">more plugins for Bases</a> to compare.
 	</p>
 	<div class="grid-table overflow-x-auto">

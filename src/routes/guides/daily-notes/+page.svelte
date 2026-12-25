@@ -499,6 +499,10 @@ date: "{{date:YYYY-MM-DD}}"
 			<a href={link.navigator}>opens daily to yearly notes</a>.
 		</li>
 		<li>
+			<strong>To see events, or notes with a date,</strong> compare the
+			<a href="/guides/calendar-plugins">calendar plugins</a>.
+		</li>
+		<li>
 			<strong>To open today’s note from a shortcut or script,</strong> Obsidian has an
 			<a href={link.uri}><code>obsidian://daily</code> link</a>, which needs Daily notes turned on.
 		</li>

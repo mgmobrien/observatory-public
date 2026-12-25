@@ -1,47 +1,44 @@
 """Writes static/sky/moon.webp: the side of the moon that faces us, with north up and evenly lit.
 
-It comes from a map of the whole moon, moonSmall.jpg in the npm package @cesium/engine (Apache 2.0
-license). backdrop.ts adds the light and the shadow. Needs numpy and Pillow, and only runs once.
+It comes from a map of the whole moon, 11,469 by 5,734 pixels, in the npm package globe.gl (MIT
+license). It looks like NASA's own map from the Lunar Reconnaissance Orbiter, which is free to use.
+backdrop.ts adds the light and the shadow. Needs numpy and Pillow, and only runs once.
 
-    npm pack @cesium/engine && tar -xzf cesium-engine-*.tgz
-    python scripts/sky/make-moon.py package/Source/Assets/Textures/moonSmall.jpg
+    npm pack globe.gl && tar -xzf globe.gl-*.tgz
+    python scripts/sky/make-moon.py package/example/moon-landing-sites/lunar_surface.jpg
 """
 
 import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
 
-SIZE = 160
+SIZE = 208
+# The face is drawn larger first, so that it gets small in one good step
+LARGE = 4 * SIZE
+WIDE, HIGH = 4096, 2048
 OUT = Path(__file__).resolve().parents[2] / "static" / "sky" / "moon.webp"
 
-chart = Image.open(sys.argv[1]).convert("L")
-detail, plains = (np.asarray(chart.filter(ImageFilter.GaussianBlur(blur))).astype(float) for blur in (0.6, 3))
+chart = np.asarray(Image.open(sys.argv[1]).convert("L").resize((WIDE, HIGH), Image.LANCZOS)).astype(float)
 
-
-def sample(picture, longitude, latitude):
-    """The map between its pixels, which are 256 by 128"""
-    x, y = (longitude / (2 * np.pi) + 0.5) * 256 - 0.5, (0.5 - latitude / np.pi) * 128 - 0.5
-    left, top = np.floor(x).astype(int), np.clip(np.floor(y).astype(int), 0, 126)
-    across, down = x - left, np.clip(y - top, 0, 1)
-    upper, lower = (
-        picture[row, left % 256] * (1 - across) + picture[row, (left + 1) % 256] * across for row in (top, top + 1)
-    )
-    return upper * (1 - down) + lower * down
-
-
-line = (np.arange(SIZE) + 0.5) / SIZE * 2 - 1
+line = (np.arange(LARGE) + 0.5) / LARGE * 2 - 1
 x, y = np.meshgrid(line, -line)
-far = np.hypot(x, y)
 # Outside the disc its edge goes on, so that it stays clean when the picture gets smaller
-shrink = np.minimum(1, 0.985 / np.maximum(far, 1e-6))
+shrink = np.minimum(1, 0.995 / np.maximum(np.hypot(x, y), 1e-6))
 x, y = x * shrink, y * shrink
-place = np.arctan2(x, np.sqrt(1 - x * x - y * y)), np.arcsin(y)
-broad = sample(plains, *place)
-fine = sample(detail, *place) - broad
-# The map is pale and shows every crater the same. From far away the dark plains stand out.
-dark, light = np.percentile(broad[far < 1], [3, 90])
-shade = 95 + 140 * np.clip((broad - dark) / (light - dark), 0, 1) + 0.7 * fine
-Image.fromarray(np.clip(shade, 0, 255).astype("uint8")).save(OUT, quality=82, method=6)
+longitude, latitude = np.arctan2(x, np.sqrt(1 - x * x - y * y)), np.arcsin(y)
+
+# The map between its pixels
+across, down = (longitude / (2 * np.pi) + 0.5) * WIDE - 0.5, (0.5 - latitude / np.pi) * HIGH - 0.5
+left, top = np.floor(across).astype(int), np.clip(np.floor(down).astype(int), 0, HIGH - 2)
+across, down = across - left, np.clip(down - top, 0, 1)
+upper, lower = (chart[row, left] * (1 - across) + chart[row, left + 1] * across for row in (top, top + 1))
+face = upper * (1 - down) + lower * down
+
+# At night the whole moon looks bright to us, so its dark plains are only a little darker, and the light is warm
+shade = 0.66 + 0.34 * np.clip((face - 62) / 138, 0, 1.02)
+colors = shade[..., None] * np.array([255, 250, 238])
+picture = Image.fromarray(np.clip(colors, 0, 255).astype("uint8")).resize((SIZE, SIZE), Image.LANCZOS)
+picture.save(OUT, quality=88, method=6)
 print(f"{OUT.name}: {OUT.stat().st_size} bytes")

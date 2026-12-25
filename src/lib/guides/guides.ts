@@ -250,6 +250,15 @@ export const guides: Guide[] = [
 		plugins: ['calendar-bases', 'maps', 'bases-charts', 'bases-chart-views', 'chronos', 'bases-timeline-view', 'feed-bases', 'dynamic-views', 'life-tracker', 'link-structure', 'tasknotes']
 	},
 	{
+		slug: 'calendar-plugins',
+		title: 'Which calendar plugin should you use in Obsidian?',
+		searchTitle: 'Obsidian calendar plugins, with Google Calendar',
+		answer:
+			'Calendar for daily notes, Calendar Bases for notes with a date, Day Planner for the hours of today, and Full Calendar Remastered for events from Google.',
+		checked: 'December 25, 2026',
+		plugins: ['calendar', 'calendar-bases', 'obsidian-day-planner', 'full-calendar-remastered', 'ics', 'tasknotes', 'ical', 'obsidian-full-calendar', 'google-calendar', 'prisma-calendar']
+	},
+	{
 		slug: 'first-plugins',
 		title: 'Which Obsidian plugins should you install first?',
 		searchTitle: 'Best Obsidian plugins to install first',
