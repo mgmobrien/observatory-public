@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'fs';
 import { placeOf, sunAt } from '../src/lib/sky/daylight';
+import { satelliteAt } from '../src/lib/sky/heavens';
 
 /** Every pixel of the finished sky: the glow, then the stars */
 const pixels = (page: Page) =>
@@ -99,6 +101,15 @@ test('With reduced motion the sky stands still', async ({ page }) => {
 });
 
 test('The sky scrolls with the page, covers all of it and is the same again on the way back', async ({ page }) => {
+	// While the space station passes, the sky turns to where most of it shows. It has to do that at once.
+	const paths = JSON.parse(readFileSync('static/sky/station.json', 'utf8'));
+	const place = placeOf(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone));
+	const days = Date.parse(paths[0].day);
+	const pass = Array.from({ length: paths.length * 1440 }, (_, minute) => new Date(days + minute * 60_000)).find(
+		(time) => (satelliteAt(paths, time, place)?.height ?? 0) > 30
+	);
+	expect(pass).toBeTruthy();
+	await page.clock.setFixedTime(pass!);
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 	await page.goto('/plugins/dataview');
 	await ready(page);
@@ -196,7 +207,8 @@ const PLACES = [
 const scrollTo = (page: Page, share: number) =>
 	page.evaluate(async (share) => {
 		window.scrollTo({ top: share * document.documentElement.scrollHeight, behavior: 'instant' });
-		await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+		// The browser reports a scroll up to a frame later, and the sky is drawn in the frame after that
+		for (let frames = 0; frames < 4; frames++) await new Promise((done) => requestAnimationFrame(done));
 	}, share);
 
 /** Leaves only the glow, without stars, text or fading in */
