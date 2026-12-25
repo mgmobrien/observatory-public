@@ -26,6 +26,7 @@ jobs:
     outputs:
       run: ${{ steps.compare.outputs.run }}
       tested: ${{ steps.compare.outputs.tested }}
+      origin: ${{ steps.compare.outputs.origin }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,9 +40,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           result=$(.github/scripts/already-checked.sh "$GITHUB_SHA")
-          read -r run tested <<< "$result"
+          read -r run tested origin <<< "$result"
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "tested=$tested" >> "$GITHUB_OUTPUT"
+          echo "origin=$origin" >> "$GITHUB_OUTPUT"
 
   check:
     needs: already-checked
@@ -66,12 +68,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: scripts
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
 
+      # Not for a pull request from outside. Its author can leave files in the cache of its checks,
+      # and a later, reviewed commit would build the site with them. Vercel builds those releases.
       - name: Fetch the site that was checked
         id: fetch
+        if: ${{ !needs.already-checked.outputs.run || needs.already-checked.outputs.origin == 'own' }}
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -95,6 +101,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         env:
+          GH_TOKEN: "" # Vercel's program has no use for it
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           VERCEL_TELEMETRY_DISABLED: "1"
           VERSION: ${{ needs.already-checked.outputs.tested || github.sha }}
@@ -113,7 +120,7 @@ jobs:
         id: rebuild
         if: ${{ !cancelled() && steps.prebuilt.outcome != 'success' }}
         run: |
-          echo "::warning::The site that was checked could not be published as it is, so Vercel builds it once more. That is safe, but takes about two minutes longer."
+          echo "::warning::The site that was checked is not published as it is, because a step above failed or the pull request came from outside, so Vercel builds it once more. That is safe, but takes about two minutes longer."
           gh api -X PATCH "repos/$GH_REPO/git/refs/heads/live" -f sha="$GITHUB_SHA" -F force=true --silent
 
       - name: Publishing has started
