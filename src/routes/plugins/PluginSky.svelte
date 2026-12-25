@@ -1221,7 +1221,7 @@
 					{/if}
 				</p>
 			</div>
-			<div class="relative h-[26rem] sm:h-[31rem]" bind:clientWidth={width} bind:clientHeight={height}>
+			<div class="relative h-[26rem] sm:h-[29rem]" bind:clientWidth={width} bind:clientHeight={height}>
 				<canvas bind:this={canvas} class="absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
 				{#if height && laid !== 'category'}
 					{#each lines as line (line)}
@@ -1338,7 +1338,7 @@
 				>
 			{/each}
 		</div>
-		<div class="flex items-center justify-end gap-1.5 px-2.5 pb-2.5 pt-1 text-sm sm:px-5">
+		<div class="flex items-center justify-end gap-1.5 px-2.5 pt-1 text-sm sm:px-5">
 			{#if closer}
 				<button type="button" class="mr-auto h-9 px-1 text-link" on:click={() => goTo(FULL)}
 					>Show all</button
