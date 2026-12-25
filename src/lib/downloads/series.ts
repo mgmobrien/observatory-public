@@ -5,7 +5,8 @@
  * - A missing day is unknown, not zero. A short gap is filled evenly and marked as an estimate.
  *   A long gap stays empty.
  * - A busy plugin whose total didn't move had no new count that day. If the next count caught up,
- *   both days share it. If it didn't, the day is unknown.
+ *   both days share it. If the count caught up within a week, on one day that stands out, what is
+ *   too much there goes to the missed day. If it never did, the day is unknown.
  * - When Obsidian stops counting a version, the downloads it had stay in the running total.
  * - When Obsidian lowers a total in any other way, that day's downloads are unknown.
  * - A week that missed up to three days is drawn as if they had been like its other days.
@@ -157,6 +158,31 @@ function findJumps(growth: Array<number | null>): number[] {
 /** Below this many downloads a day, a day without any can be real */
 const BUSY = 30;
 
+/** How many days after a missed day the count was still seen to catch up */
+const LATEST_CATCH_UP = 7;
+
+/**
+ * The later day that holds the downloads of `missed` days before `next`, and what it has too much.
+ * Obsidian sometimes counts normally again before it adds what it missed, for many plugins on the
+ * same day. A release also raises a day, but the days after it stay high. On the newest day those
+ * aren't known yet, so a release right after a missed day can look like a catch-up until the next one.
+ */
+function findCatchUp(growth: Array<number | null>, next: number, missed: number): { day: number; extra: number } | null {
+	const known = (from: number, to: number) =>
+		growth.slice(Math.max(0, from), to).filter((v): v is number => !!v);
+	for (let day = next + 1; day < Math.min(growth.length, next + LATEST_CATCH_UP); day++) {
+		const value = growth[day] ?? 0;
+		// This day belongs to the missed day just before it
+		if (growth[day - 1] === 0) continue;
+		const usual = median([...known(day - 7, day), ...known(day + 1, day + 8)]);
+		const extra = value - usual;
+		if (extra < 0.6 * missed * usual || extra > 1.6 * missed * usual) continue;
+		if ([growth[day - 1], growth[day + 1]].some((beside) => (beside ?? 0) > 1.5 * usual)) continue;
+		return { day, extra };
+	}
+	return null;
+}
+
 /**
  * Handles totals that didn't move on a day when the plugin should have had downloads. A late count
  * is shared out over the days it covers, in place. Returns the days whose downloads never showed up.
@@ -177,10 +203,18 @@ function shareLateCounts(growth: Array<number | null>, estimated: Set<number>): 
 			const perDay = (growth[next] ?? 0) / days;
 			// Between a rather quiet pace and a release wave. Anything larger isn't a late count.
 			const late = perDay >= 0.75 * usual && perDay <= 10 * usual;
-			for (let day = i; day < next; day++) if (!late) unknown.add(day);
+			const catchUp = late ? null : findCatchUp(growth, next, next - i);
 			for (let day = i; late && day <= next; day++) {
 				growth[day] = perDay;
 				estimated.add(day);
+			}
+			for (let day = i; !late && day < next; day++) {
+				if (catchUp) growth[day] = catchUp.extra / (next - i);
+				(catchUp ? estimated : unknown).add(day);
+			}
+			if (catchUp) {
+				growth[catchUp.day]! -= catchUp.extra;
+				estimated.add(catchUp.day);
 			}
 		}
 		i = next;

@@ -214,7 +214,12 @@ def main():
             value, before = steady[id]
             # A one-day jump is left out of a change, which the counts alone don't show
             if max_step(whole[id], end) < 5 * before / 7:
-                expect('change on the week before', round(change, 3), round(value / before - 1, 3), id, 0.0011)
+                wanted = round(value / before - 1, 3)
+                # Also right: the same without the part that belongs to a missed day before the two weeks
+                for value, before in without_late_counts(whole[id], end):
+                    if abs(change - (value / before - 1)) <= 0.0011:
+                        wanted = round(change, 3)
+                expect('change on the week before', round(change, 3), wanted, id, 0.0011)
 
     categories = read(PAGES / 'categories.json')
     in_order = categories['categories']
@@ -268,6 +273,22 @@ def main():
     if any(problems.values()):
         print("::error::Some numbers on the site don't match Obsidian's counts. See the lines marked WRONG.")
         sys.exit(1)
+
+
+def without_late_counts(counts, end):
+    """Obsidian can add a missed day two to seven days late. When the missed day is older than the two
+    weeks that a change compares, gives both weeks with that later day at its usual level."""
+    totals = dict(counts)
+    steps = {day: totals[day] - totals[day - 1] for day in range(end - 28, end + 1) if day in totals and day - 1 in totals}
+    for missed in range(end - 21, end - 13):
+        if steps.get(missed) != 0:
+            continue
+        for late in range(missed + 2, missed + 8):
+            near = sorted(steps[day] for day in range(late - 7, late + 8) if day != late and steps.get(day))
+            if not near or steps.get(late, 0) < 1.6 * near[len(near) // 2]:
+                continue
+            level = {**steps, late: near[len(near) // 2]}
+            yield sum(level[end - i] for i in range(7)), sum(level[end - i] for i in range(7, 14))
 
 
 def max_step(counts, end):
