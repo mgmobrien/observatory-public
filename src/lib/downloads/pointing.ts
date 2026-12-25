@@ -25,6 +25,8 @@ export interface TipText {
 	note?: string;
 	/** What a click leads to */
 	hint?: string;
+	/** For a finger: makes the whole tip a link, where the marks are too small to tap twice */
+	href?: string;
 	/** One line per series, with the class of its color */
 	rows?: LineRow[];
 	/** The id or name of the row whose line is pointed at */
@@ -196,7 +198,8 @@ export function pointing(node: HTMLElement, options: Pointing) {
 		if (event.pointerType !== 'touch') read(null);
 	}
 	function elsewhere({ target }: PointerEvent) {
-		if (node.contains(target as Node)) return;
+		// The tip can be a link
+		if (node.contains(target as Node) || (target as Element).closest?.('[data-testid=chart-tip]')) return;
 		document.removeEventListener('pointerdown', elsewhere, true);
 		read(null);
 	}
