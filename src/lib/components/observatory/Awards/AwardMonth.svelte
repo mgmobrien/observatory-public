@@ -16,8 +16,8 @@
 </script>
 
 <p class="mt-3 max-w-3xl text-pretty text-lg text-muted-foreground">
-	In each category and subcategory, one plugin was downloaded more than any other in {monthName(month)}. These are
-	the {formatCount(awards.length)} winners, and a bar shows how a category's winner compares with the most downloaded one. The results are final, and every award keeps its page, where the plugin's maker can copy a badge for the README.
+	In each category and subcategory, one plugin was downloaded more than any other in {monthName(month)}. The
+	bars show how the winners of the categories compare, and every award keeps its page for good.
 </p>
 {#if others.length}
 	<p class="mt-2 text-sm">
@@ -85,7 +85,7 @@
 	<p class="mt-3">
 		The plugin with the most reported downloads in a calendar month wins, by the same rule for everyone. A category
 		or subcategory needs at least {rule.plugins} plugins, and the winner at least {formatCount(rule.downloads)}
-		downloads. A plugin counts in every place that lists it. We save the
+		downloads. A plugin counts in every place that lists it, and we save the
 		results once, at least five days after the month ends.
 	</p>
 </section>

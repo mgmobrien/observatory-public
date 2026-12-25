@@ -8,7 +8,7 @@
 
 <PageMeta
 	title="Most downloaded Obsidian plugins of the month | Observatory"
-	description="The most downloaded Obsidian plugin of {monthName(data.month)} in each of {data.awards.length} categories and subcategories, with a badge for its maker."
+	description="The most downloaded Obsidian plugin of {monthName(data.month)} in each of {data.awards.length} categories and subcategories."
 	path="/awards"
 />
 

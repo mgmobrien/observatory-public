@@ -1,15 +1,12 @@
 <script lang="ts">
 	import { awardPath, lastDayOf, monthName, winnerTitle } from '$lib/awards';
-	import { badgePath } from '$lib/badges/badge';
-	import CopyBadge from '$lib/components/observatory/Awards/CopyBadge.svelte';
+	import ShareBadge from '$lib/components/observatory/Awards/ShareBadge.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { formatCount, longDate } from '$lib/downloads/axis';
 	import { AUTOMATED_REQUESTS } from '$lib/downloads/series';
 	import { OUR_PLUGINS } from '$lib/our-plugins';
 
 	export let data;
-
-	const THEMES = ['light', 'dark'] as const;
 
 	$: ({ month, award, months, rule, countedThrough, fieldPage } = data);
 	$: when = monthName(month);
@@ -34,39 +31,27 @@
 
 {#key month + award.id}
 	<div class="container pb-12 pt-8">
-		<header class="flex flex-col gap-6 md:flex-row-reverse md:items-center md:justify-between">
-			<!-- The heading beside it says the same -->
-			{#each THEMES as theme (theme)}
-				<img
-					class="mx-auto w-[281px] shrink-0 md:mx-0 {theme === 'light' ? 'dark:hidden' : 'hidden dark:block'}"
-					src={badgePath(winner.id, month, award.id, { look: 'laurel', theme })}
-					alt=""
-					width="281"
-					height="241"
-				/>
-			{/each}
-			<div class="max-w-3xl">
-			<h1 class="text-balance break-words text-3xl font-semibold tracking-tight sm:text-4xl">
+		<header class="mx-auto max-w-3xl text-center">
+			<ShareBadge {month} {award} />
+			<h1 class="mt-8 text-balance break-words text-3xl font-semibold tracking-tight sm:text-4xl">
 				{winner.name} was the most downloaded Obsidian plugin for {award.job} in {when}
 			</h1>
 			<p class="mt-3 text-pretty text-lg text-muted-foreground">
-				It had {formatCount(winner.downloads)} reported downloads{lead}. {formatCount(award.plugins)} plugins in our {award.category
+				It had {formatCount(winner.downloads)} reported downloads{lead}, among the {formatCount(award.plugins)} plugins in our {award.category
 					? 'subcategory'
-					: 'category'} “{award.name}” were compared.
+					: 'category'} “{award.name}”.
 			</p>
-			<p class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+			<p class="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
 				<a class="link-button link-button-main" href="/plugins/{winner.id}">See {winner.name}</a>
-				<a class="link-button" href="#badge">Get the badge</a>
 				{#if fieldPage}<a class="link-button" href={fieldPage}>{award.name} now</a>{/if}
 			</p>
 			{#if ours.length}
 				<p class="mt-4 text-sm text-muted-foreground">
 					<a class="text-link" href="https://system3.md">System 3</a> makes Observatory and also
-					{new Intl.ListFormat('en').format(ours.map(({ name }) => name))}. Every plugin is counted by the same
-					rule.
+					{new Intl.ListFormat('en').format(ours.map(({ name }) => name))}, and counts every plugin by the
+					same rule.
 				</p>
 			{/if}
-			</div>
 		</header>
 
 		<section class="mt-10" aria-labelledby="places-title">
@@ -94,14 +79,6 @@
 					</li>
 				{/each}
 			</ol>
-		</section>
-
-		<section class="mt-14 max-w-3xl" id="badge" aria-labelledby="badge-title">
-			<h2 id="badge-title" class="text-2xl font-semibold tracking-tight">Do you make {winner.name}?</h2>
-			<p class="mb-4 mt-2">
-				Put this badge in your README. It links here, and this page keeps the result of {when} for good.
-			</p>
-			<CopyBadge {month} {award} />
 		</section>
 
 		<section class="mt-14 max-w-3xl" aria-labelledby="rule-title">
