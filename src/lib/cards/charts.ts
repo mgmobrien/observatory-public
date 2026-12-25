@@ -1,6 +1,6 @@
 /** The charts of link pictures. They show the same numbers as the ones on the pages, with fewer words. */
 import { bridge, outline, placeLabel, stack, type Band, type Layer } from '$lib/bands';
-import { dateTicks, formatCompact, formatCount, formatDate, valueTicks } from '$lib/downloads/axis';
+import { dateTicks, formatCompact, formatCount, formatDate, valueTicks, type DateTick } from '$lib/downloads/axis';
 import { toDate, toDay } from '$lib/downloads/series';
 import type { TilePlace } from '$lib/page-data';
 import { FADED, drawing, fading, isChosen, tint } from './drawing';
@@ -42,13 +42,16 @@ const DATES = 50;
 export interface DateSpan {
 	from: string;
 	to: string;
+	/** For an axis that counts something other than dates: its marks, and what to call a point */
+	ticks?: DateTick[];
+	name?: (date: string) => string;
 }
 
 /** Dates along the bottom, spread so that none touch */
-function dateAxis({ from, to }: DateSpan, plot: Box): string {
+function dateAxis({ from, to, ticks = dateTicks(from, to) }: DateSpan, plot: Box): string {
 	const span = Math.max(1, toDay(to) - toDay(from));
 	let edge = -Infinity;
-	return dateTicks(from, to)
+	return ticks
 		.map(({ date, label }) => {
 			const width = textWidth(label, type(23));
 			const x = plot.x + ((toDay(date) - toDay(from)) / span) * plot.width;
@@ -95,11 +98,13 @@ const baseline = (plot: Box) =>
 	`<path d="M0 ${n(plot.y + plot.height)}H${drawing.width}" stroke="#fff" stroke-opacity="0.28" stroke-width="2"/>`;
 
 /** Unbroken stretches of a line, as points */
-function stretches(values: Values, plot: Box, max: number, scale = (value: number) => value) {
+function stretches(values: Values, plot: Box, max: number, scale = (value: number) => value, leaves = false) {
 	const found: Array<Array<[number, number]>> = [];
 	let open: Array<[number, number]> | null = null;
 	values.forEach((value, i) => {
-		if (value === null) {
+		const isAbove = (at: number) => values[at] == null || scale(values[at]!) > max;
+		// A line that leaves the chart at the top stops there, and doesn't run along its edge
+		if (value === null || (leaves && isAbove(i) && isAbove(i - 1) && isAbove(i + 1))) {
 			open = null;
 			return;
 		}
@@ -170,7 +175,7 @@ const fade = (drawn: string, faded: boolean, to = FADED) => (faded && drawn ? `<
 /** Notes where every value stands, for a page that answers when someone points at it */
 function track(
 	plot: Box,
-	{ from, to }: DateSpan,
+	{ from, to, name }: DateSpan,
 	all: Array<{ name: string; color: string; values: Values; format: (value: number) => string }>,
 	share: (value: number) => number
 ) {
@@ -185,6 +190,7 @@ function track(
 		height: n(plot.height),
 		heads: Array.from({ length: count }, (_, i) => {
 			const date = toDate(Math.round(toDay(from) + i * step));
+			if (name) return name(date);
 			return step > 25
 				? formatDate(date, { month: 'long', year: 'numeric' })
 				: `${step > 5 && step < 9 ? 'Week to ' : ''}${formatDate(date, { month: 'short', day: 'numeric', year: 'numeric' })}`;
@@ -243,7 +249,7 @@ export function lines(
 			.sort((a, b) => Number(!!a.main) - Number(!!b.main))
 			.map((line) =>
 				fade(
-					stretches(line.values, plot, max, scale)
+					stretches(line.values, plot, max, scale, top !== undefined)
 						.map((points) => stroke(`M${join(points)}`, line.color, line.main && drawing.focus ? 3.6 : drawing.focus ? 1.8 : 2.8))
 						.join(''),
 					faded(line) && !drawing.focus
@@ -309,7 +315,7 @@ export function lines(
 		);
 		const drawn = order
 			.map((line) => {
-				const paths = stretches(line.values, plot, max, scale)
+				const paths = stretches(line.values, plot, max, scale, top !== undefined)
 					.map((points) => stroke(`M${join(points)}`, line.color, strong(line) ? 7 : 4.5))
 					.join('');
 				return fade(paths, faded(line));
@@ -321,7 +327,9 @@ export function lines(
 		const ends = shown
 			.map((line) => {
 				const last = line.values.findLast((value) => value !== null)!;
-				const at = line.values.lastIndexOf(last) / Math.max(1, line.values.length - 1);
+				// Where the line leaves the chart at the top, if it does
+				const above = scale(last) > max ? line.values.findIndex((value) => value !== null && scale(value) > max) : -1;
+				const at = (above < 0 ? line.values.lastIndexOf(last) : above) / Math.max(1, line.values.length - 1);
 				return {
 					line,
 					at: plot.x + at * plot.width,

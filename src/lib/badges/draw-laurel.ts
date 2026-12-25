@@ -1,4 +1,4 @@
-/** A plain laurel wreath with the award inside it, black or white. The background shows through. */
+/** A plain laurel wreath with the award inside it, in one color. The background shows through. */
 import { AWARD_LEAD } from '$lib/awards';
 import { readable, shorten, wrap } from '$lib/cards/draw';
 import { MARK, type Badge, type BadgeTheme } from './badge';
@@ -126,8 +126,8 @@ function fitJob(job: string): { size: number; lines: string[] } {
 	return { size: 18, lines: wrap(job, roomAt(120), 18, 'Bold', 3) };
 }
 
-export function drawLaurel({ month, award }: Badge, theme: BadgeTheme): string {
-	const ink = INK[theme];
+export function drawLaurel({ month, award }: Badge, theme: BadgeTheme, color?: string): string {
+	const ink = color ? `#${color}` : INK[theme];
 	const { size, lines } = fitJob(readable(award.job));
 	const step = size * 1.08;
 	const middle = (y: number, size: number, runs: Run[]) => line(CX - wide(size, runs) / 2, y, size, runs);

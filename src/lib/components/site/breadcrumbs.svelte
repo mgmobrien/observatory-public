@@ -5,6 +5,10 @@
 	import { pagePath } from '$lib/share';
 	import ShareButton from './share/ShareButton.svelte';
 
+	/** The list in /following stays in the visitor's browser, so its address says nothing to others.
+	 * On an award's page, what people share is the badge, and it has its own button. */
+	const NOT_SHARED = ['/following', '/awards/[month]/[fieldId]'];
+
 	let trail: Trail | null;
 	$: trail = $page.error
 		? {
@@ -42,7 +46,6 @@
 			{/each}
 		</ol>
 	</nav>
-	<!-- The list in /following stays in the visitor's browser, so its address says nothing to others -->
-	{#if !$page.error && $page.route.id !== '/following'}<ShareButton />{/if}
+	{#if !$page.error && !NOT_SHARED.includes($page.route.id ?? '')}<ShareButton />{/if}
 	</div>
 {/if}

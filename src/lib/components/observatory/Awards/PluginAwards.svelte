@@ -1,5 +1,5 @@
 <script lang="ts">
-	// What a plugin won, or a maker's plugins, and the way to the badge
+	// What a plugin won, or a maker's plugins. Only the award's own page offers the badge.
 	import Award from 'lucide-svelte/icons/award';
 	import { awardPath, monthName, type PluginAward } from '$lib/awards';
 	import { formatCount } from '$lib/downloads/axis';
@@ -24,7 +24,6 @@
 					<button type="button" class="text-link" on:click={() => (all = true)}
 						>and {more} more {more === 1 ? 'award' : 'awards'}</button
 					>{/if}.
-				<a class="text-link whitespace-nowrap" href="{awardPath(month, id)}#badge">Get the badge</a>
 			</li>
 		{/each}
 	</ul>

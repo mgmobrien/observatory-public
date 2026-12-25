@@ -30,8 +30,9 @@ const THEMES = {
 	}
 };
 
-export function drawSlim({ month, award }: Badge, theme: BadgeTheme): string {
-	const c = THEMES[theme];
+export function drawSlim({ month, award }: Badge, theme: BadgeTheme, color?: string): string {
+	const own = color && `#${color}`;
+	const c = own ? { edge: own, soft: own, ink: own, rule: own } : THEMES[theme];
 	const job = readable(award.job);
 	const [monthName, year] = month.split(' ');
 	const site: Run[] = [['Observatory', true, c.ink]];
@@ -58,7 +59,7 @@ export function drawSlim({ month, award }: Badge, theme: BadgeTheme): string {
 <rect x="0.5" y="0.5" width="${width - 1}" height="${HEIGHT - 1}" rx="4.5" fill="none" stroke="${c.edge}"/>
 <g transform="translate(6 3.8) scale(.93)" fill="none" stroke="${c.ink}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${MARK}</g>
 ${words.svg}
-<path d="M${rule} 7V23" stroke="${c.rule}"/>
+<path d="M${rule} 7V23" fill="none" stroke="${c.rule}"/>
 ${line(stamp, 12.9, STAMP, site)}
 ${line(stamp, 23.6, STAMP, date)}
 </svg>`);

@@ -114,6 +114,7 @@ import {
 import { countTies, MOVE_DAYS, movedSince, placesAround, type Place } from '../src/lib/places';
 import { compareAtSameAge } from '../src/lib/same-age';
 import { blockedPlugins } from '../src/lib/blocked-plugins';
+import { littleKnown } from '../src/lib/little-known';
 import type { AwardMonth, AwardMonthPageData, AwardPageData, PluginAward } from '../src/lib/awards';
 import { buildAnswerNumbers } from '../src/lib/answer-numbers';
 import { buildCategoryGrowth, type GrowthPlugin, type GrowthWeeks } from '../src/lib/category-growth';
@@ -686,16 +687,16 @@ async function main() {
 			return [{ ...plugin, description, points: decodeDownloads(dates, historyOf(id)) }];
 		});
 		const series = listed.map(({ series }) => series);
-		const data = buildExplorer(id, listed, trendsOf(plugins).all, dates.at(-1)!);
+		const data = buildExplorer(id, listed, trendsOf(plugins).all, dates.at(-1)!, dates[0]);
 		write(`explorer/${id}`, data);
 		const periods = Object.fromEntries(
 			EXPLORER_RANGES.map((range) => {
 				if (range === 'all') {
 					const downloads = series.reduce((sum, { total }) => sum + total, 0);
-					return [range, { downloads, change: null, added: 0 }];
+					return [range, { downloads, change: null, added: data.periods.all.new.count }];
 				}
 				const { value, change } = addUpPeriod(series, range);
-				return [range, { downloads: value, change, added: data.periods[range].new!.count }];
+				return [range, { downloads: value, change, added: data.periods[range].new.count }];
 			})
 		) as ExplorerCategory['periods'];
 		return { data, category: { id, name, pluginCount: plugins.length, periods } };
@@ -929,6 +930,18 @@ async function main() {
 	write(
 		'sky-more',
 		skyMore(byArrival, dates.at(-1)!, (id) => classifications[id]?.repo, (id) => maintenance[id]?.stars)
+	);
+	write(
+		'little-known',
+		littleKnown(
+			directory.plugins.map(({ id, downloads }) => {
+				const { stars, archived, latestReleaseAt, lastHumanCommitAt } = maintenance[id] ?? {};
+				const updated = Math.max(...[latestReleaseAt, lastHumanCommitAt].map((date) => Date.parse(date ?? '') || 0));
+				return { id, downloads, stars, archived, updated };
+			}),
+			JSON.parse(fs.readFileSync('src/lib/data/little-known-plugins.json', 'utf8')).plugins,
+			Date.parse(dates.at(-1)!)
+		)
 	);
 
 	const sameAge = compareAtSameAge([

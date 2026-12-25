@@ -17,7 +17,10 @@ import {
 	EXPLORER_RANGES,
 	HOME_RANGE,
 	VIEWS as EXPLORER_VIEWS,
+	START_SPAN,
 	explorerDays,
+	growthDays,
+	offScale,
 	type ExplorerData
 } from '$lib/downloads/explorer';
 import {
@@ -788,9 +791,7 @@ const subcategoryApart: Maker = async (asked) => {
 const explorer: Maker = async ({ fetch, choice }) => {
 	const home = await loadHome(fetch);
 	const view = oneOf(EXPLORER_VIEWS, choice.view, 'downloads');
-	const asked = oneOf(EXPLORER_RANGES, choice.period, HOME_RANGE);
-	// Nothing can grow or be new since the beginning
-	const range = view !== 'downloads' && asked === 'all' ? 'year' : asked;
+	const range = oneOf(EXPLORER_RANGES, choice.period, HOME_RANGE);
 	const category = home.categories.find(({ id }) => id === choice.category) ?? home.categories[0];
 	const data =
 		category.id === home.opening.id && home.opening.periods[range]
@@ -811,18 +812,19 @@ const explorer: Maker = async ({ fetch, choice }) => {
 			values: values(line),
 			note: note?.(line)
 		}));
-	const during = range === 'all' ? '' : LAST[range];
+	const isAll = range === 'all';
+	const during = isAll ? 'of all time' : LAST[range];
 	const span = (length: number) => ({
-		from: explorerDays(range, data.end, length)[0],
+		from: (view === 'growing' ? growthDays : explorerDays)(range, data.end, length)[0],
 		to: data.end
 	});
 
-	if (view === 'growing' && growing?.lines.length) {
+	if (view === 'growing' && growing.lines.length) {
 		const [first] = growing.lines;
 		return {
 			title: `The fastest growing ${where} ${during}`,
 			line: `${nameOf(first.id)} went from ${formatCount(first.before)} to ${formatCount(first.now)} downloads in a typical week`,
-			corner: `Multiple of a typical earlier week, ${through(data.end)}`,
+			corner: `Multiple of a typical ${isAll ? 'week at the start' : 'earlier week'}, ${through(data.end)}`,
 			glow: colorOf(first.color),
 			chart: lines(
 				draw(
@@ -840,26 +842,33 @@ const explorer: Maker = async ({ fetch, choice }) => {
 			)
 		};
 	}
-	if (view === 'new' && added?.lines.length) {
+	if (view === 'new' && added.lines.length) {
 		const [first] = added.lines;
+		const beyond = offScale(added.lines.slice(0, 6).map(({ id, running }) => ({ id, values: running })));
 		return {
-			title: `The biggest new ${where} ${during}`,
-			line: `${nameOf(first.id)} leads the newcomers with ${formatCount(first.value)} downloads`,
-			stat: { value: formatCount(added.count), label: 'new plugins' },
-			corner: `Downloads so far, ${through(data.end)}`,
+			title: isAll ? `The biggest starts of ${where}` : `The biggest new ${where} ${during}`,
+			line: isAll
+				? `${nameOf(first.id)} had ${formatCount(first.value)} downloads ${first.running.at(-1) === null ? 'since it arrived' : 'in its first three months'}`
+				: `${nameOf(first.id)} leads the newcomers with ${formatCount(first.value)} downloads`,
+			stat: { value: formatCount(added.compared ?? added.count), label: isAll ? 'plugins compared' : 'new plugins' },
+			corner: `Downloads ${isAll ? 'since arriving' : 'so far'}, ${through(data.end)}`,
 			glow: colorOf(first.color),
 			chart: lines(
-				draw(added.lines, ({ running }) => running),
-				span(first.running.length)
+				draw(
+					added.lines,
+					({ running }) => running,
+					({ id }) => (beyond?.line.id === id ? `to ${formatCompact(beyond.reaches)}` : '')
+				),
+				isAll ? START_SPAN : span(first.running.length),
+				{ max: beyond?.top }
 			)
 		};
 	}
 	const [first] = downloads;
 	// Only the period itself, because a picture has no room to explain the one before it
-	const isAll = range === 'all';
 	const values = ({ weeks, running }: (typeof downloads)[number]) => (isAll ? running : weeks.slice(weeks.length / 2));
 	return {
-		title: `The most downloaded ${where} ${isAll ? 'of all time' : during}`,
+		title: `The most downloaded ${where} ${during}`,
 		line: first
 			? `${nameOf(first.id)} leads with ${formatCount(first.value)} downloads${isAll ? '' : ` ${during}`}`
 			: 'Nothing here has been counted yet',

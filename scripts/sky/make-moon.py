@@ -1,4 +1,5 @@
-"""Writes static/sky/moon.webp: the side of the moon that faces us, with north up and evenly lit.
+"""Writes static/sky/moon.webp, the side of the moon that faces us, with north up and evenly lit, and
+static/sky/moon-map.webp, a small map of all of it, for when it turns.
 
 It comes from a map of the whole moon, 11,469 by 5,734 pixels, in the npm package globe.gl (MIT
 license). It looks like NASA's own map from the Lunar Reconnaissance Orbiter, which is free to use.
@@ -18,7 +19,9 @@ SIZE = 208
 # The face is drawn larger first, so that it gets small in one good step
 LARGE = 4 * SIZE
 WIDE, HIGH = 4096, 2048
-OUT = Path(__file__).resolve().parents[2] / "static" / "sky" / "moon.webp"
+# About a pixel of the map for each one of the moon, at its middle on a sharp screen
+MAP = (384, 192)
+SKY = Path(__file__).resolve().parents[2] / "static" / "sky"
 
 chart = np.asarray(Image.open(sys.argv[1]).convert("L").resize((WIDE, HIGH), Image.LANCZOS)).astype(float)
 
@@ -36,9 +39,15 @@ across, down = across - left, np.clip(down - top, 0, 1)
 upper, lower = (chart[row, left] * (1 - across) + chart[row, left + 1] * across for row in (top, top + 1))
 face = upper * (1 - down) + lower * down
 
-# At night the whole moon looks bright to us, so its dark plains are only a little darker, and the light is warm
-shade = 0.66 + 0.34 * np.clip((face - 62) / 138, 0, 1.02)
-colors = shade[..., None] * np.array([255, 250, 238])
-picture = Image.fromarray(np.clip(colors, 0, 255).astype("uint8")).resize((SIZE, SIZE), Image.LANCZOS)
-picture.save(OUT, quality=88, method=6)
-print(f"{OUT.name}: {OUT.stat().st_size} bytes")
+
+def save(gray, size, name):
+    """At night the whole moon looks bright to us, so its dark plains are only a little darker, and the light is warm"""
+    shade = 0.66 + 0.34 * np.clip((gray - 62) / 138, 0, 1.02)
+    colors = shade[..., None] * np.array([255, 250, 238])
+    picture = Image.fromarray(np.clip(colors, 0, 255).astype("uint8")).resize(size, Image.LANCZOS)
+    picture.save(SKY / name, quality=88, method=6)
+    print(f"{name}: {(SKY / name).stat().st_size} bytes")
+
+
+save(face, (SIZE, SIZE), "moon.webp")
+save(chart, MAP, "moon-map.webp")

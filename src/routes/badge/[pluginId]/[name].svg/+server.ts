@@ -1,13 +1,13 @@
 import { error } from '@sveltejs/kit';
 import { isMonth, monthName } from '$lib/awards';
-import { BADGE_LOOKS, type Badge, type BadgeLook, type BadgeTheme } from '$lib/badges/badge';
+import { BADGE_LOOKS, badgeColor, type Badge, type BadgeLook, type BadgeTheme } from '$lib/badges/badge';
 import { drawLaurel } from '$lib/badges/draw-laurel';
 import { drawSlim } from '$lib/badges/draw-slim';
 import { drawStars } from '$lib/badges/draw-stars';
 import { loadAward } from '$lib/server/page-data';
 import type { RequestHandler } from './$types';
 
-const DRAW: Record<BadgeLook, (badge: Badge, theme: BadgeTheme) => string> = {
+const DRAW: Record<BadgeLook, (badge: Badge, theme: BadgeTheme, color?: string) => string> = {
 	laurel: drawLaurel,
 	slim: drawSlim,
 	stars: drawStars
@@ -24,7 +24,8 @@ export const GET: RequestHandler = async ({ params, url, fetch }) => {
 	// An unknown choice gives the usual badge, because a broken picture in a README helps nobody
 	const look = BADGE_LOOKS.find((look) => look === url.searchParams.get('look')) ?? 'stars';
 	const theme = url.searchParams.get('theme') === 'light' ? 'light' : 'dark';
-	return new Response(DRAW[look]({ month: monthName(month), award }, theme), {
+	const color = badgeColor(url.searchParams.get('color'));
+	return new Response(DRAW[look]({ month: monthName(month), award }, theme, color), {
 		headers: {
 			'content-type': 'image/svg+xml; charset=utf-8',
 			// The same as the link pictures: kept by the network until the next release
