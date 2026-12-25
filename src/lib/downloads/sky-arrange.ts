@@ -370,6 +370,124 @@ export function slid(view: View, right: number, up: number): View {
 	return { x0: view.x0 + x, x1: view.x1 + x, y0: view.y0 + y, y1: view.y1 + y };
 }
 
+/** The days between which the plugins in a view arrived, without the last one where the view reaches the newest plugin */
+export function daysIn({ x0, x1 }: Pick<View, 'x0' | 'x1'>, arrived: string[]): string {
+	const end = arrived.length - 1;
+	const first = Math.min(end, Math.max(0, Math.ceil(x0 * end - 1e-6)));
+	const last = Math.max(first, Math.min(end, Math.floor(x1 * end + 1e-6)));
+	return `${arrived[first]},${last === end ? '' : arrived[last]}`;
+}
+/** The part of the order of arrival that `daysIn` named, or null for anything else */
+export function readDays(asked: string, arrived: string[]): Pick<View, 'x0' | 'x1'> | null {
+	const [, from, to] = /^(\d{4}-\d\d-\d\d),(\d{4}-\d\d-\d\d)?$/.exec(asked) ?? [];
+	if (!from) return null;
+	const first = arrived.findIndex((day) => day.slice(0, 10) >= from);
+	const after = to ? arrived.findIndex((day) => day.slice(0, 10) > to) : -1;
+	const last = after < 0 ? arrived.length - 1 : after - 1;
+	if (first < 0 || last < first) return null;
+	return { x0: arrivalX(first - 0.5, arrived.length), x1: arrivalX(last + 0.5, arrived.length) };
+}
+
+/** A view in ten-thousandths of the picture, for the arrangements that go by a number */
+export const nameView = ({ x0, x1, y0, y1 }: View): string => [x0, x1, y0, y1].map((side) => Math.round(side * 10_000)).join(',');
+export function readView(asked: string): View | null {
+	if (!/^-?\d{1,5}(,-?\d{1,5}){3}$/.test(asked)) return null;
+	const [x0, x1, y0, y1] = asked.split(',').map((side) => Number(side) / 10_000);
+	return x1 - x0 > 0.001 && y1 - y0 > 0.001 ? { x0, x1, y0, y1 } : null;
+}
+
+/** The part of an arrangement that a link names, except for a cluster, whose place depends on the picture */
+export function askedView(laid: Arrangement, asked: string, arrived: string[]): View | null {
+	if (laid === 'category') return null;
+	if (laid !== 'arrival') return readView(asked);
+	const days = readDays(asked, arrived);
+	return days && { ...days, y0: 0, y1: 1 };
+}
+/** The part among those with a label that a view shows, if it is one of them */
+export const partIn = <T extends { x0: number; x1: number }>(parts: T[], view: View, near: number): number =>
+	parts.findIndex(({ x0, x1 }) => Math.abs(x0 - view.x0) < near && Math.abs(x1 - view.x1) < near);
+
+/** The view that shows one cluster. The same share of the width and the height keeps it round. */
+export function viewOfCluster({ x, y, r, ry }: Cluster): View {
+	const half = Math.max(r, ry) * 1.06;
+	return { x0: x - half, x1: x + half, y0: y - half, y1: y + half };
+}
+
+/** What plugins that arrived between two days have in common, after "plugins" */
+export const arrivedBetween = (from: string, to: string): string =>
+	from === to
+		? `arrived on ${longDate(from)}`
+		: `arrived from ${from.slice(0, 4) === to.slice(0, 4) ? formatDate(from, { month: 'long', day: 'numeric' }) : longDate(from)} to ${longDate(to)}`;
+
+/** Which plugins get their name, best first. Each arrangement has its own interesting corners. */
+export function worthNaming(
+	laid: Arrangement,
+	known: number[],
+	{ x, heights, reviewed }: { x: Float32Array; heights: number[]; reviewed: number }
+): number[] {
+	const best = (score: (at: number) => number) => {
+		const scores = new Map(known.map((at) => [at, score(at)]));
+		return [...known].sort((a, b) => scores.get(b)! - scores.get(a)!).slice(0, 60);
+	};
+	const popular = (at: number) => heights[at];
+	const lists =
+		laid === 'updated'
+			? // Popular ones, and among those the ones that have been quiet for long
+				[best(popular), best((at) => heights[at] - 0.5 * x[at])]
+			: laid === 'stars' || laid === 'versions'
+				? // The largest both ways, and the ones furthest from what most plugins do
+					[
+						best(popular),
+						best((at) => x[at]),
+						best((at) => x[at] - heights[at]),
+						best((at) => heights[at] - x[at] - (x[at] < 0.2 ? 1 : 0))
+					]
+				: laid === 'arrival'
+					? [best((at) => heights[at] - (at < reviewed ? 0 : 9)), best((at) => heights[at] - (at < reviewed ? 9 : 0))]
+					: [best(popular)];
+	return [...new Set(Array.from({ length: 60 }, (_, i) => lists.flatMap((list) => list[i] ?? [])).flat())];
+}
+
+/**
+ * The finding above each arrangement but the first, worked out from the numbers of the plugins it
+ * shows. `order` goes from the least to the most downloaded.
+ */
+export function finding(
+	laid: Arrangement,
+	order: number[],
+	more: SkyMore,
+	{ nameOf, weekly, ofThese = 'plugins' }: { nameOf: (at: number) => string | undefined; weekly: boolean; ofThese?: string }
+): string {
+	if (!order.length) return '';
+	const ranked = [...order].reverse();
+	if (laid === 'category') {
+		const counts = more.categories.map(({ name }, i) => ({
+			name,
+			size: order.filter((at) => more.category[at] === i).length
+		}));
+		const [first] = counts.sort((a, b) => b.size - a.size);
+		return `${first.name} is the largest cluster, with ${formatCount(first.size)} of the ${formatCount(order.length)} ${ofThese}`;
+	}
+	if (laid === 'updated') {
+		const first = ranked.slice(0, 100);
+		const quiet = first.filter((at) => more.updated[at] > 365 * 24).length;
+		return `${quiet} of the ${first.length} ${weekly ? `${ofThese} downloaded most this week` : `most downloaded ${ofThese}`} had no new version in the past year`;
+	}
+	const values = laid === 'stars' ? more.stars : more.versions;
+	const known = order.filter((at) => values[at] !== null);
+	if (!known.length) return '';
+	const most = known.reduce((best, at) => (values[at]! > values[best]! ? at : best));
+	if (laid === 'stars') {
+		const same = nameOf(most) === nameOf(ranked[0]);
+		const named = nameOf(most) ?? 'One plugin';
+		return same
+			? `${named} has both the most stars on GitHub and the most downloads${weekly ? ' this week' : ''}`
+			: `${named} has the most stars on GitHub, but ${nameOf(ranked[0])} has the most downloads${weekly ? ' this week' : ''}`;
+	}
+	const middle = known.map((at) => values[at]!).sort((a, b) => a - b)[Math.floor(known.length / 2)];
+	return `Half of the ${ofThese} have had ${middle} versions or fewer, while ${nameOf(most) ?? 'one'} has had ${formatCount(values[most]!)}`;
+}
+
 /** On the way from one view to another, where every moment zooms by the same factor */
 export function between(from: View, to: View, share: number): View {
 	const way = (a0: number, a1: number, b0: number, b1: number) => {

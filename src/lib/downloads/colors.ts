@@ -39,6 +39,19 @@ export function assignColors(groups: string[][]): Map<string, number> {
 	return colors;
 }
 
+/** Colors for plugins that a reader picked: the one it has among the leaders, or else a free one */
+export function pickedColors(ids: string[], ofLeaders: Map<string, number>): Map<string, number> {
+	const taken = new Set<number>();
+	return new Map(
+		ids.map((id) => {
+			const own = ofLeaders.get(id);
+			const color = own !== undefined && !taken.has(own) ? own : LINE_COLORS.findIndex((_, i) => !taken.has(i));
+			taken.add(color);
+			return [id, color];
+		})
+	);
+}
+
 /** Colors for the leaders, most useful range first so that it gets the clearest colors */
 export const leaderColors = (leaders: Record<Range, string[]>) =>
 	assignColors([leaders.year, leaders.month, leaders.quarter, leaders.week, leaders.all]);

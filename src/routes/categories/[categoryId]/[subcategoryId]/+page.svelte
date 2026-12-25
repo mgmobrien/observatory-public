@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { OUR_PLUGINS } from '$lib/our-plugins';
+	import type { ShareChoice } from '$lib/share';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import Bands from '$lib/components/observatory/Subcategory/Bands.svelte';
@@ -13,6 +14,7 @@
 	import SearchOrAsk from '$lib/components/observatory/SearchOrAsk/SearchOrAsk.svelte';
 	import { formatCount, formatDate, longDate } from '$lib/downloads/axis';
 
+	let bandsChoice: ShareChoice = {};
 	export let data;
 
 	/** Few enough to put side by side in place of a list */
@@ -93,8 +95,8 @@
 
 		{#if data.bands}
 			<section class="mt-6" aria-label="Downloads of the largest plugins">
-				<div class="mb-2 flex justify-end"><ShareButton chart="bands" /></div>
-				<Bands bands={data.bands} {plugins} {dataDate} />
+				<div class="mb-2 flex justify-end"><ShareButton chart="bands" choice={bandsChoice} /></div>
+				<Bands bands={data.bands} {plugins} {dataDate} bind:choice={bandsChoice} />
 			</section>
 		{/if}
 

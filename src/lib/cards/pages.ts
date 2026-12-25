@@ -11,7 +11,7 @@ import { arrangeStars } from '$lib/badges/stars';
 import { AUTOMATIC_REVIEW_DATE, type DepartedPluginsFile } from '$lib/departed-plugins';
 import { dateTicks, formatCompact, formatCount, formatDate, shortDate } from '$lib/downloads/axis';
 import { changeOf, changeReach, percentText } from '$lib/downloads/change';
-import { leaderColors } from '$lib/downloads/colors';
+import { MAX_LINES, leaderColors, pickedColors } from '$lib/downloads/colors';
 import {
 	ALL,
 	EXPLORER_RANGES,
@@ -34,15 +34,39 @@ import {
 	isByWeek,
 	lineDays,
 	lineValues,
+	runningValues,
 	sumRange,
 	toDate,
 	toDay,
+	weeklyTotals,
 	type DownloadSeries,
 	type Period,
 	type Range
 } from '$lib/downloads/series';
-import { unpackHeights, type SkyPlugins } from '$lib/downloads/sky';
-import type { Trends } from '$lib/downloads/trends';
+import { skyHeight, unpackHeights, type SkyMore, type SkyPlugins } from '$lib/downloads/sky';
+import {
+	across,
+	arrivalLevels,
+	arrivedBetween,
+	askedView,
+	finding,
+	FULL,
+	isFull,
+	partIn,
+	valueSpans,
+	type Arrangement
+} from '$lib/downloads/sky-arrange';
+import type { TrendPlugin, Trends } from '$lib/downloads/trends';
+import {
+	OPENING as REPLAY_OPENING,
+	REPLAY_RANGES,
+	describeReplay,
+	playback,
+	stepAt,
+	stepEnd,
+	stepWeeks,
+	type Replay
+} from '$lib/downloads/replay';
 import {
 	GROWTH_OPENING,
 	GROWTH_RANGES,
@@ -64,6 +88,7 @@ import { PAGE_DATA_PATH } from '$lib/page-data';
 import { boomHeadline, times, yearlyGrowth } from '$lib/plugin-boom';
 import { families, modesText, placeDots, unpack } from '$lib/themes';
 import { ordinal } from '$lib/plugin-opening';
+import { SPANS } from '$lib/subcategory-page';
 import {
 	loadAward,
 	loadAwardMonth,
@@ -88,11 +113,22 @@ import {
 	loadUpdates
 } from '$lib/server/page-data';
 import { charted } from '$lib/unlisted';
-import { pickFrom, type ShareChoice } from '$lib/share';
+import { pickFrom, readHidden, readPlaces, type ShareChoice } from '$lib/share';
 import type { ThisWeek } from '$lib/this-week';
 import type { NamedPlugin, TwoByTwoChart } from '$lib/two-by-two';
 import { decodeDownloads, sortVersions } from '$lib/utils/plugin-history';
-import { bestDetail, cutLine, drawsVersions, prepareVersionLine, readTotals } from '$lib/version-line';
+import {
+	bestDetail,
+	cutLine,
+	dayOf,
+	drawsVersions,
+	falls,
+	findGroup,
+	groupsOf,
+	prepareVersionLine,
+	readTotals,
+	weeklyRate
+} from '$lib/version-line';
 import {
 	draw as drawComparison,
 	RANGE_STEPS,
@@ -144,7 +180,7 @@ import {
 	type Box,
 	type Card
 } from './draw';
-import { drawing } from './drawing';
+import { drawWith, drawing } from './drawing';
 import {
 	TOGETHER,
 	pageBars,
@@ -168,6 +204,8 @@ interface Asked {
 	/** What the pattern of the page caught, such as the id of a plugin */
 	ids: string[];
 	choice: ShareChoice;
+	/** What they switched off in the key of the chart. It keeps its color for when it is shown. */
+	hide: Set<string>;
 	/** The days that downloads were counted on, up to the day the picture is about */
 	dates: string[];
 }
@@ -194,6 +232,24 @@ const readJson = async <T>(fetch: Fetch, path: string): Promise<T> => {
 	if (!response.ok) throw error(500, `Failed to load ${path}`);
 	return response.json();
 };
+
+/** What is left of the lines or bands after some were switched off */
+const seen = <T extends { id?: string }>(all: T[], hide: Set<string>): T[] =>
+	all.filter(({ id }) => !id || !hide.has(id));
+
+/**
+ * The chart of the page in a link picture too, for what someone changed there. Drawn smaller and then
+ * enlarged, because a link picture is seen at the size of a phone.
+ */
+const asPicture =
+	(page: (box: Box) => string) =>
+	(box: Box): string => {
+		if (drawing.calm) return page(box);
+		const by = 1.35;
+		const small = { x: box.x / by, y: box.y / by, width: box.width / by, height: box.height / by - 14 };
+		const width = drawing.width / by;
+		return `<g transform="scale(${by})">${drawWith({ ...drawing, calm: true, width, edge: MARGIN / by }, () => page(small))}</g>`;
+	};
 
 const below = (box: Box, height: number): Box => ({ ...box, y: box.y + height, height: box.height - height });
 
@@ -225,19 +281,25 @@ function standing({ plugin: { totalRank, categoryWeek, categoryName } }: OpenPlu
 	return null;
 }
 
-function downloadsChart({ series, plugin }: OpenPlugin, range: Range, withVersions = false): Draft['chart'] {
+function downloadsChart(
+	{ series, plugin }: OpenPlugin,
+	range: Range,
+	withVersions = false,
+	hide = new Set<string>()
+): Draft['chart'] {
 	if (!series || series.weekly.length < 2) return undefined;
 	const shown = buckets(series, range);
 	const jumps = series.steps.filter(({ change }) => change > 0).map(({ date }) => date);
 	const [from, to] = [shown[0].to, series.end];
 	const span = Math.max(1, toDay(to) - toDay(from));
+	if (hide.has('versions')) withVersions = false;
 	const marks = (withVersions ? (plugin.history?.versions ?? []) : [])
 		.map(([, date]) => (toDay(date) - toDay(from)) / span)
 		.filter((at) => at >= 0 && at <= 1);
 	const values = shown.map(({ value }) => value);
 	const pale = shown.flatMap(({ estimated }, i) => (estimated ? [i] : []));
 	const cut = shown.flatMap((bar, i) => (jumps.some((date) => date >= bar.from && date <= bar.to) ? [i] : []));
-	const before = bucketsBefore(series, range).map(({ value }) => value);
+	const before = hide.has('before') ? [] : bucketsBefore(series, range).map(({ value }) => value);
 	const released = withVersions
 		? shown.flatMap((bar, i) =>
 				(plugin.history?.versions ?? []).some(([, date]) => date >= bar.from && date <= bar.to) ? [i] : []
@@ -328,6 +390,23 @@ const pluginDownloads: Maker = async (asked) => {
 	if (!series) return pluginPage(asked);
 	const fallback: Range = series.weekly.length > 52 ? 'year' : 'all';
 	const range = oneOf(RANGES, asked.choice.period, fallback);
+	if (asked.choice.measure === 'total') {
+		const totals = weeklyTotals(opened.points);
+		const dates = { from: toDate(toDay(series.end) - 7 * (totals.length - 1)), to: series.end };
+		const line = `Total downloads at the end of each week since ${formatDate(series.start, { month: 'long', year: 'numeric' })}`;
+		return {
+			title: `${name} downloads in total`,
+			line,
+			stat: {
+				value: formatCompact(opened.total),
+				label: 'downloads',
+				told: `${formatCompact(opened.total)} downloads in total`
+			},
+			corner: through(series.end),
+			unit: 'Total downloads',
+			chart: onPage(pageBars(totals, dates), mountain(totals, dates))
+		};
+	}
 	const { value, compared } = sumRange(series, range);
 	const change = changeOf(compared);
 	const [{ to: from }] = buckets(series, range);
@@ -335,7 +414,11 @@ const pluginDownloads: Maker = async (asked) => {
 	const marked = versions.some(([, date]) => date >= from && date <= series.end);
 	const findings = [
 		change !== null && range !== 'all' && `${percentText(change)} on the ${RANGE_LENGTHS[range as Period]} before`,
-		marked ? 'with new versions marked in orange' : versions.length > 0 && 'with no new version in this time'
+		asked.hide.has('versions')
+			? ''
+			: marked
+				? 'with new versions marked in orange'
+				: versions.length > 0 && 'with no new version in this time'
 	].filter(Boolean);
 	return {
 		title: `${name} ${range === 'all' ? 'downloads since it began' : `downloads ${LAST[range]}`}`,
@@ -347,9 +430,70 @@ const pluginDownloads: Maker = async (asked) => {
 		},
 		corner: through(series.end),
 		unit: downloadsUnit(series, range),
-		chart: downloadsChart(opened, range, true)
+		chart: downloadsChart(opened, range, true, asked.hide)
 	};
 };
+
+/** The chart of versions with what someone changed on it, as in VersionChart.svelte */
+function versionsAs(
+	choice: ShareChoice,
+	{
+		name,
+		line,
+		totals,
+		steps,
+		end
+	}: Pick<DownloadSeries, 'steps' | 'end'> & {
+		name: string;
+		line: NonNullable<ReturnType<typeof prepareVersionLine>>;
+		totals: number[];
+	}
+): Draft {
+	const last = totals.length - 1;
+	const group = findGroup(line.versions, last, choice.at);
+	const period = pickFrom(
+		(['quarter', 'half', 'year'] as const).filter((range) => last > RANGE_DAYS[range]),
+		choice.period
+	);
+	const from = group ? group.from : period ? last - RANGE_DAYS[period] : 0;
+	const to = group ? Math.max(group.to, from + 1) : last;
+	const detail =
+		group || choice.view === 'each'
+			? 'each'
+			: choice.view === 'groups'
+				? groupsOf(line.versions, last)
+				: bestDetail(line.versions, from, last);
+	const weekly = choice.measure === 'weekly';
+	const since = from > 0 ? totals[from] : 0;
+	const jumps = steps.filter(({ change }) => change > 0).map(({ date }) => toDay(date) - toDay(line.start));
+	const when = group
+		? `while ${group.name} was the newest version`
+		: period
+			? LAST[period]
+			: `since ${formatDate(line.start, { month: 'long', year: 'numeric' })}`;
+	const got = Math.max(0, Math.round(totals[to] - since));
+	return {
+		title: weekly ? `Downloads of ${name}, version by version` : `How ${name} grew, version by version`,
+		line: `${weekly ? 'Downloads in seven days' : 'Downloads'} ${when}, colored by version`,
+		stat: { value: formatCompact(got), label: 'downloads', told: `${formatCompact(got)} downloads ${when}` },
+		corner: through(end),
+		unit: weekly
+			? 'Downloads in the past seven days'
+			: since
+				? `Downloads since ${shortDate(dayOf(line, from))}`
+				: 'Total downloads',
+		glow: COLORS[0],
+		chart: asPicture(
+			pageVersions(
+				cutLine(line.versions, detail, last),
+				weekly ? weeklyRate(totals, falls(totals)) : totals.map((total) => Math.max(0, total - since)),
+				line.start,
+				end,
+				{ from, to, jumps: weekly ? jumps : [], says: weekly ? 'in seven days' : '' }
+			)
+		)
+	};
+}
 
 const pluginVersions: Maker = async (asked) => {
 	const { plugin, points, name, series } = await openPlugin(asked);
@@ -358,6 +502,10 @@ const pluginVersions: Maker = async (asked) => {
 	if (!series || !drawsVersions(line)) return pluginDownloads(asked);
 	const totals = readTotals(line);
 	const last = totals.length - 1;
+	if (asked.choice.measure || asked.choice.period || asked.choice.view || asked.choice.at) {
+		const changed = versionsAs(asked.choice, { name, line, totals, steps: series.steps, end: series.end });
+		if (changed) return changed;
+	}
 	const detail = bestDetail(line.versions, 0, last);
 	const stretches = cutLine(line.versions, detail, last);
 	const top = Math.max(...totals) * 1.04;
@@ -460,7 +608,7 @@ type ComparedCategory = { id: string; name: string } & CategoryLeaders;
 
 /** The comparison as it opens on the page, or with what the reader chose there */
 async function comparison(
-	{ fetch, choice }: Asked,
+	{ fetch, choice, hide }: Asked,
 	own: ComparedPlugin,
 	name: string,
 	similar: ComparedPlugin[],
@@ -474,17 +622,15 @@ async function comparison(
 	const useLeaders =
 		leaders.length > 0 && !(maker && close.length) && (!close.length || startsWithLeaders(asCompared(own), leaders));
 	const load = (id: string) => loadPlugin(fetch, id).catch(() => null);
-	const chosen = choice.with
-		? (
-				await Promise.all(
-					[...new Set(choice.with.split(','))]
-						.filter((id) => id !== own.id)
-						.slice(0, 5)
-						.map(load)
-				)
-			).flatMap((plugin) => plugin?.next?.self ?? [])
+	// Each place has its color, also when the one before it is empty
+	const slots = choice.with
+		? (await Promise.all(readPlaces(choice.with, own.id, 5).map((id) => id && load(id)))).map(
+				(plugin) => (plugin && plugin.next?.self) || null
+			)
 		: [];
+	const chosen = slots.flatMap((plugin) => plugin ?? []);
 	const others = chosen.length ? chosen : useLeaders ? leaders : close;
+	const places = chosen.length ? slots : others;
 
 	const range = pickFrom(COMPARE_RANGES, choice.period) ?? 'half';
 	const source = rangeSource(range);
@@ -520,7 +666,7 @@ async function comparison(
 	const view = pickFrom(possible, choice.view) ?? (chosen.length && opening === 'share' ? 'downloads' : opening);
 	const compared = drawComparison(
 		view,
-		tracks,
+		seen(tracks, hide),
 		steps,
 		category && totals && { id: category.id, name: category.name, totals },
 		range === 'month' ? 'day' : 'week'
@@ -528,7 +674,7 @@ async function comparison(
 	const byId = new Map([own, ...others].map((plugin) => [plugin.id, plugin]));
 	const named = [...compared.values].flatMap(([id, values]) => {
 		const plugin = byId.get(id);
-		const color = id === own.id ? GREEN : COMPARE_COLORS[others.findIndex((other) => other.id === id)];
+		const color = id === own.id ? GREEN : COMPARE_COLORS[places.findIndex((other) => other?.id === id)];
 		return plugin ? [{ id, name: id === own.id ? name : readable(plugin.name) || id, color, values }] : [];
 	});
 	const days = range === 'month' ? 1 : 7;
@@ -544,7 +690,9 @@ async function comparison(
 	const finding = latest
 		? `${name} has ${latest < 0.1 ? (latest * 100).toFixed(1) : Math.round(latest * 100)}% of ${range === 'month' ? 'the latest day’s' : 'this week’s'} downloads among Obsidian’s ${category?.name} plugins`
 		: what;
-	const rivals = others.slice(0, 2).map((other) => readable(other.name) || other.id);
+	const rivals = seen(others, hide)
+		.slice(0, 2)
+		.map((other) => readable(other.name) || other.id);
 	return {
 		title: maker && !chosen.length ? `${name} beside their other plugins` : [name, ...rivals].join(' vs. '),
 		line: finding,
@@ -594,27 +742,33 @@ const pluginTogether: Maker = async (asked) => {
 	const together = plugin.next?.together;
 	if (!together?.plugins.length) return pluginPage(asked);
 	const shown = together.plugins.slice(0, 6);
+	const page = pageTogether(
+		name,
+		together.plugins.map((other) => ({ ...other, name: readable(other.name) || other.id })),
+		asked.hide
+	);
 	const percent = (share: number) => `${Math.round(share * 100)}%`;
 	return {
 		title: `What people use with ${name}`,
-		line: `Share of the public vaults with ${name} that also have each plugin`,
+		line: asked.hide.has('share')
+			? 'Share of all public vaults that have each plugin'
+			: `Share of the public vaults with ${name} that also have each plugin`,
 		corner: `${formatCount(together.vaults)} public vaults`,
-		chart: onPage(
-			pageTogether(
-				name,
-				together.plugins.map((other) => ({ ...other, name: readable(other.name) || other.id }))
-			),
-			namedBars(
-				shown.map(({ id, name, share }) => ({
-					id,
-					name: readable(name) || id,
-					value: share,
-					note: percent(share),
-					color: GREEN
-				})),
-				{ size: 28 }
-			)
-		)
+		chart: asked.hide.size
+			? asPicture(page)
+			: onPage(
+					page,
+					namedBars(
+						shown.map(({ id, name, share }) => ({
+							id,
+							name: readable(name) || id,
+							value: share,
+							note: percent(share),
+							color: GREEN
+						})),
+						{ size: 28 }
+					)
+				)
 	};
 };
 
@@ -633,26 +787,33 @@ const placeAge = (days: number) => 98 - (Math.log(Math.min(days, OLDEST) / 3 + 1
 const pluginMap: Maker = async (asked) => {
 	const { plugin, name, id, dataDate } = await openPlugin(asked);
 	const chart = plugin.next?.twoByTwo;
-	if (chart)
+	if (chart) {
+		const shown = withGroups(chart, asked.hide, id);
 		return {
 			title: `Where ${name} stands ${chart.among ? `among ${chart.among}` : `in ${plugin.categoryName}`}`,
 			line: `${chart.y.name} against ${chart.x.name.charAt(0).toLowerCase()}${chart.x.name.slice(1)}`,
 			corner: through(dataDate),
 			glow: COLORS[0],
-			chart: onPage(pageTwoByTwo(chart, id), twoByTwo(chart, id))
+			chart: onPage(pageTwoByTwo(chart, id, asked.hide), twoByTwo(shown, id))
 		};
-	const map = plugin.next?.map ?? [];
-	if (map.length < 8) return pluginPage(asked);
+	}
+	const all = plugin.next?.map ?? [];
+	if (all.length < 8) return pluginPage(asked);
 	const similar = new Set(plugin.next!.similar.map(({ id }) => id));
+	const kindOf = (other: string) => (other === id ? 'self' : similar.has(other) ? 'orange' : 'blue');
+	const left = all.filter((dot) => !asked.hide.has(kindOf(dot.id)));
+	// Without any dot there would be no scale
+	const map = left.length ? left : all;
+	const has = (kind: string) => map.some((dot) => kindOf(dot.id) === kind);
 	const LONGEST = 2200;
 	const age = (version: string) => Math.min(LONGEST, Math.max(0, toDay(dataDate) - toDay(version)));
 	const [low, high] = [Math.min(...map.map(({ week }) => week)), Math.max(...map.map(({ week }) => week))].map((week) =>
 		Math.log10(Math.max(1, week))
 	);
 	const key = [
-		{ name, color: GREEN },
-		...(map.some((dot) => dot.id !== id && similar.has(dot.id)) ? [{ name: 'Similar plugins', color: ORANGE }] : []),
-		{ name: `Others in ${plugin.categoryName}`, color: COLORS[0] }
+		...(has('self') ? [{ name, color: GREEN }] : []),
+		...(has('orange') ? [{ name: 'Similar plugins', color: ORANGE }] : []),
+		...(has('blue') ? [{ name: `Others in ${plugin.categoryName}`, color: COLORS[0] }] : [])
 	];
 	const asPage = pageScatter(
 		[...map]
@@ -663,12 +824,12 @@ const pluginMap: Maker = async (asked) => {
 				downloads: dot.week,
 				x: placeAge(Math.max(0, toDay(dataDate) - toDay(dot.version))),
 				says: `${formatCount(dot.week)} downloads this week, latest version ${shortDate(dot.version)}`,
-				kind: dot.id === id ? 'self' : similar.has(dot.id) ? 'orange' : 'blue'
+				kind: kindOf(dot.id)
 			})),
 		{
-			self: name,
-			...(map.some((dot) => dot.id !== id && similar.has(dot.id)) && { orange: 'Similar plugins' }),
-			blue: `Others in ${plugin.categoryName}`
+			...(has('self') && { self: name }),
+			...(has('orange') && { orange: 'Similar plugins' }),
+			...(has('blue') && { blue: `Others in ${plugin.categoryName}` })
 		},
 		AGES.map(([days, label]) => [days ? placeAge(days) : 100, label]),
 		'Time since the latest version'
@@ -723,6 +884,12 @@ const pluginMaker: Maker = async (asked) => {
 
 /* Two-by-twos */
 
+/** Without the groups that were switched off in the key, but always with the page's own plugin */
+const withGroups = (chart: TwoByTwoChart<NamedPlugin>, hide: Set<string>, self?: string) => ({
+	...chart,
+	plugins: chart.plugins.filter(({ id, group }) => id === self || !hide.has(`${group}`))
+});
+
 const GROUP_COLORS = [COLORS[0], COLORS[2], COLORS[1], '#c3c8d6'];
 
 function twoByTwo(chart: TwoByTwoChart<NamedPlugin>, self?: string) {
@@ -770,12 +937,37 @@ function twoByTwo(chart: TwoByTwoChart<NamedPlugin>, self?: string) {
 
 /* Leaders of everything or of a category */
 
-function trendLines(trends: Trends, range: Range, count = 6) {
-	const colors = leaderColors(trends.leaders);
+type TrendMeasure = 'downloads' | 'running' | 'share';
+interface TrendState {
+	measure?: TrendMeasure;
+	/** In place of the leaders */
+	picked?: TrendPlugin[];
+	hide?: Set<string>;
+	count?: number;
+}
+function trendLines(
+	trends: Trends,
+	range: Range,
+	{ measure = 'downloads', picked, hide = new Set(), count = 6 }: TrendState = {}
+) {
+	const ofLeaders = leaderColors(trends.leaders);
+	const colors = picked
+		? pickedColors(
+				picked.map(({ id }) => id),
+				ofLeaders
+			)
+		: ofLeaders;
 	const byId = new Map(trends.plugins.map((plugin) => [plugin.id, plugin]));
-	const leaders = trends.leaders[range].map((id) => byId.get(id)!);
+	const leaders = picked ?? trends.leaders[range].map((id) => byId.get(id)!);
 	const chartOf = (shown: typeof leaders, periods: number, page = {}) => {
 		const days = lineDays(range, trends.end, Math.max(1, ...shown.map(({ series }) => series.weekly.length)), periods);
+		const whole = lineValues(trends.all, range, days.length);
+		const valuesOf = (series: DownloadSeries) => {
+			if (measure === 'running') return runningValues(series, range, days.length);
+			const values = lineValues(series, range, days.length);
+			if (measure === 'downloads') return values;
+			return values.map((value, i) => (value === null || !whole[i] ? null : (100 * value) / whole[i]!));
+		};
 		return lines(
 			shown.map(({ id, name, series }): NamedLine => {
 				const jumps = series.steps.filter(({ change }) => change > 0).map(({ date }) => toDay(date));
@@ -784,28 +976,30 @@ function trendLines(trends: Trends, range: Range, count = 6) {
 					id,
 					name: readable(name) || id,
 					color: colorOf(colors.get(id) ?? 0),
-					values: lineValues(series, range, days.length),
+					values: valuesOf(series),
 					cut: days.flatMap((day, i) =>
-						jumps.some((jump) => jump <= toDay(day) && jump > toDay(day) - reach) ? [i] : []
+						measure !== 'running' && jumps.some((jump) => jump <= toDay(day) && jump > toDay(day) - reach) ? [i] : []
 					)
 				};
 			}),
 			{ from: days[0], to: trends.end },
-			{ page }
+			measure === 'share'
+				? { page, step: 0.1, format: (value) => `${value}%`, say: (value) => `${value.toFixed(value < 10 ? 1 : 0)}%` }
+				: { page }
 		);
 	};
 	// The page puts the period before beside this one, where they can be compared
-	const both = range !== 'all' && leaders.some(({ series }) => series.compared[range]);
+	const both = range !== 'all' && measure !== 'running' && leaders.some(({ series }) => series.compared[range]);
 	const sum = ({ series }: (typeof leaders)[number]) => sumRange(series, range).value ?? 0;
-	const [first] = leaders;
+	const [first] = [...leaders].sort((a, b) => sum(b) - sum(a));
 	return {
 		chart: onPage(
 			chartOf(
-				[...leaders].sort((a, b) => sum(b) - sum(a)),
+				seen(leaders, hide).sort((a, b) => sum(b) - sum(a)),
 				both ? 2 : 1,
 				both ? { split: halvesOf(range as Period) } : {}
 			),
-			chartOf(leaders.slice(0, count), 1)
+			chartOf(seen(leaders, hide).slice(0, count), 1)
 		),
 		glow: first && colorOf(colors.get(first.id) ?? 0),
 		leader: first && { name: readable(first.name) || first.id, value: sum(first) }
@@ -817,24 +1011,37 @@ const halvesOf = (range: Period): [string, string] => [
 ];
 
 const lineUnit = (range: Range) => (isByWeek(range) ? 'Downloads a week' : 'Downloads a day');
-function trendCard(trends: Trends, where: string, choice: ShareChoice, opening: Range = 'year'): Draft {
-	const range = oneOf(RANGES, choice.period, opening);
-	const { chart, glow, leader } = trendLines(trends, range);
+function trendCard(
+	trends: Trends,
+	where: string,
+	{ choice, hide }: Pick<Asked, 'choice' | 'hide'>,
+	{ shareOf = 'all plugins', picked }: { shareOf?: string; picked?: TrendPlugin[] } = {}
+): Draft {
+	const range = oneOf(RANGES, choice.period, 'year');
+	const measure = oneOf(['downloads', 'running', 'share'] as const, choice.measure, 'downloads');
+	const { chart, glow, leader } = trendLines(trends, range, { measure, picked, hide });
+	const each = range === 'week' ? 'day' : 'week';
+	const averaged = range === 'month' || range === 'quarter';
+	const counts = {
+		downloads: averaged ? 'Downloads a day, averaged over seven days' : `Downloads, by ${each}`,
+		running:
+			range === 'all'
+				? 'Downloads since each plugin appeared'
+				: `Downloads added up since ${shortDate(toDate(toDay(trends.end) - RANGE_DAYS[range] + 1))}`,
+		share: `Share of downloads across ${shareOf}, by ${each}`
+	}[measure];
 	return {
-		title: `The most downloaded ${where} ${LAST[range]}`,
+		title: picked ? `${where} compared ${LAST[range]}` : `The most downloaded ${where} ${LAST[range]}`,
 		line: leader ? `${leader.name} leads with ${formatCount(leader.value)} downloads` : 'Nothing has been counted yet',
-		corner: `${lineUnit(range)}, ${through(trends.end)}`,
-		unit:
-			range === 'month' || range === 'quarter'
-				? 'Downloads a day, averaged over seven days'
-				: `Downloads, by ${range === 'week' ? 'day' : 'week'}`,
+		corner: `${{ downloads: lineUnit(range), running: 'Downloads added up', share: 'Share of downloads' }[measure]}, ${through(trends.end)}`,
+		unit: counts,
 		glow,
 		chart
 	};
 }
 
-const leadersPage: Maker = async ({ fetch, choice }) =>
-	trendCard((await loadLeaders(fetch)).trends, 'Obsidian plugins', choice);
+const leadersPage: Maker = async (asked) =>
+	trendCard((await loadLeaders(asked.fetch)).trends, 'Obsidian plugins', asked);
 
 async function openCategory({ fetch, ids: [id] }: Asked) {
 	return loadCategory<CategoryPageData>(fetch, 'categories', id);
@@ -866,7 +1073,22 @@ const categoryPage: Maker = async (asked) => {
 };
 const categoryTrends: Maker = async (asked) => {
 	const { category, trends } = await openCategory(asked);
-	return trendCard(trends, `${category.name} plugins`, asked.choice);
+	const known = new Map(trends.plugins.map((plugin) => [plugin.id, plugin]));
+	const picked = (
+		await Promise.all(
+			[...new Set((asked.choice.with ?? '').split(',').filter(Boolean))].slice(0, MAX_LINES).map(async (id) => {
+				const leader = known.get(id);
+				if (leader) return leader;
+				const plugin = await loadPlugin(asked.fetch, id).catch(() => null);
+				const series = plugin && buildSeries(decodeDownloads(asked.dates, plugin.history ?? undefined), trends.end);
+				return series ? { id, name: plugin.metadata.name, series } : null;
+			})
+		)
+	).flatMap((plugin) => plugin ?? []);
+	return trendCard(trends, `${category.name} plugins`, asked, {
+		shareOf: `Obsidian’s ${category.name} plugins`,
+		picked: picked.length ? picked : undefined
+	});
 };
 const categoryApart: Maker = async (asked) => {
 	const { category, twoByTwos, trends } = await openCategory(asked);
@@ -877,9 +1099,44 @@ const categoryApart: Maker = async (asked) => {
 		line: `${plural(chart.plugins.length, 'plugin')} in ${category.name}, scored on the two questions that divide them`,
 		corner: through(trends.end),
 		glow: COLORS[0],
-		chart: onPage(pageTwoByTwo(chart), twoByTwo(chart))
+		chart: onPage(pageTwoByTwo(chart, undefined, asked.hide), twoByTwo(withGroups(chart, asked.hide)))
 	};
 };
+
+/** What someone changed on the playback: another period, single periods, or an earlier date */
+async function replayAs(
+	{ fetch, choice }: Asked,
+	source: string,
+	opening: CategoryPageData['replay'],
+	where: string
+): Promise<Draft> {
+	const known = pickFrom(['running', 'period'], choice.measure) || pickFrom(REPLAY_RANGES, choice.period);
+	if (!known && !/^\d{4}-\d\d-\d\d$/.test(choice.at ?? '')) return replayCard(opening, where);
+	const measure = oneOf(['running', 'period'] as const, choice.measure, REPLAY_OPENING.measure);
+	const range = oneOf(REPLAY_RANGES, choice.period, REPLAY_OPENING.range);
+	const replay = await readJson<Replay>(fetch, `${PAGE_DATA_PATH}/replay/${encodeURIComponent(source)}.json`);
+	const film = playback(replay.plugins, measure, range);
+	const last = film.frames.length - 1;
+	if (last < 0) return replayCard(opening, where);
+	const step = choice.at ? stepAt(choice.at, replay.end, measure, range, last + 1) : last;
+	const endOf = (step: number) => stepEnd(replay.end, measure, range, last - step);
+	const months = stepWeeks(measure, range) > 4 ? 'three months' : 'four weeks';
+	const byId = new Map(replay.plugins.map((plugin) => [plugin.id, plugin]));
+	const bars = film.frames[step].map((bar) => ({ ...bar, ...byId.get(bar.id)! }));
+	const until = shortDate(endOf(step));
+	const card = replayCard({ end: replay.end, bars, finding: describeReplay(replay, film, measure, range) }, where);
+	return {
+		...card,
+		title: measure === 'running' ? `The top ${where} by ${until}` : `The top ${where} in the ${months} to ${until}`,
+		still: undefined,
+		unit:
+			measure === 'period'
+				? `Downloads in the ${months} to ${until}`
+				: range === 'all'
+					? `All downloads up to ${until}`
+					: `Downloads added up from ${shortDate(toDate(toDay(endOf(0)) - 6))} to ${until}`
+	};
+}
 
 const replayCard = (replay: CategoryPageData['replay'], where: string): Draft => ({
 	title: `Watch the top ${where} change places`,
@@ -904,12 +1161,15 @@ const replayCard = (replay: CategoryPageData['replay'], where: string): Draft =>
 	)
 });
 
-const subcategoryPage: Maker = async ({ fetch, ids: [, id] }) => {
+const subcategoryPage: Maker = async ({ fetch, ids: [, id], choice, hide }) => {
 	const { subcategory, category, bands, count, week, dataDate, opening } = await loadSubcategory(fetch, id);
 	const words = opening.map((part) => (typeof part === 'string' ? part : part.name)).join('');
-	const span =
-		bands &&
-		([52, 26, 13, 156] as const).find((span) => bands.shown[span] && bands.weeks >= Math.min(span, bands.weeks));
+	// As Bands.svelte opens, and then what someone changed there
+	const spans = SPANS.filter((span) => bands?.shown[span]);
+	const usual = spans.includes(52) ? 52 : spans.at(-1);
+	const span = spans.find((span) => `${span}` === choice.period) ?? usual;
+	const steady = !!usual && Math.min(...bands!.all.slice(-usual)) >= 300;
+	const share = choice.measure ? choice.measure === 'share' : steady;
 	const shown = span ? bands!.shown[span]! : [];
 	const length = Math.min(span ?? 0, bands?.weeks ?? 0);
 	const largest = shown.flatMap((id) => bands!.plugins.find((plugin) => plugin.id === id) ?? []);
@@ -933,15 +1193,23 @@ const subcategoryPage: Maker = async ({ fetch, ids: [, id] }) => {
 				}
 			: undefined,
 		corner: `${plural(count, 'plugin')} in ${category.name}`,
-		unit: week >= 300 ? 'Share of each week’s downloads' : 'Downloads a week',
+		unit: share ? 'Share of each week’s downloads' : 'Downloads a week',
 		glow: cut[0]?.color,
 		chart: cut.length
 			? bandChart(
-					[...cut, { id: 'others', name: 'All others', color: '#5b6072', weeks: rest }],
+					seen(
+						[
+							...cut,
+							...(rest.some((week) => week > 0)
+								? [{ id: 'others', name: 'All others', color: '#5b6072', weeks: rest }]
+								: [])
+						],
+						hide
+					),
 					{ from: toDate(toDay(dataDate) - 7 * (length - 1)), to: dataDate },
-					week >= 300,
+					share,
 					formatCount,
-					{ framed: week < 300 }
+					{ framed: !share }
 				)
 			: undefined
 	};
@@ -954,13 +1222,13 @@ const subcategoryApart: Maker = async (asked) => {
 		line: `${plural(chart.plugins.length, 'plugin')} in ${subcategory.name}, scored on the two questions that divide them`,
 		corner: through(dataDate),
 		glow: COLORS[0],
-		chart: onPage(pageTwoByTwo(chart), twoByTwo(chart))
+		chart: onPage(pageTwoByTwo(chart, undefined, asked.hide), twoByTwo(withGroups(chart, asked.hide)))
 	};
 };
 
 /* The homepage */
 
-const explorer: Maker = async ({ fetch, choice }) => {
+const explorer: Maker = async ({ fetch, choice, hide }) => {
 	const home = await loadHome(fetch);
 	const view = oneOf(EXPLORER_VIEWS, choice.view, 'downloads');
 	const range = oneOf(EXPLORER_RANGES, choice.period, HOME_RANGE);
@@ -1003,8 +1271,8 @@ const explorer: Maker = async ({ fetch, choice }) => {
 			chart: onPage(
 				lines(
 					[
-						...draw(growing.lines, ({ weeks }) => weeks, undefined, Infinity),
-						...(growing.together
+						...draw(seen(growing.lines, hide), ({ weeks }) => weeks, undefined, Infinity),
+						...(growing.together && !hide.has('together')
 							? [
 									{
 										id: 'together',
@@ -1026,7 +1294,7 @@ const explorer: Maker = async ({ fetch, choice }) => {
 				),
 				lines(
 					draw(
-						growing.lines,
+						seen(growing.lines, hide),
 						({ weeks }) => weeks,
 						// Where the line ends, which can differ from its typical week
 						({ weeks }) => `${(weeks.findLast((week) => week !== null) ?? 0).toFixed(1)}×`
@@ -1070,20 +1338,25 @@ const explorer: Maker = async ({ fetch, choice }) => {
 			corner: `Downloads ${isAll ? 'since arriving' : 'so far'}, ${through(data.end)}`,
 			unit: `Downloads since each plugin arrived${isAll ? ', by the time since then' : ''}`,
 			glow: colorOf(first.color),
-			chart: onPage(starts(added.lines), starts(added.lines.slice(0, 6), true))
+			chart: onPage(starts(seen(added.lines, hide)), starts(seen(added.lines, hide).slice(0, 6), true))
 		};
 	}
 	const [first] = downloads;
 	// Only the period itself, because a picture has no room to explain the one before it
-	const values = ({ weeks, running }: (typeof downloads)[number]) => (isAll ? running : weeks.slice(weeks.length / 2));
+	const isRunning = oneOf(['weeks', 'running'] as const, choice.measure, isAll ? 'running' : 'weeks') === 'running';
+	const values = ({ weeks, running }: (typeof downloads)[number]) =>
+		isRunning ? running : isAll ? weeks : weeks.slice(weeks.length / 2);
+	const left = seen(downloads, hide);
 	return {
 		title: `The most downloaded ${where} ${during}`,
 		line: first
 			? `${nameOf(first.id)} leads with ${formatCount(first.value)} downloads${isAll ? '' : ` ${during}`}`
 			: 'Nothing here has been counted yet',
-		corner: `${isAll ? 'Total downloads' : 'Downloads a week'}, ${through(data.end)}`,
-		unit: isAll
-			? 'Total downloads'
+		corner: `${isRunning ? (isAll ? 'Total downloads' : 'Downloads added up') : 'Downloads a week'}, ${through(data.end)}`,
+		unit: isRunning
+			? isAll
+				? 'Total downloads'
+				: 'Downloads added up since the period began'
 			: isByWeek(range)
 				? 'Downloads a week'
 				: 'Downloads in the seven days up to each date',
@@ -1091,23 +1364,20 @@ const explorer: Maker = async ({ fetch, choice }) => {
 		chart:
 			first &&
 			onPage(
-				isAll
-					? lines(draw(downloads, values, undefined, Infinity), span(values(first).length))
+				isRunning
+					? lines(draw(left, values, undefined, Infinity), span(values(first).length))
 					: lines(
-							draw(downloads, ({ weeks }) => weeks, undefined, Infinity).map((line, i) => ({
-								...line,
-								cut: downloads[i].cut
-							})),
+							draw(left, ({ weeks }) => weeks, undefined, Infinity).map((line, i) => ({ ...line, cut: left[i].cut })),
 							span(first.weeks.length),
-							{ page: { split: halvesOf(range) } }
+							isAll ? {} : { page: { split: halvesOf(range as Period) } }
 						),
-				lines(draw(downloads, values), span(values(first).length))
+				lines(draw(left, values), span(values(first).length))
 			)
 	};
 };
 
 const homePage: Maker = async (asked) => ({
-	...(await explorer({ ...asked, choice: {} })),
+	...(await explorer({ ...asked, choice: {}, hide: new Set() })),
 	title: 'What everyone is downloading for Obsidian'
 });
 
@@ -1177,7 +1447,7 @@ const movers: Maker = async ({ fetch, choice }) => {
 	};
 };
 
-const places: Maker = async ({ fetch }) => {
+const places: Maker = async ({ fetch, hide }) => {
 	const { changes, dataDate } = await loadThisWeek(fetch);
 	const { plugins, streak } = changes.places;
 	const LAST_PLACE = 11;
@@ -1191,13 +1461,15 @@ const places: Maker = async ({ fetch }) => {
 		corner: `Places by weekly downloads, ${through(dataDate)}`,
 		glow: COLORS[0],
 		chart: onPage(
-			pagePlaces(plugins, dataDate),
+			pagePlaces(plugins, dataDate, hide),
 			lines(
 				plugins.map(({ id, name, ranks }, i) => ({
 					id,
 					name: `${i + 1}. ${readable(name)}`,
 					color: colorOf(i),
-					values: ranks.map((rank) => (rank === null ? null : LAST_PLACE - Math.min(rank, LAST_PLACE) + 0.6))
+					values: ranks.map((rank) =>
+						rank === null || hide.has(id) ? null : LAST_PLACE - Math.min(rank, LAST_PLACE) + 0.6
+					)
 				})),
 				{ from: toDate(toDay(dataDate) - 7 * (weeks - 1)), to: dataDate },
 				{
@@ -1213,12 +1485,16 @@ const places: Maker = async ({ fetch }) => {
 	};
 };
 
-const newest: Maker = async ({ fetch }) => {
+const newest: Maker = async ({ fetch, hide }) => {
 	const [{ changes, dataDate }, week] = await Promise.all([
 		loadThisWeek(fetch),
 		readJson<ThisWeek>(fetch, '/observatory/this-week.json')
 	]);
-	const plugins = changes.newest;
+	const kindOf = (date: string) => (date >= week.start ? 'orange' : 'blue');
+	const left = changes.newest.filter(({ date }) => !hide.has(kindOf(date)));
+	// Without any dot there would be no scale
+	const plugins = left.length ? left : changes.newest;
+	const has = (kind: string) => plugins.some(({ date }) => kindOf(date) === kind);
 	const first = plugins.reduce((min, { date }) => (date < min ? date : min), dataDate);
 	const [low, high] = [plugins[plugins.length - 1].downloads, plugins[0].downloads].map((value) =>
 		Math.log10(Math.max(1, value))
@@ -1247,9 +1523,9 @@ const newest: Maker = async ({ fetch }) => {
 					downloads,
 					x: arrivedAt(date),
 					says: `${formatCount(downloads)} downloads this week, arrived on ${shortDate(date)}`,
-					kind: date >= week.start ? 'orange' : 'blue'
+					kind: kindOf(date)
 				})),
-				{ orange: 'Arrived this week', blue: 'Arrived earlier' },
+				{ ...(has('orange') && { orange: 'Arrived this week' }), ...(has('blue') && { blue: 'Arrived earlier' }) },
 				dateTicks(first, dataDate).map(({ date, label }) => [arrivedAt(date), label])
 			),
 			dots(
@@ -1267,8 +1543,8 @@ const newest: Maker = async ({ fetch }) => {
 		)
 	};
 };
-const thisWeekTrends: Maker = async ({ fetch, choice }) =>
-	trendCard((await loadThisWeek(fetch)).trends, 'Obsidian plugins', choice);
+const thisWeekTrends: Maker = async (asked) =>
+	trendCard((await loadThisWeek(asked.fetch)).trends, 'Obsidian plugins', asked);
 
 async function openNew({ fetch }: Asked) {
 	const [page, week] = await Promise.all([loadNew(fetch), readJson<ThisWeek>(fetch, '/observatory/this-week.json')]);
@@ -1289,14 +1565,14 @@ const newPage: Maker = async (asked) => {
 		chart: newcomerLines(plugins, dataDate)
 	};
 };
-function newcomerLines(plugins: Awaited<ReturnType<typeof loadNew>>['plugins'], end: string) {
+function newcomerLines(plugins: Awaited<ReturnType<typeof loadNew>>['plugins'], end: string, hide = new Set<string>()) {
 	const shown = plugins.slice(0, 7);
 	const length = Math.max(2, ...shown.map(({ counts }) => counts.length));
 	const later = `${length - 1} ${length === 2 ? 'day' : 'days'} later`;
 	const leaders = plugins.filter(({ downloads }) => downloads > 0).slice(0, COLORS.length);
-	return onPage(
-		// By days since each one's first count, and not by date
-		lines(
+	// By days since each one's first count, and not by date
+	const page = lines(
+		seen(
 			leaders.map(({ name, id, counts }, i) => ({
 				id,
 				name: readable(name) || id,
@@ -1304,21 +1580,26 @@ function newcomerLines(plugins: Awaited<ReturnType<typeof loadNew>>['plugins'], 
 				values: [...bridgedInside(counts), ...new Array(length - counts.length).fill(null)],
 				width: 3
 			})),
-			{ from: toDate(toDay(end) - length + 1), to: end },
-			{
-				format: formatCount,
-				page: {
-					headroom: 1.08,
-					edges: true,
-					round: true,
-					labels: [
-						[0, 'First count'],
-						[length - 1, later]
-					],
-					heads: (i) => (i ? `${i} ${i === 1 ? 'day' : 'days'} later` : 'First count')
-				}
-			}
+			hide
 		),
+		{ from: toDate(toDay(end) - length + 1), to: end },
+		{
+			format: formatCount,
+			page: {
+				headroom: 1.08,
+				edges: true,
+				round: true,
+				labels: [
+					[0, 'First count'],
+					[length - 1, later]
+				],
+				heads: (i) => (i ? `${i} ${i === 1 ? 'day' : 'days'} later` : 'First count')
+			}
+		}
+	);
+	if (hide.size) return asPicture(page);
+	return onPage(
+		page,
 		lines(
 			shown.map(({ name, id, counts }, i) => ({
 				id,
@@ -1343,7 +1624,7 @@ const newcomers: Maker = async (asked) => {
 			told: `It has ${formatCount(plugins[0].downloads)} downloads so far, shown with the next biggest newcomers`
 		},
 		corner: through(dataDate),
-		chart: newcomerLines(plugins, dataDate)
+		chart: newcomerLines(plugins, dataDate, asked.hide)
 	};
 };
 const spread: Maker = async (asked) => {
@@ -1445,16 +1726,18 @@ const kinds: Maker = async (asked) => {
 };
 const arrivals: Maker = async (asked) => {
 	const { week, dataDate } = await openNew(asked);
-	const shown = week.weeks.slice(-52);
+	const range = oneOf(['half', 'year', 'all'] as const, asked.choice.period, 'year');
+	const shown = week.weeks.slice({ half: -26, year: -52, all: 0 }[range]);
 	const counts = shown.map(({ added }) => added);
+	const over = { half: 'the last six months', year: 'the last year', all: 'the time since we began counting' }[range];
 	const dates = { from: toDate(toDay(dataDate) - 7 * (shown.length - 1)), to: dataDate };
 	return {
 		title: 'New Obsidian plugins, week by week',
-		line: 'Plugins added to Obsidian’s list in each week of the last year',
+		line: `Plugins added to Obsidian’s list in each week of ${over}`,
 		stat: {
 			value: formatCount(counts[counts.length - 1] ?? 0),
 			label: 'this week',
-			told: `${formatCount(counts[counts.length - 1] ?? 0)} plugins arrived this week, shown beside the rest of the last year`
+			told: `${formatCount(counts[counts.length - 1] ?? 0)} plugins arrived this week, shown beside the rest of ${over}`
 		},
 		corner: through(dataDate),
 		unit: 'New plugins a week',
@@ -1520,11 +1803,101 @@ const wavesCard: Maker = async (asked) => {
 
 /* Overviews */
 
-const skyPage: Maker = async ({ fetch }) => {
-	const [{ heights, count, reviewed, top, years, dataDate }, { names, ids }] = await Promise.all([
+/** What someone changed on the picture of all plugins, as in PluginSky.svelte */
+async function skyState(
+	{ fetch, choice }: Asked,
+	{ heights, count, reviewed, top, years, dataDate }: Awaited<ReturnType<typeof loadSky>>,
+	{ names, ids, weeks, arrived }: SkyPlugins
+): Promise<Pick<Draft, 'title' | 'line' | 'corner' | 'chart'> | null> {
+	const laid = pickFrom(['category', 'updated', 'stars', 'versions'] as const, choice.view) ?? 'arrival';
+	const weekly = choice.measure === 'week';
+	const asked = choice.at ? askedView(laid, choice.at, arrived) : null;
+	if (laid === 'arrival' && !weekly && !asked) return null;
+	const more = await readJson<SkyMore>(fetch, `${PAGE_DATA_PATH}/sky-more.json`);
+	const highest = weekly ? Math.max(10, ...weeks.map((week) => week ?? 0)) : top;
+	const all = weekly ? weeks.map((week) => (week === null ? -1 : skyHeight(week, highest, 1))) : unpackHeights(heights);
+	const x = across(laid, count, more);
+	const group = laid === 'category' ? more.categories.findIndex(({ id }) => id === choice.at) : -1;
+	const view = asked ?? FULL;
+	const closer = group >= 0 || !isFull(view);
+
+	const levels =
+		laid === 'arrival'
+			? arrivalLevels({ count, reviewed, reviewDate: AUTOMATIC_REVIEW_DATE, years, arrived })
+			: laid === 'category'
+				? []
+				: [FULL, view].map((view) => valueSpans(laid, more, view));
+	const part = levels
+		.flatMap((spans) => spans.filter(({ plain }) => !plain))
+		.find((span) => partIn([span], view, laid === 'arrival' ? 1e-6 : 0.003) === 0);
+	// The page draws a little more than the part itself, at every side
+	const [aside, above] = [0.0175 * (view.x1 - view.x0), 0.046 * (view.y1 - view.y0)];
+	const inside = all
+		.map((_, at) => at)
+		.filter((at) =>
+			group >= 0
+				? more.category[at] === group
+				: part
+					? x[at] >= part.x0 && x[at] < part.x1
+					: !closer ||
+						(all[at] >= 0 &&
+							x[at] >= view.x0 - aside &&
+							x[at] <= view.x1 + aside &&
+							all[at] >= view.y0 - above &&
+							all[at] <= view.y1 + above)
+		)
+		.sort((a, b) => all[a] - all[b]);
+	const what =
+		group >= 0
+			? `have ${more.categories[group].name} as their main category`
+			: (part?.what ??
+				(laid === 'arrival' && inside.length
+					? arrivedBetween(arrived[Math.min(...inside)], arrived[Math.max(...inside)])
+					: 'in this part of the sky'));
+	const nameOf = (at: number) => readable(names[at] ?? '') || ids[at];
+	const best = inside.slice(-3).reverse().map(nameOf);
+	const lines: Record<Arrangement, string> = {
+		arrival: `Newer plugins are further right, and ones with more downloads${weekly ? ' this week' : ''} higher`,
+		category: 'Each plugin is in the cluster of its main category, with the most downloaded in the middle',
+		updated: 'Further right means a more recent version, and higher means more downloads',
+		stars: 'Further right means more stars, and higher means more downloads',
+		versions: 'Further right means more versions released on GitHub, and higher means more downloads'
+	};
+	return {
+		title: closer
+			? `${formatCount(inside.length)} ${inside.length === 1 ? 'plugin' : 'plugins'} ${inside.length === 1 ? what.replace(/^have /, 'has ') : what}`
+			: laid === 'arrival'
+				? `Every Obsidian plugin, by its downloads this week`
+				: finding(laid, inside, more, { nameOf, weekly }),
+		line:
+			closer && best.length
+				? `Most downloaded here${weekly ? ' this week' : ''}: ${best.length > 1 ? `${best.slice(0, -1).join(', ')} and ${best.at(-1)}` : best[0]}`
+				: lines[laid],
+		corner: through(dataDate),
+		chart: asPicture(
+			pageSky({
+				heights: all,
+				count,
+				reviewed,
+				top: highest,
+				years,
+				names,
+				ids,
+				state: { laid, more, arrived, view, cluster: group >= 0 ? choice.at : undefined, weekly }
+			})
+		)
+	};
+}
+const skyPage: Maker = async (asked) => {
+	const { fetch } = asked;
+	const [sky, plugins] = await Promise.all([
 		loadSky(fetch),
 		readJson<SkyPlugins>(fetch, `${PAGE_DATA_PATH}/sky-plugins.json`)
 	]);
+	const changed = await skyState(asked, sky, plugins);
+	if (changed) return { ...changed, stars: 0, glow: '#34d399' };
+	const { heights, count, reviewed, top, years, dataDate } = sky;
+	const { names, ids } = plugins;
 	const all = unpackHeights(heights);
 	// The most downloaded of both colors take turns, as on the page
 	const ranked = all.map((_, at) => ({ at, name: names[at] ?? '' })).sort((a, b) => all[b.at] - all[a.at]);
@@ -1599,7 +1972,7 @@ const bridgedInside = (values: Values): Values => {
 	const [first, last] = [values.findIndex((value) => value !== null), values.findLastIndex((value) => value !== null)];
 	return values.map((_, i) => (i < first || i > last ? null : known[i]));
 };
-const categoryGrowth: Maker = async ({ fetch, choice }) => {
+const categoryGrowth: Maker = async ({ fetch, choice, hide }) => {
 	const { growth } = await loadCategories<CategoriesPageData>(fetch);
 	const { end, categories } = growth;
 	const view = oneOf(GROWTH_VIEWS, choice.view, 'share');
@@ -1619,7 +1992,9 @@ const categoryGrowth: Maker = async ({ fetch, choice }) => {
 	const averaged = steps.size === 1 ? 'by week' : `averaged over ${steps.size} weeks`;
 	const valuesOf = (id: string) =>
 		view === 'rank' ? places[id].map((place) => (place === null ? null : lowest + 1 - place)) : steps.values[id];
-	const quiet = { name: `${rest.length} others`, lines: rest.map(({ id }) => bridgedInside(valuesOf(id))) };
+	const quiet = hide.has('others')
+		? undefined
+		: { name: `${rest.length} others`, lines: rest.map(({ id }) => bridgedInside(valuesOf(id))) };
 	return {
 		title: `${categories.find(({ id }) => id === gained.id)!.name} went from ${shareText(gained.from)} to ${shareText(gained.to)} of plugin downloads ${GROWTH_DURING[range]}`,
 		line: {
@@ -1637,24 +2012,27 @@ const categoryGrowth: Maker = async ({ fetch, choice }) => {
 		chart:
 			view === 'share'
 				? bandChart(
-						[
-							...shown.map(({ id, name }) => ({ id, name, color: color(id), weeks: steps.values[id] })),
-							{
-								id: 'others',
-								name: `${rest.length} others`,
-								color: '#5b6072',
-								weeks: steps.dates.map((_, i) =>
-									steps.values[shown[0].id][i] === null
-										? null
-										: rest.reduce((sum, { id }) => sum + (steps.values[id][i] ?? 0), 0)
-								)
-							}
-						],
+						seen(
+							[
+								...shown.map(({ id, name }) => ({ id, name, color: color(id), weeks: steps.values[id] })),
+								{
+									id: 'others',
+									name: `${rest.length} others`,
+									color: '#5b6072',
+									weeks: steps.dates.map((_, i) =>
+										steps.values[shown[0].id][i] === null
+											? null
+											: rest.reduce((sum, { id }) => sum + (steps.values[id][i] ?? 0), 0)
+									)
+								}
+							],
+							hide
+						),
 						span,
 						true
 					)
 				: lines(
-						shown.map(({ id, name }) => ({
+						seen(shown, hide).map(({ id, name }) => ({
 							id,
 							name,
 							color: color(id),
@@ -1696,16 +2074,19 @@ const makersPage: Maker = async ({ fetch, choice }) => {
 	};
 };
 
-const makerPage: Maker = async ({ fetch, ids: [login] }) => {
+const makerPage: Maker = async ({ fetch, ids: [login], choice, hide }) => {
 	const maker = await loadMaker(fetch, login);
 	const { name, plugins, total, rank, dataDate } = maker;
 	const shown = plugins.slice(0, 4).filter(({ weekly }) => weekly.length > 1);
 	// The period that MakerTimeline.svelte opens with
 	const longest = Math.max(26, ...plugins.map(({ weekly }) => weekly.length));
 	const young = plugins.filter(({ weekly }) => weekly.length <= 52).length;
-	const weeks = 2 * young > plugins.length ? Math.min(52, longest) : longest;
+	const usual = 2 * young > plugins.length ? Math.min(52, longest) : longest;
+	const asked = pickFrom(['quarter', 'half', 'year', 'all'] as const, choice.period);
+	const weeks = !asked ? usual : asked === 'all' ? longest : Math.min(RANGE_DAYS[asked] / 7, longest);
 	const timeline = plugins.slice(0, 6).map((plugin) => ({
 		...plugin,
+		releases: hide.has('versions') ? [] : plugin.releases,
 		name: readable(plugin.name) || plugin.id,
 		note: plugin.total === null ? '' : `${formatCount(plugin.total)} in total`
 	}));
@@ -1734,7 +2115,7 @@ const makerPage: Maker = async ({ fetch, ids: [login] }) => {
 						shown.map(({ name, id, weekly, total }, i) => ({
 							id,
 							name: readable(name) || id,
-							values: weekly.slice(-104),
+							values: weekly.slice(asked ? -weeks : -104),
 							note: total === null ? '' : `${formatCompact(total)} in all`,
 							color: colorOf(i)
 						}))
@@ -1796,7 +2177,7 @@ const departedPage: Maker = async ({ fetch }) => {
 
 const boomCard =
 	(chart?: 'projects' | 'ai' | 'queue' | 'kit'): Maker =>
-	async ({ fetch }) => {
+	async ({ fetch, choice, hide }) => {
 		const boom = await loadBoom(fetch);
 		const { months } = boom;
 		const dates = {
@@ -1863,21 +2244,22 @@ const boomCard =
 				chart: onPage(
 					lines(
 						[
-							{ name: "Added to Obsidian's list", color: COLORS[1], values: boom.listed, width: 2.5 },
-							{ name: 'New projects on GitHub', color: COLORS[0], values: obsidian.values, width: 2.5 }
-						],
+							{ id: 'listed', name: "Added to Obsidian's list", color: COLORS[1], values: boom.listed, width: 2.5 },
+							{ id: 'obsidian', name: 'New projects on GitHub', color: COLORS[0], values: obsidian.values, width: 2.5 }
+						].filter(({ id }) => !hide.has(id)),
 						dates,
 						{ page: { marked: months.indexOf(AUTOMATIC_REVIEW_DATE.slice(0, 7)) / Math.max(1, months.length - 1) } }
 					),
 					lines(
 						[
-							{ name: "Obsidian's list", color: COLORS[1], values: boom.listed },
+							{ id: 'listed', name: "Obsidian's list", color: COLORS[1], values: boom.listed },
 							{
+								id: 'obsidian',
 								name: 'GitHub projects',
 								color: COLORS[0],
 								values: obsidian.values
 							}
-						],
+						].filter(({ id }) => !hide.has(id)),
 						dates
 					)
 				)
@@ -1891,28 +2273,34 @@ const boomCard =
 			const average = base.reduce((sum, value) => sum + value, 0) / Math.max(1, base.length);
 			return values.map((value) => (value === null || !average ? null : value / average));
 		};
+		const plain = choice.measure === 'projects';
 		const drawn = (told: boolean) =>
 			lines(
-				boom.projects.map(({ id, name, values }, i) => {
-					const growth = yearlyGrowth(values);
-					return {
-						id,
-						name,
-						color: colorOf(i),
-						values: relative(values),
-						main: id === 'obsidian',
-						width: id === 'obsidian' ? 4 : 2.5,
-						...(told && { note: growth ? `, ${times(growth)} as many` : ', no fair comparison' })
-					};
-				}),
+				seen(
+					boom.projects.map(({ id, name, values }, i) => {
+						const growth = yearlyGrowth(values);
+						return {
+							id,
+							name,
+							color: colorOf(i),
+							values: plain ? values : relative(values),
+							main: id === 'obsidian',
+							width: id === 'obsidian' ? 4 : 2.5,
+							...(told && { note: growth ? `, ${times(growth)} as many` : ', no fair comparison' })
+						};
+					}),
+					hide
+				),
 				dates,
-				{ format: (value) => `${value}×`, say: (value) => `${value.toFixed(1)}×` }
+				plain ? {} : { format: (value) => `${value}×`, say: (value) => `${value.toFixed(1)}×` }
 			);
 		return {
 			title: boomHeadline(yearlyGrowth(obsidian.values)),
-			line: 'New GitHub projects a month, as a multiple of a year earlier',
+			line: plain
+				? 'New public GitHub projects a month for each tool'
+				: 'New GitHub projects a month, as a multiple of a year earlier',
 			corner,
-			unit: `New projects a month, where ${firstMonths} is 1×`,
+			unit: plain ? 'New public GitHub projects a month' : `New projects a month, where ${firstMonths} is 1×`,
 			glow: COLORS[0],
 			chart: onPage(drawn(true), drawn(false))
 		};
@@ -2325,7 +2713,7 @@ const PAGES: Array<[page: RegExp, own: Maker, charts?: Record<string, Maker>]> =
 		leadersPage,
 		{
 			trends: leadersPage,
-			replay: async ({ fetch }) => replayCard((await loadLeaders(fetch)).replay, 'Obsidian plugins')
+			replay: async (asked) => replayAs(asked, 'all', (await loadLeaders(asked.fetch)).replay, 'Obsidian plugins')
 		}
 	],
 	[/^\/plugins$/, skyPage, { sky: skyPage }],
@@ -2382,7 +2770,7 @@ const PAGES: Array<[page: RegExp, own: Maker, charts?: Record<string, Maker>]> =
 			apart: categoryApart,
 			replay: async (asked) => {
 				const { category, replay } = await openCategory(asked);
-				return replayCard(replay, `${category.name} plugins`);
+				return replayAs(asked, category.id, replay, `${category.name} plugins`);
 			}
 		}
 	],
@@ -2405,6 +2793,7 @@ export async function cardFor(
 		fetch,
 		ids: make === wordPage ? [page] : ids,
 		choice,
+		hide: readHidden(choice),
 		dates
 	});
 	return { seed: page, alt: `${draft.title}. ${draft.line}.`, ...draft };

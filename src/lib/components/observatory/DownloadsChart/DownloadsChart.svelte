@@ -23,7 +23,7 @@
 	import RangePicker from '$lib/downloads/RangePicker.svelte';
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
 	import { readWeekLink } from '$lib/downloads/week-link';
-	import { askedOf, pickFrom } from '$lib/share';
+	import { askedOf, listHidden, pickFrom, readHidden } from '$lib/share';
 	import { versionUrl } from '$lib/versions';
 	import type { PluginPageData } from '$lib/page-data';
 
@@ -185,7 +185,10 @@
 		});
 
 	onMount(() => {
-		range = pickFrom(ranges, askedOf('downloads')?.period) ?? range;
+		const asked = askedOf('downloads');
+		range = pickFrom(ranges, asked?.period) ?? range;
+		if (runningTotal) measure = pickFrom(['downloads', 'total'], asked?.measure) ?? measure;
+		hidden = readHidden(asked);
 	});
 
 	afterNavigate(({ to }) => {
@@ -225,7 +228,11 @@
 			>
 			<span class="text-lg font-medium sm:text-xl">{headline}</span>
 		</h2>
-		{#if enough}<ShareButton chart="downloads" choice={{ period: shownRange }} />{/if}
+		{#if enough}<ShareButton chart="downloads" choice={{
+					measure: showTotal ? measure : undefined,
+					period: showTotal ? undefined : shownRange,
+					hide: listHidden(hidden)
+				}} />{/if}
 	</div>
 
 	{#if bars.length && !enough}

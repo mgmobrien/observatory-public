@@ -29,7 +29,7 @@
 	/** The line pointed at */
 	let pointed: string | null = null;
 	/** The lines that the reader switched off in the key */
-	let hidden = new Set<string>();
+	export let hidden = new Set<string>();
 
 	const monthName = (month: string) => formatDate(`${month}-01`, { month: 'long', year: 'numeric' });
 

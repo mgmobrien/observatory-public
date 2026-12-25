@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
+	import type { ShareChoice } from '$lib/share';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { keptNote } from '$lib/downloads/notes';
@@ -72,6 +73,7 @@
 	}
 
 	export let data: PageData;
+	let versionsChoice: ShareChoice = {};
 	// Reactive, because this page stays mounted when a link leads to another plugin
 	$: ({ chart, versions, versionLine, releases, opening, writeUp, who, media, next, awards, leaders, dataDate, metadata, maintenance, departure } = data);
 	$: showVersions = drawsVersions(versionLine);
@@ -205,7 +207,7 @@
 						<h2 class="text-xl font-semibold">
 							{showVersions ? `How ${metadata.name} grew, version by version` : 'What has been changing'}
 						</h2>
-						{#if chart && showVersions}<ShareButton chart="versions" />{/if}
+						{#if chart && showVersions}<ShareButton chart="versions" choice={versionsChoice} />{/if}
 					</div>
 					{#if releases?.headline}<p class="mt-2 max-w-3xl">{releases.headline}</p>{/if}
 					{#if chart && versionLine && showVersions}
@@ -216,6 +218,7 @@
 								steps={chart.series.steps}
 								keptNote={keptNote(metadata.name, chart.series)}
 								{notesUrl}
+								bind:choice={versionsChoice}
 							/>
 						{/key}
 					{/if}

@@ -7,7 +7,7 @@ A link preview explains what is on the page and makes people want to click. Char
 - **Pictures** are drawn on request at `/og/<page>.png`, such as `/og/plugins/dataview.png` (`/og/home.png` for the homepage). `src/lib/cards/pages.ts` decides what each page shows, `charts.ts` draws the charts and `draw.ts` the words and the sky. The older `/og.png`, `/og/plugin/<id>.png` and `/og/category/<id>.png` keep working.
 - **Tags** come from `PageMeta.svelte` alone. Every page uses it once, and nothing else may write an `og:` tag, because most apps take the first picture they find. A test checks this.
 - **A chart has an address of its own**, such as `/plugins/dataview/chart/compare?view=rank&period=year`. The part after `#` never reaches a server, so it can't change a preview. `src/lib/share.ts` lists the charts, `src/lib/server/chart-link.ts` serves the page with the chart's own tags, and `ShareButton.svelte` scrolls to the chart. Search engines are told that it is the same page.
-- **A link keeps what the reader picked**: the period, the view, the category, and the plugins on a comparison.
+- **The page's address follows what the reader changes on a chart**: the period, the view, the category, the plugins on a comparison, what is switched off in the key, and the place they zoomed to. Copying it from the browser is enough to share exactly that. It becomes the chart's own address with the change in it, and the page's address again once the chart is back to how the page opens. The link picture, "Share or embed" and the embed all start from it. `CHOICES` in `src/lib/share.ts` lists what an address can say. Search words stay after `#`, where no server sees them.
 - **The fonts are in the code** (`src/lib/cards/fonts/`), because the server has none. Without them every word is missing. `scripts/cards/make-fonts.py` makes them.
 - **Nothing from the networks is loaded.** The buttons for X, Bluesky and others are plain links, and the share menu sends nothing to anyone.
 
@@ -23,7 +23,9 @@ A link preview explains what is on the page and makes people want to click. Char
 
 1. Name it for its page in `src/lib/share.ts`.
 2. Give it a picture in `PAGES` in `src/lib/cards/pages.ts`.
-3. Put `<ShareButton chart="name" />` beside its heading, inside its `<section>` or an element with `data-chart`. Pass `choice` when the reader can pick a period or view, and read it back with `askedOf`.
+3. Put `<ShareButton chart="name" />` beside its heading, inside its `<section>` or an element with `data-chart`. Pass everything that the reader can change as `choice`, with nothing for what is usual, and read it back with `askedOf`. The button writes it to the address.
+4. Draw every choice in `src/lib/cards/pages.ts` too: `asked.choice` holds them, and `asked.hide` what was switched off. A changed chart in a link picture is the page's own drawing, enlarged by `asPicture`.
+5. Add the chart to `tests/chart-state.spec.ts`, which changes it, opens the address again and compares.
 
 `tests/share.spec.ts` then checks its link, picture and scrolling by itself, if its page is in the test's list.
 

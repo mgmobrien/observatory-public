@@ -3,7 +3,7 @@
 	// shown, unless `picked` lists some.
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import { onMount } from 'svelte';
-	import { askedOf, pickFrom } from '$lib/share';
+	import { askedOf, listHidden, pickFrom, readHidden } from '$lib/share';
 	import {
 		RANGES,
 		RANGE_DAYS,
@@ -55,7 +55,10 @@
 	};
 
 	onMount(() => {
-		range = pickFrom(RANGES, askedOf('trends')?.period) ?? range;
+		const asked = askedOf('trends');
+		range = pickFrom(RANGES, asked?.period) ?? range;
+		measure = pickFrom(['downloads', 'running', 'share'], asked?.measure) ?? measure;
+		hidden = readHidden(asked);
 	});
 
 	let measure: 'downloads' | 'running' | 'share' = 'downloads';
@@ -189,7 +192,15 @@
 			class={level === 1 ? 'text-balance text-3xl font-semibold tracking-tight sm:text-4xl' : 'text-2xl font-semibold tracking-tight'}
 			>{title}</svelte:element
 		>
-		<ShareButton chart="trends" choice={{ period: range }} />
+		<ShareButton
+			chart="trends"
+			choice={{
+				measure: measure === 'downloads' ? undefined : measure,
+				period: range,
+				with: picked?.map(({ id }) => id).join(','),
+				hide: listHidden(hidden)
+			}}
+		/>
 	</div>
 	<p class="mt-1 text-muted-foreground">
 		{#if picked}

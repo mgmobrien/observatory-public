@@ -19,13 +19,14 @@
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
 	import { toDate, toDay } from '$lib/downloads/series';
 	import { SPANS, type Bands, type Span, type SubcategoryPlugin } from '$lib/subcategory-page';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
+	import { askedOf, listHidden, pickFrom, readHidden, type ShareChoice } from '$lib/share';
 
 	export let bands: Bands;
 	export let plugins: SubcategoryPlugin[];
 	export let dataDate: string;
 
-	const OTHERS = '';
+	const OTHERS = 'others';
 	const GRAY = {
 		area: 'fill-zinc-300 dark:fill-zinc-700',
 		fill: 'bg-zinc-300 dark:bg-zinc-700',
@@ -47,7 +48,21 @@
 	const STEADY_WEEK = 300;
 	let measure: 'share' | 'downloads' =
 		Math.min(...bands.all.slice(-Number(picked))) >= STEADY_WEEK ? 'share' : 'downloads';
+	const opening = { picked, measure };
 	let hidden = new Set<string>();
+	/** What a link to this chart carries */
+	export let choice: ShareChoice = {};
+	$: choice = {
+		measure: measure === opening.measure ? undefined : measure,
+		period: picked === opening.picked ? undefined : picked,
+		hide: listHidden(hidden)
+	};
+	onMount(() => {
+		const asked = askedOf('bands');
+		picked = pickFrom(spans.map(String), asked?.period) ?? picked;
+		measure = pickFrom(['share', 'downloads'], asked?.measure) ?? measure;
+		hidden = readHidden(asked);
+	});
 	let chosen: string | null = null;
 	let index: number | null = null;
 	let node: HTMLElement;

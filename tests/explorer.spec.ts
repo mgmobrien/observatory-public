@@ -137,7 +137,7 @@ test('Picking a category, a view and a period changes the chart in place, and th
 	await explorer.getByRole('link', { name: /^Backup & Sync/ }).click();
 	await expect(title).toHaveText('Fastest growing plugins in Backup & Sync');
 	await explorer.getByRole('button', { name: 'Month', exact: true }).click();
-	await expect(page).toHaveURL(/\/#view=growing&period=month&category=backup-sync$/);
+	await expect(page).toHaveURL('/chart/explorer?view=growing&period=month&category=backup-sync');
 	expect(fetched).toEqual(['backup-sync']);
 	await page.reload({ waitUntil: 'networkidle' });
 	await expect(title).toHaveText('Fastest growing plugins in Backup & Sync');
@@ -171,7 +171,7 @@ test('Every view has all time, and the address and the share link keep it', asyn
 	const explorer = page.locator('section[aria-labelledby=explorer-title]');
 	await explorer.getByRole('button', { name: 'All time' }).click();
 	await explorer.getByRole('button', { name: 'Fastest growing' }).click();
-	await expect(page).toHaveURL(/#view=growing&period=all&category=all$/);
+	await expect(page).toHaveURL('/chart/explorer?view=growing&period=all&category=all');
 	await expect(explorer).toContainText('in a typical week of its first three months');
 	await expect(explorer.locator('[role=img] path')).toHaveCount(7);
 	await explorer.getByRole('button', { name: 'New plugins' }).click();

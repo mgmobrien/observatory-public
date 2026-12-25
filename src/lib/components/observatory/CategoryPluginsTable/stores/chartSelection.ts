@@ -1,5 +1,5 @@
 import { get, writable } from 'svelte/store';
-import { MAX_LINES, LINE_COLORS, leaderColors } from '$lib/downloads/colors';
+import { MAX_LINES, LINE_COLORS, leaderColors, pickedColors as colorsOf } from '$lib/downloads/colors';
 import { buildSeries, type Range } from '$lib/downloads/series';
 import type { TrendPlugin, Trends } from '$lib/downloads/trends';
 
@@ -48,7 +48,8 @@ export function createChartSelection(categoryId: string, trends: Trends) {
 			}
 			const colors = get(picked) ? get(pickedColors) : ofLeaders;
 			const taken = new Set(shown.map(({ id }) => colors.get(id)));
-			const free = LINE_COLORS.findIndex((_, i) => !taken.has(i));
+			const own = ofLeaders.get(plugin.id);
+			const free = own !== undefined && !taken.has(own) ? own : LINE_COLORS.findIndex((_, i) => !taken.has(i));
 			pickedColors.set(new Map([...colors, [plugin.id, free]]));
 			picked.set([...shown, added]);
 		} catch (err) {
@@ -57,5 +58,19 @@ export function createChartSelection(categoryId: string, trends: Trends) {
 		}
 	}
 
-	return { range, picked, ofLeaders, pickedColors, message, toggle };
+	/** Shows the plugins that a link names. `nameOf` can be asked only for those that never led. */
+	async function restore(ids: string[], nameOf: (id: string) => Promise<string | undefined>) {
+		const found = await Promise.all(
+			ids.slice(0, MAX_LINES).map(async (id) => {
+				const name = known.get(id)?.name ?? (await nameOf(id));
+				return name ? load({ id, name }).catch(() => null) : null;
+			})
+		);
+		const plugins = found.filter((plugin) => plugin !== null);
+		if (!plugins.length) return;
+		pickedColors.set(colorsOf(plugins.map(({ id }) => id), ofLeaders));
+		picked.set(plugins);
+	}
+
+	return { range, restore, picked, ofLeaders, pickedColors, message, toggle };
 }

@@ -10,6 +10,7 @@
 	/** First and last of the seven days */
 	export let start: string;
 	export let end: string;
+	export let hidden = new Set<string>();
 
 	const colors = { orange: 'Arrived this week', blue: 'Arrived earlier' };
 
@@ -26,7 +27,7 @@
 	}));
 </script>
 
-<PluginScatter label="New plugins by downloads this week" {dots} {colors}>
+<PluginScatter label="New plugins by downloads this week" {dots} {colors} bind:hidden>
 	<div slot="axis" class="relative h-4">
 		{#each dateTicks(from, end) as { date, label } (date)}
 			<span

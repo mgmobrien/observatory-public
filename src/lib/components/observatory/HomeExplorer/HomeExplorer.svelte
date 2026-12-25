@@ -32,7 +32,7 @@
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
 	import { AUTOMATED_REQUESTS, RANGE_DAYS, RANGE_LENGTHS, isByWeek, toDate, toDay } from '$lib/downloads/series';
 	import { PAGE_DATA_PATH } from '$lib/page-data';
-	import { askedOf, pickFrom, readChoice } from '$lib/share';
+	import { askedOf, listHidden, pickFrom, readChoice, readHidden } from '$lib/share';
 
 	export let opening: ExplorerData;
 	export let categories: ExplorerCategory[];
@@ -89,7 +89,9 @@
 		return file;
 	}
 
-	async function choose(change: Partial<Choice>, remember = true) {
+	const usualMeasure = (range: ExplorerRange) => (range === 'all' ? ('running' as const) : ('weeks' as const));
+
+	async function choose(change: Partial<Choice>) {
 		const next = { ...wanted, ...change };
 		wanted = next;
 		pickedRange = next.range;
@@ -108,24 +110,26 @@
 			}
 			return;
 		}
-		if (next.range !== shown.range) measure = next.range === 'all' ? 'running' : 'weeks';
+		if (next.range !== shown.range) measure = usualMeasure(next.range);
 		shown = next;
 		hidden = new Set();
 		focused = null;
-		if (remember) {
-			replaceState(`#view=${next.view}&period=${next.range}&category=${next.category}`, {});
-		}
 	}
 
-	onMount(() => {
-		// The choice someone made here, or else the one in the link they opened
-		const asked = location.hash ? readChoice(new URLSearchParams(location.hash.slice(1))) : askedOf('explorer');
+	onMount(async () => {
+		// Links from before December 26, 2026 have the choice after the #
+		const asked = askedOf('explorer') ?? readChoice(new URLSearchParams(location.hash.slice(1)));
 		const view = pickFrom(VIEWS, asked?.view);
 		const range = pickFrom(EXPLORER_RANGES, asked?.period);
 		const category = categories.find(({ id }) => id === asked?.category)?.id;
 		if (view || range || category) {
-			choose({ view: view ?? shown.view, range: range ?? shown.range, category: category ?? shown.category }, false);
+			const wish = { view: view ?? shown.view, range: range ?? shown.range, category: category ?? shown.category };
+			await choose(wish);
+			// It didn't load, or someone has picked something else since
+			if (shown.view !== wish.view || shown.range !== wish.range || shown.category !== wish.category) return;
 		}
+		measure = pickFrom(['weeks', 'running'], asked.measure) ?? measure;
+		hidden = readHidden(asked);
 	});
 
 	/** A click picks the category here. In a new tab, or without scripts, the link opens its page. */
@@ -404,7 +408,13 @@
 			<a class="text-link text-sm font-medium" href={isAll ? '/plugins' : `/categories/${category.id}`}
 				>{isAll ? 'Browse all' : `Open ${category.name},`} {formatCount(category.pluginCount)} plugins</a
 			>
-			<ShareButton chart="explorer" choice={{ view, period: range, category: category.id }} />
+			<ShareButton chart="explorer" choice={{
+					view,
+					measure: view === 'downloads' && measure !== usualMeasure(range) ? measure : undefined,
+					period: range,
+					category: category.id,
+					hide: listHidden(hidden)
+				}} />
 		</div>
 		<p class="mt-1 max-w-3xl text-pretty text-muted-foreground" aria-live="polite">
 			{#if failed}That didn't load, so this is still what you saw before. Please try again.{:else}{finding}{/if}

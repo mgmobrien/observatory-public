@@ -4,6 +4,8 @@
 	import { dateTicks, formatCount, shortDate, valueTicks } from '$lib/downloads/axis';
 	import RangePicker from '$lib/downloads/RangePicker.svelte';
 	import { RANGE_DAYS, toDate, toDay, type Range } from '$lib/downloads/series';
+	import { onMount } from 'svelte';
+	import { askedOf, pickFrom, type ShareChoice } from '$lib/share';
 	import type { ThisWeek } from '$lib/this-week';
 
 	export let week: Pick<ThisWeek, 'weeks' | 'end'>;
@@ -16,6 +18,10 @@
 		(value) => value !== 'all' || week.weeks.length > 104
 	);
 	let range: Range = 'year';
+	/** What a link to this chart carries */
+	export let choice: ShareChoice = {};
+	$: choice = { period: range === 'year' ? undefined : range };
+	onMount(() => (range = pickFrom(ranges, askedOf('weeks')?.period) ?? range));
 	$: shown = range === 'half' ? RANGE_DAYS.half / 7 : range === 'year' ? RANGE_DAYS.year / 7 : week.weeks.length;
 	$: values = week.weeks.slice(-shown).map(({ added }) => added);
 	$: max = Math.max(1, ...values.map((value) => value ?? 0)) * 1.05;

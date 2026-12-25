@@ -18,7 +18,7 @@
 
 	let active: string | null = null;
 	/** The plugins that the reader switched off beside the chart */
-	let hidden = new Set<string>();
+	export let hidden = new Set<string>();
 	/** The week pointed at, on the active line */
 	let activeWeek: number | null = null;
 
