@@ -685,16 +685,16 @@ async function main() {
 			return [{ ...plugin, description, points: decodeDownloads(dates, historyOf(id)) }];
 		});
 		const series = listed.map(({ series }) => series);
-		const data = buildExplorer(id, listed, trendsOf(plugins).all, dates.at(-1)!);
+		const data = buildExplorer(id, listed, trendsOf(plugins).all, dates.at(-1)!, dates[0]);
 		write(`explorer/${id}`, data);
 		const periods = Object.fromEntries(
 			EXPLORER_RANGES.map((range) => {
 				if (range === 'all') {
 					const downloads = series.reduce((sum, { total }) => sum + total, 0);
-					return [range, { downloads, change: null, added: 0 }];
+					return [range, { downloads, change: null, added: data.periods.all.new.count }];
 				}
 				const { value, change } = addUpPeriod(series, range);
-				return [range, { downloads: value, change, added: data.periods[range].new!.count }];
+				return [range, { downloads: value, change, added: data.periods[range].new.count }];
 			})
 		) as ExplorerCategory['periods'];
 		return { data, category: { id, name, pluginCount: plugins.length, periods } };

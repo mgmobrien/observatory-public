@@ -5,7 +5,7 @@
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import { onMount } from 'svelte';
 	import { replaceState } from '$app/navigation';
-	import { dateTicks, formatCount, formatRounded, formatDate, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
+	import { dateTicks, formatCompact, formatCount, formatRounded, formatDate, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
 	import { changeOf, compareText, percentText } from '$lib/downloads/change';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import ChartKey from '$lib/downloads/ChartKey.svelte';
@@ -15,8 +15,13 @@
 		ALL,
 		EXPLORER_RANGES,
 		HOME_RANGE,
+		START_DAYS,
+		START_TICKS,
+		startDay,
 		VIEWS,
 		explorerDays,
+		growthDays,
+		offScale,
 		type ExplorerCategory,
 		type ExplorerData,
 		type ExplorerRange,
@@ -86,8 +91,6 @@
 
 	async function choose(change: Partial<Choice>, remember = true) {
 		const next = { ...wanted, ...change };
-		// Nothing can grow or be new since the beginning
-		if (next.view !== 'downloads' && next.range === 'all') next.range = 'year';
 		wanted = next;
 		pickedRange = next.range;
 		failed = false;
@@ -139,6 +142,8 @@
 	$: period = data.periods[range]!;
 	$: length = range === 'all' ? '' : RANGE_LENGTHS[range];
 	$: during = range === 'all' ? '' : `in the last ${length}`;
+	/** Over all time, the new plugins are compared by how they started, each from its own first day */
+	$: isStarts = view === 'new' && range === 'all';
 	$: running = view === 'new' || (view === 'downloads' && measure === 'running');
 	$: showBefore = view === 'downloads' && !running && range !== 'all';
 
@@ -164,48 +169,63 @@
 				running ? draw(line.id, line.color, line.running) : draw(line.id, line.color, line.weeks, line.cut)
 			);
 		}
-		if (view === 'new') return added!.lines.map((line) => draw(line.id, line.color, line.running));
-		return growing!.lines.map((line) => draw(line.id, line.color, line.weeks));
+		if (view === 'new') return added.lines.map((line) => draw(line.id, line.color, line.running));
+		return growing.lines.map((line) => draw(line.id, line.color, line.weeks));
 	}
 	$: together = {
 		id: TOGETHER,
 		name: isAll ? 'All plugins together' : 'The whole category',
 		stroke: 'stroke-zinc-500 dark:stroke-zinc-400',
 		fill: 'bg-zinc-500 dark:bg-zinc-400',
-		values: period.growing?.together ?? [],
+		values: period.growing.together ?? [],
 		cut: []
 	} satisfies Drawn;
-	$: all = view === 'growing' && lines.length ? [...lines, together] : lines;
+	$: all = view === 'growing' && lines.length && together.values.length ? [...lines, together] : lines;
 	$: drawn = all.filter(({ id }) => !hidden.has(id));
 
 	$: count = Math.max(1, ...lines.map(({ values }) => values.length));
-	$: days = explorerDays(range, data.end, count);
+	$: days = (view === 'growing' ? growthDays : explorerDays)(range, data.end, count);
 	$: smallest = view === 'growing' ? 0.5 : 1;
+	/** The line that leaves the chart at the top, so that the others can be read */
+	$: beyond = view === 'new' ? offScale(drawn) : null;
 	$: max =
+		beyond?.top ??
 		Math.max(
 			view === 'growing' ? 1.5 : 1,
 			...drawn.flatMap(({ values, cut }) => values.map((value, i) => (cut.includes(i) ? 0 : (value ?? 0))))
 		) * 1.05;
-	$: dates = dateTicks(days[0], data.end).map((tick) => ({
-		...tick,
-		position:
-			((toDay(tick.date) - toDay(days[0])) / Math.max(1, toDay(data.end) - toDay(days[0]))) * (count - 1) + 0.5
-	}));
+	$: dates = isStarts
+		? START_TICKS.map((tick) => ({ ...tick, position: toDay(tick.date) + 0.5 }))
+		: dateTicks(days[0], data.end).map((tick) => ({
+				...tick,
+				position:
+					((toDay(tick.date) - toDay(days[0])) / Math.max(1, toDay(data.end) - toDay(days[0]))) * (count - 1) + 0.5
+			}));
 	$: unit = unitOf(view, range, running);
-	$: comparedFrom = range === 'all' ? '' : toDate(toDay(data.end) - 2 * RANGE_DAYS[range]);
+	$: comparedFrom = toDate(
+		toDay(data.end) - (range === 'all' ? RANGE_DAYS.quarter : 2 * RANGE_DAYS[range])
+	);
 	$: isAutomated =
 		view !== 'new' &&
-		range !== 'all' &&
+		!(view === 'downloads' && range === 'all') &&
 		comparedFrom <= AUTOMATED_REQUESTS.to &&
 		data.end >= AUTOMATED_REQUESTS.from;
 	$: notes = [
 		...(isAutomated ? [AUTOMATED_NOTE] : []),
 		...(range === 'all' || view === 'new' || days[0] > DIP.to ? [] : [DIP_NOTE]),
+		...(view === 'growing' && range === 'all'
+			? [`Our records begin on ${longDate(data.began)}. Plugins that are older than that start there.`]
+			: []),
+		...(isStarts ? ['Plugins that got more than a quarter of these downloads, and at least 1,000, on a single day are left out, because that is a jump in the counts.'] : []),
+		...(isStarts && lines.some(({ values }) => values[START_DAYS] === null)
+			? ['A line that stops early is a plugin that arrived less than three months ago.']
+			: []),
 		...(view === 'downloads' ? [period.kept, ...period.downloads.map(({ note }) => note)] : [])
 	].filter(Boolean);
 
 	function unitOf(view: View, range: ExplorerRange, running: boolean): string {
-		if (view === 'new') return 'Downloads since each plugin arrived';
+		if (view === 'new') return `Downloads since each plugin arrived${range === 'all' ? ', by the time since then' : ''}`;
+		if (view === 'growing' && range === 'all') return "Weekly downloads, as a multiple of a typical week in each plugin's first three months";
 		if (view === 'growing') return `Weekly downloads, as a multiple of a typical week in the ${RANGE_LENGTHS[range as 'month']} before`;
 		if (running) return range === 'all' ? 'Total downloads' : 'Downloads added up since the period began';
 		return isByWeek(range) ? 'Downloads a week' : 'Downloads in the seven days up to each date';
@@ -221,14 +241,21 @@
 		return d;
 	}
 
+	$: tipTitle = (index: number) =>
+		isStarts
+			? startDay(index)
+			: running
+				? `By ${longDate(days[index])}`
+				: `${view === 'growing' && range === 'all' ? 'Four weeks' : 'Week'} to ${shortDate(days[index])}`;
+
 	const times = (value: number) => `${value.toFixed(value < 10 ? 1 : 0)}×`;
 	const formatValue = (value: number | null, view: View) =>
 		value === null ? 'No count' : view === 'growing' ? times(value) : formatCount(value);
 	const dayOf = (date: string, range: ExplorerRange) =>
-		range === 'year' ? shortDate(date) : formatDate(date, { month: 'short', day: 'numeric' });
+		range === 'all' ? monthYear(date) : range === 'year' ? shortDate(date) : formatDate(date, { month: 'short', day: 'numeric' });
 	const monthYear = (date: string) => formatDate(date, { month: 'short', year: 'numeric' });
 
-	$: title = `${{ downloads: 'Most downloaded plugins', growing: 'Fastest growing plugins', new: 'Most downloaded new plugins' }[view]}${isAll ? '' : ` in ${category.name}`}`;
+	$: title = `${{ downloads: 'Most downloaded plugins', growing: 'Fastest growing plugins', new: isStarts ? 'Plugins with the biggest starts' : 'Most downloaded new plugins' }[view]}${isAll ? '' : ` in ${category.name}`}`;
 	$: finding = describe(period, view, range);
 	function describe({ downloads, growing, new: added }: typeof period, view: View, range: ExplorerRange): string {
 		if (view === 'downloads') {
@@ -240,31 +267,39 @@
 			return `${name} leads with ${formatCount(first.value)} downloads ${during}${change ? `, ${change} ${change.includes('from') ? 'in' : change.startsWith('about') ? 'as' : 'on'} the ${length} before` : ''}.`;
 		}
 		if (view === 'new') {
-			const [first] = added!.lines;
-			if (!first) return `No new plugins arrived here ${during}.`;
-			return `${formatCount(added!.count)} ${added!.count === 1 ? 'plugin' : 'plugins'} arrived ${during}. ${data.plugins[first.id].name} leads them with ${formatCount(first.value)} downloads so far.`;
+			const [first] = added.lines;
+			if (!first) return `No new plugins arrived here ${during || 'since our records began'}.`;
+			if (range === 'all') {
+				const days = first.running.findLastIndex((value) => value !== null);
+				const start = days < START_DAYS ? `${days} days` : 'three months';
+				return `${data.plugins[first.id].name} was downloaded ${formatCount(first.value)} times in its first ${start}. That is the biggest start among the ${formatCount(added.compared!)} plugins compared here, which arrived since ${formatDate(data.began, { month: 'long', year: 'numeric' })}.`;
+			}
+			return `${formatCount(added.count)} ${added.count === 1 ? 'plugin' : 'plugins'} arrived ${during}. ${data.plugins[first.id].name} leads them with ${formatCount(first.value)} downloads so far.`;
 		}
-		const { floor, lines } = growing!;
-		if (!lines.length) return `No plugin with at least ${floor} downloads a week kept growing here ${during}. Try another period.`;
+		const { floor, lines } = growing;
+		if (!lines.length) return `No plugin with at least ${floor} downloads a week kept growing here${during && ` ${during}`}. Try another period.`;
 		const [first] = lines;
+		if (range === 'all') {
+			return `${data.plugins[first.id].name} went from ${formatCount(first.before)} downloads in a typical week of its first three months to ${formatCount(first.now)} in the last three. This compares plugins that began with at least ${floor} a week, and leaves out rises that didn't last.`;
+		}
 		return `${data.plugins[first.id].name} went from ${formatCount(first.before)} to ${formatCount(first.now)} downloads in a typical week. This compares plugins that had at least ${floor} a week in the ${length} before, and leaves out rises that didn't last.`;
 	}
 
 	$: columns = {
 		downloads: range === 'all' ? ['Total downloads', 'Counted since'] : ['Downloads', 'Change'],
 		growing: ['Growth', 'Downloads a week'],
-		new: ['Downloads', 'Arrived']
+		new: [isStarts ? 'First 3 months' : 'Downloads', 'Arrived']
 	}[view];
 	$: rows = rowsOf(period, view, range);
 	function rowsOf({ downloads, growing, new: added }: typeof period, view: View, range: ExplorerRange) {
 		const row = (id: string, value: string, detail: string) => ({ id, ...data.plugins[id], value, detail });
 		if (view === 'growing') {
-			return growing!.lines.map(({ id, before, now }) =>
+			return growing.lines.map(({ id, before, now }) =>
 				row(id, times(now / before), `${formatCount(before)} to ${formatCount(now)}`)
 			);
 		}
 		if (view === 'new') {
-			return added!.lines.map(({ id, value }) => row(id, formatCount(value), dayOf(data.plugins[id].since, range)));
+			return added.lines.map(({ id, value }) => row(id, formatCount(value), dayOf(data.plugins[id].since, range)));
 		}
 		return downloads.map(({ id, value, compared }) => {
 			const { since } = data.plugins[id];
@@ -273,6 +308,8 @@
 		});
 	}
 
+	/** Categories have no growth over all time worth comparing, because plugins kept being added to them */
+	$: listed = view === 'growing' && range === 'all' ? ('downloads' as const) : view;
 	function listValue({ periods }: ExplorerCategory, view: View, range: ExplorerRange): string {
 		const { downloads, change, added } = periods[range];
 		if (view === 'new') return formatCount(added);
@@ -286,7 +323,7 @@
 		if (id === ALL || view === 'growing') return 0;
 		return view === 'new' ? periods[range].added : periods[range].downloads;
 	}
-	$: largest = Math.max(1, ...categories.map((item) => sizeOf(item, view, range)));
+	$: largest = Math.max(1, ...categories.map((item) => sizeOf(item, listed, range)));
 </script>
 
 <section
@@ -297,12 +334,12 @@
 	<nav aria-label="Categories" class="order-last mt-10 lg:order-none lg:mt-0">
 		<p class="flex items-baseline justify-between px-2.5 pb-1.5 text-xs text-muted-foreground">
 			<span class="text-xl font-semibold tracking-tight text-foreground lg:text-sm">Categories</span>
-			{LIST_LABELS[view]}
+			{LIST_LABELS[listed]}
 		</p>
 		<ul>
 			{#each categories as item (item.id)}
 				{@const isShown = item.id === wanted.category}
-				{@const size = sizeOf(item, view, range)}
+				{@const size = sizeOf(item, listed, range)}
 				<li>
 					<a
 						href={item.id === ALL ? '/plugins' : `/categories/${item.id}`}
@@ -324,7 +361,7 @@
 						{/if}
 						<span class="relative truncate {isShown ? 'font-medium' : ''}">{item.name}</span>
 						<span class="relative shrink-0 text-xs tabular-nums {isShown ? '' : 'text-muted-foreground'}"
-							>{listValue(item, view, range)}</span
+							>{listValue(item, listed, range)}</span
 						>
 					</a>
 				</li>
@@ -358,10 +395,7 @@
 				{/each}
 			</div>
 			<div class="sm:mb-2">
-				<RangePicker
-					ranges={wanted.view === 'downloads' ? EXPLORER_RANGES : EXPLORER_RANGES.slice(0, 3)}
-					bind:value={pickedRange}
-				/>
+				<RangePicker ranges={EXPLORER_RANGES} bind:value={pickedRange} />
 			</div>
 		</div>
 
@@ -428,8 +462,24 @@
 					{#if hovered !== null}
 						<line x1={hovered + 0.5} x2={hovered + 0.5} y1="0" y2={max} vector-effect="non-scaling-stroke" class="stroke-foreground/40" />
 					{/if}
+					<svelte:fragment slot="over">
+						{#if beyond && hovered === null}
+							{@const { line, reaches, at } = beyond}
+							<p
+								class="pointer-events-none absolute top-1 flex max-w-[48%] items-center gap-1.5 whitespace-nowrap text-xs font-medium"
+								style={at < count / 2
+									? `left: calc(${((at + 0.5) / count) * 100}% + 10px)`
+									: `right: calc(${100 - ((at - 0.5) / count) * 100}% + 10px)`}
+								data-testid="off-scale"
+							>
+								<span class="h-2 w-2 shrink-0 rounded-full {line.fill}" aria-hidden="true"></span>
+								<span class="truncate">{line.name}</span>
+								<span>to {formatCompact(reaches)} ↑</span>
+							</p>
+						{/if}
+					</svelte:fragment>
 					<svelte:fragment slot="tooltip" let:index>
-						<p>{running ? `By ${longDate(days[index])}` : `Week to ${shortDate(days[index])}`}</p>
+						<p>{tipTitle(index)}</p>
 						<LineRows
 							{pointed}
 							rows={[...drawn]
@@ -454,7 +504,7 @@
 						<tr>
 							<th class="py-2 pr-4 font-normal">Plugin</th>
 							<th class="hidden py-2 pr-4 font-normal md:table-cell">What it does</th>
-							<th class="py-2 pr-4 text-right font-normal">{columns[0]}</th>
+							<th class="whitespace-nowrap py-2 pr-4 text-right font-normal">{columns[0]}</th>
 							<th class="whitespace-nowrap py-2 text-right font-normal">{columns[1]}</th>
 						</tr>
 					</thead>
@@ -477,7 +527,7 @@
 									>{description}</td
 								>
 								<td class="whitespace-nowrap pr-4 text-right tabular-nums">{value}</td>
-								<td class="text-right text-xs tabular-nums text-muted-foreground sm:whitespace-nowrap">{detail}</td>
+								<td class="text-right text-xs tabular-nums text-muted-foreground {isStarts ? 'whitespace-nowrap' : 'sm:whitespace-nowrap'}">{detail}</td>
 							</tr>
 						{/each}
 					</tbody>
