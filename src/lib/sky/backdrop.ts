@@ -481,6 +481,12 @@ export function startBackdrop(
 		const seconds = still.matches ? 0 : clock() / 1000;
 		const time = start + seconds / 240;
 		const light = !page.classList.contains('dark');
+		if (!light && !asked) fetchSky();
+		// First, because everything below faces the direction that this chooses
+		if (paths.length && !chosen) {
+			chosen = true;
+			choose();
+		}
 		const sides = sidesAmongStars();
 
 		if (glow && !glow.gl.isContextLost()) {
@@ -508,11 +514,6 @@ export function startBackdrop(
 			gl.drawArrays(gl.TRIANGLES, 0, 3);
 		}
 
-		if (!light && !asked) fetchSky();
-		if (paths.length && !chosen) {
-			chosen = true;
-			choose();
-		}
 		drawStation(!light);
 		if (!starlight) return;
 		if (!light && starsDrawn && clock() - starsDrawn < STAR_PAUSE && before === [first, deep].join()) return;
