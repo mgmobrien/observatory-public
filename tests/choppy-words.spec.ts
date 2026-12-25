@@ -37,7 +37,7 @@ test('The line under a chart is one sentence', () => {
 test('An embedded chart says its number and finding in one sentence', async ({ request }) => {
 	for (const { id } of LOOK_CHOICES) {
 		const html = await (await request.get(`/embed/plugins/dataview/chart/versions?look=${id}`)).text();
-		expect(html, id).toMatch(/>[\d.]+[KM]? downloads so far, shaded by version</);
+		expect(html, id).toMatch(/>[\d.]+[KM]? downloads so far, colored by version</);
 	}
 });
 

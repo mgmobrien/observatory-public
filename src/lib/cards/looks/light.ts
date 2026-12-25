@@ -1,6 +1,6 @@
 import type { Palette } from './look';
 
-/** The colors of the site's own charts in light mode (src/lib/downloads/colors.ts) */
+/** The colors of the site's own charts in light mode (src/lib/downloads/colors.ts and change.ts) */
 export const LIGHT: Palette = {
 	page: '#ffffff',
 	all: {
@@ -18,10 +18,36 @@ export const LIGHT: Palette = {
 		'#a998ff': '#6a4ce2',
 		'#f47677': '#ec4647',
 		'#10b981': '#059669',
-		'#f97316': '#ea580c',
-		'#34d399': '#059669',
-		'#c7d2fe': '#7c86c8',
-		'#5b6072': '#a1a1aa'
+		// The gray of what has no color of its own, and words on bands
+		'#5b6072': '#d4d4d8',
+		'#71717b': '#71717a',
+		'#71717c': '#71717a',
+		'#71717d': '#a1a1aa',
+		'#c7d2ff': '#4338ca',
+		'#34d39a': '#047857',
+		'#08090e': '#ffffff',
+		'#fffffe': '#ffffff',
+		// Tiles by their change, and the words on them
+		'#022c22': '#d1fae5',
+		'#064e3b': '#a7f3d0',
+		'#065f46': '#34d399',
+		'#431407': '#ffedd5',
+		'#7c2d12': '#fed7aa',
+		'#9a3412': '#fb923c',
+		'#3f3f46': '#e4e4e7',
+		'#d1fae5': '#022c22',
+		'#ecfdf5': '#022c22',
+		'#fffffd': '#022c22',
+		'#ffedd5': '#431407',
+		'#fff7ed': '#431407',
+		'#fffffc': '#431407',
+		'#f4f4f5': '#18181b',
+		// Single charts
+		'#2563ec': '#2563eb',
+		'#7c3aee': '#7c3aed',
+		'#c4b5fe': '#c4b5fd',
+		'#fb923d': '#fb923c',
+		'#047858': '#047857'
 	},
 	words: {
 		'#4a9ff5': '#1c66bb',

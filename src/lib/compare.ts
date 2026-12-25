@@ -124,13 +124,15 @@ function drawDownloads(plugins: Compared[], length: number, step: Step): Drawing
 	}
 	// The lowest week sets the floor, in whole powers of ten
 	const floor = Math.floor(Math.log10(Math.max(1, Math.min(...all))));
-	const max = Math.max(1, Math.log10(top) - floor) * 1.05;
+	// A week without downloads has no place on such a scale, so it gets a line of its own below 1
+	const zero = all.includes(0) ? 1 : 0;
+	const max = Math.max(1, Math.log10(top) - floor + zero) * 1.05;
 	return {
 		...shared,
-		scale: (value) => Math.max(0, Math.log10(Math.max(1, value)) - floor),
+		scale: (value) => (value < 1 ? 0 : Math.log10(value) - floor + zero),
 		max,
 		lines: Array.from({ length: Math.floor(max) + 1 }, (_, i) => i),
-		label: (position) => formatCompact(Math.round(10 ** (position + floor))),
+		label: (position) => (zero && position === 0 ? '0' : formatCompact(Math.round(10 ** (position + floor - zero)))),
 		unit: `Downloads a ${step}, with each line ten times the one below`
 	};
 }
