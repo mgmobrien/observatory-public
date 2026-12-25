@@ -38,7 +38,7 @@ Content-Type: application/json
 		<p class="text-sm text-muted-foreground">
 			Please leave out private details. We can't reply to messages sent here, so
 			<a class="text-link" href="https://system3.md/contact">contact us</a> if you need an answer.
-			<a class="text-link" href="/privacy#messages">Privacy</a>
+			Our <a class="text-link" href="/privacy#messages">privacy page</a> says what we keep.
 		</p>
 	</div>
 

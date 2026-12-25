@@ -196,7 +196,7 @@
 			if (next !== range) return;
 			if ((own && !long.has(id)) || (category && !longTotals)) {
 				range = shownRange;
-				problem = "That period didn't load. Please try again.";
+				problem = "That period didn't load, so please try again.";
 				return;
 			}
 		}
@@ -273,7 +273,7 @@
 			addProblem =
 				error instanceof Error && error.message.endsWith('404')
 					? `Obsidian doesn't count downloads of ${plugin.name} yet, so it can't go on the chart.`
-					: `${plugin.name} didn't load. Please try again.`;
+					: `${plugin.name} didn't load, so please try again.`;
 		}
 	}
 
@@ -410,8 +410,8 @@
 						? `${now.toFixed(1)} times as many downloads this week as in ${start}`
 						: `${Math.abs(change)}% ${change > 0 ? 'more' : 'fewer'} downloads this week than in ${start}`;
 			if (!rivals.length) return `${name} had ${own}.`;
-			return `${name} had ${own}. ${
-				ahead === 0 ? 'None' : ahead === rivals.length ? 'All' : inWords(ahead)
+			return `${name} had ${own}, and ${
+				ahead === 0 ? 'none' : ahead === rivals.length ? 'all' : inWords(ahead).toLowerCase()
 			} of the others here did better.`;
 		}
 		if (view === 'rank')
@@ -541,7 +541,7 @@
 			</ul>
 			{#if query.trim() && !$search.isLoading && !found.length}
 				<p class="px-2 text-sm text-muted-foreground">
-					{$search.failed ? "The search didn't work. Please try again." : 'No other plugin matches that.'}
+					{$search.failed ? "The search didn't work, so please try again." : 'No other plugin matches that.'}
 				</p>
 			{/if}
 			{#if addProblem}<p class="px-2 text-sm" role="alert">{addProblem}</p>{/if}

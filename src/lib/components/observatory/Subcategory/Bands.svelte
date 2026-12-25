@@ -126,10 +126,10 @@
 		const week = at % weeks;
 		const value = line[week];
 		const share = value === null || !totals[week] ? null : value / totals[week];
-		const when = `Week to ${shortDate(weekEnd(week, weeks, dataDate))}`;
+		const when = `week to ${shortDate(weekEnd(week, weeks, dataDate))}`;
 		return {
 			value: share === null ? `${name}: no count` : `${name}: ${percent(share)}`,
-			note: value === null ? when : `${formatCount(value)} downloads. ${when}`,
+			note: value === null ? `W${when.slice(1)}` : `${formatCount(value)} downloads in the ${when}`,
 			hint: id === OTHERS ? undefined : 'Click to see what it does'
 		};
 	};
@@ -191,7 +191,7 @@
 	<p class="mb-2 mt-1 text-xs text-muted-foreground">
 		{measure === 'share' ? 'Share of each week’s downloads' : 'Downloads a week'}{hiddenNames.length
 			? `, without ${new Intl.ListFormat('en').format(hiddenNames.map((name) => (name === 'All others' ? 'all others' : name)))}`
-			: ''}. Select a name to hide it.
+			: ''} (select a name to hide it)
 	</p>
 	{#if drawn.length}
 		<!-- svelte-ignore a11y-no-noninteractive-tabindex a11y-no-noninteractive-element-interactions -->
@@ -275,7 +275,7 @@
 		</div>
 	{:else}
 		<p class="px-4 py-16 text-center text-muted-foreground">
-			Everything is hidden. Select a name above to bring it back.
+			Everything is hidden until you select a name above.
 		</p>
 	{/if}
 	{#if measure === 'downloads' && from <= DIP.to && dataDate >= DIP.from}

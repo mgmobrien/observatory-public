@@ -253,7 +253,7 @@ ${settings}`;
 			</div>
 			<div class="panel link-card">
 				<p class="heading"><a class="cover-link" href="#folder">Give it a folder of its own</a></p>
-				<p class="when">It may change one folder. Our pick for most people</p>
+				<p class="when">It may change one folder, which is our pick for most people</p>
 				<div class="mock grid">
 					<span class="muted">Folder</span><span class="muted">Who writes there</span>
 					<b>Your notes</b><span>You</span>
@@ -406,7 +406,7 @@ ${settings}`;
 	<p class="gap">
 		Once a week, open <code>AI review</code> and read what is under “To review”. If a note is worth
 		keeping as it is, change its <code>status</code> to <code>Kept</code>, spelled exactly like that. If it
-		gave you an idea, write the idea in a note of your own. The rules tell the assistant to leave kept notes alone. Delete the rest. If the list keeps growing, ask
+		gave you an idea, write the idea in a note of your own. The rules tell the assistant to leave kept notes alone, so you can delete the rest. If the list keeps growing, ask
 		for less.
 	</p>
 

@@ -44,7 +44,7 @@
 			{who.headline}
 		</p>
 	{:else}
-		<p class="mt-2">Nobody has told us yet. Have you used it?</p>
+		<p class="mt-2">Nobody has told us yet, so you could be the first if you have used it.</p>
 	{/if}
 	{#if note || ours || besideRelay}
 		<p class="mt-3 max-w-3xl text-pretty leading-relaxed">

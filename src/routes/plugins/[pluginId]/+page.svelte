@@ -117,7 +117,7 @@
 	// What it does comes first, because Google cuts a description at about 150 characters. A plugin
 	// that left Obsidian's list says so before anything else.
 	$: does = metadata.description.trim().replace(/([^.!?…])$/, '$1.');
-	$: facts = `${downloadsKnown ? `${metadata.totalDownloads.toLocaleString('en-US')} downloads. ` : ''}See its history, versions and similar plugins.`;
+	$: facts = `See its history${downloadsKnown ? ` of ${metadata.totalDownloads.toLocaleString('en-US')} downloads` : ''}, its versions and similar plugins.`;
 	$: summary = departureStatus
 		? `${metadata.name} ${departureStatus}. ${does} ${facts}`
 		: `${does} ${facts}`;
@@ -167,8 +167,8 @@
 					{#each next.similar.slice(0, 4) as { id, name }, i (id)}{i ? ', ' : ''}<a
 							class="text-link"
 							href="/plugins/{id}">{name}</a
-						>{/each}.
-					<a class="text-link font-semibold" href="#compare">Compare them</a>
+						>{/each}
+					(<a class="text-link font-semibold" href="#compare">compare them</a>)
 				</p>
 			{/if}
 			{#if chart}

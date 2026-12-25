@@ -17,7 +17,7 @@
 	$: fonts = Object.entries(pictured?.fonts ?? {});
 	$: description = `See ${theme.name}, an Obsidian theme by ${theme.author}, ${
 		theme.modes.length === 2 ? 'in dark and light mode' : `in ${theme.modes[0]} mode`
-	}.${downloads ? ` ${downloads} downloads.` : ''} Its colors and fonts, and themes that look like it.`;
+	}, with its colors, fonts${downloads ? `, ${downloads} downloads` : ''} and themes that look like it.`;
 </script>
 
 <PageMeta title="{theme.name}: Obsidian theme by {theme.author} | Observatory" {description} path="/themes/{theme.id}" />

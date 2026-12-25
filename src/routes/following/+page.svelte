@@ -121,8 +121,8 @@
 		{#if everyPlugin}
 			<p class="mt-3 max-w-3xl text-muted-foreground">
 				Each dot is a day with a new version in the last {RELEASE_DAYS} days, and the green ones are from the
-				week to {longDate(everyPlugin.dataDate)}. The page is updated daily.
-				<button type="button" class="text-link" on:click={findMore}>Follow more plugins</button>
+				week to {longDate(everyPlugin.dataDate)}. The page is updated daily, and you can
+				<button type="button" class="text-link" on:click={findMore}>follow more plugins</button>.
 			</p>
 			{#if followed.length}
 				<div class="mt-7">
@@ -135,8 +135,8 @@
 			</p>
 			{#each unknown as id (id)}
 				<p class="mt-3 text-sm">
-					We don't know a plugin with the id “{id}”.
-					<button type="button" class="text-link" on:click={() => remove(id)}>Remove it</button>
+					We don't know a plugin with the id “{id}”, so you may want to
+					<button type="button" class="text-link" on:click={() => remove(id)}>remove it</button>.
 				</p>
 			{/each}
 		{:else if failed}

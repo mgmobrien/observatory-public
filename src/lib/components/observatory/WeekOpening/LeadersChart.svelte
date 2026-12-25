@@ -40,7 +40,7 @@
 					href: `/plugins/${id}${weekLink(end, ago)}`,
 					tip: {
 						value: name,
-						note: `${ordinal(rank)} with ${value}. ${note}`,
+						note: `${ordinal(rank)} with ${value} in the ${note!.charAt(0).toLowerCase()}${note!.slice(1)}`,
 						hint: 'Open this week in the full chart',
 						tap: true
 					}

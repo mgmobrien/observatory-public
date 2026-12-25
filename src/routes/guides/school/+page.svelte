@@ -371,7 +371,7 @@ views:
 
 	<h2 id="setup">Set it up without installing anything</h2>
 	<p>
-		We ran these steps in Obsidian 1.16.2. Bases and Templates come with Obsidian. Check that both are
+		We ran these steps in Obsidian 1.16.2. Bases and Templates come with Obsidian, so check that both are
 		on in Settings, under Core plugins. Then make a folder called <code>Templates</code>, choose it as
 		the <a href={link.templates}>template folder</a> in the Templates settings, and make a second
 		folder called <code>School</code>. If you already have a template folder, keep it, and put its path in place of <code>Templates</code>, which appears twice in the block for your lists.
@@ -417,7 +417,7 @@ views:
 	<p>
 		For each lecture, make a note in the School folder, named after the topic, and insert the Lecture template. The boxes at
 		the top are the note’s properties. In <code>course</code>, type <code>[[</code> and choose the
-		course. Today’s date is already there. Click under Notes and write. After class, change <code>understanding</code> to 1 if you
+		course. Today’s date is already there, so you can click under Notes and write. After class, change <code>understanding</code> to 1 if you
 		were lost, 2 if you followed it, or 3 if you could explain it to someone. New lectures start at 1,
 		so they stay under “Review first” until you give them a 3.
 	</p>

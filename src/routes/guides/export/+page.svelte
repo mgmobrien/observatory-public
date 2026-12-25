@@ -478,7 +478,7 @@
 	</p>
 
 	<h3 class="apart">Several notes in one Word file</h3>
-	<p>List them in the order you want. On a Mac or Linux:</p>
+	<p>List them in the order you want, like this on a Mac or Linux:</p>
 	<pre class="wrap">{severalMac}</pre>
 	<p>In Windows PowerShell:</p>
 	<pre class="wrap">{severalWindows}</pre>

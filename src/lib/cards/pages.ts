@@ -240,12 +240,21 @@ const pluginPage: Maker = async (asked) => {
 	const by = metadata.author ? `by ${metadata.author}` : 'Obsidian plugin';
 	const range: Range = series && series.weekly.length > 52 ? 'year' : 'all';
 	const chart = downloadsChart(opened, range);
+	const place = standing(opened);
+	const rank = plugin.totalRank && plugin.totalRank.rank <= 1000 ? plugin.totalRank.rank : null;
+	const placed = departure || !place ? '' : rank ? `, the ${rank === 1 ? '' : `${ordinal(rank)} `}most of any Obsidian plugin` : `, and ${place}`;
 	return {
 		title: name,
 		line: departure
-			? `${by}. Obsidian last listed it on ${shortDate(departure.lastListed)}`
-			: (standing(opened) ?? metadata.description),
-		stat: total ? { value: formatCompact(total), label: 'downloads of all time' } : undefined,
+			? `${metadata.author ? `${by}, last` : 'Last'} listed by Obsidian on ${shortDate(departure.lastListed)}`
+			: (place ?? metadata.description),
+		stat: total
+			? {
+					value: formatCompact(total),
+					label: 'downloads of all time',
+					told: `${formatCompact(total)} downloads of all time${placed}`
+				}
+			: undefined,
 		corner: chart ? 'Obsidian plugin, downloads a week' : 'Each star is an Obsidian plugin',
 		chart,
 		// Too new for a chart, so it is shown among all the others
@@ -264,15 +273,20 @@ const pluginDownloads: Maker = async (asked) => {
 	const [{ to: from }] = buckets(series, range);
 	const versions = opened.plugin.history?.versions ?? [];
 	const marked = versions.some(([, date]) => date >= from && date <= series.end);
+	const findings = [
+		change !== null && range !== 'all' && `${percentText(change)} on the ${RANGE_LENGTHS[range as Period]} before`,
+		marked ? 'with new versions marked in orange' : versions.length > 0 && 'with no new version in this time'
+	].filter(Boolean);
 	return {
 		title: `${name} ${range === 'all' ? 'downloads since it began' : `downloads ${LAST[range]}`}`,
-		line: [
-			change !== null && range !== 'all' && `${percentText(change)} on the ${RANGE_LENGTHS[range as Period]} before`,
-			marked ? 'Orange marks are new versions' : versions.length > 0 && 'No new version in this time'
-		]
-			.filter(Boolean)
-			.join('. '),
-		stat: { value: formatCompact(value ?? 0), label: 'downloads' },
+		line: findings
+			.join(', ')
+			.replace(/^w/, 'W'),
+		stat: {
+			value: formatCompact(value ?? 0),
+			label: 'downloads',
+			told: [`${formatCompact(value ?? 0)} downloads`, ...findings].join(', ')
+		},
 		corner: through(series.end),
 		unit: downloadsUnit(series, range),
 		chart: downloadsChart(opened, range, true)
@@ -290,8 +304,12 @@ const pluginVersions: Maker = async (asked) => {
 	const top = Math.max(...totals) * 1.04;
 	return {
 		title: `How ${name} grew, version by version`,
-		line: 'All downloads so far. Each stretch of the line is one version',
-		stat: { value: formatCompact(totals[last]), label: 'downloads' },
+		line: 'All downloads so far, colored by version',
+		stat: {
+			value: formatCompact(totals[last]),
+			label: 'downloads',
+			told: `${formatCompact(totals[last])} downloads so far, shaded by version`
+		},
 		corner: through(series.end),
 		glow: COLORS[0],
 		chart: (box: Box) => {
@@ -567,7 +585,7 @@ const pluginMap: Maker = async (asked) => {
 	);
 	return {
 		title: `Where ${name} stands in ${plugin.categoryName}`,
-		line: 'Higher has more downloads this week, further right a more recent version',
+		line: 'Plugins with more downloads this week are higher, and recently updated ones are further right',
 		corner: through(dataDate),
 		glow: COLORS[0],
 		// In one color, there is nothing for a key to explain
@@ -581,8 +599,12 @@ const pluginMaker: Maker = async (asked) => {
 	if (!maker?.tiles?.length) return pluginPage(asked);
 	return {
 		title: `Everything ${maker.name} makes for Obsidian`,
-		line: 'Sized by downloads this week. Green grew and orange fell',
-		stat: { value: formatCount(maker.count), label: 'plugins' },
+		line: 'Sized by downloads this week, with growth in green and falls in orange',
+		stat: {
+			value: formatCount(maker.count),
+			label: 'plugins',
+			told: `${plural(maker.count, 'plugin')}, sized by downloads this week, with growth in green and falls in orange`
+		},
 		corner: through(dataDate),
 		chart: treemap(maker.tiles.map((tile) => ({ ...tile, note: formatCount(tile.value) })))
 	};
@@ -603,7 +625,7 @@ function twoByTwo(chart: TwoByTwoChart<NamedPlugin>, self?: string) {
 		seen.set(cell, before + 1);
 		return {
 			id,
-			says: `${chart.x.name}: ${x} of 10. ${chart.y.name}: ${y} of 10`,
+			says: `${chart.x.name}: ${x} of 10, ${chart.y.name}: ${y} of 10`,
 			name: readable(name) || id,
 			x: (x - 0.5) / 10 + aside(x) * before * 0.024,
 			y: (y - 0.5) / 10 - (before % 2) * 0.03,
@@ -694,7 +716,13 @@ const categoryPage: Maker = async (asked) => {
 		line: leader
 			? `${leader.name} leads ${formatCount(category.pluginCount)} plugins over the last year`
 			: category.description,
-		stat: week ? { value: formatCompact(week), label: 'downloads this week' } : undefined,
+		stat: week
+			? {
+					value: formatCompact(week),
+					label: 'downloads this week',
+					told: `${formatCompact(week)} downloads this week across ${plural(category.pluginCount, 'plugin')}${leader ? `, led over the last year by ${leader.name}` : ''}`
+				}
+			: undefined,
 		corner: through(trends.end),
 		glow,
 		chart
@@ -757,7 +785,13 @@ const subcategoryPage: Maker = async ({ fetch, ids: [, id] }) => {
 	return {
 		title: `${subcategory.name} in Obsidian`,
 		line: words || subcategory.description,
-		stat: week ? { value: formatCompact(week), label: 'downloads this week' } : undefined,
+		stat: week
+			? {
+					value: formatCompact(week),
+					label: 'downloads this week',
+					told: `${formatCompact(week)} downloads this week across ${plural(count, 'plugin')}`
+				}
+			: undefined,
 		corner: `${plural(count, 'plugin')} in ${category.name}`,
 		glow: cut[0]?.color,
 		chart: cut.length
@@ -843,7 +877,11 @@ const explorer: Maker = async ({ fetch, choice }) => {
 		return {
 			title: `The biggest new ${where} ${during}`,
 			line: `${nameOf(first.id)} leads the newcomers with ${formatCount(first.value)} downloads`,
-			stat: { value: formatCount(added.count), label: 'new plugins' },
+			stat: {
+				value: formatCount(added.count),
+				label: 'new plugins',
+				told: `${nameOf(first.id)} leads ${plural(added.count, 'new plugin')} with ${formatCount(first.value)} downloads`
+			},
 			corner: `Downloads so far, ${through(data.end)}`,
 			glow: colorOf(first.color),
 			chart: lines(
@@ -972,8 +1010,14 @@ const newest: Maker = async ({ fetch }) => {
 	const added = week.weeks[week.weeks.length - 1].added;
 	return {
 		title: 'New Obsidian plugins of the last four weeks',
-		line: 'Higher has more downloads this week, and orange arrived this week',
-		stat: added ? { value: formatCount(added), label: 'new this week' } : undefined,
+		line: 'Plugins with more downloads this week are higher, and the ones that arrived this week are orange',
+		stat: added
+			? {
+					value: formatCount(added),
+					label: 'new this week',
+					told: `The ${formatCount(added)} that arrived this week are orange, and plugins with more downloads are higher`
+				}
+			: undefined,
 		corner: through(dataDate),
 		glow: COLORS[0],
 		chart: dots(
@@ -1033,7 +1077,8 @@ const newcomers: Maker = async (asked) => {
 		line: 'Downloads since the first count, for the seven biggest newcomers',
 		stat: {
 			value: formatCount(plugins[0].downloads),
-			label: 'downloads so far'
+			label: 'downloads so far',
+			told: `It has ${formatCount(plugins[0].downloads)} downloads so far, shown with the next biggest newcomers`
 		},
 		corner: through(dataDate),
 		chart: newcomerLines(plugins, dataDate)
@@ -1058,7 +1103,7 @@ const spread: Maker = async (asked) => {
 	);
 	return {
 		title: `A typical new plugin gets ${formatCount(middle)} downloads`,
-		line: `This week's new Obsidian plugins by their downloads so far. Orange holds the typical one`,
+		line: `This week's new Obsidian plugins by their downloads so far, with the typical one in orange`,
 		corner: through(dataDate),
 		glow: COLORS[0],
 		chart: bars(sums, {
@@ -1077,7 +1122,11 @@ const kinds: Maker = async (asked) => {
 	return {
 		title: `What this week's new plugins are for`,
 		line: `Sized by the number of new plugins in each category`,
-		stat: { value: formatCount(added), label: 'new plugins' },
+		stat: {
+			value: formatCount(added),
+			label: 'new plugins',
+			told: `${plural(added, 'new plugin')}, sized by how many each category got`
+		},
 		corner: through(dataDate),
 		chart: treemap(
 			categories.map(({ id, name, value }) => ({
@@ -1102,7 +1151,8 @@ const arrivals: Maker = async (asked) => {
 		line: 'Plugins added to Obsidian’s list in each week of the last year',
 		stat: {
 			value: formatCount(counts[counts.length - 1] ?? 0),
-			label: 'this week'
+			label: 'this week',
+			told: `${formatCount(counts[counts.length - 1] ?? 0)} plugins arrived this week, shown beside the rest of the last year`
 		},
 		corner: through(dataDate),
 		chart: bars(counts, {
@@ -1189,7 +1239,7 @@ const skyPage: Maker = async ({ fetch }) => {
 	const stars = [...all.flatMap((_, at) => (named.has(at) ? [] : [star(at)])), ...[...named.keys()].map(star)];
 	return {
 		title: 'Every Obsidian plugin, as a star',
-		line: `Newer to the right, more downloads higher up. Green came after ${shortDate(AUTOMATIC_REVIEW_DATE)}`,
+		line: `Newer plugins are further right and more downloaded ones higher, with those since ${shortDate(AUTOMATIC_REVIEW_DATE)} in green`,
 		corner: through(dataDate),
 		stars: 0,
 		glow: '#34d399',
@@ -1202,7 +1252,7 @@ const categoriesPage: Maker = async ({ fetch, choice }) => {
 	const { tiles, period, reach } = await periodTiles(fetch, 'categories', { typical, tiles: categories }, choice);
 	return {
 		title: `What people add to Obsidian ${during(period)}`,
-		line: `${formatCount(totalPlugins)} plugins by what they do. Green has more downloads than ${beside(period)}, orange fewer`,
+		line: `Green categories had more downloads than ${beside(period)}, and orange ones had fewer`,
 		corner: through(dataDate),
 		chart: treemap(
 			tiles.map(({ id, name, value, change }) => ({
@@ -1293,7 +1343,7 @@ const makersPage: Maker = async ({ fetch, choice }) => {
 	const { tiles, period, reach } = await periodTiles(fetch, 'makers', { typical, tiles: week }, choice);
 	return {
 		title: `The people behind Obsidian's plugins`,
-		line: `${formatCount(makers.length)} makers of several plugins. The biggest by downloads ${during(period)}`,
+		line: `The most downloaded ${during(period)} of ${formatCount(makers.length)} makers with several plugins`,
 		corner: through(dataDate),
 		chart: treemap(
 			tiles.map(({ id, name, value, change }) => ({
@@ -1323,7 +1373,8 @@ const makerPage: Maker = async ({ fetch, ids: [login] }) => {
 		stat: total
 			? {
 					value: formatCompact(total),
-					label: 'downloads of all time'
+					label: 'downloads of all time',
+					told: `${formatCompact(total)} downloads of all time across ${plural(plugins.length, 'plugin')}`
 				}
 			: undefined,
 		corner: `Downloads a week, ${through(dataDate)}`,
@@ -1400,7 +1451,8 @@ const boomCard =
 						? undefined
 						: {
 								value: `${Math.round(boom.creditedNow * 100)}%`,
-								label: 'last three months'
+								label: 'last three months',
+								told: `${Math.round(boom.creditedNow * 100)}% of public code changes in the last three months name one as co-author`
 							},
 				corner,
 				glow: COLORS[0],
@@ -1415,7 +1467,11 @@ const boomCard =
 			return {
 				title: `Obsidian's developer kit is booming`,
 				line: 'Monthly downloads of the package that people build plugins with',
-				stat: growth ? { value: times(growth), label: "last year's number" } : undefined,
+				stat: growth ? {
+							value: times(growth),
+							label: "last year's number",
+							told: `${times(growth)} last year's monthly downloads of the package that people build plugins with`
+						} : undefined,
 				corner,
 				glow: COLORS[2],
 				chart: mountain(boom.kit, dates, { color: COLORS[2] })
@@ -1424,7 +1480,7 @@ const boomCard =
 		if (chart === 'queue')
 			return {
 				title: `Obsidian's list makes the boom look bigger`,
-				line: 'New each month. A long queue of waiting plugins was cleared in May 2026',
+				line: 'New plugins a month, with a peak in May 2026 when a long queue was cleared',
 				corner,
 				glow: COLORS[1],
 				chart: lines(
@@ -1509,7 +1565,11 @@ const themePage: Maker = async ({ fetch, ids: [id] }) => {
 		// Its own color can be too dark to read on the night sky
 		glow: families.find(({ id }) => id === theme.family)?.sample ?? '#8b5cf6',
 		stars: 60,
-		...(theme.downloads && { stat: { value: formatCompact(theme.downloads), label: 'downloads' } }),
+		...(theme.downloads && { stat: {
+				value: formatCompact(theme.downloads),
+				label: 'downloads',
+				told: `${formatCompact(theme.downloads)} downloads of a theme by ${theme.author}`
+			} }),
 		...(looks.length && {
 			chart: ({ y, height }: Box) => {
 				const width = (WIDTH - 2 * MARGIN) / looks.length;
@@ -1708,7 +1768,11 @@ const awardPage: Maker = async ({ fetch, ids: [month, field] }) => {
 	return {
 		title: winner.name,
 		line: `${awardTitle(award.job)}, ${monthName(month)}`,
-		stat: { value: formatCompact(winner.downloads), label: 'downloads' },
+		stat: {
+			value: formatCompact(winner.downloads),
+			label: 'downloads',
+			told: `${awardTitle(award.job)}, ${monthName(month)}, with ${formatCompact(winner.downloads)} downloads`
+		},
 		corner:
 			award.downloads.length < award.plugins
 				? `The top ${award.downloads.length} of ${formatCount(award.plugins)} plugins as stars`
@@ -1768,7 +1832,7 @@ const leftOut: Maker = async (asked) => ({
 	stars: 60,
 	behind: await starfield(asked.fetch),
 	title: readable((await loadBlocked(asked.fetch))[asked.ids[0]]?.name ?? asked.ids[0]),
-	line: 'Observatory leaves this plugin out of its lists and numbers. Its page says why.'
+	line: 'Observatory leaves this plugin out of its lists and numbers, for the reasons on its page'
 });
 
 /** Pages by address, and the charts on them. A page without a match gets its name in the menu. */

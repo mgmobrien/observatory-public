@@ -33,7 +33,7 @@ export function subcategoryMarkdown(data: SubcategoryPageData): string {
 		[
 			`- Category: [${category.name}](https://observatory.md/categories/${category.id})`,
 			`- Plugins: ${formatCount(data.count)}. One that does several things counts in full in each place.`,
-			`- Download counts through ${dataDate}. Downloads include updates, so they are not users.`
+			`- Download counts through ${dataDate}, which include updates, so they are not users.`
 		].join('\n')
 	];
 	if (data.about) sections.push(data.about);

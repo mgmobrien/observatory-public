@@ -234,8 +234,8 @@
 				label="Plugins next to {plugin.name} by total downloads"
 			/>
 			<p class="mt-1 text-xs text-muted-foreground">
-				{#if total.moved}{total.moved}.{/if}
-				<a class="text-link" href="/plugins?sort=downloads&page={rankPage}">See the full list</a>
+				{#if total.moved}{total.moved} on the{:else}See the{/if}
+				<a class="text-link" href="/plugins?sort=downloads&page={rankPage}">full list</a>
 			</p>
 		{:else if plugin.birthdate}
 			<p class="mt-3 text-sm text-muted-foreground">

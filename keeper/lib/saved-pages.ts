@@ -177,5 +177,5 @@ export const reportPage = (id: string) => update(id, (page) => ({ ...page, repor
 /** For a change that stopped halfway. Doing it again is safe. */
 export function unfinished(err: unknown) {
 	console.error('Could not change a page:', err instanceof Error ? err.name : 'unknown error');
-	return refuse(503, "That didn't work. Please try again.");
+	return refuse(503, "That didn't work, so please try again.");
 }

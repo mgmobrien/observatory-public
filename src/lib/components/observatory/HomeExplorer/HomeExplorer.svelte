@@ -235,17 +235,17 @@
 			const [first] = downloads;
 			if (!first) return 'Nothing here has been counted yet.';
 			const { name, since } = data.plugins[first.id];
-			if (range === 'all') return `${name} leads with ${formatCount(first.value)} downloads. We have counted it since ${monthYear(since)}.`;
+			if (range === 'all') return `${name} leads with ${formatCount(first.value)} downloads since we began counting it in ${monthYear(since)}.`;
 			const change = compareText(first.compared, false);
 			return `${name} leads with ${formatCount(first.value)} downloads ${during}${change ? `, ${change} ${change.includes('from') ? 'in' : change.startsWith('about') ? 'as' : 'on'} the ${length} before` : ''}.`;
 		}
 		if (view === 'new') {
 			const [first] = added!.lines;
 			if (!first) return `No new plugins arrived here ${during}.`;
-			return `${formatCount(added!.count)} ${added!.count === 1 ? 'plugin' : 'plugins'} arrived ${during}. ${data.plugins[first.id].name} leads them with ${formatCount(first.value)} downloads so far.`;
+			return `${formatCount(added!.count)} ${added!.count === 1 ? 'plugin' : 'plugins'} arrived ${during}, and ${data.plugins[first.id].name} leads them with ${formatCount(first.value)} downloads so far.`;
 		}
 		const { floor, lines } = growing!;
-		if (!lines.length) return `No plugin with at least ${floor} downloads a week kept growing here ${during}. Try another period.`;
+		if (!lines.length) return `No plugin with at least ${floor} downloads a week kept growing here ${during}, but another period may show some.`;
 		const [first] = lines;
 		return `${data.plugins[first.id].name} went from ${formatCount(first.before)} to ${formatCount(first.now)} downloads in a typical week. This compares plugins that had at least ${floor} a week in the ${length} before, and leaves out rises that didn't last.`;
 	}
@@ -395,7 +395,7 @@
 					{/if}
 				</div>
 				<ChartFrame
-					label="Line chart: {title} {during}. The table below lists the same plugins."
+					label="Line chart: {title} {during}, with the same plugins in the table below"
 					{count}
 					{max}
 					valueLines={valueTicks(max, smallest)}

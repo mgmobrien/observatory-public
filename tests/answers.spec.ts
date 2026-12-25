@@ -152,7 +152,7 @@ test.describe('Answers', () => {
 			await page.locator('#home-search').fill('which kind of plugin grows fastest');
 			await page.locator('#home-search').press('Enter');
 			const results = page.locator('#home-search-results');
-			await expect(results.getByText('Not what you needed?')).toBeVisible();
+			await expect(results.getByText("Tell us if this isn't what you needed")).toBeVisible();
 			await results.getByRole('link', { name }).first().click();
 			await expect(page.locator('h1')).not.toContainText('404');
 			await expect(page).toHaveURL(/\/categories/);
@@ -297,7 +297,7 @@ test.describe('Answers', () => {
 			await input.press('Enter');
 			await expect(results.getByText(text)).toBeVisible();
 			// Someone who may be in danger isn't asked for feedback
-			await expect(results.getByText('Not what you needed?')).toHaveCount(
+			await expect(results.getByText("Tell us if this isn't what you needed")).toHaveCount(
 				question.includes('urgent') ? 0 : 1
 			);
 		};
@@ -398,7 +398,7 @@ test.describe('Answers', () => {
 			await input.fill(`how do I xqzzv ${i}`);
 			await expect(results.getByText('Enter to ask')).toBeVisible();
 			await input.press('Enter');
-			await expect(results.getByText('Not what you needed?')).toBeVisible();
+			await expect(results.getByText("Tell us if this isn't what you needed")).toBeVisible();
 			await expect(results.getByText('by us, the people behind Observatory')).toHaveCount(count);
 		}
 	});

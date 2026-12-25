@@ -583,7 +583,7 @@
 			value: details.names[at],
 			note: `${formatCount(details.totals[at])} downloads in total, ${
 				week === null ? 'with no count' : formatCount(week)
-			} this week. Arrived ${shortDate(details.arrived[at])}.${extra(at)}${
+			} this week, on the list since ${shortDate(details.arrived[at])}.${extra(at)}${
 				others ? ` The line leads to ${others === 1 ? 'another plugin' : `${others} more`} by the same maker.` : ''
 			}`,
 			hint: 'Open its page'
@@ -1035,9 +1035,9 @@
 							>
 						{/if}
 					{:else if laid === 'arrival'}
-						Each dot is a plugin, in the order they arrived. {category
-							? `The bright ones are in ${category}, and higher`
-							: 'Higher and brighter'} means more downloads.
+						Each dot is a plugin, in the order they arrived, {category
+							? `with those in ${category} bright and more downloaded ones higher`
+							: 'with more downloaded ones higher and brighter'}.
 					{:else if laid === 'category'}
 						Each plugin is in the cluster of its main category, with the most downloaded in the middle.
 						Click a category to look closer.
@@ -1177,17 +1177,15 @@
 			or pinch with two fingers. When you point at a plugin, a line leads to the others by its maker. Downloads include
 			updates{laid === 'stars' || laid === 'versions'
 				? ', and a plugin that moved to another place on GitHub starts from zero there'
-				: ''}.
-			{#if names.some(({ at }) => at === picture.alwaysNamed)}
-				Relay has its name here because <a class="text-link" href="/how-we-make-this">we make it</a>.
-			{/if}
-			<a class="text-link font-medium" href="/leaders">Compare the most downloaded plugins over time</a>
+				: ''}{#if names.some(({ at }) => at === picture.alwaysNamed)}, and Relay has its name here because
+				<a class="text-link" href="/how-we-make-this">we make it</a>{/if}. You can also
+			<a class="text-link font-medium" href="/leaders">compare the most downloaded plugins over time</a>.
 		</p>
 		{#if !category}<ShareButton chart="sky" />{/if}
 	</div>
 	{#if failed}
 		<p role="alert" class="mt-2 text-sm text-destructive">
-			Part of this chart didn't load. Reload the page to try again.
+			Part of this chart didn't load, so please reload the page.
 		</p>
 	{/if}
 </section>

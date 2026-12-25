@@ -90,7 +90,7 @@
 	<button class="link-button" type="button" on:click={() => download('light')}>Black PNG</button>
 	<button class="link-button" type="button" on:click={() => download('dark')}>White PNG</button>
 </p>
-{#if failed}<p class="mt-2" role="alert">The picture couldn’t be made. Please try again.</p>{/if}
+{#if failed}<p class="mt-2" role="alert">The picture couldn’t be made, so please try again.</p>{/if}
 
 <style lang="postcss">
 	.code :global(pre) {

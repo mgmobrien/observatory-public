@@ -139,7 +139,7 @@ function explorerLines({ plugins, periods }: ExplorerData): string[] {
 		if (arrived?.lines.length) {
 			const list = arrived.lines.map(({ id, value }) => `${named(id)} ${count(value)}`);
 			lines.push(
-				`${count(arrived.count)} new plugins in ${PERIODS[range]}. The most downloaded of them: ${list.join('; ')}.`
+				`${count(arrived.count)} new plugins in ${PERIODS[range]}, the most downloaded of them being ${list.join('; ')}.`
 			);
 		}
 	}

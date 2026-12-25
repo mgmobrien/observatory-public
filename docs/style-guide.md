@@ -10,6 +10,8 @@ They read as AI slop. Short sentences or fragments lined up for effect are the p
 | --- | --- |
 | 367 new plugins this week. The average was 373. | 367 new plugins this week, down from an average of 373 a week in the four weeks before |
 | For tasks in Obsidian, start with Tasks. It is a close call | For tasks in Obsidian, we lean slightly toward starting with Tasks |
+| 59 downloads. All downloads so far. Each stretch of the line is one version | 59 downloads so far, colored by version |
+| That period didn't load. Please try again. | That period didn't load, so please try again. |
 | Not counted yet. Claude Code asks for Markdown; Codex doesn't. | We don't count these yet, but we know that Claude Code asks for Markdown while Codex doesn't. |
 
 Watch for these forms of it:
@@ -19,6 +21,10 @@ Watch for these forms of it:
 - A setup and reveal, such as "The result? More downloads."
 
 A short sentence is fine when it is a complete thought on its own. A label, a button or a table cell can be a fragment.
+
+**One sentence under a title.** The line under a chart, card or page title is a single sentence, and says only what the title and the chart don't. Never put one together by joining parts with a period. A chart's large number needs `told` in `src/lib/cards`, which says the number and the finding in one sentence for the looks that don't show the number large.
+
+`node scripts/gate/check-sentences.mjs` finds two sentences with 12 words or fewer between them, or three with 24 or fewer, in every component and string. `tests/choppy-words.spec.ts` runs it, and reads the finished pages and embedded charts as well. If it stops you, join the sentences. Its list of exceptions is only for names, examples of notes and messages to paste to an assistant. It can't hear rhythm, so whoever reviews a change also reads every new caption, subtitle and intro.
 
 To check a page, read its text aloud. If it sounds like an advertisement or a drum beat, join the sentences with the word that connects them, such as "because", "but", "while" or "up from".
 
