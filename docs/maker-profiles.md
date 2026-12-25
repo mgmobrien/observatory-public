@@ -27,3 +27,13 @@ This is done by hand:
 2. **To correct or add:** edit their entry in `static/observatory/maker-profiles.json`. Their own email counts as a source, so say in the text that it is in their words.
 3. **To remove:** add the login in lowercase to `src/lib/data/removed-makers.json`, delete their entry in `maker-profiles.json`, and run `process-makers.ts`. The page goes with the next release, they leave everyone else's page, and the nightly collection drops what it saved about them. The plugins keep their pages.
 4. Answer them.
+
+## Plugins outside the store
+
+`/unlisted` lists the plugins that makers share only on GitHub, and `/unlisted.md` has the same list for agents. `src/lib/unlisted.ts` prepares both from what `collect_github_makers.py` finds.
+
+- **Where they come from:** the public repositories of accounts with a plugin in Obsidian's list. The page says that others are missing, and how many makers have been looked through until all have been.
+- **What counts:** a manifest with a description, a README of some length, a release or a mention of BRAT, and a repository that isn't archived (`isPresentable`). One that joins Obsidian's list leaves the page with the next nightly update, and so do blocked plugins and makers who asked to be removed.
+- **Text from Obsidian's sample plugin is not a description.** Many makers never replace it, so the page shows what the repository says instead, or nothing (`unlistedDescription`).
+- **Say that Obsidian hasn't reviewed them,** wherever they are shown, and link to GitHub, since they have no page here.
+- **Stars are not downloads.** We have no download counts for them. The chart needs a release and at least five stars, because most have one or none.

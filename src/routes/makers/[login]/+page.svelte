@@ -250,7 +250,7 @@
 			<h2 id="unlisted" class="text-2xl font-semibold tracking-tight">Plugins that aren't in Obsidian's store</h2>
 			<p class="mt-1 max-w-3xl text-sm text-muted-foreground">
 				Found in {name}'s public repositories. Obsidian hasn't reviewed them, so read the page on GitHub before you
-				install one.
+				install one. There are <a class="text-link" href="/unlisted">more by other makers</a>.
 			</p>
 			<ul class="mt-5 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
 				{#each unlisted as repo (repo.name)}
@@ -265,7 +265,7 @@
 								>
 							{/if}
 						</div>
-						<p class="mt-1 line-clamp-3 break-words text-sm">{repo.manifest.description}</p>
+						{#if repo.description}<p class="mt-1 line-clamp-3 break-words text-sm">{repo.description}</p>{/if}
 						<p class="mt-auto pt-3 text-xs text-muted-foreground">{unlistedNote(repo)}</p>
 					</li>
 				{/each}

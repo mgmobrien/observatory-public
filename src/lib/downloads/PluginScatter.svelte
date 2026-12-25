@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Plugins as dots by their downloads, on a scale where each step multiplies. `x` is a share
+	// Plugins as dots by their downloads or stars, on a scale where each step multiplies. `x` is a share
 	// of the width, and whoever uses the chart says below it what `x` means.
 	import { formatCompact, formatCount } from './axis';
 	import ChartKey, { type KeyItem } from './ChartKey.svelte';
@@ -8,19 +8,22 @@
 	interface Dot {
 		id: string;
 		name: string;
-		downloads: number;
+		/** At least 1. Its height on the chart. */
+		value: number;
 		/** 0 to 100 */
 		x: number;
 		/** What follows the number, such as "downloads this week" */
 		note: string;
 		/** Drawn in orange. `colors` says what that means. */
 		highlight: boolean;
+		/** Where it leads when the plugin has no page here, such as to GitHub */
+		href?: string;
 	}
 
 	export let label: string;
 	/** What the orange dots have in common, and the blue ones */
 	export let colors: { orange: string; blue: string };
-	/** Most downloaded first. The names of the first ones show when there is room. */
+	/** Highest first. The names of the first ones show when there is room. */
 	export let dots: Dot[];
 	/** Pixels of the drawing on a computer, and how many names it can hold */
 	export let wide = { width: 660, height: 420, letter: 7.2, count: 14 };
@@ -28,6 +31,8 @@
 	export let listed = false;
 	/** The plugin that the page is about, in green, larger and always named */
 	export let self: string | undefined = undefined;
+	/** Leaves out names that would lie on another dot. Always so on a page about one plugin. */
+	export let clear = false;
 
 	const LINES = [1, 3, 10, 30, 100, 300, 1000, 3000, 10000, 30000, 100000, 300000];
 	const NARROW = { width: 310, height: 380, letter: 7.2, count: 7 };
@@ -43,13 +48,13 @@
 	].filter(Boolean) as KeyItem[];
 	$: drawn = dots.filter((dot) => !hidden.has(groupOf(dot)));
 
-	$: low = Math.log10(Math.max(1, (drawn[drawn.length - 1]?.downloads ?? 1) * 0.85));
-	$: high = Math.log10((drawn[0]?.downloads ?? 100) * 1.25);
-	$: height = (downloads: number) => ((Math.log10(downloads) - low) / (high - low)) * 100;
+	$: low = Math.log10(Math.max(1, (drawn[drawn.length - 1]?.value ?? 1) * 0.85));
+	$: high = Math.log10((drawn[0]?.value ?? 100) * 1.25);
+	$: height = (value: number) => ((Math.log10(value) - low) / (high - low)) * 100;
 	$: lines = LINES.filter((line) => height(line) > 0 && height(line) < 100);
 
-	$: placed = drawn.map((dot) => ({ ...dot, y: 100 - height(dot.downloads) }));
-	// Both colors get names, taking turns from the most downloaded
+	$: placed = drawn.map((dot) => ({ ...dot, y: 100 - height(dot.value) }));
+	// Both colors get names, taking turns from the highest
 	$: naming = takeTurns(
 		placed.filter(({ highlight }) => !highlight),
 		placed.filter(({ highlight }) => highlight)
@@ -64,7 +69,7 @@
 			...second.slice(i, i + 1)
 		]).flat();
 
-	/** Names the most downloaded plugins whose names don't cover another one */
+	/** Names the highest plugins whose names don't cover another one */
 	function chooseNames(
 		dots: Array<Dot & { y: number }>,
 		size: typeof NARROW
@@ -91,7 +96,7 @@
 					across < right + 4
 				);
 			};
-			if (self && id !== self && placed.some(covers)) continue;
+			if ((self || clear) && id !== self && placed.some(covers)) continue;
 			if (left < -8 || right > size.width + 8 || !free) continue;
 			boxes.push({ left, right, y: top });
 			chosen.add(id);
@@ -115,19 +120,21 @@
 			</div>
 		{/each}
 		<ul aria-label={label}>
-			{#each placed as { id, name, note, downloads, x, y, highlight } (id)}
+			{#each placed as { id, name, note, value, x, y, highlight, href } (id)}
 				<li
 					class="absolute"
 					class:named={wideNames.has(id) || narrowNames.has(id)}
 					style="left:{x}%;top:{y}%"
 				>
 					<a
-						href="/plugins/{id}"
-						aria-label="{name}, {formatCount(downloads)} {note}"
+						href={href ?? `/plugins/${id}`}
+						rel={href && 'nofollow'}
+						data-mark
+						aria-label="{name}, {formatCount(value)} {note}"
 						use:tipFor={{
 							value: name,
-							note: `${formatCount(downloads)} ${note}`,
-							hint: id === self ? undefined : 'Open its page',
+							note: `${formatCount(value)} ${note}`,
+							hint: id === self ? undefined : href ? 'Open it on GitHub' : 'Open its page',
 							tap: true
 						}}
 						tabindex={listed && !wideNames.has(id) && !narrowNames.has(id) ? -1 : undefined}

@@ -22,6 +22,7 @@ import type { CategoryLeaders } from '$lib/next-plugins';
 import type { BoomPageData } from '$lib/plugin-boom';
 import type { ThemePageData, ThemesData } from '$lib/themes';
 import type { SubcategoryCard, SubcategoryPageData } from '$lib/subcategory-page';
+import type { UnlistedData } from '$lib/unlisted';
 import { nameSlug } from '$lib/plugin-names';
 // Written by scripts/generate-page-data.ts, which runs before the build
 import dates from '../../../static/observatory/page-data/dates.json';
@@ -224,6 +225,9 @@ export async function redirectNameOr404(
 
 /** What our pages show, in sentences, for the Observatory agent. Kept like the directory. */
 export const loadNumbers = keptOnce((fetch) => loadPageData<NumbersFile>(fetch, 'answer-numbers'));
+
+/** Plugins that aren't in Obsidian's store, most stars first. Kept like the directory. */
+export const loadUnlisted = keptOnce((fetch) => loadPageData<UnlistedData>(fetch, 'unlisted'));
 
 /** Everyone with a page under /makers, most downloaded this week first. Kept like the directory. */
 export const loadMakers = keptOnce((fetch) => loadPageData<MakersIndex>(fetch, 'makers'));

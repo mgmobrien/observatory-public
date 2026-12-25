@@ -15,6 +15,7 @@ const PAGES = [
 	'/plugins',
 	'/categories',
 	'/makers',
+	'/unlisted',
 	'/themes',
 	'/new',
 	'/updates',
@@ -264,7 +265,7 @@ test('The numbers of a frozen day and those of today never stand in for each oth
 	const makers = await (await request.get(data)).json();
 	const old = join(folder!, 'frozen-charts/2026-12-20', data);
 	mkdirSync(dirname(old), { recursive: true });
-	makers.makers = makers.makers.slice(0, 7);
+	makers.makers = makers.makers.filter(({ place }: { place: number | null }) => place).slice(0, 7);
 	writeFileSync(old, JSON.stringify(makers));
 	const chart = async (on = '') => (await request.get(`/embed/makers/chart/map${on}`)).text();
 	for (let i = 0; i < 2; i++) {

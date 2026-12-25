@@ -115,6 +115,7 @@
 
 	<p class="mt-10 max-w-3xl text-sm text-muted-foreground">
 		A maker here is a GitHub account that owns the code of two or more plugins, counting those that have left Obsidian's list. Downloads are the numbers Obsidian
-		reports, which include updates.
+		reports, which include updates. Many makers also have
+		<a class="text-link" href="/unlisted">plugins that aren't in Obsidian's store</a>.
 	</p>
 </div>
