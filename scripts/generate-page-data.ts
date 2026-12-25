@@ -1616,6 +1616,7 @@ async function main() {
 			categories: made('categories'),
 			growthWeeks,
 			categoryPeriods: made('periods/categories'),
+			explorerCategories: made<HomePageData>('home').categories.filter(({ id }) => id !== ALL),
 			movers: made('periods/movers'),
 			leaders: made('leaders'),
 			subcategories: subcategories

@@ -114,6 +114,9 @@ test.describe('Answers', () => {
 		const { numbers = [] } = await ask(['fastest growing segment of plugins'], ['categories']);
 		const growth = numbers.find(({ page }) => page === '/categories/chart/growth');
 		expect(growth?.lines.join(' ')).toMatch(/of all downloads a year ago, .* now/);
+		// A smaller part of all downloads is not fewer downloads, so what fell has a list of its own
+		const compared = numbers.find(({ page }) => page === '/categories')?.lines ?? [];
+		expect(compared.filter((line) => /with fewer downloads in|No category had fewer/.test(line))).toHaveLength(3);
 		// Every kind of number has something to say
 		const topics: AnswerTopic[] = [
 			'categories',

@@ -18,7 +18,12 @@ import {
 	type ShareChange
 } from './category-growth';
 import type { DepartedPluginsFile } from './departed-plugins';
-import type { ExplorerData, ExplorerPeriod, ExplorerRange } from './downloads/explorer';
+import type {
+	ExplorerCategory,
+	ExplorerData,
+	ExplorerPeriod,
+	ExplorerRange
+} from './downloads/explorer';
 import type { MakersIndex } from './makers';
 import type {
 	CategoriesPageData,
@@ -47,6 +52,8 @@ export interface NumbersSources {
 	categories: CategoriesPageData;
 	growthWeeks: GrowthWeeks;
 	categoryPeriods: LongerPeriods;
+	/** Every category with its downloads and change by period, as on the homepage */
+	explorerCategories: ExplorerCategory[];
 	movers: LongerPeriods;
 	leaders: LeadersPageData;
 	subcategories: SubcategoryPageData[];
@@ -109,12 +116,36 @@ const perPlugin = (groups: Array<{ name: string; downloads: number; plugins: num
 		)
 		.join('; ');
 
-const shares = ({ from, to }: ShareChange) => {
-	const points = 100 * (to - from);
-	const gain =
-		Math.abs(points) < 0.05 ? 'no change' : `${points > 0 ? '+' : ''}${points.toFixed(1)} points`;
-	return `${percent(from)} of all downloads a year ago, ${percent(to)} now (${gain})`;
-};
+const shares = ({ from, to }: ShareChange) =>
+	`${percent(from)} of all downloads a year ago, ${percent(to)} now`;
+
+/** Why fewer downloads in these months are not fewer people */
+const NOT_PEOPLE =
+	'Part of any fall since October 2026 is automated requests that mostly stopped in early November, as [our guide to falling downloads](guide:falling-downloads) explains, so it does not show that people left.';
+
+/**
+ * Which categories got fewer downloads. One can lose part of all downloads and still get more of
+ * them, when others grow faster, so the list of parts alone can't say what shrank.
+ */
+function fallenLine(categories: ExplorerCategory[], range: ExplorerPeriod) {
+	const compared = categories
+		.flatMap(({ id, name, periods }) => {
+			const { downloads, change: gain } = periods[range];
+			return gain === null ? [] : [{ link: page(name, `/categories/${id}`), downloads, gain }];
+		})
+		.sort((a, b) => a.gain - b.gain);
+	if (!compared.length) return [];
+	const fallen = compared.filter(({ gain }) => gain < 0);
+	if (!fallen.length) {
+		return `No category had fewer downloads in ${PERIODS[range]} than in the same time before, among the ${compared.length} old enough to compare. The smallest gains: ${compared
+			.slice(0, 3)
+			.map(({ link, gain }) => `${link}${change(gain)}`)
+			.join('; ')}.`;
+	}
+	return `Categories with fewer downloads in ${PERIODS[range]} than in the same time before, the biggest fall first: ${fallen
+		.map(({ link, downloads, gain }, i) => `${i + 1}. ${link} ${count(downloads)}${change(gain)}`)
+		.join('; ')}. ${NOT_PEOPLE}`;
+}
 
 /** The leaders, risers and new plugins of one category, or of all of them */
 function explorerLines({ plugins, periods }: ExplorerData): string[] {
@@ -225,7 +256,7 @@ function categorySheets(sources: NumbersSources): NumbersSheet[] {
 			page: '/categories/chart/growth',
 			name: 'How the categories grew',
 			lines: [
-				'All categories by how much their part of all downloads grew in twelve months. The first one grew the most, and the last one shrank the most.',
+				'All categories by how their part of all downloads changed in twelve months, from the biggest gain to the biggest loss. A category whose part got smaller can still have more downloads than before, because others grew faster.',
 				...year.map((one, i) => {
 					const led = leadersOf.get(one.id)?.map(plugin).join(', ');
 					return `${i + 1}. ${link(one.id)}: ${shares(one)}${led ? `. Led by ${led}` : ''}.`;
@@ -235,10 +266,10 @@ function categorySheets(sources: NumbersSources): NumbersSheet[] {
 					{ changes: long, period: 'three years' }
 				].map(
 					({ changes, period }) =>
-						`Biggest gains in ${period}: ${changes
+						`Biggest gains of their part of all downloads in ${period}: ${changes
 							.slice(0, 3)
 							.map(({ id, from, to }) => `${link(id)} from ${percent(from)} to ${percent(to)}`)
-							.join('; ')}. Biggest losses: ${changes
+							.join('; ')}. Biggest losses of their part of all downloads: ${changes
 							.slice(-3)
 							.reverse()
 							.map(({ id, from, to }) => `${link(id)} from ${percent(from)} to ${percent(to)}`)
@@ -267,9 +298,10 @@ function categorySheets(sources: NumbersSources): NumbersSheet[] {
 							)
 							.join('; ')}.`
 				),
+				...COMPARED.flatMap((range) => fallenLine(sources.explorerCategories, range)),
 				`Categories by downloads this week for each plugin in them, so those with many downloads for few plugins come first: ${perPlugin(categories.categories.map((one) => ({ name: link(one.id), downloads: one.value, plugins: one.pluginCount })))}.`,
-				`Within the categories there are ${subcategories.length} smaller kinds of plugins. Those that gained the most in twelve months, in order: ${small.slice(0, 12).map(smallLine).join('; ')}.`,
-				`Kinds that lost the most, in order: ${small.slice(-8).reverse().map(smallLine).join('; ')}.`,
+				`Within the categories there are ${subcategories.length} smaller kinds of plugins. Those whose part of all downloads gained the most in twelve months, in order: ${small.slice(0, 12).map(smallLine).join('; ')}.`,
+				`Kinds whose part of all downloads lost the most in twelve months, in order: ${small.slice(-8).reverse().map(smallLine).join('; ')}.`,
 				`The most downloaded kinds now, in order: ${ranked
 					.slice(0, 12)
 					.map(({ data, to }) => `${data.subcategory.name} ${percent(to)} of all downloads`)
