@@ -3,7 +3,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { Button } from '$lib/components/ui/button';
-	import { Search as SearchIcon } from 'lucide-svelte';
+	import SearchIcon from 'lucide-svelte/icons/search';
 	import SearchOrAsk from '$lib/components/observatory/SearchOrAsk/SearchOrAsk.svelte';
 
 	let open = false;
@@ -29,7 +29,7 @@
 	<SearchIcon class="h-4 w-4 xl:mr-2" aria-hidden="true" />
 	<span class="sr-only xl:not-sr-only">Search or ask</span>
 	<kbd
-		class="pointer-events-none absolute right-1.5 hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 xl:flex"
+		class="pointer-events-none absolute right-1.5 hidden h-5 select-none items-center gap-1 px-1.5 font-mono text-[10px] font-medium opacity-100 xl:flex"
 		aria-hidden="true"
 	>
 		<span class="text-xs">⌘</span>K

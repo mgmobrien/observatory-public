@@ -1,0 +1,57 @@
+{
+ "repo": "qua-drant/Tideline",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797824827000,
+ "releases": [
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-12-21T03:47:07Z",
+   "prerelease": false,
+   "notes": "## 潮线 1.1.2\n\n这一版带来一个独立的 MCP Server、指引的供应商调整、一套可选的配套主题、任务页与侧栏的流畅度改进，以及许可的变更。\n\n### 独立的通用 MCP Server（`mcp/`）\n\n仓库新增一个不依赖 Obsidian 桌面端运行的无头 `stdio` MCP Server，外部 AI 客户端可以直接读写潮线仓库里的 Markdown 笔记：\n\n- 21 项工具（9 项只读、12 项写入）和 3 个只读资源：读写任务、项目、手写日程、目标、想法与今日安排，并只读查看周、季复盘。\n- 始终遵守 `潮线/配置.md` 里的 `ai.noWrite`（禁止改动）与 `ai.askRead`（先问再读）；不提供通用文件读写，不删除、不重命名笔记文件。\n- 可用 `--read-only` 只注册只读工具与资源。\n\n从源码构建（需要 Node.js 20+）：\n\n```sh\nnpm --prefix mcp ci && npm --prefix mcp run build\n```\n\n产物是单文件 `mcp/dist/tideline-mcp.mjs`。客户端配置示例、全部参数、工具清单与安全模型见 [mcp/README.md](https://github.com/Qua-Drant/Tideline/blob/main/mcp/README.md)。\n\n### 指引（AI 助手）供应商调整\n\n- 新增 **Antigravity（`agy acp`）** 预设。\n- **移除 Gemini CLI 预设**，旧设置自动迁移：不改动密钥库；旧对话不会接着用 Gemini CLI 的会话，而是开新会话继续；只启用过 Gemini CLI 的设备会看到一次可关闭的提示。\n- 原来用 Gemini CLI 的用户，请在「设置 › 指引」里改用 **Antigravity** 预设。如果改填「自定义」，不会从密钥库自动带上 `GEMINI_API_KEY`，也不会自动切到询问保护档。\n\n### 配套主题（`theme/Tideline/`）\n\n仓库附带一套可选的 Obsidian 主题：亮色「纸本」、暗色「夜航」，核心色值与插件界面一致，让 Obsidian 自己的侧栏、标签页和编辑器与潮线视图用同一套纸与墨。主题只改 Obsidian 自己的界面变量，不改插件视图，不联网、不加载外部资源。\n\n安装两步：\n\n1. 把仓库里的 [`theme/Tideline/`](https://github.com/Qua-Drant/Tideline/tree/main/theme/Tideline) 文件夹（`manifest.json` 和 `theme.css`）复制到 `<仓库>/.obsidian/themes/Tideline/`（配置文件夹不一定叫 `.obsidian`，以你的设置为准）。\n2. 在 Obsidian 的「设置 › 外观 › 主题」里选择 **Tideline**。\n\n主题可装可不装，不影响插件使用。本 Release 的附件仍是插件三件套：`main.js`、`manifest.json`、`styles.css`。\n\n### 交互与渲染\n\n- 任务页点击不再卡顿：去掉了每次点击都要重算整棵页面样式的写法。\n- 开合 Obsidian 侧栏或拖动分隔条时，风景与手绘框实时跟手缩放，停下后随即平滑重绘，元素不再跳动。\n\n### 许可\n\n自本版起，源码改以源码可见的 [MITNC-1.0](https://github.com/Qua-Drant/Tideline/blob/main/LICENSE) 许可发布（不是 OSI 认定的开源许可）。独立的个人用户按许可第 2(c) 条照常使用潮线，也可以自由搭配自己选择的工具。\n\n**完整变更**：https://github.com/Qua-Drant/Tideline/compare/1.1.1...1.1.2\n\n---\n\n## Tideline 1.1.2\n\nThis release adds a standalone MCP server, updates the AI assistant providers, ships an optional companion theme, makes the task page and sidebar feel smoother, and changes the license.\n\n### Standalone MCP server (`mcp/`)\n\nThe repository now includes a headless `stdio` MCP server that runs without the Obsidian desktop app, so external AI clients can read and write the Markdown notes in your Tideline vault:\n\n- 21 tools (9 read-only, 12 write) and 3 read-only resources: read and write tasks, projects, handwritten schedule entries, goals, ideas and today's plan, plus read-only weekly and quarterly reviews.\n- Always honors `ai.noWrite` (deny modify) and `ai.askRead` (ask before reading) from the Tideline settings note. There is no general-purpose file access, and notes are never deleted or renamed.\n- `--read-only` registers only the read-only tools and resources.\n\nBuild from source (Node.js 20+):\n\n```sh\nnpm --prefix mcp ci && npm --prefix mcp run build\n```\n\nThe output is the single file `mcp/dist/tideline-mcp.mjs`. Client configuration examples, all options, the full tool list and the security model are in [mcp/README.md](https://github.com/Qua-Drant/Tideline/blob/main/mcp/README.md).\n\n### AI assistant providers\n\n- New **Antigravity (`agy acp`)** preset.\n- **The Gemini CLI preset has been removed**, and old settings migrate automatically: the secret store is not touched, and old conversations start a fresh session instead of resuming the Gemini CLI one. Devices that had only Gemini CLI enabled see a one-time notice you can dismiss.\n- If you used Gemini CLI, switch to the **Antigravity** preset under *Settings → Guidance*. If you use the *Custom* slot instead, Tideline will not inject `GEMINI_API_KEY` from the secret store and will not switch the agent to its ask-before-edit protection mode for you.\n\n### Companion theme (`theme/Tideline/`)\n\nThe repository ships an optional Obsidian theme: a light *Paper* scheme and a dark *Night Voyage* scheme whose core colors match the plugin, so Obsidian's sidebars, tabs and editor share the same paper and ink as the Tideline view. The theme only sets Obsidian's own interface variables, leaves the plugin view alone, and loads nothing from the network.\n\nInstall in two steps:\n\n1. Copy the [`theme/Tideline/`](https://github.com/Qua-Drant/Tideline/tree/main/theme/Tideline) folder (`manifest.json` and `theme.css`) into `<vault>/.obsidian/themes/Tideline/` (your configuration folder may have a different name than `.obsidian`).\n2. In Obsidian, pick **Tideline** under *Settings → Appearance → Themes*.\n\nThe theme is optional and the plugin works without it. The assets of this release are still the three plugin files: `main.js`, `manifest.json` and `styles.css`.\n\n### Interaction and rendering\n\n- Clicking on the task page no longer lags: a style rule that made every click restyle the whole page is gone.\n- When you open or close the Obsidian sidebar or drag a splitter, the scenery and hand-drawn frames follow the resize live and redraw smoothly as soon as you stop, without elements jumping.\n\n### License\n\nStarting with this release, the source is published under the source-available [MITNC-1.0](https://github.com/Qua-Drant/Tideline/blob/main/LICENSE) license (not an OSI-approved open-source license). Under Section 2(c), independent individual users keep using Tideline as before, with whatever tools they choose.\n\n**Full changelog**: https://github.com/Qua-Drant/Tideline/compare/1.1.1...1.1.2"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-12-17T04:40:49Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n- AI 助手代读文件更稳妥：要读仓库之外的位置一律先问你，确认卡片上显示的就是实际要打开的位置。以前像 C:笔记.md 这样的盘符相对路径会被当成仓库里的文件直接读取，仓库里找不到的相对路径会按 Obsidian 程序的当前目录去找，现在都不会了；盘符相对路径的写入直接拒绝，\\\\\\\\ 开头的网络共享路径和定不下确切位置的路径不再代读\n- 指引页在 AI 助手关闭时，右上角“接入 AI 助手”按钮里的图标和文字回到手绘框正中，与左侧提示对齐；视图较窄时按钮不再被挤窄、文字不再折到框外，左侧提示改为一行显示，放不下时以省略号结尾\n\n**完整变更**：https://github.com/Qua-Drant/Tideline/compare/1.1.0...1.1.1"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-12-10T06:16:29Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n- 今日页“投入”可以直接记录和修改了：点栏头的 +、空态插图或已有条目弹出纸条，优先列出项目并标明关联的周目标，也能填自定义事项，支持 ±0.5h、常用时长、归零移除与 5 秒内撤销；目标详情纸写明“来自关联项目在今日页的每日投入自动累计”，并可直接跳到今日页记投入\n- 项目详情“里程碑航程”补上增、改、删：栏头 + 或底部横线回车添加里程碑，点圆点切换状态，点标题原位改名（回车或移开保存、Esc 放弃），移到行上点 × 移除（5 秒内可撤销）\n- 项目详情可以关联知识库文献与已有想法：右栏“相关文献”点 + 搜索文献（双向同步到文献笔记的 projects，Zotero 文献保持 [[citekey]] 不改文件名，取消关联时两边一并清掉）；顶栏“相关想法”点 + 搜索关联想法（记入项目的 ideas，不改动想法原本的来源）\n- 思索 › 想法默认显示“全部”而不再只锁当天，新建想法不会把以前的想法藏起来；“关联来源”菜单按项目与目标分组，可清除来源或点来源直跳，按 Esc 收起；转为任务或项目后提示里可点“去查看”\n- 纸本与夜航的焦点层级更清晰：今日聚焦与分栏标题、项目标题、主操作按钮（完成、记录）、当前页签、选中任务行与想法激活筛选稍微拉高对比度和字重，背景手绘风景保持原样\n\n**完整变更**：https://github.com/Qua-Drant/Tideline/compare/1.0.1...1.1.0"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-12-08T05:05:55Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n- 输入框与任务正文的光标跟随潮线配色（纸本深墨、夜航暖白），Obsidian 深色主题配潮线纸本、或浅色主题配潮线夜航时都能看清光标位置\n- 隔离第三方 Obsidian 主题的配色与字体覆盖：今日、指引、复盘与任务正文里的引用、粗斜体、标题、链接和选区保持潮线自己的纸墨颜色\n\n**完整变更**：https://github.com/Qua-Drant/Tideline/compare/1.0.0...1.0.1"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-12-04T09:12:53Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* chore: 放行 esbuild 安装脚本 by @Qua-Drant in https://github.com/Qua-Drant/Tideline/pull/4\n* Page guidance flags five at a time (fixes #3) by @Qua-Drant in https://github.com/Qua-Drant/Tideline/pull/5\n* docs: 用户反馈入口与贡献规范 by @Qua-Drant in https://github.com/Qua-Drant/Tideline/pull/6\n* Bump cross-spawn from 7.0.6 to 7.1.2 by @dependabot[bot] in https://github.com/Qua-Drant/Tideline/pull/7\n* chore(deps): minimatch 中危告警，升级 typescript-eslint 并覆盖 eslint-plugin-n 的 minimatch by @Qua-Drant in https://github.com/Qua-Drant/Tideline/pull/8\n* Prepare 1.0.0 for the Obsidian community directory by @Qua-Drant in https://github.com/Qua-Drant/Tideline/pull/9\n* Make the community precheck pass with 0 errors (T-006) by @Qua-Drant in https://github.com/Qua-Drant/Tideline/pull/10\n\n## New Contributors\n* @Qua-Drant made their first contribution in https://github.com/Qua-Drant/Tideline/pull/4\n\n**Full Changelog**: https://github.com/Qua-Drant/Tideline/compare/v0.9.7...1.0.0"
+  },
+  {
+   "tag": "0.9.7",
+   "name": "Tideline 0.9.7",
+   "publishedAt": "2026-11-12T11:10:29Z",
+   "prerelease": true,
+   "notes": "添加了赞赏入口，欢迎大家支持“潮线”的后续开发🥂~"
+  },
+  {
+   "tag": "0.9.6",
+   "name": "Tideline 0.9.6",
+   "publishedAt": "2026-11-12T08:46:23Z",
+   "prerelease": true,
+   "notes": "首发试用版，需要 Obsidian 桌面端 1.15.0 或更新版本，本次在 Windows 验证，界面为简体中文。"
+  }
+ ]
+}

@@ -1,0 +1,155 @@
+{
+ "repo": "loglux/obsidian-blueproof",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:32:40Z",
+ "obsidianUpdated": 1793043628000,
+ "releases": [
+  {
+   "tag": "0.4.18",
+   "name": "0.4.18",
+   "publishedAt": "2026-10-26T19:40:28Z",
+   "prerelease": false,
+   "notes": "## Improved\n\n- Settings adapt to the width of the screen: on tablets, in narrow windows and with large fonts, a list or a button moves under its description instead of squeezing it. Shorter names in the lists."
+  },
+  {
+   "tag": "0.4.17",
+   "name": "0.4.17",
+   "publishedAt": "2026-10-21T00:41:16Z",
+   "prerelease": false,
+   "notes": "## Improved\n\n- Clearer instructions for the language model on the language of the paragraph it checks."
+  },
+  {
+   "tag": "0.4.16",
+   "name": "0.4.16",
+   "publishedAt": "2026-10-18T04:06:30Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Node's modules for the system's spelling dictionaries (desktop Linux and macOS only) are loaded inside an explicit desktop check, the form Obsidian's review asks for now that BlueProof runs on phones. Nothing changes in what the plugin does."
+  },
+  {
+   "tag": "0.4.15",
+   "name": "0.4.15",
+   "publishedAt": "2026-10-18T03:41:56Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Phones and tablets.** BlueProof now installs on Obsidian for Android and iOS. Grammar works with a cloud model (OpenAI, Anthropic, Google Gemini, DeepSeek), or with a model server on your computer that the phone reaches over your network. For spelling, download a dictionary under **Settings → BlueProof → Spelling → Manage…**, or turn BlueProof's spelling **Off** and let your phone's keyboard do it. Tested on Android; not on iOS yet.\n- **Warnings as notices on a phone.** Obsidian on a phone has no status bar, so what BlueProof shows there (a check that failed, a language with no dictionary) now comes as a notice, once.\n- **A cloud server starts with its recommended model**: `gpt-5.4-mini`, `claude-haiku-5-5`, `gemini-3.5-flash-lite` or `deepseek-flash`. Before, the field was empty until you picked one, and grammar was not checked meanwhile. A model you chose is kept.\n\n## Fixed\n\n- The spelling settings offered \"the system's\" Hunspell dictionaries where there are none (Android).\n- The hint for Anthropic's model named the older `claude-haiku-4-5`."
+  },
+  {
+   "tag": "0.4.14",
+   "name": "0.4.14",
+   "publishedAt": "2026-10-15T23:44:00Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **DeepSeek as a model server.** Choose **DeepSeek** under **Settings → BlueProof → Model server**, paste an API key from [DeepSeek's platform](https://platform.deepseek.com/api_keys), and pick a model. `deepseek-flash` is the one to choose: on our benchmark it found 196 of 207 known errors in Russian and English, with formulas and long paragraphs, 195 of them fixed right, with 2 false findings on correct texts. That is about as good as `gpt-5.4-mini`, with fewer false findings. `deepseek-v4-pro` found no more and is slower. Details: [docs/servers.md](https://github.com/loglux/obsidian-blueproof/blob/main/docs/servers.md#deepseek).\n- The answer is held to BlueProof's format by DeepSeek's strict function calls (\"strict mode (Beta)\", at `https://api.deepseek.com/beta`). Should that address stop answering, the plugin asks for plain JSON instead and remembers it. Thinking is turned off, so answers come quickly.\n\n## Privacy\n\nThe paragraphs being checked are sent to DeepSeek. Its [privacy policy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html) (last updated 2026-02-10) says it stores what it collects \"in People's Republic of China\" and may use inputs \"to train and improve our technology, such as our machine learning models and algorithms\". Whether you can opt out of that depends on where you live. The quotes and links are in [docs/servers.md](https://github.com/loglux/obsidian-blueproof/blob/main/docs/servers.md#deepseek)."
+  },
+  {
+   "tag": "0.4.13",
+   "name": "0.4.13",
+   "publishedAt": "2026-10-12T19:37:17Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **A fix that puts a mark in no longer eats the character after it.** Accepting a missing comma replaced the next character instead of going in before it: \"$x^{2}-x-6=0$ that\" became \"$x^{2}-x-6=0$,that\", with the space lost. The comma now goes in and the space stays.\n- **A mark next to a formula is shown with the formula.** When the model puts a comma or a full stop right after (or before) a formula, the popup said \"Possibly: $,\" (the formula's last dollar with the comma), and it was hard to tell where the comma goes. The popup and its button now show the formula itself, drawn as in the note, with the mark next to it: \"x² − x − 6 = 0,\". The formula is never changed by the fix. The underline stays on the character beside the formula, as before, and opens that popup.\n- **No stray dollar in an unexplained fix next to a formula.** \"Possibly: $, which\" now reads \"Possibly: , which\"."
+  },
+  {
+   "tag": "0.4.12",
+   "name": "0.4.12",
+   "publishedAt": "2026-10-12T16:31:48Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- **Google Gemini through Google's own API.** The server **Google Gemini** now asks Google through its own API (Interactions) instead of its OpenAI form. Measured on gemini-3.5-flash-lite: through the OpenAI form the model sometimes answered a piece of a long Russian paragraph with no change at all and lost all of its errors at once (2 runs of 3). Through Google's own API this did not happen once in 6 runs, and it found about 6 more errors on average (180 to 190 of 207), with 1 to 3 false findings. The plugin asks Google not to store what is sent (`store: false`).\n  - Settings that use the old address move to the new one by themselves, once, with their key and model.\n  - The OpenAI form stays in the list as **Google Gemini, OpenAI form (a fallback)**, in case Google's own API stops answering.\n- **An answer that would show nothing is asked for once more.** This covers three cases: the answer was dropped as too large a rewrite, it was cut off at the length limit, or it could not be read. Gemini 3.5 Flash-Lite sometimes garbles display formulas, and the guard then dropped the whole answer with the real errors in it. In a note where this happened, a misspelled word was shown in 4 runs of 10 before and in 8 of 10 with the second request. Models that answer cleanly make no extra requests: Claude Haiku 5.5 made none in a full benchmark run.\n\nMore in [docs/servers.md](https://github.com/loglux/obsidian-blueproof/blob/main/docs/servers.md)."
+  },
+  {
+   "tag": "0.4.11",
+   "name": "0.4.11",
+   "publishedAt": "2026-10-11T16:34:02Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Google Gemini**: the answer's schema is asked for without the strict mode 0.4.10 brought. Measured on gemini-3.5-flash-lite in 7 runs: with it, fewer errors were found in long Russian paragraphs (25 of 40 in three runs of four, against 35 to 37 without) and no fewer false findings. OpenAI keeps the strict mode, which changed nothing there.\n- **A brace next to a formula is not a finding.** A model put a `}` next to a display formula (`$$…$$` on lines of their own) and it was shown as \"Possibly: }\". A change that only adds or removes braces or `^` is now dropped, like the rest of LaTeX and Markdown markup.\n\n## Measured again\n\nRun several times: Claude Haiku 5.5, asked by Anthropic's schema format since 0.4.10, found 197, 193 and 196 of 207 errors (186 before), still with no false finding on correct texts. Gemini 3.5 Flash-Lite found 180 to 191, a little fewer than gpt-5.4-mini. [docs/servers.md](https://github.com/loglux/obsidian-blueproof/blob/main/docs/servers.md)."
+  },
+  {
+   "tag": "0.4.10",
+   "name": "0.4.10",
+   "publishedAt": "2026-10-11T15:42:34Z",
+   "prerelease": false,
+   "notes": "## Each cloud server asked its own way\n\nThe answer's form (a JSON schema) is now asked for the way each company's documentation says:\n\n- **Anthropic (Claude Haiku 5.5, Sonnet 5.5)**: by Anthropic's own schema format, in place of a tool the model was made to call. In our benchmark (207 known errors) Haiku 5.5 found **197 instead of 186**, still with no false finding on correct texts, about as many as Sonnet 5.5 at a small part of its price; it is slower, about 2 s a short paragraph. Sonnet 5.5 found 198, with fewer false findings. A newer Claude model that refuses being made to call a tool (Opus 5.5, for one) is asked the same way.\n- **OpenAI and Google Gemini**: the schema in strict mode, which their servers hold the answer to.\n\nDetails and the measurements: [docs/servers.md](https://github.com/loglux/obsidian-blueproof/blob/main/docs/servers.md).\n\n## README\n\n- A screenshot of the spelling checker and the model on the same word: the dictionary offers *don't*, the model reads *She* and gives *doesn't*."
+  },
+  {
+   "tag": "0.4.9",
+   "name": "0.4.9",
+   "publishedAt": "2026-10-11T00:48:02Z",
+   "prerelease": false,
+   "notes": "## Google Gemini as a model server\n\n- **Settings → Model server → Google Gemini**: paste a key from [Google AI Studio](https://aistudio.google.com/apikey) and choose a model from the list. The paragraphs being checked are sent to Google.\n- Measured on our benchmark (207 known errors, 67 correct texts), 2026-10-11 with a paid key: **gemini-3.8-flash** found 201 and fixed all of them right, the most of all the cloud models tried, though slower on long paragraphs; **gemini-3.5-flash-lite** is the fastest of all and found 191, as many as gpt-5.4-mini. Details, and which Google models are not worth choosing (Pro, Gemma 4): [docs/servers.md](https://github.com/loglux/obsidian-blueproof/blob/main/docs/servers.md).\n- A free key works too, with daily limits (Flash-Lite 500 requests a day, Flash 20). On the free tier Google may use what is sent to improve its products; with billing set up it does not.\n- Google's models that cannot check text this way (music, video, pictures, agents, the omni models) are not offered.\n\n## A server's limit of requests\n\n- When a cloud server says its limit of requests was reached and how long to wait, nothing more is sent to it until then; the status bar shows **Limit · until 14:32**, and checking goes on by itself. Before, every paragraph in the queue was sent and refused in turn.\n\n## Turning checking off, from the menus\n\n- **A folder** is not checked with a right-click on it in the file list, \"Don't check this folder with BlueProof\": its notes and the folders inside it, new ones too. Worth it for textbooks or clippings kept in the vault, which with a model in the cloud would otherwise be sent to it. The list is in **Settings → Skipped text → Folders not checked**.\n- **A note** is turned off and on from its menu in the file list or the editor (\"Don't check with BlueProof\"), not only by the command; a click on \"Off\" in the status bar opens a menu to check it again."
+  },
+  {
+   "tag": "0.4.8",
+   "name": "0.4.8",
+   "publishedAt": "2026-10-10T02:22:00Z",
+   "prerelease": false,
+   "notes": "## Anthropic's Claude as a model server\n\n- **Settings → Model server → Anthropic Claude**: paste a key from the [Claude Console](https://console.anthropic.com/settings/keys) and choose a model from the list. The paragraphs being checked are sent to Anthropic.\n- Measured on our benchmark (207 known errors, 67 correct texts): Claude Sonnet 5.5 found 197 and fixed all of them right; Claude Haiku 5.5 made no false finding at all. The comparison of eight models, OpenAI's and Anthropic's among them, is in [docs/servers.md](https://github.com/loglux/obsidian-blueproof/blob/main/docs/servers.md).\n\n## Newer models, and fewer wrong ones in the list\n\n- OpenAI's newer models work: gpt-5.5, gpt-5.6-luna/sol/terra, gpt-6-astra/luna/sol and gpt-6.1-sol. On the benchmark gpt-5.5 found the most (199 of 207) and gpt-6-sol made the fewest false findings (1).\n- OpenAI's models that cannot check text this way are no longer offered: audio, realtime and live, codex, the \"-pro\" ones, search and deep research.\n- When a model refuses a part of the request (newer models refuse some settings), the plugin asks again without it and now remembers that for the model, so it happens once, not after every start. For the models tried so far it is known in advance.\n\n## Spelling\n\n- E-mail addresses, web addresses and domain names in the text (such as \"general-enquiries@open.ac.uk\") are no longer checked for spelling."
+  },
+  {
+   "tag": "0.4.7",
+   "name": "0.4.7",
+   "publishedAt": "2026-10-10T00:32:11Z",
+   "prerelease": false,
+   "notes": "## Dictionaries\n\n- **A possessive counts as its word.** A name or term in a dictionary note now covers its form with \"'s\": \"Wadlow\" or \"Wadlow*\" covers \"Wadlow's\", which was still underlined.\n- **A short stem is no longer lost.** A stem with `*` needs at least three letters (a shorter one would let typos through); a shorter one, such as \"OU*\", was dropped without a word. It now counts as the word itself (\"OU\", and with the change above \"OU's\")."
+  },
+  {
+   "tag": "0.4.6",
+   "name": "0.4.6",
+   "publishedAt": "2026-10-10T00:08:15Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Clicking the findings in the status bar works on every finding again.** When the next finding was a bold word (\"**dotplots**\"), Obsidian moved the cursor before the \"**\", and the popup closed as soon as it opened; the next click went to the same finding again. Now the popup stays until you move the cursor yourself or edit the text, and each click goes on to the next finding.\n- The finding is scrolled to the middle of the pane, so the popup of the last finding in a note is no longer hidden under the status bar."
+  },
+  {
+   "tag": "0.4.5",
+   "name": "0.4.5",
+   "publishedAt": "2026-10-09T22:11:15Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **\"Check the paragraph at the cursor\" no longer waits for nothing.** A paragraph asked for at the very moment the model answered another one could stay in the queue, unsent, until some other paragraph was asked for; the command then waited until its time limit.\n- **One finding is no longer shown twice.** When the model both named an error and corrected it, and the correction landed next to the words it named (\"new car\" → \"a new car\" underlined on \"bought\"), the same fix appeared twice.\n- **Explanations no longer start with \"English:\"** or \"Russian:\", which some models put before them."
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4",
+   "publishedAt": "2026-10-09T21:15:49Z",
+   "prerelease": false,
+   "notes": "## Punctuation next to a formula\n\nA formula is part of the sentence, so the commas and full stops around it are checked like those around a word.\n\n- **A missing comma or full stop after a formula is now shown.** In \"Let $x>0$ then $x^2>0$ so …\" the model's commas after the formulas were dropped together with the formula; now each is a fix of its own, with the model's explanation.\n- **A full stop moved into a formula is no longer shown as \"(remove)\".** Some models put the full stop after \"$…$.\" inside the formula. Nothing inside a formula is changed, so only \"remove the full stop\" was left, with no explanation, and it was wrong: after an inline formula the full stop belongs outside. Now neither half is shown.\n## Other\n\n- **A label line is no longer offered for removal.** A line such as \"Suggested line:\" over the sentence it introduces was taken by the model for a note on what to check and left out of its answer, which showed as \"(remove)\" with no explanation. A whole line the model leaves out without naming an error is not shown now.\n- A removal the model does not explain says what is removed (`Possibly not needed: \".\"`) instead of an empty \"Possibly:\"."
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-10-09T19:32:03Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Short sentences with a moved word lost all their findings.** In \"She dont know where is the station.\" the model's answer was dropped as a rewrite of more than half the sentence, so neither error was shown. The rewrite check now counts only what the model changed. (A regression in 0.4.1.)\n- **Two errors in one of the model's notes stay two fixes.** \"The results was better then we expected.\" gave one fix, \"was better then\" → \"were better than\", that could not be taken in part. Now it is \"was\" → \"were\" and \"then\" → \"than\". Fixes are joined only when a word is moved (\"is the station\" → \"the station is\")."
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-10-09T18:51:23Z",
+   "prerelease": false,
+   "notes": "## Style suggestions are easier to reach\n\n- **Right-click a paragraph** → *Suggest a better wording for this paragraph*. The same item is at the bottom of the language menu in the status bar. Until now the command was only in the command palette.\n- **For a selection:** with text selected, *Suggest a better wording for the selected paragraphs* asks about every paragraph the selection touches, together (in both menus and in the command palette). As before, nothing changes until you tick the suggestions and apply them, and one undo takes them all back.\n- Fixed: applying suggestions to a paragraph that runs on across a display formula between blank lines was refused with \"changed in the meantime\".\n\n## Clearer settings\n\n- **Languages in Windows** are shown as labels, with where to add one beside them.\n- **Spelling, Checked by:** *Automatic* says what it is on your computer (\"Automatic (here: Windows' spell checker)\"), and the description says what the chosen checker does.\n- **Style suggestions** now come before **Model server**, and the server says what uses it: grammar and style, or style alone when grammar is off."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-10-09T16:33:30Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **A moved word is one fix.** \"She dont know where is the station\" was underlined as two fixes, \"is\" removed and \"station\" → \"station is\", each wrong by itself (the second alone gave \"where is the station is\"). Now the changes inside one error the model named are one fix, \"is the station\" → \"the station is\", with the model's explanation, applied in one click.\n- **Settings, Windows' spell checker:** the languages Windows has spelling for are listed by name, one per language (\"English (United Kingdom), Russian (Russia)\"), followed by where to add one, instead of every region each dictionary covers.\n- Shorter hints in the spelling settings."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-10-09T13:33:49Z",
+   "prerelease": false,
+   "notes": "## Better language detection\n\nThe language of each paragraph is now told by fastText's language identification model, built into the plugin, instead of franc. On our tests it gets short sentences right far more often: 96% of texts against 76% when the language is found automatically, 88% of short lines against 47%. A Russian note with formulas is no longer taken for Bulgarian.\n\n- Nothing is downloaded or sent for it: the model (about 1 MB) is part of `main.js`, so the plugin is now about 2 MB.\n- Before the model is asked, a language is ruled out by a letter it does not use (for example \"ы\" is not Bulgarian).\n- The language menu in the status bar now lists the languages Windows has spelling for, so a wrongly found language can be set by hand.\n\n## Settings\n\n- With Windows' spell checker, the settings list the languages Windows has spelling for, and say where to add one.\n- The dictionaries line reads \"On: Personal (1 entry).\" instead of \"All 1 on, 1 entries: Personal.\"\n\n## Other\n\n- The personal dictionary note starts with an English example.\n- The README links only the user documents (usage, servers, dictionaries).\n\nThe model is fastText's `lid.176.ftz` by Facebook, under CC BY-SA 3.0, unchanged; fastText and fasttext.wasm.js are MIT."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-10-09T01:48:28Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **One fix for a rewritten phrase.** When the model rewrote a few neighbouring words at once (\"что бы подготовится\" → \"чтобы подготовиться\"), BlueProof split it into several suggestions that were each wrong alone, and taking one of them could put a word into the text twice. Now the phrase is one finding with one fix.\n\n## Changed\n\n- The popup and the \"Find unknown words\" window no longer use the CSS `:has` selector and `display: contents`; they look the same."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0 — first public release",
+   "publishedAt": "2026-10-09T00:49:44Z",
+   "prerelease": false,
+   "notes": "The first public release of BlueProof.\n\nBlueProof checks spelling and grammar in Obsidian as you write. Grammar is checked by a language model, on your own computer (llama.cpp, Ollama, LM Studio) or OpenAI, so it catches errors that rule-based checkers miss. LaTeX formulas are kept out of the check, while the sentence around them is still checked.\n\n## What it does\n\n- **Underlines as you write**: red for spelling, blue for grammar. Click one for the fixes; nothing in your note changes until you pick one.\n- **Spelling** with Windows' own spell checker or Hunspell dictionaries (downloaded from LibreOffice's repository when you ask), plus your own word lists kept as notes in your vault.\n- **Many languages**, a different one in each paragraph; a note's language can be set in its properties (`language: en-GB`).\n- **Leaves formulas, code and link addresses alone.**\n- **Style suggestions** for a paragraph, on a command.\n- **Never slows your typing**: checks run after a pause, only on what changed.\n- While BlueProof checks spelling, **Obsidian's own spellcheck is kept out of the note's text**, so words are not underlined twice. Your Obsidian setting is not changed.\n\n## Requirements\n\n- Obsidian 1.13.0 or later, desktop only.\n- For grammar: a model server you run (llama.cpp, Ollama or LM Studio) or an OpenAI API key. Spelling works without one.\n- Not tested yet: macOS, LM Studio.\n\n## Installing\n\nBlueProof is not in Obsidian's community plugin list yet. Until it is, download `main.js`, `manifest.json` and `styles.css` below into `<your vault>/.obsidian/plugins/blueproof/` and turn it on in **Settings → Community plugins**, or install it with [BRAT](https://github.com/TfTHacker/obsidian42-brat).\n\n## Privacy\n\nThe paragraph being checked goes only to the server you chose. No account, no telemetry. Details: [README](https://github.com/loglux/obsidian-blueproof#privacy)."
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "repo": "johns18104/obsidian-pdfmark",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:32:40Z",
+ "obsidianUpdated": 1796095024000,
+ "releases": [
+  {
+   "tag": "1.1.9",
+   "name": "1.1.9 — shapes stay armed, so several can be drawn in a row",
+   "publishedAt": "2026-12-01T03:17:04Z",
+   "prerelease": false,
+   "notes": "Finishing a line, box, ellipse or arrow used to jump the tool back to **Select**. That dates from 1.0.0, when `canGrab()` was `tool === \"select\"` and the jump was the only way to move or restyle the shape you had just drawn. 1.0.1 replaced that with `select || toolMatches(tool, a)`, so the jump survived only as a leftover — and it cost one rail click per shape.\n\nThe tool now stays armed. The shape you just drew stays selected, so the bottom bar keeps showing its colour and width and can change them, and the next one can be drawn straight away.\n\nOne consequence is deliberate: with **Box** active, a press *inside* an existing box starts a new box, while a press on its *outline* moves it — that is what lets you nest a box inside another. Press `Esc` (or click **Select**) for plain dragging.\n\n- Tests: 50 assertions, three of them new."
+  },
+  {
+   "tag": "1.1.8",
+   "name": "1.1.8 — \"take over .pdf\" actually works, plus the type warnings",
+   "publishedAt": "2026-11-24T11:17:38Z",
+   "prerelease": false,
+   "notes": "The “Take over .pdf by default” setting never worked. It relied on\nregisterExtensions([\"pdf\"], …), but Obsidian registers its own PDF reader for\nthat extension first, and ViewRegistry.registerExtensions() throws instead of\noverwriting it. The error was swallowed, so the toggle looked on while every\nPDF still opened in the built-in viewer, with no tool rail.\n\nA plugin cannot claim an extension Obsidian already owns, so PDFmark now swaps\nthe leaf instead: when a PDF opens in the built-in viewer — and when a saved\nworkspace restores one — that tab is switched to PDFmark's own view, same file.\nEnabling the setting converts PDFs that are already open, and no restart is\nneeded any more.\n\n- Take-over fixed, with its own regression assertion.\n- 301 `any`-family lint findings → 2, and they were our fault, not Obsidian's:\n  ViewHost/StoreHost, PDFDocumentProxy, PageViewport, RenderTask, PDFPageProxy,\n  PluginData, OutlineNode, Geom, plus `catch` clauses typed as `unknown`.\n- Real bug found on the way: burn() handed a Uint8Array to modifyBinary()\n  behind an `as any`; it now passes an exact-length ArrayBuffer.\n- No rendering change: the bundle is esbuild output, which does not type-check.\n  47 browser assertions pass and tsc --noEmit is clean.\n- Still open on purpose: setWarning() and the declarative settings API both need\n  Obsidian 1.13.0, which would drop support for 1.8.7–1.12."
+  },
+  {
+   "tag": "1.1.7",
+   "name": "1.1.7 — types instead of any, and a correction to 1.1.6",
+   "publishedAt": "2026-11-24T11:02:54Z",
+   "prerelease": false,
+   "notes": "The 1.1.6 notes blamed Obsidian's API for the ~300 `any` warnings. That was\nwrong: they started at our own annotations — `plugin`, `pdfDoc`, `viewport`,\nthe data.json records. All of them are gone; the source now lints at 2 warnings,\n0 errors, and compiles clean under `tsc --noEmit` (new `npm run typecheck`).\n\n- Typed boundaries: `ViewHost`/`StoreHost`, `PDFDocumentProxy`, `PageViewport`,\n  `RenderTask`, `PDFPageProxy`, `PluginData`, `OutlineNode`, `Geom`.\n- `catch` clauses are `unknown`; eight `(a as any)` casts became `in` narrowing.\n- Real fix: `burn()` passed a `Uint8Array` to `modifyBinary()` behind an `as any`;\n  it now passes an exact-length `ArrayBuffer`.\n- No change to rendering: the bundle is esbuild output, which does not type-check.\n  All 46 browser assertions still pass.\n- Still open on purpose: `setWarning()` and the declarative settings API both need\n  Obsidian 1.13.0, which would drop support for 1.8.7–1.12."
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6 — fixes the API-version error, and lints locally from now on",
+   "publishedAt": "2026-11-24T10:44:26Z",
+   "prerelease": false,
+   "notes": "1.1.5 traded a warning for an error, and this release fixes it properly.\n\n### The error\n1.1.5 started calling `getLanguage()`, which only exists from Obsidian **1.8.7**, while `minAppVersion` still declared **1.5.0**. The directory rejects a plugin that uses APIs newer than the version it declares, so the plugin became uninstallable.\n\n`minAppVersion` is now **1.8.7** — the version that actually contains that API. `versions.json` records it, so anyone below 1.8.7 is offered 1.1.4 instead of a build that cannot run. If you are on an older Obsidian, nothing breaks: stay on 1.1.4.\n\n### So it does not happen again\nThe same rule set the directory uses (`eslint-plugin-obsidianmd`, fed with `minAppVersion`) now runs locally as `npm run lint`. The API-version check, the dynamic-code check and the manifest rules all run before a release instead of after it.\n\n### Warnings cleared\n- `document.createElement` → `createEl` / `createDiv` / `createSvg`, and `document` → `activeDocument`, so the plugin also behaves correctly inside popout windows.\n- `requestAnimationFrame` → `window.requestAnimationFrame`.\n- 42 floating promises are explicitly marked `void` — they were always fire-and-forget.\n- `activeLeaf` → `getActiveViewOfType(ItemView)`; dead variables and an unused import removed.\n- The stylesheet's only `!important` is gone, replaced by a more specific selector.\n- `tar` is pinned to a patched 7.x; it only entered the tree as an optional dependency of pdf.js's Node canvas build.\n\n### Unchanged\n`ButtonComponent.setWarning()` stays despite being deprecated: its replacement needs Obsidian 1.13.0, which would recreate the same error. The remaining `any`-related warnings come from Obsidian's own loosely typed API surface.\n\nHighlighting, ink, shapes, notes, text boxes, Markdown export and burn-in behave exactly as before."
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5 — clears the remaining review error",
+   "publishedAt": "2026-11-24T10:22:56Z",
+   "prerelease": false,
+   "notes": "The 1.1.4 scan still reported one error and a handful of warnings. All of them are fixed here; nothing you see changes.\n\n### The error\n **“Don't detach leaves in onunload.”** &#8203; The plugin detached its PDF leaves while shutting down. Obsidian already tears the view down when a plugin is disabled, so the call was redundant — and it had a side effect: a PDF tab you had deliberately moved (into the sidebar, into another pane) was sent back to its default location on reload. The call is gone.\n\n### Warnings addressed\n- **UI language detection** — \"Follow system\" now asks Obsidian itself through `getLanguage()` instead of reading `localStorage`. The plugin no longer touches web storage at all, and it matches the app language exactly, including regional tags such as `zh-TW`.\n- **Unnecessary type assertions** — 48 `as` casts and 16 non-null assertions removed. The project compiles without `strictNullChecks`, where neither could change a type; `annot.type` already narrows every annotation.\n- **Empty block statements** — 23 bare `catch {}` blocks now say what they mean: `catch { /* ignore */ }`.\n\n### Left as they are, on purpose\n- The clipboard is written only when you press **Copy** or **Quote**, and is never read. Obsidian ships no clipboard API, so `navigator.clipboard` is the intended route.\n- Build provenance attestations would need a CI pipeline; they are optional.\n\nAnnotations, export, burn-in, arrows, text boxes and sticky notes behave exactly as in 1.1.4."
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4 — installable from the community directory",
+   "publishedAt": "2026-11-24T10:10:45Z",
+   "prerelease": false,
+   "notes": "Maintenance release. This is the build that makes PDFmark installable from the community directory.\n\nThe directory's automated review flagged one error inside code bundled from pdf.js: a `<script>` injector that PDFmark never calls, because the worker and the standard fonts are inlined. It has been removed at build time, together with two related dynamic-code paths (`new Function` and `eval`).\n\nNothing visible changes. Text marks, ink, shapes, notes, Markdown export and burn-in behave exactly as in 1.1.3."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3 — first public release",
+   "publishedAt": "2026-11-24T09:56:13Z",
+   "prerelease": false,
+   "notes": "Annotate PDFs directly in Obsidian: highlight, underline and strike out text, write freehand ink, draw lines, boxes, ellipses and arrows, add text and sticky notes — then export them to Markdown or burn them into the PDF itself.\n\n### Highlights\n- Free and open source (MIT). Works offline: no account, no telemetry, no ads.\n- Text marks on partial lines and multi-line selections, 8 colours.\n- Pen and highlighter with adjustable width and colour.\n- Shapes can be moved and resized after drawing.\n- Sticky notes and text boxes are drawn on the page as real text (Chinese and English).\n- Remembers your reading position, page-number jump, PDF outline, annotation sidebar.\n- Export to Markdown with quotes and `#page=` links.\n- Burn annotations into the PDF itself; the original file is backed up first.\n- Desktop and mobile.\n\n### Interface language\nEnglish and Chinese. Settings → PDFmark → Language → Interface language; defaults to following your Obsidian language.\n\n### Installation\nDownload `main.js`, `manifest.json` and `styles.css` below into `<vault>/.obsidian/plugins/pdfmark/`, then enable **PDFmark** in Settings → Community plugins."
+  }
+ ]
+}

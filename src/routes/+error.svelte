@@ -22,7 +22,7 @@
 			happening, <a href="/requests" class="text-link">tell us what you were doing</a>.
 		{/if}
 	</p>
-	<div class="mt-6 flex flex-wrap gap-2">
+	<div class="mt-6 flex flex-wrap gap-x-6 gap-y-2">
 		<a href="/plugins" class="link-button link-button-main">Search the plugins</a>
 		<a href="/categories" class="link-button">Browse the categories</a>
 	</div>

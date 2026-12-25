@@ -19,7 +19,7 @@
 </script>
 
 <div class={cn(
-		'grid gap-4',
+		'grid gap-x-10 gap-y-4',
 		columnWidths ? 'md:[grid-template-columns:var(--card-columns)]' : gridCols[columns] || ''
 	)} style={gridStyle}>
 	{#each cards as card}

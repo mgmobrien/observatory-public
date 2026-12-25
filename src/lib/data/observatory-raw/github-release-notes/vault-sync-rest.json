@@ -1,0 +1,106 @@
+{
+ "repo": "andrewboldi/obsidian-vault-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1795500521000,
+ "releases": [
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-11-24T06:08:41Z",
+   "prerelease": false,
+   "notes": "**Fixes `422 Update is not a fast forward` on back-to-back syncs** (#3, #4).\n\nGitHub lets clients cache the branch-head lookup for 60 seconds. A second sync within a minute could read the head from before its own push, move the sync baseline back to that older commit, and then fail to push. Had the push been accepted, the previous push's changes would have been dropped.\n\n- The branch-head lookup now bypasses the HTTP cache.\n- If GitHub's head is ever older than the last synced commit (a stale read or a force-push), pull stops with an error instead of moving the baseline backwards.\n\nHuge thanks to @isseii10 for the diagnosis and fix."
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-11-04T01:20:26Z",
+   "prerelease": false,
+   "notes": "**Fixes silent data loss:** when the same file was edited on two devices before they synced, pull used to overwrite this device's unsynced edits with GitHub's version. It now merges like git:\n\n- **Edits to different parts of a note** merge automatically.\n- **Overlapping edits** get git-style conflict markers in the note:\n  ```\n  <<<<<<< local\n  your version\n  =======\n  GitHub's version\n  >>>>>>> remote 1a2b3c4\n  ```\n- **Images and other binary files** changed on both sides: your file stays, and GitHub's version is saved beside it as `name (remote conflict).ext`.\n- **Edited on one device, deleted on the other:** the edited version is kept and you get a notice.\n\n**Conflicts block sync until resolved**, like git with unmerged files. Pull and push both refuse and name the conflicted files. To resolve, keep the text you want and delete all three marker lines (`<<<<<<<`, `=======`, `>>>>>>>`), or for a binary file delete one of the two copies. Then sync again."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-11-03T21:53:45Z",
+   "prerelease": false,
+   "notes": "Two new opt-in auto-sync triggers. Both are **off by default**; turn them on in Settings → Vault Sync (REST):\n\n- **Sync after edits (seconds idle):** pull then push once you've stopped editing for N seconds (30–60 recommended). The plugin's own pull writes and changes to skipped paths don't trigger it.\n- **Sync on open:** pull then push when Obsidian starts and when it comes back to the foreground, at most once a minute. Recommended on mobile.\n\nAlso: automatic syncs, including the interval timer, now wait quietly until the vault is seeded instead of showing an error."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-11-03T21:40:04Z",
+   "prerelease": false,
+   "notes": "Fixes #1: `.obsidian/plugins/` (and other skipped paths) are no longer deleted during sync. Push no longer turns stale skipped entries into remote deletions, pull ignores remote changes to skipped paths, and seed skips them. Seed is also resumable now: files whose local content already matches the remote aren't downloaded again.\n\nHuge thanks to @wuxinxi for the fix (#2) and @summer-he for the report."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-04-27T02:30:18Z",
+   "prerelease": false,
+   "notes": "Address ObsidianReviewBot feedback: sentence-case UI strings, Setting().setHeading() pattern, Vault#configDir instead of hardcoded .obsidian, drop unused catch params."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "v1.0.2 — id collision fix",
+   "publishedAt": "2026-04-26T07:20:14Z",
+   "prerelease": false,
+   "notes": "Plugin id changed: vault-sync → vault-sync-rest (the bare 'vault-sync' was already in use by a different plugin)."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "v1.0.1 — id rename for community submission",
+   "publishedAt": "2026-04-26T07:18:21Z",
+   "prerelease": false,
+   "notes": "Plugin id renamed: obsidian-vault-sync → vault-sync (per community plugin reviewer guidance). authorUrl points to GitHub profile, description aligned with submission. Functionality unchanged. Existing BRAT users: install will appear under new id; uninstall old plugin and re-paste PAT/repo URL in settings."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "v1.0.0 — stable",
+   "publishedAt": "2026-04-26T07:11:23Z",
+   "prerelease": false,
+   "notes": "First stable release. Full sync loop working: Seed / Pull / Push / Auto-sync. Ribbon icon + status bar with last commit SHA. Memory bounded per-file, scales to vaults of any size including images. Tested with a real ~840-file / 130 MB vault on iOS 26.3. See README for setup."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "v0.5.0 — auto-sync + cleaner skip rules",
+   "publishedAt": "2026-04-26T07:03:23Z",
+   "prerelease": false,
+   "notes": "Adds: auto-sync interval setting (minutes; 0=off; runs pull then push silently), 'Sync now' command (manual pull+push). Skips .obsidian/plugins/** entirely (per-device plugin installs; protects credentials in plugin data.json files). community-plugins.json still syncs so plugin enablement state is shared."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "v0.4.0 — Phase 3 push",
+   "publishedAt": "2026-04-26T06:58:05Z",
+   "prerelease": false,
+   "notes": "Adds 'Vault Sync: Push to GitHub' command. Detects local changes via SHA-1 git blob hashing, uploads new blobs, builds delta tree on base_tree, creates atomic commit, advances branch ref. Refuses to push if remote diverged (run Pull first). Skips PAT/workspace/cache files."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "v0.3.0 — Phase 2 incremental pull",
+   "publishedAt": "2026-04-26T06:54:49Z",
+   "prerelease": false,
+   "notes": "Adds 'Vault Sync: Pull from GitHub' command. Uses GitHub compare API to find changed files since lastCommitSha, fetches only changed/added files individually, deletes removed ones. Bounded memory, scales to any vault. Detects diverged history (Phase 3 push will resolve)."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "v0.2.0 — tree-walk for any vault size",
+   "publishedAt": "2026-04-26T06:50:15Z",
+   "prerelease": false,
+   "notes": "Replaces in-memory tarball with per-file Git Data API tree-walk + Contents API raw downloads. Bounded memory per file (no longer per vault). Concurrency 8. Persists per-file blob SHAs for upcoming Phase 2 (pull) change detection."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "v0.1.1 — fix iOS Load Failed",
+   "publishedAt": "2026-04-26T06:43:59Z",
+   "prerelease": false,
+   "notes": "Tarball download now uses Obsidian native HTTP (requestUrl) to bypass CORS on codeload.github.com redirect. Decompression and tar parsing remain incremental."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "v0.1.0 — Phase 1 seed",
+   "publishedAt": "2026-04-26T06:37:14Z",
+   "prerelease": false,
+   "notes": "Initial seed via streaming tarball. No isomorphic-git, no memory blowup."
+  }
+ ]
+}

@@ -1,0 +1,267 @@
+{
+ "repo": "davidvkimball/obsidian-ui-tweaker",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1786401588000,
+ "releases": [
+  {
+   "tag": "0.4.11",
+   "name": "0.4.11",
+   "publishedAt": "2026-12-23T17:45:32Z",
+   "prerelease": false,
+   "notes": "Fix the sort, search options, and ribbon settings for Obsidian 1.16; bump to 0.4.11\n\nObsidian 1.16 renamed the Files sort button from \"Change sort order\" to \"Sort\", so UI Tweaker treated it as an unknown button: it moved to the end of the toolbar and ignored its hidden, icon, and color settings. It is recognized again, and the duplicate entry 0.4.10 saved is merged back.\n\nHide \"Search settings\" button works again now that Obsidian uses a different icon for it. Collapsing the ribbon until hover works again on desktop.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-ui-tweaker/compare/0.4.10...0.4.11"
+  },
+  {
+   "tag": "0.4.10",
+   "name": "0.4.10",
+   "publishedAt": "2026-08-10T22:39:48Z",
+   "prerelease": false,
+   "notes": "Declare the TypeScript lib the code actually uses; bump to 0.4.10\n\nThe tsconfig declared a lib that stops at ES2016, but the code calls\nnewer built-ins such as Object.values, Object.entries and Array.flat. It\nonly type checked because @types/node carries a reference to a newer lib\nas a side effect, so any type check without that injection treats those\ncalls as any and reports the no-unsafe-* family on the community\nscorecard.\n\nDeclaring lib: [\"DOM\", \"ES2020\"] matches what was already in effect. This\nis a type-only change; esbuild sets its own target, so main.js is byte\nidentical and the release stays reproducible.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-ui-tweaker/compare/0.4.9...0.4.10"
+  },
+  {
+   "tag": "0.4.9",
+   "name": "0.4.9",
+   "publishedAt": "2026-05-30T19:48:13Z",
+   "prerelease": false,
+   "notes": "Migrate settings to Obsidian 1.13 declarative sub-pages; fix multi-window apply and sub-page styling\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-ui-tweaker/compare/0.4.3...0.4.9"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-05-17T05:29:50Z",
+   "prerelease": false,
+   "notes": "Disable the noisy sentence-case lint rule instead of maintaining per-rule exception lists\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-ui-tweaker/compare/0.4.2...0.4.3"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-05-17T04:36:12Z",
+   "prerelease": false,
+   "notes": "Drop the inline sourcemap from production builds for reproducibility\n\nAn inline sourcemap base64-embeds the build machine's absolute file\npaths into main.js, so a CI build and the Obsidian scorecard's\nreproducer produce byte-different output and the \"build verification\"\ncheck fails even from identical source.\n\nGate the sourcemap on build mode: production (pnpm build) now ships\n`sourcemap: false`, while the dev/watch build keeps `sourcemap:\n\"inline\"` for local debugging. Production main.js is now deterministic\ngiven the locked dependency tree, so the reproducer matches. Bonus:\nsmaller shipped main.js, no leaked build paths.\n\nBump to 0.4.2.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-ui-tweaker/compare/0.4.1...0.4.2"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-05-15T18:33:31Z",
+   "prerelease": false,
+   "notes": "Apply the same synchronous collapse-state fix to the Tab bar tab\n\nSame `setTimeout(0)` flicker pattern as the Explorer tab had: the\n\"collapse subsections\" pass at the tail of the item renderer ran on\nthe next macrotask, so the rebuild painted every group fully expanded\nfor a frame before snapping closed. Apply the saved collapse state\nsynchronously instead. StatusBarTab doesn't have this pattern, so\nthat one is already fine.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-ui-tweaker/compare/0.4.0...0.4.1"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-05-15T17:05:03Z",
+   "prerelease": false,
+   "notes": "Scorecard cleanup pass for 0.4.0\n\n- Replace bare `document`, `setTimeout`, and `clearTimeout` references with\n  `activeDocument` and `window.*` for popout-window compatibility.\n- Swap `instanceof HTMLElement` for the cross-window `.instanceOf` form and\n  `document.createElement('div')` for the Obsidian `createDiv` helper.\n- Type the private Obsidian APIs we touch (`metadataTypeManager`,\n  `view.refresh`, `view.metadataEditor`, menu sections) behind small `*Like`\n  interfaces so the no-unsafe-* rules don't fire at every access site.\n- Drop unused imports (Editor, MarkdownView, MarkdownFileInfo,\n  PropertyIconItem) and prefix intentionally-unused params with `_`.\n- Make MenuManager's Proxy use arrow-function `apply` instead of the\n  `const manager = this` alias, and re-type the proxied call so the unsafe\n  return is gone.\n- Rewrap the command-callback proxies in main.ts to drop the unused `any`\n  return for `callback` / `editorCallback`, and explicitly type the\n  `checkCallback` / `editorCheckCallback` return as `boolean | void`.\n- Convert the `IconPickerModal` close handlers in PropertiesManager and\n  PropertiesTab from `async` callbacks to fire-and-forget IIFEs so we\n  don't return a Promise where the modal expects void.\n- Drop redundant `async` from three `renderResetButton` call sites that\n  had no `await` body.\n- Rephrase the \"checkCallback\" tooltip text across ExplorerTab,\n  TabBarTab, and PropertiesTab so the obsidianmd/ui/sentence-case rule\n  doesn't mis-case it.\n- Remove all 134 `!important` declarations from styles.css. Most of the\n  affected rules already have body-class or two-class specificity that\n  wins against Obsidian's defaults on cascade alone; for the two utility\n  classes that don't (`.ui-tweaker-status-bar-hidden`,\n  `.ui-tweaker-explorer-button-hidden`), use the doubled-class\n  specificity trick.\n- Delete the duplicate `.ui-tweaker-status-bar-hidden` block that was\n  flagged for \"Unexpected duplicate selector\".\n- Add `pnpm.overrides` for the minimatch / picomatch / brace-expansion /\n  ajv / flatted / yaml chain pulled in transitively by eslint and the\n  obsidianmd plugin.\n- Upgrade `eslint-plugin-obsidianmd` 0.1.9 -> 0.3.0 and scope its\n  recommended config to TypeScript files only so the type-aware rules\n  don't choke on `.mjs` files.\n- Drop the broken `preinstall` script and fill in the package author.\n- Add a portable CONTRIBUTING.md and a Release workflow with build\n  provenance attestation, manifest-based version reading, and release\n  notes built from the latest commit message.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-ui-tweaker/compare/0.3.11...0.4.0"
+  },
+  {
+   "tag": "0.3.11",
+   "name": "0.3.11",
+   "publishedAt": "2026-03-14T18:08:25Z",
+   "prerelease": false,
+   "notes": "Fixed a bug where it would endlessly loop and fail when setting a custom property icon."
+  },
+  {
+   "tag": "0.3.10",
+   "name": "0.3.10",
+   "publishedAt": "2026-03-03T07:24:53Z",
+   "prerelease": false,
+   "notes": "Update minimum version to 1.11.0 and remove backwards compatibility for SettingGroup."
+  },
+  {
+   "tag": "0.3.8",
+   "name": "0.3.8",
+   "publishedAt": "2026-02-14T21:18:08Z",
+   "prerelease": false,
+   "notes": "Feat: Status bar can now be hidden on mobile independently from desktop. \n\nResolving issue #1."
+  },
+  {
+   "tag": "0.3.7",
+   "name": "0.3.7",
+   "publishedAt": "2026-02-14T00:11:47Z",
+   "prerelease": false,
+   "notes": "### Refactored Help Button Monitor\n  - Replaced fragile timeouts with a high-performance, persistent `MutationObserver`.\n  - Implemented an \"Aggressive Startup\" mode (0ms debounce) to ensure the help button is swapped instantly after a restart.\n  - Added attribute-specific monitoring to handle theme changes or sidebar toggling seamlessly.\n  - Screen doesn't jump when toggling the feature on/off"
+  },
+  {
+   "tag": "0.3.6",
+   "name": "0.3.6",
+   "publishedAt": "2026-02-08T07:19:48Z",
+   "prerelease": false,
+   "notes": "Fixed the \"sync button\" icon swap on mobile. \nRemoved unneeded Mobile heading on the mobile settings tab."
+  },
+  {
+   "tag": "0.3.5",
+   "name": "0.3.5",
+   "publishedAt": "2026-02-08T07:01:57Z",
+   "prerelease": false,
+   "notes": "New settings tab top navigation UI."
+  },
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2026-02-06T22:35:43Z",
+   "prerelease": false,
+   "notes": "New properties settings added. Icons can now be customized for properties."
+  },
+  {
+   "tag": "0.3.3",
+   "name": "0.3.3",
+   "publishedAt": "2026-02-02T06:28:37Z",
+   "prerelease": false,
+   "notes": "Major refactor: Extract utilities and improve code organization\n\n- Extracted button replacement logic into reusable ButtonReplacer class\n- Moved CSS props helper to dedicated cssUtils.ts\n- Created command-logic.ts and settings-migration.ts utilities\n- Reduced main.ts by ~600 lines through modularization\n- Removed toggle state refresh interval for performance, used smarter detection\n- General code cleanup and whitespace normalization across UI managers and settings tabs"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-01-16T23:07:35Z",
+   "prerelease": false,
+   "notes": "Fixed \"sync button\" replacement issues. Should be consistent whether or not the Sync core plugin is on or off."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-01-15T05:54:34Z",
+   "prerelease": false,
+   "notes": "Added de-emphsize properties. Fixed tab bar hiding-related settings."
+  },
+  {
+   "tag": "0.2.9",
+   "name": "0.2.9",
+   "publishedAt": "2026-01-14T21:54:38Z",
+   "prerelease": false,
+   "notes": "Custom status bar icons now match the style of the other status bar icons."
+  },
+  {
+   "tag": "0.2.8",
+   "name": "0.2.8",
+   "publishedAt": "2026-01-14T21:47:00Z",
+   "prerelease": false,
+   "notes": "Vastly improved status bar organization features."
+  },
+  {
+   "tag": "0.2.7",
+   "name": "0.2.7",
+   "publishedAt": "2026-01-14T17:20:26Z",
+   "prerelease": false,
+   "notes": "Removing linting errors."
+  },
+  {
+   "tag": "0.2.6",
+   "name": "0.2.6",
+   "publishedAt": "2026-01-14T07:10:22Z",
+   "prerelease": false,
+   "notes": "More robust status bar IDing and naming for tricker-to-pin-down plugins."
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2026-01-13T00:00:11Z",
+   "prerelease": false,
+   "notes": "Fixed remembering explorer icon placement and visibility."
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-01-12T07:47:20Z",
+   "prerelease": false,
+   "notes": "Fixed bugs related to preserving the custom button, fixed hiding the status bar, and the reveal logic for the file explorer navigation buttons. Should be more stable."
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-01-11T06:37:39Z",
+   "prerelease": false,
+   "notes": "Implement unified explorer button management with reordering support\n\n- Add unified ExplorerButtonItem interface for native, external, and custom buttons\n- Implement reordering with up/down chevron controls for all button types\n- Add automatic detection of external plugin buttons (Commander, Explorer Focus, etc.)\n- Add hide/show toggle (eyeball icon) for external buttons\n- Remove divider between native and non-native buttons in settings\n- Add reset buttons for icon colors and icon overrides on native buttons\n- Fix flickering by disconnecting mutation observers during DOM updates\n- Improve mutation observer to only trigger on new external buttons\n- Preserve scroll position during reordering in settings\n- Add migration logic to convert existing explorerCommands to unified system"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-01-11T05:55:59Z",
+   "prerelease": false,
+   "notes": "Fix status bar item identification for dynamic content\n\n- Filter out dynamic state classes when generating canonical names\n- Match items by actual DOM position instead of counter that resets\n- Improve matching algorithm for multiple items with same canonical name\n- Prevent duplicate entries when plugin status bar classes change dynamically\n- Handle elements that appear/disappear without losing their identity"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-01-09T22:23:14Z",
+   "prerelease": false,
+   "notes": "Improve file type filtering and UI polish for Tab Bar, Explorer, and Status Bar\n\n- Replace single fileTypeFilter with separate showOnFileTypes and hideOnFileTypes fields for clearer filtering logic\n- Add scroll position preservation to prevent flickering when reordering items in Tab Bar and Explorer tabs\n- Disable hover effects on grayed-out move buttons using pointer-events: none\n- Style delete buttons with red/warning appearance (mod-warning class and error color) across all managers\n- Update icons: use image-plus for add buttons, trash for delete options in context menus\n- Fix inline rename functionality by allowing clicks on name display and edit icon elements\n- Fix custom status bar items to show trash icon instead of eye icon for deletion\n- Fix scroll jumping when resetting toggle icon to default\n- Remove rename option from context menus (Tab Bar, Explorer, Status Bar)\n- Add migration logic to convert mdOnly and fileTypeFilter to new showOnFileTypes/hideOnFileTypes structure"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-01-09T21:47:05Z",
+   "prerelease": false,
+   "notes": "## Version 0.2.0\n\n### Features\n- Add Explorer tab with custom command buttons for file explorer navigation area\n- Add native explorer button controls (New note, New folder, Sort order, Auto-reveal, Collapse all)\n- Add icon override support for native explorer buttons\n- Add color customization for native explorer buttons\n- Add toggle icon feature for command buttons (sun/moon for theme toggle, etc.)\n- Add \"use active class\" option for explorer buttons (alternative to icon swap)\n- Add Status Bar tab with unified management of existing and custom status bar items\n- Add Tab Bar tab with custom command buttons for page headers\n- Add command execution interceptor for automatic toggle state synchronization\n- Add periodic refresh system to keep button states in sync with external command executions\n\n### Improvements\n- Add plugin developer compatibility documentation for toggle icon feature\n- Optimize settings UI rendering to prevent flickering and scroll jumping\n- Improve reset button tooltips to match native Obsidian behavior (aria-label only)"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-01-03T23:38:51Z",
+   "prerelease": false,
+   "notes": "Scoped settings container to avoid affecting other plugins."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2025-12-26T07:01:34Z",
+   "prerelease": false,
+   "notes": "Add Show/Hide/Reveal states for scrollbars. In reveal mode, scrollbars are invisible by default and appear with native Obsidian styling when hovering near the scrollbar area. Preserves all native scrollbar behavior including hover/active states."
+  },
+  {
+   "tag": "0.0.8",
+   "name": "0.0.8",
+   "publishedAt": "2025-12-17T19:46:19Z",
+   "prerelease": false,
+   "notes": "Fixed remaining eslint issues."
+  },
+  {
+   "tag": "0.0.7",
+   "name": "0.0.7",
+   "publishedAt": "2025-12-17T18:32:35Z",
+   "prerelease": false,
+   "notes": "Fixed es lint issues."
+  },
+  {
+   "tag": "0.0.6",
+   "name": "0.0.6",
+   "publishedAt": "2025-12-17T05:49:46Z",
+   "prerelease": false,
+   "notes": "Fixed issue with replacing sync button on mobile."
+  },
+  {
+   "tag": "0.0.5",
+   "name": "0.0.5",
+   "publishedAt": "2025-12-16T22:19:40Z",
+   "prerelease": false,
+   "notes": "More fixes."
+  },
+  {
+   "tag": "0.0.4",
+   "name": "0.0.4",
+   "publishedAt": "2025-12-16T06:54:27Z",
+   "prerelease": false,
+   "notes": "Fixed linting issues via the Obsidian bot. \nUsed proper title for commands in the settings for each \"replace button\" option."
+  },
+  {
+   "tag": "0.0.3",
+   "name": "0.0.3",
+   "publishedAt": "2025-12-15T22:14:08Z",
+   "prerelease": false,
+   "notes": "Add mobile UI enhancements and OS-aware window dragging\n- Add \"Hide title\" option for mobile view headers\n- Add \"Hide sync icon\" option for mobile interface\n- Add \"Replace sync button with custom action\" feature (mobile only)\n- Add OS-aware window dragging when tab bar is hidden (Windows/macOS/neutral)\n- Update mobile chevrons description to clarify \"long-press flair\"\n- Change default vault switcher background transparency to 0.98\n- Change default command IDs to empty strings for button replacements"
+  },
+  {
+   "tag": "0.0.2",
+   "name": "0.0.2",
+   "publishedAt": "2025-12-15T17:37:28Z",
+   "prerelease": false,
+   "notes": "Improve TypeScript type safety and error handling\n\n- Replace `any` types with proper types (settingTab, command execution)\n- Add error handling to loadSettings() with try/catch fallback\n- Improve type assertions for app.commands and app.setting APIs\n- Add documentation comments for intentional deviations from best practices"
+  },
+  {
+   "tag": "0.0.1",
+   "name": "0.0.1",
+   "publishedAt": "2025-12-13T00:25:21Z",
+   "prerelease": false,
+   "notes": "Initial release."
+  }
+ ]
+}

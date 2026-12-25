@@ -9,6 +9,7 @@
  *
  * Imports here are relative because the build script runs outside Vite.
  */
+import type { PluginAward } from './awards';
 import type { ComparedPlugin } from './next-plugins';
 import type { Tiled } from './page-data';
 import type { TypicalChange } from './downloads/change';
@@ -160,6 +161,8 @@ export interface MakerPageData {
 	dataDate: string;
 	/** Most downloaded this week first */
 	plugins: MakerPlugin[];
+	/** Monthly awards of these plugins, newest first */
+	awards?: PluginAward[];
 	departed: Array<{ id: string; name: string; lastListed: string }>;
 	week: number | null;
 	/**

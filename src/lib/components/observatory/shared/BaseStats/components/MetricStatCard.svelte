@@ -1,13 +1,11 @@
 <script lang="ts">
 	import type { MetricStatCard } from '../types';
-	import { Card } from '$lib/components/ui/card';
 	import StatValue from './StatValue.svelte';
 
 	export let card: MetricStatCard;
 </script>
 
-<Card class="h-full bg-accent/40">
-	<div class="flex h-full flex-col p-6">
+<div class="flex h-full flex-col border-t py-5">
 		<h2 class="pb-4 text-sm font-medium text-muted-foreground">{card.title}</h2>
 
 		<!-- Main metric -->
@@ -37,5 +35,4 @@
 				{/each}
 			</div>
 		{/if}
-	</div>
-</Card>
+</div>

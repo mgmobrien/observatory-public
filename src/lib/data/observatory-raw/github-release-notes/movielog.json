@@ -1,0 +1,92 @@
+{
+ "repo": "zzditto/MovieLog",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1792314389000,
+ "releases": [
+  {
+   "tag": "0.8.5",
+   "name": "0.8.5",
+   "publishedAt": "2026-10-18T09:06:29Z",
+   "prerelease": false,
+   "notes": "### 优化\n\n- 修复发布后社区审核报告 38 处类型警告的根因：`tsconfig.json` 的 `lib` 由 `[\"DOM\",\"ES5\",\"ES6\",\"ES7\"]` 声明为 `[\"DOM\",\"ES2022\"]`，如实描述代码所用的语言层，不再由 `@types/node` 等开发依赖隐性决定\n- 新增 `npm run audit:types`（`tsconfig.audit.json`，与主配置仅差 `types: []`）以在本地复现审核环境，并接入 Release 工作流，使同类回归在打 tag 前失败而非发布后才发现\n- 移除为迁就过低 `lib` 而写的补偿代码，数组展开、键枚举与日期补零恢复标准库写法（`flat`、`Object.entries`/`Object.fromEntries`、`padStart`）\n- 设置项 key 收敛为单一来源，声明式与命令式两套渲染及写值入口均由同一注册表派生，避免任一侧新增设置项被遗漏\n- Release 工作流新增 `npm test` 质量门，此前测试套件未纳入发布校验\n\n本次为内部质量修复，无用户可见的行为变化。"
+  },
+  {
+   "tag": "0.8.4",
+   "name": "0.8.4",
+   "publishedAt": "2026-07-28T10:43:13Z",
+   "prerelease": false,
+   "notes": "### 修复\n\n- 校验观看日期与个人评分，使用本地日期，避免 UTC 时区导致日期写入错误\n- 修复空个人评分解析为 `NaN`、历史异常评分中断卡片墙渲染的问题\n- 修复个人评分为 0 时未正确保留的显示问题，现显示为 `0.0/10`\n- 修复电视剧不同季度及电影/剧集同 ID 的本地海报缓存冲突\n- 限制 TMDB 持久缓存大小并清理过期、畸形缓存数据\n- 使用电影/剧集专用搜索端点，避免较早搜索响应覆盖最新结果\n\n### 优化\n\n- 新增记录解析、评分显示、表单校验、排序、海报与 TMDB 缓存的回归测试\n- Release 工作流改用 `npm ci`，并在发布前强制执行 lint 和 build\n- README 移除未实现的卡片大小设置，并明确仅支持桌面端"
+  },
+  {
+   "tag": "0.8.3",
+   "name": "0.8.3",
+   "publishedAt": "2026-06-13T07:41:16Z",
+   "prerelease": false,
+   "notes": "### 修复\n\n- 修正 `minAppVersion` 从 `1.6.0` 升级至 `1.7.2`，`workspace.revealLeaf()` 返回 `Promise<void>` 是 1.7.2 才引入的 API，修复 `obsidianmd/no-unsupported-api` 报错"
+  },
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2026-06-13T07:23:33Z",
+   "prerelease": false,
+   "notes": "### 修复\n\n- 修正 `minAppVersion` 从 `1.5.0` 升级至 `1.6.0`，`revealLeaf` 实际需要 1.6.0+"
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2026-06-13T07:09:55Z",
+   "prerelease": false,
+   "notes": "### 修复\n\n- 修复 `minAppVersion` 声明为 `0.15.0` 但使用了 `revealLeaf`、`openLinkText` 等较新 API 的问题，升级至 `1.5.0`\n- 修复多处 Promise 未 await 的警告（`activateCardWall`、`saveData`、`revealLeaf`）\n- 修复 async 回调传入期望 void 返回值的参数导致的类型警告\n- 修复 `loadData()` 和 `response.json` 的 unsafe `any` 赋值警告\n- 修复 `setTimeout`/`clearTimeout` 未使用 `window.` 前缀的 popout 窗口兼容性警告\n- ESLint 配置新增 `.opencode/` 忽略规则，消除无关文件误报"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-06-13T01:50:53Z",
+   "prerelease": false,
+   "notes": "### 新增\n\n- 海报本地缓存功能，支持将 TMDB 海报下载到本地 `_posters` 目录，避免每次加载都请求远程图片\n- 设置面板新增\"启用海报缓存\"开关\n- TMDB API 内存缓存 + data.json 持久化，减少重复 API 请求\n- `writingPaths` 机制：插件自身写入文件时跳过 `modify`/`create` 事件监听，避免无限刷新\n- 海报加载失败时的 fallback 显示，附带 TMDB 链接\n\n### 修复\n\n- 添加电影记录后海报墙不自动刷新的问题（缺少 `vault.on('create')` 事件监听）\n- 本地海报文件不存在时海报墙显示\"海报加载失败\"的问题\n- `resolveLocalPosterUrl` 在文件缺失时返回无效路径导致 `<img>` 加载失败\n- `updateYearFileStats` 中无效的递减分支\n\n### 优化\n\n- 卡片墙刷新增加 300ms 防抖，避免频繁渲染\n- 年份文件按 mtime 缓存 + 并行读取，大幅提升海报墙加载性能\n- `doRefresh` 拆分为 `loadAllRecords` + `renderFilteredView`，数据加载与渲染分离\n- `loadAllRecords` 中每个文件包裹 try/catch，单个文件损坏不影响整体\n- `refreshCards` 使用 `.catch()` 替代 `void`，异常不再静默丢失\n- 新增 `reportError` 工具函数统一错误处理，替代纯 `Notice` 的 catch 块\n- 开源协议更换为 MIT\n- Node.js 版本升级到 24.x"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-05-31T13:55:26Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/zzditto/MovieLog/compare/0.6.0...0.7.0"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-05-23T10:16:28Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/zzditto/MovieLog/compare/0.5.0...0.6.0"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-05-20T03:44:33Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/zzditto/MovieLog/compare/0.4.0...0.5.0"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-05-19T14:09:56Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/zzditto/MovieLog/compare/0.3.0...0.4.0"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-05-19T07:02:18Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/zzditto/MovieLog/compare/0.2.0...0.3.0"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-05-19T04:15:43Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/zzditto/MovieLog/commits/0.2.0"
+  }
+ ]
+}

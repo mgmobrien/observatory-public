@@ -1,0 +1,120 @@
+{
+ "repo": "canartuc/pubcopy",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1793268492000,
+ "releases": [
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-10-29T10:08:12Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Add Ko-fi funding URL; bump to 1.7.0 by @canartuc in https://github.com/canartuc/pubcopy/pull/9\n* Upgrade KaTeX to 0.19.1 by @canartuc in https://github.com/canartuc/pubcopy/pull/10\n\n\n**Full Changelog**: https://github.com/canartuc/pubcopy/compare/1.6.2...1.7.0"
+  },
+  {
+   "tag": "1.6.2",
+   "name": "1.6.2",
+   "publishedAt": "2026-08-08T16:27:36Z",
+   "prerelease": false,
+   "notes": "## Tells you to restart after an update, instead of silently copying nothing\n\nUpdating a plugin while Obsidian is running leaves the previous build partly alive. Menus and commands still register and the copy still reports success, but nothing reaches the clipboard. You paste and get whatever you copied last, which looks like a broken release rather than a stale process. Restarting Obsidian clears it.\n\nPubcopy now notices when its files changed underneath a running Obsidian and says so:\n\n> Pubcopy updated from 1.6.1 to 1.6.2. Restart Obsidian, or disable and re-enable the plugin, before copying. Until then copying may do nothing.\n\nIt appears once per update, not on every load.\n\n### What it deliberately does not do\n\n**No warning on a cold start.** If you update with Obsidian closed, the new build is read fresh from disk and nothing is stale, so no notice appears. Telling you to restart the app you just opened would be wrong.\n\n**It cannot break the plugin.** The check runs after everything else is registered and ignores its own failure to save. On a read-only vault, a full disk, or with a sync client holding the settings file open, you keep your commands, menus, and settings tab.\n\nNothing about conversion changed."
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2026-08-07T15:02:19Z",
+   "prerelease": false,
+   "notes": "## Settings are now findable from Obsidian's settings search\n\nObsidian 1.13.0 added a declarative settings API. Plugins that don't implement it keep working, but their settings never show up when you search from the Settings window — you have to know which plugin tab to open.\n\nPubcopy now declares all six of its settings through `getSettingDefinitions()`, each with a name, description and search aliases, so they surface in settings search alongside everything else.\n\nNothing about conversion changed, and no setting moved or changed meaning.\n\n### Compatibility\n\n`minAppVersion` stays at **1.5.0**. The old imperative settings tab is kept as a fallback and still renders on Obsidian versions older than 1.13.0; newer versions skip it and render the declarative definitions instead. No one is left behind by this release.\n\n### Verified\n\nAgainst a live Obsidian 1.13.4, not just against type definitions: all six settings are indexed for search, and a value changed through the new API reaches both the in-memory settings and `data.json`.\n\n343 unit tests and 84 end-to-end tests against a real vault, including checks that every persisted setting appears in the definitions, that each control type matches the stored value's type, and that dropdown options cover the shipped default."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-08-07T00:11:20Z",
+   "prerelease": false,
+   "notes": "## Tables now survive the paste into Medium\n\nMedium's editor has never supported tables. Pasting an HTML `<table>` collapsed every cell into one run of text, so a note containing a table arrived looking like:\n\n```\nIdentifierWhat the advisory claimedWhat the source code showedCVE-2026-51296Use-after-free...\n```\n\nTwo separate bugs caused that. Pubcopy emitted a real `<table>` for Medium, and the plain-text clipboard flavor had no table handling at all, so cells were concatenated with no separator **on every platform**.\n\n### What changed\n\nTables are now rewritten for platforms whose editors drop them, as either:\n\n- **a bulleted list** (default) — one item per row, with `Header:` labels in bold\n- **an aligned monospace table in a code block**\n\nA new **Table handling** setting chooses between them. This is driven by the `supportsTableHtml` platform flag, which until now was declared on every profile and read nowhere — and was wrong for Medium.\n\n**Substack** keeps real HTML tables, and now keeps their **column alignment** too: the sanitizer allowlist had been silently discarding the `align` attribute.\n\n**Plain-text output** now joins cells with ` | ` and puts each row on its own line, on every platform.\n\n### Security\n\nThe table rewrite runs on the document tree between sanitization and serialization, not over serialized HTML. A string pass cannot do this safely: the HTML serializer does not escape `<` or `>` inside attribute values, so an image alt or link title containing `</table>` is indistinguishable from real markup. An earlier implementation of this feature was caught in review doing exactly that, and could be made to emit a live `<script>` or `onerror` handler into the clipboard, or to reconstitute a `javascript:` URI past the sanitizer. Working on the tree removes that entire class of bug.\n\n`stripHtmlTags` was rewritten as a tag scanner that skips quoted attribute values for the same reason, and numeric character references outside the Unicode range no longer throw.\n\n### Verification\n\n337 unit tests and 78 end-to-end tests against a real vault. The XSS cases assert by parsing the output rather than searching it for substrings, since a substring check cannot distinguish a live element from identical inert text inside an attribute.\n\n### Also\n\n- Fixed README drift: a settings row for a \"Mermaid format\" option that does not exist, and a usage section listing two copy commands when there are three.\n- Design docs moved from `docs/` to `specs/`, because `npm run docs` wipes `docs/` on every run."
+  },
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2026-07-09T20:40:57Z",
+   "prerelease": false,
+   "notes": "## Bug fixes\n\n**Spaced currency dollars no longer mangled as inline math.** Copying a paragraph with two dollar amounts (e.g. `$100 a year ... costs $100`) collapsed the text between them into a single run-on word with all whitespace stripped. The inline math `$...$` detector was pairing the two currency `$` into one math span, which KaTeX then rendered with whitespace removed.\n\nInline math now requires the content to neither begin nor end with whitespace, matching Obsidian's own rule — so currency amounts stay literal and real math (`$x^2$`, `$e^{i\\pi}+1=0$`) still renders. Block math `$$...$$` is unaffected. (#4)\n\n## Maintenance\n\n- Removed the CodeRabbit badge from the README.\n\n**Full Changelog**: https://github.com/canartuc/pubcopy/compare/1.5.1...1.5.2"
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-06-13T11:26:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/canartuc/pubcopy/compare/1.5.0...1.5.1"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-06-12T21:42:21Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Removed the donation link from the settings tab and the `fundingUrl` field from the manifest (per community guidelines, the field is only for plugins actively accepting donations)\n- Removed the \"Buy me a coffee\" badge from the README and the now-unused donation styles\n\n**Full Changelog**: https://github.com/canartuc/pubcopy/compare/1.4.0...1.5.0"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-06-12T21:29:03Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n**Copy from the file explorer now works.** Right-clicking any Markdown file in the file explorer (or using the three-dot menu) copies *that* file — even if it isn't open. Previously this silently copied the active note or failed with \"No active Markdown file.\"\n\n**Image embeds are fixed.** `![[image.png]]`, `![[image.png|300]]`, and `![[image.png|caption]]` now produce properly embedded base64 images. Previously they could be destroyed during conversion or lose their `src` entirely.\n\n**Code blocks are left alone.** Text inside code fences and inline code spans is no longer touched by highlight/math/task-list/callout conversion — `$PATH` in a bash snippet stays `$PATH`.\n\n**Medium footnotes work again.** Standard `[^1]` footnotes convert to superscript references with a clean \"Notes\" section (no dead anchors or ↩ back-links).\n\n## Fixes\n\n- Pipe-aliased embeds (`![[note|alias]]`) now resolve like Obsidian does\n- Consecutive callouts render as separate blockquotes\n- Image filenames containing `&` resolve correctly; captions with `&`/quotes render correctly\n- Exact block-ID matching for `![[note#^id]]` embeds\n- CRLF (Windows) notes convert correctly end-to-end\n- Plain-text clipboard entry no longer double-decodes entities; emoji survive\n- Fixed quadratic regex backtracking on pathological input (12× faster, no more UI hangs)\n\n## Internals\n\n- All dependencies updated (vitest 4, ESLint 10, TypeScript 6, KaTeX 0.17); `npm audit` clean\n- Node 24 LTS toolchain; CI actions updated\n- Release assets now ship with GitHub build provenance attestation\n- Test suite grown from 146 to 293 tests, plus 67 end-to-end CLI tests against a live vault\n\n**Full Changelog**: https://github.com/canartuc/pubcopy/compare/1.3.3...1.4.0"
+  },
+  {
+   "tag": "1.3.3",
+   "name": "1.3.3",
+   "publishedAt": "2026-04-07T15:38:29Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2",
+   "publishedAt": "2026-04-07T15:17:40Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2026-04-07T07:59:35Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-04-07T07:51:04Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-03-24T16:34:14Z",
+   "prerelease": false,
+   "notes": "## What's New in 1.2.0\n\n### New Feature: Copy as Markdown\n\nThird copy command alongside \"Copy for Medium\" and \"Copy for Substack\". Outputs clean markdown with Obsidian-specific syntax stripped:\n\n- Frontmatter, tags, wikilinks, comments, block IDs removed\n- Embeds resolved and inlined\n- Standard markdown preserved as-is (no HTML conversion)\n\nAvailable in Command Palette, right-click submenu, and three-dot menu.\n\n```\nPubcopy\n├── Copy for Medium      (platform-optimized HTML)\n├── Copy for Substack    (platform-optimized HTML)\n└── Copy as Markdown     (clean markdown, new)\n```\n\n### Architecture\n\n- Added `outputMode: \"html\" | \"markdown\"` discriminator to `PlatformProfile` interface\n- Markdown profile triggers early return in conversion pipeline (skips HTML stages)\n- 70 tests passing\n\n### Full Changelog\n\n**[1.1.0...1.2.0](https://github.com/canartuc/pubcopy/compare/1.1.0...1.2.0)**"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-03-24T00:05:44Z",
+   "prerelease": false,
+   "notes": "## What's New in 1.1.0\n\n### Documentation\n\n- Comprehensive JSDoc documentation added to all 16 source files\n- Module-level descriptions, function/class/interface docs, parameter and return docs\n- Security notes on escaping and sanitization points\n- Pipeline stage ordering explanations\n- Platform quirk documentation in profile files\n\n### Code Quality\n\n- Extracted duplicated `escapeHtml` function into shared `src/utils/html.ts` utility (CodeRabbit review feedback)\n- README badges: release version, CI status, license, CodeRabbit reviews, Ko-fi donation\n\n### Full Changelog\n\n**[1.0.1...1.1.0](https://github.com/canartuc/pubcopy/compare/1.0.1...1.1.0)**"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-03-23T23:42:58Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-03-23T23:30:06Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

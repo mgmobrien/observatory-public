@@ -1,0 +1,134 @@
+{
+ "repo": "jiwooroh/extended-base",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1796879447000,
+ "releases": [
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-12-10T05:10:47Z",
+   "prerelease": false,
+   "notes": "Sorting is now consistent across all four views, and rendered text correctly picks up your own theme and CSS snippets.\n\n🐛 Fixed\n\nThe table view's own column-header-click sort competed with Bases' native Sort toolbar — once engaged, it permanently overrode whatever order the toolbar produced. Sorting is now the native Sort toolbar's job alone, consistently across all four views; a header click no longer sorts (drag-to-reorder columns still does).\nRendered text — property values in the page panel, and table/list/board cell values — was missing the standard markdown-rendered class Obsidian's own reading view uses, so a theme or CSS snippet scoped to it (a custom highlight color, a callout style, anything beyond bare markdown) never applied. Page panel property values are also now rendered as real markdown instead of plain text.\nA single link/file value (pointing to one note) stopped navigating on click after markdown rendering was added for text cells — its path got stripped for display, which also stripped the only thing that made it a clickable link. Restored."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-11-03T04:25:53Z",
+   "prerelease": false,
+   "notes": "# Extended Base 1.6.0\n\nBoard view's folder grouping gets real nesting, scroll and collapse\nstate finally stick across re-renders, and non-Markdown files show\nwhat they are.\n\n## ✨ Added\n\n- **Folder icon on nested subfolder headers.** Across table, list,\n  feed, and board, a nested subfolder's own group header now shows a\n  plain folder icon ahead of its label — a quick visual cue it's a\n  subfolder, not another top-level group.\n- **File-type badge for non-Markdown files.** Any file a base lists\n  that isn't a plain `.md` note — a PDF, a Word doc, a canvas — now\n  shows a small badge with its extension at the right edge of the\n  title row.\n\n## 🐛 Fixed\n\n- **Board subgroups nest for real now.** Grouping a board by folder\n  used to flatten every nested subfolder into one flat list under its\n  top-level column — a subfolder's own subfolder sat alongside it\n  instead of under it, at the same indent, and collapsing one never\n  hid what was nested inside it. Subgroups now render from the real\n  folder tree: each level indents further, file cards indent to\n  match, and collapsing a subfolder hides everything nested under it.\n- **Board scroll position no longer resets on every rebuild.**\n  Collapsing or expanding a subgroup rebuilds the whole view, which\n  used to reset both the board's horizontal column scroll and the\n  page's vertical scroll back to the top-left every time. Both are\n  now captured and restored around every re-render.\n- **Collapsed subgroups stay collapsed.** Their collapsed/expanded\n  state used to live only in memory, so it silently reset to\n  all-expanded whenever Obsidian recreated the view — switching away\n  and back, reopening the base, and so on. It's now saved in the\n  view's own settings, the same way hidden groups already are.\n\n## Upgrading\n\nDrop-in — no config or `.base` file changes needed. Existing boards\nkeep their current folder grouping; subfolders just nest and indent\ncorrectly now instead of sitting flat.\n\nSee the [full changelog](README.md#changelog) for the complete history."
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-10-28T14:27:33Z",
+   "prerelease": false,
+   "notes": "A small internal fix — nothing visible changes.\n\n## 🐛 Fixed\n\n- Title icon rendering no longer uses innerHTML. A security\n  linter flagged the SVG insertion for a non-Lucide icon pack's title\n  icon (read off disk — see 1.5.0) as an unsafe assignment, since it\n  has no way to know the source is a local file this plugin trusts.\n  It's now parsed with DOMParser and inserted as a real DOM element\n  via appendChild instead, so the markup is never interpreted as\n  live HTML. Icons render exactly the same as before.\n\n## Upgrading\n\nDrop-in — no config or .base file changes needed, no behavior\ndifferences to notice."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-10-28T13:53:46Z",
+   "prerelease": false,
+   "notes": "Title icons actually show your real icons now — any pack, not just\nLucide — and the page panel stopped letting themes see through it.\n\n## 🐛 Title icons, actually fixed\n\nTitle icons previously showed the generic document icon for every\nnote, no matter what icon it actually had in Iconize. The root cause:\nIconize doesn't write a picked icon into frontmatter by default — it\nkeeps per-file icon assignments in its own plugin data — but the\ntitle icon feature was reading a frontmatter property instead, which\nwas almost always empty.\n\nTitle icons now read a note's real Iconize-assigned icon directly,\nand render the actual icon-pack SVG — any pack Iconize has installed,\nnot just Lucide — the same way Iconize itself resolves one, straight\noff disk. Since there's no frontmatter key to configure anymore, the\nnow-pointless Icon property view option is gone; Show title icon\nis the only title-icon setting left, in all four views.\n\n## 🐛 Fixed\n\n- The Notion-style page panel is now fully opaque. Some themes\n  make .modal translucent (a frosted-glass blur over a\n  semi-transparent background), which let the base/table underneath\n  show through the panel.\n\n## Upgrading\n\nDrop-in — no config or .base file changes needed. If you'd set a\ncustom Icon property value, it's simply ignored now; title icons\nread your real Iconize assignment automatically instead."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-10-15T13:09:40Z",
+   "prerelease": false,
+   "notes": "Pick your palette, read list rows without squinting, and a few bugs\nthat were quietly getting in the way are gone.\n\n## 🆕 Color scheme: Notion or Apple\n\nA new plugin-wide setting — Obsidian Settings → Extended Base →\nColor scheme — not a per-base option, so it applies to every base at\nonce. The original 9-color palette is now named Notion; pick\nApple instead for the system red/orange/yellow/green/blue/purple/\npink/gray/brown palette, light and dark mode both included. Switching\ntakes effect the next time an already-open base re-renders — switch\ntabs away and back, or just reopen it.\n\n## 🆕 List view, stacked vertically\n\nEach row now shows the title on its own line, then every other\nproperty on its own line below it (a small property icon plus its\nvalue) — instead of cramming properties into a horizontal strip next\nto the title, where most of them had no room to actually be read.\n\n## 🆕 Board card property labels\n\nA new \"Show a card property's name as\" view option for the board view:\nIcon + name, Icon only, Name only, or None (the\ndefault — nothing changes unless you turn it on).\n\n## 🐛 Fixed\n\n- Checkbox properties with nothing set now actually show up. A\n  checkbox with no value on a note came back as \"nothing\" rather than\n  an unchecked false, so the table/list/board cell silently rendered\n  empty instead of an actual checkbox you could click.\n- Resized columns can now shrink all the way to icon width. A\n  table column could never shrink below its full label's width, even\n  with the label visually truncated — that's just how HTML tables\n  work, min-width or not. Dragging one narrow now hides the label\n  outright below ~48px, so the column keeps shrinking down to just its\n  icon, the way it should've all along."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-10-13T02:19:46Z",
+   "prerelease": false,
+   "notes": "Hide table columns you don't need right now, keep the same colors in\nPretty Properties as in your bases, and get sort order that actually\nmatches what the dropdown already shows.\n\n## 🆕 Hide table columns\n\nRight-click a column header and choose **Hide column**. A \"Hidden\ncolumns\" control appears in the table's footer listing every hidden\ncolumn — click one to bring it back. The title column can't be\nhidden, since a row needs at least that to identify or open the note.\n\n## 🆕 Match colors in Pretty Properties\n\nIf you use the Pretty Properties plugin, there's a new \"Sync pill\ncolors to Pretty Properties\" view option (off by default, in all four\nviews). Turn it on and a pill's resolved color here is also pushed\ninto Pretty Properties' own color store — so a note's real property\npanel, and its inline tags, show the exact same color as this view's\npills.\n\nIt's non-destructive: a color you've picked by hand through Pretty\nProperties' own color menu is never overwritten, only values this\nplugin hasn't touched yet (or already synced itself) get written.\n\n## 🧠 Sort now matches the dropdown, not the alphabet\n\nA pill/select column with no explicit drag-to-reorder saved used to\nsort alphabetically by default — even though the select editor's own\ndropdown already lists that column's options in first-seen order, not\nalphabetical. Clicking the header now sorts by that same first-seen\norder instead, so the two finally agree. Drag a row's grip handle in\nthe dropdown to set your own order any time; it still wins once set.\n\n## 🐛 Fixed\n\n- Board card links no longer overflow. A long, unbroken value like a\n  URL in a board card's property could spill past the card's right\n  edge instead of wrapping onto the next line.\n\n## Upgrading\n\nDrop-in — no config or .base file changes needed. Existing pill\ncolumns may visually re-sort once if they had no explicit order saved\nand their first-seen order differs from alphabetical; drag to set your\nown order any time. The Pretty Properties sync is off by default —\nturn it on per-view if you want it."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-10-10T16:49:00Z",
+   "prerelease": false,
+   "notes": "# Extended Base 1.1.1\n\nA fourth view — **Notion Feed** — plus a round of pill, layout, and\nempty-value fixes.\n\n## 🆕 Notion Feed\n\nA vertical feed of full note cards: title, colored pill properties, and\nthe note's own body right there in the card — not a read-only preview,\nbut the note's own live editor embedded directly, so you can read and\nedit in place without opening anything else.\n\n<img width=\"1280\" height=\"972\" alt=\"image-1791650903070\" src=\"https://github.com/user-attachments/assets/0a199c14-3e21-4264-b0bf-e8ee300b9b0b\" />\n\n\nPick **Notion Feed** from the base's view selector, same as the other\nthree. It shares the same pill colors, select editor, and folder/property\ngrouping as the rest of the plugin. A *Card count limit* view option\n(default 5) caps how many cards render at once, since each one carries a\nfull embedded editor.\n\n## 🖊️ Pill rename, now easy to find\n\nA pencil icon now sits next to a pill's color button in the select\neditor — click it to rename that value everywhere it's currently used.\n(Double-clicking the pill still works too; the pencil just makes the\nfeature discoverable instead of hidden behind a gesture.)\n\n<img width=\"600\" height=\"322\" alt=\"image-1791650907320\" src=\"https://github.com/user-attachments/assets/95b700bd-b756-48d9-b250-7ee608855980\" />\n\n\n## 🐛 Empty cells no longer show the text \"null\"\n\nA property with no value used to render the literal text `null` instead\nof staying blank — and could even show up as a spurious `null` entry in\na pill column's own list of known values.\n\nBases represents \"no value\" with a `NullValue` object, not plain\nJavaScript `null`; that object's `toString()` returns the string\n`\"null\"`, and every \"is this value empty?\" check in this plugin only\ncompared against JS `null`/`undefined`. Fixed everywhere a value's\npresence gates rendering, inline-edit prefill, sorting, and the pill\nvalue list.\n\n## 🐛 Scalar pills now open the select editor in `type: bases` views\n\nClicking a scalar pill property (e.g. a `select`-typed `status` or\n`priority`) used to fall through to plain text editing instead of\nopening the select menu, in a base using the legacy `type: bases` view\ndeclaration. That declaration hands properties to the view already\nnormalized to their bare name (no `note.` prefix), and editability was\ndecided with `prop.startsWith('note.')`, which a prefix-less id never\nmatches. A property is now editable unless it's explicitly `file.*` or\n`formula.*`.\n\n## 🔧 Also in this release\n\n- **A pill now always shows its full value.** A select option named\n  `A/B` used to render as just `B` — the same last-segment stripping\n  that group headers use for `/`-nested tag paths was being applied to\n  every pill's own label too. Group headers are unchanged: a\n  `Work/Client/Alpha` grouping still shows one level per header.\n- **`select`-type properties are now recognized as pill columns.** Some\n  property-editing plugins (e.g. Property Panels) register a `select`\n  widget type for single-choice properties; cells for those weren't\n  being picked up as pills at all, so clicking one opened Obsidian's own\n  built-in list editor instead of this plugin's menu.\n- **The select menu no longer occasionally fills the whole window\n  height** as a mostly-empty box below its actual (much shorter)\n  content.\n- **A Notion Feed card's embedded editor no longer shows Obsidian's\n  native Properties list** above the body — redundant next to the\n  card's own pill meta row, and now hidden.\n\n## ⚠️ Known tradeoff: sticky table header is gone\n\nThe view no longer bounds its own height and scrolls internally\n(`height: 100%; max-height: 100vh` on the view root, added in 1.0.7) — it\nnow grows to its natural content height and the surrounding pane scrolls\nit, like any other content, instead of creating a second, separate\nscrollbar. The cost: the table's column headers no longer stay pinned to\nthe top while you scroll past them.\n\n## Upgrading\n\nDrop-in — no config or `.base` file changes needed. See\n[Installation](README.md#installation) if you're installing fresh.\n\nSee the [full changelog](README.md#changelog) for the complete history."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-10-10T16:41:19Z",
+   "prerelease": false,
+   "notes": "# Extended Base 1.1.1\n\nA fourth view — **Notion Feed** — plus a round of pill, layout, and\nempty-value fixes.\n\n## 🆕 Notion Feed\n\nA vertical feed of full note cards: title, colored pill properties, and\nthe note's own body right there in the card — not a read-only preview,\nbut the note's own live editor embedded directly, so you can read and\nedit in place without opening anything else.\n\n![A Notion Feed card with a live-editable note body](docs/asset/feed_view.png)\n\nPick **Notion Feed** from the base's view selector, same as the other\nthree. It shares the same pill colors, select editor, and folder/property\ngrouping as the rest of the plugin. A *Card count limit* view option\n(default 5) caps how many cards render at once, since each one carries a\nfull embedded editor.\n\n## 🖊️ Pill rename, now easy to find\n\nA pencil icon now sits next to a pill's color button in the select\neditor — click it to rename that value everywhere it's currently used.\n(Double-clicking the pill still works too; the pencil just makes the\nfeature discoverable instead of hidden behind a gesture.)\n\n![Renaming a value from the select editor](docs/asset/rename_pencil.png)\n\n## 🐛 Empty cells no longer show the text \"null\"\n\nA property with no value used to render the literal text `null` instead\nof staying blank — and could even show up as a spurious `null` entry in\na pill column's own list of known values.\n\nBases represents \"no value\" with a `NullValue` object, not plain\nJavaScript `null`; that object's `toString()` returns the string\n`\"null\"`, and every \"is this value empty?\" check in this plugin only\ncompared against JS `null`/`undefined`. Fixed everywhere a value's\npresence gates rendering, inline-edit prefill, sorting, and the pill\nvalue list.\n\n## 🐛 Scalar pills now open the select editor in `type: bases` views\n\nClicking a scalar pill property (e.g. a `select`-typed `status` or\n`priority`) used to fall through to plain text editing instead of\nopening the select menu, in a base using the legacy `type: bases` view\ndeclaration. That declaration hands properties to the view already\nnormalized to their bare name (no `note.` prefix), and editability was\ndecided with `prop.startsWith('note.')`, which a prefix-less id never\nmatches. A property is now editable unless it's explicitly `file.*` or\n`formula.*`.\n\n## 🔧 Also in this release\n\n- **A pill now always shows its full value.** A select option named\n  `A/B` used to render as just `B` — the same last-segment stripping\n  that group headers use for `/`-nested tag paths was being applied to\n  every pill's own label too. Group headers are unchanged: a\n  `Work/Client/Alpha` grouping still shows one level per header.\n- **`select`-type properties are now recognized as pill columns.** Some\n  property-editing plugins (e.g. Property Panels) register a `select`\n  widget type for single-choice properties; cells for those weren't\n  being picked up as pills at all, so clicking one opened Obsidian's own\n  built-in list editor instead of this plugin's menu.\n- **The select menu no longer occasionally fills the whole window\n  height** as a mostly-empty box below its actual (much shorter)\n  content.\n- **A Notion Feed card's embedded editor no longer shows Obsidian's\n  native Properties list** above the body — redundant next to the\n  card's own pill meta row, and now hidden.\n\n## ⚠️ Known tradeoff: sticky table header is gone\n\nThe view no longer bounds its own height and scrolls internally\n(`height: 100%; max-height: 100vh` on the view root, added in 1.0.7) — it\nnow grows to its natural content height and the surrounding pane scrolls\nit, like any other content, instead of creating a second, separate\nscrollbar. The cost: the table's column headers no longer stay pinned to\nthe top while you scroll past them.\n\n## Upgrading\n\nDrop-in — no config or `.base` file changes needed. See\n[Installation](README.md#installation) if you're installing fresh.\n\nSee the [full changelog](README.md#changelog) for the complete history."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2026-10-06T07:51:00Z",
+   "prerelease": false,
+   "notes": "## Extended Base 1.0.9\n\n### Added\n- **Board \"Set color\" picker** — right-click any board column header → **Set color** opens the same Notion-palette color picker the pill select editor uses, letting you pin a color for that group directly from the board.\n- **Show group color as** board view option (Off / Label only / Background only / Both) — colors a folder-grouped column's heading like a pill and/or tints the whole column with a faint wash of the group's color. Off by default, so existing boards look unchanged.\n\n### Changed\n- The Notion color palette now uses the **exact light/dark background and text hex values** from Notion's own published color reference, replacing the previous approximated set — this changes the precise shade of every pill across all three views.\n- A **hidden board group** now renders as a colored pill (matching its assigned color) instead of a plain bordered box, and hidden groups stack **vertically in one narrow rail** at the right edge of the board — reading normally left to right — instead of each being a separate full-height column with rotated text.\n- **Pass-through folders now get their own heading.** A folder that holds no files of its own — only subfolders (e.g. `Application` inside `Masters/Application`) — now shows as its own (empty) label with its real subfolders nested inside, instead of being skipped and leaving those subfolders looking like unrelated top-level groups.\n- **Hiding the top-level wrapper folder is now recursive.** It unwraps a whole chain of single-child wrapper folders (e.g. both `Masters` and `Application`), not just the outermost one.\n- Board column width presets are a bit narrower: Small/Medium/Large `220/280/360px` → `200/240/320px`.\n\n### Fixed\n- A long pill label in a board column header (a folder name or a deeply nested tag) could push the header past the column's fixed width instead of truncating with an ellipsis.\n\n---\n\n**Full changelog:** see [[README](https://github.com/jiwooroh/extended-base#changelog)](https://github.com/jiwooroh/extended-base#changelog)"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-10-04T06:45:47Z",
+   "prerelease": false,
+   "notes": "## Extended Base 1.0.8\n\n### Added\n- **Board column width** — a new view option with three fixed presets (Small / Medium / Large) instead of a single hardcoded width.\n- **Real folder nesting** — grouping by `file.folder` now nests a subfolder under its actual parent folder (e.g. `UT Austin/Short Answer Questions` nests under `UT Austin`) instead of flattening every folder group to one level, across all three views (Table, List, Board).\n- **Hide the top-level wrapper folder** — when grouping leaves exactly one top-level folder in view (e.g. an `Application` folder that's just an organizational wrapper), its name is dropped and its subfolders become the visible top level directly.\n- **List view folder-grouping parity** — the List view now gets the same bold plain-text folder labels and real nesting as the Table view, instead of its previous colored-pill layout.\n- **Board subfolder sections** — a nested subfolder (any depth) now renders as a collapsible labeled section *inside* its parent's column — with a ▼/▶ toggle and its own card count — instead of spawning its own column.\n\n### Fixed\n- A long card title in the Board view could force its column wider than its configured width; titles now wrap onto multiple lines within the fixed column width instead.\n- Excess vertical spacing between consecutive groups in the List view, and separately in the Table view's group-header row — group headers now take up about the same space as a normal row.\n\n---\n\n**Full changelog:** see [[README](https://github.com/jiwooroh/extended-base#changelog)](https://github.com/jiwooroh/extended-base#changelog)"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-09-30T05:28:31Z",
+   "prerelease": false,
+   "notes": "- Added: the table view's column headers now stay visible while scrolling through a long list of rows.\n- Changed: grouping by file.folder now renders as a single flat level (just the immediate folder, not the full path) as a bold plain-text label instead of a colored pill, in both the table and board views.\n- Added: breathing room between consecutive groups in the table view, and the group-header row no longer picks up a background from elsewhere.\n- Added: hiding a board column no longer drops it without a trace — it collapses to a narrow strip at the right edge with the group's name rotated vertically; click it to bring the column back."
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-08-28T17:07:44Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/lucytheboss/extended-base/compare/1.0.5...1.0.6"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-07-27T18:05:37Z",
+   "prerelease": false,
+   "notes": "Housekeeping release — no functional change to the plugin.\n\n**Changed:** the optional toolbar snippet is now `snippets/extended-base-notion-toolbar.css`; it was the last shipped file still named after the upstream project. Only the filename and its header comment changed — no CSS selector ever depended on the old name, so a copy you already enabled in `.obsidian/snippets/` keeps working untouched.\n\n**Docs:** the project site is now live at https://lucytheboss.github.io/extended-base/, and the 1.0.4 changelog entry (which shipped without one) is recorded in the README.\n\n**Full Changelog**: https://github.com/lucytheboss/extended-base/compare/1.0.4...1.0.5"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-07-27T18:00:21Z",
+   "prerelease": false,
+   "notes": "Housekeeping release — no functional changes to the plugin.\n\n**Fixed:** the `docs/` landing page was still the upstream GoodBases site verbatim — title, brand, hero copy, support section, GitHub links and OG tags all pointed at the original author. It is now the Extended Base site, with the three views, the 1.0.x changelog, and correct install instructions.\n\n**Changed:** attribution to Umberto Francesco Carolini is now explicit in a Credits section and the footer, alongside `LICENSE` and the README.\n\n**Changed:** the leftover `[good-bases]` build log prefix and the stale plugin path in `.env.example`.\n\n**Full Changelog**: https://github.com/lucytheboss/extended-base/compare/1.0.3...1.0.4"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-07-27T17:30:08Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/lucytheboss/extended-base/compare/1.0.2...1.0.3"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-07-27T17:15:32Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/lucytheboss/extended-base/compare/1.0.1...1.0.2"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-07-27T16:57:13Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/lucytheboss/extended-base/compare/1.0.0...1.0.1"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "",
+   "publishedAt": "2026-07-24T10:57:16Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

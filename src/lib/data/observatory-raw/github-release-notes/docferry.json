@@ -1,0 +1,197 @@
+{
+ "repo": "fyaic/Docferry-Obsidian-Plugin",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1790075449000,
+ "releases": [
+  {
+   "tag": "0.0.75",
+   "name": "0.0.75",
+   "publishedAt": "2026-09-22T11:10:49Z",
+   "prerelease": false,
+   "notes": "# DocFerry 0.0.75\n\nThis corrective release resolves the Community review blocker caused by the\ndefault-branch manifest pointing to the unpublished 0.0.74 draft.\n\n- Stable Community plugin ID: `docferry`.\n- Manifest version and public release tag: `0.0.75`, with no `v` prefix.\n- Includes `main.js`, `manifest.json`, and `styles.css`, built and attested in CI.\n- Restores Account, Sharing, Imports, and Advanced settings on Obsidian 1.13+.\n- Includes patched dependency locks from the 0.0.74 candidate.\n- Preserves accounts, settings, stored notes, and the 1.12.7 minimum host.\n- No changes to authentication, membership, billing amounts, or privacy flows.\n\nThe runtime bundle is unchanged from the real-host-tested 0.0.74 candidate.\nThe previous four incomplete native settings-search entries remain withdrawn\nbecause they replaced the full settings page on newer hosts.\n\nThe release workflow now checks that the published release is non-draft,\nmatches the manifest, and serves byte-identical assets. Official Community\nreview status remains separate from successful GitHub publication.\n\nHosted service: https://docferry.bondie.io.\nWebsite billing repairs require the separate server rollout; this release\ndoes not deploy or change the payment portal."
+  },
+  {
+   "tag": "0.0.73",
+   "name": "0.0.73",
+   "publishedAt": "2026-08-26T04:44:54Z",
+   "prerelease": false,
+   "notes": "# DocFerry 0.0.73\n\nThis corrective release resolves every actionable warning from the Obsidian\nCommunity review scan of 0.0.72. No product behavior changes.\n\n## Review Remediation\n\n- Host platform detection now uses Obsidian's typed `Platform` API instead of\n  Node's `process.platform`, and vault path canonicalization keeps a single\n  pinned `realpath` wrapper, so the plugin source no longer depends on Node\n  type declarations being resolvable in the review environment.\n- The settings tab implements the declarative settings API\n  (`getSettingDefinitions`), so DocFerry settings appear in the global\n  settings search on Obsidian 1.13.0 and later while older hosts keep the\n  existing settings pages.\n- Replaced the deprecated warning button style and a raw\n  `document.createElement` call, and removed duplicate and `!important`\n  modal CSS.\n- The build now stages `main.js`, `styles.css`, and `manifest.json` into\n  `dist/` so the Community build verification finds the bundled entry.\n\n## Documentation\n\n- PRIVACY.md now explicitly documents the single `fs.realpath` filesystem\n  use (vault path canonicalization only), vault file enumeration scope, and\n  the bundled Tencent COS SDK's temporary upload-state storage.\n\n## Review Status\n\nUnchanged from 0.0.72: publishing this GitHub release does not submit the\nplugin to the Obsidian Community directory; the developer-dashboard preview\nscan and final submission checks remain with the product team."
+  },
+  {
+   "tag": "0.0.72",
+   "name": "0.0.72",
+   "publishedAt": "2026-08-25T11:15:35Z",
+   "prerelease": false,
+   "notes": "# DocFerry 0.0.72\n\nThis is the reviewed paid DocFerry plugin release prepared for the product\nteam's Obsidian Community submission. Publishing this GitHub release does not\nsubmit the plugin to the Obsidian Community directory.\n\n## Reliable Shares Across Surfaces\n\n- Lets an Obsidian vault explicitly claim and update an older Share created by\n  DocFerry CLI or MCP when that Share did not yet record a vault identity.\n- Keeps one active link per account and source across Obsidian, CLI, and MCP,\n  including retries, renamed notes, and recovered Folder Share drafts.\n- Preserves ownership, source, and vault compare-and-set checks so copied or\n  stale frontmatter cannot claim another Share.\n\n## Complete Folder And Media Assets\n\n- Publishes local images, audio, video, attachments, wiki links, Markdown\n  links, and supported raw HTML references through the same Share pipeline.\n- Repairs images reused by multiple notes in one Folder Share and prevents an\n  unresolved reference from being paired with the wrong uploaded asset.\n- Keeps media players and their safe attributes in the public reader while\n  continuing to remove scripts, event handlers, unsafe URL schemes, and\n  iframe embeds.\n- Warns when a local attachment format cannot be published instead of silently\n  omitting it.\n\n## Account And Plan Clarity\n\n- Keeps Switch account and Sign out visible and labeled on the account page.\n- Describes Advanced Import as one Pro capability with 30 jobs per calendar\n  month. Its one-at-a-time processing boundary is no longer presented as a\n  separate membership benefit.\n\n## Review Status\n\nThe hosted Checkout page was opened successfully during the final production\nsmoke, but no new live payment was made in that pass. The product team must\nstill complete Obsidian's developer-dashboard preview scan and final Community\nsubmission checks."
+  },
+  {
+   "tag": "0.0.68",
+   "name": "DocFerry 0.0.68",
+   "publishedAt": "2026-08-20T02:41:05Z",
+   "prerelease": false,
+   "notes": "# DocFerry 0.0.68\n\nThis corrective release ships the plugin security and reliability fixes that\nwere closed on the paid mainline after the `0.0.67` public package was built.\nUsers on `0.0.67` receive this update through the Obsidian Community\ndirectory.\n\n## Security\n\n- Filters hidden and traversal-encoded asset references before publishing, so\n  a malicious note cannot upload `.obsidian` configuration or files outside\n  the vault through crafted image paths, and lists what was skipped.\n- Cancels any pending login poll when an account switch's logout fails, so a\n  later poll can no longer silently complete the sign-in behind the user's\n  back.\n- Serves the browser confirmation pages that host sign-in and sign-out forms\n  with a same-origin referrer policy, so the enforced origin binding accepts\n  real browsers instead of rejecting every legitimate confirmation.\n- Requires explicit per-device account selection before approval during\n  browser-based login.\n\n## Share Reliability\n\n- Makes share creation idempotent: a lost connection followed by a retry now\n  resumes the same publish instead of creating a duplicate public link, and\n  the same guarantee covers the fallback re-publish used when an existing\n  share disappeared concurrently.\n- Preserves legacy share references behind an explicit migration decision and\n  keeps the stop-sharing confirmation from being bypassed.\n- Rechecks fresh membership before paid mutations and extracts the exact\n  publish/update state machine for stopped, moved, and dead-link shares.\n\n## Account And Quota Experience\n\n- Keeps session tokens and pending login verifiers in Obsidian SecretStorage\n  with lifecycle-safe timers.\n- Hides the Folder Share entry on Free plans and warns before an Advanced\n  Import consumes one of the remaining monthly allowances.\n- Preserves completed Advanced Imports for later review and resolves the\n  cancel-versus-review race on finished import jobs.\n\n## Verification\n\nFull gates on the reviewed paid mainline candidate: plugin 175/175, server\n629 passed / 1 skipped, media worker 11/11, Agent Kit 99/99, web E2E 32/32,\nproduction read-only contract green, plus a real-browser confirmation-flow\nacceptance. Release assets are reproducible from the public repository with\nmatching SHA-256 checksums."
+  },
+  {
+   "tag": "0.0.67",
+   "name": "0.0.67",
+   "publishedAt": "2026-08-18T03:15:38Z",
+   "prerelease": false,
+   "notes": "# DocFerry 0.0.67\n\nThis corrective release hardens the full DocFerry paid product before the next\nObsidian Community rollout.\n\n## Security And Account Reliability\n\n- Binds browser login completion to the initiating plugin with S256 PKCE.\n- Keeps pending-login verifiers and product sessions in Obsidian SecretStorage.\n- Continues email-verification signup in the original DocFerry flow.\n- Makes account switching transactional and clears login timers on unload or\n  disconnect.\n\n## Share And Import Reliability\n\n- Rechecks current membership for paid mutations and extractive Advanced\n  Import instead of trusting stale cached access.\n- Serializes quota decisions and preserves Advanced Import idempotency across\n  retries.\n- Preserves legacy Share references and asks before a one-way republish to the\n  current service.\n- Repairs Share metadata lifecycle behavior for moved notes, inactive history,\n  dead links, and fresh republishing.\n- Preserves completed Advanced Imports for later review and derives supported\n  YouTube covers deterministically.\n\n## Privacy And Experience\n\n- Aligns direct object-storage upload disclosure across the plugin, public\n  privacy policy, and hosted service.\n- Restores the intended login action after authentication and keeps dialogs\n  usable in narrow Obsidian windows.\n- Updates Community-facing copy for the Free core, optional Pro subscription,\n  Folder Share, theme styling, and Advanced Import.\n\nDocFerry requires Obsidian 1.12.7 or newer. Login opens in the system browser;\nnormal users do not copy a code or approve an Obsidian external-action URL."
+  },
+  {
+   "tag": "0.0.66",
+   "name": "0.0.66",
+   "publishedAt": "2026-08-14T11:15:54Z",
+   "prerelease": false,
+   "notes": "# DocFerry 0.0.66: the full DocFerry experience\n\nThis is the major Community update from the former free-service client to the\ncomplete Bondie-powered DocFerry product. It updates the existing `docferry`\nplugin in place; it is not a second plugin or a compatibility build.\n\n## Highlights\n\n- Sign in with a Bondie account through your system browser and return directly\n  to DocFerry.\n- Save DocFerry Shares, public web pages, videos, and audio from one simple\n  **Save to Obsidian** entry point.\n- Publish and manage secure Markdown Shares with stable links, passwords,\n  expiration, updates, stopping, and inactive-history deletion.\n- Pro adds Folder Share, Obsidian-inspired reader styling, higher Share limits,\n  and Advanced Import for enabled article and media sources.\n- Advanced Import runs in the background, can be cancelled or resumed after a\n  restart, shows a preview before writing, and allows 30 accepted jobs per\n  calendar month with one job processing at a time.\n- Note, generated media-note, and folder readers now share one responsive\n  presentation system with corrected mobile spacing and no internal renderer\n  labels.\n- The Dashboard provides membership, plans, Shares, support, and a secondary\n  path to Bondie account and privacy controls.\n\n## Free and Pro\n\nThe plugin remains useful on Free: save public links, import DocFerry Shares,\nand publish up to five active single-note Shares. Pro provides 20 active note\nShares, five active Folder Shares, larger files, theme styling, and Advanced\nImport. Monthly and yearly Pro plans have the same product benefits.\n\nObsidian Community should classify DocFerry as **Optional payments**.\n\n## Existing users\n\nThis is a one-way move to `https://docferry.bondie.io`.\n\n- Sign in with a Bondie account after updating; the former product session is\n  intentionally not reused.\n- Your vault notes are not removed or rewritten.\n- Existing links remain governed by the service that created them until that\n  service is retired.\n- Historical `df_*` metadata from another service is not sent to Bondie. To\n  manage a note in the new product, publish it again and receive a new Share.\n\nSee [Moving from the free-service release](../docs/MIGRATION-FROM-FREE.md) and\n[Privacy](../PRIVACY.md) before updating a managed installation."
+  },
+  {
+   "tag": "0.0.40",
+   "name": "0.0.40",
+   "publishedAt": "2026-08-14T06:45:53Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.40\n================\n\nThis corrective Community release keeps the public free plugin on the Fuyonder\nDocFerry service and fixes the free sharing flow.\n\n- Fixes access refresh parsing when the free service response does not include\n  billing metadata, so sharing is not blocked by `billing.enabled` runtime\n  errors.\n- Keeps the file explorer right-click share action labeled `Share thru\n  Docferry`.\n- Renames the command palette action to `Share current note` to avoid stale\n  publish wording while satisfying Obsidian command naming rules.\n- Keeps public billing disabled and the service locked to\n  `https://docferry.fuyonder.tech`."
+  },
+  {
+   "tag": "0.0.39",
+   "name": "0.0.39",
+   "publishedAt": "2026-08-14T02:39:20Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.39\n================\n\nThis corrective Community release keeps the public free plugin on the Fuyonder\nDocFerry service only.\n\n- Removes the remaining legacy service runtime path from the plugin bundle.\n- Resets older or non-current service settings to\n  `https://docferry.fuyonder.tech`.\n- Clears stale session, account, and membership state during that reset so users\n  reconnect through the current free service.\n- Keeps public billing disabled."
+  },
+  {
+   "tag": "0.0.38",
+   "name": "0.0.38 - superseded, do not use",
+   "publishedAt": "2026-08-13T10:38:02Z",
+   "prerelease": true,
+   "notes": "Superseded by `0.0.39`. Do not use this release for Community review or public installation.\n\nThis historical corrective release has been replaced by `0.0.39`, which removes legacy runtime service paths and forces the public free service boundary.\n\nUse `0.0.39` instead: https://github.com/fyaic/Docferry-Obsidian-Plugin/releases/tag/0.0.39"
+  },
+  {
+   "tag": "0.0.37",
+   "name": "0.0.37 - superseded, do not use",
+   "publishedAt": "2026-08-13T10:13:50Z",
+   "prerelease": true,
+   "notes": "Superseded by `0.0.39`. Do not use this release for Community review or public installation.\n\nThis historical release mixed the free service endpoint with paid/new-line package state and is not the current public free DocFerry plugin package.\n\nUse `0.0.39` instead: https://github.com/fyaic/Docferry-Obsidian-Plugin/releases/tag/0.0.39"
+  },
+  {
+   "tag": "0.0.36",
+   "name": "0.0.36 - superseded, do not use",
+   "publishedAt": "2026-07-17T08:13:27Z",
+   "prerelease": true,
+   "notes": "Superseded by `0.0.39`. Do not use this release for Community review or public installation.\n\nThis historical release came from the paid/new-line packaging track and is not the current public free DocFerry plugin package.\n\nUse `0.0.39` instead: https://github.com/fyaic/Docferry-Obsidian-Plugin/releases/tag/0.0.39"
+  },
+  {
+   "tag": "0.0.21",
+   "name": "0.0.21",
+   "publishedAt": "2026-07-02T03:03:21Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.21\n\nThis release publishes the refreshed public README and the latest DocFerry sharing UI copy on top of the `0.0.20` public free-plugin baseline.\n\n**README refresh:**\n\n- Adds real product screenshots for publishing, password and expiry options, reader output, share management, settings management, and import.\n- Adds a live reader preview: `https://docferry.fuyonder.tech/s/Gt5Wy3pwzY`.\n- Clarifies that explicitly referenced images and attachments can be shared together with the note in one publish action.\n- Keeps account, quota, hosted-service, legal-page, privacy, install, and release review disclosures visible in the public README.\n\n**UI copy:**\n\n- Renames the unpublished-note right-click action to `Share thru Docferry`.\n- Uses the same title in the new-share dialog so the entry point and publish modal match.\n\n**Release assets:**\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.0.20",
+   "name": "0.0.20",
+   "publishedAt": "2026-07-02T02:37:20Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.20\n\nThis patch release freezes the current public free plugin package after the July 2 release-line cleanup.\n\n**Release-line cleanup:**\n\n- Reissues the current public free plugin package as `0.0.20` so product, QA, and seed-user testing do not depend on the overloaded `0.0.19` history.\n- Includes the product-manager README logo update that uses the PNG DocFerry mark in the public repository docs.\n- Records that the old DocFerry hosted service now provides public Privacy Policy and Terms of Service pages.\n\n**Current public free behavior:**\n\n- Public billing controls remain disabled in the plugin UI.\n- Connected accounts use the hosted free quota and can request more free quota through the beta-list flow.\n- The plugin keeps the upload disclosure before publishing vault content.\n- The plugin package remains the Obsidian release artifact set: `main.js`, `manifest.json`, and `styles.css`.\n\n**Release assets:**\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.0.19",
+   "name": "0.0.19",
+   "publishedAt": "2026-07-02T01:25:46Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.19\n\nThis patch release refreshes the settings experience and public documentation.\n\n**Settings UI and copy:**\n\n- Renames account sign-in actions to `Log in / Sign up`.\n- Replaces Plus-oriented copy with the free quota and `Request more quota` beta-list flow.\n- Adds clean cloud-logo helper notes without square logo bases.\n- Moves the Shares privacy note below the share management panel.\n- Formats Import details as bullet points.\n\n**Documentation:**\n\n- Adds centered DocFerry cloud logos to the root README and plugin README.\n- Updates README copy for the current free quota, settings labels, and release metadata.\n- Removes stale version, alpha, Config, and missing internal-install references from plugin docs.\n\n**Release assets:**\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.0.18",
+   "name": "0.0.18",
+   "publishedAt": "2026-07-01T04:12:40Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.18\n\nThis patch release addresses an Obsidian review CSS compatibility warning.\n\n**Review hardening:**\n\n- Replaces `display: contents` in logo wrapper CSS with a transparent inline-flex wrapper.\n- Keeps the DocFerry logo as a raw transparent asset without a square badge or card base.\n\n**Release assets:**\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.0.17",
+   "name": "0.0.17",
+   "publishedAt": "2026-07-01T03:54:39Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.17\n\nThis release addresses Obsidian Community review feedback and refreshes the local plugin UI.\n\n**Review hardening:**\n\n- Adds the MIT license and aligns package metadata with it.\n- Removes `Obsidian` from the plugin description.\n- Removes unsupported zip asset copy from current release documentation.\n- Declares the bundled cloud upload SDK at the repository root so automated review can resolve its types.\n- Avoids Promise-returning click callbacks in UI event handlers.\n- Avoids internal calls to the deprecated settings `display()` method.\n- Removes CSS `!important` overrides.\n- Documents clipboard behavior and upload SDK local/session storage behavior in `PRIVACY.md`.\n\n**UI refresh:**\n\n- Centers the main import view with a larger transparent DocFerry logo.\n- Removes the account shortcut from the main view.\n- Renames the main shortcut from Config to Settings.\n- Keeps share/account sub-pages centered to avoid layout jumps.\n- Cleans the settings import panel spacing.\n- Refreshes the share completion modal.\n\n**Release assets:**\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.0.16",
+   "name": "0.0.16",
+   "publishedAt": "2026-06-30T11:49:48Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.16\n\nThis release is the Obsidian-review hardening pass for the June 30 public free launch plugin.\n\n**Review hardening:**\n\n- Removes non-plugin server, CLI, importer, and legacy release-note files from the public plugin repository.\n- Keeps the public repository focused on the Obsidian plugin source, manifest, privacy notice, build metadata, and release assets.\n- Replaces raw heading elements with CSS-classed elements.\n- Replaces inline hidden-render styles with a CSS class.\n- Restores root ESLint/type-resolution metadata for Obsidian automated review.\n\n**Public billing:**\n\n- Checkout and public paid plans remain disabled in this release.\n- Approved access upgrades are handled through request review.\n\n**Release assets:**\n\n- `main.js`\n- `manifest.json`\n- `styles.css`\n- `docferry-obsidian-plugin-0.0.16.zip`"
+  },
+  {
+   "tag": "0.0.15",
+   "name": "0.0.15",
+   "publishedAt": "2026-06-30T11:25:27Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.15\n\nThis release supersedes `0.0.14` and publishes the June 30 public free launch plugin.\n\n**Included:**\n\n- Current DocFerry dashboard/settings UI.\n- Fuyonder account connection.\n- Upload disclosure before publishing vault content.\n- Request-access flow for reviewed Plus access while public billing remains disabled.\n- Share, import, stop-sharing, and linked-status workflows.\n- Free-launch access policy integration with the hosted DocFerry service.\n\n**Public billing:**\n\n- Checkout and public paid plans remain disabled in this release.\n- Approved access upgrades are handled through request review.\n\n**Release assets:**\n\n- `main.js`\n- `manifest.json`\n- `styles.css`\n- `docferry-obsidian-plugin-0.0.15.zip`"
+  },
+  {
+   "tag": "0.0.14",
+   "name": "0.0.14 - superseded, do not use",
+   "publishedAt": "2026-06-30T10:34:03Z",
+   "prerelease": true,
+   "notes": "Superseded release. Do not use for the June 30 public free launch.\n\nThis release was published from the old community plugin line and has been superseded by 0.0.15.\n\nUse the latest release instead:\nhttps://github.com/fyaic/Docferry-Obsidian-Plugin/releases/tag/0.0.15"
+  },
+  {
+   "tag": "0.0.13",
+   "name": "0.0.13",
+   "publishedAt": "2026-06-23T06:58:38Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.13\n\nThis release addresses the remaining automated review suggestion. There are no user-facing behavior changes.\n\n**Build dependency cleanup:**\n\n- Replaces the `builtin-modules` npm package with Node's built-in `module.builtinModules` in `esbuild.config.mjs`.\n- Removes `builtin-modules` from both the plugin and repository-root `package.json` / lockfiles.\n- This resolves the review recommendation that `builtin-modules` be replaced with a native alternative.\n\n**No behavior changes:**\n\n- The bundled plugin behavior is unchanged; commands, settings, and publish/import/share flows are identical.\n\n**Compatibility:**\n\n- Minimum Obsidian version remains `1.13.0`.\n\n**Release assets:**\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.0.12",
+   "name": "0.0.12",
+   "publishedAt": "2026-06-23T04:45:19Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.12\n\nThis release makes the repository's type setup resolvable from the repo root so the Obsidian automated review can resolve the `obsidian` type declarations. There are no user-facing behavior changes.\n\n**Automated review / type resolution:**\n\n- Adds repository-root `package.json`, `package-lock.json`, `tsconfig.json`, and `eslint.config.mjs`.\n- These let the review environment install and resolve `obsidian` types from the repo root even though the plugin source lives under `plugin/`.\n- This clears the `@typescript-eslint/no-unsafe-*` warnings, which appeared only because the audit could not resolve Obsidian's types — the plugin source already lints clean locally (`tsc -noEmit` and ESLint both pass with zero problems).\n- `obsidian` (1.13.0) and its `@codemirror/state` (6.5.0) / `@codemirror/view` (6.38.6) peers are pinned to exact versions so a clean `npm install` resolves without peer-dependency conflicts.\n\n**No behavior changes:**\n\n- The built `main.js` is unchanged in content; commands, settings, and publish/import/share flows are identical.\n\n**Compatibility:**\n\n- Minimum Obsidian version remains `1.13.0`.\n\n**Release assets:**\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.0.11",
+   "name": "0.0.11",
+   "publishedAt": "2026-06-23T03:34:16Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.11\n\nThis release responds to the automated review round on 0.0.10 and hardens the project's type-safety configuration. There are no user-facing behavior changes.\n\n**Type safety:**\n\n- Enables full TypeScript `strict` mode (plus `skipLibCheck`, `esModuleInterop`, and `forceConsistentCasingInFileNames`).\n- `tsc -noEmit` and ESLint (`typescript-eslint` recommended type-checked + `eslint-plugin-obsidianmd`) both pass with zero problems.\n- The `no-unsafe-*` warnings seen in the 0.0.10 review are resolved-as-`any` false positives that occur when the review's type-aware lint cannot resolve the Obsidian type declarations; the source itself is type-safe.\n\n**Privacy:**\n\n- Clipboard access remains write-only and is triggered only by explicit user actions, as documented in `PRIVACY.md`.\n\n**Compatibility:**\n\n- Minimum Obsidian version remains `1.13.0`.\n\n**Release assets:**\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.0.10",
+   "name": "0.0.10",
+   "publishedAt": "2026-06-22T02:01:11Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.10\n\nThis release restores the stable DocFerry Cloud endpoint after the Bondie subdomain cutover was found to be unhealthy during smoke testing.\n\n**Cloud endpoint:**\n\n- Uses `https://docferry.fuyonder.tech` as the default Cloud API base URL again.\n- Removes the unhealthy `https://docferry.bondie.io` default from the bundled plugin.\n\n**Compatibility:**\n\n- Minimum Obsidian version remains `1.13.0`.\n\n**Release assets:**\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.0.9",
+   "name": "DocFerry 0.0.9",
+   "publishedAt": "2026-06-18T08:37:33Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.9\n\nThis release fixes the automated review error reported for 0.0.8:\n\n**Compatibility:**\n\n- Minimum Obsidian version remains `1.13.0`.\n\n**Code-quality fixes:**\n\n- Removes the two `eslint-disable-next-line obsidianmd/ui/sentence-case` comments, which the Obsidian Community scanner does not allow.\n- Rewords the custom server URL placeholder from `http://127.0.0.1:8787` to `Server URL: http://127.0.0.1:8787`.\n- Rewords the manual cloud token placeholder from `dfc_...` to `Cloud token: dfc_...`.\n- Adds a local ESLint configuration using `eslint-plugin-obsidianmd` so sentence-case and other review checks are caught before the next submission.\n\n**Release assets:**\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.0.8",
+   "name": "0.0.8",
+   "publishedAt": "2026-06-18T08:00:28Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.8\n\nThis release addresses the remaining Obsidian Community automated review feedback.\n\n**Compatibility:**\n\n- Minimum Obsidian version is now `1.13.0` (was `1.4.0`). This matches the `Plugin.settings` API and the deprecated `SettingTab` APIs used by the settings UI.\n\n**Code-quality fixes:**\n\n- Replaces `window.confirm` with an Obsidian `Modal`-based confirmation dialog.\n- Uses `activeDocument` instead of `document` for hidden preview rendering and theme CSS capture, improving popout-window compatibility.\n- Tightens TypeScript catch-variable typing with `useUnknownInCatchVariables` and removes unused `_error` bindings.\n- Adds `as unknown` casts around `JSON.parse` to satisfy strict ESLint rules.\n- Removes redundant type assertions (`as string`, `as HTMLElement`).\n- Avoids passing the plugin instance as a `Component` to `MarkdownRenderer.render`; rendering now uses a dedicated, short-lived `Component`.\n- Binds translator callbacks before passing them into `ConfirmModal`, avoiding unbound-method warnings.\n- Removes unnecessary `async` from event handlers and keeps `Setting` callbacks in block bodies.\n\n**Behavior notes:**\n\n- Vault access is limited to the active note and the files directly referenced by it; the plugin does not enumerate the whole vault.\n- Clipboard access is write-only and triggered only by explicit user actions (publishing or copying a share link).\n\n**Release assets:**\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.0.7",
+   "name": "0.0.7",
+   "publishedAt": "2026-06-18T04:23:55Z",
+   "prerelease": false,
+   "notes": "DocFerry 0.0.7\n\nThis review-fix release addresses Obsidian Community automated review feedback for the first public package:\n\n- Adds GitHub release notes.\n- Adds GitHub artifact attestations for the bundled release assets.\n- Removes direct style assignment from the hidden preview renderer.\n- Uses Obsidian `Setting(...).setHeading()` for settings headings.\n- Avoids vault-wide enumeration in share management by using the account share list and direct source-path lookup.\n- Tightens TypeScript error handling around caught errors and API error envelopes.\n\nRelease assets:\n\n- `main.js`\n- `manifest.json`\n- `styles.css`"
+  },
+  {
+   "tag": "0.0.6",
+   "name": "0.0.6",
+   "publishedAt": "2026-06-18T04:03:47Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

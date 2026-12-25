@@ -1,0 +1,365 @@
+{
+ "repo": "addozhang/obsidian-image-upload-toolkit",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1796486418000,
+ "releases": [
+  {
+   "tag": "1.9.0",
+   "name": "1.9.0",
+   "publishedAt": "2026-12-05T16:00:18Z",
+   "prerelease": false,
+   "notes": "## Highlights & Key Benefits\n\n- **90% smaller plugin bundle (`587 KB → 56.3 KB`) with zero runtime dependencies**: Replaced `@aws-sdk/client-s3` (used by AWS S3, Cloudflare R2, and Backblaze B2) with a lightweight shared AWS SigV4 signer and replaced `@octokit/rest` with direct GitHub Contents REST calls—all 10 storage providers now run natively on Obsidian's built-in `requestUrl` API, improving startup speed and avoiding Node HTTP / Electron sandbox conflicts.\n- **Stronger security & credential hygiene**: Strict hostname matching across all providers, SSRF & 50 MB size protection for web image downloads, and password-masked credential inputs in settings.\n- **More reliable publishing on large & complex notes**: Bounded upload concurrency (5), deduplicated multi-syntax image replacement, target editor locking during async uploads, status bar progress when modal is disabled, and fixed Mermaid downscaling & dark-theme export.\n\n## Breaking / Action Required\n\n- **Imgur Anonymous**: Removed the bundled shared anonymous `client_id` (#75). Imgur rate-limits widely shared IDs, causing intermittent `403` errors. Imgur users should register their own Client ID at https://api.imgur.com/oauth2/addclient and paste it in plugin settings.\n\n## Security & Reliability\n\n- **Strict hosted-URL detection (`isHosted`)**: Replaced substring checks across all 10 providers with exact/subdomain hostname matching (and pathname prefix validation for GitHub repos), preventing lookalike-domain spoofing while properly handling custom domains configured with `https://` or trailing slashes.\n- **Web image download protection**: Blocks `localhost`, loopback, link-local, and private IPv4/IPv6 addresses (SSRF protection), enforces a 50 MB size cap, and parses parameterized `Content-Type` headers (e.g. `image/png; charset=utf-8`).\n- **Masked secret inputs**: Secret keys, private keys, and access tokens in provider settings now render as `type=\"password\"`.\n- **Credential & multipart hardening**: Trims pasted whitespace/newlines from credentials across all providers; uses cryptographically random multipart boundaries and sanitizes filenames/headers in Gyazo, ImageKit, and Qiniu Kodo.\n\n## Bug Fixes & Improvements\n\n- **Multi-syntax image deduplication & replacement**: When the same image is referenced multiple times with different syntax (e.g. `![[pic.png]]`, `![[pic.png|300]]`, `![alt](pic.png)`), it is uploaded once and every occurrence is rewritten.\n- **`$`-pattern-safe replacements**: Filenames or URLs containing `$$`, `$&`, etc. are now inserted literally instead of being expanded as JS replacement patterns.\n- **Bounded concurrency & editor safety**: Limits parallel uploads to 5 (reading files on demand to reduce memory spikes), locks onto the originating editor so switching notes mid-upload never mutates another file, isolates progress modal state per run, and clears stale uploaders if provider setup fails.\n- **Progress & status feedback**: Wired the status bar progress indicator when \"Show progress modal\" is disabled, fixed modal hangs on `readBinary` errors, and keyed modal entries by full path so same-named images in different folders track independently.\n- **Mermaid export**: Fixed canvas clipping when downscaling oversized diagrams (`>16384px`), switched `dark` theme canvas background from white to `#1e1e1e`, and added defensive `ctx` / `fontSize` guards.\n- **Provider fixes**:\n  - **Gyazo / ImageKit**: Added `throw: false` to `requestUrl` so API error messages surface properly.\n  - **AWS S3 / R2 / B2 / OSS / Kodo**: Unified RFC 3986 / per-segment URL encoding (fixing `#`, `?`, and spaces in filenames) and proper MIME `Content-Type` resolution (fixing `.svg` and `.jpg` on R2 and missing `ContentType` on S3).\n  - **Qiniu Kodo**: Added the missing **Target path** setting in the settings panel and normalized trailing slashes on custom domains.\n  - **Imgur / GitHub**: Switched base64 encoding to `Buffer.from(...).toString(\"base64\")` to avoid main-thread stalls on large images.\n- **Parsing & utilities**: Windows CRLF frontmatter support for `ignoreProperties`, resilient per-link `decodeURI` handling for literal `%` characters, `replaceAll` for repeated path template variables, and normalized `http://` / trailing slashes in `customizeDomainName`.\n\n## Verification\n\n- **Unit tests**: 228/228 passing across 23 test files (`src/uploader/` core line coverage: 94.3%), including bit-for-bit SigV4 verification against `@smithy/signature-v4`.\n- **Real Obsidian integration tests**: Verified against Obsidian `1.15.1` across all 10 provider settings panels, offline multi-syntax + Mermaid dark-theme publish flow, and live cloud uploads across 7 providers (GitHub, Cloudflare R2, AWS S3, Aliyun OSS, Tencent COS, ImageKit, Imgur).\n\n**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.8.1...1.9.0"
+  },
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2026-10-13T23:18:23Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.8.0...1.8.1"
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2026-09-08T00:09:15Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* refactor: collapse provider registration into a single descriptor registry by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/91\n\n\n**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.7.0...1.8.0"
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-09-07T14:23:10Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* refactor: core cleanup ahead of the provider-descriptor rework by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/90\n\n\n**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.6.9...1.7.0"
+  },
+  {
+   "tag": "1.6.9",
+   "name": "1.6.9",
+   "publishedAt": "2026-09-07T10:50:03Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: keep link path segments out of remote object keys by @kba977 in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/89\n\n## New Contributors\n* @kba977 made their first contribution in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/89\n\n**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.6.8...1.6.9"
+  },
+  {
+   "tag": "1.6.8",
+   "name": "1.6.8",
+   "publishedAt": "2026-09-04T00:45:40Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: apply GitHub path template and URL-encode raw image URLs by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/88\n\n\n**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.6.7...1.6.8"
+  },
+  {
+   "tag": "1.6.7",
+   "name": "1.6.7",
+   "publishedAt": "2026-08-13T10:06:46Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.6.6...1.6.7"
+  },
+  {
+   "tag": "1.6.6",
+   "name": "1.6.6",
+   "publishedAt": "2026-07-25T06:47:52Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.6.5...1.6.6"
+  },
+  {
+   "tag": "1.6.5",
+   "name": "1.6.5",
+   "publishedAt": "2026-07-25T06:29:40Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: encode custom domain object paths by @MinhoJJang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/84\n\n## New Contributors\n* @MinhoJJang made their first contribution in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/84\n\n**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.6.4...1.6.5"
+  },
+  {
+   "tag": "1.6.4",
+   "name": "1.6.4",
+   "publishedAt": "2026-05-21T02:06:45Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: surface upload failures and harden AWS-family credentials (#58) by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/81\n\n\n**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.6.3...1.6.4"
+  },
+  {
+   "tag": "1.6.3",
+   "name": "1.6.3",
+   "publishedAt": "2026-05-19T00:43:36Z",
+   "prerelease": false,
+   "notes": "## Changes\n\nCodebase lint cleanup — no functional changes. Verified via E2E (multi-store upload + mermaid round-trip + 13 supplemental scenarios).\n\n### Refactors\n- Replace dynamic `require()` with static ESM imports in uploader builder (#76) — bundle 659 KB → 596 KB\n- Add type annotations to `UploaderUtils` (#77)\n- Type the ImageKit upload response (#78)\n- Centralize `error.message` extraction in `errorUtils` (#79)\n- Clear remaining lint warnings (#80)\n\n### Quality\n- ESLint: 137 errors → 0\n- All 71 unit tests pass\n- Real-world E2E: Aliyun OSS, AWS S3, ImageKit, Tencent COS, mermaid conversion all verified"
+  },
+  {
+   "tag": "1.6.2",
+   "name": "1.6.2",
+   "publishedAt": "2026-05-18T23:31:26Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Compliance batch 1: minAppVersion, release attestation, ESLint setup by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/59\n* Compliance batch 2: DOM correctness (multi-window APIs, innerHTML removal) by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/60\n* Compliance batch 3: 行内样式迁移到 styles.css by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/61\n* Compliance batch 5: Promise 卫生 by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/62\n* Compliance batch 4: migrate aws-sdk v2 to v3 modular client by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/63\n* Compliance batch 4b: replace ali-oss with requestUrl + inline V1 signing by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/64\n* perf: replace qiniu SDK with requestUrl + inline Kodo signing by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/71\n* Compliance batch 4d: replace cos-nodejs-sdk-v5 with requestUrl + inline signing by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/66\n* chore: remove unused imagekit dependency by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/67\n* refactor: apply sentence case to UI text by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/68\n* docs: add Network use and privacy disclosure by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/69\n* fix: send Imgur uploads as base64 form body by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/70\n* fix(cos): do not set Host header in requestUrl by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/72\n* docs: document CDP-based E2E testing workflow by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/73\n* docs: check CDP E2E scripts into scripts/e2e/ by @addozhang in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/74\n\n\n**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.6.1...1.6.2"
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2026-05-08T05:26:30Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: two optimizations for web image process by @chutian0610 in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/54\n\n## New Contributors\n* @chutian0610 made their first contribution in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/54\n\n**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.6.0...1.6.1"
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-03-23T02:17:05Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: add Gyazo uploader  by @upamune in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/52\n\n## New Contributors\n* @upamune made their first contribution in https://github.com/addozhang/obsidian-image-upload-toolkit/pull/52\n\n**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.5.1...1.6.0"
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-03-21T13:46:57Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.5.0...1.5.1"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-03-20T02:51:30Z",
+   "prerelease": false,
+   "notes": "## ⚡ Performance Optimization\n\n### Lazy-load uploader modules for faster startup\n\nPreviously, all 9 storage provider SDKs (Imgur, GitHub, AWS S3, Aliyun OSS, TencentCloud COS, Qiniu Kodo, ImageKit, Cloudflare R2, Backblaze B2) were loaded at Obsidian startup — even though only one provider is used at a time. This release defers SDK loading until the user actually triggers a publish, significantly reducing plugin startup time.\n\n### Changes\n\n- ⚡ **Lazy-load all uploader modules** — converted 9 static imports to dynamic `require()` inside each provider's switch case, so only the configured provider's SDK is loaded on publish (`imageUploaderBuilder.ts`)\n- ⚡ **Type-only imports** — converted 8 setting type imports in `publish.ts` to `import type`, preventing unnecessary module loading at startup\n- ✅ **Added unit testing infrastructure** — 64 tests with vitest covering image tag processing, mermaid processing, web image downloading, uploader utils, and more\n- 🔧 **Fixed release workflow** — corrected multi-line YAML syntax in the Build step\n\n**Full Changelog**: https://github.com/addozhang/obsidian-image-upload-toolkit/compare/1.4.0...1.5.0"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-03-19T15:07:10Z",
+   "prerelease": false,
+   "notes": "## What's New in 1.4.0\n\n### ✨ Features\n- **Mermaid diagram conversion** — Automatically convert mermaid code blocks to PNG images during publish\n  - Configurable scale factor (1-4x, default 2) for image quality\n  - Configurable theme (default/dark/forest/neutral/base)\n  - Mermaid source blocks preserved in original document\n- **Backblaze B2 storage support** — New cost-effective storage provider\n\n### 🐛 Fixes\n- Fixed double-upload of mermaid-generated images when \"Upload web images\" is enabled\n- Fixed B2 MIME type detection and URL derivation\n- Added ImageKit URL validation guard\n\n### 🔧 Improvements\n- Migrated ImageKit from SDK to Obsidian's built-in `requestUrl` API\n- Reorganized settings UI into logical sections (General, Mermaid, Storage, Advanced)\n- State-based double-upload prevention using `Set<string>` tracking"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-01-31T09:09:05Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-01-18T05:00:05Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-01-18T01:49:25Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2026-01-18T00:11:17Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2025-08-04T23:36:56Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2025-06-15T01:05:14Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2025-06-07T02:04:26Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2025-06-06T14:50:21Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2025-04-19T09:34:59Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2025-04-19T08:28:04Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.9.3",
+   "name": "0.9.3",
+   "publishedAt": "2025-04-17T16:37:46Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.9.2",
+   "name": "0.9.2",
+   "publishedAt": "2025-04-17T16:00:20Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.9.1",
+   "name": "0.9.1",
+   "publishedAt": "2025-04-17T15:26:14Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2025-04-14T15:42:02Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2025-01-13T14:56:10Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2025-01-05T23:10:54Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2025-01-05T09:03:19Z",
+   "prerelease": false,
+   "notes": "Support Qiniu Kodo OSS."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2024-09-10T03:00:55Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2024-07-27T02:09:32Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2024-02-27T09:37:34Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2024-02-19T04:48:51Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2024-02-18T03:28:05Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2024-01-31T07:10:48Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.3.5",
+   "name": "0.3.5",
+   "publishedAt": "2024-01-22T09:26:05Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2023-11-07T23:42:21Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2023-06-18T14:35:23Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2023-06-08T02:22:16Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2023-04-10T15:11:51Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2023-03-12T04:00:19Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2023-02-23T00:41:44Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2023-02-06T20:50:06Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2023-02-05T22:45:37Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2023-02-04T03:43:00Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2022-09-11T11:46:21Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import { categoryIcons } from '$lib/config/observatory/categoryIcons';
-	import { ChevronDown } from 'lucide-svelte';
+	import ChevronDown from 'lucide-svelte/icons/chevron-down';
 
 	export let categories: Array<{ id: string; name: string }>;
 	let isOpen = false;
@@ -16,7 +16,7 @@
 <div class="mb-6">
 	<DropdownMenu.Root bind:open={isOpen}>
 		<DropdownMenu.Trigger
-			class="inline-flex items-center gap-2 rounded-md bg-secondary px-4 py-2 text-sm font-medium transition-colors hover:bg-secondary/80"
+			class="inline-flex items-center gap-2 rounded-md -ml-3 px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary"
 		>
 			<span>Jump to category</span>
 			<ChevronDown class="h-4 w-4" aria-hidden="true" />

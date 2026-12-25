@@ -1,0 +1,106 @@
+{
+ "repo": "xmmw-fun/obsidian-dice-table",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797943250000,
+ "releases": [
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-12-22T12:40:50Z",
+   "prerelease": false,
+   "notes": "## 1.7.0\n\n### What's new\n\n- **One three-state syntax for everything.** Placeholders `{pool}` and multi-select pool headings `## Pool ×N` now share the same syntax:\n  - `{pool}` / `## Pool ×3` — **no repeats** (default; each draw removes the face from the bank)\n  - `{pool~}` / `## Pool ×3~` — **repeats allowed** (independent draws)\n  - `{pool!}` / `## Pool ×3!` — **fixed value** (rolled once, all N identical)\n  - `~` / `～` and `!` / `！` full-width and half-width both work; `重复` / `repeat` / `r` also mean repeatable.\n- **Multi-word placeholders.** `{color×3}` draws three words at once (also `{color×3~}` / `{color×3!}`), joined by the new **Placeholder multi-word separator** setting (default `、`).\n- **Fixed: no-repeat placeholders could report \"bank exhausted\" too early.** The consumption scope is now **per face text** (aligned with `×N`'s \"no repeats within this call\"): a 4-face color bank is no longer squeezed by other pools, so `{color} {color} {color}` and `{color×3}` roll without false \"exhausted\" notices and without duplicates after a reshuffle.\n- **Running out of faces now reshuffles automatically** (with a one-time notice) instead of silently returning fewer results.\n- **Behavior change:** placeholders now default to **no-repeat** (previously repeatable), matching the `×N` default that has been in place since 1.0.4. Add `~` to keep the old repeatable behavior.\n\n### 中文\n\n1.7.0 把占位符 `{池}` 和 `## 池 ×N` 统一成一套三态语法：默认不重复、`~` 可重复、`!` 固定同值（全角 `～` / `！` 也认，`重复` / `repeat` / `r` 仍可表示可重复）。新增 `{池×3}` 一次摇多个词，多词用设置页新增的「占位符多词分隔符」拼接（默认「、」）。\n\n**修复**：占位符「不重复」的消耗边界改为「每条面文本独立」，解决 4 面池被其它池挤占后误报「已抽光」以及放回后出现重复的问题；面数不够时自动放回重抽并弹一次提示。\n\n**行为变更**：占位符默认由「可重复」改为「不重复」，与 1.0.4 起的 ×N 默认保持一致；需要旧行为请加 `~`。"
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-11-12T11:41:36Z",
+   "prerelease": false,
+   "notes": "## What's new in 1.6.0\n\n**Cross-document references now require explicit link syntax**\n\nOnly explicit links can reach into another file. Every other way of naming a pool stays inside the current document:\n\n| Write | Resolves to |\n| --- | --- |\n| `## Pool -> [[Other file#Pool]]` | the pool in **Other file** (cross-file) |\n| `## Pool -> [text](Other file.md#Pool)` | the pool in **Other file** (cross-file) |\n| `## Pool -> [[#Pool]]` | the pool named `Pool` in the **current** document |\n| `## Pool -> OtherFolder/Pool` | the pool named `Pool` in the **current** document (the path part is ignored) |\n| `## Pool -> File#Pool` | the pool named `Pool` in the **current** document (the file part is ignored) |\n| `## Pool -> Pool` | the pool named `Pool` in the **current** document |\n\n- Placeholders follow the same rule: `{[[file#pool]]}` and `{[text](file.md#pool)}` reach another file, while `{pool}`, `{file#pool}` and bare-path placeholders stay in the current document\n- Why the change: a bare name used to search the whole vault silently, so the same reference could roll a different pool depending on which files happened to be indexed. Now a reference means exactly what it says.\n\n**Also**\n\n- Manual and code comments re-labelled to 1.6.0 (the lighter result area, per-row re-rolls at any depth and the chain-formatting fix ship in this release)\n- Chinese and English manuals updated in sync\n\nFull details: open **Settings → Dice Table → User manual**.\n\n---\n\n本次更新收紧跨文件引用：只有显式链接写法（`[[文件#池]]` 或 `[文字](文件.md#池)`）可以跨文件；裸名、`X#Y`、裸路径一律只在当前文档内解析，占位符跟随同一规则。完整说明见插件内置手册（设置 → Dice Table → 用户手册）。"
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-11-12T07:07:12Z",
+   "prerelease": false,
+   "notes": "**English** — 1.5.0 follow-up fix batch.\n\n- Unified all five output paths (copy / append / save-as-file / write-to-note / image export) through one shared recursive formatter: multi-instance results no longer collapse into one flattened line, and inner pool names are preserved at every depth.\n- Image export reworked to a compact tree layout (one row per pool instead of one box per pool).\n- Toolbar finalized: [roll] [file dropdown] [save] [⋮ more].\n- Per-depth indentation in the result area, and per-item re-roll at any level (top-level, sub-pools, inside multi-instance sets, and the instance heading ↻); single-item re-rolls are now snapshotted into history.\n- Audit fixes: chained-reference duplicates, container pools, placeholder refill on re-roll, history snapshots, placeholder indexing, write-to-note insertion point, faced-pool ranges now roll 1~N faces, H3 sub-pools referenceable, large-range sampling, scroll kept on re-roll, instance-level ↻.\n- New setting \"Show referenced pools\" (default off).\n- Switching the open location now closes the old panel instead of leaving two.\n- Corrected ×3 syntax typos in the Chinese manual and specs.\n\n**中文** —— 1.5.0 之后修复批。\n\n- 五出口（复制/追加/存文件/写入笔记/图片导出）统一走同一套递归格式化：多实例结果不再被压扁成一行，任意深度都保留内层池名。\n- 图片导出改树形紧凑排布（每池一行，不再一池一个盒子）。\n- 工具栏定稿：[摇骰] [文件下拉] [保存] [⋮ 更多]。\n- 结果区按层级缩进；任意层级都能单独重摇（顶层、子池、多套实例内、实例标题 ↻），单条重摇会记入历史快照。\n- 审计 9 项修复：链式引用重复、容器池、重摇后占位符补填、历史快照、占位符索引、写入笔记插入点、faced-pool 区间改为摇 1~N 个面、H3 子池可引用、大区间抽样、重摇保持滚动、实例级 ↻。\n- 新增设置「引用项也占一行」（默认关）。\n- 切换打开位置时自动关掉旧面板，不再留双面板。\n- 修正中文手册/规格里的 ×3池 错字。"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-10-30T02:32:56Z",
+   "prerelease": false,
+   "notes": "## What's new in 1.5.0\n\n**Word banks & sentence templates**\n- Write `{color}` inside a face and it fills with a random word from the same-named pool — any ordinary pool is a word bank, weights apply\n- Cross-document banks via `{[[file#pool]]}` or `{[text](file.md#pool)}`; the same placeholder rolls **once per roll**, so `{name} picks up {name}'s sword` is one person\n- Number pools work as banks too (`{strength}` fills a number); undefined/empty placeholders stay literal and are reported after the roll\n\n**New sticky toolbar**\n- Roll / switch tables / open the file / a \"more actions\" menu sit in one row pinned to the top — no more scrolling down to roll\n- \"More actions\" keeps save / copy / write-to-note / change-folder out of the way; the folder dialog uses official folder suggestions and stays in sync with the settings tab\n- The roll button now uses your theme accent color\n\n**Also**\n- Chinese wording renamed: 骰子桌 for the plugin, 骰子 for folders/paths\n- Full details: open **Settings → Dice Table → User manual** (中文手册同步更新)\n\n---\n\n完整中文说明见插件内置手册（设置 → Dice Table → 用户手册）。"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-10-25T05:28:15Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-10-23T08:40:31Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-10-21T02:29:06Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-10-20T12:35:06Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-10-19T12:16:29Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-10-17T03:25:30Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-10-17T02:51:07Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-10-17T01:55:41Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-10-16T11:33:15Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-10-16T09:45:23Z",
+   "prerelease": false,
+   "notes": "Initial release.\n\n- Roll a random result set from Markdown dice tables (H1 = dice, H2 = pool, - = face)\n- Re-roll a single pool\n- Multi-select pools with xN (non-repeating by default, repeat via 重复/repeat/r)\n- Multiple dice per file, auto-refresh on file changes\n- One-click save with custom naming template\n- PNG/JPG export of the result card, following your theme colors"
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "repo": "moise-dev/obsidian-chess-repertoire",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797177101000,
+ "releases": [
+  {
+   "tag": "1.8.3",
+   "name": "1.8.3",
+   "publishedAt": "2026-12-13T15:51:41Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **On a phone the move list and the buttons under it are back.** 1.8.2 held\n  the move list to the board's height, and on a narrow screen, where the list\n  sits under the board rather than beside it, that left it no height at all.\n  The rule that should have given the stacked list its own height came\n  earlier in the stylesheet and lost to it. A test now checks the stylesheet\n  for that ordering mistake.\n- **On a phone the control row no longer has a flip button.** The board\n  opens turned for the side the repertoire is written for and a drill turns\n  it itself, so on a phone it was only one more button to press by mistake.\n  The row is down to the four move buttons and the drill."
+  },
+  {
+   "tag": "1.8.2",
+   "name": "1.8.2",
+   "publishedAt": "2026-12-13T15:22:05Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **In a long game the notes stay under the board instead of below the\n  screen.** The move list grew with the game and took the whole widget with\n  it, so past twenty-odd moves the notes were only reached by scrolling the\n  note. The list now stops at the board's height and scrolls inside it,\n  following the current move. Where it is cut, it fades out with a `···` to\n  say the line goes on.\n- **On a phone the board no longer runs off the side of the screen.** The\n  widget's padding and border were added on top of the full width of the\n  note, so it was 22px wider than the space it sits in: lost in a desktop\n  margin, but on a phone enough to cut off the edge of the board. The same\n  sum made the widget jump by that much at the start of a resize.\n- **On a phone the buttons to the first and last move sit apart from the\n  previous and next buttons**, so a thumb going back one move no longer takes\n  the board to the start of the line."
+  },
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2026-11-07T13:03:28Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **1.8.0 failed Obsidian's plugin review, which takes it out of the\n  community plugin search; this release passes it.** The review fails any\n  plugin whose code creates `<script>` elements, and the Stockfish loader\n  added in 1.8.0 carries one: an old Internet Explorer fallback inside the\n  `setImmediate` polyfill it bundles. That fallback can never run here - the\n  engine runs in a worker, which has no page to add a script to and takes an\n  earlier fallback - so the build now cuts it out of the loader, and a test\n  checks the shipped loader creates no script elements and still runs.\n  Nothing about the evaluation bar changes."
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2026-11-07T12:02:56Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **An evaluation bar to the left of the board.** Stockfish scores the position on\n  the board from a search twelve half-moves deep, enough to say who stands\n  better and by roughly how much, and the bar shows it with the number at the\n  end of whoever is ahead. It gives no best move and no lines, and it is\n  hidden during a drill, where the bar falling after a wrong move would be the\n  answer. On by default; turned off under **Evaluation bar** in the\n  settings, or for one board with `showEvaluation: false`, and then the\n  engine never starts.\n\n  The engine is Stockfish 10, from before Stockfish evaluated with a neural\n  network, so that it fits inside the plugin: about half a megabyte, where\n  current versions need tens of megabytes that a store install has nowhere to\n  put. The README says what that costs in accuracy. It\n  runs in a background worker, so the note stays responsive while it thinks,\n  starts when the first board needs it, and stops thirty seconds after the\n  last one closes. One engine is shared by every board on the screen.\n\n### Changed\n\n- **The repertoire's title sits on its own line, centred above the board.** It\n  used to share the move list's header with \"Moves\" and the colour chip, where\n  a long title was the first thing cut short. It is still renamed by clicking\n  it, and shown without the invitation when the repertoire is locked.\n\n- **A repertoire's board opens turned for the side it is written for.** A\n  repertoire for Black used to come back turned for White whenever its note\n  was left and opened again, or Obsidian restarted, because the board always\n  started from the default orientation. It now starts from the side the\n  White/Black chip records, and turns with the chip when the side is changed.\n  A `boardOrientation` written in the block still wins, the plugin's default\n  still applies to a repertoire that has not said which side it is for, and\n  flipping the board is still only for as long as the note is open."
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-10-31T20:34:36Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Chess Repertoire runs on Obsidian mobile, for reading and drilling.** On\n  a phone or tablet a repertoire can be stepped through, tapped through and\n  played through on the board, flipped, and drilled, with the drill's history\n  saved as it is on the desktop. Everything that writes stays on the desktop:\n  editing, notes, arrows, the lock, the map, export and resizing are not\n  offered there, and neither are the insert and merge commands.\n\n  Read-only is enforced rather than only hidden: the rule that refuses edits\n  to a locked repertoire refuses them on mobile too, without a lock being\n  stored in the file. The file syncs, so a lock the phone set would lock the\n  desktop's copy as well. For the same reason the phone skips what the plugin\n  does when it starts - making the repertoire folder and upgrading old data -\n  since a phone whose plugin settings had not synced yet would have saved its\n  defaults over the desktop's.\n\n  The repertoire folder is a plugin setting, so it has to reach the phone\n  along with the files; the README says how."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-10-31T17:56:10Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **A lock, beside the save button, that makes a repertoire read-only.** A\n  repertoire you have finished writing is mostly one you want to read, and\n  every way of reading it - stepping through a line, following a variation,\n  drilling it - sits one slip of the mouse away from changing it. Locked, it\n  refuses any move it does not already have, along with every deletion,\n  promotion, note, label and rename. What it still does is everything that\n  changes nothing: the lines can be played through on the board, the board can\n  be flipped, and a drill runs exactly as it did.\n\n  The lock is kept in the repertoire rather than in the widget. Obsidian\n  re-renders a code block whenever a note changes mode or scrolls back into\n  view, and a lock a scroll can undo protects nothing.\n\n  Arrows are the one thing worth stating outright, because the two states\n  answer differently. A drill still draws them and still saves none: an arrow\n  is how you think about the position being asked, and a session hides the\n  move's own arrows anyway, so there is nothing on the board to lose and\n  nothing that could reach the file. A locked repertoire takes none at all.\n  That is not simply the stricter reading - the arrows on a locked board are\n  the real ones, and chessground hangs both the drag that draws an arrow and\n  the click that wipes the board clean off a single flag, so a board that\n  went on accepting arrows lost the move's own to a stray click. Refusing to\n  save that was not enough: the file was right and the board was lying about\n  it.\n\n### Fixed\n\n- **Arrows drawn during a drill are no longer saved once it ends.** A drill\n  lets you draw arrows and writes none of them down, but on a move with no\n  arrows of its own they stayed on the board after the session ended, where\n  they looked like the move's, and the next arrow drawn was saved onto the move\n  together with all of them. The board now goes back to the move's own arrows\n  when a drill ends."
+  },
+  {
+   "tag": "1.5.3",
+   "name": "1.5.3",
+   "publishedAt": "2026-09-26T09:35:59Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Drilling the other side for a session no longer rewrites which side the\n  repertoire is for.** Being asked which colour to play is the only place a\n  repertoire that never said gets to find out, so the answer is kept - but it\n  was kept whatever the repertoire already said, so drilling the white side of\n  a black repertoire once left it marked as White's, on the board and in the\n  colour every later drill offered first. A repertoire that has already said\n  now keeps its answer, and the choice applies to the session alone.\n\n- **A drill hands the board back the way it found it.** The board turns to face\n  the side being drilled, which is what you want while a session is running and\n  not what you want left behind: a repertoire read from Black's side stayed\n  facing White after one session drilled as White, and had to be flipped back\n  by hand. It is turned back when the session ends, whether it ran out or was\n  stopped part way."
+  },
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2026-09-26T09:34:19Z",
+   "prerelease": false,
+   "notes": "### Security\n\n- **Tiptap, which the notes panel is built on, is on 3.31.3.** Every 2.x\n  release of `@tiptap/core` carries GHSA-cp6q-959q-f8rh: `mergeAttributes()`\n  merges a `__proto__` key straight onto the object it is building, so a\n  document written to reach it can hand a node's prototype attributes that\n  ProseMirror's serializer then writes out as real DOM attributes. It is fixed\n  in 3.30.4 and nowhere in the 2.x line, which ends inside the affected range,\n  so the only way out of it is the major version.\n\n  Nothing in a repertoire could reach it: notes are edited with the stock\n  StarterKit schema, which declares the attributes it accepts and drops\n  everything else on the way in, and the only documents the panel loads are\n  the ones the plugin itself wrote. It is fixed here because a dependency with\n  a standing advisory is worth being rid of, not because a note could carry\n  one.\n\n  The notes panel is deliberately unchanged by the move. Tiptap 3's StarterKit\n  adds links, underlines and a trailing paragraph to every document it opens;\n  all three are switched off, since a note is a file on disk rather than a\n  view, and each of them would start writing something new into it. Two\n  defaults that flipped between the versions are now passed explicitly:\n  loading a note and clearing the panel both used to be silent and both now\n  announce an edit unless told not to, which would have had the panel write\n  its own arrival back over the note it had just opened."
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-09-26T09:06:17Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **The first hint no longer quotes a note about the position before yours.**\n  Asked for a move it had no note for, the drill fell back to the note on the\n  move just played - which in a session is the reply the repertoire made for the\n  other side, so playing Black was told what White had been thinking. The piece\n  and the arrow were right all along, which made it read as a hint that had not\n  been cleared. A hint now quotes the note on the move being asked for or\n  nothing at all, and where there is nothing the first press goes straight to\n  the piece."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-08-30T11:34:27Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2026-08-30T08:45:19Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-08-27T18:19:28Z",
+   "prerelease": false,
+   "notes": "Repertoires move out of the plugin's own folder and into the vault, where the\nrest of your notes are.\n\n### Added\n\n- **A setting for where repertoires are kept.** Settings → Community plugins →\n  Chess Repertoire → Repertoire folder, a folder picker over the vault. Leave it\n  empty for \"Chess Repertoires\" in the root. Changing it moves the files already\n  written into the new folder, so it can be reorganised later without stranding\n  anything; a name already taken in the destination is left alone rather than\n  overwritten, and anything that could not be moved stays readable where it was.\n\n### Changed\n\n- **Repertoires are stored in the vault rather than in\n  `.obsidian/plugins/chess-repertoire/storage`.** That folder is deleted whole\n  when the plugin is uninstalled, and Obsidian Sync, version history and file\n  recovery all pass over it - so uninstalling to reinstall, which is the ordinary\n  way to fix a plugin, took every repertoire with it and left nothing to restore\n  from.\n\n  Existing repertoires are copied into the new folder the first time 1.3.0 loads,\n  and the old folder is then renamed to `storage_bak` rather than deleted. The\n  copy never overwrites, and the rename only happens once every file has arrived;\n  a run that could not read something copies nothing over it, leaves the\n  originals alone and tries again next load.\n\n  Your notes need no changes. They reference repertoires by id, and the id is\n  unchanged.\n\n  **`storage_bak` is not a backup you can keep.** It is still inside the plugin\n  folder, so it goes the same way on uninstall. Check your repertoires open, copy\n  anything else out of it, and delete it.\n\n  Repertoires are `.json`, which Obsidian Sync counts as an unsupported\n  extension: moving them into the vault only syncs them if **Settings → Sync →\n  All other file types** is on."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-08-26T08:45:06Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-08-25T21:20:23Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Variations on a repertoire's first move.** Every variation hangs off the move\n  _before_ the alternatives it holds, and the first move has none - so an\n  alternative to it had nowhere to live. Playing a second first move was refused\n  with a notice, the PGN importer dropped one, and a merge counted it as lost.\n  The tree now keeps those alternatives itself, and they behave like any other\n  variation: they import and export, drill, appear on the map, promote to the\n  mainline, reorder and delete.\n\n  This is invisible in an ordinary opening repertoire, where the first move is a\n  fixed choice. It matters in one opened from a mid-game position, where the\n  first move is a real decision and recording the candidates is the whole reason\n  for importing the position.\n\n- **Merging repertoires that continue from one another.** A note often holds an\n  opening in instalments: a base line, then a repertoire opening from the\n  position it ends in, then another from where that one stops. A merge joins each\n  one at whatever move reaches the position it opens from, rather than only at a\n  shared starting position. Positions are matched without their clocks, so a line\n  arriving by a different move order still joins, and joining repeats until\n  nothing more attaches, so the instalments may be listed in any order.\n\n- **Drawn positions marked with a ½**, in the move list, on the board and on map\n  cards. Stalemate, insufficient material, the fifty-move rule and repetition are\n  all read from the board rather than set by hand, so there is nothing to\n  remember and nothing to go stale. The mark sits beside a classification rather\n  than replacing it: a move can be a blunder and still be the one that draws.\n\n### Fixed\n\n- **PGN export silently dropped the variations on a line's last move**, and with\n  them everything underneath. Those are alternatives to a move that is not there,\n  which makes them what follows the line - so the line now carries on into the\n  first of them, and the rest become alternatives to its opening move. Reading\n  that back gives the same tree.\n\n- **Deleting a mainline** that had alternatives beside it left them with nothing\n  to be alternatives to, and no first move for the list to draw them under. The\n  oldest alternative now takes the vacant mainline.\n\n### Changed\n\n- **A merged continuation carries the mainline on** rather than arriving as a\n  variation. Where the line it joins already goes on, a new reply really is an\n  alternative to what follows and still hangs off the move before it; where the\n  line stops, the first thing grafted on continues it. A note holding an opening\n  in instalments now merges into one line rather than a line that ends and a\n  variation that resumes it.\n\n- **Map cards show the position their own moves reach**, rather than the position\n  their first move reached. A card that forks now shows the position its children\n  branch from, and a card that ends a line shows how it ends - the mate, the drawn\n  position, the endgame. Previously a fork's card sat one position behind the fork\n  it was illustrating, and the branches hanging off it differed from it and from\n  one another by a single move, so they all looked alike.\n\n- **A repertoire that records more than one first move** draws the starting\n  position as its own card on the map, since that fork has no move to hang off\n  either. One with a single first move draws exactly as before.\n\n- Repertoire files move to storage version `0.0.7`, which adds the first move's\n  alternatives. Older files are read unchanged and gain an empty list on load, so\n  nothing needs converting.\n\n---\n\nFull changelog: https://github.com/moise-dev/obsidian-chess-repertoire/blob/1.1.0/CHANGELOG.md"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-08-25T17:01:44Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

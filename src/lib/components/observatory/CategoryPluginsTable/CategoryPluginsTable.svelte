@@ -84,7 +84,7 @@
 				Showing {displayCount} plugins
 			{/if}
 		</p>
-		<Button variant="outline" on:click={onToggleShowAll} disabled={loading.isLoading}>
+		<Button variant="ghost" on:click={onToggleShowAll} disabled={loading.isLoading}>
 			{#if loading.isLoading}
 				Loading...
 			{:else}

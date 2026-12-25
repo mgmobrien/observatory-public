@@ -1,0 +1,267 @@
+{
+ "repo": "flowershow/obsidian-flowershow",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1796998841000,
+ "releases": [
+  {
+   "tag": "4.3.1",
+   "name": "4.3.1",
+   "publishedAt": "2026-12-11T14:20:41Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- **Native publish status window.** The publish status window is rebuilt with Obsidian's own components instead of React and Material UI. It follows your theme, and the plugin download shrinks from 1.7 MB to under 60 KB.\n- **Searchable settings.** Flowershow settings now show up in Obsidian's settings search (Obsidian 1.13 and later).\n- **Wikilink rewriting on older iOS.** Rewriting links when a Root Directory is set no longer uses a regex feature that iOS before 16.4 can't run.\n- **Verifiable release files.** `main.js`, `manifest.json` and `styles.css` now carry GitHub artifact attestations: `gh attestation verify main.js --repo flowershow/obsidian-flowershow`."
+  },
+  {
+   "tag": "4.3.0",
+   "name": "4.3.0",
+   "publishedAt": "2026-12-05T23:24:00Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- **Warn before publishing to a site that syncs from GitHub.** Each push to the connected repository replaces what the plugin publishes, so the plugin now asks you to confirm (once per session) and explains the two ways to publish such a site: keep GitHub as the source, or disconnect GitHub and publish from Obsidian only. See [If your site already syncs from GitHub](https://flowershow.app/docs/guides/publish-obsidian-vault#if-your-site-already-syncs-from-github).\n- **Fix \"Site not found\" after deleting and recreating a site.** Publishing to a site recreated under the same name now works without restarting Obsidian (flowershow/flowershow#1206)."
+  },
+  {
+   "tag": "4.2.4",
+   "name": "4.2.4",
+   "publishedAt": "2026-11-17T17:52:28Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\nFix publish status for vaults with more than 1,000 files. The status check sent the whole vault to the server in one request; above 1,000 files the server rejected it and the plugin silently listed every file as \"New\". Together with the server-side fix, large vaults now show the right Changed/New/Deleted files. Publishing and unpublishing more than 1,000 files (or more than 500 MB) at once now goes out in batches, and if the status check fails the plugin shows the error instead of guessing."
+  },
+  {
+   "tag": "4.2.3",
+   "name": "4.2.3",
+   "publishedAt": "2026-09-07T08:27:19Z",
+   "prerelease": false,
+   "notes": "### Patch Changes\n\n- cc0a64b: Fix broken canvas images when publishing from a subfolder. Canvas (`.canvas`) files are now rewritten on publish so their `file`/`text` node references drop the configured rootDir prefix, matching the stripped blob keys the plugin already uploads. Previously canvas files uploaded as raw binary and kept the prefix, so published canvases pointed at paths that 404'd."
+  },
+  {
+   "tag": "4.2.2",
+   "name": "4.2.2",
+   "publishedAt": "2026-08-31T17:45:27Z",
+   "prerelease": false,
+   "notes": "### Patch Changes\n\n- c25fa37: Never create sites from the plugin. Publishing now requires a Flowershow site that already exists with the exact same name as the \"Site Name\" setting; if it doesn't exist, publishing fails with a clear error instead of creating one."
+  },
+  {
+   "tag": "4.2.1",
+   "name": "4.2.1",
+   "publishedAt": "2026-08-31T17:28:05Z",
+   "prerelease": false,
+   "notes": "### Patch Changes\n\n- dca7631: Wait for the server to finish finalizing a publish or unpublish before reporting it complete. Uploading a file to R2 (or deleting one) only stages the change — the server processes blobs asynchronously — so the publish status view briefly showed just-published files as still \"New\" (and just-unpublished files as still present) until processing caught up, making it look as if the operation had stalled. The plugin now waits for finalization before refreshing status: publishes poll the site status endpoint until nothing is pending, and unpublishes poll a dry-run sync until the removed paths are gone. Files now land in the correct section immediately, without needing to close and reopen the modal."
+  },
+  {
+   "tag": "4.2.0",
+   "name": "4.2.0",
+   "publishedAt": "2026-08-03T18:08:29Z",
+   "prerelease": false,
+   "notes": "## Changes\n\nRequire an explicit site name before publishing. Previously an empty site name silently fell back to the vault name, and the existing settings validation was never actually run. The plugin now validates settings at every publish entry point (single note, publish all, and the publish status modal) and blocks publishing with a clear notice until a site name is set."
+  },
+  {
+   "tag": "4.1.2",
+   "name": "4.1.2",
+   "publishedAt": "2026-07-12T18:03:05Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Patch Changes\n\n- 6635b94: Remove unused runtime dependencies left over from the pre-v4 GitHub-publishing era (`axios`, `@octokit/core`, `@octokit/rest`, `@sindresorhus/slugify`, `github-slugger`, `luxon`, and `@types/luxon`). None were imported anywhere; removing them trims install time and supply-chain surface.\n- 8600136: Fix published files always showing as \"Changed\" in the publish status view. The plugin computed a plain `SHA-1` of file content, but the server stores and compares a **git blob** SHA-1 (`SHA-1(\"blob \" + byteLength + \"\\0\" + content)`, matching the CLI and `git hash-object`). The two never matched, so every published file was reported as changed forever. Both `calculateFileSha` and `calculateTextSha` now produce the git blob SHA. No republish is needed after updating — the next status refresh reconciles automatically."
+  },
+  {
+   "tag": "4.1.1",
+   "name": "4.1.1",
+   "publishedAt": "2026-06-17T15:02:21Z",
+   "prerelease": false,
+   "notes": "### Patch Changes\n\n- Preserve backslash-escaped pipes in wikilinks inside tables."
+  },
+  {
+   "tag": "4.1.0",
+   "name": "4.1.0",
+   "publishedAt": "2026-06-01T17:40:19Z",
+   "prerelease": false,
+   "notes": "### Minor Changes\n\n- Publish history tracking: the plugin now sends a `publish-id` header with every R2 upload, enabling per-file status tracking and a full publish history in the Flowershow dashboard."
+  },
+  {
+   "tag": "4.0.17",
+   "name": "4.0.17",
+   "publishedAt": "2026-04-28T18:46:05Z",
+   "prerelease": false,
+   "notes": "### Patch Changes\n\n- Scope checkbox CSS to avoid conflicting with other plugins.\n- Fix broken internal links when publishing a vault subdirectory — wikilinks, embeds, markdown links, Base query filters, and frontmatter path values are now rewritten to be relative to rootDir"
+  },
+  {
+   "tag": "4.0.15",
+   "name": "4.0.15",
+   "publishedAt": "2026-03-18T12:29:38Z",
+   "prerelease": false,
+   "notes": "### Patch Changes\n\n- Remove info box about v4 from the plugin options page."
+  },
+  {
+   "tag": "4.0.13",
+   "name": "4.0.13",
+   "publishedAt": "2026-03-12T19:35:02Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Patch Changes\n\n- 60e8515: feat: show publish progress in a Notice instead of the status bar\n\n  Progress is now displayed via a self-updating `Notice` (\"⌛ Publishing (X/N)...\") that works on both desktop and mobile. The status bar 💐 icon is kept on desktop as a shortcut to open the publish panel. `PublishStatusBar` class has been removed."
+  },
+  {
+   "tag": "4.0.12",
+   "name": "4.0.12",
+   "publishedAt": "2026-03-01T22:20:25Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### Patch Changes\n\n- 0eaa93f: fix: mobile and Windows compatibility improvements\n\n  - Replace `fetch()` with Obsidian's `requestUrl()` in `FlowershowClient` so HTTP requests work on iOS and Android (Capacitor WebView blocks cross-origin `fetch`)\n  - Normalize backslashes to forward slashes in `rootDir` and file paths so Windows users with `Notes\\subfolder` style settings can publish correctly\n  - Guard `addStatusBarItem()` with `Platform.isDesktop` to avoid dead UI code on mobile"
+  },
+  {
+   "tag": "4.0.11",
+   "name": "4.0.11",
+   "publishedAt": "2026-02-25T11:03:10Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Add `X-Flowershow-Plugin-Version` header to API requests for server-side tracking.\n- Rename plugin to \"Publish with Flowershow\"\n\n**Full Changelog**: https://github.com/flowershow/obsidian-flowershow/compare/4.0.10...4.0.11"
+  },
+  {
+   "tag": "4.0.10",
+   "name": "4.0.10",
+   "publishedAt": "2026-02-04T18:58:18Z",
+   "prerelease": false,
+   "notes": "## Patch Changes\n\n- Fix: broken unpublishing of selected files when `rootDir` is set."
+  },
+  {
+   "tag": "4.0.9",
+   "name": "4.0.9",
+   "publishedAt": "2026-02-01T16:42:36Z",
+   "prerelease": false,
+   "notes": "## Patch Changes\n\n- Don't publish files with `publish: false`."
+  },
+  {
+   "tag": "4.0.8",
+   "name": "4.0.8",
+   "publishedAt": "2026-01-31T22:55:35Z",
+   "prerelease": false,
+   "notes": "## Patch Changes\n\n- Default site name to vault name throughout Publisher"
+  },
+  {
+   "tag": "4.0.7",
+   "name": "4.0.7",
+   "publishedAt": "2026-01-31T22:47:03Z",
+   "prerelease": false,
+   "notes": "## Patch Changes\n\n- Default displayed site name to vault name."
+  },
+  {
+   "tag": "4.0.6",
+   "name": "4.0.6",
+   "publishedAt": "2026-01-31T22:40:57Z",
+   "prerelease": false,
+   "notes": "## Patch Changes\n\n- Fix esbuild config and rm unneeded console logs."
+  },
+  {
+   "tag": "4.0.5",
+   "name": "4.0.5",
+   "publishedAt": "2026-01-31T22:02:58Z",
+   "prerelease": false,
+   "notes": "## Patch Changes\n\n- Remove console logs."
+  },
+  {
+   "tag": "4.0.4",
+   "name": "4.0.4",
+   "publishedAt": "2026-01-31T21:51:06Z",
+   "prerelease": false,
+   "notes": "## Patch Changes\n\n- Fix exclude patterns config and add rootDir config option."
+  },
+  {
+   "tag": "4.0.3",
+   "name": "4.0.3",
+   "publishedAt": "2026-01-31T13:24:14Z",
+   "prerelease": false,
+   "notes": "## Patch Changes\n\n- Show update info in a modal."
+  },
+  {
+   "tag": "4.0.2",
+   "name": "4.0.2",
+   "publishedAt": "2026-01-31T13:08:14Z",
+   "prerelease": false,
+   "notes": "## Patch Changes\n\n- Add info box about the new version to the Settings Tab."
+  },
+  {
+   "tag": "4.0.1",
+   "name": "4.0.1",
+   "publishedAt": "2026-01-31T11:54:45Z",
+   "prerelease": false,
+   "notes": "## Patch Changes\n\n- Improve Publish Modal UX and remove Test Connection button."
+  },
+  {
+   "tag": "4.0.0",
+   "name": "4.0.0",
+   "publishedAt": "2026-01-29T23:29:48Z",
+   "prerelease": false,
+   "notes": "⚠️ **BREAKING**: This version publish directly to Flowershow using PAT, without GitHub repository as an intermediary."
+  },
+  {
+   "tag": "3.0.7",
+   "name": "3.0.7",
+   "publishedAt": "2025-11-18T22:08:31Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Fixed incorrect \"Test connection\" button message for fine-grained tokens and improved connection check messages in general.\n- Added note about required scope/permissions for each token type under the token input field.\n\n**Full Changelog**: https://github.com/flowershow/obsidian-flowershow/compare/3.0.6...3.0.7"
+  },
+  {
+   "tag": "3.0.6",
+   "name": "3.0.6",
+   "publishedAt": "2025-11-11T16:56:10Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Make \"Unchanged\" section folded by default\n- Change the color of checkboxes.\n\n**Full Changelog**: https://github.com/flowershow/obsidian-flowershow/compare/3.0.5...3.0.6"
+  },
+  {
+   "tag": "3.0.5",
+   "name": "3.0.5",
+   "publishedAt": "2025-11-02T14:56:13Z",
+   "prerelease": false,
+   "notes": "## Changes\n\nFix flaky \"Test Authentication\" button. #31\n\n**Full Changelog**: https://github.com/flowershow/obsidian-flowershow/compare/3.0.4...3.0.5"
+  },
+  {
+   "tag": "3.0.4",
+   "name": "3.0.4",
+   "publishedAt": "2025-10-28T15:16:09Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Fix bug #30 (Broken single file publish due to incorrect branch names used.)\n\n**Full Changelog**: https://github.com/datopian/obsidian-flowershow/compare/3.0.2...3.0.4"
+  },
+  {
+   "tag": "3.0.3",
+   "name": "3.0.3",
+   "publishedAt": "2025-10-20T11:16:53Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Fixed bug: duplicate status bar element\n\n**Full Changelog**: https://github.com/datopian/obsidian-flowershow/compare/3.0.2...3.0.3"
+  },
+  {
+   "tag": "3.0.2",
+   "name": "3.0.2",
+   "publishedAt": "2025-10-20T11:04:25Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Fixed publish status bar counter https://github.com/datopian/obsidian-flowershow/issues/28\n\n**Full Changelog**: https://github.com/datopian/obsidian-flowershow/compare/3.0.1...3.0.2"
+  },
+  {
+   "tag": "3.0.1",
+   "name": "3.0.1",
+   "publishedAt": "2025-10-14T19:27:53Z",
+   "prerelease": false,
+   "notes": "Changes:\n- Auto-merge option toggled on by default\n\n**Full Changelog**: https://github.com/datopian/obsidian-flowershow/compare/3.0.0...3.0.1"
+  },
+  {
+   "tag": "3.0.0",
+   "name": "3.0.0",
+   "publishedAt": "2025-10-12T22:47:51Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Plugin update by @olayway in https://github.com/datopian/obsidian-flowershow/pull/25\n\n**Full Changelog**: https://github.com/datopian/obsidian-flowershow/compare/2.0.1...3.0.0\n\n**Major changes:**\n- Revamped publishing: batch publish/unpublish via pull requests with improved notices.\n- New Publish Status modal with tree view and per-section actions.\n- Updated commands: Publish single note (with embeds) and Publish all (all vault files).\n- Enhanced Settings: GitHub setup, branch, Test Connection, auto-merge, merge message, exclude patterns."
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2025-03-13T12:25:26Z",
+   "prerelease": false,
+   "notes": "Minor Options tab and README fixes."
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2025-02-14T16:09:04Z",
+   "prerelease": false,
+   "notes": "⚠️ **IMPORTANT**: This plugin is no longer compatible with self-hosted Flowershow sites. It is now exclusively used as a tool for Flowershow Cloud. [Sign up for Flowershow Cloud here](https://cloud.flowershow.app)"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2023-07-17T15:10:26Z",
+   "prerelease": false,
+   "notes": "🎊 The Initial Flowershow Obsidian plugin release 🎊"
+  }
+ ]
+}

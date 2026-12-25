@@ -1,0 +1,155 @@
+{
+ "repo": "jmiba/hardcover-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1796630333000,
+ "releases": [
+  {
+   "tag": "0.7.1",
+   "name": "Hardcover Sync 0.7.1",
+   "publishedAt": "2026-12-07T07:58:53Z",
+   "prerelease": false,
+   "notes": "Hardcover Sync 0.7.1 fixes the two conflict-dialog source-review warnings about returning a promise where a void callback is expected.\n\nThe callbacks that disable and restore the choice buttons now explicitly return `void`, avoiding the promise-like return type of Obsidian's chainable button components. Strict promise-return checking is enabled for this file during ordinary lint to prevent recurrence.\n\nConflict choices continue to save asynchronously, allow retry after failure, and close the dialog after the last choice is saved.\n\nValidation: **108 automated tests**, including delayed choice saves, failure recovery, dismissal and final-choice closing; plus strict ESLint, TypeScript compilation, production build, release packaging checks and Lat validation. The external Community source review must be rechecked after it picks up this release.\n\nThe minimum Obsidian version remains **1.11.5**, with desktop and mobile support. Existing settings and permissions are preserved."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "Hardcover Sync 0.7.0",
+   "publishedAt": "2026-12-06T11:19:10Z",
+   "prerelease": false,
+   "notes": "Hardcover Sync 0.7.0 adds optional bidirectional reading records, with conflict protection and reading-session-aware progress and dates.\n\n- **One sync-back switch:** Enable **Sync back to Hardcover** to sync rating, status, page progress, date started and date finished in both directions during manual sync and polling. It defaults off. Previous partial selections are retained and explained until you change the switch; turning it off and on enables all five fields. Browser connections need `write:library` consent; reconnect if you only approved read access. Review publishing remains separate and is the only feature requiring review write permission.\n- **Protected local edits:** Sync compares each field with its last confirmed shared value. Local-only edits upload, remote-only edits download, and divergent edits or initial mismatches require a choice. **Keep Obsidian** and **Keep Hardcover** apply once on the next sync, while the displayed values and target identity still match. Failed or uncertain uploads preserve local edits and saved upload intentions prevent blind mutation retries.\n- **The correct reading session:** Progress and dates target the single open reading session, otherwise the most recent session for date corrections. Session and edition changes preserve pending edits for reconciliation. Missing or ambiguous sessions cannot receive guessed writes. Page progress requires an open session with a physical or ebook edition; percentage conversion and audiobook time are not included. Session creation and edition changes remain Hardcover actions.\n- **Paired reread dates:** Both dates and progress always come from the same selected session, even with sync-back off. A new open reread has no finish date until it is finished. Missing dates stay empty; book-level first-started and last-read aggregates are no longer combined. Older notes can therefore show date differences for review, rather than silently uploading their old aggregate dates.\n- **Complete preview totals:** The main preview counts each book once, including reading-field conflicts and upload-only updates. Separate field totals count every upload, download and conflict. All totals cover the complete plan before the five-entry samples; expansion stays read-only.\n- **Usable conflict dialogs:** Saved choices disable their buttons, the last saved choice closes the dialog, failed saves can be retried, and **Close** leaves unresolved choices untouched. Other sync issues share the dialog, and new sync reports replace older ones.\n\nEdit mapped YAML Properties for sync-back; managed body displays follow those values. Use explicit YAML `null` to clear dates, progress or ratings. Removing a previously synced property reports an issue instead of erasing Hardcover data. Status and session writes are confirmed separately; a status transition that changes the session or edited remote values defers the session edits for reconciliation. Hardcover's completion side effects return through a subsequent sync. Remote reads and writes are separate, so concurrent edits in that interval remain possible.\n\nValidation: **108 automated tests**, plus ESLint, TypeScript compilation, production build, release packaging checks and Lat documentation validation. Coverage includes paired reread dates in all sync modes, session and edition switches, stale conflict choices, missing/ambiguous sessions, explicit clearing, lost responses across saved-state reloads, partial successes, preview preservation and complete counts beyond the display limit. Live-account session write-back, completion/status side effects and desktop/mobile conflict-dialog acceptance have not been independently verified by the agent.\n\nThe minimum Obsidian version remains **1.11.5**, with desktop and mobile support. See [the reading sync guide](https://github.com/jmiba/hardcover-sync#sync-reading-fields-both-ways) before enabling write-back."
+  },
+  {
+   "tag": "0.6.1",
+   "name": "Hardcover Sync 0.6.1",
+   "publishedAt": "2026-12-06T09:51:34Z",
+   "prerelease": false,
+   "notes": "Hardcover Sync 0.6.1 hides **Starred** from the metadata mapping list and settings search.\n\nVersion 0.6.0 changed Starred's default output placement but left its mapping controls visible. This patch removes those controls on both the legacy and searchable Obsidian settings screens while its purpose in Hardcover's interface remains unverified.\n\nExisting saved Starred placements and custom property names are preserved, and explicit template placeholders continue to work. New configurations continue to omit Starred from Properties and the automatic metadata section.\n\nValidation: **69 automated tests**, including checks that Starred is absent from both settings screens and search definitions without modifying or saving existing mappings; plus ESLint, TypeScript compilation, production build, release packaging checks, and Lat validation.\n\nThe minimum Obsidian version remains **1.11.5**, with desktop and mobile support. No additional Hardcover permissions are requested."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "Hardcover Sync 0.6.0",
+   "publishedAt": "2026-12-05T13:40:27Z",
+   "prerelease": false,
+   "notes": "Hardcover Sync 0.6.0 makes sync preview easier to review and hides the unexplained Starred field by default in new configurations.\n\n- Preview shows complete totals for creates, metadata updates, unchanged records, and conflicts. The totals use the full library plan, even when only a sample is displayed.\n- Conflicts appear first with their paths and reasons. Each group shows up to five entries; expand **Show remaining…** to see every remaining change or conflict. Expanding a group does not write notes or make network requests.\n- Preview shows the new-book folder and identity properties used for matching. Review changes and issues, skipped notes, and the reading-list refresh appear separately. Review imports are separate from the metadata totals and can affect otherwise unchanged notes.\n- **Starred** now defaults to **Placeholder only** for new configurations because its purpose in the current Hardcover interface is unverified. Explicit placeholders and existing saved placements and property names continue to work. To hide it in an existing configuration, choose **Settings → Hardcover Sync → Book metadata → Starred → Placeholder only**.\n\nNo additional Hardcover permissions are requested. The minimum Obsidian version remains **1.11.5**, with desktop and mobile support.\n\nValidation: **69 automated tests**, plus ESLint, TypeScript compilation, production build, release packaging checks, and Lat documentation validation. Integration tests cover full preview totals beyond the sample limit, expansion to every conflict without duplicates, empty and unchanged libraries, review conflicts, note and state preservation, and legacy Starred placements. The actual preview component was also checked in a browser harness at desktop and mobile widths, including conflict expansion. A live-account smoke test of the new preview in Obsidian and Android-specific verification remain unrecorded. The user confirmed that browser sign-in returns to the initiating vault when multiple vaults have the plugin installed."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "Hardcover Sync 0.5.0",
+   "publishedAt": "2026-12-04T13:19:20Z",
+   "prerelease": false,
+   "notes": "Hardcover Sync 0.5.0 makes book metadata follow the edition selected in your Hardcover library.\n\n- The selected edition's title, subtitle, authors, cover, positive page count, publication date, and publication year take precedence over general book values. Missing or blank values fall back individually. Description and genres remain book-level. No selection or an unavailable edition uses the general book record.\n- Edition details are fetched fresh on every sync, including when the book catalog is cached. Switching or clearing the selection updates managed fields in the same note on the next sync without an explicit catalog refresh or additional GraphQL requests. The current library selection is used, rather than editions attached to historical reading sessions.\n- Book IDs, book URLs, filenames, personal writing, and review edit protections are preserved. Existing static title and subtitle headings remain creation-time text; use field placeholders for values that should follow later changes.\n- Subtitle now defaults to **Placeholder only** for new configurations. Existing saved placements remain unchanged. The README explains this option and selected-edition behavior.\n\nNo additional Hardcover permissions are requested. The minimum Obsidian version remains **1.11.5**, with desktop and mobile support.\n\nValidation: **66 automated tests**, including edition precedence and fallbacks, identity validation, warm-cache switching and clearing, read-only preview, repeat sync, and note preservation; plus ESLint, TypeScript compilation, production build, release packaging checks, and Lat documentation validation. Selected-edition behavior has not yet been verified against a live account."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "Hardcover Sync 0.4.1",
+   "publishedAt": "2026-12-02T19:10:09Z",
+   "prerelease": false,
+   "notes": "Hardcover Sync 0.4.1 lets you choose the review section heading while keeping existing notes compatible.\n\n- Set **Review section heading** in Hardcover Sync settings to text such as `Meine Rezension`, without `##`. Blank uses `My review`. The heading level remains `##`.\n- Import, publishing, and new built-in book notes use the configured heading. For custom Markdown or Templater templates, add the same heading with an empty section; no review field placeholder is needed.\n- Existing `## My review` and `## Review` sections remain supported, ignoring case and spacing differences, and keep their original headings. Existing headings are never renamed automatically. Multiple matching sections are reported as conflicts.\n- Invalid heading prefixes, line breaks, and names that collide with the built-in My notes or Hardcover book info sections are rejected. Changing the heading while a publishing preview is open cancels that preview; changing it before a review import prevents a write to the previous section.\n\n**Import reviews** remains a separate opt-in setting. Existing connections, permissions, templates, personal notes, and review edit-protection baselines are preserved. No additional Hardcover permissions are required. The minimum Obsidian version remains **1.11.5**, with desktop and mobile support.\n\nValidation: **61 automated tests**, including custom and legacy headings, section boundaries, settings on both Obsidian APIs, template integration, and changes during import or publishing; plus ESLint, TypeScript compilation, production build, release packaging checks, and Lat documentation validation."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "Hardcover Sync 0.4.0",
+   "publishedAt": "2026-12-02T15:53:02Z",
+   "prerelease": false,
+   "notes": "Hardcover Sync 0.4.0 speeds up repeat syncs, adds local performance reports, and fixes HTML-encoded characters in synced note bodies.\n\n- **Catalog caching:** Book titles, authors, descriptions, covers, genres, and other shared book details are cached for seven days. Reading status, ratings, starred flags, dates, progress, and opted-in reviews are still fetched fresh on every sync. The cache is associated with the authenticated account, survives reloads, and is saved only after a successful sync.\n- **Explicit refresh:** Run **Hardcover Sync: Refresh catalog and sync** to bypass the cache and apply the latest book details immediately. Missing, invalid, and expired cache entries are fetched automatically.\n- **Performance reports:** Run **Measure sync performance (preview only)** for a read-only measurement, or **Show sync performance** after a normal sync. Reports show stage timings, request counts, cache hits, and planned versus completed changes. The latest ten reports stay in memory on the device until the plugin reloads; **Copy report** copies them only when pressed. Reports contain no credentials, account/book IDs, titles, note paths, or note content and are never uploaded automatically.\n- **Body text fix:** Ordinary ampersands now remain `&` instead of being inserted as `&amp;`. Literal markup remains safely escaped. The next sync repairs affected managed body fields while preserving YAML, personal prose, and existing note headings.\n\nIn a live desktop test with 355 books, three unchanged syncs improved from a median **10.267 seconds to 5.862 seconds** (42.9% less time), with **six GraphQL requests instead of ten**. Forced refresh still fetched all catalog batches, and a preview after reloading Obsidian reused all 355 cached entries. Results vary with library size, device, and connection. See the [benchmark report](https://github.com/jmiba/hardcover-sync/blob/0.4.0/docs/performance-catalog-cache-2026-12-01.md).\n\nExisting connections, settings, templates, personal writing, and note locations are preserved. No additional Hardcover permissions are required. The cache is stored in the vault's plugin data and follows any backup or sync of that file. Catalog corrections can remain cached until expiry or explicit refresh. The minimum Obsidian version remains **1.11.5**, with desktop and mobile support.\n\nValidation: **55 automated tests**, ESLint, TypeScript compilation, production build, release packaging checks, and Lat documentation validation."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "Hardcover Sync 0.3.1",
+   "publishedAt": "2026-12-01T16:38:26Z",
+   "prerelease": false,
+   "notes": "Hardcover Sync 0.3.1 uses Obsidian's window timers for review publishing timeouts, addressing both pop-out compatibility warnings from the Community review."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "Hardcover Sync 0.3.0",
+   "publishedAt": "2026-12-01T12:42:39Z",
+   "prerelease": false,
+   "notes": "Hardcover Sync 0.3.0 adds optional review import and publishing.\n\n- Enable **Import reviews** to copy your own Hardcover reviews into `## My review`, including reviews written in older formats. Sync refreshes untouched imports, preserves local edits, and restores reviews when it recreates missing book notes.\n- Enable **Publish reviews** and approve write access to publish from a linked book note. Open **Publish review to Hardcover** from the note menu, right-click menu, or command palette. Compare your draft with any existing review and confirm the preview to publish.\n- New notes using the built-in layout have **My review** immediately before **My notes**. Existing `## Review` sections still work.\n\nBoth review settings start off. Review import works with existing read access. Regular sync and polling only import data. Obsidian 1.11.5 or later is supported on desktop and mobile.\n\nSee the [setup and review instructions](https://github.com/jmiba/hardcover-sync/blob/0.3.0/README.md)."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "Hardcover Sync 0.2.1",
+   "publishedAt": "2026-11-30T17:35:59Z",
+   "prerelease": false,
+   "notes": "Hardcover Sync 0.2.1 fixes the Obsidian Community compatibility check for refreshing plugin settings. The plugin uses the searchable settings API on Obsidian 1.13 and later and preserves the existing settings panel on older versions. The minimum supported Obsidian version remains 1.11.5."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "Hardcover Sync 0.2.0",
+   "publishedAt": "2026-11-30T17:27:11Z",
+   "prerelease": false,
+   "notes": "Hardcover Sync 0.2.0 adds searchable settings and verifiable release builds.\n\n- Find plugin settings through Obsidian’s settings search, including metadata field IDs such as `hardcover_genres`. The same settings remain available on older supported Obsidian versions.\n- Build release files in GitHub Actions and attach build provenance attestations to the plugin, manifest, and stylesheet.\n- Explain local note matching and the optional mobile sign-in clipboard button in the privacy documentation.\n\nExisting connections, templates, mappings, and notes are preserved. Obsidian 1.11.5 or later is still supported on desktop and mobile.\n\nValidation: 31 automated tests, lint, TypeScript compilation, production build, release packaging checks, and Lat documentation validation. Settings search was also checked in Obsidian 1.15.1."
+  },
+  {
+   "tag": "0.1.9",
+   "name": "Hardcover Sync 0.1.9 — Community submission preparation",
+   "publishedAt": "2026-11-30T17:09:12Z",
+   "prerelease": false,
+   "notes": "This release prepares Hardcover Sync for the Obsidian Community publication process.\n\n- Rewrote the README around installation, connection, everyday syncing, book notes, customization, troubleshooting, and privacy.\n- Documented Community installation conditionally, while keeping BRAT instructions for beta releases and installation before listing.\n- Moved advanced template examples, connection options, and development setup into separate guides.\n- Removed the Offline demo setting and synthetic sync mode. Preview and sync now always use the connected Hardcover account. Synthetic records remain only in unit tests and are excluded from the plugin bundle.\n- Prepared the Community submission details and listing text.\n\nThe default book layout, description in the body only, duplicated genres in YAML, custom mappings, and existing personal note content are preserved.\n\nValidation: 28 unit tests, TypeScript compilation, production build, and Lat validation passed. ESLint reports no errors and one existing advisory about settings search.\n\nThis GitHub release does not itself submit or publish the Community directory entry. Mobile sync and the built-in layout have been confirmed by the user; remaining live OAuth and platform-specific checks are recorded in the submission guide.\n\nInstall the three attached files in `.obsidian/plugins/hardcover-sync/` and reload the plugin, or select **0.1.9** in BRAT. Once the Community listing is published and review errors are resolved, users can install through Obsidian’s Community plugins browser."
+  },
+  {
+   "tag": "0.1.8",
+   "name": "Hardcover Sync 0.1.8 — Built-in book layout",
+   "publishedAt": "2026-11-30T16:43:29Z",
+   "prerelease": false,
+   "notes": "The built-in Markdown book layout now matches the requested Templater layout without requiring Templater.\n\n- New notes show the title, optional subtitle, authors, cover, **HardCover book info** with the description, **Genres**, and **My notes**.\n- Default metadata placement keeps the description only in the body. Authors, cover, and genres appear in both the body and YAML; title, subtitle, and the remaining catalog and reading fields remain in YAML.\n- Authors, cover, description, and genres refresh in individual managed blocks. Title and subtitle headings are creation-time values, matching the Templater example.\n- Existing note content, saved mappings, and custom template selections are preserved. New mappings apply where no metadata layout has been saved.\n- Mobile sync is now recorded as confirmed by the user.\n\nTo use the built-in layout, choose **Plain Markdown** and leave **Book template file** empty. If you already have a saved mapping, set **Description** to **Note body**, and **Authors**, **Cover image**, and **Genres** to **YAML and note body** to use the new placement defaults.\n\nValidation: 28 tests, TypeScript compilation, production build, and Lat validation passed. ESLint has no errors and one existing advisory about settings search.\n\nTo update through BRAT, select **0.1.8** for `jmiba/hardcover-sync`. Manual installation uses the three attached files in `.obsidian/plugins/hardcover-sync/` followed by a plugin reload. This remains a prerelease pending the remaining live OAuth and Community acceptance checks."
+  },
+  {
+   "tag": "0.1.7",
+   "name": "Hardcover Sync 0.1.7 — Focused reading sync",
+   "publishedAt": "2026-11-30T16:35:04Z",
+   "prerelease": true,
+   "notes": "Hardcover Sync now focuses on importing Hardcover reading records and book metadata into Obsidian.\n\n- Removed the Goodreads review queue, command, setting, and queue state.\n- Removed KOReader/Nextcloud highlight import, linking commands, settings, and API code.\n- Previously imported highlights and legacy note properties stay in your notes. Retired integration settings and queue state are omitted when plugin data is next saved.\n- Added installation instructions and a Community submission assessment.\n\nHardcover OAuth and personal-token sign-in, previews, polling, reading lists, metadata placement, and Markdown/Templater book templates remain available.\n\nValidation: 25 tests, TypeScript compilation, production build, and Lat validation passed. ESLint has no errors and one existing advisory about settings search.\n\nThis is a prerelease. Live OAuth refresh/reconnect and a complete mobile sync still need acceptance testing before Community submission.\n\nTo update through BRAT, select **0.1.7** for `jmiba/hardcover-sync`. For manual installation, download the three attached files into `.obsidian/plugins/hardcover-sync/` and reload the plugin."
+  },
+  {
+   "tag": "0.1.6",
+   "name": "Hardcover Sync 0.1.6",
+   "publishedAt": "2026-11-30T11:27:09Z",
+   "prerelease": true,
+   "notes": "- The **Hardcover connection** card now groups the sign-in method, connection status, and Connect or Disconnect controls. Selecting **Personal API token** opens the token picker in that same card.\n- **Advanced OAuth settings** keeps the optional custom client ID collapsed below the connection controls.\n- Browser sign-in has been confirmed on iOS with the mobile sign-in flow introduced in 0.1.5.\n\nTo update via BRAT, select **0.1.6** for `jmiba/hardcover-sync`."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "Hardcover Sync 0.1.5 — Mobile sign-in fix",
+   "publishedAt": "2026-11-30T08:51:08Z",
+   "prerelease": true,
+   "notes": "This prerelease addresses an iOS issue where **Connect** showed a notice without opening a browser.\n\n1. In BRAT, select **0.1.5** for `jmiba/hardcover-sync`.\n2. In Hardcover Sync settings, choose **Sign in with Hardcover** and tap **Connect**.\n3. Tap **Open Hardcover in browser**. If the browser stays closed, tap **Copy sign-in link** and paste it into Safari or your default browser.\n4. Approve read access and allow the browser to return to Obsidian. Confirm **Connected**, then run **Preview reading note changes**.\n\nThe plugin uses its built-in public client ID by default. An optional custom ID is under **Advanced OAuth settings**."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "Hardcover Sync 0.1.4 — Mobile OAuth preview",
+   "publishedAt": "2026-11-30T07:58:06Z",
+   "prerelease": true,
+   "notes": "This prerelease adds **Sign in with Hardcover**. OAuth uses a built-in public client ID and asks for read-only access. Existing installations can continue to use their personal API tokens. Sign-in and a live sync preview passed on macOS. This prerelease is for testing the browser callback on iOS and Android.\n\n### Install and test with BRAT\n\n1. In BRAT, add `jmiba/hardcover-sync` and select version `0.1.4`.\n2. Enable Hardcover Sync. In its settings, turn off **Offline demo** if enabled, select **Sign in with Hardcover**, and tap **Connect**.\n3. Approve read access in your browser and allow the browser to open Obsidian. Confirm that the plugin shows **Connected** in the same vault.\n4. Run **Hardcover Sync: Preview reading note changes** to verify the library import without writing book notes."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "Hardcover Sync 0.1.3",
+   "publishedAt": "2026-11-29T19:45:03Z",
+   "prerelease": false,
+   "notes": "- Excluded folders now appear as compact rows inside the **Excluded folders** setting, directly beneath **Add folder**. Long paths wrap and each row has its own remove button.\n- The development checks now run Obsidian’s recommended ESLint rules.\n\nTo update a manual installation, replace `main.js`, `manifest.json`, and `styles.css` in your vault’s `.obsidian/plugins/hardcover-sync/` folder, then reload Hardcover Sync in Obsidian."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "Hardcover Sync 0.1.2",
+   "publishedAt": "2026-11-29T19:29:10Z",
+   "prerelease": false,
+   "notes": "- Use **Book folder → Choose folder** to select the destination from a searchable list. You can still enter a path for a new folder.\n- Use **Excluded folders → Add folder** to select folders to skip during book matching and Nextcloud highlight import. Exclusions include subfolders.\n- Existing book notes still match by Hardcover ID or URL across the rest of the vault. Moving a linked note into an excluded folder can lead to a new copy in the Book folder.\n\nTo update a manual installation, replace `main.js`, `manifest.json`, and `styles.css` in your vault’s `.obsidian/plugins/hardcover-sync/` folder with the files below. Reload Hardcover Sync in Obsidian."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "Hardcover Sync 0.1.1",
+   "publishedAt": "2026-11-29T18:32:55Z",
+   "prerelease": false,
+   "notes": "Hardcover Sync now skips notes with invalid YAML frontmatter, such as a clipped article with an unterminated title. Valid book notes continue syncing. Preview and manual sync list skipped note paths so you can find the affected files.\n\nTo update a manual installation, replace `main.js`, `manifest.json`, and `styles.css` in your vault’s `.obsidian/plugins/hardcover-sync/` folder with the files below. Reload Hardcover Sync in Obsidian."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "Hardcover Sync 0.1.0",
+   "publishedAt": "2026-11-29T18:08:56Z",
+   "prerelease": false,
+   "notes": "First preview of Hardcover Sync for Obsidian. It brings your Hardcover reading records into book notes, including books you read in print.\n\n- Sync Want to Read, Currently Reading, and Read, including ratings, stars, progress, and the date added to your library.\n- Add cover images, authors, descriptions, genres, and other book metadata to YAML, the note body, or both. Use Markdown or Templater for new book notes.\n- Optionally import KOReader highlights from Nextcloud Notes and review a local queue for manual Goodreads updates.\n\n### Manual installation\n\n1. Use Obsidian 1.11.5 or later. Download `main.js`, `manifest.json`, and `styles.css` from the assets below.\n2. Copy all three files into `.obsidian/plugins/hardcover-sync/` in your vault.\n3. Enable **Hardcover Sync** under **Settings → Community plugins**.\n4. Select your own Hardcover API token in the plugin's secret picker, choose a books folder, and run **Hardcover Sync: Preview reading note changes**. When ready, run **Hardcover Sync: Sync reading records now**.\n\nThis preview uses a personal Hardcover API token. See the [setup and usage guide](https://github.com/jmiba/hardcover-sync/blob/0.1.0/README.md) for configuration and optional integrations."
+  }
+ ]
+}

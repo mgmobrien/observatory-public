@@ -1,0 +1,442 @@
+{
+ "repo": "hjinco/synch",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797942696000,
+ "releases": [
+  {
+   "tag": "0.8.7",
+   "name": "0.8.7",
+   "publishedAt": "2026-12-23T14:07:19Z",
+   "prerelease": false,
+   "notes": "# Synch 0.8.7\n\nReleased 2026-12-23.\n\n## Changed\n\n- [`460cf41`](https://github.com/hjinco/synch/commit/460cf41356b51a8f38e4e1d146d9f998ee6dcb5f) - Reduced the plugin download size by shrinking the sync engine.\n\n## Fixed\n\n- [`2b5dd43`](https://github.com/hjinco/synch/commit/2b5dd4362743c147489d70325dd1eaae543fea1c) - Files deleted before a sync upgrade now reappear when another device restores them. If a new file already uses the same name, Synch keeps both files.\n- [`0a28ae4`](https://github.com/hjinco/synch/commit/0a28ae4c881c7ae514b81853180ab8d0696cd6cb) - Fixed a sync stall when devices created or moved different files to the same path. Synch keeps both files and uses a conflict name when needed.\n- [`0a28ae4`](https://github.com/hjinco/synch/commit/0a28ae4c881c7ae514b81853180ab8d0696cd6cb) - Fixed a case where sync reported completion while a file was still waiting for its destination.\n- [`6fcda00`](https://github.com/hjinco/synch/commit/6fcda005af67bd8d43bc4c30d5778b726e7f4063) - Fixed sync stalls when files traded names offline or were edited after the swap. Each file keeps its history and latest contents.\n- [`7bec9b9`](https://github.com/hjinco/synch/commit/7bec9b92aa0739f32fa382f7006fe34a26eaff7c) - Real-time sync now retries files that changed while Synch was reading them, even if you don’t edit them again.\n- [`7bec9b9`](https://github.com/hjinco/synch/commit/7bec9b92aa0739f32fa382f7006fe34a26eaff7c) - Fixed a sync interruption when a file's modification time changed during verification but its contents stayed the same.\n- [`e051c18`](https://github.com/hjinco/synch/commit/e051c18997e42cad317d4bb9fe3284b40f893220) - Fixed a sync stall when connecting a vault that already contains files at the same paths as the remote vault. Identical files now keep their remote history. Different versions follow your conflict settings.\n- [`e00f469`](https://github.com/hjinco/synch/commit/e00f469b062173fea4767c38ed91eae839c9b4ce) - Fixed a sync failure when you excluded a folder containing a new note before its first upload. Other notes now sync while the draft stays local.\n- [`b22aed8`](https://github.com/hjinco/synch/commit/b22aed890c6d49267ea53ad45aa218d5a26e7be4) - Fixed a loss of note history when you deleted a note, moved another note to its path, and edited it before sync finished starting. The moved note now keeps its own history after a reload.\n- [`ed6c640`](https://github.com/hjinco/synch/commit/ed6c64052ad33b33d16ed778c3317c723ae14ba0) - A note now keeps its history if you rename it back and edit it before sync confirms the first rename. A note you create or move into its place keeps its own history.\n- [`ed6c640`](https://github.com/hjinco/synch/commit/ed6c64052ad33b33d16ed778c3317c723ae14ba0) - Fixed a case where undoing a rename while another device edited the note required a second sync.\n\n[Plugin source](https://github.com/hjinco/synch/tree/51be49e7ac34920f8396d57c7717b06c79075a08) · [Original commit](https://github.com/hjinco/synch/commit/d817917dbf458b13edad65c3a278744f08966eaa)"
+  },
+  {
+   "tag": "0.8.6",
+   "name": "0.8.6",
+   "publishedAt": "2026-12-22T12:31:36Z",
+   "prerelease": false,
+   "notes": "# Synch 0.8.6\n\nReleased 2026-12-22.\n\n## Changed\n\n- [`89ff533`](https://github.com/hjinco/synch/commit/89ff533369e5e528ca1fa2a3dd57c34571269a65) - The Obsidian plugin no longer lets you request or approve vault password recovery. Invited members can still request access and set their first password.\n- [`2f1dce2`](https://github.com/hjinco/synch/commit/2f1dce2bd2fa39d6fd3f4fb30d8e15f093885a1e) - The Connect Vault list uses shorter rows and shows a spinner in place of the arrow while opening a vault. The shared vault hint and Refresh button have been removed.\n- [`b8f29ff`](https://github.com/hjinco/synch/commit/b8f29ffc75facaf4858a14743200429f22a69ad9) - Vaults with many small files sync faster, both on the first sync and when you edit many notes at once. Sync groups local database updates, avoids repeated lookups during uploads and sends more notes in parallel on desktop. On computers with at least 8 GiB of RAM, it can use up to 1 GiB for transfers.\n- [`0e204aa`](https://github.com/hjinco/synch/commit/0e204aabefebc47d25c2e32831d01964c0ea7524) - Copying a folder of notes into an open vault now queues the new files faster, even when many changes are waiting to sync.\n- [`12b0440`](https://github.com/hjinco/synch/commit/12b0440e8a81d6bbf514353759c01decb6f6aa50) - Moving or deleting large folders on desktop now takes fewer round trips to the server.\n\n## Fixed\n\n- [`35fb687`](https://github.com/hjinco/synch/commit/35fb687d56807016488a5e52a3bce254a556da1c) - Synch now checks the contents again if only a file’s creation time changes during a read. The diagnostic log shows whether the contents matched. Other files keep syncing if the check fails.\n- [`b155060`](https://github.com/hjinco/synch/commit/b1550605f961064782e551ecebd1630846e8541c) - Fixed a sync stall when adding text to a note during an interrupted download, including when the new text was much larger than the original note. Sync can now verify shorter edits even when the interrupted version has left version history, provided a newer copy still contains it in full.\n- [`77f9973`](https://github.com/hjinco/synch/commit/77f9973d533d0cb38795168adb51c03f860967dc) - Fixed missed edits when a file was recreated during a rename or deletion, including large files. Reusing the original name now works even if you delete the moved file or edit it on two devices before sync finishes.\n- [`650442f`](https://github.com/hjinco/synch/commit/650442f8699cc00f558be63b9d9b00042e0036f8) - Fixed duplicate file errors when moving a file back and saving it before an upload or rename was confirmed. After a restart, sync protects the destination of a remote move and can resume if the file moves again and its original name is reused.\n- [`50898f1`](https://github.com/hjinco/synch/commit/50898f1df691c89032f9083064f2e768fed48432) - Fixed sync stalls when two devices moved the same file and one restored its original name or used that name for a new file. The interrupted move can finish even if the new file synced first.\n- [`e24695e`](https://github.com/hjinco/synch/commit/e24695e0ff35f08ac351cc6a24517bab2c23de11) - Fixed a sync stall when a moved note was edited during a merge. Adding text just before or after the merged content was saved now survives a restart.\n- [`ce6fead`](https://github.com/hjinco/synch/commit/ce6fead9dc3bf90d9ba12f667f61a47af4dc387a) - Fixed an issue where moving, deleting, or expanding a file during upload could leave other devices with an outdated copy.\n- [`7c6622f`](https://github.com/hjinco/synch/commit/7c6622f02502bbe3b877f71d4bfef0b79ab81a16) - Fixed a sync stall after an edit, deletion, or reversed rename interrupted an upload. Sync now picks up a save made while a rename was being cancelled and keeps the original file history.\n- [`f8e0920`](https://github.com/hjinco/synch/commit/f8e0920d37cb4cbc86f653660d54bd2053ac4a5e) - Fixed a loss of history when moving a file several times during upload, even after more than a day offline. History follows the last saved destination across restarts and large scans. Sync uses delayed rename notifications to distinguish identical copies and keeps a replacement’s history separate if you delete the moved file or reuse its old name. Abandoned uploads release their storage reservations on reconnect.\n- [`fa2feeb`](https://github.com/hjinco/synch/commit/fa2feeb5429bfac65a6556ab5a57c7f026ac8c08) - Fixed a loss of file history when moving a file to a name whose previous owner was still syncing a move or deletion. If another device edited the deleted file, sync keeps both files.\n- [`1a15ba5`](https://github.com/hjinco/synch/commit/1a15ba5ee08caa4f298d099dd632dc1ab5310c52) - Fixed a misleading integrity error when you saved a file again during upload without changing its size.\n- [`0b2c7a2`](https://github.com/hjinco/synch/commit/0b2c7a2d06e28a119e4c93e057ce8d82f6755233) - Fixed a stall when adding text just before or after sync created a conflict copy. Both the new text and the conflict copy are preserved even if the note was renamed or its previous name was reused.\n- [`1e15258`](https://github.com/hjinco/synch/commit/1e15258c216709061ec8ca49258f7edb96d9e5bf) - Fixed a stall when “Prefer remote” could resolve an interrupted conflict without creating an excluded copy.\n- [`843acd5`](https://github.com/hjinco/synch/commit/843acd58eef9c280914211c040833aab6a0edc6d) - Fixed an issue where an interrupted conflict recovery could restore an older copy of a note after you edited it.\n\n[Plugin source](https://github.com/hjinco/synch/tree/26fce6807c95b426bfef8e0251f6203639e10d46) · [Original commit](https://github.com/hjinco/synch/commit/401afec13828fd121c66377acb745e231354cd3e)"
+  },
+  {
+   "tag": "0.8.5",
+   "name": "0.8.5",
+   "publishedAt": "2026-12-21T12:34:22Z",
+   "prerelease": false,
+   "notes": "# Synch 0.8.5\n\nReleased 2026-12-21.\n\n## Changed\n\n- [`ad65bec`](https://github.com/hjinco/synch/commit/ad65bec29e14ac7b84f386c76c52cb0ca633059d) - Synch rechecks unchanged notes faster and reads the vault connection once when preparing a batch of new notes.\n- [`e211781`](https://github.com/hjinco/synch/commit/e2117817ac5759dde4b85e713465795b9bdad32a) - Synch transfers small attachments in parallel batches and adjusts the number of requests as network conditions change.\n- [`d58d82a`](https://github.com/hjinco/synch/commit/d58d82aabaa2070ca5c98266b1a002c19cb01945) - When syncing many notes, Synch checks paths and saves progress in fewer local database transactions.\n- [`defd533`](https://github.com/hjinco/synch/commit/defd53321b45667df1f3012c1dbfb61c05aee797) - Moving or deleting many files syncs faster because Synch sends independent changes together.\n- [`711406e`](https://github.com/hjinco/synch/commit/711406e32bd25fd088102c8341d8ae06530ff582) - First sync is faster for vaults with many small notes. On supported servers, Synch prepares the next notes while a batch uploads or downloads.\n- [`2160743`](https://github.com/hjinco/synch/commit/2160743f3214ef3b08cdfaa1d4df308adcdf0ac5) - Synch checks new files in batches and saves progress during large downloads, so an interrupted first sync can resume without rechecking the whole vault.\n- [`2160743`](https://github.com/hjinco/synch/commit/2160743f3214ef3b08cdfaa1d4df308adcdf0ac5) - Large attachments with consecutive identical blocks now need fewer downloads.\n- [`4beb0e8`](https://github.com/hjinco/synch/commit/4beb0e808ca866185c79991c618ddb582845b50f) - Synch reuses file hashes from the local scan to prepare new small files for upload faster.\n- [`dc18d69`](https://github.com/hjinco/synch/commit/dc18d69a42f399a12860f9e501ccd9c030ce82ea) - During a large sync, Synch gives recently saved notes priority as soon as it can safely upload them.\n\n## Fixed\n\n- [`570e1ad`](https://github.com/hjinco/synch/commit/570e1ad85124dc14746acde5eb31fbc216f88ede) - Large syncs on high-latency connections no longer slow down just because a new page of files enters the transfer queue.\n\n[Plugin source](https://github.com/hjinco/synch/tree/64ac0bfcc9239340245f1ba7b404dd57da4d9a2c) · [Original commit](https://github.com/hjinco/synch/commit/748eb7f82320a32c44eef4b4ef577e084d681215)"
+  },
+  {
+   "tag": "0.8.4",
+   "name": "0.8.4",
+   "publishedAt": "2026-12-21T02:57:47Z",
+   "prerelease": false,
+   "notes": "# Synch 0.8.4\n\nReleased 2026-12-21.\n\n## Changed\n\n- [`64e9707`](https://github.com/hjinco/synch/commit/64e97074f5a07eeb5bf7a1356c90568e9bd098ff) - Synch now adjusts how many files it reads, processes, and transfers at once based on device and network performance.\n- [`64e9707`](https://github.com/hjinco/synch/commit/64e97074f5a07eeb5bf7a1356c90568e9bd098ff) - Raised the mobile sync memory budget ceiling from 128 MiB to 256 MiB. Synch still uses at most 10% of reported RAM for this budget. If the device does not report its RAM, the budget defaults to 256 MiB.\n\n[Plugin source](https://github.com/hjinco/synch/tree/d9ed66cc297706193f252b037781fd8b99084899) · [Original commit](https://github.com/hjinco/synch/commit/3b8006935041d2506341c2371cddaa748dd62ae5)"
+  },
+  {
+   "tag": "0.8.3",
+   "name": "0.8.3",
+   "publishedAt": "2026-12-21T01:22:42Z",
+   "prerelease": false,
+   "notes": "# Synch 0.8.3\n\nReleased 2026-12-21.\n\n## Fixed\n\n- [`f1fa1d8`](https://github.com/hjinco/synch/commit/f1fa1d85faad285c01a53034211ffcc1c04eea93) - Mobile sync can now create files, update attachments, rename files and apply deletions on storage that overwrites existing files during a copy. On these devices Synch writes directly without a replacement backup. An interruption or concurrent edit can cause data loss.\n\n[Plugin source](https://github.com/hjinco/synch/tree/1e5c15cb143a80b7a1b53833c2f5ceebf6ff595a) · [Original commit](https://github.com/hjinco/synch/commit/d3b9fe2ad47061c85f3a15725b3bdee668b26efa)"
+  },
+  {
+   "tag": "0.8.2",
+   "name": "0.8.2",
+   "publishedAt": "2026-12-20T15:31:14Z",
+   "prerelease": false,
+   "notes": "# Synch 0.8.2\n\nReleased 2026-12-20.\n\n## Changed\n\n- [`b51235b`](https://github.com/hjinco/synch/commit/b51235b784dd27d2a1c343a140ea53c3383fc1c7) - Adjusted how Synch packages WebAssembly for Obsidian’s automated review.\n\n[Plugin source](https://github.com/hjinco/synch/tree/78fc6541494a54e006509dd652e28491d227d383) · [Original commit](https://github.com/hjinco/synch/commit/cc9d81f8933b872edad7cfe29ffc5d45453fb265)"
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2026-12-20T15:02:58Z",
+   "prerelease": false,
+   "notes": "# Synch 0.8.1\n\nReleased 2026-12-20.\n\n## Changed\n\n- [`b6bff14`](https://github.com/hjinco/synch/commit/b6bff140eb9affb3397644b925f4de4f8f18bce1) - Synch no longer limits individual file sizes by plan. It retries previously blocked files when sync starts. Your vault’s storage quota still applies.\n\n## Fixed\n\n- [`01e843a`](https://github.com/hjinco/synch/commit/01e843af13219a4cbab0fae5c787a580a2a4b615) - Older plugins that omit their version now pause sync on that device instead of repeatedly reconnecting. After updating the plugin, turn sync back on in Synch settings.\n\n[Plugin source](https://github.com/hjinco/synch/tree/ba8ba9473a28f7445db51fbcd4b2293432473dbb) · [Original commit](https://github.com/hjinco/synch/commit/bb7d28dec88bffc9041bb1a6c763e09caa539c64)"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-12-20T12:12:41Z",
+   "prerelease": false,
+   "notes": "# Synch 0.8.0\n\nReleased 2026-12-20.\n\n## Added\n\nThese features are available on Synch Cloud and on self-hosted servers running **2026.12.15 or later**. If you host your own server, check its version in Synch settings and follow the [server update guide](https://github.com/hjinco/synch/blob/main/docs/server-upgrade.md) if needed.\n\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch can sync selected Obsidian settings, themes and plugins. Re-enabling a category restores skipped updates even when no other files have changed.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Download-only sync now works for files uploaded before and after a server update. If an untracked local file is in the way, Synch keeps it and reports the download as incomplete.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch can download files larger than 8 MiB, including files uploaded before the server update.\n- [`8125efb`](https://github.com/hjinco/synch/commit/8125efbf2ffca72b00d367b501954ef090575678) - Synch checks the original attachment before replacing it with an updated copy from another device.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch verifies local files before applying remote renames and deletions, including for files larger than 8 MiB. Renaming a file no longer uploads unchanged contents.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - If you rename a file on one device and edit it on another, Synch keeps the edits under the new name. If another file already uses that name, Synch waits until the name is free.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - You can preview and restore earlier versions of a file, including versions saved before the server update. Synch asks for confirmation if restoring a version will delete the file. You can also preview deleted notes.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - You can restore up to 100 deleted files at once, including files saved before the server update. If a file cannot be restored, the dialog shows its name and the reason. Other selected files can still be restored.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch can merge edits to different lines of a Markdown note when the original version is still available.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch now uses your device’s conflict setting when it cannot merge edits. By default, it syncs a copy of your edits and shows it in the conflicts pane. With “Prefer remote”, it keeps your edits in the vault trash and applies the remote change.\n\n## Changed\n\n- [`3a81f83`](https://github.com/hjinco/synch/commit/3a81f83c7b7eb743f5c4f2dac0a2fae993da038b) - When you reopen a connected vault with sync enabled, Synch verifies your session and requests a sync token in one step while Obsidian loads the workspace. It loads vault management details when you open Synch settings.\n- [`9b5519c`](https://github.com/hjinco/synch/commit/9b5519c23da60476d03cde0889ed714de7358371) - Synch checks for changes faster when you reopen a large vault. It checks pending uploads in batches and can reuse local records for unchanged files even when other files are still syncing. This also reduces memory use during the scan.\n- [`18ed6cf`](https://github.com/hjinco/synch/commit/18ed6cfa912fcfb18e70f311f60182748e658c2b) - Removed the descriptions under Sync diagnostics and Plugin diagnostics in settings.\n- [`e2faece`](https://github.com/hjinco/synch/commit/e2faecefee0ac59696f399fc4b1f876284cf3a84) - After a restart, Synch uses the last confirmed server version to scan files and queue offline edits before reconnecting.\n- [`8125efb`](https://github.com/hjinco/synch/commit/8125efbf2ffca72b00d367b501954ef090575678) - If Synch settings show a server update notice, sync still works. Follow the guide in settings to update your self-hosted server by **January 15, 2027**. Plugin releases after that date pause sync until you update the server. Local edits are preserved.\n- [`cf6dc77`](https://github.com/hjinco/synch/commit/cf6dc77a27760074c216bbe3fca9cf748ec1be5e) - If the server requires a newer plugin, Synch pauses sync and directs you to Community plugins in Obsidian. Local edits stay on your device.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Once Synch connects to a server running 2026.12.15 or later, it pauses sync if that server falls below the minimum version, even after a restart.\n- [`12a7f5c`](https://github.com/hjinco/synch/commit/12a7f5c89226c207749c27fc4eb19a28170a3fa9) - Synch prepares new files in parallel during the initial scan and gives Obsidian more time to respond when scanning large vaults.\n- [`df4cef1`](https://github.com/hjinco/synch/commit/df4cef11a13d384f2e0f09110141358c9d0a4f40) - The conflicts pane checks large vaults for conflict copies faster.\n- [`bc85ba6`](https://github.com/hjinco/synch/commit/bc85ba6f5ed0f6f5b4cca977c8c34feb662417fe) - Synch redraws the sync indicator less often when many files are syncing.\n- [`99bc0c2`](https://github.com/hjinco/synch/commit/99bc0c231f4c53929509959309b0bf18f0f4b51c) - With several notes open, Synch makes fewer database reads to show other users’ cursors during sync.\n- [`f4833e9`](https://github.com/hjinco/synch/commit/f4833e90c1386d8fbd75f63d2089d1fe1eb73217) - Synch checks file types, excluded folders and other sync settings faster during large vault scans.\n- [`8fdd691`](https://github.com/hjinco/synch/commit/8fdd691318208610a3aa920115fb02f86bfdd0b7) - Synch loads its sync engine faster on devices with built-in Base64 decoding for byte arrays.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch can scan, upload and update files that exceed the usual sync memory budget. Large files may use extra memory and temporarily pause other transfers.\n\n### Synch Cloud and self-hosted servers running 2026.12.15 or later\n\n- [`af4987a`](https://github.com/hjinco/synch/commit/af4987a1a60f4595fc3eeaddec2156e94353d542) - Synch can upload and download independent notes in parallel to speed up the first sync on a device.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - The diagnostic log now distinguishes unsupported file writes from a lack of memory for a download.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - After a server update, Synch resumes unsent edits, renames and deletions. It also retries files blocked by the old file size limit.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - If Obsidian closes while preparing an upload, Synch checks for your latest save when it restarts. It resumes interrupted transfers without resending blocks the server confirmed it received.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch can now reuse unchanged blocks when a large attachment is replaced with a smaller file, even if the previous version had more than 4,096 blocks.\n\n## Fixed\n\n- [`3a81f83`](https://github.com/hjinco/synch/commit/3a81f83c7b7eb743f5c4f2dac0a2fae993da038b) - Synch keeps the vault connected if a proxy returns a generic 403 or 404 error when requesting a sync token.\n- [`cf6dc77`](https://github.com/hjinco/synch/commit/cf6dc77a27760074c216bbe3fca9cf748ec1be5e) - If a server issue pauses sync, disconnecting the vault now lets you create or connect a vault again in settings.\n- [`dfbd1d1`](https://github.com/hjinco/synch/commit/dfbd1d12211db9960557287b8aabb14a073e4ade) - Stopping sync now takes effect immediately, even if Obsidian cannot save the setting. You can retry saving the pause without restarting sync. Other settings can also be saved again after a failed write.\n- [`5952ea9`](https://github.com/hjinco/synch/commit/5952ea9420c62549115d856be6fc1edf62becd78) - Synch discards delayed updates to your cursor when the active note’s sync ID changes.\n- [`33d0a7c`](https://github.com/hjinco/synch/commit/33d0a7c4a9a0e7b3f88502ce356907db7cc1b002) - On older self-hosted servers, Synch now rechecks file size and modification time before and after reading a file for upload. If either changes or you save the file again during upload, Synch skips the outdated copy and continues syncing other files.\n- [`216f4eb`](https://github.com/hjinco/synch/commit/216f4ebe23f3f75eb7800795a1f330bee0b759de) - Synch retries a scan if a listed settings file or hidden file disappears during the scan, preventing accidental deletions.\n- [`4af23a6`](https://github.com/hjinco/synch/commit/4af23a6657f125c0ca7d0a62036300f5b6f5114d) - Fixed duplicate error notifications when Synch failed to connect to the server.\n- [`4af23a6`](https://github.com/hjinco/synch/commit/4af23a6657f125c0ca7d0a62036300f5b6f5114d) - Queued uploads no longer try to refresh sign-in credentials after the sync connection closes.\n- [`4af23a6`](https://github.com/hjinco/synch/commit/4af23a6657f125c0ca7d0a62036300f5b6f5114d) - If the server disconnects while Synch checks for changes after restoring a file version, Synch now shows the reason the server provided.\n\n### Synch Cloud and self-hosted servers running 2026.12.15 or later\n\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch can finish interrupted downloads, renames and conflict copies even when the file has changed again on another device. If the local file contains a partial copy or a later edit, Synch leaves it untouched.\n- [`945623d`](https://github.com/hjinco/synch/commit/945623da97949271a0cd839b96a2f816d9ccfcf2) - After you upgrade from 0.7.0, Synch can recover offline edits even if another device changed the same note. It checks whether the server already received your changes. If it cannot confirm what happened, it keeps your edits on the device and continues syncing other files.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch now checks for your latest save when another device updates the same file during an upload. It also checks whether an interrupted upload succeeded before sending the file again.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch picks up changes made while a folder or file type was excluded as soon as you include it again, even after a restart.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch preserves local edits and pending uploads when a file needs an unavailable key. Other files can still sync, and you can still browse deleted files that your device can decrypt.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch continues downloading other files while waiting for a file to move. It retries the pending file on the next sync.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch now applies deletions made by earlier versions of the plugin or CLI. It checks that the local file still matches the synced copy before moving it to the vault trash.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch picks up edits saved just before a remote replacement, rename or deletion, even when Obsidian reports the save late. It keeps the original in the vault trash during remote renames and deletions and leaves incomplete copies pending.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch discards an unfinished download if its read lease expires during verification and starts fresh on the next sync.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch can save pending edits to previously synced files while offline without requesting a new sign-in token.\n- [`025e030`](https://github.com/hjinco/synch/commit/025e030938617e22035e8a2beb7b3e0e42c590d9) - Synch can now apply remote Markdown updates when the local note still matches the last synced version. If the storage adapter lacks a required operation, Synch leaves that file pending and continues syncing other files.\n\n[Plugin source](https://github.com/hjinco/synch/tree/9e9e65128f3b1c36abc6e2ae87b4aba5e510cf57) · [Original commit](https://github.com/hjinco/synch/commit/cca4707b20554a0b6299f3cfb7b99755e236339a)"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-12-13T04:07:47Z",
+   "prerelease": false,
+   "notes": "# Synch 0.7.0\n\nReleased 2026-12-13.\n\n## Changed\n\n- [`b901110`](https://github.com/hjinco/synch/commit/b90111053e25bc1f7421d2f4fe70a0fcf9b1ea37) - On desktop, Synch now reads large attachments through Obsidian. This can use more memory because Obsidian reads the whole file at once.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - Synch now uses the same Unicode rules on every device when checking whether two file or folder names refer to the same path.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - When you close the plugin, Synch cancels queued file transfers immediately and waits for transfers already in progress.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - Synch rejects paths with malformed Unicode so they cannot be mistaken for a different file.\n- [`56fab64`](https://github.com/hjinco/synch/commit/56fab64ba812471aab185bf2dcf7504cd1d1151f) - You can now connect a personal vault that already contains files without an extra confirmation.\n- [`7619b20`](https://github.com/hjinco/synch/commit/7619b20ef988f04a12254a85e970ee9bdb191b25) - Sync uses less memory when a note has too many lines to merge automatically.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - Synch uses less memory when it first loads the sync engine.\n\n## Fixed\n\n- [`b901110`](https://github.com/hjinco/synch/commit/b90111053e25bc1f7421d2f4fe70a0fcf9b1ea37) - Synch checks for local file changes while hashing a download’s destination before overwriting it.\n- [`b901110`](https://github.com/hjinco/synch/commit/b90111053e25bc1f7421d2f4fe70a0fcf9b1ea37) - If a queued file grows, Synch checks its memory budget again before reading it.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - Stopping sync during a periodic scan now prevents that scan from starting another transfer.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - Switching vaults clears the previous vault’s active transfers from progress tracking and discards late lookups for file paths, file IDs, the vault ID and pending changes.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - If you switch vaults or change file selection while Synch reads a local edit, Synch skips the outdated result. The next scan picks up changes still on disk.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - If you switch vaults while an upload is waiting for confirmation, Synch ignores the late reply and keeps the edit pending for the next sync.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - The blocked files list now refreshes even if another upload fails. Files that fit a new size limit can resume syncing even if the notification fails.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - Sync can now finish when you move a file into the path of another file whose deletion is still waiting to sync.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - Restarting sync while Synch handles an earlier connection error no longer lets that error pause the new session or schedule a retry.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - When uploads are waiting for memory, Synch saves completed uploads without waiting for the batch timer.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - Switching vaults discards late history results and prevents a restore response from starting a sync in the new vault.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - Synch cancels a queued version restore if you switch vaults, close the plugin, or change file selection without a new scan.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - If recording a failed transfer also fails, Synch keeps the original transfer error so it can retry or report the correct problem.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - If another file takes the name of a conflict copy during sync, Synch keeps that file and tries a new name.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - If Synch cannot confirm which files should stay deferred, it keeps the affected uploads pending.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - Sync no longer stops when multiple skipped remote files share the same path, such as a settings file with sync turned off.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - If you switch vaults or change file selection during a download or recovery, Synch stops before marking the old sync complete. The next sync can resume unfinished writes.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - When you switch vaults, pending file events from the previous vault can no longer queue changes in the new one.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - If you disconnect and reconnect a vault during a file transfer, Synch checks that the transfer still belongs to the current vault before retrying a request, committing an upload or applying a download.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - If two connections try to link the same local vault to different remote vaults at once, Synch keeps the first link.\n- [`eadf0a8`](https://github.com/hjinco/synch/commit/eadf0a8d27feb0b7674e26d75ac960ff34325a8d) - Synch now queues sync requests that arrive during reconnection so two updates cannot apply to the same vault at once.\n- [`eadf0a8`](https://github.com/hjinco/synch/commit/eadf0a8d27feb0b7674e26d75ac960ff34325a8d) - Synch now detects connections that close during setup and keeps storage limit changes that arrive immediately after connecting.\n- [`eadf0a8`](https://github.com/hjinco/synch/commit/eadf0a8d27feb0b7674e26d75ac960ff34325a8d) - A pending connection check no longer hides the server’s reason for ending a sync session.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - Delayed progress updates can no longer replace newer counts or show counts from a disconnected vault.\n- [`eadf0a8`](https://github.com/hjinco/synch/commit/eadf0a8d27feb0b7674e26d75ac960ff34325a8d) - Synch now recalculates sync progress if saved counts are invalid, such as when the completed count exceeds the total.\n- [`eadf0a8`](https://github.com/hjinco/synch/commit/eadf0a8d27feb0b7674e26d75ac960ff34325a8d) - If Synch cannot save a local edit or deletion, it keeps the previous file record and pending edit together.\n- [`eadf0a8`](https://github.com/hjinco/synch/commit/eadf0a8d27feb0b7674e26d75ac960ff34325a8d) - Version history now reports incomplete or mismatched restore and permanent deletion results as errors. If Synch cannot confirm a restore, it checks for files the server already restored.\n- [`eadf0a8`](https://github.com/hjinco/synch/commit/eadf0a8d27feb0b7674e26d75ac960ff34325a8d) - Previewing a deleted note stops with an error if the server repeats a page of versions.\n- [`eadf0a8`](https://github.com/hjinco/synch/commit/eadf0a8d27feb0b7674e26d75ac960ff34325a8d) - When cursor sharing ends, Synch now unsubscribes from earlier notes even if the last update to the open notes failed.\n- [`eadf0a8`](https://github.com/hjinco/synch/commit/eadf0a8d27feb0b7674e26d75ac960ff34325a8d) - Restarting sync after a connection error no longer waits for the previous session’s retry timer.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - When restoring vault settings, Synch saves the file record and the encrypted copy used for future merges together.\n- [`eadf0a8`](https://github.com/hjinco/synch/commit/eadf0a8d27feb0b7674e26d75ac960ff34325a8d) - Reapplying vault settings now skips reserved folders inside themes and snippets so other settings can still sync.\n- [#81](https://github.com/hjinco/synch/pull/81) [`408c040`](https://github.com/hjinco/synch/commit/408c040e5be5d318ede245d3b20607dc75d95111) - Closing the plugin now cancels pending server connections, even when the server stops responding.\n- [`eadf0a8`](https://github.com/hjinco/synch/commit/eadf0a8d27feb0b7674e26d75ac960ff34325a8d) - Sync keeps local changes queued if the server sends an invalid revision, repeats an upload confirmation, or confirms the wrong file.\n- [`eadf0a8`](https://github.com/hjinco/synch/commit/eadf0a8d27feb0b7674e26d75ac960ff34325a8d) - Sync gives local and remote conflict copies distinct names when both need to be saved at the same time.\n- [`eadf0a8`](https://github.com/hjinco/synch/commit/eadf0a8d27feb0b7674e26d75ac960ff34325a8d) - If Sync cannot apply downloaded changes, it restores pending edits even when it encounters an error reporting the failure.\n- [`74482fe`](https://github.com/hjinco/synch/commit/74482feb72f3589330b10f05e8ce4fdfca9727de) - Sync stops if the server returns two versions of the same file in one snapshot, preventing writes to the wrong path.\n\n[Plugin source](https://github.com/hjinco/synch/tree/f7152c334147cf6b1981e77a071a46b95df0d97f) · [Original commit](https://github.com/hjinco/synch/commit/6cc4947d2ed6b20b5ef949e9b61c19e41f32c416)"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-12-04T12:46:15Z",
+   "prerelease": false,
+   "notes": "# Synch 0.6.0\n\nReleased 2026-12-04.\n\n## Changed\n\n- [`2b47417`](https://github.com/hjinco/synch/commit/2b47417573b21055106e12a25103bf83dea02ce7) - Each new plugin release links to a dedicated source snapshot so you can rebuild the plugin and trace it to the original Synch commit.\n\n[Plugin source](https://github.com/hjinco/synch/tree/f594bba37317d4c0bbeee2401ba92bc50b43bfc1) · [Original commit](https://github.com/hjinco/synch/commit/b46e7d626d49331b54a41d45bc095e256058756f)"
+  },
+  {
+   "tag": "0.5.12",
+   "name": "0.5.12",
+   "publishedAt": "2026-12-04T09:38:37Z",
+   "prerelease": false,
+   "notes": "# Synch 0.5.12\n\nReleased 2026-12-04.\n\n## Changed\n\n- [`b1ceac1`](https://github.com/hjinco/synch/commit/b1ceac1c79254eb79617ba0b206db1e84c5b3ae6) - Idle connections can now stay open without waking the Cloudflare server for each connection check. Update both the plugin and server to use this optimization.\n- [`0f0e737`](https://github.com/hjinco/synch/commit/0f0e73754f7549a6a5c9013e6251d673baecdd0e) - Sync diagnostics show whether a scan or an Obsidian event queued a deletion.\n\n## Fixed\n\n- [`0f0e737`](https://github.com/hjinco/synch/commit/0f0e73754f7549a6a5c9013e6251d673baecdd0e) - Synchrun checks storage before treating a file missing from Obsidian’s file list as deleted.\n- [`0f0e737`](https://github.com/hjinco/synch/commit/0f0e73754f7549a6a5c9013e6251d673baecdd0e) - Renaming a file by changing only its capitalization preserves its sync history, even if you also edit the file.\n- [`6b0d433`](https://github.com/hjinco/synch/commit/6b0d433b67783842219a5928e6a3926ab66022c1) - If you restore a file before its deletion uploads, Synchrun checks the file again and syncs the restored copy.\n- [`49a7fb6`](https://github.com/hjinco/synch/commit/49a7fb6c2ee3b7b5866a815cb9a7161eb6be2713) - Folder exclusions now apply to uploads and downloads when different capitalization refers to the same folder. Sync resumes pending changes when you include the folder again.\n- [`3d098b7`](https://github.com/hjinco/synch/commit/3d098b7653b93f0c154d0c9eb2eda94449052f04) - Turning off sync for a vault setting cancels any pending deletion. When you turn sync back on, Synchrun restores the missing setting and retries after reconnecting. It keeps any copy you recreated locally.\n- [`a147e0d`](https://github.com/hjinco/synch/commit/a147e0da583387f3577795cae31fdea748d65bf0) - Moving or renaming a file no longer uploads its contents again when they are unchanged, even if you move it during an upload."
+  },
+  {
+   "tag": "0.5.11",
+   "name": "0.5.11",
+   "publishedAt": "2026-12-04T05:58:53Z",
+   "prerelease": false,
+   "notes": "# Synch 0.5.11\n\nReleased 2026-12-04.\n\n## Changed\n\n- [#80](https://github.com/hjinco/synch/pull/80) [`2e68a19`](https://github.com/hjinco/synch/commit/2e68a1995768beb80a75edb1ce9bb2896ce987c3) - Reduce memory use when syncing large attachments. Desktop now reads large files in smaller pieces during scans and uploads, and tracks edits made during consecutive renames. Sync checks the modification time before skipping an oversized upload. Downloads now keep recovery data in binary form. Finish any interrupted downloads before downgrading the plugin.\n- [`e617e76`](https://github.com/hjinco/synch/commit/e617e762450d20a139f61b29d22b18e52144f269) - New shared vault key requests use hybrid post-quantum encryption. Update the server and both participants’ plugins before requesting or approving access. Restart any unfinished requests. Existing vaults and passwords keep working.\n\n## Fixed\n\n- [`ebd8138`](https://github.com/hjinco/synch/commit/ebd813874ca025bc9d6ee19e3ce7171bc98b681b) - Keep the sync status from showing “up to date” while a manual sync is starting or a local upload is waiting to run."
+  },
+  {
+   "tag": "0.5.10",
+   "name": "0.5.10",
+   "publishedAt": "2026-12-03T00:15:11Z",
+   "prerelease": false,
+   "notes": "# Synch 0.5.10\n\nReleased 2026-12-03.\n\n## Fixed\n\n- [`51315c5`](https://github.com/hjinco/synch/commit/51315c50343ba60910c00fe26d637f6f47ec32ec) - Create collaborators' cursor markers in the correct editor window when using Obsidian popouts."
+  },
+  {
+   "tag": "0.5.9",
+   "name": "0.5.9",
+   "publishedAt": "2026-12-02T10:11:00Z",
+   "prerelease": false,
+   "notes": "# Synch 0.5.9\n\nReleased 2026-12-02.\n\n## Added\n\n- [`16605b6`](https://github.com/hjinco/synch/commit/16605b6e7ed3e9f09b6dcabae43f67b4cb62e989) - When sync is enabled for a connected vault, a notice with a spinner appears as Obsidian opens and disappears as soon as the first sync finishes.\n\n## Changed\n\n- [`edec0a3`](https://github.com/hjinco/synch/commit/edec0a3bcfe91543a902a915f20be379cc6f237e) - Plugin sign-in, session checks, and sign-out use the new authentication routes and still work with older self-hosted servers.\n\n- [#78](https://github.com/hjinco/synch/pull/78) [`9ec8320`](https://github.com/hjinco/synch/commit/9ec8320667b815f15b350ac8ab161118d87bd267) - Synch loads faster when opening Obsidian on a slow connection. Server and sign-in checks run in the background before sync starts.\n\n## Fixed\n\n- [#78](https://github.com/hjinco/synch/pull/78) [`9ec8320`](https://github.com/hjinco/synch/commit/9ec8320667b815f15b350ac8ab161118d87bd267) - Files renamed and edited during startup keep their version history across sign-in, plugin reloads, and temporary read errors, even if another file briefly uses the old name.\n- [#78](https://github.com/hjinco/synch/pull/78) [`9ec8320`](https://github.com/hjinco/synch/commit/9ec8320667b815f15b350ac8ab161118d87bd267) - Switching vaults during startup no longer lets a delayed response interrupt the new connection.\n- [#78](https://github.com/hjinco/synch/pull/78) [`9ec8320`](https://github.com/hjinco/synch/commit/9ec8320667b815f15b350ac8ab161118d87bd267) - Manual sync can share the startup scan while still picking up recent changes in included hidden folders and vault settings.\n- [#78](https://github.com/hjinco/synch/pull/78) [`9ec8320`](https://github.com/hjinco/synch/commit/9ec8320667b815f15b350ac8ab161118d87bd267) - Restored version history keeps its place when sync starts. On a paused device, you can refresh history and switch back to Obsidian without interrupting the request.\n- [#78](https://github.com/hjinco/synch/pull/78) [`9ec8320`](https://github.com/hjinco/synch/commit/9ec8320667b815f15b350ac8ab161118d87bd267) - Diagnostic logs retain the previous session after a quick plugin reload and can be cleared when device storage is unavailable.\n- [`9746b4a`](https://github.com/hjinco/synch/commit/9746b4a8b004012de29886632776a5b65516e220) - Version history shows the no-changes message when both files are empty.\n- [`4783eab`](https://github.com/hjinco/synch/commit/4783eab376c2f9861d7f5d3677c027218293df97) - Vault connection and sharing buttons show a single Obsidian loading spinner while a request is in progress."
+  },
+  {
+   "tag": "0.5.8",
+   "name": "0.5.8",
+   "publishedAt": "2026-11-28T07:07:05Z",
+   "prerelease": false,
+   "notes": "# Synch 0.5.8\n\nReleased 2026-11-28.\n\n## Added\n\n- [#75](https://github.com/hjinco/synch/pull/75) [`19288de`](https://github.com/hjinco/synch/commit/19288de12c6ad2bf7dd897276cb999aeceb52260) - Sync diagnostics keep the latest 1,000 events on this device across restarts, including file transfer stages and sizes.\n\n## Changed\n\n- [`09e734a`](https://github.com/hjinco/synch/commit/09e734ab93ec34cbab445467c3b6ec0a0f96499a) - The Upgrade button opens a page for choosing a paid plan for the selected organization.\n- [`b9bdd1e`](https://github.com/hjinco/synch/commit/b9bdd1e100e6734a166119e577f20d512e69b76f) - Sync reads each downloaded attachment buffer once and releases its reference to encrypted attachments earlier.\n\n## Fixed\n\n- [#76](https://github.com/hjinco/synch/pull/76) [`b6be401`](https://github.com/hjinco/synch/commit/b6be401f987acb558df63ae3e20055b2c5c0c089) - Excluding a file type or folder on this device now skips uploads and downloads, keeps existing copies in place, and resumes sync under your conflict policy when you include it again.\n- [#77](https://github.com/hjinco/synch/pull/77) [`9140f73`](https://github.com/hjinco/synch/commit/9140f73aa36ef1914a3b401ab027f73516ae1188) - Sync preserves edits made while a Markdown merge is being saved. When a download or merge is interrupted, sync checks for a partial write before scanning for new edits or deletions.\n- [#77](https://github.com/hjinco/synch/pull/77) [`9140f73`](https://github.com/hjinco/synch/commit/9140f73aa36ef1914a3b401ab027f73516ae1188) - When Obsidian cannot distinguish two files by their decoded text, sync keeps the latest bytes at the original path and saves the merged note as a conflict copy.\n- [#77](https://github.com/hjinco/synch/pull/77) [`9140f73`](https://github.com/hjinco/synch/commit/9140f73aa36ef1914a3b401ab027f73516ae1188) - When two remote files move to the same settings path, sync now honors the conflict-copy policy for local edits to the original note.\n- [#77](https://github.com/hjinco/synch/pull/77) [`9140f73`](https://github.com/hjinco/synch/commit/9140f73aa36ef1914a3b401ab027f73516ae1188) - Sync can apply a batch of remote changes even when many local edits are still waiting for Obsidian to report them.\n- [#77](https://github.com/hjinco/synch/pull/77) [`9140f73`](https://github.com/hjinco/synch/commit/9140f73aa36ef1914a3b401ab027f73516ae1188) - Downloaded and merged Markdown preserves UTF-8 byte order marks and Unicode line separators.\n- [#77](https://github.com/hjinco/synch/pull/77) [`9140f73`](https://github.com/hjinco/synch/commit/9140f73aa36ef1914a3b401ab027f73516ae1188) - Renaming a note on another device preserves the file when only the capitalization changes. Retrying an interrupted rename also avoids creating a duplicate conflict copy.\n- [#77](https://github.com/hjinco/synch/pull/77) [`9140f73`](https://github.com/hjinco/synch/commit/9140f73aa36ef1914a3b401ab027f73516ae1188) - Sync keeps a renamed note’s version history when recovering an interrupted merge.\n- [`b5e9849`](https://github.com/hjinco/synch/commit/b5e98496c9357f7a5cf4a47616167e73e562c0d3) - Sync preserves pending edits and tracks both file versions when local and remote changes to the same file overlap."
+  },
+  {
+   "tag": "0.5.7",
+   "name": "0.5.7",
+   "publishedAt": "2026-11-17T11:31:49Z",
+   "prerelease": false,
+   "notes": "# Synch 0.5.7\n\nReleased 2026-11-17.\n\n## Fixed\n\n- [`8d39a5c`](https://github.com/hjinco/synch/commit/8d39a5c5df60698fcf51caed0b17af0228283bdb) - Removed periodic presence messages while idle and redundant messages during sync progress, while preserving presence after reconnecting.\n- [`983a35f`](https://github.com/hjinco/synch/commit/983a35f11935c7fc7cacf6c982a5cbe26e4cb786) - Fixed sync pause and reconnection issues that could restart stopped sync, leave uploads waiting, or report completion too early."
+  },
+  {
+   "tag": "0.5.6",
+   "name": "0.5.6",
+   "publishedAt": "2026-11-05T01:25:50Z",
+   "prerelease": false,
+   "notes": "# Synch 0.5.6\n\nReleased 2026-11-05.\n\n## Added\n\n- [#52](https://github.com/hjinco/synch/pull/52) [`9ac8467`](https://github.com/hjinco/synch/commit/9ac84677694d4af20b3119469c209ed96db65837) Thanks [@algiadev8](https://github.com/algiadev8)! - A conflict view (command: \"Open conflict view\") listing the conflict copies sync left in your vault. Each entry shows the file it belongs to, when the copy was made, and the size of both versions; select the name to open the file.\n- [#55](https://github.com/hjinco/synch/pull/55) [`10fd92b`](https://github.com/hjinco/synch/commit/10fd92b8dc17a6501de3b7bd73c1509dce2ce2d7) - Resolve a conflict from a comparison of the two versions (a line-by-line diff for text, side by side for images) by keeping the original or keeping the copy. When the copy only adds lines to the original, it can be merged after reviewing the comparison. If either file has changed since the comparison was opened, resolution stops so you can review the updated versions. Resolved copies are removed according to your trash settings.\n\n## Changed\n\n- [#55](https://github.com/hjinco/synch/pull/55) [`10fd92b`](https://github.com/hjinco/synch/commit/10fd92b8dc17a6501de3b7bd73c1509dce2ce2d7) - Conflict contents and automatic merge availability are loaded when opening a comparison. The conflict list refreshes only for relevant file changes and batches bursts of changes.\n\n## Fixed\n\n- [#55](https://github.com/hjinco/synch/pull/55) [`10fd92b`](https://github.com/hjinco/synch/commit/10fd92b8dc17a6501de3b7bd73c1509dce2ce2d7) - Fix automatic conflict merging through the comparison dialog and protect both keep-side actions against files changed since review, including binary files and newly recreated originals.\n\n- [#54](https://github.com/hjinco/synch/pull/54) [`446188f`](https://github.com/hjinco/synch/commit/446188f24bb212806b33c43fc8c55e4fae6960ff) Thanks [@bgschiller](https://github.com/bgschiller)! - Prevent other editors’ cursor names from becoming document text when backspacing on mobile."
+  },
+  {
+   "tag": "0.5.5",
+   "name": "0.5.5",
+   "publishedAt": "2026-10-06T09:52:20Z",
+   "prerelease": false,
+   "notes": "# Synch 0.5.5\n\nReleased 2026-10-06.\n\n## Fixed\n\n- [`6f4a03f`](https://github.com/hjinco/synch/commit/6f4a03f87c1797b604ac1e1075bcb7e699eb4bf4) - Prevent stale revision retries caused by local edits overlapping sync updates, and preserve edits made while remote files are downloading.\n- [`6f4a03f`](https://github.com/hjinco/synch/commit/6f4a03f87c1797b604ac1e1075bcb7e699eb4bf4) - Keep sync progressing when ignored settings share a path or a deleted file's old path is now a folder."
+  },
+  {
+   "tag": "0.5.4",
+   "name": "0.5.4",
+   "publishedAt": "2026-10-05T08:29:50Z",
+   "prerelease": false,
+   "notes": "# Synch 0.5.4\n\nReleased 2026-10-05.\n\n## Fixed\n\n- [`8548081`](https://github.com/hjinco/synch/commit/8548081f934704a6f283f92d3112c2d61a85f179) - Manually starting sync now clears an operator pause on the remote vault before reconnecting. Pauses requiring data repair remain in place."
+  },
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2026-10-05T07:42:11Z",
+   "prerelease": false,
+   "notes": "# Synch 0.5.3\n\nReleased 2026-10-05.\n\n## Fixed\n\n- [`e315dee`](https://github.com/hjinco/synch/commit/e315dee3c4fbe72374f7ab1cecd2af29a0c19b02) - Quietly turn off automatic sync when the server pauses a vault, preserving the vault connection and local changes until sync is manually enabled again."
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-10-05T06:44:03Z",
+   "prerelease": false,
+   "notes": "# Synch 0.5.2\n\nReleased 2026-10-05.\n\n## Changed\n\n- [`b0e874d`](https://github.com/hjinco/synch/commit/b0e874dfd36302a7ce1d269e40f2298dde414e5e) - Show subscription settings only to organization owners and vault management only to organization owners and admins, while preserving vault management on older self-hosted servers.\n\n## Fixed\n\n- [`9f6f324`](https://github.com/hjinco/synch/commit/9f6f3244069142d7faead6acb83011cf6303f2e7) - Recover files stuck on an outdated sync revision without overwriting newer vault settings, and back off when a conflict cannot be resolved, preserving pending changes instead of repeatedly sending the same requests.\n- [`cc240ce`](https://github.com/hjinco/synch/commit/cc240ce083cdbf0eee470e036558a135b62f7933) - Show loading spinners on vault sharing and connection buttons while requests are processing.\n- [`cc240ce`](https://github.com/hjinco/synch/commit/cc240ce083cdbf0eee470e036558a135b62f7933) - Confirm successful vault access approvals with a notification naming the recipient and vault.\n- [`e781eb5`](https://github.com/hjinco/synch/commit/e781eb5d0e93a29b9dc0671af54e74c493acff85) - Prevent outdated subscription status from reappearing after signing out or resetting the status."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-09-28T06:01:55Z",
+   "prerelease": false,
+   "notes": "# Synch 0.5.1\n\nReleased 2026-09-28.\n\n## Added\n\n- [`95f53dd`](https://github.com/hjinco/synch/commit/95f53dd8a36bc84bc62c554fb545b48d3472344d) - Added a conflict policy setting: keep a conflict copy (default), or prefer the remote version without saving a copy of conflicting local changes. Automatic Markdown merging is still attempted first.\n\n## Changed\n\n- [`13ba040`](https://github.com/hjinco/synch/commit/13ba0401aeda407e3bad90924f9688a3159a9988) - Hide the organization name for vaults in your own organization when connecting to a vault.\n\n- [`7f5d650`](https://github.com/hjinco/synch/commit/7f5d650d4f325ad988339bdd748b99254d5efbbc) - Organization members can connect to vaults without separate assignments. Encryption key approval is still required; existing passwords and connections are preserved.\n\n- [`be118b7`](https://github.com/hjinco/synch/commit/be118b73c68031ea11f4417cc45d9f6cc73a9ed3) - Moved Disconnect to the Sync row, before Start/Stop sync, and removed the separate vault connection row. Sign out appears after disconnecting the vault.\n\n- [`0366bfc`](https://github.com/hjinco/synch/commit/0366bfcb6d76209ff7f79eda9ab2a3cd89f8dec6) - Redesigned vault sharing with connection status and clear empty states, focused on approving member access requests. Personal access and password setup remain in Connect vault.\n\n- [`79e3a33`](https://github.com/hjinco/synch/commit/79e3a3316efd42dfe30879f297170750a2b8de87) - Show vault sharing controls in settings only for active Plus subscriptions or self-hosted servers.\n- [`79e3a33`](https://github.com/hjinco/synch/commit/79e3a3316efd42dfe30879f297170750a2b8de87) - Removed the vault password change option from the plugin.\n- [`7f5d650`](https://github.com/hjinco/synch/commit/7f5d650d4f325ad988339bdd748b99254d5efbbc) - Removed redundant permission explanations from invitation and sharing screens.\n\n## Fixed\n\n- [`f39e329`](https://github.com/hjinco/synch/commit/f39e3295dd433bedfa90174dada09510198766ae) - Fixed vault approval requests failing with an invalid secret ID error in Obsidian."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-09-28T02:30:22Z",
+   "prerelease": false,
+   "notes": "# Synch 0.5.0\n\nReleased 2026-09-28.\n\n## Added\n\n- [#46](https://github.com/hjinco/synch/pull/46) [`4e439bd`](https://github.com/hjinco/synch/commit/4e439bdac88f02fc29bade3c049aa987a39bdb4f) - Share encrypted vaults on Sync Plus (up to three members) or self-hosted servers, with personal passwords and administrator-approved key setup and recovery.\n\n## Changed\n\n- [#46](https://github.com/hjinco/synch/pull/46) [`4e439bd`](https://github.com/hjinco/synch/commit/4e439bdac88f02fc29bade3c049aa987a39bdb4f) - Simplified vault setup with a personal/shared vault picker. Invited vaults require an empty local vault; personal vaults allow existing files after confirmation."
+  },
+  {
+   "tag": "0.4.8",
+   "name": "0.4.8",
+   "publishedAt": "2026-09-18T02:15:11Z",
+   "prerelease": false,
+   "notes": "# Synch 0.4.8\n\nReleased 2026-09-18.\n\n## Changed\n\n- [`3843be3`](https://github.com/hjinco/synch/commit/3843be364dba3e34477cf4e9d568370dd5e90a01) - Scale file-buffer budgets to device RAM: 20% on desktop and 10% on mobile when available. Uploads retain their memory reservation until the server confirms the changes, and files larger than the budget are processed individually.\n\n- [#42](https://github.com/hjinco/synch/pull/42) [`a2de39d`](https://github.com/hjinco/synch/commit/a2de39d5edd397f12688ab8ee277bbbbf3aff27f) - Apply downloaded files in related groups and release their buffers promptly. Servers that report file sizes use memory-aware download admission; older servers retain parallel downloads. Oversized groups run on their own.\n\n## Fixed\n\n- [#45](https://github.com/hjinco/synch/pull/45) [`ea9eba4`](https://github.com/hjinco/synch/commit/ea9eba4f7c3eac0e7f8b9e6620a4f7bbc57b3c09) Thanks [@algiadev8](https://github.com/algiadev8)! - Prevent files with incompatible paths from being uploaded, and identify blocked local files in the file explorer and blocked local or remote files in sync settings so they can be renamed safely. Preserve existing local files when a blocked remote rename would otherwise let another file overwrite them."
+  },
+  {
+   "tag": "0.4.7",
+   "name": "0.4.7",
+   "publishedAt": "2026-09-07T04:50:59Z",
+   "prerelease": false,
+   "notes": "# Synch 0.4.7\n\nReleased 2026-09-07.\n\n## Changed\n\n- [#41](https://github.com/hjinco/synch/pull/41) [`349e0e0`](https://github.com/hjinco/synch/commit/349e0e026fc192848d854b64a389d46904115cd2) - Automatically adjust simultaneous uploads and downloads based on observed transfer performance and server overload, with faster startup for short syncs.\n\n- [`2cbfdfe`](https://github.com/hjinco/synch/commit/2cbfdfecca52f3c5a84f11b2708cfc96bc52a4fa) - Require encrypted sync and conflict recovery checks before publishing plugin releases.\n- [`fb50c45`](https://github.com/hjinco/synch/commit/fb50c45413f35ac524f79b077eac5d27a083206a) - Reduce repeated encryption work when retrying uploads after an interrupted sync.\n- [`54ace41`](https://github.com/hjinco/synch/commit/54ace4168046d812ead04ba35ceee0bc2af021c0) - Show a clear \"checking for changes\" status while the vault is being reconciled.\n\n## Fixed\n\n- [#39](https://github.com/hjinco/synch/pull/39) [`3d7f8cf`](https://github.com/hjinco/synch/commit/3d7f8cf3c29825b075c46f46872ed5900b448fbe) - Preserve the original HTTP error when an upload fails with an empty or non-JSON response.\n- [#39](https://github.com/hjinco/synch/pull/39) [`3d7f8cf`](https://github.com/hjinco/synch/commit/3d7f8cf3c29825b075c46f46872ed5900b448fbe) - Keep the vault connected when the server temporarily pauses sync for repair."
+  },
+  {
+   "tag": "0.4.6",
+   "name": "0.4.6",
+   "publishedAt": "2026-09-05T10:13:51Z",
+   "prerelease": false,
+   "notes": "# Synch 0.4.6\n\nReleased 2026-09-05.\n\n## Added\n\n- [`e8fbf2f`](https://github.com/hjinco/synch/commit/e8fbf2fdcad04fd0425335c38445774af0c6c0b1) - Add an Obsidian return link after device sign-in approval on supported plugin versions.\n\n## Changed\n\n- [#37](https://github.com/hjinco/synch/pull/37) [`ffdefd2`](https://github.com/hjinco/synch/commit/ffdefd29d989ba36d78e73daaa6c1c15ec6432a1) - Reduce waiting between batches when downloading large remote vaults.\n\n- [#36](https://github.com/hjinco/synch/pull/36) [`39be823`](https://github.com/hjinco/synch/commit/39be8238c6514a89286881835dcb1e122b35fd3e) - Keep uploading queued files while slower attachments finish, and prioritize incoming remote changes after active uploads settle.\n\n- [#33](https://github.com/hjinco/synch/pull/33) [`f0ca5f4`](https://github.com/hjinco/synch/commit/f0ca5f401030800ebc739b0b1d10ccef3424f892) - Open self-hosted device sign-in pages through an external browser when they use localhost.\n\n## Fixed\n\n- [`191e068`](https://github.com/hjinco/synch/commit/191e0682cf997c0742f9fe0b9ec39df28904e47b) - Reduce memory retained during large remote vault syncs by applying changes in smaller batches.\n- [`ed62ce6`](https://github.com/hjinco/synch/commit/ed62ce6db381f1df5bdd56d477d8838b34762dc6) - Keep sync progress consistent while files change during sync, and show completed counts until the total is known."
+  },
+  {
+   "tag": "0.4.5",
+   "name": "0.4.5",
+   "publishedAt": "2026-09-03T08:58:37Z",
+   "prerelease": false,
+   "notes": "# Synch 0.4.5\n\nReleased 2026-09-03.\n\n## Changed\n\n- [`58fcfdf`](https://github.com/hjinco/synch/commit/58fcfdf5f950f9802460453bd0306c5adca28cff) - Improve sync throughput by reading files concurrently and moving SHA-256 hashing off the renderer thread.\n- [`da25358`](https://github.com/hjinco/synch/commit/da25358c45be99d18829b8b86fa87d774ad11b77) - Reduce unnecessary byte-buffer copies during encrypted blob processing and vault writes.\n- [`81a5402`](https://github.com/hjinco/synch/commit/81a5402fb219b8a44d3354508d44ea60424f1e16) - Reuse verified local content during pulls, retaining Markdown content as encrypted merge bases and avoiding redundant downloads."
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4",
+   "publishedAt": "2026-09-02T01:26:06Z",
+   "prerelease": false,
+   "notes": "# Synch 0.4.4\n\nReleased 2026-09-02.\n\n## Changed\n\n- [`a539964`](https://github.com/hjinco/synch/commit/a539964f0bf985ba56054f53811e36ef22b3ebde) - Open sign-in, subscription, pricing, and remote vault management pages in the system's external browser.\n\n## Fixed\n\n- [`968fb1b`](https://github.com/hjinco/synch/commit/968fb1b9f1464d926f3ac0f69806798eeaad29be) - Fixed local self-hosted servers on the build-time default URL being treated as Synch Cloud."
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-09-01T13:31:28Z",
+   "prerelease": false,
+   "notes": "# Synch 0.4.3\n\nReleased 2026-09-01.\n\n## Added\n\n- [`37d4e4a`](https://github.com/hjinco/synch/commit/37d4e4a09b1f7f4377a23a201c44cb92713c6c41) - Editor presence: see each collaborator's colored selection and cursor, with their name above the cursor, when they have the same note open.\n\n## Changed\n\n- [`cac4833`](https://github.com/hjinco/synch/commit/cac48331309ce3a07c7e2ed90bd09a458d51a006) - Text fields now submit remote-vault actions and self-hosted server URL changes when you press Enter.\n- [`cc76618`](https://github.com/hjinco/synch/commit/cc766183c9fdd0991c7571ec371ed7a6e1562ada) - Local changes now begin syncing sooner after Obsidian saves them.\n- [`9d55391`](https://github.com/hjinco/synch/commit/9d55391a5e148cb831cd222430aa7860b8cecfdd) - Syncing and reconnecting now show a static loader icon in the status bar, without a spinning animation. The settings spinner is unchanged.\n- [`d21f9b9`](https://github.com/hjinco/synch/commit/d21f9b912096d20925bc6ee3654d670a2454b37f) - The status bar and sync settings now use the same sync status wording.\n\n## Fixed\n\n- [#29](https://github.com/hjinco/synch/pull/29) [`4ba9bb0`](https://github.com/hjinco/synch/commit/4ba9bb0dbf14baad59ffc56ea4f8dc7d5afe736c) - Store vault credentials separately for each Obsidian vault and automatically migrate existing credentials to vault-scoped storage.\n- [`d60ff47`](https://github.com/hjinco/synch/commit/d60ff478d7b1525738bd4e77d30a150c253df94d) - Show a clear “more storage is needed” state in the status bar and sync settings after a vault reaches its storage quota.\n- [`f1bddbf`](https://github.com/hjinco/synch/commit/f1bddbf61648c3513d2439e914167e1d577e750f) - Reduce memory retained while uploading files to improve stability for vaults with large attachments."
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-08-26T04:01:14Z",
+   "prerelease": false,
+   "notes": "# Synch 0.4.2\n\nReleased 2026-08-26.\n\n## Added\n\n- [`053202d`](https://github.com/hjinco/synch/commit/053202d1f93c07769cd51b65aa476ba8e2374bcf) - On desktop, quitting Obsidian now waits briefly when a sync is already in progress so it can finish, including a file you just saved, instead of dropping the connection immediately.\n\n## Changed\n\n- [`d0fbbb3`](https://github.com/hjinco/synch/commit/d0fbbb32032c5be05ca073467ce01c8ecb7b9667) - Removed the obsolete remote vault format upgrade guidance now that all remote vaults use the current sync format.\n\n## Fixed\n\n- [`6b2167a`](https://github.com/hjinco/synch/commit/6b2167a5f4265b932ba8a9f167a9ecc9fee705fb) - Improved sync retry handling so completed file uploads are cleaned up after a successful commit, reducing stale retry state during long-running sync sessions."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-08-18T10:27:44Z",
+   "prerelease": false,
+   "notes": "# Synch 0.4.1\n\nReleased 2026-08-18.\n\n## Added\n\n- [`1b87016`](https://github.com/hjinco/synch/commit/1b87016f399c85846c61c473afe30b56eb5b3dba) - German translations for the plugin UI, matching Obsidian's German language setting.\n\n## Fixed\n\n- [`26e16f7`](https://github.com/hjinco/synch/commit/26e16f79961b762d3418e83a70833622ffd45886) - Retrying sync after an interrupted upload no longer re-sends files that were already uploaded. If the server no longer has those temporary uploads, Synch re-sends them and continues."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-08-12T06:23:52Z",
+   "prerelease": false,
+   "notes": "# Synch 0.4.0\n\nReleased 2026-08-12.\n\n## Added\n\n- Plugin settings are indexed for Obsidian's settings search on 1.13.0 and — ([4479acd](https://github.com/hjinco/synch/commit/4479acd7437ef95c2b42da68cf51004735126bf4))\n  later via the declarative settings API.\n\n## Changed\n\n- Synch now requires Obsidian 1.13.0 or later. — ([4479acd](https://github.com/hjinco/synch/commit/4479acd7437ef95c2b42da68cf51004735126bf4))\n- Sync diagnostics now include redacted error messages to make repeated sync — ([9860a26](https://github.com/hjinco/synch/commit/9860a26bc850ff1175afa6e239919417bd38c549))\n  failures easier to identify without exposing authentication credentials.\n- Destructive buttons (confirm dialogs, permanently deleting files) use — ([4479acd](https://github.com/hjinco/synch/commit/4479acd7437ef95c2b42da68cf51004735126bf4))\n  Obsidian's destructive button style.\n- When a plugin update is available or required, the settings tab now shows — ([4633f04](https://github.com/hjinco/synch/commit/4633f040f5ee2a508909cd8638e1501f8f97fe31))\n  an update row at the top with a button that opens Community plugins,\n  replacing the previous text-only notice.\n\n## Fixed"
+  },
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2026-08-07T11:59:20Z",
+   "prerelease": false,
+   "notes": "# Synch 0.3.4\n\nReleased 2026-08-07.\n\n## Added\n\n- Added in-settings sync diagnostics with live logs, copy, and clear for the current session. — ([0684420](https://github.com/hjinco/synch/commit/0684420b6653d36fce0f0e718a7fee73391d1e9f))\n\n## Changed\n\n- Community plugin update notices now follow the Obsidian community directory release feed, so they appear only after a release is available to install from Community plugins. — ([a5dd60f](https://github.com/hjinco/synch/commit/a5dd60fd7128690375223dc1dfd6fcc6a2adbbe2))"
+  },
+  {
+   "tag": "0.3.3",
+   "name": "0.3.3",
+   "publishedAt": "2026-08-06T12:34:09Z",
+   "prerelease": false,
+   "notes": "# Synch 0.3.3\n\nReleased 2026-08-06.\n\n## Fixed\n\n- Use Obsidian’s live config folder for vault config sync, and keep that active folder out of generic hidden-folder sync when it changes. — ([92b5bc5](https://github.com/hjinco/synch/commit/92b5bc54c1279a92d3df45897712c61f3c8d4f2e))"
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-08-06T11:36:15Z",
+   "prerelease": false,
+   "notes": "# Synch 0.3.2\n\nReleased 2026-08-06.\n\n## Added\n\n## Changed\n\n- Replaced browser confirmation prompts for restoring version history and permanently removing deleted-file history with Obsidian-native confirmation dialogs. — ([d3039ef](https://github.com/hjinco/synch/commit/d3039ef784188caf4f98893d7911f1cc8d1f498f))\n- Clarified vault configuration sync descriptions across supported languages. — ([d3039ef](https://github.com/hjinco/synch/commit/d3039ef784188caf4f98893d7911f1cc8d1f498f))\n\n## Fixed\n\n- Vault settings now keep the latest synced version without creating extra conflict-copy files. — ([ea175ec](https://github.com/hjinco/synch/commit/ea175eceab4b1c7c76a166b267f17e834c9d34f4))"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-08-06T05:26:42Z",
+   "prerelease": false,
+   "notes": "# Synch 0.3.1\n\nReleased 2026-08-06.\n\n## Added\n\n- Added configurable real-time or periodic bidirectional sync, with a manual Sync now action. — ([3f806b6](https://github.com/hjinco/synch/commit/3f806b6e8ad6deac4bb0ce4b6962c9b8a0c0ea80))\n- Added a Cancel button for in-progress device sign-in. — ([191ac1d](https://github.com/hjinco/synch/commit/191ac1d1a0cbbc42e01e52463b81f825b126038c))\n\n## Changed\n\n## Fixed\n\n- Prevented outdated remote file versions from overwriting newer local versions during sync. — [@danmarg](https://github.com/danmarg) ([a31baeb](https://github.com/hjinco/synch/commit/a31baebe46517269af09fa9b6f78615f0fbd3f9b))"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-07-31T11:28:10Z",
+   "prerelease": false,
+   "notes": "# Synch 0.3.0\n\nReleased 2026-07-31.\n\n## Added\n\n## Changed\n\n- The Community Plugins listing is now named Synchrun. The in-app Synch name and plugin ID remain unchanged, so existing installations and settings continue to work.\n- Self-hosted server URLs entered without a protocol now use HTTPS automatically. Explicit HTTP URLs continue to work.\n\n## Fixed"
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-07-26T12:41:06Z",
+   "prerelease": false,
+   "notes": "# Synch 0.2.4\n\nReleased 2026-07-26.\n\n## Added\n\n## Changed\n\n- Maintenance release with no user-facing changes.\n\n## Fixed"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-07-26T11:40:05Z",
+   "prerelease": false,
+   "notes": "# Synch 0.2.3\n\nReleased 2026-07-26.\n\n## Added\n\n## Changed\n\n## Fixed\n\n- Stop automatic sync and show recovery guidance when the local sync cursor is ahead of the server.\n- Localize sign-in, vault, sync conflict, storage, update, and error notifications in supported languages."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-07-11T10:50:13Z",
+   "prerelease": false,
+   "notes": "# Synch 0.2.2\n\nReleased 2026-07-11.\n\n## Added\n\n## Changed\n\n- Made the self-hosted server setting clearer by showing the server URL field only when self-hosting is enabled.\n- Updated plugin upgrade guidance for installation through Obsidian Community Plugins.\n\n## Fixed"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-05-19T12:36:52Z",
+   "prerelease": false,
+   "notes": "# Synch 0.2.1\n\nReleased 2026-05-19.\n\n## Added\n\n## Changed\n\n- Vault password validation errors are now translated in supported plugin languages.\n\n## Fixed"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-05-17T00:58:43Z",
+   "prerelease": false,
+   "notes": "# Synch 0.2.0\n\nReleased 2026-05-17.\n\n## Added\n\n- Add opt-in syncing for selected hidden folders.\n- Add opt-in vault configuration sync for selected Obsidian settings, themes, snippets, and community plugin files.\n\n## Changed\n\n- Expand Japanese and Chinese translations across plugin settings, status, version history, deleted files, and vault management.\n- Move remote vault create/connect actions into the Sync setting before a vault is connected.\n- Stop packaging `versions.json` inside the downloadable plugin release assets.\n- Show a confirmation after saving a self-hosted server URL.\n\n## Fixed\n\n- Prevent sync from modifying reserved vault paths such as Obsidian settings, Git metadata, Synch metadata, trash, and dependency folders."
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2026-05-14T08:42:08Z",
+   "prerelease": false,
+   "notes": "# Synch 0.1.9\n\nReleased 2026-05-14.\n\n## Added\n\n## Changed\n\n- Remote vault management now opens in the same language as the Synch plugin when available.\n\n## Fixed\n\n- Replaced realtime sync sessions now report a clear local vault replacement error instead of a generic websocket close."
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2026-05-11T06:06:39Z",
+   "prerelease": false,
+   "notes": "# Synch 0.1.8\n\nReleased 2026-05-11.\n\n## Added\n\n- Version previews now show a line-by-line comparison against the current file when viewing text file history.\n\n## Changed\n\n- Sync push processing now reuses vault-scoped crypto work during a push, reducing repeated encryption setup for larger batches.\n- Local sync reconciliation now reuses vault-scoped crypto work while queueing changes, reducing repeated encryption setup for larger batches.\n\n## Fixed\n\n- Signing out now disconnects the active remote vault on this device first."
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-05-09T05:31:50Z",
+   "prerelease": false,
+   "notes": "# Synch 0.1.7\n\nReleased 2026-05-09.\n\n## Added\n\n## Changed\n\n- Device sign-in opens the browser flow in the language selected in Obsidian when supported.\n\n## Fixed"
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-05-09T02:29:25Z",
+   "prerelease": false,
+   "notes": "# Synch 0.1.6\n\nReleased 2026-05-09.\n\n## Added\n\n- Added an option to permanently remove selected deleted files from version history to reclaim remote vault storage.\n- Added Japanese, Simplified Chinese, and Traditional Chinese translations for the Obsidian plugin interface.\n- Added localized billing and pricing links for Japanese, Simplified Chinese, and Traditional Chinese users.\n\n## Changed\n\n- Localized sync status and file-size-limit warnings now follow the selected Obsidian language more broadly.\n\n## Fixed\n\n- Sync now pauses when the configured Synch server reports an incompatible API version."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-05-08T03:29:15Z",
+   "prerelease": false,
+   "notes": "# Synch 0.1.5\n\nReleased 2026-05-08.\n\n## Added\n\n- Added subscription status to the Obsidian plugin settings, with upgrade and billing management links.\n\n## Changed\n\n## Fixed"
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-05-07T12:00:18Z",
+   "prerelease": false,
+   "notes": "# Synch 0.1.4\n\nReleased 2026-05-07.\n\n## Added\n\n## Changed\n\n- Clarified the plugin update notice to direct BRAT users to update from BRAT.\n\n## Fixed\n\n- Fixed sync recovery when a connected remote vault is no longer available by safely disconnecting the local Obsidian vault instead of repeatedly retrying unavailable sync access."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-05-07T08:57:18Z",
+   "prerelease": false,
+   "notes": "# Synch 0.1.3\n\nReleased 2026-05-07.\n\n## Added\n\n## Changed\n\n## Fixed\n\n- Fixed excluded folder settings so selecting a parent folder also covers its subfolders, with nested exclusions shown as inherited instead of needing to be selected one by one.\n- Fixed excluded folder saving to remove redundant nested folder entries when a parent folder is already excluded."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-05-06T10:41:03Z",
+   "prerelease": false,
+   "notes": "# Synch 0.1.2\n\nReleased 2026-05-06.\n\n## Added\n\n## Changed\n\n- Remote path changes now move existing vault files when possible instead of deleting and recreating them.\n- Sync progress reporting now avoids scanning every stored entry after startup, improving responsiveness in larger vaults.\n\n## Fixed\n\n- Accepted push batches are now saved together so successful file changes stay recorded even when another file in the batch is rejected."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-05-05T13:15:43Z",
+   "prerelease": false,
+   "notes": "# Synch 0.1.1\n\nReleased 2026-05-05.\n\n## Added\n\n- Korean translations for Synch plugin settings, commands, status labels, and vault management dialogs.\n\n## Changed\n\n- Shows an upgrade hint for older remote vaults that can be recreated to use the newer, more storage-efficient sync format.\n\n## Fixed"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-05-05T11:48:04Z",
+   "prerelease": false,
+   "notes": "# Synch 0.1.0\n\nReleased 2026-05-05.\n\n## Added\n\n## Changed\n\n- Block sync connections when the remote vault requires an unsupported sync format version.\n- Use a binary encrypted blob envelope for v2 sync-format vaults while keeping existing v1 vaults readable.\n\n## Fixed"
+  },
+  {
+   "tag": "0.0.10",
+   "name": "0.0.10",
+   "publishedAt": "2026-05-05T08:54:43Z",
+   "prerelease": false,
+   "notes": "# Synch 0.0.10\n\nReleased 2026-05-05.\n\n## Added\n\n- Added a settings warning when files are blocked because they exceed the sync size limit.\n\n## Changed\n\n- Reduced the minimum remote vault password length to 12 characters.\n- Improved the deleted files restore modal with select-all, in-list pagination, and bulk restore for selected files.\n- Improved local sync reconciliation so large vault scans batch metadata updates more efficiently while preserving pending file changes.\n- Improved the settings sync and storage status display so it updates in place while sync is running.\n\n## Fixed"
+  },
+  {
+   "tag": "0.0.9",
+   "name": "0.0.9",
+   "publishedAt": "2026-05-05T06:17:25Z",
+   "prerelease": false,
+   "notes": "# Synch 0.0.9\n\nReleased 2026-05-05.\n\n## Added\n\n- Preview image file versions from version history.\n\n## Changed\n\n- Load deleted files from the server in pages and show only files that still have restorable version history.\n- Keep deleted file restore actions visible while browsing long deleted-file lists, and show when a preview is loading.\n- Pause sync and show an update-required status when the server requires a newer Synch plugin version.\n\n## Fixed\n\n- Keep stored sign-in sessions pending while offline instead of requiring sign-in again before sync can resume."
+  },
+  {
+   "tag": "0.0.8",
+   "name": "0.0.8",
+   "publishedAt": "2026-05-03T15:24:20Z",
+   "prerelease": false,
+   "notes": "# Synch 0.0.8\n\nReleased 2026-05-03.\n\n## Added\n\n- Show a mobile status indicator when Synch needs attention or storage is almost full.\n\n## Changed\n\n- Show plugin update availability as a compact badge in settings and refresh the check periodically while settings are open.\n- Reduce concurrent push preparation work to keep sync uploads steadier on constrained devices and networks.\n\n## Fixed"
+  },
+  {
+   "tag": "0.0.7",
+   "name": "0.0.7",
+   "publishedAt": "2026-05-03T13:37:48Z",
+   "prerelease": false,
+   "notes": "# Synch 0.0.7\n\nReleased 2026-05-03.\n\n## Added\n\n## Changed\n\n## Fixed\n\n- Stopped push from continuing blob uploads after vault storage quota is exhausted.\n- Paused sync automatically when vault storage quota is exceeded.\n- Kept files blocked when the server rejects an upload because the encrypted blob is too large."
+  },
+  {
+   "tag": "0.0.6",
+   "name": "0.0.6",
+   "publishedAt": "2026-05-03T08:21:51Z",
+   "prerelease": false,
+   "notes": "# Synch 0.0.6\n\nReleased 2026-05-03.\n\n## Added\n\n- Show an Obsidian status bar and settings warning when remote vault storage is almost full.\n- Mark files in Obsidian's file explorer when Synch cannot sync them because their encrypted size exceeds the file size limit.\n\n## Changed\n\n- Show a loading spinner next to the settings sync status while sync is active or reconnecting.\n- Scan changed local files faster during sync by reading file contents concurrently.\n\n## Fixed\n\n- Avoid unnecessary follow-up pulls after local changes are pushed when the accepted sync cursors are already contiguous with the last pulled checkpoint.\n- Keep the connect vault dialog open when a password cannot unlock the vault, and prevent canceling while a connection attempt is still finishing."
+  },
+  {
+   "tag": "0.0.5",
+   "name": "0.0.5",
+   "publishedAt": "2026-05-03T04:00:04Z",
+   "prerelease": false,
+   "notes": "# Synch 0.0.5\n\nReleased 2026-05-03.\n\n## Added\n\n- Add a settings control to pause and resume automatic sync.\n\n## Changed\n\n- Show available plugin updates beside the settings heading instead of as a separate settings row.\n- Show remote storage usage as its own settings row below sync status.\n- Hide remote vault IDs from vault status text.\n- Render Markdown deleted-file previews with Obsidian formatting while keeping non-Markdown previews as raw text.\n\n## Fixed\n\n- Reuse the existing version history pane instead of opening duplicate panes.\n- Retry files that were blocked by the file-size limit after the vault policy is updated."
+  },
+  {
+   "tag": "0.0.4",
+   "name": "0.0.4",
+   "publishedAt": "2026-05-02T14:40:53Z",
+   "prerelease": false,
+   "notes": "# Synch 0.0.4\n\nReleased 2026-05-02.\n\n## Added\n\n- Preview synced file versions before restoring them from version history.\n- Preview deleted files before restoring them when previewable text content is available.\n\n## Fixed\n\n- Avoid expensive automatic text merges when large files would exceed the merge budget.\n- Keep the version history pane available after Obsidian restarts.\n- Hide sync progress until a remote vault is connected.\n- Detach the local vault cursor on remote vault disconnect, while still allowing local disconnect when the server cannot be reached.\n- Prevent pushed local changes from advancing the pull checkpoint before earlier remote changes have been applied.\n- Avoid rewriting files during pull when matching local content can be adopted safely, while still creating conflict copies for duplicate remote paths."
+  },
+  {
+   "tag": "0.0.3",
+   "name": "0.0.3",
+   "publishedAt": "2026-05-01T06:30:41Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.0.2",
+   "name": "0.0.2",
+   "publishedAt": "2026-05-01T01:55:00Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.0.1",
+   "name": "0.0.1",
+   "publishedAt": "2026-04-30T04:31:13Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "repo": "kormiloio/Soundings",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1792968885000,
+ "releases": [
+  {
+   "tag": "0.4.2",
+   "name": "Soundings 0.4.2",
+   "publishedAt": "2026-10-25T22:54:45Z",
+   "prerelease": false,
+   "notes": "## 0.4.2 - 2026-10-25\n\n- Add a per-file **Content type** choice for eligible TXT files: **Transcript** (default), **Notes**, **Meeting Minutes**, **Correspondence**, or **Chat**. Choices are explicit, reviewed, and reset on refresh; Soundings does not infer or remember them.\n- Create schema-3 shared-text notes for the four new kinds with complete literal content under **Source Text**. Timing-like lines, mail headers, indentation, repeated messages, Unicode, and source order remain unchanged.\n- Keep existing TXT, VTT, and SRT Transcript output compatible with 0.4.1, including schema selection, timestamp behavior, and plain/folded display.\n- Allow verified shared-text notes to use the existing local manual companion workflow with the neutral **Back to Source Note** link. Existing companions and source notes are never rewritten.\n- Revalidate reviewed kind, parsing policy, source evidence, and destination absence before create; stale reviews, destination races, cancellation, unload, and read-back failures stop safely.\n- Improve narrow desktop review layout and keyboard operation so content-type, selection, and footer controls remain reachable without overlap.\n- Preserve local-only, reviewed, create-only behavior. This release adds no automatic summarization, content inference, network access, mobile support, or overwrite path."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "Soundings 0.4.1",
+   "publishedAt": "2026-10-10T00:53:55Z",
+   "prerelease": false,
+   "notes": "## 0.4.1 - 2026-10-09\n\n- Add an opt-in **TXT layout: Timestamped speaker** choice for blank-separated `HH:MM:SS --> HH:MM:SS` ranges followed by `Speaker: dialogue`.\n- Preserve multiline dialogue, Unicode speaker labels, overlapping ranges, repeated captions, and source order without identity inference.\n- Keep **Plain text** as the default. Unrecognized or mixed layouts preserve the entire source as one literal block rather than partially interpreting it.\n- Show the selected layout and actual TXT interpretation before conversion; changing layout or source evidence after preview invalidates publication.\n- Apply plain/folded display and omit/retain timing choices to recognized TXT using schema 2, compatible with manual companion enrichment.\n- Rename the shared timing control to **Transcript timestamps**; unchanged plain TXT, VTT, and SRT output remains compatible.\n- Retain local-only, reviewed, create-only conversion. Existing transcripts and notes are never rewritten."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "Soundings 0.4.0",
+   "publishedAt": "2026-10-05T12:52:20Z",
+   "prerelease": false,
+   "notes": "## 0.4.0 - 2026-10-05\n\n- Add opt-in UTF-8 SubRip (`.srt`) conversion using the existing reviewed, local-only, create-only workflow.\n- Preserve multiline captions, repeated/overlapping cues, and literal payload markup without speaker or identity inference.\n- Reject malformed or ambiguous cue structures without partial output or TXT fallback.\n- Apply the shared **Caption timestamps** policy and plain/folded transcript display to VTT and SRT.\n- Preserve saved format choices and keep SRT disabled by default; existing TXT/VTT rendered output is unchanged.\n- Verify SRT parsing bounds, containment, collisions, stale plans, lifecycle cancellation, observation, and companion enrichment with automated tests and packaged desktop acceptance, including custom configuration-folder exclusions."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "Soundings 0.3.0",
+   "publishedAt": "2026-10-03T02:39:57Z",
+   "prerelease": false,
+   "notes": "## 0.3.0 — 2026-10-02\n\n- Add an optional **Transcript display** setting: **Folded callout** places the full transcript in a collapsed **Full Transcript** quote callout beneath the Transcript heading, with speaker headings and retained timestamps inside.\n- Keep plain output as the default, including for existing saved settings. Existing notes are never rewritten.\n- Include transcript display in the review summary and invalidate reviewed plans when it changes.\n- Verify containment with CommonMark structural tests, adversarial transcripts, and the 5 MB source limit."
+  },
+  {
+   "tag": "0.2.3",
+   "name": "Soundings 0.2.3",
+   "publishedAt": "2026-10-01T04:33:30Z",
+   "prerelease": false,
+   "notes": "## 0.2.3 — 2026-10-01\n\nSoundings `0.2.3` is a small corrective release. It behaves exactly like `0.2.2` for you, and it clears the one warning Obsidian's automated Community review reported.\n\n### 🔍 Community review\n- **Type-safety warning fixed**: Obsidian's scanner flagged that settings validation passed an untyped value into a typed check (`no-unsafe-argument` in `src/core/settings.ts`). The values were already validated, so nothing was unsafe at runtime, but the check now proves the type instead of assuming it. Accepted and rejected settings are unchanged.\n- **Same review rules, run locally**: every change is now linted with Obsidian's official ESLint rules and type-aware TypeScript checks before it can be merged or released, so this kind of warning cannot slip through again.\n\n### 📄 Project\n- Added a contributing guide covering setup, safety rules, the spec-first workflow, and private security reporting.\n\n### Notes\n- No change to how transcripts are found, converted, or written. Existing notes are never modified."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "Soundings 0.2.2",
+   "publishedAt": "2026-10-01T02:44:20Z",
+   "prerelease": false,
+   "notes": "## 0.2.2 — 2026-09-30\n\nSoundings `0.2.2` is a hardening patch for `0.2.1`, from a full code and security review. It adds no features, no network access, and no new way of changing your vault. Every new refusal leaves your files untouched and explains why.\n\n### 🔒 Safety and stability\n- **No more freezes on hostile captions**: A small crafted `.vtt` file could freeze Obsidian during a scan, or, with observation on, as soon as it synced in. Caption markup is now read in a single pass, and 1 MB adversarial files classify in milliseconds. A cue tag longer than 256 characters, or a tag containing a second `<` (for example `a <<i>x</i>`), is refused. A lone `<` is still kept as text.\n- **One bad file no longer stops a batch**: A transcript that fails to render is reported as failed and the remaining selected files still convert.\n- **Letter case and accents count as the same name**: `Bar.txt` next to an existing `bar.md`, or `Foo.txt` next to `foo.vtt`, is now blocked instead of shown as ready. The same applies to names that differ only in how accented characters are encoded. Soundings also checks storage directly just before writing, so a file Obsidian has not indexed still blocks conversion.\n- **No hidden notes**: A name that would become a dot-file after cleanup (for example `?.env.txt` → `.env.md`) is refused, because Obsidian would hide it.\n- **Disabling Soundings stops everything**: Dialogs close when the plugin unloads, and a review or enrichment form left open can no longer write afterwards. Closing the progress dialog with Escape now cancels the run.\n\n### 🗣️ WebVTT faithfulness\n- Text after a closing `</v>` no longer goes to the previous speaker.\n- Tags that merely start with `v`, such as `<video>`, are refused like other unknown tags instead of being silently removed.\n- A second, genuine U+FEFF character at the start of a file is kept.\n\n### 👀 Observation\n- Observation starts after Obsidian finishes loading the vault, so existing transcripts are no longer re-queued on every launch.\n- New notes, images, and other non-transcript files are filtered by path alone, so sync bursts no longer make Soundings \"busy\".\n- Changing settings other than observation on/off or observation roots keeps the inbox.\n\n### 📝 Notes and enrichment\n- Speaker and title headings escape `%`, `$`, `=`, `~`, and `^`, so a speaker named `%%` cannot hide the rest of the transcript and `$5 … $10` does not render as math. Generated Markdown source changes only for headings that contain these characters.\n- Invisible control characters in filenames are written as `\\uXXXX` escapes in frontmatter.\n- In manual enrichment, typed lines such as `~~~`, a backtick fence, `---`, or `===` stay visible text and no longer change the companion note's sections.\n- Manual enrichment is refused for a note whose name contains `[ ] | # ^ < >`, because the backlink could not point at it safely. Rename the note first.\n\n### ⚙️ Settings\n- Saved settings with the wrong type (for example `\"false\"` as text) reset to safe defaults field by field, with a notice naming them. A malformed settings file no longer prevents the plugin from loading.\n\n### 🧰 Release tooling\n- The runtime audit now requires the bundle to load only `obsidian`, and blocks more network, code-loading, and destructive vault patterns.\n- Release staging writes only to `release/<version>` and refuses symbolic links.\n\n### Notes\n- Existing notes are never modified. Only new conversions and new companion notes are affected."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "Soundings 0.2.1",
+   "publishedAt": "2026-09-30T12:47:18Z",
+   "prerelease": false,
+   "notes": "## 0.2.1 — 2026-09-29\n\nSoundings `0.2.1` is a corrective patch for `0.2.0`. It makes WebVTT speaker attribution faithful, keeps manual-enrichment drafts safe, and ships the enrichment hardening that was verified for, but missing from, the published `0.2.0` assets.\n\n### 🗣️ WebVTT faithfulness\n- **Per-speaker attribution**: A caption cue containing several voices (for example `<v Alice>…` then `<v Bob>…`) now produces one block per speaker. In `0.2.0` every line in such a cue was attributed to the first speaker.\n- **Header metadata**: Files with `Kind:` or `Language:` lines under `WEBVTT` (common in YouTube captions) are now eligible instead of unreadable.\n- **Cue separators**: A line containing only spaces between cues now separates them; it no longer merges two cues into one block.\n- **Character references**: `&amp;lt;` now renders as `&lt;` instead of being decoded twice.\n\n### ✍️ Manual enrichment\n- If publishing a companion note does not succeed (for example because the transcript note changed or the destination appeared), the form stays open with everything you typed. After a source change, Soundings re-checks the note before you review again.\n- Source notes are identified only from their exact Soundings frontmatter (`type`, `source`, and a supported `soundings_version`), including notes whose metadata contains `---`.\n- The companion backlink uses the full vault path, so same-named notes in different folders link correctly.\n\n### 🔒 Release integrity\n- Releases are built by a read-only job and published by a separate job with GitHub artifact attestations for `main.js`, `manifest.json`, and `styles.css`.\n- Only bare version tags (for example `0.2.1`) publish releases, matching what Obsidian installs.\n\n### Notes\n- Existing notes are never modified. Only new conversions of multi-voice cues use the new per-speaker layout."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "Soundings 0.2.0",
+   "publishedAt": "2026-09-29T04:23:25Z",
+   "prerelease": false,
+   "notes": "## 🚀 Soundings v0.2.0\n\nSoundings `0.2.0` introduces configurable note output profiles, enhanced WebVTT transcript compatibility, pre-scan classification, and local manual companion notes.\n\n### ✨ New Features\n\n#### 🎛️ Configurable Output Profiles\nYou now have full control over how your companion notes are created. Instead of a fixed format, customize output in **Settings → Soundings**:\n- **Flexible Naming**: Choose how your notes are titled and named. Use the source name alone or prefix it with the immediate parent folder to keep your vault organized.\n- **Selective Content**: Toggle specific enrichment sections on or off (**Summary**, **Decisions**, **Action Items**, **Follow-ups**).\n- **Custom Tags**: Add static tags to every companion note you generate, making them easy to find via Obsidian search.\n- **Timestamp Control**: For WebVTT transcripts, choose whether to omit or retain normalized start and end times in your notes.\n\n#### ✍️ Local Manual Companion Notes\nAdd structured review notes beside any generated transcript without external AI or network calls:\n- Run **Soundings: Add manual enrichment** on any active Soundings transcript note.\n- Record local summaries, decisions, action items, and follow-ups.\n- Preview the exact destination (` - Enrichment.md`) and rendered Markdown before writing.\n- 100% local, create-only, and non-mutating.\n\n### 🛠️ Improved WebVTT Support & Discovery\nWe've overhauled the WebVTT parser to be more robust and an even better \"first-pass\" filter:\n- **Greater Compatibility**: The parser handles a wider variety of WebVTT formats, including optional hour timestamps (`mm:ss.ttt`), unclosed voice tags, and multiple voice lines per cue.\n- **Smarter Classification**: Parsing now happens during the discovery phase. The Review plan accurately tells you if a file is `Eligible` (ready for conversion), `Unsupported` (unsupported cue syntax), or `Unreadable` (malformed) *before* you start the process.\n\n### 🔒 Safety & Performance\n- Zero changes to original transcripts (preserved byte-for-byte).\n- Zero overwriting of existing notes.\n- Sub-millisecond scan overhead across large vaults."
+  },
+  {
+   "tag": "v0.1.3",
+   "name": "Soundings 0.1.3",
+   "publishedAt": "2026-09-28T05:14:18Z",
+   "prerelease": false,
+   "notes": "Implement robust enrichment evidence and draft validation for manual enrichment notes."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "Soundings 0.1.2",
+   "publishedAt": "2026-09-24T04:03:33Z",
+   "prerelease": false,
+   "notes": "Corrective follow-up for Obsidian Community source review. Removes the unnecessary saved-settings type assertion, uses the scanner-required window timer for cooperative yielding, preserves desktop-only local create-only behavior, and adds local regression guards for both findings."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "Soundings 0.1.1",
+   "publishedAt": "2026-09-24T03:12:28Z",
+   "prerelease": false,
+   "notes": "Corrective patch for Obsidian Community review feedback. Uses host-provided browser capabilities, respects custom Obsidian configuration directories, adopts searchable declarative settings, preserves the desktop-only safety boundary, and retains create-only transcript conversion."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "Soundings 0.1.0",
+   "publishedAt": "2026-09-24T01:34:26Z",
+   "prerelease": false,
+   "notes": "Initial desktop-only Community release. Soundings converts reviewed .txt and .vtt transcripts into create-only Markdown notes beside their preserved sources. Requires Obsidian desktop 1.13.7 or later."
+  }
+ ]
+}

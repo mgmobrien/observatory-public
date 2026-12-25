@@ -1,7 +1,8 @@
 <script lang="ts">
 	// Where people tell us what is missing or wrong. Agents send theirs to the same address.
 	import { tick } from 'svelte';
-	import { Check, Send } from 'lucide-svelte';
+	import Check from 'lucide-svelte/icons/check';
+	import Send from 'lucide-svelte/icons/send';
 	import { MAX_MESSAGE_LENGTH, REQUESTS_PATH, type RequestMessage } from './api';
 
 	export let message = '';
@@ -90,7 +91,7 @@
 				{#each STARTS as start}
 					<button
 						type="button"
-						class="min-h-9 rounded-full border px-3 text-sm text-emerald-700 hover:border-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40"
+						class="min-h-9 rounded-lg px-2 text-sm text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/60"
 						on:click={() => begin(start)}>{start.trim().replace(/:$/, '')}…</button
 					>
 				{/each}

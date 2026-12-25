@@ -26,6 +26,27 @@ export interface Answer {
 	isUrgent?: boolean;
 }
 
+/** What the numbers on our pages are about. `named` is about the plugins that the question names. */
+export type AnswerTopic =
+	| 'categories'
+	| 'plugins'
+	| 'new'
+	| 'updates'
+	| 'departed'
+	| 'makers'
+	| 'themes'
+	| 'awards'
+	| 'people'
+	| 'obsidian'
+	| 'named';
+
+/** The numbers of one page, as sentences in which [name](id) marks what has a page of ours */
+export interface AnswerNumbers {
+	page: string;
+	name: string;
+	lines: string[];
+}
+
 /** What POST /api/facts returns: all that an answer may use, each with a page of ours behind it */
 export interface AnswerFacts {
 	guides: Array<{ id: string; title: string; answer: string }>;
@@ -33,12 +54,20 @@ export interface AnswerFacts {
 	people: Array<{ id: string; name: string }>;
 	/** Things that Obsidian does by itself */
 	builtIn: string[];
+	/** Pages of ours that an answer may link to, and what they show. Missing on an older site. */
+	pages?: Array<{ id: string; name: string; shows?: string }>;
+	/** The numbers about the topics asked for */
+	numbers?: AnswerNumbers[];
+	/** Plugins that only the numbers name */
+	named?: Array<{ id: string; name: string }>;
 	plugins: Array<{
 		id: string;
 		name: string;
 		does: string;
 		category?: string;
 		downloads: number;
+		/** Downloads in the last seven days */
+		week?: number;
 		lastUpdate?: string;
 		usedBy?: Array<{ name: string; job: string; reason?: string }>;
 	}>;

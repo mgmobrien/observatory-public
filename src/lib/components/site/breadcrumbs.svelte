@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import { ChevronRight } from 'lucide-svelte';
+	import ChevronRight from 'lucide-svelte/icons/chevron-right';
 	import { breadcrumbSchema, trailFor, type Trail } from '$lib/navigation';
 	import { pagePath } from '$lib/share';
 	import ShareButton from './share/ShareButton.svelte';
@@ -24,7 +24,7 @@
 </svelte:head>
 
 {#if trail}
-	<div class="container -mb-3 flex items-center justify-between gap-4 pt-4 {trail.width}">
+	<div data-breadcrumbs class="container -mb-3 flex items-center justify-between gap-4 pt-4 {trail.width}">
 	<nav aria-label="Breadcrumbs" class="min-w-0">
 		<ol class="flex items-center gap-1 text-sm">
 			{#each trail.crumbs as { label, path }, i}

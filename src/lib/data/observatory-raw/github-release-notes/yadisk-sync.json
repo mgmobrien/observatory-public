@@ -1,0 +1,92 @@
+{
+ "repo": "nikolay-eltsov/obsidian-yadisk-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1790451151000,
+ "releases": [
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1 — Obsidian 1.7.2 or later",
+   "publishedAt": "2026-09-26T19:32:31Z",
+   "prerelease": false,
+   "notes": "Nothing changes in how the plugin works. It now declares Obsidian 1.7.2 as its minimum version, to match the Obsidian APIs it uses. On an older Obsidian, 1.6.0 stays available and works as before."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0 — a disconnected drive no longer deletes your vault",
+   "publishedAt": "2026-09-26T19:06:46Z",
+   "prerelease": false,
+   "notes": "With the vault on a removable drive, unplugging it while Obsidian was open deleted the vault from Yandex Disk, and from there from every other device. Obsidian drops the files of a drive that has gone from its file list as if they had been deleted, and the plugin took that at its word.\n\nThis release closes that, and every other way we found for a file that was merely not seen to be taken for a deleted one. It also adds a sync queue in the sidebar and a Russian translation, and sends edits made during a long sync without waiting for it to end.\n\n**Update the plugin on every device.** An older version can still delete files on Yandex Disk. Updated devices will pause instead of following it, but they cannot stop it.\n\n## Protection against mass deletion\n\nA file missing from one side now counts as deleted only when that side is shown to be there:\n\n- **The vault is still there.** Every sync first checks that the vault can be read, and checks again before each phase and before each deletion on Yandex Disk.\n- **Obsidian's list matches the disk.** A file is deleted on Yandex Disk for being missing here only if it is missing from the disk itself, not just from Obsidian's list.\n- **The remote folder exists.** A folder that was renamed, deleted or mistyped no longer reads as empty, and a subfolder vanishing mid-scan fails the sync, to be retried, instead of emptying the vault.\n- **A different remote folder is a fresh start.** Pointing the plugin at another folder syncs against it as if for the first time. The setting takes effect once you finish typing, not on every keystroke.\n- **Excluded files are left alone.** A new exclude pattern, or a file outgrowing the size limit, takes the file out of syncing; it is no longer deleted on the other side.\n- **Syncing waits for Obsidian** to finish loading the vault.\n\nBehind these sits a guard for whatever they miss. A sync that would delete at least 50 files on one side, or a quarter of them, pauses and asks first; fewer than 10 never do. Renamed and moved files do not count. Deletions coming from Yandex Disk are guarded as well as local ones. The number is the new **Ask before large deletions** setting.\n\nWhile paused, nothing syncs on its own. The notice, the sync button and the **Show sync status** command open a review listing the files, with three choices: restore them from the side that still has them, delete them after a 10-second countdown, or keep the sync paused. The pause itself is not stored: after a restart the checks simply run again, and stop the sync again if the problem is still there.\n\n## Sync queue\n\nThe sync button in the ribbon now opens a panel in the sidebar and, if nothing is running, starts a sync. The panel shows the files being transferred; what is left, grouped by what will happen to it (upload or download, new or changed, deleted); your own changes waiting to go up; and the last hundred files done, failures with their reason.\n\nThe status bar starts with a sync icon of its own, marked with a small \"Я\" to tell it apart from Obsidian Sync's. A click on it syncs without opening anything; a click on the status text opens the queue. **Remaining files in the status bar** adds the counts of what is left.\n\n## Edits made during a sync go up within it\n\nAn edit made while a long sync was downloading used to wait for the whole of it. The running sync now picks up files changed here, five seconds after typing stops, and sends them ahead of what it has left.\n\n## Russian\n\nA **Language** setting at the top of the settings picks English or Russian; by default it follows Obsidian. Settings, dialogs, notices and command names are all translated. Command ids are unchanged, so hotkeys keep working. The README is in Russian too.\n\n## Quicker checks, and a full sync when you need one\n\n- **Parallel folder scans** is now a setting of its own, from 1 to 24, default 12. Reading Yandex Disk costs a request per folder, and the scans used to share the transfer limit: on a vault of 160 folders set to three transfers, a scan went from 42 seconds to 12.\n- A sync you start yourself trusts Yandex Disk's change counter even right after Obsidian starts, so it does not read the remote folder again when nothing changed there. Automatic syncs still read it in full at least every ten minutes.\n- **Full sync** — a command, and a button at the end of the settings — reads Yandex Disk and the vault again, trusting nothing saved. It is for when a change made elsewhere has not arrived. A table next to it sets it apart from **Reset sync state**.\n\n## Failures are reported and retried\n\n- A sync that fails or is interrupted no longer counts unfinished work as done: the next run retries it. Before, a failed upload could be taken as done and never sent.\n- Failures show as they happen, with the file and the reason, and a sync gives up after 20 transfers fail in a row.\n\n## Also fixed\n\n- After **Reset sync state**, the next sync could send every file in the vault again.\n- A remote folder entered without its leading slash never matched what Yandex Disk lists. It is now always taken from the root, which also repairs one saved that way.\n- Every file a sync downloaded was taken for your own edit and set off another sync afterwards.\n\n## New defaults\n\nA new install checks Yandex Disk every minute and syncs when Obsidian starts. The progress notice and the status bar counts are off: the queue panel shows the same. A vault that already has the plugin keeps its settings."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0 — the progress popup stops interrupting",
+   "publishedAt": "2026-07-27T11:57:15Z",
+   "prerelease": false,
+   "notes": "The progress notice appeared on every sync. Most syncs carry a single edited note and are over in a couple of seconds, so what should have been a background task kept interrupting instead.\n\n## Show sync progress\n\nA new setting, with three choices:\n\n- **Only for long syncs** (default) — the indicator appears once a sync has been running for 20 seconds. Short ones come and go in silence; a long one still shows that something is happening.\n- **Always** — the previous behaviour.\n- **Never** — stays hidden regardless.\n\nAsking for the indicator overrides the setting in every mode: tap the sync icon while a sync is running, or use the **Show sync status** command. \"Never\" does not mean unreachable.\n\nWhen it does appear late, it opens showing the current state rather than the text it would have had twenty seconds earlier.\n\n## Successful automatic syncs stay quiet\n\nThe result notice was the same interruption by another route: with a short poll interval it fired every time a note was edited. An automatic sync that went fine now says nothing.\n\nErrors, files held back from being overwritten, and cancellations are still reported. A sync you start yourself always answers, including when there was nothing to do."
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1 — your own edits are sent first",
+   "publishedAt": "2026-07-27T11:28:11Z",
+   "prerelease": false,
+   "notes": "Uploads and downloads shared a phase, so a note written on your device took its place in line among however many files the remote was sending. During a first sync of ~18,500 files that means it reaches the server hours later — and since the plugin runs one sync at a time, nothing else can carry it in the meantime.\n\nUploads are now a separate phase and run first. What you wrote here exists nowhere else yet; pulling the archive is catching up on data that is already safe.\n\nProgress is also counted within each phase rather than across the whole run, so you see `Uploading 1/2` and then `Downloading 601/18562` instead of one opaque running total.\n\nRequires [1.4.0](https://github.com/Nikolay-Eltsov/obsidian-yadisk-sync/releases/tag/1.4.0), which stopped edits made during a sync from being dropped altogether."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0 — edits made during a sync are no longer lost",
+   "publishedAt": "2026-07-27T11:16:13Z",
+   "prerelease": false,
+   "notes": "If you edited a note while a sync was running, the change stayed on disk but never reached Yandex Disk. This release fixes that, and closes a related window where such an edit could be overwritten outright.\n\n## Edits during a sync\n\nThe vault event handler ignored everything while a sync was in progress. That guard was there to stop downloaded files from re-triggering a sync in a loop, but it could not tell the plugin's own writes from yours — so it swallowed both. The sync now reports each path it writes, and only those are ignored. A real edit schedules a sync as usual, and waits for the running one to finish instead of being dropped.\n\nThe auto-sync tick could not rescue it either. It decides whether to run by reading the disk revision, which never moves for a change made locally, so it always concluded nothing had happened. A pending local edit now forces a run regardless.\n\n## Downloads no longer overwrite what you just typed\n\nThe transfer plan is built from a snapshot taken when the sync starts, which on a large vault is minutes before a given file is reached. A queued download could therefore land on top of a note edited while it waited.\n\nDownloads now check that the local file is untouched, both before and after the transfer, and are abandoned if it moved. Those are reported as `kept:N`, and the next sync treats the file as the genuine two-sided conflict it is, resolving it under your chosen strategy.\n\n## Getting the progress indicator back\n\nA notice closes on any tap, and on mobile it is the only progress there is. Tapping the ribbon icon during a sync now re-shows it, and there is a **Show sync status** command.\n\n---\n\nFirst release built and signed by CI. Verify with:\n\n```\ngh attestation verify main.js --repo Nikolay-Eltsov/obsidian-yadisk-sync\n```"
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2 — plugin review fixes",
+   "publishedAt": "2026-07-27T11:01:26Z",
+   "prerelease": false,
+   "notes": "Follow-up to [1.3.1](https://github.com/Nikolay-Eltsov/obsidian-yadisk-sync/releases/tag/1.3.1), addressing findings from the plugin review.\n\n- **`authorUrl` was a dead link.** It pointed at `github.com/eltsov_ni`, which does not exist; the account is `Nikolay-Eltsov`. This link is shown in the community plugin listing.\n- **Timers were scheduled on `activeWindow`**, which resolves to whichever window currently has focus. A debounce armed while a pop-out window was focused would never fire once that window closed, silently dropping the sync it had scheduled. All timers now use `window`.\n- Removed the deprecated `autoSyncInterval` field from the settings type. It is only read as raw persisted data when migrating a pre-1.2 configuration, and is now stripped from what gets written back.\n- Removed redundant `as unknown` casts.\n\nNo behavioural changes to sync itself."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1 — large vaults on mobile",
+   "publishedAt": "2026-07-27T10:52:57Z",
+   "prerelease": false,
+   "notes": "Large vaults could not be synced from a phone. On a vault of ~12,000 files, tapping sync showed nothing at all and never finished. This release is mostly about that.\n\nTwo things were wrong. All progress went to the status bar, which does not exist on mobile, so the only feedback was a notice at the very end — and the \"nothing to do\" case didn't even show that. And transfers ran strictly one at a time, at two round trips per file: hours of work, none of which survived the app being backgrounded, because state was only saved once the whole run completed.\n\n## Progress and control\n\n- A progress indicator that works on mobile, with a **Cancel** button. It reports each phase with a live counter: scanning the vault, walking Yandex Disk, transferring.\n- The result is always reported now, including when nothing needed syncing.\n- Tapping sync while a sync is running says so instead of doing nothing silently.\n- The conflict dialog no longer tries to render thousands of entries. It shows the first 200 and offers bulk actions for the rest.\n\n## Speed\n\n- **Parallel transfers**, configurable from 1 to 8 (default 4). This is where most of the gain is: on a 12,000-file tree at 300 ms latency, a first sync goes from roughly two hours to about half an hour, and to about fifteen minutes at the highest setting.\n- Directory listings run concurrently, request only the fields the plugin reads, and use a page size of 1000 instead of 20.\n- The redundant second full scan at the end of every sync is gone — executed actions are folded back into the snapshot instead.\n- Uploading no longer probes every folder in a file's path. Known folders are remembered, and concurrent uploads into the same new folder create it once.\n\n## Auto-sync\n\n- The interval is now chosen from a list starting at **every 10 seconds**, rather than typed in whole minutes. An existing setting is migrated.\n- A poll costs a single request. Yandex Disk exposes a counter that changes when anything on the account changes; if it hasn't moved, the plugin does nothing — no scan, no UI.\n- The same check means a sync caused by editing a note skips the remote walk entirely. Edit a file on your phone and it reaches the server in about five seconds, regardless of vault size.\n- Automatic syncs stay quiet unless they actually moved something.\n\n## Interrupted syncs\n\n- State is checkpointed every 15 seconds, so a sync that is cancelled or cut short resumes instead of restarting. Previously nothing was saved until the very end.\n- Snapshots are stored more compactly.\n- On returning to Obsidian after switching away, a sync starts immediately rather than waiting out another interval.\n- **Keep screen on during long syncs** (new setting, on by default) stops the screen lock from suspending the app halfway through a large transfer on iOS.\n\n## Fixes\n\n- Network failures were never retried. The retry only matched `TypeError`, which `requestUrl` does not throw, so a single blip anywhere in a long sync aborted the whole thing.\n- A `429` now pauses every transfer and honours `Retry-After`, rather than each request backing off alone while the others keep pushing.\n- Directory pagination could loop forever if the API reported a file count inconsistent with what it returned, which looked exactly like a hang.\n- Pagination no longer assumes the server honoured the requested page size, which could silently skip the rest of a large folder.\n- **Push all** and **Pull all** now transfer a file that exists on one side only, even when an earlier run had already recorded it. Such a file was previously never sent, in either direction.\n- Editing settings no longer rewrites the entire sync state on every keystroke.\n\n## Note on requirements\n\n`minAppVersion` is now **1.6.6**, which is what the plugin has actually required since it began using `fileManager.trashFile`. Earlier releases claimed 0.15.0 incorrectly."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-05-24T11:04:35Z",
+   "prerelease": false,
+   "notes": "## Bug fix\n\nFixed a critical sync error: Yandex Disk API returns resource paths prefixed with `disk:` (e.g. `disk:/ObsidianVault/file.md`), but `toLocalPath` was not stripping this prefix. As a result, the full `disk:/...` path leaked into the sync plan, and on download `toRemotePath` produced a malformed path like `/ObsidianVault/disk:/ObsidianVault/file.md`, causing a `400 DiskAreaDoesNotExistsError` from the API.\n\n**If you ran 1.1.2 and got 400 errors:** go to plugin settings → **Reset sync state**, then run sync again."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-05-24T10:52:00Z",
+   "prerelease": false,
+   "notes": "## Bug fix\n\nFiles were silently skipped during sync after a previously failed download. When a download failed, the remote snapshot was saved recording those files as known, but since they never appeared locally, the sync engine had no matching branch in its decision logic and fell through to Skip on every subsequent run.\n\n**Fix:** added explicit rules in `decideSyncAction` — if a file exists on one side but was never tracked on the other, treat it as new and sync it.\n\n**If your vault is stuck showing \"Synced\" with no files downloaded:** go to plugin settings → **Reset sync state**, then run sync again."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-05-24T10:41:26Z",
+   "prerelease": false,
+   "notes": "## Bug fix\n\nRestore `vault.createFolder` instead of `vault.adapter.mkdir` for creating local folders during download. The adapter method creates the folder only on disk without updating Obsidian's in-memory file tree, causing file creation to fail."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-05-21T12:48:47Z",
+   "prerelease": false,
+   "notes": "## What's changed\n\n- Fix plugin review warnings:\n  - `createEl(\"div\")` → `createDiv()` in conflict modal\n  - `setTimeout`/`clearTimeout` → `activeWindow` variants for popout window compatibility\n  - `resp.json as Type` → `resp.json as unknown as Type` to satisfy strict any-safety rules\n  - `ButtonComponent.setDisabled` → `buttonEl.disabled` (compatible with minAppVersion 0.15.0)\n  - `Vault.createFolder` → `vault.adapter.mkdir` (compatible with minAppVersion 0.15.0)"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-03-16T16:07:03Z",
+   "prerelease": false,
+   "notes": "Yandex Disk Sync for Obsidian v1.0.0"
+  }
+ ]
+}

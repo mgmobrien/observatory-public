@@ -1,0 +1,71 @@
+{
+ "repo": "anandsie/obsidian_plugin_checklist_timer",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797238704000,
+ "releases": [
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-12-22T13:29:50Z",
+   "prerelease": false,
+   "notes": "## A checklist sidebar, with your step times beside each step\n\nChecklist Timer now has its own sidebar on the right. Click the ribbon icon, or run **Open checklists**.\n\n- **Every checklist in your vault** in one place, grouped by note. The note holding the current run comes first.\n- **Tick steps right from the sidebar.** A tick there is the same as a tick in the note: ticking a timed checklist's first step starts the run, and every later tick records that step's time.\n- **Times next to each step.** Finished steps show their time, and the current step counts up live. Times are shown to the second, then with hours and days once a step runs that long.\n- **Pause, resume and stop** from the run card at the top, which also shows the current step and your progress.\n- **Dataview and other Markdown render.** Step text is drawn by Obsidian itself, so inline queries such as `= date(today)`, links and formatting show up properly.\n- **Click a step's text** to jump to its line in the note.\n- **Fewer notices in the way.** While the sidebar is visible, the started, step, paused and resumed notices are hidden, and the step's row flashes instead. The finish notice and warnings always show.\n\nNew settings:\n\n- **Checklist tag** (default `#checklist`): lists under this tag, or under your timed tag, show up in the sidebar.\n- **Show completed checklists** (default off): hide a checklist once every step is ticked.\n- **Step notices**: *When the sidebar is hidden* (default), *Always* or *Never*.\n\n## Also in this release\n\n- **The run note's summary stays up to date after each step.** The slowest-first list and the summary properties are filled in as you go, so an abandoned run keeps them too (setting: *Update summary after each step*).\n- **Click the status bar timer** to pause or resume a run.\n\n**Changed:** the ribbon icon now opens the checklist sidebar. To stop a run, use the stop button in the sidebar or the *Stop active timer* command."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-12-14T08:58:24Z",
+   "prerelease": false,
+   "notes": "## Analyse your runs with Dataview\n\nEvery run note now has properties that plain Dataview queries can group, filter and calculate with, so you can compare runs of the same checklist over time and spot recurring bottlenecks.\n\nNew properties:\n\n- `status`: `running` while the run is going, then `completed`, or `stopped` (stopped by hand, or another checklist was started). A note that still says `running` from an earlier day is an abandoned run (Obsidian closed or crashed during it).\n- `source`: a link to the checklist note that was timed. Group runs with `WHERE source = [[Week plan]]`.\n- `total_minutes` and `longest_minutes`: numbers you can use with `sum()`, `average()` and sorting.\n- `longest_item`: the slowest step. If two steps tie, it's the one you checked off first.\n\nThe README has a new **Analyse with Dataview** section with example queries.\n\n**Changed:** the `Source: [[...]]` line no longer appears in the note body. It's now the `source` property. Run notes created before this version keep their old format."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-09-06T06:51:29Z",
+   "prerelease": false,
+   "notes": "## Checklist Timer 1.3.0\n\n### New\n\n- **Reading-view bar chart is now on by default** (#22). The output note renders a small bar next to each timed item, sized relative to the slowest one, so the bottleneck step is visible at a glance instead of by comparing `HH:MM:SS` values by eye. Reading view only — it does not appear in Live Preview or Source mode.\n  - **Existing users:** there is deliberately no migration for this default flip. If you have ever changed a plugin setting, `showReadingViewBarChart` stays `false` in your vault — enable it once under **Settings → Checklist Timer** to get the chart. Fresh installs and never-configured vaults get it on automatically.\n- **Pause / resume a running session** (#20). Two new commands let you step away mid-run without that gap being charged to the in-progress item. Pause freezes the status-bar timer (⏱ → ⏸); resume folds the paused span back out. Checking off the next item while still paused counts as an implicit resume, so forgetting to resume costs nothing. Pause state is in-memory only.\n- **Output-note frontmatter properties** (#19). The output note now carries `start`, `end`, `total`, and `longest` as YAML properties — a first step toward Dataview-friendly output. `start` is written when the note is created; `end` / `total` / `longest` are filled in when the session finishes (and stay blank on an abandoned run, so it reads as incomplete rather than broken).\n- **Slowest-first list moved to the top of the output note** (#21). The note now reads header → `## Slowest first` → Total → `## In order`, so the bottleneck ranking is the first thing you see on opening the note, without scrolling past the raw chronological run.\n\n### Fixed\n\n- **Editing a checklist item mid-run no longer records phantom timings** (#23). Inserting, deleting, or renaming an item above the current checkbox used to be misread as a check-off — appending a bogus `HH:MM:SS - <item>` line to the output note and resetting the in-progress item's clock. Check-off detection now compares item text at each position and skips detection for any editor event that shifted the list, with a notice that the edit was not recorded and timing continues. Pure tail add/remove is unaffected.\n\n### Dependencies\n\n- Bump fast-uri 3.1.2 → 3.1.6 (#2), js-yaml 4.1.1 → 4.3.1 (#3), brace-expansion 1.1.14 → 1.1.18 (#5).\n\n**Full changelog:** https://github.com/AnandSie/obsidian_plugin_checklist_timer/compare/1.2.0...1.3.0"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-08-24T07:09:48Z",
+   "prerelease": false,
+   "notes": "## What's new in 1.2.0\n\nThis release rolls up six improvements since 1.1.0, focused on making timed checklists smoother to run and their results easier to read.\n\n**New settings**\n- **Auto-open output note** — when a timed session finishes, its output note now opens automatically instead of only linking to it from the finish notice.\n- **Overwrite existing output file** — control whether a new session's output note overwrites a previous one with the same name, or is written alongside it.\n- **Reset checklist when a timed session completes** — automatically uncheck every item in a checklist once a full run finishes, so a recurring checklist (like a weekly review) is ready to go again next time.\n\n**See your progress at a glance**\n- **Status bar** now shows the currently active timed item and how long it's been running.\n- **Reading View bar chart** (opt-in) — the output note can render a small bar next to each item showing its relative duration, so the slowest step in your process jumps out visually instead of requiring you to compare `HH:MM:SS` numbers by eye.\n\n**Under the hood**\n- The output note's format is now more consistent across sessions.\n\nAll settings are opt-in or default to the previous behavior where it matters, so existing checklists keep working as before unless you turn on the new options in the plugin settings."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-08-22T20:48:20Z",
+   "prerelease": false,
+   "notes": "## New in this release\n\n- **Per-item notices**: checking off a checklist item now shows how long that step took, right when you check it off (`⏱ <item>: HH:MM:SS`) — not just in the summary at the end.\n- **Finish notice with duration**: finishing a timed checklist (completed or manually stopped) shows the total elapsed time, and the notice stays visible longer (10s) so there's time to act on it.\n- **Click a notice to open the result note**: the finish notice — along with any other notice referencing an in-progress session's output note (already-timed, blocked/not-tracked, write-failure) — is now clickable and jumps straight to that note. The very first \"started\" notice stays plain, since there's no result file yet at that point.\n\nNo changes to `minAppVersion` (still 1.4.0) or to the output note's file format.\n\n_Note: this functionality first shipped as 1.0.4, which was mislabeled — it added new functionality rather than a bug fix, so per semver it should have been a MINOR bump. 1.1.0 corrects that; there is no functional difference between 1.0.4 and 1.1.0._\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-08-22T19:38:54Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-08-22T16:37:45Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-08-22T08:07:36Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/AnandSie/obsidian_plugin_checklist_timer/compare/1.0.0...1.0.1"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-08-22T07:42:11Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

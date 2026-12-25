@@ -1,0 +1,50 @@
+{
+ "repo": "wenzhi-ding/zotero-direct",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1795192279000,
+ "releases": [
+  {
+   "tag": "0.12.1",
+   "name": "0.12.1",
+   "publishedAt": "2026-11-20T16:31:19Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **`Failed to rebuild cache: LinkError: WebAssembly.instantiate(): Import #38 \"a\" \"M\": function import requires a callable`** — fixed, along with every other database read that has been failing since mid-October. The plugin downloaded its SQLite engine (a WebAssembly binary) from an unversioned CDN URL that always serves the newest published build. When sql.js 1.15.0 was released on Oct 14, 2026, that binary became incompatible with the code bundled inside the plugin, and all released versions (v0.11.0 – v0.12.0) started failing on any read that couldn't be served from an already-warm cache: cache rebuild, first import on a fresh install, and incremental updates after editing something in Zotero. If your cache happened to be warm and your library unchanged, the plugin kept silently serving that older snapshot.\n\nThe WebAssembly binary is now embedded in the plugin itself. Initialization no longer touches the network, and the binary can never drift out of sync with the bundled code again. Side effect: reading your Zotero library no longer requires internet access.\n\n**If you are on v0.11.0 – v0.12.0, please update.** After updating, create or update a note as usual and the cache rebuilds automatically; the refresh button under *Settings → Import Library → Cache Status* also works again."
+  },
+  {
+   "tag": "0.12.0",
+   "name": "0.12.0",
+   "publishedAt": "2026-08-18T16:47:06Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **Fresh data while Zotero is open**: the plugin now merges Zotero's SQLite write-ahead log (WAL) into every library read, so edits made in Zotero become visible immediately instead of waiting for Zotero's internal checkpoint (which could take hours). Validation follows SQLite's own rules (salt + cumulative checksums) and falls back to the plain database file on any inconsistency.\n- **Tag search**: the reference search modal now matches against Zotero tags. The tags weight existed in the scoring but was never fed data, so tag queries silently returned nothing before.\n\n## Fixes\n\n- \"Update Current Note\" now resolves citation keys containing hyphens, underscores, dots, or colons. The filename-parsing regex was malformed, so keys beyond plain letters/digits failed to match.\n- Default note templates no longer append the never-filled `## Comments` / `## Extracted Annotations` sections with `{{UserNotes}}` / `{{PDFNotes}}` placeholders. A single `----` divider remains as the start of your own writing area. Existing notes are untouched.\n\n## Internal\n\n- Removed unused dependencies (turndown, @popperjs/core) and about 280 lines of dead code inherited from the bibnotes fork; the bundle is ~11% smaller (246 KB → 220 KB)."
+  },
+  {
+   "tag": "0.11.2",
+   "name": "0.11.2",
+   "publishedAt": "2026-08-17T06:39:57Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\nNo user-facing behavior changes — this release addresses the Obsidian plugin review's automated code-analysis findings:\n\n- Settings now implement Obsidian 1.13.0's declarative settings API (`getSettingDefinitions`), so plugin settings appear in Obsidian's settings search on 1.13.0+. The classic settings UI is retained for older versions.\n- Internal: Node.js `fs`/`os`/`path` usage is routed through typed wrappers, unnecessary type assertions were removed, and the TypeScript lib config was updated — eliminates ~130 static-analysis warnings flagged by the plugin review.\n\n**Full Changelog**: https://github.com/Wenzhi-Ding/zotero-direct/compare/0.11.1...0.11.2"
+  },
+  {
+   "tag": "0.11.1",
+   "name": "0.11.1",
+   "publishedAt": "2026-08-17T04:53:59Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\nRepublish of 0.11.0 with GitHub artifact attestation on the release assets (required by the Obsidian plugin review since 2026-08). No code changes vs 0.11.0.\n\n**Full Changelog**: https://github.com/Wenzhi-Ding/zotero-direct/compare/0.11.0...0.11.1"
+  },
+  {
+   "tag": "0.11.0",
+   "name": "0.11.0",
+   "publishedAt": "2026-05-13T13:38:07Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Wenzhi-Ding/zotero-direct/compare/0.10.0...0.11.0"
+  },
+  {
+   "tag": "0.10.0",
+   "name": "Zotero Direct v0.10.0",
+   "publishedAt": "2026-02-15T07:18:53Z",
+   "prerelease": false,
+   "notes": "# Zotero Direct v0.10.0\n\nThis is the first release of **Zotero Direct**, a personalized fork of [stefanopagliari/bibnotes](https://github.com/stefanopagliari/bibnotes).\n\n## Highlights\n\n### 🔌 Direct Zotero Database Access\n- Reads the Zotero SQLite database directly — no need to export JSON files or install any Zotero plugins.\n- Built-in SQL.js (WebAssembly) for in-browser SQLite parsing.\n- Intelligent caching to avoid re-reading unchanged data.\n\n### ✂️ Simplified & Focused\n- Removed complex highlight/annotation/image import features (~6,000 lines of code removed).\n- Only imports **metadata** (title, author, abstract, etc.), keeping notes clean and manageable.\n- Greatly reduced configuration options — get started in seconds.\n\n### 🧠 Human in the Loop\n- Encourages active reading and manual note-taking rather than auto-importing all annotations.\n- Literature notes serve as a starting point for your own thinking, not a dump of highlights.\n\n### 🌐 i18n Support\n- Full bilingual support: English & 简体中文.\n- Documentation available in both languages.\n\n### 🛠️ Code Modernization\n- Restructured source code into modular files (`zotero-db.ts`, `zotero-cache.ts`, `modal.ts`, `utils.ts`, etc.).\n- Migrated to modern ESLint flat config (`eslint.config.mts`).\n- Updated dependencies and build tooling.\n\n## Installation\n\nInstall directly from **Obsidian Community Plugins**: search for “Zotero Direct”.\n\nOr download `main.js`, `manifest.json`, `styles.css`, and `sql-wasm.js` from this release and place them in your vault’s `.obsidian/plugins/zotero-direct/` directory.\n\n## Full Changelog\n\nhttps://github.com/Wenzhi-Ding/zotero-direct/commits/0.10.0"
+  }
+ ]
+}

@@ -1,0 +1,169 @@
+{
+ "repo": "alas-poor-ophelia/carrel",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1789883769000,
+ "releases": [
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-09-20T05:56:09Z",
+   "prerelease": false,
+   "notes": "Carrel now renders previews and card bodies the way Obsidian does everywhere else, so your theme applies to cards the same way it does to a note, and Bases views follow the base instead of second-guessing it. This release also carries everything from 1.4.1, which was prepared but never actually published.\n\n### Rendering\n\nCollapsed-card previews come straight from Obsidian's renderer now. They show your note's opening block(s) exactly as they appear in the note, clamped to four lines. Inline marks, links, highlights, lists, callouts and plugin syntax all render properly instead of leaking raw markdown. Notes that start with a code or plugin block, an embed, a table or a roll block still get the small typed badge.\n\nBody images render natively too. A standalone image embed in a note used to be pulled out of the render as Carrel's own image element, which is why theme alt-arguments (`![[pic.png|right]]`, `|center`, size hints) and embed anchors never applied inside a card. They do now. Only the front-matter cover image stays as Carrel's own element, and `imageScaleType` governs that cover and the collapsed thumbnail.\n\nCard bodies now carry Obsidian's `markdown-rendered` class. A lot of theme rules only apply under that class (ITS callout and image positioning, table styling, and so on), and they were silently skipping Carrel cards before.\n\n### Bases\n\nBases views now sort and group the way your base does. The card order is the base's sort and the sections are its Group by. You get `Sort: Base` and `Group: Base` in the board toolbar, and they're the default for Bases nooks. If you have an existing Bases nook that was still on the old defaults, it moves over to these once; anything you changed yourself stays as you set it.\n\nYou can also feed Carrel from Bases data. The view's options have a new Carrel group with pickers for Image, Icon image, Type and Category. Point any of them at a Bases property or a formula (`link(...)`, `image(...)`, whatever you like) and Carrel uses the evaluated result for each note, for example a computed cover image per card. Pickers you leave empty fall back to the note's front matter.\n\n### Previews of plugin blocks\n\nAdd `carrel-preview: render` to a note's front matter and its collapsed preview will render the opening blocks even when they're opaque, like a Meta Bind input, an embed or a table, instead of showing the badge. The preview is still clamped to four lines, so keep those blocks small.\n\n### From 1.4.1\n\nThe Carrel view inside a base embedded in a note now renders instead of showing only the Bases header. Also a routine refresh of the dev toolchain.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-08-21T02:03:38Z",
+   "prerelease": false,
+   "notes": "**Requires Obsidian 1.13.0+** (minAppVersion raised from 1.10.0).\n\n### Added\n\n- **Per-note icon images.** A configurable front-matter property (default `icon-image`) replaces a card's corner glyph with the referenced image. Accepts `![[embed]]`, `[[wikilink]]`, bare vault paths, and external URLs. Unresolvable refs and load failures fall back to the type/category glyph; the property does not affect type inference and never injects a body image block.\n\n### Changed\n\n- **Settings tab migrated to Obsidian 1.13's declarative Settings API** (`getSettingDefinitions()`). All settings are now indexed by the built-in settings search; scalar options render as native controls, while the category/type managers, type rules, and nooks keep their custom editors. Property-name and storage-path edits commit after a short typing pause instead of per keystroke.\n- Nook deletion uses `setDestructive()`, replacing the deprecated `setWarning()`.\n\n### Fixed\n\n- Changing the **Image property** setting now reindexes immediately; previously the rename had no effect until another watched setting changed.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2026-07-01T19:21:14Z",
+   "prerelease": false,
+   "notes": "Per-note image scaling, a column-layout fix, cleaner code-block previews, and an opt-in Excalidraw beta.\n\n### Added\n\n- **Per-note image scaling.** A new `imageScaleType` front-matter property — `auto`, `fit`, `fill`, or `stretch` — controls how a note's images fit their card. `auto` (the default) detects orientation, so tall/portrait images are shown in full instead of being cropped top and bottom.\n- **Excalidraw drawings in cards (beta).** A new \"Beta features\" setting renders an Excalidraw note as its drawing instead of the raw \"Switch to Excalidraw view\" banner. It's off by default while the export path is tested — turn it on in settings to try it.\n\n### Changed\n\n- **Code and plugin blocks show only a type badge.** When a card's lead is a code or plugin fence (Meta Bind, Dataview, Bases, …), the preview now shows just the block type as a badge and never the raw code. Any prose below the block is surfaced as the preview instead.\n\n### Fixed\n\n- **Cards no longer leave empty columns.** A note whose content fits a single column is no longer widened into two or three empty ones, and a long single-paragraph note now flows across the columns it's given instead of piling into the first.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-06-25T21:36:29Z",
+   "prerelease": false,
+   "notes": "Richer collapsed-card previews and a quicker way into the underlying note.\n\n### Added\n\n- **Open a card's note in a new tab.** Expanded cards now show a small open-in-new-tab button in the header, next to the collapse control, so you can jump straight from a card to the full note.\n\n### Changed\n\n- **Collapsed-card previews render inline formatting.** A card's one-line preview now shows `**bold**`, `*italic*`, `==highlights==`, and links the way they read in the note, instead of as raw markup — and a lead made of several short paragraphs is summarised across them rather than cut off at the first.\n- **Structural previews are labelled with a typed badge.** When a card's lead is a code or plugin fence, an embed, or a table rather than prose, the preview now shows a small typed badge (\"Code\", \"Embed\", \"Table 3×5\") instead of dumping the raw source. Dice-roller tables are labelled with a \"Roll\" badge and their outcomes, and a Steps preview keeps its step ordinals.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-06-25T16:23:32Z",
+   "prerelease": false,
+   "notes": "The native rendering overhaul returns — card bodies are rendered through Obsidian itself, so your notes look the way they do everywhere else — now with the earlier regressions fixed and a theme-compatibility fix.\n\n### Changed\n\n- **Card bodies render through Obsidian's own markdown renderer.** Prose, lists, tables, callouts, blockquotes, links, `==highlights==`, `[[wikilinks]]`, embeds, and footnotes all render natively inside cards instead of through a hand-rolled parser — so inline formatting that used to be dropped now appears correctly, and cards match the rest of your vault. (This is the overhaul introduced in 1.2.0 and temporarily rolled back in 1.2.1; it returns here with the issues below resolved.)\n\n### Fixed\n\n- **Theme heading fonts are no longer affected by Carrel.** Carrel's bundled display fonts were registered under bare names (\"Norwester\"/\"Taroca\") that some themes reference directly, so installing Carrel could change heading fonts across all of your notes — even notes with no Carrel card. The fonts are now namespaced privately, so Carrel only ever styles its own cards.\n- **Native card regions flow correctly in newspaper columns,** and long unbreakable tokens (URLs, IDs) wrap inside their column instead of spilling into the next.\n- **Lookup-table cells link correctly,** and a long token in a collapsed card's one-line summary now wraps instead of overflowing.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-06-25T04:20:52Z",
+   "prerelease": false,
+   "notes": "Carrel 1.2.1.\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-06-25T02:18:44Z",
+   "prerelease": false,
+   "notes": "Carrel 1.1.3.\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-06-25T01:40:49Z",
+   "prerelease": false,
+   "notes": "A card-preview fix for notes saved with Windows line endings.\n\n### Fixed\n\n- **Front matter no longer leaks into card previews.** On notes saved with Windows (CRLF) line endings, the block between the opening and closing `---` was shown as raw text in the card preview instead of being stripped. Front matter is now removed reliably regardless of line-ending style, so previews show the note's actual content.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-06-25T00:26:48Z",
+   "prerelease": false,
+   "notes": "Two parsing fixes for the cards.\n\n### Fixed\n\n- **A folder with certain code-fenced notes no longer freezes Obsidian.** A note containing a code block whose opening line carried an info string with a space (for example ` ```js title=\"example\" ` or ` ```python {1,3} `) could send the note parser into an endless loop while indexing, hanging the app. Such fences now parse correctly, and the parser is hardened so no note can stall indexing.\n- **Collapsed cards show a proper preview again.** A note that opened with a table, callout, or list showed a blank summary on its collapsed card, and previews could leak raw markdown (link syntax, `==highlight==`, `~~strikethrough~~`). Collapsed cards now derive a clean preview from the note's first content of any kind. Expanding the card was always fine; this only affected the one-line summary.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-06-22T22:21:09Z",
+   "prerelease": false,
+   "notes": "Two new ways to see your notes — **kanban swimlanes** and **image cards** — plus a choice of where your nook data lives.\n\n### New\n\n- **Kanban layout.** Switch any nook from the masonry board to a **Kanban** layout (a toolbar dropdown, saved per nook): your categories become columns and each card sits under its category. Curate the columns with the **＋ Add column** button — pick any existing or defined category, or create a brand-new swimlane on the spot — and remove one with the **×** on its header. **Drag a card between columns** to recategorize it: the new category is written into the note's front matter, so the move sticks to the note. Open a card and it **expands sideways**, spanning columns and flowing the neighbouring swimlanes out of the way. A wide board scrolls horizontally (wheel over the headers, drag the header row, or just drag a card toward the edge to auto-scroll); column width is adjustable in Style Settings. In a Bases view, cards can be reordered but not moved between columns.\n- **Image cards.** A note that's mostly a picture renders as an **image card** — a cover-cropped thumbnail when collapsed, the full image when expanded. You can also give any note a **cover image** via a front-matter property (default `image`, configurable), which forces an image card and supplies the thumbnail even when the note has other content. It doubles as the cover mapping for Bases views.\n- **Pluggable storage backends.** Choose where Carrel keeps its nook data: the plugin's own `data.json` (default), or a single **JSON** or **YAML** file inside your vault. Switching migrates your current data to the new location and leaves the old file as a backup.\n\n### Fixed\n\n- **Escape no longer swaps away the Carrel tab.** Pressing Escape in the full pane closes the focused card and clears focus, instead of letting Obsidian's global keymap steal it to switch panes.\n- **The drag ghost follows the cursor in multi-pane layouts.** When Carrel wasn't the leftmost pane, the floating copy of a dragged card appeared offset from the pointer; it now tracks correctly (on both the board and the kanban layout).\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-06-18T06:50:03Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- The drag-to-reorder handle no longer reserves space on collapsed cards, so each card's type icon sits flush at the left edge instead of being indented by the width of the handle. The handle still fades in on hover and the card stays draggable.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-06-18T04:55:27Z",
+   "prerelease": false,
+   "notes": "### New\n\n- **Obsidian callouts & infoboxes render natively.** A card whose note uses a `> [!type]` callout — including the worldbuilding \"infobox\" pattern — now renders through Obsidian's own renderer, so embedded images, headings and tables inside the callout resolve correctly.\n- **Type detection rules.** Disable any built-in type you don't use, and auto-assign a type to notes that match a metadata rule — a frontmatter key, a frontmatter key/value pair, or a tag (Settings → Types).\n- **Bases view.** With Obsidian Bases, a `.base` file can switch to a new \"Carrel\" view and render its filtered notes as the full Carrel board — real types, flowcharts, colors and all. Each Bases view keeps its own grouping, sort and pins.\n\n### Changed\n\n- **Card titles now come from the note's filename**, not its first heading — an early `##` can no longer hijack a card's title.\n- **The \"Quote\" type matches real markdown blockquotes only**, and no longer mistakes a styled `> [!callout]` for a quote.\n- **Minimum Obsidian version raised to 1.10.0** (required by the Bases integration; the rest of the plugin is unaffected).\n\n### Fixed\n\n- The default `build` script now produces the production (minified) bundle, so the community store's build-verification rebuild matches the released `main.js`.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "0.10.8",
+   "name": "0.10.8",
+   "publishedAt": "2026-06-17T20:18:22Z",
+   "prerelease": false,
+   "notes": "### Build reproducibility\n\n- The production build now embeds a stable build stamp instead of a per-build timestamp, so the released `main.js` is byte-for-byte reproducible from source. Development builds keep the volatile stamp the local reload tooling relies on. No functional changes to the plugin.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "0.10.7",
+   "name": "0.10.7",
+   "publishedAt": "2026-06-17T05:14:20Z",
+   "prerelease": false,
+   "notes": "### Repository hygiene\n\n- Removed the local development `carrel-test-vault/` fixture from version control (it remains on disk for the dev/MCP loop). It is a test-only Obsidian vault that never belonged in the published plugin repo. No functional changes to the plugin.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "0.10.6",
+   "name": "0.10.6",
+   "publishedAt": "2026-06-17T04:20:45Z",
+   "prerelease": false,
+   "notes": "### Build configuration aligned with the sister plugin\n\n- `esbuild.config.mjs` no longer reads `manifest.json` at build time; the build stamp is now a per-build value, mirroring the sister plugin (Wayfinder) exactly — whose build passes the store's \"Build verified against source\" check. This removes the only build-config difference between the two plugins. No functional changes to the plugin.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "0.10.5",
+   "name": "0.10.5",
+   "publishedAt": "2026-06-17T03:03:22Z",
+   "prerelease": false,
+   "notes": "### Build/dependency alignment\n\n- Aligned the dev/test dependency tree with the sister plugin's known-good configuration: `vitest` pinned to 3.2.x with `vite` 6 / `rollup` 4 via `overrides`, dropping the pre-release `rolldown` + `vite` 8 chain that `vitest` 4 pulled in. No functional changes to the plugin — the compiled `main.js` is byte-for-byte identical to 0.10.4.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "0.10.4",
+   "name": "0.10.4",
+   "publishedAt": "2026-06-17T01:47:50Z",
+   "prerelease": false,
+   "notes": "### Security and build hardening\n\n- **esbuild updated to 0.28.1**, clearing a high-severity advisory (GHSA-gv7w-rqvm-qjhr) so the dependency audit is clean. This was also the root cause of the store's build-verification mismatch — releases now build against a current, non-vulnerable bundler. No functional changes to the plugin.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "0.10.3",
+   "name": "0.10.3",
+   "publishedAt": "2026-06-17T01:22:41Z",
+   "prerelease": false,
+   "notes": "### Reproducible release builds (store-verified)\n\n- Release builds now match the Obsidian store scanner's own rebuild exactly: the project ships a committed `package-lock.json` and builds via `npm ci` + `npm run build` (Node), so the published `main.js` can be byte-verified against source. No functional changes.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "0.10.2",
+   "name": "0.10.2",
+   "publishedAt": "2026-06-17T01:00:18Z",
+   "prerelease": false,
+   "notes": "### Reproducible release builds\n\n- The build no longer embeds a per-build timestamp, so release `main.js` is now byte-for-byte reproducible and can be verified against its source provenance. No functional changes to the plugin.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "0.10.1",
+   "name": "0.10.1",
+   "publishedAt": "2026-06-17T00:41:03Z",
+   "prerelease": false,
+   "notes": "### Submission polish\n\nHousekeeping for the Obsidian community-plugin submission — no behaviour changes to your nooks, board, or notes.\n\n- **Popout-window ready** — timers and document access now resolve against the active window, so the board behaves correctly when opened in a popped-out Obsidian window.\n- **Type-safety and lint cleanups** across the codebase, now checked against the latest official Obsidian community lint rules.\n- **Minimum Obsidian version is now 1.7.2.**\n- **Release builds carry cryptographic provenance attestations**, so you can verify the published `main.js`/`styles.css` were built from this source.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2026-06-16T23:27:49Z",
+   "prerelease": false,
+   "notes": "### Group, sort, and arrange your board\n\nThe board is no longer locked to alphabetical categories — organize it your way, per nook.\n\n- **Group by** Category, Type, Folder, or None, from a new toolbar dropdown.\n- **Sort** each group A–Z, Z–A, or by type.\n- **Your category order is respected** — category groups now follow the order you set in **Settings → Categories** (drag the rows to reorder); unlisted categories like \"General\" fall to the end.\n- **Drag cards to arrange them** — grab a card by its handle and drop it where you want within its group; a highlighted slot previews where it'll land. Your arrangement saves per nook and switches Sort to \"Custom\" (pick a preset anytime to leave it — your custom order is remembered).\n\nGrouping, sort, and custom arrangement are all saved per nook, so each nook keeps its own layout.\n\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "0.9.1",
+   "name": "0.9.1",
+   "publishedAt": "2026-06-16T15:49:42Z",
+   "prerelease": false,
+   "notes": "## Carrel 0.9.1\n\n### Map your own front-matter properties\n\nCarrel no longer assumes your notes use `category:` and `type:`. Under **Settings → Carrel → Front-matter mapping**, you can now point each at whatever field your vault already uses.\n\n- **Defaults unchanged** — `category` and `type`. Existing vaults keep working exactly as before; this is opt-in.\n- **Read any field** — e.g. drive the category off your `tags` list, or read a `noteType` field for the type.\n- **Lists use the first value** — if the property is an array like `tags: [npc, location]`, Carrel uses the first entry (`npc`).\n- **Graceful fallback** — anything Carrel can't read passes through to the usual default: uncategorized notes show as **General**, and an unrecognized type still renders by its content (table, flowchart, quote…).\n\nChanging a property re-indexes your notes immediately.\n\n**Install:** drop the attached `main.js`, `styles.css`, and `manifest.json` into `<vault>/.obsidian/plugins/carrel/`, or add `alas-poor-ophelia/carrel` via BRAT."
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-06-16T04:36:07Z",
+   "prerelease": false,
+   "notes": "Carrel 0.9.0. Install the three attached files into `<vault>/.obsidian/plugins/carrel/`, or add the repo via BRAT (`alas-poor-ophelia/carrel`)."
+  }
+ ]
+}

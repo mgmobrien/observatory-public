@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { error } from '@sveltejs/kit';
 import { PAGE_DATA_PATH } from '$lib/page-data';
+import { subcategoryGuide, subcategoryTitle } from '$lib/search-words';
 import { loadSubcategory } from '$lib/server/page-data';
 import type { EntryGenerator, PageServerLoad } from './$types';
 
@@ -20,5 +21,11 @@ export const load = (async ({ params, fetch }) => {
 	if (data.category.id !== params.categoryId) {
 		throw error(404, `${data.subcategory.name} is not in this category`);
 	}
-	return data;
+	const guide = subcategoryGuide(data.subcategory.id);
+	// Picked here, so that no visitor has to load the words of all the others
+	return {
+		...data,
+		title: subcategoryTitle(data.subcategory),
+		guide: guide && { slug: guide.slug, title: guide.title }
+	};
 }) satisfies PageServerLoad;

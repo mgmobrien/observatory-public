@@ -1,0 +1,106 @@
+{
+ "repo": "sliverwind-ginnokaze/obsidian-fast-note-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1797946311000,
+ "releases": [
+  {
+   "tag": "3.2.17",
+   "name": "Fast Note Sync Altered 3.2.17",
+   "publishedAt": "2026-12-23T03:59:24Z",
+   "prerelease": false,
+   "notes": "## Fast Note Sync Altered 3.2.17\n\n本版本修复 Android 零字节文件元数据导致的附件同步误判，并增强同步日志筛选。\n\n### 修复与改进\n\n- **修复 Android `stat.size=0` 附件误判**：部分 Android 设备读取 `TFile.stat.size` 为 0，但文件实际有内容。下载校验此前把实际字节数与 `stat` 大小不一致误判为“本地附件有未核实的变化”，导致跳过下载、累计同步失败，并让进度停在 99%。现在下载前校验与提交前校验均以实际读取大小参与哈希/基线比较。\n- **失败项可直接定位**：本地附件冲突日志改为错误状态，“仅看失败”筛选下可直接看到具体路径与原因，不再只显示“1 项同步失败”的汇总卡片。\n- **新增“仅看非正常”日志筛选**：同步日志筛选面板/菜单新增“仅看非正常”，显示所有非成功记录（错误、已取消、未完成 pending），与“仅看失败”互斥；重置筛选会同时清除两者，并补充多语言文案。\n\n### 验证\n\n- 自动化测试：80 个测试文件全部通过\n- TypeScript 检查、生产构建与 ESLint 通过（仅既有 sentence-case 警告）\n- 已在桌面与 Android 平板实机部署验证修复构建"
+  },
+  {
+   "tag": "3.2.16",
+   "name": "Fast Note Sync Altered 3.2.16",
+   "publishedAt": "2026-12-23T03:26:32Z",
+   "prerelease": false,
+   "notes": "## Fast Note Sync Altered 3.2.16\n\n本版本聚焦“快速、完整、减少无意义重复工作”，并继续收敛拉取期间的异常处理与用户感知，不涉及数据库或本地文件布局迁移。\n\n### 主要改进\n\n- **拉取期间本地变化自动补偿**：拉取期间新增/修改/重命名/删除的本地文件与目录只记录路径提示，不在拉取中反向上传或删除；拉取结束后立即交给现有 SmartSync 空闲核对与冲突流程处理。\n- **拉取期间远端变化不再中止整轮**：拉取期间远端发生变化时保护对应路径并延后，转交后续普通同步/冲突解决，而不是让整轮单向拉取失败；推送方向仍保持严格完整性校验。\n- **减少重复读盘**：全量拉取收尾复用扫描阶段已得到的哈希，未变化文件不再被重复读取；拉取收尾读取耗时从约 66 秒降到约 2 秒。\n- **修复同大小文件内容分歧**：实时附件修改事件不再复用旧 `(mtime, size)` 缓存哈希，同大小内容变化能够正确上传并同步。\n- **减少延迟路径的失败提示**：被保护延后的拉取路径单独记录为 `deferred`，不再计入失败数导致整轮摘要报错；扫描日志显示延后处理项数。\n- **移动端稳定性延续**：保留 Android 零字节/滞后元数据、扫描中新增文件保护、异常文件隔离与单向推送严格校验等修复。\n\n### 实测结果\n\n- 手机增量单向拉取：约 **4.3 秒**，收尾阶段 0 次 `readBinary`\n- 手机全量单向拉取：约 **66 秒**（此前约 134.5 秒），收尾约 2 秒、未变化文件不再重复读取\n- 拉取期间新建的本地文件被保留，并在拉取结束后约 2 秒内自动追平到桌面\n- 自动化测试：**80 个测试文件全部通过**；TypeScript 构建与 ESLint 通过\n\n### 安装\n\n使用 `fast-note-sync-rev.zip` 解压到 `.obsidian/plugins/`，或将 `main.js`、`manifest.json`、`styles.css` 放入 `fast-note-sync-rev` 目录。保留已有 `data.json`。最低 Obsidian 版本 1.8.7。配套服务端当前为 `3.9.0`，本插件保持向后兼容。"
+  },
+  {
+   "tag": "3.2.15",
+   "name": "Fast Note Sync Altered 3.2.15",
+   "publishedAt": "2026-12-22T13:31:51Z",
+   "prerelease": false,
+   "notes": "## Fast Note Sync Altered 3.2.15\n\n本次版本是近期多轮跨模块测试与真实库验证后的收口发布，包含同步稳定性加固与方案 A 的向后兼容协议增强。以下重点说明测试背景与下一阶段方向，不再逐条罗列问题清单。\n\n### 测试背景\n\n`3.2.14` 之后，项目围绕同步状态机、冲突处理、配置与连接事务、哈希分片、事件队列和 WebSocket 协议 ACK 做了连续多轮审计、模拟测试与真实库验证。测试规模已扩展到 79 个测试文件，并持续执行统一构建、类型检查、lint 与全量回归。\n\n测试得出的主要结论是：随着离线编辑、多端并发、快速删除/重建、重试、分片上传和旧版本兼容并存，客户端需要维护越来越多用于弥补协议信息不足的兜底状态；继续在客户端叠加局部兜底会让复杂度和边界持续膨胀。下一阶段的重点应是**把复杂度收回到协议与服务端**，客户端专注于本地库事务、离线可用与冲突安全。\n\n### 本版本内容\n\n- 合并多轮同步稳定性加固：覆盖笔记/附件/配置/文件夹同步与冲突处理、连接切换事务、删除与上传 ACK 归属、哈希分片隔离清理、事件队列等路径。\n- 引入方案 A 的向后兼容协议关联：\n  - 客户端为变更操作生成并发送 `clientOpId`；\n  - 服务端 ACK 原样回显 `clientOpId`（覆盖 11 类请求/ACK，兼容 JSON 与 Protobuf）；\n  - 插件在服务端支持时按 `clientOpId` 精确匹配 ACK；连接旧服务端或 ACK 不带该字段时，完整保留原有兼容降级逻辑。\n- 服务端侧协议实现已同步准备，计划随下一次服务端 `0.n` 版本更新（例如 `3.9.0 → 3.10.0`）发布；当前 `3.2.15` 与 `3.9.0` 服务端可正常配合使用。\n- 不涉及数据库迁移或本地文件布局迁移。\n\n### 下一步方向\n\n- **协议 vNext 与版本门禁**：完善操作关联与幂等、单调序列/版本确认、结构化错误与分页上下文、冲突版本信息下发；后续服务端计划引入最低客户端版本门禁与安全阻塞态，强制升级前会先发布带门禁界面的插件版本并保留兼容窗口。\n- **服务端承担权威状态**：逐步由服务端维护操作身份、顺序与冲突事实，统一 ACK/错误响应构造，客户端随后逐步移除过期墓碑与启发式兜底。\n- **本地优先与完整性不变**：离线可编辑、覆盖/删除前核对本地修改、冲突保留双方版本、失败或版本不匹配时本地文件不被破坏。\n- **测试与发布策略**：持续扩展回归测试与新旧协议组合验证，服务端先升级保持旧客户端兼容，真实库发布前备份并灰度观察。\n\n更完整的背景与路线说明见仓库 `docs/ROADMAP.md`。\n\n### 安装\n\n使用 `fast-note-sync-rev.zip` 解压到 `.obsidian/plugins/`，或将 `main.js`、`manifest.json`、`styles.css` 放入 `fast-note-sync-rev` 目录。保留已有 `data.json`。最低 Obsidian 版本 1.8.7。"
+  },
+  {
+   "tag": "3.2.14",
+   "name": "Fast Note Sync Altered 3.2.14",
+   "publishedAt": "2026-12-21T09:40:33Z",
+   "prerelease": false,
+   "notes": "## Fast Note Sync Altered 3.2.14\n\n- 同步面板的远端差异提示支持查看文件列表、按路径筛选、勾选并二次确认删除。删除前重新核对路径和版本。远端删除可能影响其他同步设备，操作前请备份。\n- 笔记与配置冲突分开管理，支持查看与处理配置冲突。\n- 修复单向镜像白名单越界、过期扫描、取消后排队写入、云预览附件自动删除等问题。\n- 改善同步等待、断线重试、单文件拉取与失败提示。笔记和附件分别记录长期离线保护时间。\n- 修复设置切换、配置清空、重命名和本地阅读状态同步中的多处异常。\n\n### 安装\n使用 fast-note-sync-rev.zip 解压到 .obsidian/plugins/，或将 main.js、manifest.json、styles.css 放入 fast-note-sync-rev 目录。保留已有 data.json。最低 Obsidian 版本 1.8.7。"
+  },
+  {
+   "tag": "3.2.13",
+   "name": "Fast Note Sync Altered 3.2.13",
+   "publishedAt": "2026-12-21T03:50:26Z",
+   "prerelease": false,
+   "notes": "## Fast Note Sync Altered 3.2.13\n\n### 同步稳定性与高并发加固\n- **启动同步卡 50% 恢复**：新增上传阶段 45s `SyncEnd` 看门狗、主线程静默等待与僵尸连接主动重连；新增 6s WebSocket 握手超时与 6s `Authorization` 鉴权超时断连重连与网络检查提示。\n- **第三方插件启动写盘容错**：配置读取增加 3 次退避重试、读前/读后稳定快照校验、启动期静默等待、单路径热写防抖合并、3 次静默自动重试，并过滤常见临时/锁/WAL 文件。\n- **单文件一键重试 & 状态守卫**：同步日志失败卡片支持单文件单独重试；拦截同步进行中、未解决冲突与只读本地上传的假成功边界。\n- **睡眠唤醒 & 传输停滞恢复**：新增 15s 休眠时钟跳变检测、网络恢复 / 切后台 >=45s 强制重连、`SendBinary` / 缓冲排空 30s 停滞断连、实时下载 15s 停滞扫描清理。\n- **实时写操作 ACK 看门狗与渐进优先级降级**：为笔记上传、附件 `FileUploadCheck`/上传、删除、重命名、配置修改与冲突解决补齐单路径 ACK 看门狗，连续超时时逐次降低调度优先级并降级至 `bulk` 通道，防止异常文件阻塞其他文件同步。\n- **事件与多端状态机修复**：\n  - 修复 `configReload` 硬编码原版 ID 导致远端 `community-plugins.json` 误停用 `fast-note-sync-rev` 自身的问题；\n  - 修复同步中延迟队列遇到“重命名后删除”或 `A→B→A` 改回原名时残留 `pendingRenamePaths` 屏蔽后续编辑的问题；\n  - 修复 `LocalStorageManager` 在手动/只读模式下越权推送或提前吞掉变更的问题；\n  - 同步中手动点击同步改为自动排队接力执行；扫描笔记新增读后 `mtime/size` 复检；\n  - 断连、换库及插件卸载时统一清理所有看门狗、延迟事件、`ConfigManager` 待刷队列与 `pendingFolderRenames`；\n  - 补齐跨平台文件名合法字符严格交集校验（含控制字符与 Windows 保留设备名）。\n\n### 界面与交互优化\n- **同步日志**：统计计数改为按文件数而非分片块数统计；移除多余背景色块并修复左侧时间轴 1px 断层，动态贴合 Obsidian 当前主题背景色。\n- **下拉菜单统一支持切换显示/隐藏**：同步功能菜单、同步日志筛选器（桌面菜单 & 移动端筛选面板）以及设置页窄屏导航菜单均支持再次点击触发按钮收起，且不再遮挡触发按钮。\n- **窄屏与移动端布局修复**：修复状态栏图标、悬浮球快捷按钮溢出裁切，修复悬浮快捷面板显示内容预览图标错位重叠，修复赞助/支持卡片窄屏溢出与单卡半宽挤压。\n\n### 质量校验\n- 全量自动化回归测试 **221 / 221 通过**\n- ESLint 0 错误；`styles.css` 零 `!important`、零 `:has()`\n- 搭配后端 `fast-note-sync-service` `v3.9.0`（本次无需升级后端）"
+  },
+  {
+   "tag": "3.2.12",
+   "name": "Fast Note Sync Altered 3.2.12",
+   "publishedAt": "2026-12-20T09:53:06Z",
+   "prerelease": false,
+   "notes": "## Fast Note Sync Altered 3.2.12 (Companion Service: 3.9.0)\n\n### What's Changed\n- Fixed CSS selector specificity on `:hover`, `.is-active`, `:disabled`, and `.mod-cta` button states across Settings, Conflict Modal, Setup Wizard, and File History after removing `!important`.\n- Fixed `.fns-ball-action.fns-hidden` specificity so hidden floating ball quick actions stay hidden without `!important`.\n- Clean Obsidian Community Plugin review compliance: **0 `!important`**, **0 `:has()`**, **0 Node `fs`/`path`**, **0 TypeScript lint warnings**, **165 / 165** unit tests passing.\n\n### Companion Server & Docs\n- Companion Server: [Fast Note Sync Service Altered 3.9.0](https://github.com/SliverWind-GinNoKaze/fast-note-sync-service/releases/tag/3.9.0)\n- [Mechanism Design Report](https://github.com/SliverWind-GinNoKaze/obsidian-fast-note-sync/blob/master/docs/MECHANISM_DESIGN.md) · [Public Test Report](https://github.com/SliverWind-GinNoKaze/obsidian-fast-note-sync/blob/master/docs/PUBLIC_TEST_REPORT.md) · [Excalidraw Architecture](https://github.com/SliverWind-GinNoKaze/obsidian-fast-note-sync/blob/master/docs/architecture/fns-sync-architecture.excalidraw)"
+  },
+  {
+   "tag": "3.2.11",
+   "name": "Fast Note Sync Altered 3.2.11",
+   "publishedAt": "2026-12-20T09:34:23Z",
+   "prerelease": false,
+   "notes": "## Fast Note Sync Altered 3.2.11 (Companion Service: 3.9.0)\n\n### What's Changed\n- **Zero CSS Lint Warnings**: Replaced all ~85 `!important` declarations in `styles.css` / `src/styles.scss` with higher-specificity selectors and replaced all 5 `:has()` selectors in the setup modal with explicit layout classes.\n- **Zero Direct Filesystem Access**: Removed Node `fs` / `path` auto-backup (`setup_backup.ts`); the Setup Wizard now guides users to back up manually and requires explicit user confirmation before first transfer.\n- **Verified**: `npm run build` + **165 / 165** unit tests pass.\n\n### Companion Server & Docs\n- Companion Server: [Fast Note Sync Service Altered 3.9.0](https://github.com/SliverWind-GinNoKaze/fast-note-sync-service/releases/tag/3.9.0)\n- [Mechanism Design Report](https://github.com/SliverWind-GinNoKaze/obsidian-fast-note-sync/blob/master/docs/MECHANISM_DESIGN.md) · [Public Test Report](https://github.com/SliverWind-GinNoKaze/obsidian-fast-note-sync/blob/master/docs/PUBLIC_TEST_REPORT.md) · [Excalidraw Architecture](https://github.com/SliverWind-GinNoKaze/obsidian-fast-note-sync/blob/master/docs/architecture/fns-sync-architecture.excalidraw)"
+  },
+  {
+   "tag": "3.2.10",
+   "name": "Fast Note Sync Altered 3.2.10",
+   "publishedAt": "2026-12-20T09:18:41Z",
+   "prerelease": false,
+   "notes": "## Fast Note Sync Altered 3.2.10 (Companion Service: 3.9.0)\n\n### What's Changed\n- Guarded desktop-only vault backup in `setup_backup.ts` with `Platform.isDesktop` and standalone TypeScript interfaces (zero `@typescript-eslint/no-unsafe-*` warnings without requiring `@types/node`).\n- Removed redundant `navigator` type assertions in `download_window.ts` and `helpers.ts`.\n- All **167 / 167** unit tests pass.\n\n### Companion Server & Docs\n- Companion Server: [Fast Note Sync Service Altered 3.9.0](https://github.com/SliverWind-GinNoKaze/fast-note-sync-service/releases/tag/3.9.0)\n- [Mechanism Design Report](https://github.com/SliverWind-GinNoKaze/obsidian-fast-note-sync/blob/master/docs/MECHANISM_DESIGN.md) · [Public Test Report](https://github.com/SliverWind-GinNoKaze/obsidian-fast-note-sync/blob/master/docs/PUBLIC_TEST_REPORT.md) · [Excalidraw Architecture](https://github.com/SliverWind-GinNoKaze/obsidian-fast-note-sync/blob/master/docs/architecture/fns-sync-architecture.excalidraw)"
+  },
+  {
+   "tag": "3.2.8",
+   "name": "Fast Note Sync Altered 3.2.8",
+   "publishedAt": "2026-12-20T08:49:29Z",
+   "prerelease": false,
+   "notes": "## Fast Note Sync Altered 3.2.8 (Companion Service: 3.9.0)\n\n### Highlights\n- **250x Faster Startup Config Scan**: SmartSync config baseline now filters `.backup` noise and preserves `indexed: true` across restarts (`1,250 ms → 5 ms` desktop, `5,771 ms → 716 ms` mobile-throttled on a 1.9 GB / 536-config vault).\n- **Safer Offline & Auto-Merge Sync**:\n  - `offlineDeleteSyncEnabled = false` now reliably restores offline-deleted files on reconnect without pushing accidental deletes.\n  - `changeSequence = true` + `ignoreTimeMerge` / `newTimeMerge` now defers diverged remote edits to server 3-way auto-merge instead of locking into manual conflict.\n- **Upgrade & Companion Server Reminder**:\n  - Both the Setup Wizard (for existing servers) and already-configured clients automatically detect servers older than `v3.9.0` and prompt you to upgrade, while staying backwards-compatible with `3.7.x`.\n  - Smooth upgrade from `2.4.0` / `3.0.255` without false config conflicts or overwriting shared `fns-sync-rules.json`.\n- **UI & Mobile Polish**:\n  - Upgraded Conflict Modal (native MarkdownRenderer for `.md`, CodeMirror 6 for code/config, auto jump to diff line, responsive layout).\n  - File & Config History search/compare with auto-scroll to first diff.\n  - Width-driven Settings top bar / mobile dropdown and customizable Floating Ball quick-action buttons.\n- **Documentation & Open Reports**:\n  - [Mechanism Design Report](https://github.com/SliverWind-GinNoKaze/obsidian-fast-note-sync/blob/master/docs/MECHANISM_DESIGN.md) · [Public Test Report](https://github.com/SliverWind-GinNoKaze/obsidian-fast-note-sync/blob/master/docs/PUBLIC_TEST_REPORT.md) · [Excalidraw Architecture](https://github.com/SliverWind-GinNoKaze/obsidian-fast-note-sync/blob/master/docs/architecture/fns-sync-architecture.excalidraw)"
+  },
+  {
+   "tag": "3.0.255",
+   "name": "Fast Note Sync Altered 3.0.255",
+   "publishedAt": "2026-12-17T11:56:03Z",
+   "prerelease": false,
+   "notes": "### 更新内容（对比 2.4.4）\n\n**同步正确性与数据完整性**\n- 修复跨端同步与数据完整性问题：分页乱序/重复投递/缺页、确认消息丢失重试、旧服务端单页兼容、空末页判定与增量游标回退\n- 修复只读模式仍可能写入或创建目录、同毫秒同大小连续编辑被旧 ACK 覆盖、附件上传并发槽位泄漏、失败页被实时事件或同页成功项掩盖\n- 修复切换 API / 令牌 / 远端库时旧同步状态串用、冲突备份误清理与过期冲突操作；统一大附件头/中/尾采样哈希并兼容历史样本\n- 新增服务端完整性验证：持久化非正常退出标记，服务启动时识别断电/崩溃/强制终止并生成风险事件，通过 `/api/health` 暴露；插件新增“完整性验证”状态、顶部风险提示、异常详情弹窗以及全量同步/已有单向同步恢复入口；按设备记录已读状态，同一事件避免重复弹窗，健康查询不可用不影响正常同步\n\n**进度显示**\n- 进度机制调整为检索与同步各占 50%：检索阶段按 `vault` / `tracked` / `config` / `configTracked` 多任务权重计算 0→49%（完成前封顶 49%），同步阶段由上传完成台阶与下载/落盘任务比例填充剩余 50%；整体百分比单调递增、未完成封顶 99%，仅在同步真正结束时置 100%；状态栏/面板/日志同步展示“正在快速检索 / 正在全量检索 / 正在同步”\n\n**界面与体验**\n- 悬浮球与快捷面板：新增远端/本机统计卡片（本机显示可同步数量及括号内实际数量）、累计同步统计胶囊及点击跳转带筛选同步日志、各区块显隐开关、远端与本机差异的 info callout 提示、logo 居中放大与间距对齐优化\n- 设置页与同步日志：响应式导航、类别彩色图标、日志筛选/重命名/冲突与统计体验改进\n- 通知与移动端 toast：统一左侧图标 + 右侧文本悬挂对齐，并按语义分配颜色与图标：成功为绿色 `circle-check`（同步完成等）、失败为红色 `circle-x`、警告为橙色 `alert-triangle`、普通提示为 `info`\n\n### 已知边界与暂不处理的说明\n\n以下边界并非遗漏，而是在评估投入产出比、兼容性与回归风险后暂不修改。它们要么需要改动核心同步协议/性能敏感路径，要么只在极端环境下出现；当前采用“可感知、可追踪、恢复由用户控制”的方案覆盖主要风险。\n\n- **大附件抽样哈希**：超过 10 MiB 的附件按头/中/尾各 5 MiB 采样计算哈希，采样区间之外的修改存在理论漏检。改为全量哈希会显著增加移动端 IO、内存、耗电和 OOM 风险，并破坏新旧客户端/服务端的哈希兼容性；为极低概率采样区外修改承担这些成本并不划算。\n- **增量游标对未提交写入的跟踪**：当前为单进程内存态，覆盖正常单实例部署。多进程/多实例共享数据库或系统时钟回拨需要全局写序列、分布式锁或单调时钟协调，牵动核心写入路径与旧版兼容，复杂度和回归面远大于收益。\n- **断电后的文件级崩溃一致性**：本次增加“异常退出检测 + 风险事件持久化 + 用户可控恢复建议”，不尝试自动推断或修复数据。要做到逐文件崩溃一致需要 WAL、逐文件 fsync 或目录级事务，会直接拖慢正常同步并扩大故障面；且断电不等于数据已损坏，因此界面使用“存在不一致风险”而非“数据已损坏”，由用户选择全量同步或单向同步恢复。"
+  },
+  {
+   "tag": "2.4.4",
+   "name": "Fast Note Sync Altered 2.4.4",
+   "publishedAt": "2026-12-16T06:49:06Z",
+   "prerelease": false,
+   "notes": "### Changes\n- Sync log: show Fix & rename only for invalid filenames; otherwise show a normal Rename action\n- Rename now refreshes sync-log paths; case-only renames work; clear logs asks for confirmation\n- Floating ball: fix drag handling and restyle with crisp vector/CSS material; better hover/active/drag/focus states and touch targets\n- Settings/status bar/sync log: keyboard navigation, ARIA labels/status, larger touch targets and reduced-motion support\n- UI/UX summary compared with upstream 2.4.0 (5 months ago) is in PR #1"
+  },
+  {
+   "tag": "2.4.3",
+   "name": "Fast Note Sync Altered 2.4.3",
+   "publishedAt": "2026-12-16T04:45:13Z",
+   "prerelease": false,
+   "notes": "## 2.4.3 更新\n\n- **底部状态栏**：进度改为圆环 + 中心脉冲圆点 + 仅在已完成弧段内的白色前进高光；完成后保持显示，未完成状态不再闪动。\n- **设置界面**：桌面端顶栏保留横向标签并增加 lucide 图标；移动端改为 Obsidian 下拉菜单，每项带图标。\n- **悬浮球弹层**：缩小左右间距，操作按钮保持单行。\n- **同步日志**：新增按行为（上传/下载/删除/重命名/冲突）筛选、修正并重命名弹窗与远端重命名接口。\n- **同步控制**：包含自 2.4.2 以来的同步面板、配置版本历史、受限令牌管理及单向镜像改进。\n\n## 安装与升级\n\n**插件 ID 从 `fast-note-sync` 变为 `fast-note-sync-rev`。** 从旧版迁移时，请先备份笔记库，停用旧插件并保留原配置。下载下方的 `fast-note-sync-rev.zip`，解压到笔记库的 `.obsidian/plugins/`，确认目录为 `.obsidian/plugins/fast-note-sync-rev/`。在 Obsidian 中启用 Fast Note Sync Altered，核对服务器、远端库和同步范围。请勿同时启用两个版本。\n\n## 同步模式\n\n- **快速同步**是默认操作。首次全量比对，之后同步变化，删除按同步设置处理。\n- **全量同步**核对全部文件，复用有效的哈希缓存。\n- **深度全量同步**重新读取文件并计算哈希。三个入口均可从 Ribbon 菜单和同步面板打开。\n- **单向拉取（下载）**和**单向推送（上传）**提供全量和增量选项。\n\n> **单向同步会覆盖目标端，并清理同步范围内仅存在于目标端的文件。** 增量模式也可能删除文件。请先确认方向并备份，使用支持单向镜像协议的配套服务端。单向增量模式尚未完成端到端验证。\n\n## 同步日志\n\n- 时间线显示操作图标、单向同步进度及来源设备名。远端来源查询需要配套服务端支持。\n- 普通模式将上传过程和服务器确认合并为一条记录，右侧状态图标仅在异常时显示。\n- 在日志筛选菜单或调试设置中开启「开发者日志输出」，可查看技术名称、收发方向和独立的服务器确认记录。\n\n本版本为 Fast Note Sync 的独立修改版。安装包包含 LICENSE 与 NOTICE，下载文件可通过 SHA256SUMS 校验。"
+  },
+  {
+   "tag": "2.4.2",
+   "name": "Fast Note Sync Altered 2.4.2",
+   "publishedAt": "2026-12-14T13:07:19Z",
+   "prerelease": false,
+   "notes": "## 安装与升级\n\n**插件 ID 从 `fast-note-sync` 变为 `fast-note-sync-rev`。** 从旧版迁移时，请先备份笔记库，停用旧插件并保留原配置。下载下方的 `fast-note-sync-rev.zip`，解压到笔记库的 `.obsidian/plugins/`，确认目录为 `.obsidian/plugins/fast-note-sync-rev/`。在 Obsidian 中启用 Fast Note Sync Altered，核对服务器、远端库和同步范围。请勿同时启用两个版本。\n\n## 同步模式\n\n- **快速同步**是默认操作。首次全量比对，之后同步变化，删除按同步设置处理。\n- **全量同步**核对全部文件，复用有效的哈希缓存。\n- **深度全量同步**重新读取文件并计算哈希。三个入口均可从 Ribbon 菜单和同步面板打开。\n- **单向拉取（下载）**和**单向推送（上传）**提供全量和增量选项。\n\n> **单向同步会覆盖目标端，并清理同步范围内仅存在于目标端的文件。** 增量模式也可能删除文件。请先确认方向并备份，使用支持单向镜像协议的配套服务端。单向增量模式尚未完成端到端验证。\n\n## 同步日志\n\n- 时间线显示操作图标、单向同步进度及来源设备名。远端来源查询需要配套服务端支持。\n- 普通模式将上传过程和服务器确认合并为一条记录，右侧状态图标仅在异常时显示。\n- 在日志筛选菜单或调试设置中开启「开发者日志输出」，可查看技术名称、收发方向和独立的服务器确认记录。\n\n本版本为 Fast Note Sync 的独立修改版。安装包包含 LICENSE 与 NOTICE，下载文件可通过 SHA256SUMS 校验。"
+  },
+  {
+   "tag": "2.4.1",
+   "name": "2.4.1",
+   "publishedAt": "2026-12-13T09:45:12Z",
+   "prerelease": false,
+   "notes": "## v2.4.1 Comprehensive Bugfix Release\n\n### Key Fixes\n- **Sync Engine & Concurrency**: Fixed `ConcurrencyLimiter` clear/re-entry/FIFO isolation, replaced busy-polling `LockManager` with per-key FIFO Promise mutex, fixed stale sync context & live-edit isolation, deferred `last*SyncTime` advancement, added 120s stalled download session cleanup and inactivity watchdog.\n- **Note Sync**: Conflict upload guard (#276), mid-flight & same-ms same-size edit protection (#304), `NoteSyncMtime` slot release (#279), `manualMerge` delete/rename guards (#306).\n- **File Sync**: Cloud Preview initial sync & remote delete/mtime fixes (#266/#292/#298), closed-slot release (#270), serialized chunk assembly, hash & stale metadata guards (#289/#295).\n- **Folder & Config Sync**: Idempotent ENOENT delete (#257), `readonlySyncEnabled` guard (#275), `.dict`/`.aff` support (#278), removed destructive plugin reload loop (#249/#269), concurrent flush drain.\n- **Storage, Security & UI**: Fixed `FileHashManager` mirror restore order (#299), Zip Slip & `Uint8Array` view slice safety, prevented plaintext `apiToken` leak via `saveSettings`, guarded `ShareIndicatorManager` against non-array API responses, HTTPS→HTTP redirect protection, full `onunload` cleanup, ghost conflict pruning (#307), i18n keys & zero-warning ESLint/Stylelint compliance.\n\n### Verification\n- All 4 automated test suites passed (12 regression suites in `tests/bugfixes-regression.test.mjs`).\n- Verified live in isolated Obsidian 1.15.1 (11/11 checks, 0 console errors) and benchmarked with 10,000 × 512 KB notes (5,000 MiB, 0 failures)."
+  }
+ ]
+}

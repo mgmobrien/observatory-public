@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { buildExplorer, growthOf, type ExplorerData } from '../src/lib/downloads/explorer';
+import { ALL, HOME_RANGE, buildExplorer, growthOf, type ExplorerCategory, type ExplorerData } from '../src/lib/downloads/explorer';
 import { buildSeries, toDate, toDay } from '../src/lib/downloads/series';
 
 const START = '2026-01-01';
@@ -140,4 +140,22 @@ test('Totals that are higher than the ones Obsidian gives say so', async ({ page
 	const explorer = page.locator('section[aria-labelledby=explorer-title]');
 	await expect(explorer.getByRole('button', { name: 'All time' })).toHaveAttribute('aria-pressed', 'true');
 	if (periods.all.kept) await expect(explorer).toContainText(periods.all.kept);
+});
+
+test('The category list has whole numbers, and bars that follow the exact counts', async ({ page, request }) => {
+	const home = await (await request.get('/observatory/page-data/home.json')).json();
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const list = page.getByRole('navigation', { name: 'Categories', exact: true });
+	const categories = home.categories.filter(({ id }: { id: string }) => id !== ALL);
+	const range = HOME_RANGE;
+	const counts: number[] = categories.map(({ periods }: ExplorerCategory) => periods[range].downloads);
+	for (const text of await list.getByRole('listitem').allInnerTexts()) expect(text).not.toMatch(/\d\.\d/);
+	const bars = list.locator('[data-size-bar]');
+	// "All categories" has none, because it would make every other bar tiny
+	await expect(bars).toHaveCount(categories.length);
+	const widths = await bars.evaluateAll((all) => all.map((bar) => parseFloat((bar as HTMLElement).style.width)));
+	widths.forEach((width, i) => expect(width).toBeCloseTo((counts[i] / Math.max(...counts)) * 100, 1));
+	// A change can be a fall, which a bar from zero can't show
+	await page.getByRole('button', { name: 'Fastest growing' }).click();
+	await expect(bars).toHaveCount(0);
 });

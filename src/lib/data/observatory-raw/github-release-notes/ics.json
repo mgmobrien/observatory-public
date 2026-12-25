@@ -1,0 +1,645 @@
+{
+ "repo": "open-horizon-labs/obsidian-ics",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1790285131000,
+ "releases": [
+  {
+   "tag": "1.15.3",
+   "name": "1.15.3",
+   "publishedAt": "2026-09-24T21:25:31Z",
+   "prerelease": false,
+   "notes": "Fixes calendars that contain recurring all-day events with early years such as 0935, including years 0000–0099 that were previously remapped to 1900–1999.\n\nThe fix uses a pinned node-ical package from upstream PR #559 while the upstream release is pending. If you maintain historical all-day events, please update and verify that those events appear on their anniversaries.\n\nRelated: [Obsidian ICS #263](https://github.com/open-horizon-labs/obsidian-ics/issues/263), [node-ical #560](https://github.com/jens-maus/node-ical/issues/560), [node-ical PR #559](https://github.com/jens-maus/node-ical/pull/559)."
+  },
+  {
+   "tag": "1.15.2",
+   "name": "1.15.2",
+   "publishedAt": "2026-08-03T19:17:04Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Fix a mobile crash when `getEvents()` parses calendars with recurring-event overrides (`RECURRENCE-ID`) on Obsidian Mobile.\n- Bundle a Web Crypto `randomUUID` compatibility shim instead of relying on the unavailable Node `node:crypto` module.\n\n## Thanks\n\n- Thanks to @BROjekt-GmbH for the detailed report and root-cause analysis.\n- Thanks to @radiochild577 for confirming the beta fix on iPad and iPhone.\n\nFixes #259."
+  },
+  {
+   "tag": "1.15.1-beta1",
+   "name": "1.15.1-beta1",
+   "publishedAt": "2026-08-03T11:35:02Z",
+   "prerelease": true,
+   "notes": "## Fixed\n\n- Fix a mobile crash when `getEvents()` parses calendars with recurring-event overrides (`RECURRENCE-ID`).\n- Replace the unavailable `node:crypto` dependency from node-ical with the Web Crypto API in the plugin bundle.\n\n## Beta testing\n\nPlease test calendars containing recurring events with modified or moved occurrences on Obsidian Mobile (iOS and Android). Report any parsing or recurrence-display issues in the issue tracker.\n\nFixes #259."
+  },
+  {
+   "tag": "1.15.0",
+   "name": "1.15.0",
+   "publishedAt": "2026-07-29T19:56:09Z",
+   "prerelease": false,
+   "notes": "**Multi-day and recurring events now keep their full span, land on the correct local day, and expose complete start/end data to templates.**\n\n## What's new\n\n- **Four new fields are available from `getEvents()`** without changing any existing field:\n  - `startDateTime` and `endDateTime` — full ISO 8601 values with UTC offsets;\n  - `endUtime` — the event's end as a Unix timestamp, mirroring `utime`;\n  - `allDay` — `true` for all-day (`VALUE=DATE`) events.\n- **“Show ongoing” now defaults to on for newly added calendars.** Multi-day events therefore appear on each day they span without requiring users to discover the setting first. Existing calendar settings are not migrated or changed.\n- **The README's Full Calendar example now preserves multi-day ends** using `endUtime` and passes `allDay` through. New documentation shows how to render full date ranges and handle all-day events' exclusive `DTEND`.\n\n## What's fixed\n\nThanks to @spi43984 for testing the betas and providing precise provider examples.\n\n- **Recurring, one-off, and multi-day events now use one occurrence-selection pipeline.** This fixes:\n  - overnight and multi-day recurrences losing their duration or later days;\n  - recurring overrides disappearing or suppressing the wrong occurrence;\n  - `EXDATE` removing every occurrence on the same day instead of one instance;\n  - DATE and DATE-TIME `RDATE` occurrences being omitted;\n  - all-day recurrences shifting dates in positive UTC offsets or across spring-forward days;\n  - duplicate emission, sparse queries returning intervening events, and parsed calendars being mutated during filtering.\n- **Distinct events are no longer lost during deduplication.** Identity now includes UID, recurrence identity, start, and end instead of relying on display text and time alone.\n- **Broken all-day re-exports are recovered.** Same-timezone events encoded as exactly `00:00:00` through `23:59:59` are exposed as all-day ranges with correct inclusive dates and exclusive ends.\n- **Missing metadata is deterministic.** Events without `CREATED` or `LAST-MODIFIED` no longer receive a different timestamp on every call.\n- **Calendar settings dialogs no longer leak unsaved changes.** Adding, editing, or cancelling a calendar no longer mutates defaults or saved toggle values before Save.\n\n## Behavior and compatibility\n\n- Timed recurring events are assigned to the day on which their instant occurs in the user's local timezone, consistently with one-off events and Daily Note queries. Previously they could use the organizer's calendar date.\n- Existing `getEvents()` signatures, flexible date inputs, output fields, `callUrl`/`callType`, markdown output, and saved calendars remain compatible.\n- The all-day recovery rule is intentionally narrow: start must be exactly `00:00:00`, end exactly `23:59:59`, and both must declare the same timezone. Near-miss timed events and legitimate next-midnight 24-hour events remain timed.\n- **Obsidian 1.12.7 or later is required.**\n\n## Verification\n\n- Validated through five public betas and a final live Obsidian vault test.\n- 119 Jest tests passed in each of 9 host timezones from UTC-11 through UTC+14: 1,071/1,071 total, zero skips.\n- 50 compiled-artifact contract tests passed against the shipped bundle; the same final runtime passed that contract in every timezone during the beta cycle.\n- The release build, lint gate, artifact provenance attestation, and downloaded release assets all passed verification.\n\n## Known limitations\n\n- `RDATE` values using the `PERIOD` form are not expanded.\n- All-day compatibility inference is limited to the reported same-timezone `00:00:00` through `23:59:59` shape. Fractional-second values are invalid RFC 5545 DATE-TIME input; ambiguous next-midnight and `23:59:00` forms remain timed unless a concrete provider case establishes the intended semantics.\n\nImplementation details: [public event date fields #243](https://github.com/open-horizon-labs/obsidian-ics/pull/243), [settings defaults #245](https://github.com/open-horizon-labs/obsidian-ics/pull/245), [artifact and override coverage #252](https://github.com/open-horizon-labs/obsidian-ics/pull/252), [occurrence selection #254](https://github.com/open-horizon-labs/obsidian-ics/pull/254), and [timezone portability #256](https://github.com/open-horizon-labs/obsidian-ics/pull/256)."
+  },
+  {
+   "tag": "1.14.4-beta5",
+   "name": "1.14.4-beta5",
+   "publishedAt": "2026-07-29T19:28:15Z",
+   "prerelease": true,
+   "notes": "## What's changed\n\n- **The complete test suite is now checked across the full supported timezone range.** All 119 Jest tests run in nine deliberately awkward host zones from UTC-11 through UTC+14, including quarter-hour and 45-minute offsets.\n- **Timed-event tests now query and compare the user's local calendar day.** Expectations are derived from the represented instant instead of assuming the organizer's or UTC calendar date. `VALUE=DATE` all-day expectations remain fixed.\n- **The obsolete skipped Microsoft timezone test is gone.** The formerly failing `RECURRENCE-ID` case is already covered by an active passing regression test.\n\n## Runtime impact\n\nThis is a test-and-release-metadata update only. Plugin behavior is unchanged from **1.14.4-beta4**, and the published `main.js` is byte-for-byte identical. Beta5 republishes that runtime with stronger cross-timezone validation and a clean zero-skip suite before the final live-vault test.\n\n## Verification\n\n- 119 Jest tests passed in each of 9 host timezones: 1,071/1,071 total, zero skips.\n- 50 compiled-artifact contract tests passed in each timezone: 450/450 total.\n- The beta5 release build, artifact contract test, lint, provenance attestation, and asset publication all passed.\n- The downloaded release manifest reports version `1.14.4-beta5`, minimum Obsidian version `1.12.7`, and mobile compatibility.\n\n## Known limitations\n\n- `RDATE` values using the `PERIOD` form are not expanded.\n- All-day compatibility inference is limited to the reported same-timezone `00:00:00` through `23:59:59` shape. Fractional-second values are invalid RFC 5545 DATE-TIME input; ambiguous next-midnight and `23:59:00` forms remain timed unless a concrete provider case establishes the intended semantics.\n\nInstall **1.14.4-beta5** through BRAT and run the final live-vault validation. Please report any provider-specific recurrence or timezone cases you find.\n\nFull test portability details: [#256](https://github.com/open-horizon-labs/obsidian-ics/pull/256)"
+  },
+  {
+   "tag": "1.14.4-beta4",
+   "name": "1.14.4-beta4",
+   "publishedAt": "2026-07-28T19:25:52Z",
+   "prerelease": true,
+   "notes": "## What's fixed\n\nThanks to @spi43984 for testing the previous beta and providing precise calendar examples.\n\n- **Distinct events are no longer lost during deduplication.** Occurrences are identified by UID, recurrence identity, start, and end, so separate events sharing a title and time remain separate.\n- **Broken all-day re-exports are restored.** Events re-exported as same-timezone `00:00:00` through `23:59:59` are treated as all-day ranges with the correct inclusive calendar dates and exclusive end date.\n- **Recurring and multi-day events now use one occurrence-selection pipeline.** This fixes several related cases:\n  - overnight and multi-day recurrences losing their duration or later days;\n  - all-day recurrences shifting dates in positive UTC offsets;\n  - `EXDATE` or overrides incorrectly removing every occurrence on a day;\n  - duplicate occurrence emission and sparse date queries returning intervening events;\n  - masters or detached overrides disappearing when no RRULE is present;\n  - parsed calendar data being mutated during filtering;\n  - DATE and DATE-TIME `RDATE` occurrences being omitted;\n  - spring-forward days being dropped from all-day spans.\n- **Missing metadata is deterministic.** Events without `CREATED` or `LAST-MODIFIED` no longer receive a new timestamp on every call.\n\n## Behavior change\n\nTimed recurring events are now assigned to the day on which they occur in the user's local timezone, consistently with one-off events and Daily Note queries. Previously, recurring events could use the organizer's calendar date instead.\n\n## Compatibility rule\n\nThe all-day recovery rule is intentionally narrow: start must be exactly `00:00:00`, end exactly `23:59:59`, and both values must declare the same timezone. Near-miss timed events and legitimate next-midnight 24-hour events remain timed.\n\n## Verification\n\n- 119 Jest tests passed, with 1 pre-existing skip.\n- 50 compiled-artifact contract tests passed.\n- 47 occurrence tests passed in each of 9 host timezones from UTC-11 through UTC+14.\n- The downloaded release assets passed the reported UID and Berlin all-day scenarios in Berlin, New York, and Kiritimati.\n\n## Known limitations\n\n- `RDATE` values using the `PERIOD` form are not expanded.\n- All-day compatibility inference is limited to the reported same-timezone `00:00:00` through `23:59:59` shape. Fractional-second values are invalid RFC 5545 DATE-TIME input; ambiguous next-midnight and `23:59:00` forms remain timed unless a concrete provider case establishes the intended semantics.\n\nInstall **1.14.4-beta4** through BRAT and please report any provider-specific recurrence or timezone cases you find.\n\nFull implementation and test details: [#254](https://github.com/open-horizon-labs/obsidian-ics/pull/254)"
+  },
+  {
+   "tag": "1.14.4-beta3",
+   "name": "1.14.4-beta3",
+   "publishedAt": "2026-07-28T16:01:41Z",
+   "prerelease": true,
+   "notes": "Automated beta release for version 1.14.4-beta3"
+  },
+  {
+   "tag": "1.14.4-beta2",
+   "name": "1.14.4-beta2",
+   "publishedAt": "2026-07-27T20:39:46Z",
+   "prerelease": true,
+   "notes": "**Housekeeping on top of beta1: settings labels now follow Obsidian's capitalisation guidelines, and the project finally runs tests and lint on every change**\n\nNo functional change to how events are read or imported — if you're testing beta1's multi-day fixes, everything there behaves the same.\n\n- **Settings text is now sentence case throughout**, per the [Obsidian guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines): \"Show Ongoing\" → \"Show ongoing\", \"Output Format\" → \"Output format\", \"Calendar Owner Email (Optional)\" → \"Calendar owner email (optional)\", and around 25 more. Purely cosmetic, but it's what you'll notice.\n- **Fixed a latent bug in the settings dialogs' validation guards.** Obsidian's UI components expose a `then()` method for chaining, which made every `if (field)` check in the calendar and pattern dialogs ambiguous to the type checker. Now compared explicitly. No behaviour change observed, but the guards were one refactor away from misfiring.\n- **Cut the dev-dependency vulnerability count** (29 → 25 npm audit findings) by updating the packages responsible rather than force-pinning a transitive one, which broke the toolchain when it was tried previously. None of this ever shipped in the plugin — `npm audit --omit=dev` reports 0.\n\nUnder the hood, and the reason for the rest of this release: **there was no CI on pull requests at all**. Tests, build, and lint now run on every change, lint is clean and gated, and a check fails the build if the plugin's minimum Obsidian version rises past a deprecation we're currently exempted from — so it can't be quietly forgotten.\n\nRequires Obsidian 1.12.7 or later."
+  },
+  {
+   "tag": "1.14.4-beta1",
+   "name": "1.14.4-beta1",
+   "publishedAt": "2026-07-27T14:30:33Z",
+   "prerelease": true,
+   "notes": "**Multi-day events now work the way people expect: shown on every day they cover, with their real start and end available to templates**\n\nTwo things made a six-week holiday look like a one-day event. **Show ongoing** — the setting that puts a multi-day event on each day it spans — was off by default, so unless you'd found that toggle, long events appeared only on their start day. And for anyone writing their own dataviewjs or Templater snippets, the event object only offered `time` and `endTime`, which are clock times: an all-day event running Aug 3 → Sep 14 was indistinguishable from a zero-length event (both `00:00` / `00:00`), with no way to recover the end date.\n\n- **\"Show ongoing\" is now on by default** for newly added calendars. Existing calendars are untouched — there's no migration, so nothing in your current daily notes changes. If your multi-day events still only appear on their start day, switch it on for that calendar in settings.\n- **Four new fields on the event object**, so the full extent of any event is available:\n  - `startDateTime` / `endDateTime` — full ISO 8601 with UTC offset, e.g. `2026-08-03T00:00:00+02:00`\n  - `endUtime` — Unix timestamp for the end, mirroring the existing `utime`\n  - `allDay` — `true` for all-day (`VALUE=DATE`) events\n- **Nothing existing changed.** `time`, `endTime`, `utime` and the imported markdown output are all byte-identical, so current templates keep working untouched.\n- **Fixed calendar settings dialogs leaking toggles between calendars.** The dialog edited its format settings in place instead of on a copy, so adding a calendar could quietly change the defaults used by every calendar you added afterwards — even if you cancelled the dialog — and editing a calendar applied your toggles before you pressed Save.\n- **Fixed the Full Calendar example in the README**, which rebuilt each event's end from the `endTime` clock string and so collapsed every multi-day event onto its start day. If you copied that snippet, this is likely why long events looked like single-day events in your calendar view — it now uses `endUtime` and passes `allDay` through.\n- **Added a \"Multi-day events\" section to the README** showing how to render a date range, including the one detail that trips people up: for all-day events DTEND is exclusive, so an event through Sep 14 has an `endDateTime` of Sep 15 00:00.\n\n**This release requires Obsidian 1.12.7 or later.**\n\nRefs #198"
+  },
+  {
+   "tag": "1.14.3",
+   "name": "1.14.3",
+   "publishedAt": "2026-07-26T22:13:59Z",
+   "prerelease": false,
+   "notes": "**Fixes calendar settings that could silently fail or silently lose data**\n\n- Blank or malformed Calendar URLs are now rejected when you save, with a clear inline message — previously the calendar would save successfully and only fail later, during import\n- Calendar Name is now validated too: it's used internally to identify each calendar, so a blank or duplicate name used to silently overwrite another calendar's entire saved configuration with **no warning**. This is now blocked with an inline error.\n- Deleting a calendar now asks for confirmation first\n- The \"Add Pattern\" and \"Add Field Section\" dialogs (Field Extraction settings) no longer silently do nothing when a required field is empty — errors are shown inline, same as everywhere else\n- The Priority field in extraction patterns now rejects non-numeric input with a message instead of silently ignoring it\n- Clicking Save with an unresolved error now shows a notice and scrolls you to the problem field, instead of appearing to do nothing\n- General visual cleanup across the Calendars/Field Extraction settings: consistent section spacing and corrected heading alignment"
+  },
+  {
+   "tag": "1.14.2-beta6",
+   "name": "1.14.2-beta6",
+   "publishedAt": "2026-07-26T22:08:22Z",
+   "prerelease": true,
+   "notes": "Automated beta release for version 1.14.2-beta6"
+  },
+  {
+   "tag": "1.14.2-beta5",
+   "name": "1.14.2-beta5",
+   "publishedAt": "2026-07-26T22:00:40Z",
+   "prerelease": true,
+   "notes": "Automated beta release for version 1.14.2-beta5"
+  },
+  {
+   "tag": "1.14.2-beta4",
+   "name": "1.14.2-beta4",
+   "publishedAt": "2026-07-26T21:51:56Z",
+   "prerelease": true,
+   "notes": "Automated beta release for version 1.14.2-beta4"
+  },
+  {
+   "tag": "1.14.2-beta3",
+   "name": "1.14.2-beta3",
+   "publishedAt": "2026-07-26T21:31:47Z",
+   "prerelease": true,
+   "notes": "Automated beta release for version 1.14.2-beta3"
+  },
+  {
+   "tag": "1.14.2-beta2",
+   "name": "1.14.2-beta2",
+   "publishedAt": "2026-07-26T21:17:25Z",
+   "prerelease": true,
+   "notes": "Automated beta release for version 1.14.2-beta2"
+  },
+  {
+   "tag": "1.14.2-beta1",
+   "name": "1.14.2-beta1",
+   "publishedAt": "2026-07-26T20:56:05Z",
+   "prerelease": true,
+   "notes": "Automated beta release for version 1.14.2-beta1"
+  },
+  {
+   "tag": "1.14.1-beta1",
+   "name": "1.14.1-beta1",
+   "publishedAt": "2026-07-26T20:48:52Z",
+   "prerelease": true,
+   "notes": "Automated beta release for version 1.14.1-beta1"
+  },
+  {
+   "tag": "1.14.0",
+   "name": "1.14.0",
+   "publishedAt": "2026-07-26T20:32:54Z",
+   "prerelease": false,
+   "notes": "**Fixes calendar import crashes and a recurring-event bug; adds template fields**\n\n- Yahoo and Microsoft 365 calendar exports no longer crash on import\n- Recurring events no longer silently drop their final occurrence when it lands exactly on the series' end date\n- Event text fields with extra parameters (e.g. a `SUMMARY` with a `LANGUAGE` tag) no longer render as `[object Object]`\n- `uid` and `url` are now available on events for use in templates\n\n**Known limitation:** This release has been tested on desktop (macOS), with Google Calendar and direct Office 365 ICS feeds. **iOS 15/16 compatibility has not been verified** — an underlying library upgrade in this release uses modern JS engine features that may not work on WebKit older than Safari 17. If you're on iOS 15/16, please report back before relying on this update.\n\n*Under the hood:*\n- Upgraded node-ical (0.20.1 → 0.27.1), resolving the last outstanding moderate security advisory and improving type safety throughout event parsing\n- Replaced native `confirm()`/`alert()` dialogs and raw `innerHTML` usage with Obsidian-native equivalents, for plugin-review compliance\n- Bumped remaining low-risk dependencies\n- Expanded regression test coverage (Yahoo/O365 fixtures, all-day and floating-time recurring events)"
+  },
+  {
+   "tag": "1.13.0-beta1",
+   "name": "1.13.0-beta1",
+   "publishedAt": "2026-07-24T12:51:52Z",
+   "prerelease": true,
+   "notes": "Recurring event edge cases are more reliable, custom field extraction can now reach an event's UID and URL, and a security advisory in the calendar-parsing library is resolved. **This beta specifically needs testing on mobile** — see the note below.\n\n## What changed for you\n\n- **Recurring events landing exactly on their last occurrence now show up.** A biweekly (or any interval) series whose final occurrence falls exactly on its `UNTIL` date was being dropped; it's now included, per the ICS spec.\n- **`getEvents()` now exposes `uid` and `url`** directly on each event, so custom field extraction and Templater templates can use an event's calendar UID or ICS URL without hunting through `extractedFields`.\n- **Templater docs now show a date-range example** — `getEvents()` already accepted a range of dates at once, it just wasn't documented.\n- **Security fix:** upgraded the underlying calendar-parsing library, resolving a known vulnerability. As a side effect, this also fixes real, previously-reported recurrence and Microsoft 365 timezone bugs (still gathering confirmation on the timezone one — see below).\n- **Discard-changes prompts now use Obsidian's own dialog style** instead of the browser's native popup.\n\n## Please test on mobile if you can\n\nThis release upgrades a core dependency that internally requires a fairly modern JavaScript engine. Desktop Obsidian (and most current Android devices) should be unaffected, but **older iOS versions could hit a parsing error** where none existed before. If that happens, you'd see an \"Error processing calendar\" notice rather than a crash — but I'd like to know if it happens at all before this goes to a stable release. If you're on mobile, please try importing your calendars and let me know either way.\n\n## Also in this release\n\n- Custom field extraction can no longer misinterpret a location/description that carries ICS parameters (a rare but real edge case)\n- General internal type-safety and code-quality cleanup to align with Obsidian's plugin review guidelines (no user-visible change expected, but flagging in case anything looks different)\n\n## If you were affected by these issues, please confirm here:\n\n- #190 (recurring event dropped on its last occurrence)\n- #192 (Microsoft 365 timezone parsing error) — I don't have a repro file for the specific error still being reported; if this affects you, a sample (anonymized) `.ics` file would help a lot\n- #198 (multi-day events only showing on the first day) — the core bug was already fixed in 1.12.1; this beta doesn't change that further"
+  },
+  {
+   "tag": "1.12.1",
+   "name": "1.12.1",
+   "publishedAt": "2026-07-24T11:43:03Z",
+   "prerelease": false,
+   "notes": "Multi-day and ongoing events now show up correctly on every day they span. This release also closes out a batch of Obsidian community plugin review findings and dependency security advisories.\n\n## What changed for you\n\n- **Multi-day/ongoing events fixed** — events spanning multiple days were sometimes skipping interior days or incorrectly appearing on a day they didn't reach. They now show up consistently across their actual span.\n- **Correct author listing** — the plugin now shows \"Open Horizon Labs\" (with a working link) instead of the outdated \"Cloud Atlas\" name and dead URL.\n- **Dependency security fixes** — resolved known ReDoS advisories in build tooling.\n\n## Under the hood\n\nAligned with Obsidian's community plugin review guidelines (DOM API usage, inline styles, release asset hygiene, moment import path) so future scans stay clean, and added `eslint-plugin-obsidianmd` to catch these locally going forward."
+  },
+  {
+   "tag": "1.12.1-beta4",
+   "name": "1.12.1-beta4",
+   "publishedAt": "2026-07-24T11:39:19Z",
+   "prerelease": true,
+   "notes": "Automated beta release for version 1.12.1-beta4"
+  },
+  {
+   "tag": "1.12.1-beta3",
+   "name": "1.12.1-beta3",
+   "publishedAt": "2026-07-24T01:06:35Z",
+   "prerelease": true,
+   "notes": "Automated beta release for version 1.12.1-beta3"
+  },
+  {
+   "tag": "1.12.1-beta2",
+   "name": "1.12.1-beta2",
+   "publishedAt": "2026-07-24T00:26:49Z",
+   "prerelease": true,
+   "notes": "Beta release testing the fixed release-beta.sh script (now branches + opens a PR instead of pushing directly to protected master). No plugin behavior changes since 1.12.1-beta1."
+  },
+  {
+   "tag": "1.12.1-beta1",
+   "name": "1.12.1-beta1",
+   "publishedAt": "2026-07-24T00:15:20Z",
+   "prerelease": true,
+   "notes": "Beta release for testing the low-risk community plugin scan cleanup (#202): DOM API fixes, dependency updates, README/manifest link corrections, and release workflow hygiene. Install via BRAT: add `open-horizon-labs/obsidian-ics` and select this version."
+  },
+  {
+   "tag": "1.12.0",
+   "name": "1.12.0",
+   "publishedAt": "2025-09-26T19:24:11Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n### Exciting New Features 🎉\n\n**✨ New in this version**: This expands the previous video call URL extraction feature into a fully generic system. Your existing templates using `callUrl` and `callType` continue to work unchanged, but you now have access to much more powerful extraction capabilities through `extractedFields`.\n\n* Feature: Field Extraction by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/196\n  * Adds configurable field extraction patterns allowing users to extract any type of data from calendar events into custom fields.\n  * These are meant to be used with Templater.\n  * Backwards compatible with the old Video callUrl and callType if you use \"Video Call URLs\" as the extracted field name. The old patterns automatically get created on migration. \n  \n#### Custom Extraction Examples\n\nYou can create patterns to extract any information:\n\n- **Additional Video Calls**: Extend beyond the defaults:\n  - WebEx: `webex.com` → \"Video Call URLs\" field\n  - GoToMeeting: `gotomeeting.com` → \"Video Call URLs\" field\n  - Jitsi: `meet.jit.si` → \"Video Call URLs\" field\n- **Links**: `(https?|ftp|file)://[^\\s<>\"]+` → \"Links\" field\n- **Phone Numbers**: Create multiple patterns for the same field:\n  - US format: `\\(?\\d{3}\\)?[-.\\s]?\\d{3}[-.\\s]?\\d{4}` → \"Phone Numbers\" field\n  - International: `\\+\\d{1,3}[-.\\s]?\\d{1,14}` → \"Phone Numbers\" field\n- **Meeting IDs**: `Meeting ID: (\\d+)` → \"Meeting IDs\" field\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.11.0...1.12.0"
+  },
+  {
+   "tag": "1.11.0",
+   "name": "1.11.0",
+   "publishedAt": "2025-09-23T01:48:01Z",
+   "prerelease": false,
+   "notes": "Automated release for version 1.11.0\n\n<!-- Release notes generated using configuration in .github/release.yml at 1.11.0 -->\n\n## What's Changed\n### Exciting New Features 🎉\n\n* Support Windows Timezones by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/193\n\n### Other Changes\n* docs: update README with flexible date input documentation by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/188\n* Add instructions to get Microsoft Office 365 calendar URL https://github.com/cloud-atlas-ai/obsidian-ics/pull/189\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.10.3...1.11.0"
+  },
+  {
+   "tag": "1.10.3",
+   "name": "1.10.3",
+   "publishedAt": "2025-08-29T13:56:38Z",
+   "prerelease": false,
+   "notes": "Automated release for version 1.10.3\n\n<!-- Release notes generated using configuration in .github/release.yml at 1.10.3 -->\n\n## What's Changed\n### Exciting New Features 🎉\n* feat: implement flexible date input for getEvents() method in https://github.com/cloud-atlas-ai/obsidian-ics/pull/186\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.10.2...1.10.3"
+  },
+  {
+   "tag": "1.10.2",
+   "name": "1.10.2",
+   "publishedAt": "2025-08-28T14:05:53Z",
+   "prerelease": false,
+   "notes": "Automated release for version 1.10.2\n\n<!-- Release notes generated using configuration in .github/release.yml at 1.10.2 -->\n\n## What's Changed\n### Bugfix 🎉\n* Fix #181 (and add regression suite) by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/183\n\n### Other Changes\n* Feature dependency updates and branch rules by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/184\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.10.1...1.10.2"
+  },
+  {
+   "tag": "1.10.1",
+   "name": "1.10.1",
+   "publishedAt": "2025-06-03T13:53:48Z",
+   "prerelease": false,
+   "notes": "Automated release for version 1.10.1\n\n<!-- Release notes generated using configuration in .github/release.yml at 1.10.1 -->\n\n## What's Changed\n### Other Changes\n\n* Fix timezone handling for recurring events by @sKawashima in https://github.com/cloud-atlas-ai/obsidian-ics/pull/178\n\n## New Contributors\n* @sKawashima made their first contribution in https://github.com/cloud-atlas-ai/obsidian-ics/pull/178\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.10.0...1.10.1"
+  },
+  {
+   "tag": "1.9.2",
+   "name": "1.9.2",
+   "publishedAt": "2025-04-18T15:56:59Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Other Changes\n\n* Expanding Setup Instructions by @tobybaratta in https://github.com/cloud-atlas-ai/obsidian-ics/pull/172\n* fix dataview example in README by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/174\n* add notice for invalid date input in getEvents() method by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/175\n\n## New Contributors\n* @tobybaratta made their first contribution in https://github.com/cloud-atlas-ai/obsidian-ics/pull/172\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.9.1...1.9.2"
+  },
+  {
+   "tag": "1.9.1",
+   "name": "1.9.1",
+   "publishedAt": "2025-03-20T17:19:34Z",
+   "prerelease": false,
+   "notes": "Automated release for version 1.9.1\n\n<!-- Release notes generated using configuration in .github/release.yml at 1.9.1 -->\n\n## What's Changed\n### Other Changes\n* Clarify that a local ics file is supported in the settings language https://github.com/cloud-atlas-ai/obsidian-ics/pull/170\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.9...1.9.1"
+  },
+  {
+   "tag": "1.9",
+   "name": "1.9",
+   "publishedAt": "2025-01-25T19:30:00Z",
+   "prerelease": false,
+   "notes": "Automated release for version 1.9\n\n<!-- Release notes generated using configuration in .github/release.yml at 1.9 -->\n\n## What's Changed\n\n### Exciting New Features 🎉\n* feat: Support multiple dates by @ctrl-q in https://github.com/cloud-atlas-ai/obsidian-ics/pull/160\n### Bugfix 🎉\n* fix: Ignore missing attendee properties by @ctrl-q in https://github.com/cloud-atlas-ai/obsidian-ics/pull/161\n\n\n## New Contributors\n* @ctrl-q made their first contribution in https://github.com/cloud-atlas-ai/obsidian-ics/pull/161\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.8.4...1.9"
+  },
+  {
+   "tag": "1.8.4",
+   "name": "1.8.4",
+   "publishedAt": "2025-01-21T20:37:23Z",
+   "prerelease": false,
+   "notes": "Automated release for version 1.8.4\n\n<!-- Release notes generated using configuration in .github/release.yml at 1.8.4 -->\n\n## What's Changed\n### Fixes\n* Ensure recurrent flag is set correctly by @mikeh in https://github.com/cloud-atlas-ai/obsidian-ics/pull/158\n\n## New Contributors\n* @mikeh made their first contribution in https://github.com/cloud-atlas-ai/obsidian-ics/pull/158\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.8.3.1...1.8.4"
+  },
+  {
+   "tag": "1.8.3.1",
+   "name": "1.8.3.1",
+   "publishedAt": "2025-01-20T01:26:41Z",
+   "prerelease": false,
+   "notes": "Automated release for version 1.8.3.1\n\n<!-- Release notes generated using configuration in .github/release.yml at 1.8.3.1 -->\n\n## What's Changed\n\n### Usability improvements \n\n* Rename toggle for displaying available events and update description for clarity by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/152\n\n\n### Other Changes\n\n* Change release process to not require a direct commit to master branch by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/153\n* Release 1.8.3.1 by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/154\n* use latest setup-node action, fix node-version by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/155\n* refactor: update ESLint configuration and dependencies for improved TypeScript support by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/156\n* chore: update GitHub Actions to use latest checkout and setup-node ac… by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/157\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.8.3...1.8.3.1"
+  },
+  {
+   "tag": "1.8.3",
+   "name": "1.8.3",
+   "publishedAt": "2025-01-19T21:40:00Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.8.3 -->\n\n## What's Changed\n\n### Fixes\n* Stop duplicating recurring events with recurrnce overrides by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/148\n* Stop including recurrences that have been overridden to other days by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/149\n\n#### Other Changes\n\n* Update dependencies by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/150\n* Update release script to install npm packages and update package-lock.json by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/151\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.8.2...1.8.3"
+  },
+  {
+   "tag": "1.8.2",
+   "name": "1.8.2",
+   "publishedAt": "2024-12-25T20:29:29Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.8.2 -->\n\n## What's Changed\n### Other Changes\n* Improve handling of transparent events as requested by @Azurewren in #140 \n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.8.1...1.8.2"
+  },
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2024-12-23T16:26:30Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.8.1 -->\n\n## What's Changed\n### Other Changes\n* Add ESLint configuration and update dependencies by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/139\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.8.0...1.8.1"
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2024-12-23T16:09:32Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.8.0 -->\n\n## What's Changed\n\n* Skip declined event for recurring events by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/138\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.7.3...1.8.0"
+  },
+  {
+   "tag": "1.7.3",
+   "name": "1.7.3",
+   "publishedAt": "2024-12-23T14:59:48Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.7.3 -->\n\n## What's Changed\n### Other Changes\n* [BUG] Regression with previous and next day events showing up by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/137\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.7.2...1.7.3"
+  },
+  {
+   "tag": "1.7.2",
+   "name": "1.7.2",
+   "publishedAt": "2024-12-20T22:55:45Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.7.2 -->\n\n## What's Changed\n### Other Changes\n* Update dependencies by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/135\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.7.1...1.7.2"
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2024-12-20T22:30:49Z",
+   "prerelease": false,
+   "notes": "## What's Changed in [1.7.0] - 2024-12-20\n\nTransparent event are now skipped:\n- Transparent Event Filtering: Events with transparency: \"TRANSPARENT\" are now excluded from the list of displayed events after filtering. This ensures alignment with how Google Calendar handles non-blocking events.\n- Added debug logging for transparent events being excluded for better traceability.\n- Transparency filtering is applied dynamically after retrieving date-matched events.\n\nFixed filtering of excluded events and recurrence overrides:\n- exdate Parsing Issue: Resolved an issue where exdate values were improperly handled and not filtered.\n- Duplicate Recurrence Overrides: Fixed an issue where both the original and overridden versions of recurring events were displayed. Now, only the overridden version is shown.\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.6.7...1.7.0"
+  },
+  {
+   "tag": "1.6.7",
+   "name": "1.6.7",
+   "publishedAt": "2024-11-29T22:08:50Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.6.7 -->\n\n## What's Changed\n\n* Adding additional event fields from vcal to enable additional use cases. by @bpannier in https://github.com/cloud-atlas-ai/obsidian-ics/pull/131\n\n## New Contributors\n\n* @bpannier made their first contribution in https://github.com/cloud-atlas-ai/obsidian-ics/pull/131\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.6.6.1...1.6.7"
+  },
+  {
+   "tag": "1.6.6.1",
+   "name": "1.6.6.1",
+   "publishedAt": "2024-04-03T21:12:58Z",
+   "prerelease": false,
+   "notes": "Release fix only"
+  },
+  {
+   "tag": "1.6.6",
+   "name": "1.6.6",
+   "publishedAt": "2024-04-03T21:07:48Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.6.6 -->\n\n## What's Changed\n### Exciting New Features 🎉\n* Settings modal improvements by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/123\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.6.5.1...1.6.6"
+  },
+  {
+   "tag": "1.6.5.1",
+   "name": "1.6.5.1",
+   "publishedAt": "2024-03-21T13:22:42Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.6.5.1 -->\n\n## What's Changed\n### Bugfix 🎉\n* fixed showOngoing toggled on initially when underlying value is falsey. by @The1029 in https://github.com/cloud-atlas-ai/obsidian-ics/pull/119\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.6.5...1.6.5.1"
+  },
+  {
+   "tag": "1.6.5",
+   "name": "1.6.5",
+   "publishedAt": "2024-03-20T15:20:24Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.6.5 -->\n\n## What's Changed\n### Exciting New Features 🎉\n* added functionality to show ongoing multi-day events by @The1029 in https://github.com/cloud-atlas-ai/obsidian-ics/pull/117\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.6.4...1.6.5"
+  },
+  {
+   "tag": "1.6.4",
+   "name": "1.6.4",
+   "publishedAt": "2024-03-20T13:32:02Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n* added graceful handling of non-daily note use by @The1029 in https://github.com/cloud-atlas-ai/obsidian-ics/pull/116\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.6.3...1.6.4"
+  },
+  {
+   "tag": "1.6.3",
+   "name": "1.6.3",
+   "publishedAt": "2024-02-26T00:03:24Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.6.3 -->\n\n## What's Changed\n### Bugfix 🎉\n* Fix to address timezone offsetting issues by in https://github.com/cloud-atlas-ai/obsidian-ics/pull/113\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.6.1...1.6.3"
+  },
+  {
+   "tag": "1.6.2-beta3",
+   "name": "1.6.2-beta3",
+   "publishedAt": "2024-02-19T22:21:33Z",
+   "prerelease": true,
+   "notes": "Another attempt to get rrule working with the constraints of UTC."
+  },
+  {
+   "tag": "1.6.2-beta2",
+   "name": "1.6.2-beta2",
+   "publishedAt": "2024-02-10T17:05:31Z",
+   "prerelease": true,
+   "notes": "Should correctly match events to current date including timezone handling. 🤞"
+  },
+  {
+   "tag": "1.6.2-rrule-utc-coercion",
+   "name": "1.6.2-rrule-utc-coercion",
+   "publishedAt": "2024-01-21T02:51:05Z",
+   "prerelease": true,
+   "notes": "Test for a fix to #98 \n\nPlease test and report issues with events showing up on the wrong day.\n\nTo help with debugging, please set time format in the ICS plugin to `YYYY-MM-DD HH:mm Z` and in your bug report include when you expected the event to show up, when it did actually show up, and the start and end time the plugin is displaying."
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2024-01-21T01:01:07Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.6.1 -->\n\n## What's Changed\n### Other Changes\n* Lock rrule to 2.6.4 by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/104\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.6.0...1.6.1"
+  },
+  {
+   "tag": "1.6.1test",
+   "name": "1.6.1test",
+   "publishedAt": "2024-01-15T02:28:07Z",
+   "prerelease": true,
+   "notes": "Testing a build locked to `rrule` version 2.6.4 to see if that fixes the issue with timezone parsing in some cases as described in #98."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2024-01-13T02:09:47Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.6.0 -->\n\n## What's Changed\n\n### Exciting New Features 🎉\n* Adding attendees and their responses by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/101\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.5.4...1.6.0"
+  },
+  {
+   "tag": "1.5.4",
+   "name": "1.5.4",
+   "publishedAt": "2024-01-11T01:04:56Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.5.4 -->\n\n## What's Changed\n### Bugfix 🎉\n* Duplicate listing on the first recurrence of an event by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/100\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.5.3...1.5.4"
+  },
+  {
+   "tag": "1.5.3",
+   "name": "1.5.3",
+   "publishedAt": "2023-12-31T15:57:16Z",
+   "prerelease": false,
+   "notes": "## What's changed\n\n- (Hopefully) Address #96 for folks who are seeing messed up recurring event parsing"
+  },
+  {
+   "tag": "1.5.1-lockrrule4",
+   "name": "1.5.1-lockrrule4",
+   "publishedAt": "2023-12-31T15:29:46Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.1-lockrrule3",
+   "name": "1.5.1-lockrrule3",
+   "publishedAt": "2023-12-31T15:25:04Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2023-12-21T23:55:42Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.5.1 -->\n\n## What's Changed\n### Other Changes\n* Add BRAT support and update deps by @muness in https://github.com/muness/obsidian-ics/pull/94\n\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.5.0...1.5.1"
+  },
+  {
+   "tag": "1.5.1b",
+   "name": "1.5.1b",
+   "publishedAt": "2023-12-21T19:28:05Z",
+   "prerelease": true,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.5.1b -->\n\n## What's Changed\n### Other Changes\n* Add BRAT support and update deps by @muness in https://github.com/muness/obsidian-ics/pull/94\n\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.5.0...1.5.1b"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2023-12-21T18:52:29Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.5.0 -->\n\n## What's Changed\n### Other Changes\n* vdir support by @muness in https://github.com/cloud-atlas-ai/obsidian-ics/pull/93\n\n\n**Full Changelog**: https://github.com/cloud-atlas-ai/obsidian-ics/compare/1.4.1...1.5.0"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2023-11-22T15:43:41Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.4.1 -->\n\n## What's Changed\n\n* Fix settings modal bug and save plugin settings by @muness in https://github.com/muness/obsidian-ics/pull/89 . In the previous release settings were persisted as a side effect, meaning they didn't always save as expected.\n\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.4.0...1.4.1"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2023-11-10T01:54:17Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.4.0 -->\n\n## What's Changed\n\n### Exciting New Features 🎉\n* Add DataView syntax for event start and end.\n  * When this toggle is enabled, the start and end time are emitted as dataview metadata fields, `startTime` and `endTime`.\n  * You can then query these fields.\n  * Bonus: 🍰  also makes the output compatible as a Full Calendar [Daily Note Calendar](https://davish.github.io/obsidian-full-calendar/calendars/dailynote/) source.\n\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.3.3...1.4.0"
+  },
+  {
+   "tag": "1.3.3",
+   "name": "1.3.3",
+   "publishedAt": "2023-11-08T02:29:44Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.3.3 -->\n\n## What's Changed\n### Bugfix 🎉\n* Correct recurring event timezone without using UTC offsets by @muness in https://github.com/muness/obsidian-ics/pull/80\n\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.3.2...1.3.3"
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2",
+   "publishedAt": "2023-11-04T00:57:21Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n* distribution: Add support for development builds by @muness in https://github.com/muness/obsidian-ics/pull/78 to allow easier debugging\n\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.3.1...1.3.2"
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2023-10-30T13:33:20Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.3.1 -->\n\n# What's changed\n\n* Display an example of the current time format syntax, provide a link to the format reference in the time format setting description.\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.3.0...1.3.1"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2023-10-30T02:20:38Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.3.0 -->\n\n## What's Changed\n\n* Simplify rrule parsing by @muness in https://github.com/muness/obsidian-ics/pull/72 . With this change, we're relying mostly on `node-ical`'s code for recurring rules. This gets rid of a bunch of code and opportunities for bugs.\n\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.2.1...1.3.0"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2023-10-26T01:14:07Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.2.1 -->\n\n## What's Changed\n### Bugfix 🎉\n* handle errors when retrieving and processing calendars by @muness in https://github.com/muness/obsidian-ics/pull/73\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.2.0...1.2.1"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2023-10-22T04:18:08Z",
+   "prerelease": false,
+   "notes": "<!-- Release notes generated using configuration in .github/release.yml at 1.2.0 -->\n\n## What's Changed\n### Exciting New Features 🎉\n* Extract meeting URL from event by @muness in https://github.com/muness/obsidian-ics/pull/70\n\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.1.7...1.2.0"
+  },
+  {
+   "tag": "1.1.7",
+   "name": "1.1.7",
+   "publishedAt": "2023-10-22T01:40:38Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n* Update to the latest moment-timezone library to pick up timezone DB changes\n\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.1.6...1.1.7"
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6",
+   "publishedAt": "2023-10-22T01:13:52Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n* 1.1.5 introduced a formatting bug where checkboxes got two spaces. Fixed.\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.1.5...1.1.6"
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2023-10-22T01:00:32Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n* #68 Make checkboxes optional, per calendar\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.1.4...1.1.5"
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2023-10-20T21:10:32Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n* Events with a recurrence rule with an override were missing. This is now fixed.\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.1.3...1.1.4"
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2023-09-03T16:06:38Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n* Customize whether to include the end time in the output. Customizable per calendar #63 \n* Customize time format (to allow 24-hour or am/pm formats) #63 \n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.1.2...1.1.3"
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2023-09-01T19:41:09Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- Nothing functional.\n- Added a sponsor link in the settings for people who want to encourage development."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2023-09-01T14:02:28Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- Added the location field from the calendar event to the output format configuration.\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.1.0...1.1.1"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2023-08-31T19:16:51Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- Thanks to @GoBeromsu , this release adds a UI to customize the output for events.\n- Another small change is that the build is now minified to make the installable plugin file size smaller.\n\n## New Contributors\n\n- @GoBeromsu made their first contribution in https://github.com/muness/obsidian-ics/pull/55\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/1.0.0...1.1.0"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2023-07-28T18:19:09Z",
+   "prerelease": false,
+   "notes": "This release includes internal cleanup per the community submission [review](https://github.com/obsidianmd/obsidian-releases/pull/2208#issuecomment-1655992604) feedback."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2023-07-26T22:28:48Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.9.17",
+   "name": "refs/tags/0.9.17",
+   "publishedAt": "2023-07-26T22:09:47Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/muness/obsidian-ics/compare/v0.9.16...0.9.17"
+  },
+  {
+   "tag": "v0.9.16",
+   "name": "refs/tags/v0.9.16",
+   "publishedAt": "2023-07-26T21:52:38Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* tz offset, include missing recurring events by @muness in https://github.com/muness/obsidian-ics/pull/47\n\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/v0.9.15...v0.9.16"
+  },
+  {
+   "tag": "v0.9.15",
+   "name": "0.9.15",
+   "publishedAt": "2023-07-25T22:24:44Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/muness/obsidian-ics/compare/0.9.14...v0.9.15"
+  },
+  {
+   "tag": "v0.9.14",
+   "name": "v0.9.14",
+   "publishedAt": "2023-07-24T18:25:45Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Allow plugin to run on mobile by @TopherMan in https://github.com/muness/obsidian-ics/pull/46\n\n## New Contributors\n* @TopherMan made their first contribution in https://github.com/muness/obsidian-ics/pull/46\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/v0.9.13...v0.9.14"
+  },
+  {
+   "tag": "v0.9.13",
+   "name": "v0.9.13",
+   "publishedAt": "2023-07-07T18:02:32Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Export event getter function by @bvolkmer in https://github.com/muness/obsidian-ics/pull/33\n* Update README.md by @muness in https://github.com/muness/obsidian-ics/pull/39\n* Skip location when missing by @muness in https://github.com/muness/obsidian-ics/pull/43\n* update build and gh workflow by @muness in https://github.com/muness/obsidian-ics/pull/44\n\n## New Contributors\n* @bvolkmer made their first contribution in https://github.com/muness/obsidian-ics/pull/33\n\n**Full Changelog**: https://github.com/muness/obsidian-ics/compare/0.9.12...v0.9.13"
+  },
+  {
+   "tag": "0.9.12",
+   "name": "0.9.12",
+   "publishedAt": "2022-05-22T00:07:00Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.9.10",
+   "name": "0.9.10",
+   "publishedAt": "2021-12-21T22:07:07Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.9.9",
+   "name": "0.9.9",
+   "publishedAt": "2021-12-21T21:46:34Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.9.8",
+   "name": "0.9.8",
+   "publishedAt": "2021-12-21T20:47:23Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.9.7",
+   "name": "0.9.7",
+   "publishedAt": "2021-08-12T02:03:19Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.9.6",
+   "name": "0.9.6",
+   "publishedAt": "2021-08-12T02:01:51Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.9.2",
+   "name": "0.9.2",
+   "publishedAt": "2021-08-12T00:56:26Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

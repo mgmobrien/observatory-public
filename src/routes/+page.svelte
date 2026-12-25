@@ -36,7 +36,7 @@
 </script>
 
 <PageMeta
-	title="Obsidian plugin analytics | Observatory"
+	title="Obsidian plugin stats: downloads and trends | Observatory"
 	description="See which Obsidian plugins people are downloading: the most downloaded, the fastest growing and the newest, in every category. Updated daily."
 	path="/"
 />

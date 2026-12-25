@@ -1,0 +1,274 @@
+{
+ "repo": "t-t2333/obsidian-free-doodle",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1790253492000,
+ "releases": [
+  {
+   "tag": "2.5.2",
+   "name": "2.5.2",
+   "publishedAt": "2026-09-24T12:38:12Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n- 合并手写识别入口：首次点击进入识别模式，再次点击手动识别并编辑整行\n- 工具栏对勾改为自动拟合开关，支持在笔记涂鸦和独立画板中切换\n- 样式弹层中的自动拟合改为明确的复选框，并立即保存状态\n- 修复对勾按钮无法关闭自动拟合的问题\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.5.1...2.5.2"
+  },
+  {
+   "tag": "2.5.1",
+   "name": "2.5.1",
+   "publishedAt": "2026-09-24T08:15:13Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Release the ONNX Runtime session on unload** — prevents native inference resources from surviving a plugin disable/reload and avoids a late first-use load recreating a disposed session.\n- **Keep recognition batches stable** — recognition is serialized and each run uses a stroke snapshot, so writing while the model is downloading or recognizing cannot mix new strokes into the previous character.\n- **Reject invalid cached WASM** — validates the downloaded runtime before initialization and falls back cleanly when the cache is corrupted.\n- **Close stale handwriting popovers** — clearing handwriting data no longer leaves an unusable candidate picker open.\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.5.0...2.5.1\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.5.0...2.5.1"
+  },
+  {
+   "tag": "2.5.0",
+   "name": "2.5.0",
+   "publishedAt": "2026-09-24T07:54:11Z",
+   "prerelease": false,
+   "notes": "## Improvements\n\n- **Handwriting recognition rewritten on PP-OCRv5** — a real OCR model replaces the old stroke-template matcher as the primary engine (ONNX Runtime Web, wasm). First use downloads the model + runtime into the plugin folder once (~28 MB, multi-mirror: jsDelivr / npmmirror), then works fully offline. HanziLookupJS remains as an automatic fallback if the download or load fails.\n- **Safer auto-replace** — after your ~0.9s pause, the top candidate is only applied when confidence is high enough (score ≥ 0.5). Lower-confidence results open the candidate picker instead of silently swapping in the wrong character. The sparkle button still forces the picker.\n- **Diagnostics** — every recognition logs the active engine (`backend=ppocr` / `hanzi`) and per-candidate scores, so the settings Diagnostics panel shows exactly what was matched.\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.4.3...2.5.0\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.4.3...2.5.0"
+  },
+  {
+   "tag": "2.4.3",
+   "name": "2.4.3",
+   "publishedAt": "2026-09-24T06:36:52Z",
+   "prerelease": false,
+   "notes": "## Improvements\n\n- **Handwriting now auto-replaces** — finish a character and pause briefly (~0.9s); recognition runs automatically and the top candidate is swapped in as neat glyph text. No more clicking ✨ then picking a candidate for the happy path. The sparkle button remains as a manual fallback (shows the candidate picker when you want a different character).\n- Auto runs are silent on empty/failed recognition (your ink stays put); the Diagnostics log still records every attempt (`auto=true` / `auto=false`).\n- Leaving handwriting mode, clearing ink, closing the view, or unloading the plugin cancels any pending auto-recognize timer.\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.4.2...2.4.3\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.4.2...2.4.3"
+  },
+  {
+   "tag": "2.4.2",
+   "name": "2.4.2",
+   "publishedAt": "2026-09-24T06:15:25Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Diagnostics UI no longer cramped** — the log textarea was rendered into the settings row's narrow control column (and nested a duplicate “诊断日志” heading). It now spans the full row with a proper monospace box and a clean 刷新 / 复制全部 / 清空 button row. Live status also shows current tool mode + handwriting batch size.\n- **Handwriting entry is discoverable** — entering handwriting mode shows a one-line hint (write one character, then click ✨). Command palette: **手写识别模式（写一个字后识别为美化字体）** jumps straight into the mode once annotate is on. Tooltips spell out the two-step flow.\n- **More diagnostics** — mode switches, strokes entering the handwriting batch, recognize attempts (including empty-batch clicks) and candidate results are all logged so the Diagnostics panel can show exactly what happened.\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.4.1...2.4.2\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.4.1...2.4.2"
+  },
+  {
+   "tag": "2.4.1",
+   "name": "2.4.1",
+   "publishedAt": "2026-09-24T05:55:22Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Handwriting recognize more reliable** — multi-mirror first-use data download (fastly/cdn jsdelivr, then GitHub raw) with format validation; clearer error notices when download or recognition fails.\n- **No more stuck \"识别中…\"** — empty/invalid strokes and matcher edge cases now resolve (or reject with a timeout) instead of hanging forever; non-finite scores (NaN/−Infinity) are filtered from candidates.\n- **Candidate popover stays on screen** — position is computed relative to the content element (clamped inside the view) instead of mixing viewport/canvas coordinates.\n- **Batch kept when switching tools** — leaving the handwriting tool no longer discards your pending strokes, so the recognize button stays usable after switching away and back; strokes already undone/erased are dropped before matching.\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.4.0...2.4.1\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.4.0...2.4.1"
+  },
+  {
+   "tag": "2.4.0",
+   "name": "2.4.0",
+   "publishedAt": "2026-09-24T05:02:07Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Handwriting beautify (手写识别美化字)** — switch to the new handwriting tool (`languages` icon), write **one** Chinese character freehand (auto-fit is skipped so raw strokes are preserved), then click the sparkle icon. The stroke-based recognizer (HanziLookupJS, offline after first data download) offers 6 candidates; pick one to replace your handwriting with a neat glyph in a configurable beautify font (default: KaiTi/楷体). \"保留手写\" keeps the ink as-is. Works both in-note and on the standalone board.\n- **New setting: Handwriting beautify font** — CSS font stack used for recognized characters.\n\n## Notes\n\n- First use of the recognizer downloads ~0.8 MB of stroke data (Make Me a Hanzi / Arphic PL) once into the plugin folder, then works offline. All other drawing stays fully offline.\n- Recognition is stroke-based (not OCR), so one clear character at a time works best.\n- HanziLookupJS is GPL-3.0; see README Credits.\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.3.3...2.4.0\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.3.3...2.4.0"
+  },
+  {
+   "tag": "2.3.3",
+   "name": "2.3.3",
+   "publishedAt": "2026-09-24T04:40:34Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Standalone board style controls actually apply now**: width presets (细/中/粗) and the opacity slider wrote to unused local fields — strokes read `brushes[curBrush].size/opacity`. Both now update the active brush config (and mirror pen size to the legacy `penSize` setting); preset highlight compares against the real brush size\n- **Highlighter auto-translucency fixed (both surfaces)**: switching to 荧光笔 when opacity > 60% now lowers the *brush* opacity (the value strokes actually use), not a dead `tool.opacity` field, and persists\n- **\"Default pen size\" setting no longer dead**: it only wrote the legacy `penSize` field, while strokes read `brushes.pen.size`. Both settings UI paths now keep them in sync; on load the effective pen brush size wins\n- **Style changes no longer lost within 350 ms of overlay destroy**: pending debounced settings save is flushed in `destroy()`\n- **Unsaved strokes no longer dropped on view reuse / file switch**: sweep and drop-overlay paths now `destroy(true)` so dirty ink is written to the old file before the overlay is discarded\n- **Board PNG export in reading mode**: no longer tries to insert `![[…]]` into an inactive editor; shows the saved path instead. Folder creation tolerates concurrent-create races\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.3.2...2.3.3\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.3.2...2.3.3"
+  },
+  {
+   "tag": "2.3.2",
+   "name": "2.3.2",
+   "publishedAt": "2026-09-22T12:55:04Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Ctrl+Z no longer hijacks text inputs**: with focus inside the text annotation box (or any input/contenteditable), Ctrl+Z performs native text undo instead of triggering ink undo in capture phase\n- **IME composition Enter**: confirming Chinese/Japanese composition with Enter no longer immediately commits the half-finished text annotation (both surfaces)\n- **Save race protection**: overlapping `vault.process` read-modify-write cycles are serialized with an in-flight guard + pending re-run; failed saves restore the dirty flag so the next action retries instead of silently dropping data; debounce timer skips redundant writes\n- **Overlay text annotation now refreshes undo/redo buttons** and caps the undo stack at 50 (board already did)\n- **clearAllForRemove also clears redo stack** — old strokes could be redone after \"clear doodle data\"\n- **Voice input in reading mode** now shows a clear notice instead of silently failing (editor APIs are unavailable in preview mode)\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.3.1...2.3.2\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.3.1...2.3.2"
+  },
+  {
+   "tag": "2.3.1",
+   "name": "2.3.1",
+   "publishedAt": "2026-09-22T12:43:34Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Aborted strokes are no longer lost**: `pointercancel` (palm contact, system gesture) now commits the partial stroke instead of discarding it — on both note overlay and board\n- **Tiny-shape ghost**: discarding a too-small shape drag (<4px) left its preview pixels on canvas — now repaints immediately\n- **Multi-pointer hygiene**: pointerup/pointercancel from a pointer that never started the stroke no longer commits it early; a stylus won't hijack a stroke already drawn by mouse, but CAN take over from a palm/touch stroke (palm-first case)\n- **Stroke-eraser drag uses coalesced samples**: fast drags no longer skip strokes between event samples; one repaint per frame instead of per sample\n- **Eraser/stroke-eraser now refresh undo/redo buttons** (overlay + board) after removals; board clear() and stroke commit also refresh them (redo stayed lit after drawing)\n- **Auto-fit strips stale pen width/pressure arrays** when converting freehand → line/rect/ellipse; serialization drops `w`/`pr` if length no longer matches points (smaller, safer payloads)\n- **fitLast undo stack capped at 50** like everywhere else; fixed a stray indentation glitch\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.3.0...2.3.1\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.3.0...2.3.1"
+  },
+  {
+   "tag": "2.3.0",
+   "name": "2.3.0",
+   "publishedAt": "2026-09-22T12:29:26Z",
+   "prerelease": false,
+   "notes": "## Added — tablet & stylus support 平板与触控笔支持\n\n- **Pressure sensitivity 压感书写**: pen/pencil/ball strokes vary width with stylus pressure; for the fountain pen pressure multiplies with the existing speed-based width. Stored per-point (`pr`), survives save/reload. Toggle in settings (default on)\n- **Palm rejection 防掌触**: touch input is ignored for 1s after any stylus activity (hover or contact), so resting your palm won't draw; pen pointers are accepted even when a palm touch claimed primary status first\n- **Coalesced pointer events 合并采样**: uses `getCoalescedEvents()` so 120Hz+ stylus streams are captured fully — faster, smoother strokes (and denser laser trails)\n- **Tablet CSS**: disables long-press callout & text selection on the interactive canvas and board\n\n## Fixed\n\n- Overlay stroke-eraser drag was dead code (the drag branch sat below an early return) — dragging with the stroke eraser now removes strokes continuously; both surfaces also require the button to be held (no hover-erase)\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.9...2.3.0\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.9...2.3.0"
+  },
+  {
+   "tag": "2.2.9",
+   "name": "2.2.9",
+   "publishedAt": "2026-09-22T12:01:47Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Text input popover now closes on outside click / tool switch**: the text box had no outside-click closer (style/shape/eraser popovers did), so switching to a pen left it floating — Enter/Esc/button commit/cancel now also release the listener cleanly\n- **Laser trail gaps at high speed**: fast pointer moves produced sparse samples with large corner angles; butt-capped segments left wedge notches and alpha steps read as break points — the trail is now Chaikin-smoothed before rendering (corners split, samples densified, timestamps interpolated for smooth age fade)\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.8...2.2.9\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.8...2.2.9"
+  },
+  {
+   "tag": "2.2.8",
+   "name": "2.2.8",
+   "publishedAt": "2026-09-22T11:43:07Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Preview opacity now matches committed ink**: translucent strokes (highlighter/marker) were drawn with alpha squared while drawing and darkened on release — alpha is applied only once\n- **Laser trail seams/dots removed**: constant stroke width (age fade now varies only opacity) with butt caps — no more notches at segment joints\n- **Laser loop truly idles**: stops when the trail fades and the button is released instead of spinning for as long as the laser tool is selected; restarts on next press\n- **In-progress strokes preserved on external repaints** (shape/erase/ink) — holding still no longer makes fresh ink vanish when Obsidian mutates the DOM\n- **Board toolbar active states**: pencil/ballpoint/marker/laser/text buttons now highlight like pen & highlighter\n- Fit button confirms success with a notice; `versions.json` backfilled for 2.2.7/2.2.8\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.7...2.2.8\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.7...2.2.8"
+  },
+  {
+   "tag": "2.2.7",
+   "name": "2.2.7",
+   "publishedAt": "2026-08-23T16:10:32Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Tool selection frames**: pencil / ballpoint / marker / laser / text buttons now show their active state like pen & highlighter\n- **In-progress stroke preserved on external repaints**: holding the pointer still no longer makes the fresh stroke disappear when Obsidian mutates the DOM\n- **Laser trail beading removed**: per-segment round caps overlapped at joints under additive blending — now uses butt caps for a smooth continuous beam\n- Fit button gives explicit feedback (success/failure notice) and searches backwards past shapes/text for the nearest fittable freehand stroke\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.6...2.2.7\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.6...2.2.7"
+  },
+  {
+   "tag": "2.2.6",
+   "name": "2.2.6",
+   "publishedAt": "2026-08-23T15:48:30Z",
+   "prerelease": false,
+   "notes": "## Improved\n\n- **Esc priority**: if a style/shape/eraser/text popover is open, Esc closes it first instead of exiting annotate mode\n- **Laser loop idle optimization**: the render loop stops when idle (no trail points and button released) and restarts automatically on the next press — no wasted frames while the laser tool is merely selected\n- Undo/redo button disabled states refresh after text annotations are committed\n- README: removed references to the removed default `Ctrl+D` hotkey\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.5...2.2.6\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.5...2.2.6"
+  },
+  {
+   "tag": "2.2.5",
+   "name": "2.2.5",
+   "publishedAt": "2026-08-23T15:34:55Z",
+   "prerelease": false,
+   "notes": "## Improved\n\n- Undo/Redo toolbar buttons now show disabled state when there is nothing to undo/redo (both note annotation and standalone board)\n- Whole-stroke eraser can now remove text annotations by clicking their estimated text box\n- \"Fit last stroke\" now searches backwards past shapes/text to find the nearest freehand stroke that can be fitted\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.4...2.2.5\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.4...2.2.5"
+  },
+  {
+   "tag": "2.2.4",
+   "name": "2.2.4",
+   "publishedAt": "2026-08-23T13:50:24Z",
+   "prerelease": false,
+   "notes": "## Improved\n\n- **Performance**: ResizeObserver / DOM-mutation repaints are now coalesced with `requestAnimationFrame` — dragging the sidebar or typing in the note no longer triggers full ink rebuilds every event\n- **Laser pointer**: bright white-hot tip dot while drawing, fading together with the trail\n- **Cursor feedback**: text tool shows a text cursor; drawing tools keep crosshair (note annotation view)\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.3...2.2.4\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.3...2.2.4"
+  },
+  {
+   "tag": "2.2.3",
+   "name": "2.2.3",
+   "publishedAt": "2026-08-23T13:20:57Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Laser fade order corrected**: earlier-drawn parts of the trail now fade out first, later parts last (per-point age based opacity + slight width taper)\n- **Mouse movement without button press no longer draws laser points**: added proper pressed-state tracking (down/move/up/cancel)\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.2...2.2.3\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.2...2.2.3"
+  },
+  {
+   "tag": "2.2.2",
+   "name": "2.2.2",
+   "publishedAt": "2026-08-23T12:55:00Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Laser trail rendering rewritten** (Excalidraw-style): the whole trail is now drawn as a single continuous path with uniform opacity that fades out as a whole — this removes the dotted/bright-spot artifacts caused by per-segment additive blending, and the trail now fades out smoothly and completely after you release the pointer (previously the tail vanished instantly on release)\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.1...2.2.2\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.1...2.2.2"
+  },
+  {
+   "tag": "2.2.1",
+   "name": "2.2.1",
+   "publishedAt": "2026-08-23T12:37:26Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Critical**: laser pointer was dead most of the time — the render loop self-terminated on the first frame when the trail array was still empty (i.e., before you managed to move). The loop now stays alive while the laser tool is active, so the glowing trail always follows your pointer and fades out ~0.9s after you stop.\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.0...2.2.1\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.2.0...2.2.1"
+  },
+  {
+   "tag": "2.2.0",
+   "name": "2.2.0",
+   "publishedAt": "2026-08-23T12:23:41Z",
+   "prerelease": false,
+   "notes": "> ⚡ 真正的激光笔（Excalidraw 式淡出轨迹）· EMA 实时稳定 · 抖动彻底消除\n\n## ✨ Added\n\n- **激光笔重做**：与 Excalidraw 一致的指针轨迹体验 —— 按住拖动画出发光轨迹，停笔后约 0.9 秒自动淡出；不占用撤销栈、不写入墨迹数据。轨迹粗细/透明度/颜色沿用激光笔参数配置\n\n## Changed\n\n- **笔迹稳定引擎重构**：捕获期改为逐点指数平滑（EMA，O(1)），输出单调稳定——彻底消除所有笔刷（含马克笔/荧光笔）绘制过程中的帧间抖动\n- 「稳定性」参数现在直接对应平滑强度：越高字迹越顺滑、跟随稍延迟\n- 钢笔速度感应宽度改用平滑后坐标计算，宽度过渡更自然\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.1.3...2.2.0\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.1.3...2.2.0"
+  },
+  {
+   "tag": "2.1.3",
+   "name": "2.1.3",
+   "publishedAt": "2026-08-23T11:48:45Z",
+   "prerelease": false,
+   "notes": "## Added\n\n- **Redo (重做)**: toolbar button + `Ctrl+Shift+Z` / `Ctrl+Y`, works in both note annotation and standalone board\n- Laser pen icon changed from lightning bolt to a beam-style flashlight icon\n\n## Fixed\n\n- **Marker & highlighter wobble eliminated**: the beautify epsilon no longer grows with stroke length, so the smoothed head stays stable as you keep drawing\n- Custom color input is now a distinct rainbow-ringed round swatch (dashed border), clearly separate from preset palette colors\n- Placeholder text reworded to satisfy UI sentence-case linting\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.1.2...2.1.3\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.1.2...2.1.3"
+  },
+  {
+   "tag": "2.1.2",
+   "name": "2.1.2",
+   "publishedAt": "2026-08-23T11:16:56Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Marker strokes no longer jitter while drawing**: live preview now beautifies only the stable prefix of the stroke (last 10 raw points are appended verbatim), so the shape stops wobbling frame-to-frame\n- **Style popover color swatches render their color again** (regression from the declarative-styling pass)\n- **Style popover no longer overflows into the right sidebar**: it measures itself and clamps/flips within the note pane\n- Ballpoint icon is now distinct from the pencil icon\n- \"Fit\" tool icon changed from a ruler to a double-check to reflect its purpose\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.1.1...2.1.2\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.1.1...2.1.2"
+  },
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1",
+   "publishedAt": "2026-08-23T10:21:03Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Performance**: drawing is now smooth even with many strokes. Committed ink renders once into an offscreen cache; the live cursor path only blits that cache plus the active stroke each frame (previously every frame repainted all strokes with anchor lookups)\n- Live beautification is capped (length + single smoothing round) to keep input latency low; full two-round smoothing still applies on commit\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.1.0...2.1.1\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.1.0...2.1.1"
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2026-08-23T06:36:48Z",
+   "prerelease": false,
+   "notes": "> 🖌 多笔刷深度调参 · 几何自动拟合 · 文本标注 · 语音输入\n\n## ✨ Added\n\n### 六种笔刷，独立深度参数\n- **钢笔**（速度感应粗细）/ **铅笔**（颗粒质感）/ **圆珠笔** / **马克笔**（宽头）/ **荧光笔**（半透明）/ **激光笔**（发光辉光）\n- 每支笔独立保存 **粗细 / 不透明度 / 浓度 / 稳定性** 四项参数（样式面板内调节，自动持久化）\n- 浓度：控制铅笔颗粒密度与马克笔叠层深浅；稳定性：控制去抖强度与平滑轮数\n\n### 几何自动拟合\n- 随手画的闭合图形自动判定并修正为**完美矩形或椭圆**；开放笔迹修正为**水平/垂直吸附的直线**\n- 样式面板提供「自动拟合」开关；工具栏新增「ⓐ 一键修正」按钮，可将最后一笔即时拟合\n\n### 文本标注工具\n- 点击画布任意位置插入文字，统一使用笔记正文字体渲染，随锚点跟随移动\n\n## Changed\n\n- 工具栏重构：六种笔刷 + 形状/文本/橡皮 + 样式/语音/撤销/拟合/清空/完成，自动换行\n- 设置页与设置搜索同步支持全部新选项\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.0.2...2.1.0\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.0.2...2.1.0"
+  },
+  {
+   "tag": "2.0.2",
+   "name": "2.0.2",
+   "publishedAt": "2026-08-23T05:39:15Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Critical**: could not draw at all when entering annotate mode over an existing passive ink layer (e.g. reading view) — the migrated canvas kept `pointer-events: none`. The interactive state class is now applied on every migration.\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.0.1...2.0.2\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.0.1...2.0.2"
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2026-08-23T05:33:43Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Stroke beautification is now effective and live**: handwriting is de-jittered (RDP simplification) and curve-fitted in real time while drawing — visible rounder, cleaner strokes instead of a barely noticeable change\n- **Ink no longer briefly disappears** after finishing a stroke: the canvas node is now migrated (not rebuilt) when Obsidian re-renders the view, preserving pixels across remounts\n- 🎤 Voice input now shows explicit notices for errors (permission denied / no speech / service failure) instead of failing silently\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.0.0...2.0.1\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/2.0.0...2.0.1"
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2026-08-23T05:23:35Z",
+   "prerelease": false,
+   "notes": "> ✏️ Excalidraw 风格工具栏 + 笔迹美化 + 语音转文字\n\n## ✨ Added\n\n- **Excalidraw 风工具栏**：紧凑 Dock 布局（笔 / 荧光笔 / 形状 / 橡皮 / 样式 / 语音 / 撤销 / 清空 / 完成），颜色、粗细、不透明度全部收进「样式」弹出面板，不再占用长条空间；窄面板自动换行\n- **更多形状**：直线、箭头、矩形、椭圆、菱形 —— 点形状按钮弹出选择菜单，当前形状高亮；所有形状支持文字锚定跟随与整笔擦除命中\n- **笔迹优化**（类似手写笔记 App 的字迹美化）：自由笔迹落笔后自动去抖动并做两轮 Chaikin 曲线拟合，字迹圆润流畅；可在样式面板中随时开关\n- 🎤 **语音转文字**：点击麦克风说话，识别结果实时插入当前笔记光标处（基于系统 Web Speech API，环境不支持时按钮自动隐藏）\n\n## Changed\n\n- 绘制预览与最终渲染统一为同一路径：划线过程即最终效果，无松手跳变\n- 独立画板同步获得以上全部新工具（语音除外）\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/1.6.2...2.0.0\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/1.7.0...2.0.0"
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-08-23T03:18:05Z",
+   "prerelease": false,
+   "notes": "## Changed\n\n- **Toolbar**: shape and eraser buttons are now merged into single cycling buttons (click to switch 矩形/椭圆 and 像素/整笔擦除); icons reflect the active variant. Toolbar wraps onto multiple lines instead of overflowing narrow panes\n- **Drawing preview**: strokes now render with the exact same smoothed path while drawing as after release — no more edge/corner artifacts that \"snapped\" clean on mouse-up\n- **Shapes**: added ellipse alongside rectangle\n\n## Fixed\n\n- Whole-stroke eraser no longer consumes an undo slot when clicking empty space\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/1.6.2...1.7.0\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/1.6.2...1.7.0"
+  },
+  {
+   "tag": "1.6.2",
+   "name": "1.6.2",
+   "publishedAt": "2026-08-23T02:53:08Z",
+   "prerelease": false,
+   "notes": "## Changed\n\n- Adopt the declarative settings API (`getSettingDefinitions`) so plugin settings appear in Obsidian's settings search on Obsidian 1.13+\n- Caret hit-testing now prefers the standard `caretPositionFromPoint`, falling back to the legacy API only on older engines\n- Settings search entries are bilingual (English / 中文)\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/1.6.1...1.6.2\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/1.6.1...1.6.2"
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2026-08-23T02:04:04Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Stroke eraser**: pressing on empty space no longer wastes an undo slot; one drag now counts as a single undo step\n- **Anchoring**: editing note text during a drawing session no longer causes ink to jump or lose its anchor (stale text-block cache invalidated, detached blocks skipped)\n- **Popout windows**: text anchoring now works when a note is opened in a separate Obsidian window (hit testing uses the canvas' own document)\n- Removed dead code\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/1.6.0...1.6.1\n\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/1.6.0...1.6.1"
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-08-22T15:51:32Z",
+   "prerelease": false,
+   "notes": "## Changed\n\n- Raised minimum Obsidian version to **1.7.2** (required by `revealLeaf`)\n- Plugin description and README are now bilingual (English + 中文), README rewritten with feature list and usage guide\n\n### Fixed\n\n- Removed default `Ctrl+D` hotkey to avoid conflicts; bind it manually in settings if you like\n- All official review issues resolved: inline style assignments, manual HTML headings, bare timers, cross-window type checks, unsafe typings, deprecated APIs\n- Opacity label now stays in sync when switching tools\n- Rectangle dragging no longer flickers on long notes\n\n### Build / Release\n\n- Release assets are now built by GitHub Actions with artifact provenance attestations\n- `versions.json` is no longer attached to releases (Obsidian reads it from the repository)\n- Added `package-lock.json` so builds are reproducible\n\n**Full Changelog**: https://github.com/T-T2333/obsidian-free-doodle/compare/1.5.3...1.6.0"
+  },
+  {
+   "tag": "1.5.3",
+   "name": "1.5.3",
+   "publishedAt": "2026-08-21T16:47:29Z",
+   "prerelease": false,
+   "notes": "修复一些已知问题"
+  },
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2026-08-21T16:41:58Z",
+   "prerelease": false,
+   "notes": "修复一些已知问题"
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-08-21T16:35:30Z",
+   "prerelease": false,
+   "notes": "???????(px)?????,????????????(????????)"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-08-21T16:29:05Z",
+   "prerelease": false,
+   "notes": "??:???(?????)?????????????????(10%-100%);?????????????"
+  },
+  {
+   "tag": "1.4.8",
+   "name": "1.4.8",
+   "publishedAt": "2026-08-21T14:47:03Z",
+   "prerelease": false,
+   "notes": "??????(????????,????????? Ctrl+D)"
+  },
+  {
+   "tag": "1.4.7",
+   "name": "1.4.7",
+   "publishedAt": "2026-08-21T14:26:03Z",
+   "prerelease": false,
+   "notes": "Free Doodle v1.4.7"
+  }
+ ]
+}

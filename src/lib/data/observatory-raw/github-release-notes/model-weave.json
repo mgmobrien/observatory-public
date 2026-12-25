@@ -1,0 +1,169 @@
+{
+ "repo": "nejimakibird/model-weave",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1787096031000,
+ "releases": [
+  {
+   "tag": "0.1.23",
+   "name": "Model Weave v0.1.23",
+   "publishedAt": "2026-08-18T23:33:51Z",
+   "prerelease": false,
+   "notes": "# Model Weave v0.1.23\n\nModel Weave v0.1.23 is a maintenance release focused on Obsidian Community review compatibility.\n\n## Obsidian lint compatibility\n\n- Updated `eslint-plugin-obsidianmd` from `0.3.0` to `0.4.1` and verified the plugin against the latest stable Obsidian lint ruleset.\n- Resolved all `prefer-create-el` warnings by moving native DOM creation to Obsidian-compatible DOM helpers.\n\n## DOM and Viewer compatibility\n\n- Preserved document ownership across popout windows, `activeWindow` and `ownerDocument` boundaries, SVG generation, Mermaid rendering, and PNG export.\n\n## External Source Links\n\n- Local source root remains an explicitly configured, desktop-only feature for resolving Source Links to implementation files outside the Obsidian vault.\n- Filesystem checks are limited to Source Link existence and file-type checks for those user-configured paths. Model Weave does not use this access as general-purpose storage outside the vault.\n\n## Scope\n\n- No FORMAT schema changes.\n- No new model format or user-facing feature.\n- This is a maintenance and compatibility release.\n\n## Validation\n\nThe release candidate passed:\n\n- `node --test test/*.test.mjs`\n- `./node_modules/.bin/eslint \"src/**/*.ts\"`\n- `node scripts/check-css-compat.mjs`\n- `node ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck`\n- `node esbuild.config.mjs production`\n- `git diff --check`"
+  },
+  {
+   "tag": "0.1.22",
+   "name": "Model Weave v0.1.22",
+   "publishedAt": "2026-08-17T05:12:21Z",
+   "prerelease": false,
+   "notes": "# Model Weave v0.1.22\n\nModel Weave v0.1.22 improves how derived relationship views, color information, settings, and Flow Diagram references are presented.\n\n## Highlights\n\n- Primary View lets a model and its derived Weave Map share the upper viewer area.\n- Applied Color Scheme is now a visual Color Legend.\n- Flow Diagram local IDs no longer appear as external references.\n- Declarative Settings support improves discovery on Obsidian 1.13+.\n\n## Primary View and Weave Map\n\n- The upper viewer can offer `Model` and `Weave Map` as Primary Views when both are available.\n- Weave Map remains a derived `ImpactSummary -> WeaveMapModel -> Mermaid source` view; it is not a Markdown format or a `type: weave_map` model.\n- The lower Relationships panel continues to show relationship and impact details while Weave Map is open. Details, Diagnostics, and Source Links continue to describe the source model.\n- The Mermaid tab follows the selected Primary View. For a non-Mermaid Model view with an available Weave Map, the tab stays in place and shows a localized empty state until Weave Map is selected.\n- Weave Map has its own viewport and continues to support Focus, View Only, and PNG export paths.\n- Flow Diagram keeps its Detail or Screen model sub-mode independently from the Model / Weave Map Primary View selection.\n\n## Visual Color Legend\n\n- Applied Color Scheme now presents a visual legend in Details.\n- Effective rows are grouped by target and de-duplicated by `target + kind` while preserving the existing order.\n- Each row previews fill, stroke, and text colors and identifies configured or built-in values.\n- Model Primary View shows the current model view's effective target rows; Weave Map shows `target=weave_map` rows.\n- A Model view without applicable colors shows a localized empty state.\n- This release does not add a color filter.\n\n## Flow Diagram reference diagnostics\n\n- `Objects.id` is a local Flow Diagram node ID.\n- `Flows.from` and `Flows.to` resolve against local `Objects.id` endpoints.\n- `Objects.ref` remains an explicit external Model Weave reference.\n- Plain `Flows.data` remains an edge label; Wikilink `Flows.data` remains an external relationship.\n- The change prevents local IDs from entering external object-reference validation and Impact Analysis. Existing DFD reference behavior is unchanged.\n\n## Declarative Settings\n\n- Obsidian 1.13+ uses Declarative Settings definitions, including Settings search names and descriptions.\n- Earlier Obsidian versions keep the existing `display()` Settings UI.\n- Both paths use shared definitions and continue to apply normalization, saving, and open Preview refresh through `plugin.updateSettings()`.\n\n## Compatibility and behavior notes\n\n- This release makes no Model Weave FORMAT changes.\n- `manifest.minAppVersion` remains `1.8.7`.\n- Color filter, Communication View, State Machine View, and Mobile support are not part of v0.1.22.\n\n## Validation\n\nThe release candidate passed:\n\n- `node --test test/*.test.mjs`\n- `./node_modules/.bin/eslint \"src/**/*.ts\"`\n- `node scripts/check-css-compat.mjs`\n- `node ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck`\n- `node esbuild.config.mjs production`\n- `git diff --check`"
+  },
+  {
+   "tag": "0.1.21",
+   "name": "Model Weave v0.1.21",
+   "publishedAt": "2026-08-03T21:29:35Z",
+   "prerelease": false,
+   "notes": "## Summary\n\nPrepare Model Weave v0.1.21, focused on diagnostics, reference resolution, and model viewing workflow improvements.\n\n## Highlights\n\n- Resolve Rule Condition member references\n- Add Vault-wide Diagnostics\n- Localize Vault Diagnostics display and Markdown export\n- Add Modeling Preview Focus mode\n- Add public roadmap with Mobile Support marked as Exploring\n\n## Validation\n\n- 291 tests passed\n- ESLint passed\n- TypeScript passed\n- CSS compatibility passed\n- Production build passed\n- `git diff --check` passed"
+  },
+  {
+   "tag": "0.1.20",
+   "name": "Model Weave v0.1.20",
+   "publishedAt": "2026-07-13T21:53:24Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n### Screen-focused Flow Diagram view\n\nFlow Diagram now supports two views:\n\n- **Detail** — shows the complete processing and communication flow\n- **Screen** — folds internal processing nodes into a simplified screen-oriented projection\n\nUse the new **Flow view** selector in the Viewer toolbar to switch between the two views without modifying Markdown.\n\n`flow_view` can specify the initial view for an individual file. When it is omitted, the new **Default Flow Diagram view** setting determines the initial view.\n\n### Domain-aware Flow Diagrams\n\nFlow Diagram now supports:\n\n- `## Domain Sources`\n- local `## Domains`\n- Domain display names\n- parent-child nested Domain groups\n- Domain kind-based Color Schemes\n\nExisting Flow Diagrams without Domain definitions continue to use their raw `Objects.domain` values without new warnings.\n\n### Target-first Mapping format\n\nNew Mapping files now use the following recommended column order:\n\n```text\ntarget_ref | source_ref | transform | rule | required | notes\n```\nLegacy source-first Mapping tables remain fully supported without warnings. Old and new Mapping files can coexist in the same vault.\n\n## Compatibility\nExisting source-first Mapping files do not require migration.\nExisting Flow Diagrams without Domain definitions retain their previous grouping behavior.\nFlow Diagram uses Detail as the default view unless configured otherwise.\nViewer view changes do not rewrite Markdown.\n\n## Validation\n275 automated tests passed\nTypeScript check passed\nESLint passed\nCSS compatibility check passed\nProduction build passed"
+  },
+  {
+   "tag": "0.1.19",
+   "name": "Model Weave v0.1.19",
+   "publishedAt": "2026-07-06T11:16:00Z",
+   "prerelease": false,
+   "notes": "# Model Weave v0.1.19\n\nModel Weave v0.1.19 adds the Flow Diagram MVP, improves Diagnostics guidance, and makes Color Scheme editing and review easier.\n\n## Highlights\n\n### Flow Diagram MVP\n\n- Added `type: flow_diagram` for communication and data handoff diagrams.\n- Supports screen, context, process, store, session, and external objects.\n- Uses `Objects.domain` to group nodes into Mermaid subgraphs.\n- Applies `target=domain` Color Scheme rows to Flow Diagram domain groups.\n- Uses richer Flow semantics with:\n\n  `id | from | to | kind | trigger | data | condition | notes`\n\n- Renders edge labels using trigger / kind / data.\n- Adds rich hover interactions for Flow Diagram nodes and edge labels.\n- Resolved model/data references open Obsidian Page Preview.\n- Unresolved/plain references fall back to Model Weave detail cards or safe tooltips.\n- Adds diagnostics for unresolved Wikilinks in `Flows.data` while preserving plain text labels.\n\n### Diagnostics improvements\n\n- Improved schema-driven expected header guidance.\n- Shows expected headers only for malformed table-header diagnostics.\n- Suppresses cascading row-level diagnostics when table headers are malformed.\n- Distinguishes local Flow Diagram endpoints from external model references.\n- Treats structured malformed table headers as errors.\n- Improves Color Scheme and Source Links diagnostics.\n- Validates Wikilinks in `Flows.data` for DFD and Flow Diagram without requiring plain labels to resolve.\n\n### Color Scheme improvements\n\n- Added Color Scheme preview editing support with swatches and native color picker controls.\n- Makes `fill`, `stroke`, and `text` easier to edit in Color Scheme previews.\n- Compact Applied Color Scheme display now uses:\n\n  `Target | Kind | Preview | Notes | Source`\n\n- Raw color codes remain available through accessibility metadata without duplicate native browser tooltips.\n\n## Notes\n\n- `flow_diagram` is an MVP and currently renders the Internal Detail View.\n- Surface View, Communication View, folding/projection, and transition coverage generation are planned for later versions.\n- Existing `dfd_diagram` format remains unchanged."
+  },
+  {
+   "tag": "0.1.18",
+   "name": "Model Weave v0.1.18",
+   "publishedAt": "2026-07-02T20:56:36Z",
+   "prerelease": false,
+   "notes": "# Model Weave v0.1.18\n\nThis release improves the viewer review workflow, Diagnostics usability, and small manual-edit support for Model Weave Markdown files.\n\n## Highlights\n\n- Fixed hover preview stability near the window top edge and in Focus mode.\n- Added stable lower panel tabs for viewer review information.\n- Applied lower panel tabs to both graph and non-graph model review views.\n- Improved Diagnostics tab layout and action grouping.\n- Added bulk Markdown copy actions for diagnostics.\n- Added manual-edit guidance to diagnostic details.\n- Added Quick Fix MVP for missing frontmatter `id` / `name`.\n- Fully empty Markdown table data rows are now ignored as editing noise."
+  },
+  {
+   "tag": "0.1.17",
+   "name": "Model Weave 0.1.17",
+   "publishedAt": "2026-06-27T05:09:56Z",
+   "prerelease": false,
+   "notes": "## Model Weave 0.1.17\n\nModel Weave 0.1.17 improves App Process Business Flow usability.\n\nThis release focuses on making Business Flow easier to view, navigate, and edit while keeping Markdown as the source of truth.\n\n### Highlights\n\n#### App Process Business Flow direction\n\nBusiness Flow can now be displayed horizontally or vertically.\n\n* Added LR / TD direction support\n* Added `flow_direction` frontmatter\n* Added default Business Flow direction setting\n* Toolbar direction override is supported\n\n#### Expanded App Process step kinds\n\nBusiness Flow now supports additional `Steps.kind` values and renders them with more appropriate shapes.\n\nNewly supported kinds include:\n\n* `event`\n* `api`\n* `batch`\n* `message`\n* `data`\n* `store`\n* `wait`\n* `error`\n* `connector`\n* `external`\n\nBlank or unknown kinds still fall back to a normal process node.\n\n#### Ref-aware Business Flow step hover/click\n\nBusiness Flow step nodes now use referenced models as their hover preview and click navigation target when possible.\n\nTargets are resolved from:\n\n* `Steps.screen`\n* `Steps.invoke`\n* `Steps.rule`\n* `Steps.input`\n* `Steps.output`\n* `Inputs.data`\n* `Inputs.source`\n* `Outputs.data`\n* `Outputs.target`\n\nIf no referenced model can be resolved, the step falls back to the app_process source file.\n\n#### Flow Connect Mode\n\nAdded Connect Flow Mode for App Process Business Flow previews.\n\nWhen enabled, users can click two step nodes to add a `from -> to` row to the `## Flows` table.\n\n* First click selects the source step\n* Second click selects the target step\n* `## Flows` is created when missing\n* Duplicate `from -> to` rows are skipped\n* The Markdown file is saved and the preview is refreshed\n\nDFD flow editing is not included.\n\n#### Connect Flow UX improvements\n\n* Added active toolbar state for Connect Flow Mode\n* Added status text while Connect Flow Mode is active\n* Preserved View Only mode during Connect Flow operations\n* Normal hover/click navigation is restored when Connect Flow Mode is off\n\n### Notes\n\nMarkdown remains the source of truth.\nFlow Connect Mode is a visual input helper that updates the underlying `## Flows` table.\n\n### Validation\n\nChecked with:\n\n```text\nnode --test test/*.test.mjs\nnode ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck\nnode esbuild.config.mjs production\n./node_modules/.bin/eslint \"src/**/*.ts\"\nnode scripts/check-css-compat.mjs\ngit diff --check\n```"
+  },
+  {
+   "tag": "0.1.16",
+   "name": "Model Weave 0.1.16",
+   "publishedAt": "2026-06-21T13:40:50Z",
+   "prerelease": false,
+   "notes": "## Model Weave 0.1.16\n\nThis release improves Viewer / Preview usability, adds hover previews and click navigation for resolved nodes and boxes, and updates the minimum supported Obsidian version.\n\n### Compatibility note\n\nStarting with 0.1.16, Model Weave requires Obsidian 1.8.7 or later.\n\nExisting released versions remain unchanged in `versions.json`:\n\n* `0.1.14`: `1.7.2`\n* `0.1.15`: `1.7.2`\n* `0.1.16`: `1.8.7`\n\n### Highlights\n\n* Added hover preview and click navigation support for resolved nodes and boxes in supported Model Weave views.\n* Added Class / ER Mermaid and Mermaid Detail node interactions.\n* Fixed ER Mermaid Detail navigation by supporting Mermaid ER SVG entity IDs and pointerup fallback navigation.\n* Improved custom renderer hover previews for Screen, Class, ER, and object context views.\n* Improved Mermaid node interactions for Weave Map, DFD, App-Process, and Domain views.\n* Scoped preview render mode switching to each preview leaf.\n* Updated README and documentation for 0.1.16.\n* Fixed release lint warnings and reduced eslint output to warning 0.\n\n### Hover preview limitation\n\nHover previews rely on Obsidian's hover-link / Page Preview behavior. They may not appear near the top edge of the Obsidian window or while using Model Weave Focus mode.\n\nFor resolved nodes and boxes, click navigation is the reliable fallback.\n\n### Verification\n\nPassed:\n\n* `/usr/bin/node --test test/*.test.mjs`\n* `/usr/bin/node ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck`\n* `/usr/bin/node esbuild.config.mjs production`\n* `./node_modules/.bin/eslint \"src/**/*.ts\"`\n* `/usr/bin/node scripts/check-css-compat.mjs`\n* `git diff --check`\n\nResult:\n\n* 142 tests passed\n* TypeScript check passed\n* Production build passed\n* eslint warning 0\n* CSS compatibility check passed"
+  },
+  {
+   "tag": "0.1.15",
+   "name": "Model Weave 0.1.15",
+   "publishedAt": "2026-06-15T10:37:54Z",
+   "prerelease": false,
+   "notes": "## Model Weave 0.1.15\n\n### Fixes\n\n- Fixed an Obsidian plugin lint issue in the Weave Map layout implementation.\n- Replaced direct `element.style.*` assignments with `setCssStyles(...)`.\n- Preserved the existing Weave Map layout behavior and rendering stability.\n\n### Notes\n\nThis is a patch release following 0.1.14.  \nIt does not add new user-facing functionality."
+  },
+  {
+   "tag": "0.1.14",
+   "name": "Release 0.1.14",
+   "publishedAt": "2026-06-15T09:38:41Z",
+   "prerelease": false,
+   "notes": "## Summary\n\nPrepare Model Weave 0.1.14 release.\n\n### Highlights\n\n* Added Weave Map to the Impact / Relationship View.\n* Added Compact / Full display modes for Weave Map.\n* Deduplicated repeated Source Links, unresolved references, and repeated edges.\n* Added PNG and PNG↗ buttons to graph toolbars.\n* Added default layer colors for Weave Map.\n* Added COLOR-SCHEME support for `target=weave_map`.\n* Improved ER Diagram readability in dark mode.\n\n## Validation\n\n* `/usr/bin/node --test test/*.test.mjs`\n* `/usr/bin/node ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck`\n* `/usr/bin/node esbuild.config.mjs production`\n* `git diff --check`"
+  },
+  {
+   "tag": "0.1.13",
+   "name": "Model Weave 0.1.13",
+   "publishedAt": "2026-06-12T23:50:36Z",
+   "prerelease": false,
+   "notes": "## Model Weave 0.1.13\n\nThis release expands Domain-based modeling across process and DFD views, improves documentation and templates, and polishes English/Japanese UI labels.\n\n### Highlights\n\n* Added Domain Sources support for `app_process` and `dfd_diagram`\n* Added `Steps.domain` support for app_process domain placement\n* Added local `## Domains` and external `## Domain Sources` resolution for app_process\n* Added Domain hierarchy rendering and Domain group color scheme support for app_process and DFD\n* Aligned Domain Sources table format across supported model types\n* Normalized `domains` / `domain_diagram` render modes and settings labels\n* Polished templates, README, and format documentation\n* Improved English/Japanese UI localization consistency across preview, diagnostics, and related views\n* Fixed Screen preview clipping for empty sections\n\n### Verification\n\n* `/usr/bin/node --test test/*.test.mjs`\n* `/usr/bin/node ./node_modules/typescript/bin/tsc --noEmit --skipLibCheck`\n* `/usr/bin/node esbuild.config.mjs production`\n* `git diff --check`\n\nSee `docs/releases/v0.1.13.md` for detailed release notes."
+  },
+  {
+   "tag": "0.1.12",
+   "name": "Model Weave 0.1.12",
+   "publishedAt": "2026-06-08T11:25:51Z",
+   "prerelease": false,
+   "notes": "```md\n## Model Weave 0.1.12\n\nThis release adds Domain modeling and Color Scheme support for richer business and system visualization.\n\n### Added\n\n- Added standalone `domains` model files for reusable Domain definitions.\n- Added `domain_diagram` for integrating multiple Domains files into Mindmap, Area, and Tree views.\n- Added `color_scheme` model files and global Color Scheme setting.\n- Added DFD-local `## Domains` and `Objects.domain` grouping.\n- Added Color Scheme support for Domains, Domain Diagram, DFD, and app_process Business Flow views.\n- Added Applied Color Scheme display as a visible `kind` / color dictionary.\n- Added PNG export support for Domains and Domain Diagram views.\n- Added Domains, Domain Diagram, and Color Scheme template insertion commands.\n\n### Documentation and samples\n\n- Added format docs for Domains, Domain Diagram, and Color Scheme.\n- Updated DFD Diagram format docs for local Domains and object Domain grouping.\n- Refreshed sample model vaults for the 0.1.12 showcase.\n```"
+  },
+  {
+   "tag": "0.1.11",
+   "name": "Model Weave 0.1.11",
+   "publishedAt": "2026-06-05T13:21:02Z",
+   "prerelease": false,
+   "notes": "## Model Weave 0.1.11\n\nMaintenance release focused on compatibility, diagnostics, and preview display quality.\n\n### Fixes\n\n- Fixed app_process Mermaid labels so escaped display characters and visible punctuation are handled more safely.\n- Added shared display text decoding for app_process labels.\n- Fixed data_object parsing so `## Source Links` is treated as a boundary after `## Fields`.\n- Removed active `display: contents` usage for better Obsidian compatibility.\n- Improved Japanese localization coverage for user-facing diagnostics and warning messages.\n- Removed repetitive supported-type preview description text.\n- Fixed compact Screen target cards so link text is not clipped.\n\n### Notes\n\n- ZenUML is not used because Obsidian's built-in Mermaid renderer does not currently support it.\n- Broader Obsidian lint / CSS compatibility checks are deferred to a future maintenance task."
+  },
+  {
+   "tag": "0.1.10",
+   "name": "Model Weave 0.1.10",
+   "publishedAt": "2026-06-03T11:45:42Z",
+   "prerelease": false,
+   "notes": "## Model Weave 0.1.10\n\n### Fixed\n\n- Fixed lower pane section render order.\n\n### Documentation\n\n- Aligned DFD diagram format documentation with the current parser schema.\n- Aligned Mapping format documentation with the current parser schema.\n- Added a minimal schema-driven relations sample.\n- Updated sample documentation.\n\n### Release\n\n- Updated release asset workflow to build release assets on GitHub Actions.\n- Added artifact attestation generation for release assets."
+  },
+  {
+   "tag": "0.1.9",
+   "name": "Model Weave 0.1.9",
+   "publishedAt": "2026-06-02T01:53:24Z",
+   "prerelease": false,
+   "notes": "## Model Weave 0.1.9\n\nThis release improves Mermaid rendering and Business Flow modeling.\n\n### Added\n\n- Added Mermaid Detail view for Class / Class Diagram.\n- Added Mermaid Detail view for Entity / ER Diagram.\n- Added Mermaid Source panel for Mermaid-based renderers.\n- Added configurable Mermaid Render Debug visibility.\n- Added Business Flow node shapes based on `Steps.kind`.\n- Added implicit Business Flow generation from `Steps` row order.\n- Added merged implicit / explicit flow behavior for `app_process`.\n- Added GitHub Actions workflow to upload release assets.\n\n### Improved\n\n- Improved Business Flow readability and layout consistency.\n- Improved `Flows.label` / `Flows.condition` display priority.\n- Improved Wikilink display in Business Flow edge labels.\n- Improved ER Mermaid Detail dark mode readability.\n- Improved PNG export filenames by including the renderer name.\n- Cleaned up render mode selection behavior.\n- Updated render mode documentation from V0.7 to V0.8 policy.\n- Updated English and Japanese `FORMAT-app_process` documentation.\n\n### Changed\n\n- `render_mode: auto` is no longer presented as the normal user-facing default mode.\n- Initial render mode is based on:\n  1. frontmatter `render_mode`\n  2. format-specific default render mode setting\n  3. safe fallback\n- Toolbar renderer selection is treated as a temporary view-level change.\n\n### Deferred\n\n- Mermaid color grouping by `kind` / `area` / `layer`\n- Cross-renderer color scheme settings\n- Mermaid click navigation\n- Sequence Diagram\n- State Transition Diagram"
+  },
+  {
+   "tag": "0.1.8",
+   "name": "Model Weave 0.1.8",
+   "publishedAt": "2026-05-31T07:57:31Z",
+   "prerelease": false,
+   "notes": "## Model Weave 0.1.8\n\nModel Weave 0.1.8 is a public release that includes both the internal 0.1.7 Relationship View milestone and the new 0.1.8 Codeset / State Usage improvements.\n\nThe main focus of this release is to make Markdown-based models easier to inspect, trace, and maintain. It adds a relationship-oriented view for navigating between models and introduces structured codeset/state value usage tracking.\n\n### Highlights\n\n* Added Relationship View / Impact View for model navigation and impact analysis.\n* Added inbound and outbound model relationship summaries.\n* Added unresolved reference display.\n* Added related Source Links grouping.\n* Added copyable Relationship Summary.\n* Added codeset value usage tracking inside Relationship View.\n* Added support for `app_process` `Flows.condition` value usage detection.\n* Added support for Screen structured condition fields.\n* Updated V0.8 format documentation and command-generated templates.\n* Added GitHub Actions build workflow.\n* Added Codex Git operation policy.\n* Fixed ERD resolved relations layout overlap.\n\n---\n\n## Included internal 0.1.7 milestone\n\nThe internal 0.1.7 milestone introduced the foundation for Relationship View / Impact View.\n\n### Relationship View / Impact View\n\nRelationship View helps inspect how a model is connected to other models.\n\nIt can show:\n\n* Objects referenced by the current model.\n* Objects that reference the current model.\n* Unresolved references.\n* Related Source Links.\n* Copyable relationship summary in Markdown.\n* Open buttons for related models.\n* Collapsible relationship and source link groups.\n\nThis makes it easier to follow the path from design models to related models and implementation source links.\n\n### Source Links integration\n\nRelated Source Links are now surfaced from relationship context where possible.\n\nThis is useful when a model is connected to implementation files, rules, mappings, screens, or processes, and users want to quickly understand the likely impact area.\n\n---\n\n## New in 0.1.8\n\n### Codeset / State Usage\n\n0.1.8 adds codeset value usage tracking into Relationship View.\n\nWhen viewing a `codeset` model, Model Weave can now show where specific codeset values are used in structured fields.\n\nFor example:\n\n```markdown\n[[CODE-INVENTORY-STATUS]].available\n[[CODE-INVENTORY-STATUS]].shortage\n```\n\nThese value references can appear under `Value usage` in Relationship View.\n\n### Supported structured usage locations\n\nCodeset value usage is intentionally conservative and based on structured fields only.\n\nSupported examples include:\n\n* `app_process` `Flows.condition`\n* Screen `Fields.condition`\n* Screen `Actions.condition`\n* Screen `Messages.condition`\n* Screen Local Process `Steps.condition`\n* Screen Local Process `Errors.condition`\n\nModel Weave does not infer codeset usage from arbitrary prose in this release.\n\n### V0.8 format updates\n\nThe format documentation and command-generated templates were updated for V0.8 structured condition usage.\n\nKey points:\n\n* Natural language text remains useful for human explanation.\n* Structured table fields are used for analyzable relationships.\n* Screen does not gain `Flows` in V0.8.\n* Complex flows should be modeled as `app_process`.\n* Screen uses `condition` columns for UI state, action execution, message display, and screen-local behavior.\n* Notes and Summary text are not parsed for codeset/state usage.\n\n### Screen format updates\n\nScreen templates now include structured condition fields such as:\n\n* `Fields.condition`\n* `Actions.condition`\n* `Messages.condition`\n* Local Process `Steps.condition`\n* Local Process `Errors.condition`\n\nScreen Local Processes are intended for lightweight screen-local behavior such as clear/reset, initial display, validation, display control, button enable/disable control, and message control.\n\nComplex processing flows should still be modeled as `app_process`.\n\n---\n\n## Fixed\n\n* Fixed ERD resolved relations layout overlap with Relationship View.\n* Improved Relationship View value usage display so value usage is grouped by codeset value instead of compressed into long inline rows.\n\n---\n\n## Development / maintenance\n\n* Added GitHub Actions build workflow.\n* Added Codex Git operation policy to prevent unintended remote Git operations such as push, tag push, release creation, or merging into `develop` / `main`.\n\n---\n\n## Notes\n\n* `0.1.7` was an internal milestone and was not published as a separate public release.\n* `0.1.8` includes both the internal 0.1.7 Relationship View work and the V0.8 Codeset / State Usage work.\n* This release does not include Mermaid renderer expansion. Mermaid renderer improvements are planned separately.\n\n---\n\n## Out of scope for this release\n\nThe following are not included in 0.1.8:\n\n* Natural-language reference extraction from Notes or Summary.\n* State transition diagrams.\n* Codeset value usage heatmaps.\n* Screen Flow support.\n* Mermaid renderer expansion.\n* Separate Codeset Usage View.\n* Automatic value detection from labels or value codes without a codeset identifier."
+  },
+  {
+   "tag": "0.1.6",
+   "name": "Model Weave 0.1.6",
+   "publishedAt": "2026-05-28T21:59:11Z",
+   "prerelease": false,
+   "notes": "## Model Weave 0.1.6\n\nThis release adds an experimental app_process Business Flow preview and improves chart readability and fitting behavior.\n\n### Highlights\n- Added experimental app_process Business Flow preview using table-based `Steps` and `Flows`.\n- Added lane-based Mermaid rendering for Business Flow.\n- Added Business Flow documentation, template, and sample.\n- Improved Mermaid chart readability in dark mode.\n- Aligned Screen custom preview palette with other chart views.\n- Improved Class custom preview Fit behavior when method text wraps.\n\n### Business Flow\n- `Steps` can be written as a Markdown table for structured process steps.\n- `Flows` can define step-to-step edges, including branching.\n- `lane` groups steps into Mermaid subgraphs.\n- Steps without `lane` are rendered outside lane groups.\n- `kind: flow` / `subflow` can represent a child flow or another app_process.\n\n### Fixes and Improvements\n- Business Flow now renders in the upper split-pane chart area.\n- PNG export supports Business Flow diagrams.\n- Mermaid charts are more readable in dark mode.\n- Class custom preview Fit now accounts better for wrapped method text.\n- Preview/detail styling has been made more consistent.\n\n### Notes\nBusiness Flow is experimental in this release. Existing prose-style app_process `Steps` remain compatible and continue to render as text."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "Model Weave 0.1.5",
+   "publishedAt": "2026-05-26T04:24:46Z",
+   "prerelease": false,
+   "notes": "## Model Weave 0.1.5\n\nThis release improves Screen previews and fixes duplicate model ID diagnostics.\n\n### Highlights\n- Enhanced single Screen preview layout for screen specifications.\n- Added transition target status display for Screen actions.\n- Added scoped CSS classes for Screen preview customization with Obsidian CSS snippets.\n- Fixed duplicate model ID diagnostics after shallow startup indexing.\n\n### Added\n- Added clearer Screen preview sections:\n  - Screen Overview\n  - Structure / Layout\n  - UI Elements / Fields\n  - Behavior / Actions\n  - Transition target status\n  - Transitions / Outgoing screens\n  - Messages\n- Added Screen Preview CSS customization documentation in English and Japanese.\n\n### Improved\n- Improved Screen preview table readability.\n- Improved Screen chart and detail CSS scoping so chart areas and detail tables can be customized separately.\n- Improved Source Links / localSourceRoot documentation.\n- Added notes that Source Links may resolve or open local files outside the vault when `localSourceRoot` is configured.\n\n### Fixed\n- Fixed duplicate model ID diagnostics after shallow startup indexing.\n- Duplicate model ID warnings are now recomputed globally and shown on every file participating in the duplicate."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "Model Weave 0.1.4",
+   "publishedAt": "2026-05-25T12:00:37Z",
+   "prerelease": false,
+   "notes": "## Model Weave 0.1.4\n\n### Improved\n- Improved startup performance with lightweight startup indexing and lazy parsing.\n- Deferred member diagnostics for shallow models to avoid false unresolved-member warnings.\n- Updated README / README_JP with Source Links, localSourceRoot, and performance notes.\n\n### Fixed\n- Reduced unnecessary startup work for larger model vaults."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "Model Weave 0.1.3",
+   "publishedAt": "2026-05-24T09:18:53Z",
+   "prerelease": false,
+   "notes": "## Model Weave 0.1.3\n\nThis release improves preview usability and adds Source Links support.\n\n### Added\n- Added `## Source Links` support for model files.\n- Added Local source root setting to resolve relative Source Links to external source repositories.\n- Added Source Links preview columns: Path, Status, Resolved Path, Notes, and Actions.\n- Added Copy Path and Open actions for resolved source paths.\n- Added common sections documentation for Source Links.\n\n### Improved\n- Improved Fit positioning for single-object previews.\n- Improved lower Connection details layout behavior.\n- Improved text selection usability in detail, warning, error, and diagnostics areas.\n\n### Fixed\n- Empty Source Links path rows are ignored to avoid preview layout issues.\n- Source path handling now supports Windows, WSL/UNC, and POSIX-style paths more safely."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-05-17T00:07:38Z",
+   "prerelease": false,
+   "notes": "## 0.1.2\n\nMaintenance release after Community Plugin publication.\n\n### Changed\n\n- Updated README / READMEJP to reflect Community Plugins availability.\n- Added Known Limitations section.\n- Updated release version to 0.1.2.\n\n### Notes\n\n- No feature behavior changes.\n- No renderer changes."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-05-16T08:01:17Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Fixed Obsidian Community Portal review issues.\n- Updated `minAppVersion` to `1.7.2`.\n- Replaced direct inline style usage with CSS classes and CSS variables.\n- Improved Mermaid rendering safety.\n- Updated release assets for Community Plugin review."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-04-30T02:37:12Z",
+   "prerelease": false,
+   "notes": "Initial public release of Model Weave.\n\n- Text-first modeling in Markdown\n- Relationship and diagram previews\n- Diagnostics and PNG export"
+  }
+ ]
+}

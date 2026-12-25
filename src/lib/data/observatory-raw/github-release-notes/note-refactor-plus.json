@@ -1,0 +1,57 @@
+{
+ "repo": "aonosota/note-refactor-plus",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1793691254000,
+ "releases": [
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-11-03T07:34:14Z",
+   "prerelease": false,
+   "notes": "Bump to v0.1.6: fix bulk split filename rule and case-insensitive name collisions\n\nFixes #6: \"Split by H1/H2/H3 headings\" named every note from the heading\ntext alone, ignoring the profile's Filename rule. The bulk loop now goes\nthrough resolveFilename like a single heading extraction does. In bulk\nmode the Prompt rule falls back to the heading text instead of opening a\nmodal per section, matching how the conflict policy is already forced to\n\"increment\" during a bulk split.\n\nresolveFilename now receives the source note and nearest heading, so\n{{source_title}}, {{source_path}} and {{heading}} work in a filename\nPattern (they always expanded to an empty string before).\n\nFixes #5: on a case-insensitive filesystem (macOS, Windows) extracting to\n\"todo\" while \"Todo.md\" exists failed with \"file already exists\", because\nVault.getAbstractFileByPath is an exact-case lookup. Collision checks now\nconsult adapter.exists(), which reflects what the OS actually sees, and\nfall back to a case-insensitive scan of the vault index only when the OS\nreports the path as taken. On a case-sensitive filesystem the two names\nremain distinct and behaviour is unchanged. The same check is used for\nthe destination folder.\n\nCo-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Ya1aBDkCoiwPMZnZkvcSet\n\n---\n\n**Full Changelog**: https://github.com/aonosota/note-refactor-plus/compare/0.1.5...0.1.6"
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-07-04T21:09:04Z",
+   "prerelease": false,
+   "notes": "Bump to v0.1.5: migrate settings tab to declarative Settings API\n\nObsidian's automated plugin scorecard flagged 9 uses of the display()\noverride, deprecated since 1.13.0 in favor of getSettingDefinitions().\nRewrite NrpSettingsTab to the declarative API: global toggle/slider\nbind directly to plugin settings keys, and the profile list uses the\nframework's built-in reorder/delete affordances instead of a hand\nrolled drag-and-drop implementation.\n\nAlso raise eslint.config.mjs to type-checked rules (matching what the\nscorecard's other 12 warnings turned out to run) and fix the handful\nof real lint findings that surfaced under it.\n\nCo-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>\n\n---\n\n**Full Changelog**: https://github.com/aonosota/note-refactor-plus/compare/0.1.4...0.1.5"
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-07-02T05:31:22Z",
+   "prerelease": false,
+   "notes": "Bump to v0.1.4: fix code review bugs\n\nFixes 8 real bugs found in a full code review, including 3 that could\ncause user-visible data loss or silent failures:\n\n- pickFile() always rejected even when a file was selected, breaking\n  append-existing profiles with a runtime file picker\n- Bulk heading split could corrupt newly created notes when\n  afterExtract opened a note mid-loop and swapped the shared editor's\n  document\n- Editing a profile didn't take effect until Obsidian was restarted,\n  because per-profile commands closed over a stale profile reference\n- Filename prompt cancellation surfaced as a misleading \"Extract\n  failed\" error notice instead of aborting silently\n- append-existing profiles could leave behind an unused destination\n  folder\n- The conflict modal's \"Append to existing\" choice hung forever if\n  the target file was deleted while the modal was open\n- splitFromCursor used a stale line-count snapshot across awaits and\n  could pass an empty string as the filename source\n\nAlso addresses 5 community-plugin-review guideline items: Setting-\nbased section headings, CSS-class-based show/hide toggles instead of\ninline styles, a stale doc comment, a placeholder string that could\nbe saved as a real filename pattern, and pinning the obsidian type\npackage version instead of \"latest\".\n\nAll fixes verified end-to-end in a live Obsidian test vault via the\nObsidian CLI (pickFile, bulk split, profile-edit reflection, filename\nprompt cancel, and conflict-modal race were each reproduced and\nconfirmed fixed) in addition to passing tsc + esbuild.\n\n---\n\n**Full Changelog**: https://github.com/aonosota/note-refactor-plus/compare/0.1.3...0.1.4"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-06-19T05:05:48Z",
+   "prerelease": false,
+   "notes": "Fix community plugin review: API compatibility, lint warnings, and bump to v0.1.3\n\n- Bump minAppVersion to 1.13.1 to match installed obsidian package and clear no-unsupported-api errors\n- Replace builtin-modules npm package with node:module builtinModules\n- Fix Promise-in-void-context warnings: ProfileSuggester callback type, settings-tab event handlers, main.ts onunload\n- Use app.vault.configDir instead of hardcoded .obsidian path\n- Replace TFile cast with instanceof guard in conflict.ts\n- Use window.setTimeout for popout window compatibility\n- Use fileManager.trashFile() instead of vault.delete() to respect user preference\n- Remove unnecessary TFile cast in context-menu.ts\n- Remove deprecated setDynamicTooltip() call\n\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n\n---\n\n**Full Changelog**: https://github.com/aonosota/note-refactor-plus/compare/0.1.2...0.1.3"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-06-17T13:05:36Z",
+   "prerelease": false,
+   "notes": "Fix extracted content lost when template has no {{content}} placeholder\n\napplyTemplate now appends the extracted text after the template body when the\ntemplate file contains no {{content}} variable, so frontmatter-only templates\n(e.g. date/tags/aliases) no longer silently discard the selection.\n\nAlso shows a Notice when saving a profile whose template lacks {{content}},\nso users are aware of the auto-append behaviour.\n\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n\n---\n\n**Full Changelog**: https://github.com/aonosota/note-refactor-plus/compare/0.1.1...0.1.2"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-06-17T08:21:09Z",
+   "prerelease": false,
+   "notes": "Fix Extract Selection losing content when selection is cleared after async operations\n\nUse editor.replaceRange() with positions captured before any awaits instead of\neditor.replaceSelection(), which could operate on a stale/lost selection—most\nnoticeable with long text or when a profile picker modal ran before extraction.\n\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n\n---\n\n**Full Changelog**: https://github.com/aonosota/note-refactor-plus/compare/0.1.0...0.1.1"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-06-13T21:48:19Z",
+   "prerelease": false,
+   "notes": "Fix release workflow: use Node.js 22 for pnpm 11 compatibility\n\npnpm 11 (latest) requires Node.js >= 22.13. Updated node-version from 20 to 22.\n\nCo-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>\n\n---\n\n**Full Changelog**: https://github.com/aonosota/note-refactor-plus/commits/0.1.0"
+  }
+ ]
+}

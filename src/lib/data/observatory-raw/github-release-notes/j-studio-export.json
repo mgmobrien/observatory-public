@@ -1,0 +1,71 @@
+{
+ "repo": "jerommewei/j-studio-export",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1796805568000,
+ "releases": [
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2026-12-09T08:39:28Z",
+   "prerelease": false,
+   "notes": "# 0.5.3\n\n## 修复：含 emoji 的笔记导出中断（「分页图片被挤出页面」且提示里图片名像是空的）\n\n### 现象\n\nSES 色块检测评估页导出报错：\n\n```\n导出失败：导出窗口报错：分页图片被挤出页面：（左2104 上27 右1473 下-910）\n```\n\n括号前的图片名看起来是空的（实际是一个 emoji，在通知条小字号下几乎不可见）。\n\n### 根因\n\nObsidian 会把正文 emoji 渲染成**远程 twemoji 图片**（`cdn.jsdelivr.net/.../twemoji/.../2705.png`）。0.5.2 及以前把它们当普通图片处理：\n\n1. 进入「原文图片清单」并被分页审计——这篇笔记载图 13 张、emoji 9 个，清单实际是 22 项；\n2. emoji 位于表格单元格内，表格分页重排时被挪出页面内容框，审计按「图片被挤出页面」中止；\n3. 清单里还带着远程 URL，导出额外依赖网络。\n\n### 修复\n\n- 导出副本渲染完成后，把 emoji 图片**还原为文字**（`alt` 即 emoji 字符，与 Obsidian 自家导出的处理一致）；\n- `imageElements()` 兜底排除 `img.emoji` / `img.emojione` / twemoji、emojione 来源的图片，确保它们不进入图片清单、不参与审计。\n\n### 验证\n\n- 真仓库完整镜像（41 插件 + Things 主题 + 全部 snippets）：清单从 22 项回到真实 13 张图，emoji 图片 0、twemoji 远程 URL 0；report/snapshot/compact 各导 2 轮全部成功。\n- `dev-test/real-media.js` 48/48 通过（含 GIF 关键帧路径）。"
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-12-09T07:16:57Z",
+   "prerelease": false,
+   "notes": "# 0.5.2\n\n## 修复：长文档导出偶发误报「分页图片被挤出页面」\n\n### 现象\n\nSES 色块检测评估页（19 页、13 图、多张宽表）导出时偶发失败：\n\n```\n导出失败：导出窗口报错：分页图片被挤出页面：fig_v6修正前后_A2.png（左1794 上16 右1794 下-540）\n```\n\n同一笔记重试可能成功，属概率性失败；短笔记几乎不触发。\n\n### 根因\n\n两件事叠加：\n\n1. **隐藏导出窗口默认节流**。Electron 的 `BrowserWindow({ show: false })` 默认开启后台节流（渲染与定时器约 1 次/秒）。Paged.js 的分页是分批推进的（实测页数 1→6→10→14→17→19 在数百毫秒内推进，隐藏窗口下会拉长到十几秒）。\n2. **审计跑在回流中间态**。原流程 `preview() → fonts.ready → decode → jxAuditPages()` 没有等回流静默；排到中间态时，图片还挂在半成品页里，坐标越界（左/右各 1794px 即典型中间态特征），审计按设计抛错中止。\n\n### 修复\n\n- 导出窗口加 `webPreferences: { backgroundThrottling: false }`，消除后台节流。\n- 审计前新增 `jxWaitStable()`：页数 / 图片数 / 页面总高度连续 600ms 不变才审计（30s 兜底）。\n- 审计失败自动重试最多 4 次（每次重试前再等回流静默），仍失败才按原逻辑中止——「不出半成品 PDF」的硬约束不变。\n\n### 验证\n\n- 沙箱 Obsidian 0.5.1 → 0.5.2，SES 评估页连导 5 次全部成功；PDF 13 个图像对象齐全（2.7MB）。\n- `dev-test/real-media.js` 全链路 48/48 PASS（23 引用 / 34 图像对象 / GIF 关键帧 17 张，三预设页数正常）。"
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-12-04T10:20:45Z",
+   "prerelease": false,
+   "notes": "## 0.5.1\n\n### 修复\n\n- 独立成行的图片如果紧跟在列表项后面，Obsidian 会把它并进 `<li>`，Paged.js 分页时会把整块挤到页面外，导出被审计拦下\n- 导出现在会为这类图片行补空行并去掉行首缩进，让图片成为独立段落后再分页；只改导出副本，不修改原笔记\n\n### 验证\n\n- 214S 光谱重构笔记：9 张图片，导出 8 页 PDF，PDF 内 9 个图片对象齐全，无审计错误\n- 失败路径回归：缺附件点名报错、分页未完成拒绝打印，2/2 通过\n\n### 升级\n\n覆盖 `main.js`、`manifest.json`、`styles.css`（及 `presets/`、`vendor/` 若本地保留）即可；`data.json` 设置保持兼容。"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-12-03T06:55:33Z",
+   "prerelease": false,
+   "notes": "## 0.5.0\n\n### 修复：图片多时静默缺图\n\n- 按原文每个图片引用建立清单；缺文件、读取失败、解码失败、分页后不可见或被挤出页面，都会报出具体文件名并取消本次 PDF 输出\n- 分页或图片审计未完成时不再“按当前进度”打印半成品\n- 临时 HTML 改用独立临时目录，导出结束自动清理；导出进行中阻止重复触发\n\n### 修复：Paged.js 分页相关\n\n- 连续多图原来被塞进同一段落，分页时整段复制导致同图重复；导出前拆成独立图片块\n- 竖长图可能被 Paged.js 挤到页外而整张丢失；单图限高 180mm，超过时等比例缩小\n- GIF 关键帧组允许跨页，单帧与图注不被拆开\n\n### GIF 与动画\n\n- PDF 中 GIF 输出为首/中/末关键帧，默认 3 张，可在设置中改为 1~4 个 0~100 百分比位置\n- 每张关键帧标注“原 GIF 第 n/m 帧 · 抽帧预览不代表完整过程”\n- 有 GIF 时在 PDF 旁生成 `<文件名>-动画.html`，保留完整 GIF 动画（可关闭）\n- BMP 在导出副本中无 Loss 转 PNG，原始附件不改\n\n### 验证\n\n- 真实 Obsidian 1.14.4 + 隔离沙箱，对 23 个图片引用的实际笔记三预设导出：\n  - 正式报告 37 页、预览快照 35 页、紧凑打印 34 页\n  - 每份 PDF 均含 34 个图片对象（17 静态 + 17 关键帧）\n  - 6 个 GIF 的 17 处帧号说明均可在 PDF 文本中检出\n  - 动画 HTML 保留 6 段原 GIF\n- 失败路径回归：缺附件点名报错、分页未完成拒绝打印\n\n### 升级\n\n覆盖 `main.js`、`manifest.json`、`styles.css`（及 `presets/`、`vendor/` 若本地保留）即可；`data.json` 设置保持兼容。"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-10-14T12:53:22Z",
+   "prerelease": false,
+   "notes": "## PDF-export 0.4.1\n\n### Changes\n- **Bilingual README**: English (`README.md`) and Chinese (`README.zh-CN.md`) with language switcher\n- **Preview illustrations**: conceptual mockups of the three presets under `docs/images/`\n\n### Install / update\nDownload and replace in `.obsidian/plugins/j-studio-export/`:\n- `main.js`\n- `manifest.json`\n- `styles.css`\n\nOr update from Obsidian Community plugins when the listing is refreshed."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-10-14T10:16:59Z",
+   "prerelease": false,
+   "notes": "PDF-export 0.4.0\n\n## 导出\n- 代码块「复制」图标不再进入 PDF\n- 页首间隙统一加在每一页内容区，标题/段落/代码块一致，且不在灰底代码块内留白\n\n## 社区审核\n- 标准 MIT LICENSE（便于 GitHub 识别）\n- manifest 描述句末标点\n- 减少无必要 !important\n- README 补充权限说明（本机写盘，无网络/遥测）"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-10-13T08:41:54Z",
+   "prerelease": false,
+   "notes": "PDF-export 0.3.0\n\n## 排版\n- 正文各页「页眉 → 首行」间隙统一：标题与正文块使用 padding-top，避免分页点 margin 折叠导致第 2 页起贴页眉\n- 正式报告页眉与正文间隙加大（4mm → 7mm）\n- 段落/列表/引用/代码/表格均纳入页首保证\n\n## 文档\n- README 重写：项目定位、快速开始、预设说明、工作原理、文件结构、迭代约定、版本记录\n\n## 元数据\n- 版本 0.3.0（manifest.json + versions.json）"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-10-13T07:40:46Z",
+   "prerelease": false,
+   "notes": "PDF-export 0.2.0\n\n## 修复\n- 导出弹窗在部分主题下底部按钮被裁切不可见：导出按钮改为置顶，弹窗可滚动\n- 开关选项改为整行卡片：底色划分区域，文字靠左、开关靠右\n\n## 元数据\n- 作者改为 JerommeWEI\n- 版本 0.2.0"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "PDF-export 0.1.0",
+   "publishedAt": "2026-10-12T02:27:19Z",
+   "prerelease": false,
+   "notes": "首个公开版本：Paged.js 精美 PDF 导出（封面/目录/页眉页码，三套排版预设）。安装：下载 main.js、manifest.json、styles.css 放入 .obsidian/plugins/j-studio-export/，或等待社区商店上架后直接搜索 PDF-export。"
+  }
+ ]
+}

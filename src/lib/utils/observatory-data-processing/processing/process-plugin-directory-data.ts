@@ -90,10 +90,15 @@ async function processData() {
 				});
 			}
 
+			// Obsidian's list mostly gives GitHub handles, so the name we have goes first
+			const author = classifications[id]?.author ?? meta.author;
+
 			return {
 				id,
 				name: meta.name,
-				author: meta.author,
+				author,
+				// Kept because people search for it
+				listedAuthor: meta.author !== author ? meta.author : undefined,
 				description: describe(id, classifications[id]?.description),
 				downloads: currentDownloads,
 				dailyDownloads,

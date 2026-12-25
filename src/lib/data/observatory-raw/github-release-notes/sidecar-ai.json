@@ -1,0 +1,183 @@
+{
+ "repo": "developer88/obsidian-ai-chat-extension",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797608665000,
+ "releases": [
+  {
+   "tag": "4.3.0",
+   "name": "4.3.0",
+   "publishedAt": "2026-12-18T15:44:25Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Persistent Chat History**: Chat messages are now automatically saved across Obsidian restarts and view reloads until you click **New session** (`restartSession()`).\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/4.2.1...4.3.0"
+  },
+  {
+   "tag": "4.2.1",
+   "name": "4.2.1",
+   "publishedAt": "2026-12-06T16:33:31Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **Popout Window Timer Compatibility**: Switched `setTimeout` and `clearTimeout` in `AgyCliService.abort()` to `window.setTimeout` and `window.clearTimeout` per Obsidian plugin review guidelines.\n- **Settings CSS Specificity**: Replaced `!important` declarations on `.agy-provider-setting-container` in `styles.css` with higher-specificity selectors.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/4.2.0...4.2.1"
+  },
+  {
+   "tag": "4.2.0",
+   "name": "4.2.0",
+   "publishedAt": "2026-12-06T12:35:48Z",
+   "prerelease": false,
+   "notes": "### Security\n- **CLI Execution & Windows/WSL Hardening**: Hardened CLI execution, argument tokenization (`cliArgs`), and Windows `cmd.exe` / WSL command safety.\n- **Permission Gating & Executable Link Confirmation**: Gated CLI auto-approval flags behind explicit user consent (`allowAutoApprove`) and added confirmation before opening external executable/script `file://` links.\n- **Model Discovery & Cache Hardening**: Audited CLI model discovery and hardened cache file fallbacks (`models_cache.json`, `copilot-user-cache.json`, auth files).\n- **Dev Dependency Updates**: Bumped `cross-spawn` (`7.1.2`) and `minimatch` (`11.0.10`).\n\n### Changed\n- **Modular Architecture Refactor**:\n  - Split `AgyCliService` into dedicated provider adapters under `src/providers/` (`antigravity`, `copilot`, `pi`, `claude`, `codex`).\n  - Split `AntigravityChatView` into modular UI components (`ChatContextMenu`, `DictationController`, `MessageRenderer`).\n- **Path A History Reconciliation**: Removed `conversationId` tracking and the session badge to align with client-managed conversation history, stripping any legacy persisted `conversationId` fields on load.\n\n### Fixed\n- **CLI Process Lifecycle & Streaming Performance**:\n  - Fixed `AgyCliService.abort()` dead `SIGTERM` fallback (synchronously captures/clears `activeProcess` before timeout and uses Node `setTimeout`).\n  - Updated `AgyCliService.sendPrompt()` to return a `Promise` that resolves/rejects on child process close/error.\n  - Throttled/debounced streaming `MarkdownRenderer.render()` in `AntigravityChatView` with a render sequence guard to prevent O(N²) re-renders and out-of-order overwrites.\n  - Resolved 9 `eslint` `obsidianmd/ui/sentence-case` warnings.\n- **Unsupported Active Provider Feedback**: Added an error notice on plugin load when the persisted active provider is unsupported.\n\n### Removed\n- **Custom CLI Dead Code & Docs**: Removed leftover Custom CLI references and dead code from manifests, docs, and source files.\n- **Ollama Probe**: Removed the unused Ollama probe from model discovery.\n\n### Testing\n- Added real DOM/integration tests (`DomIntegration.test.ts`), `cliArgs` unit tests (`CliArgs.test.ts`), provider adapter tests (`Providers.test.ts`), and view component tests (`ViewComponents.test.ts`) for a total of 184 passing tests across 43 suites.\n\n\n## What's Changed\n* chore(deps-dev): bump minimatch from 11.0.8 to 11.0.10 by @dependabot[bot] in https://github.com/developer88/obsidian-ai-chat-extension/pull/7\n* chore(deps-dev): bump cross-spawn from 7.0.6 to 7.1.2 by @dependabot[bot] in https://github.com/developer88/obsidian-ai-chat-extension/pull/6\n* chore: remove leftover Custom CLI dead code and docs by @developer88 in https://github.com/developer88/obsidian-ai-chat-extension/pull/8\n* fix: gate CLI auto-approval flags behind consent and confirm external executable file links by @developer88 in https://github.com/developer88/obsidian-ai-chat-extension/pull/10\n* fix: harden CLI execution, argument tokenization, and Windows cmd.exe/WSL safety by @developer88 in https://github.com/developer88/obsidian-ai-chat-extension/pull/11\n* fix: audit CLI model discovery, remove Ollama probe, harden cache fallbacks by @developer88 in https://github.com/developer88/obsidian-ai-chat-extension/pull/12\n* fix: remove conversationId tracking and session badge under Path A by @developer88 in https://github.com/developer88/obsidian-ai-chat-extension/pull/13\n* refactor: split AgyCliService and AntigravityChatView into modular components by @developer88 in https://github.com/developer88/obsidian-ai-chat-extension/pull/9\n\n## New Contributors\n* @developer88 made their first contribution in https://github.com/developer88/obsidian-ai-chat-extension/pull/8\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/4.1.0...4.2.0"
+  },
+  {
+   "tag": "4.1.0",
+   "name": "4.1.0",
+   "publishedAt": "2026-11-27T21:32:51Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Experimental Voice Dictation**:\n  - Added an off-by-default **Enable dictation** toggle under **Dictation (experimental)** in plugin settings, with a warning note explaining Obsidian architectural limitations.\n  - Added a microphone button to the left of the Send button in the chat input bar when dictation is enabled.\n  - **System Dictation (Default)**: Clicking the microphone button focuses the input box and toggles native OS dictation on/off (Windows Voice Typing via `Win + H` / `Esc`, macOS Dictation via `Edit → Start/Stop Dictation` with `Fn × 2` / `Esc` fallback).\n  - **Local Speech-to-Text CLI (Optional)**: Supports user-installed local STT CLIs (such as `whisper-cli` or `whisper`, with optional WSL support) by capturing microphone audio, transcribing via the configured CLI, inserting text at the cursor, and cleaning up temporary audio files.\n- **Automated Tests**:\n  - Added unit, mocked-process, and real child-process E2E tests in `tests/DictationService.test.ts` (148 total passing tests), plus settings migration and Playwright visual layout assertions.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/4.0.0...4.1.0"
+  },
+  {
+   "tag": "4.0.0",
+   "name": "4.0.0",
+   "publishedAt": "2026-11-16T19:09:12Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Simultaneous Multi-Provider Architecture**:\n  - Configure and maintain independent settings for all 5 CLI providers (`Google Antigravity`, `GitHub Copilot`, `Pi Coding Agent`, `Claude Code`, and `OpenAI Codex`) simultaneously.\n  - Native collapsible cards for each provider with full-width Obsidian list styling, individual enable toggles, custom CLI paths, WSL toggles, extra CLI flags, and cached model counts with status badges (`Enabled` / `Disabled`).\n  - Unified dynamic model selector in the chat view: switch between any enabled provider, model, and reasoning effort in a single click in `Provider - Model (Effort)` format.\n  - 5-minute TTL model caching with parallel discovery and automatic refresh on settings update, plus targeted user feedback for the provider currently being edited.\n  - Send guard preventing message dispatch when no model is selected or the active provider is disabled, prompting the user with an actionable selector.\n- **Client-Managed Multi-Turn Conversation History**:\n  - Full client-side conversation memory management eliminating dependency on external CLI session files.\n  - Robust multi-turn prompt delivery using standard input piping and streaming.\n- **Support & Disclaimer Sections**:\n  - Prominent \"Support development\" section at the top of plugin settings with a Ko-fi \"Buy me a coffee\" badge.\n  - Transparent \"Disclaimer\" section at the end of settings and in documentation detailing provider non-affiliation and as-is warranty.\n  - Grouped local process execution consent toggle cleanly within the Disclaimer section.\n\n### Improved\n- **Platform-Aware Settings**:\n  - \"Run in WSL\" configuration toggle is shown exclusively on Windows environments, keeping macOS and Linux settings clean.\n- **Enhanced Copilot & Codex Model Discovery**:\n  - Automatic filtering of unavailable plan models in GitHub Copilot CLI.\n  - Deduplicated reasoning effort entries in model selectors.\n- **E2E & Automated Screenshot Testing**:\n  - Comprehensive multi-provider end-to-end test suite (130 automated tests).\n  - Playwright visual regression and screenshot testing suite covering light, dark, settings, and modal states.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.12.0...4.0.0"
+  },
+  {
+   "tag": "3.12.0",
+   "name": "3.12.0",
+   "publishedAt": "2026-11-15T11:37:32Z",
+   "prerelease": false,
+   "notes": "### Added\n- **OpenAI Codex CLI Integration (`codex`)**:\n  - Full native support for OpenAI Codex CLI running locally on Windows, macOS, and Linux/WSL.\n  - Dynamic model discovery parsed directly from `~/.codex/models_cache.json`, displaying only genuine visible models (`GPT-6-Luna`, `GPT-5.6-Luna`, `GPT-5.6-Terra`) and their supported reasoning levels (`Low`, `Medium`, `High`, `Xhigh`, `Max`).\n  - Automatically respects user configuration in `~/.codex/config.toml` (e.g. `model`, `model_reasoning_effort`).\n  - Stdin prompt piping (`codex exec -`) preventing Windows `cmd.exe` newline truncation and the 8,191-character command line limit.\n- **Claude Code CLI Integration (`claude`)**:\n  - Full native support for Anthropic Claude Code CLI.\n  - Dual executable resolution detecting both standalone native binaries (`~/.local/bin/claude.exe`) and npm global wrappers (`claude.cmd`).\n  - Reasoning effort control (`--effort low|medium|high`) for extended thinking models.\n  - Stdin prompt streaming (`claude -p`) for robust multi-paragraph prompt delivery.\n- **Proactive Authentication Verification**:\n  - Pre-flight login checks across all providers (`antigravity`, `copilot`, `pi`, `claude`, `codex`).\n  - Surfaces friendly, actionable terminal commands (e.g. `codex login`, `copilot login`, `agy`) directly in chat if a tool is not authenticated.\n\n### Security & Dependencies\n- **Resolved Dependabot `minimatch` Vulnerability**:\n  - Pinned `minimatch` to `^11.0.1` (`11.0.8`) via npm `overrides` to resolve pattern amplification ReDoS vulnerability.\n  - Reduced `npm audit` vulnerabilities to 0.\n\n### Improved\n- **Settings & UI Refinements**:\n  - Removed redundant \"Reset active session\" setting in favor of the dedicated sidebar header icon.\n  - Sentence-case UI labels complying with Obsidian Community Plugin guidelines.\n  - Comprehensive end-to-end test suite covering all providers, model discovery, authentication checks, and prompt formatting (115 passing tests)."
+  },
+  {
+   "tag": "3.11.1",
+   "name": "3.11.1",
+   "publishedAt": "2026-10-29T00:13:28Z",
+   "prerelease": false,
+   "notes": "### Security & Dependencies\n- **Resolved Transitive Dependency Vulnerabilities**:\n  - Pinned `moment` to `^2.31.0` via npm `overrides` to resolve Dependabot advisory GHSA-4p3w-j4w9-5jqw (path traversal vulnerability in `moment.locale()`).\n  - Updated `fast-uri` to remediate GHSA-hrr3-gc8f-f4qj and related URI normalization advisories.\n  - Reduced audit vulnerabilities to 0.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.11.0...3.11.1"
+  },
+  {
+   "tag": "3.11.0",
+   "name": "3.11.0",
+   "publishedAt": "2026-10-29T00:08:19Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Pi Coding Agent Standalone & Universal Support**:\n  - Full cross-platform support for standalone Pi installations (`~/.pi/agent/bin/pi` on Linux/macOS, `%USERPROFILE%\\.pi\\agent\\bin\\pi.cmd` on Windows) without requiring global npm.\n  - Automatic `PATH` injection for GUI Electron launch environments on macOS/Linux (`/opt/homebrew/bin`, `~/.local/bin`, `~/.cargo/bin`) and Windows (`AppData`, `WinGet`, etc.).\n  - Stdin streaming for prompts in print mode (`-p`), completely eliminating Windows `cmd.exe` newline truncation and the 8,191-character command line limit.\n  - Native note context attachment via Pi's `@file` argument syntax (`-- @<path>`), enabling reliable summarization and analysis even on lightweight local models (e.g. Ollama `qwen2.5-coder:1.5b`).\n- **GitHub Copilot CLI Dynamic Model Discovery & Recovery**:\n  - Model catalog discovery via modern `copilot help config`, replacing legacy help syntax.\n  - Added **Copilot Fusion (`auto`)** as the default recommended model accessible to all plan tiers.\n  - Explicit `(Paid plan)` labeling for non-auto models in the model selector modal.\n  - Automatic fallback recovery: automatically recovers when an unavailable paid model is requested on a Free tier plan by switching to Copilot Fusion without failing the prompt.\n- **Cross-Platform Test Suite**:\n  - Added comprehensive test coverage across Windows, macOS, and Linux for command resolution, argument construction, WSL path conversions, and model parsing (84 tests passing).\n\n\n## What's Changed\n* fix: discover GitHub Copilot models via `copilot help config` by @uniqueinput in https://github.com/developer88/obsidian-ai-chat-extension/pull/4\n\n## New Contributors\n* @uniqueinput made their first contribution in https://github.com/developer88/obsidian-ai-chat-extension/pull/4\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.10.1...3.11.0"
+  },
+  {
+   "tag": "3.10.1",
+   "name": "3.10.1",
+   "publishedAt": "2026-10-21T20:34:42Z",
+   "prerelease": false,
+   "notes": "### Security & Compliance\n- **Eliminated Direct Filesystem Access (`fs` Module)**:\n  - Replaced low-level Node.js `fs` file checks in link resolution with Obsidian's native Vault and Electron Shell APIs (`app.workspace`, `shell.openPath`, `openWithDefaultApp`).\n  - Completely removed `fs` imports to fully conform to Obsidian Community Plugin security guidelines while maintaining seamless file opening and line navigation.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.10.0...3.10.1"
+  },
+  {
+   "tag": "3.10.0",
+   "name": "3.10.0",
+   "publishedAt": "2026-10-21T19:06:24Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Persistent Thinking & Tool Execution Indicators**:\n  - Real-time visual feedback remains visible throughout long-running assistant generations, even after introductory text has streamed in and background tools or subagents (such as file creation, web browsing, or image synthesis) are executing.\n  - **Ongoing Working Indicator**: An animated bubble (`Thinking & working...`) remains rendered beneath partially streamed content as long as the CLI process is active, preventing ambiguity during multi-step tool calls.\n  - **Header Status Badge**: An animated pulsating badge (`Thinking & working...`) is displayed in the assistant message header during generation and automatically clears when the turn finishes.\n  - **Generating Input State**: The input container displays a subtle accent glow (`is-generating`) and dynamically updates the placeholder (`Sidecar AI is generating a response... (Click ■ to stop)`).\n\n### Improved\n- **Accidental Cancellation Safeguards**:\n  - Pressing `Enter` in the chat input while a generation is running preserves your typed text and displays an informative notice rather than prematurely aborting the active turn.\n  - Quick action chips are similarly protected against interrupting active generations.\n  - Generation cancellation is strictly reserved for clicking the dedicated Stop button (■) or resetting the session.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.9.1...3.10.0"
+  },
+  {
+   "tag": "3.9.1",
+   "name": "3.9.1",
+   "publishedAt": "2026-10-16T09:15:05Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **Obsidian Community Plugin CSS Compliance**:\n  - Eliminated all `!important` flags across message containers, message rows, and code toolbars. Replaced them with scoped selectors (`.agy-chat-root`) to adhere to official Obsidian theme and community plugin guidelines while ensuring seamless text selection and copying.\n\n\n## What's Changed\n* chore(deps-dev): bump esbuild from 0.21.5 to 0.28.1 by @dependabot[bot] in https://github.com/developer88/obsidian-ai-chat-extension/pull/1\n* chore(deps-dev): bump brace-expansion from 1.1.18 to 1.1.21 by @dependabot[bot] in https://github.com/developer88/obsidian-ai-chat-extension/pull/2\n\n## New Contributors\n* @dependabot[bot] made their first contribution in https://github.com/developer88/obsidian-ai-chat-extension/pull/1\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.9.0...3.9.1"
+  },
+  {
+   "tag": "3.9.0",
+   "name": "3.9.0",
+   "publishedAt": "2026-10-16T08:54:08Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Clickable File Links in Chat**:\n  - `file://` URLs produced by AI assistants are now fully interactive and clickable inside the chat sidebar.\n  - **Smart File & Vault Navigation**:\n    - **Vault Notes**: Clicking a link to any file inside your vault opens the note directly in an active Obsidian leaf (or a new tab when `Ctrl`/`Cmd` or middle-clicked).\n    - **Line & Range Navigation**: Links containing line numbers or ranges (e.g., `#L42`, `#L42-L55`, `#line=42`) automatically focus the editor and scroll the referenced line into view.\n    - **External Files**: Links to files outside your vault seamlessly open in your operating system's default application (such as VS Code or text editor).\n    - **Heading & Block Anchors**: Obsidian heading anchors and block references inside vault file links are resolved and navigated to natively.\n  - **File Link Context Menu**:\n    - Right-clicking any file link in chat provides quick actions: **Open file**, **Open in new tab**, **Reveal in system folder**, **Copy file path**, and **Copy link address**.\n  - **Hover Tooltips & Visual Cues**:\n    - File links display informative hover tooltips showing the resolved path and target line number.\n  - **Bare URL Detection**:\n    - Bare `file://` links in assistant responses are automatically detected and converted into interactive links.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.8.0...3.9.0"
+  },
+  {
+   "tag": "3.8.0",
+   "name": "3.8.0",
+   "publishedAt": "2026-09-20T20:54:33Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Additional Context Attachment (File or Folder)**:\n  - Attach a link/path to an additional context document or entire folder directly to chat prompts.\n  - **Context Pill Controls**: Displays an interactive context pill next to the active note pill in the chat sidebar. Easily toggle attachment state on or off with a single click (`x` to detach, click to re-link).\n  - **Smart Session Deduplication**: When attached, the context reference is sent on the first message of a chat session. Subsequent turns in the conversation remember the context through conversation history without repeating the prefix in new prompts, keeping prompt requests clean and concise.\n  - **Session Reset Support**: Clicking *New session* or resetting chat messages re-arms the context link for the next conversation.\n  - **Customizable Context Settings**:\n    - Master toggle to enable or disable the context attachment feature.\n    - Setting to automatically attach context by default on new sessions.\n    - Scope selector choosing between **Single file** and **Whole folder**.\n    - Configurable context path (e.g., `docs/context.md` or `notes/`). Defaults to the active note or active note's directory when left blank.\n  - **Visual Message Attribution**: Sent user messages display a dedicated `Context: <title>` badge indicating the context file or folder that was attached.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.7.0...3.8.0"
+  },
+  {
+   "tag": "3.7.0",
+   "name": "3.7.0",
+   "publishedAt": "2026-09-15T20:11:16Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Text Selection & Native Copying**:\n  - Full text selection enabled across all chat messages, paragraphs, and code blocks in the sidebar. Any text can now be highlighted with the mouse and copied via standard keyboard shortcuts (`Ctrl+C` / `Cmd+C`).\n- **Right-Click Context Menu**:\n  - Right-clicking highlighted text opens a native context menu with options to **Copy** or **Insert into note** at the current editor cursor.\n  - Right-clicking any message without an active selection provides quick actions to **Copy full response** / **Copy message** (preserving original Markdown formatting) or **Insert into note**.\n- **Message Action Toolbars**:\n  - Added 1-click **Copy response** / **Copy message** buttons in each message's header bar with visual checkmark confirmation.\n  - Added 1-click **Insert into note** buttons on assistant messages to immediately insert responses into the active note.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.6.0...3.7.0"
+  },
+  {
+   "tag": "3.6.0",
+   "name": "3.6.0",
+   "publishedAt": "2026-09-08T18:33:15Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Custom CLI Provider**:\n  - Added support for arbitrary, custom AI coding agent CLIs (e.g. `super-ai tell \"<prompt>\"`).\n  - Configurable command argument templates using `{prompt}` placeholder (e.g. `tell {prompt}`, `run --query {prompt}`, or `{prompt}`).\n  - Streamlined UI for custom agents: automatically hides model selectors and displays a clean custom agent indicator badge in the chat sidebar and status bar.\n  - Seamless execution compatibility across Windows, WSL, and macOS/Linux.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.5.2...3.6.0"
+  },
+  {
+   "tag": "3.5.2",
+   "name": "3.5.2",
+   "publishedAt": "2026-09-08T18:03:41Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Multi-Turn Conversation Memory**:\n  - Subsequent messages within a chat session now retain full context from prior user requests, attached note paths, and assistant responses across all supported providers (Google Antigravity, GitHub Copilot, and Pi Coding Agent).\n  - Enables multi-turn workflows such as reviewing or revising note content in one turn and instructing the AI to write the output directly back to the active file in the next.\n\n### Changed\n- **Direct Note Context Framing**:\n  - Updated note attachment prompt framing to concise syntax (`The context: \"<path>\":`), improving clarity and reducing token overhead.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.5.1...3.5.2"
+  },
+  {
+   "tag": "3.5.1",
+   "name": "3.5.1",
+   "publishedAt": "2026-09-07T19:15:20Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **macOS GUI PATH Environment**:\n  - Automatically resolved Homebrew and user binary search paths (`/opt/homebrew/bin`, `/usr/local/bin`, etc.) when Obsidian runs as a macOS GUI application, enabling seamless detection of `pi`, `node`, and other local AI CLI tools.\n- **Dynamic Model Retrieval & Diagnostics**:\n  - Replaced silent fallback responses with explicit status reporting; CLI discovery errors or missing tools now surface descriptive notice messages.\n  - Resolved model selection resetting by validating existing selections against dynamically discovered models.\n- **Pi Coding Agent Provider Support**:\n  - Maintained provider-scoped model identifiers (`<provider>/<model>`) to eliminate namespace conflicts when querying or prompting Pi models.\n  - Adjusted reasoning effort levels to match Pi CLI's supported thinking modes (`Off`, `Low`, `Medium`, `High`).\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.5.0...3.5.1"
+  },
+  {
+   "tag": "3.5.0",
+   "name": "3.5.0",
+   "publishedAt": "2026-09-06T21:02:24Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Process Execution Disclaimer Modal & Setting**:\n  - Added an interactive first-launch acknowledgement modal (`ProcessExecutionNoticeModal`) explicitly notifying users about local CLI process execution (`shell: false`) with zero third-party proxies.\n  - Added a dedicated \"Local process execution permission\" toggle in plugin settings.\n\n### Security\n- **CLI Shell Metacharacter Sanitization & Validation**:\n  - Added strict metacharacter rejection (`/[;&|`$<>]/.test(...)`) in `AgyCliService.sanitizeCliCommand` to guard against command injection or command chaining.\n  - Added real-time input validation in settings to prevent saving commands with shell metacharacters.\n\n### Fixed\n- **Obsidian Linter Compliance (`obsidianmd/prefer-create-el`)**:\n  - Replaced `createEl('div')` calls with Obsidian's dedicated `createDiv()` helper in empty state rendering.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.4.0...3.5.0"
+  },
+  {
+   "tag": "3.4.0",
+   "name": "3.4.0",
+   "publishedAt": "2026-09-06T20:11:42Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Native Obsidian View Actions**:\n  - Registered view actions (`New session`, `Sidecar AI settings`) directly into Obsidian's native pane header bar.\n- **Marketplace Visual Assets**:\n  - Embedded hero interface screenshot into `README.md` for in-app Obsidian Marketplace discovery.\n\n### Changed\n- **Native Obsidian UI Polish**:\n  - Refactored model switcher, quick action suggestion chips, and view components to strictly use native Obsidian design system tokens (`--background-modifier-form-field`, `--tag-radius`, `--interactive-accent`, `--font-ui-smaller`).\n  - Replaced generic AI-style `sparkles` icon with Obsidian's native `sliders-horizontal` configuration icon.\n  - Replaced status bar emoji with native `bot` Lucide icon.\n  - Streamlined empty state to match native Obsidian sidebars (Backlinks / Search).\n  - Stabilized settings section heading to \"CLI configuration\" across all AI providers.\n- **Documentation Overhaul**:\n  - Streamlined `README.md` for the Obsidian Marketplace directory and extracted manual/BRAT developer setup into `docs/DEVELOPMENT.md`.\n  - Unified all AI provider documentation across repository manifests to strictly feature Google Antigravity, GitHub Copilot, and Pi Coding Agent.\n\n### Fixed\n- **Attached Note Context Badge**:\n  - Formatted attached document badge to display the clean file basename instead of long absolute/vault paths.\n  - Added native tooltip (`aria-label`) displaying the full path and enabled smooth ellipsis text truncation (`...`).\n- **Settings Dropdown Text Clipping**:\n  - Resolved baseline clipping of dropdown text across Obsidian themes by adjusting vertical padding and minimum height.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.3.1...3.4.0"
+  },
+  {
+   "tag": "3.3.1",
+   "name": "3.3.1",
+   "publishedAt": "2026-09-06T13:41:10Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **Obsidian 1.13+ Declarative Settings API**:\n  - Implemented `getSettingDefinitions()` on `AntigravitySettingTab` to enable full settings search indexing in Obsidian 1.13.0+.\n  - Migrated settings to declarative items and grouped controls.\n- **Security & Permissions Disclosures**:\n  - Added comprehensive security disclosures in `README.md` clarifying that `child_process.spawn` is used exclusively for executing local AI CLI binaries (`agy`, `copilot`, `pi`) and clipboard access is strictly write-only for user-initiated code copying.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.3.0...3.3.1"
+  },
+  {
+   "tag": "3.3.0",
+   "name": "3.3.0",
+   "publishedAt": "2026-09-06T12:50:19Z",
+   "prerelease": false,
+   "notes": "### Added\n- **Pi Coding Agent (`pi`) Provider Support**:\n  - Full native support for Pi Coding Agent CLI (`pi` / `@earendil-works/pi-coding-agent`).\n  - Searchable model selection with reasoning thinking controls (`Off`, `Low`, `Medium`, `High`, `Max`).\n  - Dynamic model discovery from local Pi CLI (`pi --list-models`).\n  - Multi-platform execution support on Windows (`pi.cmd`), macOS, Linux, and WSL (`wsl pi`).\n  - Closed-stdin stream handling to avoid waiting on piped input in CLI non-interactive mode.\n  - Automated release descriptions extracting changelog entries directly into GitHub releases.\n\n\n**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.2.1...3.3.0"
+  },
+  {
+   "tag": "3.2.1",
+   "name": "3.2.1",
+   "publishedAt": "2026-09-06T12:42:33Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.2.0...3.2.1"
+  },
+  {
+   "tag": "3.2.0",
+   "name": "3.2.0",
+   "publishedAt": "2026-09-06T12:29:08Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "3.1.0",
+   "name": "3.1.0",
+   "publishedAt": "2026-09-06T12:15:24Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/developer88/obsidian-ai-chat-extension/compare/3.0.0...3.1.0"
+  },
+  {
+   "tag": "3.0.0",
+   "name": "3.0.0",
+   "publishedAt": "2026-09-06T12:00:47Z",
+   "prerelease": false,
+   "notes": "To reflect the right direction for the extension, it was renamed to `Sidecar AI`."
+  }
+ ]
+}

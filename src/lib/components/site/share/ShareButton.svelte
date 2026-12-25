@@ -2,8 +2,14 @@
 	// Shares the page, or one chart on it when `chart` names one (src/lib/share.ts lists them). A link
 	// to a chart opens the page at this button's section. Nothing is loaded from the networks: they are
 	// plain links, and the picture is our own.
-	import { Check, Copy, Download, Link, Share2, X } from 'lucide-svelte';
-	import { onMount, tick } from 'svelte';
+	import Check from 'lucide-svelte/icons/check';
+	import Code from 'lucide-svelte/icons/code';
+	import Copy from 'lucide-svelte/icons/copy';
+	import Download from 'lucide-svelte/icons/download';
+	import Link from 'lucide-svelte/icons/link';
+	import Share2 from 'lucide-svelte/icons/share-2';
+	import X from 'lucide-svelte/icons/x';
+	import { onMount, tick, type ComponentType } from 'svelte';
 	import { version } from '$app/environment';
 	import { page } from '$app/stores';
 	import { SITE, askedOf, chartPath, pagePath, picturePath, type ShareChoice } from '$lib/share';
@@ -21,6 +27,9 @@
 	let canShare = false;
 	let canCopyPictures = false;
 	let loaded = false;
+	/** Fetched when someone wants to embed a chart, which most readers never do */
+	let Builder: ComponentType | null = null;
+	let embedding = false;
 
 	$: path = pagePath($page.url.pathname);
 	$: address = SITE + (chart ? chartPath(path, chart, choice) : path === '/' ? '' : path);
@@ -115,6 +124,15 @@
 			problem = 'The picture couldn’t be copied. Download it instead.';
 		}
 	}
+	async function embed() {
+		try {
+			Builder ??= (await import('./EmbedBuilder.svelte')).default;
+			close(false);
+			embedding = true;
+		} catch {
+			problem = 'That didn’t load. Check your connection and try again.';
+		}
+	}
 	async function shareSheet() {
 		try {
 			await navigator.share({ title, url: address });
@@ -138,10 +156,12 @@
 	<button
 		bind:this={button}
 		type="button"
-		class="inline-flex h-9 items-center gap-1.5 rounded-lg border bg-card px-3 text-sm font-medium text-emerald-700 {chart ? 'max-sm:-my-0.5 max-sm:w-9 max-sm:justify-center max-sm:px-0' : ''} transition-colors hover:border-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40"
+		class="-mr-2 inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-emerald-700 {chart ? 'max-sm:-my-0.5 max-sm:w-9 max-sm:justify-center max-sm:px-0' : ''} transition-colors hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/60"
 		aria-expanded={open}
-		aria-label={chart ? 'Share this chart' : 'Share this page'}
-		on:click={toggle}><Share2 class="h-4 w-4" aria-hidden="true" /><span class={chart ? 'max-sm:hidden' : ''}>Share</span></button
+		aria-label={chart ? 'Share or embed this chart' : 'Share this page'}
+		on:click={toggle}><Share2 class="h-4 w-4" aria-hidden="true" /><span class={chart ? 'max-sm:hidden' : ''}
+			>{chart ? 'Share or embed' : 'Share'}</span
+		></button
 	>
 
 	{#if open}
@@ -149,7 +169,7 @@
 			bind:this={panel}
 			tabindex="-1"
 			role="dialog"
-			aria-label={chart ? 'Share this chart' : 'Share this page'}
+			aria-label={chart ? 'Share or embed this chart' : 'Share this page'}
 			class="z-50 rounded-xl border bg-popover p-4 text-popover-foreground shadow-xl outline-none max-sm:fixed max-sm:inset-x-3 max-sm:bottom-3 sm:absolute sm:right-0 sm:top-11 sm:w-[25rem]"
 		>
 			<div class="mb-3 flex items-center justify-between gap-3">
@@ -177,7 +197,7 @@
 				{/if}
 				<button
 					type="button"
-					class="link-button flex-1 justify-center {canShare ? '' : 'link-button-main'}"
+					class="link-button flex-1 justify-center {canShare ? 'rounded-lg bg-muted px-4' : 'link-button-main'}"
 					on:click={copyLink}
 				>
 					{#if done === 'link'}<Check class="h-4 w-4" aria-hidden="true" />Copied{:else}<Link
@@ -188,7 +208,7 @@
 			</div>
 			<div class="mt-2 flex gap-2">
 				{#if canCopyPictures}
-					<button type="button" class="link-button flex-1 justify-center" on:click={copyPicture}>
+					<button type="button" class="link-button flex-1 justify-center rounded-lg bg-muted px-4" on:click={copyPicture}>
 						{#if done === 'picture'}<Check class="h-4 w-4" aria-hidden="true" />Copied{:else}<Copy
 								class="h-4 w-4"
 								aria-hidden="true"
@@ -196,12 +216,17 @@
 					</button>
 				{/if}
 				<a
-					class="link-button flex-1 justify-center"
+					class="link-button flex-1 justify-center rounded-lg bg-muted px-4"
 					href={picture}
 					download="observatory-{path.split('/').filter(Boolean).pop() ?? 'home'}{chart ? `-${chart}` : ''}.png"
 					><Download class="h-4 w-4" aria-hidden="true" />Download</a
 				>
 			</div>
+			{#if chart}
+				<button type="button" class="link-button mt-2 w-full justify-center rounded-lg bg-muted" on:click={embed}
+					><Code class="h-4 w-4" aria-hidden="true" />Embed on your site or in your notes</button
+				>
+			{/if}
 			<p class="sr-only" aria-live="polite">{done ? 'Copied' : ''}</p>
 			{#if problem}
 				<p class="mt-2 text-sm" role="alert">{problem}</p>
@@ -213,5 +238,19 @@
 				{/each}
 			</ul>
 		</div>
+	{/if}
+
+	{#if Builder && embedding && chart}
+		<svelte:component
+			this={Builder}
+			{path}
+			{chart}
+			{choice}
+			{title}
+			on:close={() => {
+				embedding = false;
+				button.focus({ preventScroll: true });
+			}}
+		/>
 	{/if}
 </div>

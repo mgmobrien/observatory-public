@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CategoryGrowth from '$lib/components/observatory/CategoryGrowth/CategoryGrowth.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { categoryIcons } from '$lib/config/observatory/categoryIcons';
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
@@ -140,6 +141,8 @@
 		share="map"
 	/>
 
+	<CategoryGrowth growth={data.metrics.growth} />
+
 	<div class="mt-12 flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-2xl font-semibold tracking-tight">
 			{LINE_TITLES[drawnRange]} in each category
@@ -154,10 +157,10 @@
 			That period didn't load. Pick it again to retry.
 		</p>
 	{/if}
-	<ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+	<ul class="mt-4 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
 		{#each sorted as { id, name, description, pluginCount, value, change, weeks } (id)}
 			{@const line = lineOf(id, weeks, drawnRange, allLines)}
-			<li class="link-card flex flex-col p-4">
+			<li class="link-card flex flex-col">
 				<h3 class="flex items-center gap-2 text-lg font-semibold">
 					{#if categoryIcons[id]}
 						<svelte:component
@@ -172,20 +175,20 @@
 				{#if data.subcategories[id].named.length}
 					<!-- Above the link that covers the card -->
 					<ul
-						class="relative z-10 mt-3 flex flex-wrap gap-2 text-sm"
+						class="relative z-10 mt-3 flex flex-wrap gap-x-5 text-sm"
 						aria-label="Subcategories of {name}"
 					>
 						{#each data.subcategories[id].named as one (one.id)}
 							<li>
 								<a
-									class="text-link inline-block rounded-full border px-3 py-1"
+									class="text-link inline-block py-1"
 									href={subcategoryLink(one)}>{one.name}</a
 								>
 							</li>
 						{/each}
 						{#if data.subcategories[id].more}
-							<li class="px-1 py-1">
-								<a class="text-link" href="/categories/{id}">{data.subcategories[id].more} more</a>
+							<li>
+								<a class="text-link inline-block py-1" href="/categories/{id}">{data.subcategories[id].more} more</a>
 							</li>
 						{/if}
 					</ul>

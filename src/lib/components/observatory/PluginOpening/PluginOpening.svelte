@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
 	import PointChart from '$lib/downloads/PointChart.svelte';
 	import { describeWeek, formatCount, longDate, shortDate } from '$lib/downloads/axis';
 	import { columns } from '$lib/downloads/pointing';
@@ -61,7 +62,7 @@
 	<div class="min-w-0 max-w-3xl flex-[1_1_24rem]">
 		<h1 class="break-words text-2xl font-semibold tracking-tight">{plugin.name}</h1>
 		<p class="mt-1 text-sm text-muted-foreground">
-			{#if plugin.author}by {#if plugin.maker}<a href="/makers/{plugin.maker}" class="text-link">{plugin.author}</a>{:else}{plugin.author}{/if}{/if}{#if categories.length}{plugin.author ? ', in ' : 'In '}{#each categories as { id, name, subcategories }, i (id)}{i
+			{#if plugin.author}by <MakerName name={plugin.author} maker={plugin.maker} />{/if}{#if categories.length}{plugin.author ? ', in ' : 'In '}{#each categories as { id, name, subcategories }, i (id)}{i
 						? i === categories.length - 1
 							? ' and '
 							: ', '
@@ -70,8 +71,9 @@
 								: ''}<a href={subcategoryLink(one)} class="text-link">{one.name}</a>{/each}){/if}{/each}{/if}
 		</p>
 		<p class="mt-2 break-words">{plugin.description}</p>
+		<slot />
 	</div>
-	<div class="flex flex-wrap gap-2">
+	<div class="flex flex-wrap gap-x-6 gap-y-2">
 		{#if headline}
 			<a href="obsidian://show-plugin?id={encodeURIComponent(plugin.id)}" class="link-button link-button-main"
 				>Open in Obsidian</a

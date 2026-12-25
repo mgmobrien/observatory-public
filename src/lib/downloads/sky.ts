@@ -33,6 +33,25 @@ export interface SkyPlugins {
 	arrived: string[];
 }
 
+/**
+ * Read by the browser the first time someone arranges the plugins in another way or points at one.
+ * Every list is in order of arrival, except that of the categories.
+ */
+export interface SkyMore {
+	dataDate: string;
+	categories: Array<{ id: string; name: string }>;
+	/** Position of each plugin's main category in `categories` */
+	category: number[];
+	/** Hours from the latest version to the end of the data's last day */
+	updated: number[];
+	/** Stars on GitHub, or null when we have not asked yet */
+	stars: Array<number | null>;
+	/** Versions released on GitHub, or null when unknown */
+	versions: Array<number | null>;
+	/** Plugins with the same number come from the same GitHub account. 0 for an account's only one. */
+	maker: number[];
+}
+
 /** A plugin that may get its name in the picture */
 export interface SkyStar {
 	at: number;

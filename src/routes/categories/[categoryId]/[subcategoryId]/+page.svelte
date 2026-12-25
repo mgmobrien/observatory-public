@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { OUR_PLUGINS } from '$lib/our-plugins';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import Bands from '$lib/components/observatory/Subcategory/Bands.svelte';
@@ -20,10 +21,9 @@
 
 	$: ({ category, subcategory, dataDate, plugins, siblings } = data);
 	/** Plugins from the company behind this site, which the page says */
-	const OUR_PLUGINS = ['system3-relay', 'relay-comments'];
 	$: ours = plugins.filter(({ id }) => OUR_PLUGINS.includes(id));
 	$: address = `https://observatory.md/categories/${category.id}/${subcategory.id}`;
-	$: title = `${subcategory.name}: Obsidian plugins compared | Observatory`;
+	$: ({ title, guide } = data);
 	$: leaders = new Intl.ListFormat('en').format(plugins.slice(0, 3).map(({ name }) => name));
 	$: summary = `${subcategory.description} ${formatCount(data.count)} Obsidian plugin${data.count === 1 ? '' : 's'}, led by ${leaders}, with this week's downloads and what changed.`;
 	// A plugin's name must not be able to end the script tag
@@ -68,6 +68,12 @@
 					? ''
 					: `, ${percentText(data.change)} on the week before`}
 			</p>
+			{#if guide}
+				<p class="mt-3">
+					Not sure which to pick? Read our guide:
+					<a class="text-link font-semibold" href="/guides/{guide.slug}">{guide.title}</a>
+				</p>
+			{/if}
 			{#if ours.length}
 				<p class="mt-1 text-sm text-muted-foreground">
 					<a class="text-link" href="https://system3.md">System 3</a> makes Observatory and also
@@ -125,7 +131,7 @@
 						: `All ${formatCount(data.count)} plugins`}
 			</h2>
 			{#if data.count <= FEW}
-				<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				<ul class="grid gap-x-10 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each plugins as plugin (plugin.id)}<li class="min-w-0">
 							<PluginCard {plugin} {dataDate} />
 						</li>{/each}

@@ -1,14 +1,12 @@
 <script lang="ts">
 	// What happened in the subcategory lately, each with the plugin's own last three months
-	import {
-		ArrowDownRight,
-		ArrowUpRight,
-		Crown,
-		Flag,
-		PackageCheck,
-		Sparkles,
-		Swords
-	} from 'lucide-svelte';
+	import ArrowDownRight from 'lucide-svelte/icons/arrow-down-right';
+	import ArrowUpRight from 'lucide-svelte/icons/arrow-up-right';
+	import Crown from 'lucide-svelte/icons/crown';
+	import Flag from 'lucide-svelte/icons/flag';
+	import PackageCheck from 'lucide-svelte/icons/package-check';
+	import Sparkles from 'lucide-svelte/icons/sparkles';
+	import Swords from 'lucide-svelte/icons/swords';
 	import { describeWeek } from '$lib/downloads/axis';
 	import PointChart from '$lib/downloads/PointChart.svelte';
 	import { points } from '$lib/downloads/pointing';
@@ -48,11 +46,11 @@
 	}
 </script>
 
-<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+<ul class="grid gap-x-10 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
 	{#each news as { kind, id, text, weeks }, i (id)}
 		{@const { label, icon, tone } = KINDS[kind]}
 		{@const { at, spots, known, line } = shape(weeks)}
-		<li class="pane flex flex-col p-4" class:max-sm:hidden={i >= ON_PHONE}>
+		<li class="flex flex-col border-t py-4" class:max-sm:hidden={i >= ON_PHONE}>
 			<p>
 				<span
 					class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium {tone}"
@@ -96,7 +94,7 @@
 					{@const spot = index === null ? null : spots[index]}
 					{#if spot}
 						<span
-							class="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground ring-2 ring-card"
+							class="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground ring-2 ring-ground"
 							style="left:{spot.x}%;top:{(spot.y / HEIGHT) * 100}%"
 						></span>
 					{/if}

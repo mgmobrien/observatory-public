@@ -1,0 +1,43 @@
+{
+ "repo": "ducktapekiller/obsidian-easyview",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1794071522000,
+ "releases": [
+  {
+   "tag": "2.0.3",
+   "name": "2.0.3",
+   "publishedAt": "2026-11-07T17:12:02Z",
+   "prerelease": false,
+   "notes": "## EasyView 2.0.3\n\n**Requires:** Obsidian 1.6.6 or later (unchanged). Tested on 1.15.1.\n\n### Changes\n- **Support section.** The last section of **Settings → EasyView** has a link to support the plugin on Ko-fi, a link to report a bug or suggest an idea in the [issues](https://github.com/DuckTapeKiller/obsidian-easyview/issues), and the installed version. The links open in your browser; the section makes no network requests, and it follows your theme in light and dark mode.\n- **No `:has()` in the stylesheet.** Obsidian's own editing-mode indicator is hidden while EasyView's view switcher is in the status bar, as before, now through a class EasyView sets on the window instead of a `:has()` selector, which Obsidian's review flags as slow.\n- Focus mode, zen mode and the font size preview now name the main window explicitly, as Obsidian's newest lint rules ask. They behave as before: the ribbon, sidebars and status bar they change are only in the main window.\n\n### How this release was checked\n- With this build and with 2.0.2, in Obsidian 1.15.1: focus mode on and off, font size up and down, the theme toggle both ways and the view switcher through all three modes, all with real clicks on the status bar buttons, gave the same results step by step. Turning the plugin off brings Obsidian's indicator back; turning it on hides it again.\n- The Support section was opened from the settings with real clicks, its two links read from the page (not opened), and the version taken from the installed manifest; on desktop in light and dark mode, and in an emulated iPhone layout.\n- Obsidian's plugin lint (eslint-plugin-obsidianmd 0.5.1, the newest) finds no errors or warnings."
+  },
+  {
+   "tag": "2.0.2",
+   "name": "2.0.2",
+   "publishedAt": "2026-10-09T19:14:39Z",
+   "prerelease": false,
+   "notes": "## EasyView 2.0.2\n\n**Requires:** Obsidian 1.6.6 or later (unchanged). Tested on 1.14.4.\n\n### Changes\n- **Font buttons zoom web pages.** In a Web viewer tab, the decrease, increase and reset font size buttons and commands now zoom the page, using the Web viewer's own zoom: 10% steps from 50% to 300%, and reset returns it to 100%. A notice shows the new zoom level. A web page can't use Obsidian's font size, so this works like zooming in a browser.\n- Notes and every other view are unaffected: there the buttons change the font size exactly as before."
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2026-10-07T17:55:59Z",
+   "prerelease": false,
+   "notes": "## EasyView 2.0.1\n\n**Requires:** Obsidian 1.6.6 or later (unchanged). Tested on 1.14.4.\n\n### Fixes\n- **Font size reverted on Obsidian 1.14.** 1.14 keeps the base font size per device in localStorage (`base-font-size`) and reads it before the vault's `baseFontSize`. Writing only the vault config was undone by `app.updateFontSize()`. The plugin now uses `app.getBaseFontSize()` / `app.setBaseFontSize()` when they exist and falls back to the vault config on older builds.\n- **Status bar didn't match the theme.** The button container was painted `--background-primary`, which showed as a light patch on themes with a dark status bar (e.g. Halftone light). Buttons now use `--status-bar-text-color` on a transparent container. Hover and active states use `--background-modifier-hover`, like Obsidian's own clickable status-bar items. The active state no longer uses `--text-accent`, which some themes leave unreadable on the bar.\n- **Native editor-status indicator** is hidden only while EasyView's view switcher is shown (`:has(.easyview-mode-btn)`), not always.\n- **Theme toggle and its icon** follow the theme on screen (`body.theme-dark`), so they're correct when Obsidian follows the system theme.\n- **Focus mode (macOS):** the window-button padding applies only to the top-left tab group, and only on macOS with the hidden title bar, not fullscreen. It used to apply to every tab group on every platform.\n- **Zen mode (macOS):** the nav-button offset never applied, because it targeted `.mod-mac` instead of `.mod-macos`. It now works, for the top-left pane only. Zen's status bar uses `--status-bar-background` and stays hidden on phones.\n- **Mobile ribbon:** changing the ribbon action used to leave stale entries in the navbar menu. There is now one ribbon item, titled `EasyView`, updated in place, and turning it off unregisters it.\n- **Mobile history icon:** the CSS that hides the forward button never matched, because it targeted the navbar instead of `body.easyview-has-history-icon`.\n- **Delete with attachments:** it now also finds linked (`[[img.png]]`) images, as the README says, and no longer deletes images that other notes still use (checked via `metadataCache.resolvedLinks`). Those are listed as kept. The Delete button is disabled while deletion runs.\n- **Recent notes:** a renamed note keeps its history entry instead of showing as deleted.\n\n### Changes\n- **Homepage plugin:** when the Homepage plugin (mirnovov/obsidian-homepage) is enabled and its homepage is a note, that note is pinned first in Recent notes, marked with a house icon. It follows whichever homepage Homepage is using (desktop or mobile). Workspace, graph, random, new-note and date-based homepages aren't pinned.\n- **Settings:** the settings tab provides `getSettingDefinitions()`, so all settings appear in Settings search on Obsidian 1.13+. Older versions use a `display()` fallback built from the same definitions. \"Default font size\" is a number field.\n- **UI text** is in sentence case, including command names. Command IDs are unchanged, so existing hotkeys keep working. Status-bar buttons carry `aria-label` tooltips with the full action name.\n- **Notices:** one EasyView notice at a time, each shown for 1.5 s.\n- **\"Open recent notes\"** with an empty history opens the empty list instead of showing a notice.\n\n### Internals\n- Actions are defined once and shared by commands, status-bar buttons, the context menu and the ribbon. Focus and zen share one mode setter, and reading modes use a lookup table.\n- Context-menu checkmarks use `MenuItem.setChecked()`.\n- Removed: unused fields, an empty `onClose()`, `async` functions that never awaited, redundant CSS declarations, selectors that could never match, and history comments.\n- Removed unused dependencies: `moment`, `crelt`, `style-mod`, `w3c-keyname`, `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`. The plugin has no runtime dependencies.\n\n### Tooling\n- `eslint-plugin-obsidianmd` 0.4.2 (recommended config, type-aware), covering `*.ts`, `*.mjs` and `package.json`: 0 errors, 0 warnings, no rules disabled.\n- `npm run build` runs the lint first. A new `Lint` workflow runs `npx eslint . --max-warnings=0` on push and pull request.\n- The release workflow now runs on Node 22 (was 18).\n- `esbuild.config.mjs` no longer imports `node:module` to list Node built-ins as external; nothing imported them, and the bundle is byte-identical.\n- `obsidian` type definitions updated to 1.13.1.\n\n### Known limitations\n- Obsidian's mobile ribbon menu keeps an unregistered item listed until restart, which is Obsidian's own behaviour for unloaded plugins. In practice this only shows if you switch the ribbon icon off mid-session.\n- Not tested on Windows or Linux, or on a pre-1.13 Obsidian (the `display()` fallback was only rendered on 1.14)."
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2026-05-15T20:45:43Z",
+   "prerelease": false,
+   "notes": "Automated reviews by Obsidian."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-05-15T20:35:59Z",
+   "prerelease": false,
+   "notes": "Pilot release."
+  }
+ ]
+}

@@ -26,3 +26,18 @@ A link preview explains what is on the page and makes people want to click. Char
 3. Put `<ShareButton chart="name" />` beside its heading, inside its `<section>` or an element with `data-chart`. Pass `choice` when the reader can pick a period or view, and read it back with `askedOf`.
 
 `tests/share.spec.ts` then checks its link, picture and scrolling by itself, if its page is in the test's list.
+
+## Charts on other people's sites
+
+People can embed any chart on their own sites and change it as they like, because every embed is a link back. They choose a look, and whether the chart stays live or is frozen on a day. The code can be changed freely, as long as the numbers stay ours.
+
+- **The address** is the chart's own with `/embed` before it, such as `/embed/plugins/dataview/chart/compare?view=rank&look=focus`, and the same with `.png` for places without frames, such as a README. `src/lib/embed/options.ts` lists what it can say. People paste these addresses into pages we can't change, so **a name or value that has worked must keep working**: add, never rename or remove. That includes the names of looks.
+- **One drawing for everything.** `src/lib/cards` draws link pictures and embeds from the same data as the pages. `drawing.ts` holds the size, colors and highlight of the picture being drawn. `looks/` holds one file per look, which sets colors, type and the frame, and never the numbers. Both looks are calm, because busier ones distract from the chart. `looks/calm.ts` draws like the charts on our pages: a scale beside the chart, a key above it, thin lines, small type, and nothing that glows. `site` keeps our chart colors and is the usual one. `focus` gives a color only to what matters. Keep new looks as calm. To add a look, add its file, list it in `looks/index.ts` and in `src/lib/embed/looks.ts`.
+- **The site's mark** in embeds is `MARK` in `src/lib/cards/draw.ts`.
+- **Live** charts follow the daily release. **Frozen** ones carry `on=2026-12-24`. The first request on that day saves the day's data files (not the picture) in our private storage, `frozen-charts/`, so a frozen chart can still change its look. A day on which nobody froze a chart can't be had later, and the frame says so. The menu loads the frozen chart before it lets anyone copy the code, which is what saves the day. The site can't reach that storage: `src/lib/server/frozen.ts` asks the keeper for a day and a file, and the keeper (`keeper/lib/frozen.ts`) fetches the file from the site itself, so only our own published files can ever be saved. What the site reads this way is never kept in the server's memory, where today's pages would find it.
+- **The frame loads nothing from anyone else** and has no analytics, cookies or storage, because its readers never chose to visit us. The privacy page describes it. Links in it end in `ref=embed`, so visits from embeds can be counted once someone arrives here.
+- **`frame-ancestors` is left out on purpose.** Even `*` shuts out Obsidian, whose notes live at `app://obsidian.md`. In `vercel.json`, `/embed/` has a header rule of its own, and all other pages still refuse to be framed.
+- **The link back stands outside the frame**, visible, with our name and no search words. A link inside a frame counts for the frame, not for the page around it. Google's [spam policies](https://developers.google.com/search/docs/essentials/spam-policies) name keyword-rich or hidden links in widgets as spam, so never put search words in it or hide it.
+- **Small screens** get layouts of their own. The server draws up to four for each shape, and the frame shows the one that fits its width.
+
+`tests/embed.spec.ts` checks that every chart can be embedded, that the frame stays silent and that old code keeps its meaning.

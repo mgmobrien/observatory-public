@@ -11,6 +11,7 @@
 import { guides } from './guides/guides';
 import { nameSlug } from './plugin-names';
 import { releaseNotes } from './release-notes';
+import { prepareVoices, type Voices } from './who-uses-it';
 
 export interface Quoted {
 	/** Copied from the plugin's README, listing or release notes */
@@ -74,6 +75,10 @@ export interface Voice {
 	/** About lost notes, leaked data or a security hole. Someone opened the report to check it. */
 	serious?: boolean;
 	status?: 'open' | 'fixed' | 'unknown';
+	/** Someone who used it beside another plugin, or came from one, and had a problem with that */
+	trouble?: boolean;
+	/** In praise or complaints: someone who said that they stopped using it */
+	left?: boolean;
 }
 
 /** Some text, or text that links somewhere */
@@ -96,12 +101,8 @@ export interface WriteUp {
 		workingOn: string | null;
 	} | null;
 	related: Piece[];
-	voices: { intro: string; groups: VoiceGroup[]; more: VoiceGroup[] } | null;
-}
-
-export interface VoiceGroup {
-	title: string;
-	items: Array<{ text: string; sources: Array<{ text: string; href: string }> }>;
+	/** What people wrote about it, for the section "Who uses it" */
+	voices: Voices | null;
 }
 
 const conjunction = new Intl.ListFormat('en-US', { type: 'conjunction' });
@@ -180,59 +181,6 @@ function linkNames(
 	}
 	if (from < text.length) pieces.push(text.slice(from));
 	return pieces;
-}
-
-const month = (date: string, style: 'short' | 'long') =>
-	new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', {
-		month: style,
-		year: 'numeric',
-		timeZone: 'UTC'
-	});
-
-/** The first few of each kind, with the rest kept for a closed list */
-function prepareVoices(voices: NonNullable<PluginProfile['voices']>): WriteUp['voices'] {
-	const { people, newestSourceDate } = voices;
-	if (!people) return null;
-	const kinds = { forum: 'Forum', issue: 'GitHub', blog: 'Article', hn: 'Hacker News' };
-	const toItem = ({ claim, sources }: Voice) => ({
-		text: claim,
-		sources: sources
-			.filter(({ url }) => url.startsWith('https://'))
-			.map(({ url, date, kind }) => ({
-				text: date ? `${kinds[kind]}, ${month(date, 'short')}` : kinds[kind],
-				href: url
-			}))
-	});
-	// Serious open problems come first. What one person said and nobody confirmed comes last.
-	const rank = ({ serious, status, people }: Voice) => {
-		if (!serious || status === 'fixed') return 1;
-		if (status === 'open') return 0;
-		return people > 1 ? 1 : 2;
-	};
-	const all: Array<[string, Voice[], number]> = [
-		['What they like', voices.praise, 2],
-		['What bothers them', voices.complaints, 2],
-		['Problems they reported', [...voices.knownProblems].sort((a, b) => rank(a) - rank(b)), 2],
-		['Moving to it or away from it', [...voices.switchedFrom, ...voices.switchedTo], 0],
-		['What they use it with', voices.usedBeside, 0]
-	];
-	const part = (from: (shown: number) => [number, number?]) =>
-		all
-			.map(([title, items, shown]) => ({ title, items: items.slice(...from(shown)).map(toItem) }))
-			.filter(({ items }) => items.length);
-	const latest = newestSourceDate ? `, most recently in ${month(newestSourceDate, 'long')}` : '';
-	const intro =
-		people < 4
-			? `We found only ${people === 1 ? 'one person' : `${['two', 'three'][people - 2]} people`} writing about it${latest}, so this may not be typical.`
-			: `We found ${people} people writing about it in the forum, in articles, on Hacker News or in reports on GitHub${latest}.`;
-	const onlyProblems = voices.knownProblems.length > 0 && !voices.praise.length;
-	return {
-		intro: onlyProblems
-			? `${intro} Many people only write when something breaks, so a list of problems doesn’t show how most people find it.`
-			: intro,
-		groups: part((shown) => [0, shown]),
-		more: part((shown) => [shown])
-	};
 }
 
 /** What the page shows, with every sentence and link worked out during the build */

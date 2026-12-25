@@ -69,7 +69,7 @@
 	</section>
 </div>
 
-<div class="link-card mt-12 p-5">
+<div class="link-card mt-12">
 	<a class="text-link cover-link text-lg font-semibold" href="/this-week">This week in Obsidian plugins</a>
 	<p class="mt-1 text-muted-foreground">
 		See the plugins that gained or lost the most downloads, the weekly leaders and what is climbing.

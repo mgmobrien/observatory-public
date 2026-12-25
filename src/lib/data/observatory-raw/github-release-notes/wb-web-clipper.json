@@ -1,0 +1,85 @@
+{
+ "repo": "awanfen-sh/wb-web-clipper",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797646104000,
+ "releases": [
+  {
+   "tag": "1.0.19",
+   "name": "v1.0.19 - Paired symbol retention and ellipsis truncation",
+   "publishedAt": "2026-12-22T23:48:14Z",
+   "prerelease": false,
+   "notes": "## v1.0.19（含 v1.0.18 未发布改动）\n\n**文件名规则定稿**\n- 成对符号（书名号、括号、直角引号、中文弯引号等）首尾保留；补上中文尖括号 `〈〉`\n- 超长截断以半角 `...` 收尾，并按嵌套逆序补全未闭合的成对符号；字符上限与 180 字节硬上限均按「主体 + ... + 闭合符」总量约束\n- 设置与文档澄清双重长度上限及 180 字节的推导（兼容跨平台同步工具的 255 字节文件名限制）\n\n**v1.0.18 沿革**\n- 坚果云同步兼容：半角禁用标点直删、首尾空格与点号剔除\n- 微头条话题链接标题提取、头条小视频正文文案兜底\n- 正文 `<iframe>` / `<video>` 保留播放链接\n- 默认文件名长度 60\n\n验证：`npm test` 306 项全通过，`npm run build` 通过。"
+  },
+  {
+   "tag": "1.0.17",
+   "name": "v1.0.17 - Clipboard, filename and image download UX improvements",
+   "publishedAt": "2026-12-19T02:08:24Z",
+   "prerelease": false,
+   "notes": "## v1.0.17 更新说明\n\n本版本聚焦剪藏体验优化，共 6 项改进，已通过真机实测。\n\n### 功能改进\n\n1. **剪贴板最小长度限制**：复制内容分享时，剪贴板文本需达到 ≥5 个中文字符或 ≥5 个英文单词才作为裁剪锚点，短文本不再误裁剪。裁剪生成的笔记顶部会标注 `内容来自剪裁`，通知也会提示「（剪裁片段）」。\n\n2. **文件名首尾符号清理**：自动剔除文件名首尾的非成对符号（句号、叹号、问号、逗号等）；成对符号（书名号、括号、引号等）按类型保留。\n\n3. **短文件名自动补全**：文件名少于 5 个字符时，自动用正文后续句子补全，避免文件名过短。\n\n4. **图片弹窗布局优化**：图片名输入框移到缩略图右侧，节约纵向空间；图片复选框垂直居中。\n\n5. **图片下载进度提示**：下载多图时逐张更新进度（第 x/N 张），完成后常驻进度条自动消失并弹出结果通知；若有下载失败，会在结果中列出失败图片名，原外链保留。\n\n### 验证\n\n- 301 项自动化测试全部通过（原 292 + 新增 9）\n- 构建与类型检查通过\n- 社区红线扫描归零\n\n### 安装\n\n解压 `wb-web-clipper-v1.0.17.zip`，将 `main.js`、`manifest.json`、`styles.css` 复制到 Obsidian 库的 `.obsidian/plugins/wb-web-clipper/` 目录，重启或重载插件即可。已安装用户可通过 Obsidian「检查更新」直接升级。"
+  },
+  {
+   "tag": "1.0.16",
+   "name": "v1.0.16 - Lint fixes and video description fallback",
+   "publishedAt": "2026-12-18T04:10:25Z",
+   "prerelease": false,
+   "notes": "## v1.0.16\n\n本版清零社区审核 Error，并为头条小视频补上文案正文。\n\n- **社区审核合规**：文件名输入框自动增高改用 Obsidian 官方 `setCssStyles()`；知乎验证 iframe 的静态样式移入 CSS 类。清零 `obsidianmd/no-static-styles-assignment` 报错，功能不变。\n- **小视频文案兜底**：头条小视频（`toutiao.com/item/...`）正文只是播放器空壳时，自动把文案（含话题标签）作为正文保存，笔记标题取首句。普通图文/微头条不受影响。\n- **弹窗体验**：图片名输入框不再覆盖背景色，回落 Obsidian 原生输入框样式，一眼看出可编辑。\n\n安装：下载 `wb-web-clipper-v1.0.16.zip` 解压，或直接用 `main.js` / `manifest.json` / `styles.css` 三个文件。"
+  },
+  {
+   "tag": "1.0.15",
+   "name": "v1.0.15 - Filename rules and image modal UX",
+   "publishedAt": "2026-12-18T03:10:31Z",
+   "prerelease": false,
+   "notes": "## v1.0.15\n\n本版聚焦**文件名规则重定义**与**图片下载弹窗体验优化**，并补全用户文档。\n\n### 文件名规则重定义\n- 半角禁用标点（`／:？＊\"＜＞｜＃＾［］％＆＋＝（）等`）改为**全角等价字符**，尽量保留原文标题样子，同时在 Windows / Obsidian / WebDAV / ZIP 等场景全部安全。\n- emoji 与装饰符号（★、→ 等）从文件名中移除；网址、邮箱整段删除。\n- 新增 **UTF-8 180 字节硬上限**（配合原有 50 字符上限），防止深层路径超限；按码点截断，不切坏中文。\n- 首尾只清理空白与 ASCII 标点，保留书名号等全角标点；Windows 保留名（CON/PRN/COM1 等）自动加 `_` 前缀。\n- 图片名复用同一规则（不受 180 字节限制，仍由 235 字节兜底），单图无序号、多图 `-1`/`-2`，冲突递增不覆盖。\n\n### 图片下载弹窗优化\n- 文件名输入框改为**两行起步、随内容自动增高**，长名一眼看全；回车不插入换行。\n- 点击缩略图**弹出大图预览**，点图或 Esc 关闭。\n- 点击「下载」后**立即提示「正在下载 N 张图片，请稍候…」**，完成后同一条更新为成功/失败张数。\n\n### 文档与校验\n- README / 使用手册 / history 同步新命名规则、弹窗交互与解析失败兜底说明。\n- `npm test` 292 项全通过；`npm run build` 通过；社区红线扫描无新增问题。\n\n安装：解压 `wb-web-clipper-v1.0.15.zip`，将 `main.js`、`manifest.json`、`styles.css` 复制到 `<Vault>/.obsidian/plugins/wb-web-clipper/`。"
+  },
+  {
+   "tag": "1.0.14",
+   "name": "v1.0.14 - SPA aux fields and gentle parse fallback",
+   "publishedAt": "2026-12-18T01:44:42Z",
+   "prerelease": false,
+   "notes": "## v1.0.14\n\n本版在 v1.0.13 基础上补全 SPA 个人主页解析，并新增解析失败时的温和兜底。版本号沿用 1.0.14（未发布前的同一版本）。\n\n### 新增\n- **SPA 辅助栏目补全**：针对中科大式个人主页等前端渲染页面，除论文列表外，现在还能从打包 JS 中提取个人信息（姓名/邮箱/单位）、教学课程、公告、博士学位论文标题、合作者主页与关键词，并用页面自带的中文栏目名做小标题。真实主页验证由 11227 字提升到 15058 字。\n- **解析失败温和兜底**：网页正文抓取失败时不再弹出错误提示，改为保存你分享的原始文本与链接，并在笔记顶部写入 `⚠️ 自动解析失败` 标记，方便后续统计与改进；通知文案改为「已保存原始内容」。\n\n### 修复与改进\n- 头条文章下载优先尝试原图（`~tplv-obj.image`），失败自动回退，避免缩放图/裂图。\n- 移动端按剪贴板片段裁剪成功后自动清空剪贴板，防止下次误裁。\n- 文件名与图片名保留顿号「、」。\n\n### 安装\n解压 `wb-web-clipper-v1.0.14.zip`，将其中的 `main.js`、`manifest.json`、`styles.css` 复制到库内 `.obsidian/plugins/wb-web-clipper/` 并启用插件。"
+  },
+  {
+   "tag": "1.0.13",
+   "name": "v1.0.13 - Zhihu fixes and donate image save",
+   "publishedAt": "2026-12-15T07:15:20Z",
+   "prerelease": false,
+   "notes": "## v1.0.13\n\n- Zhihu: long-ID column articles now use the zhuanlan API; pins parse structured content blocks with improved title extraction.\n- Donate image: save to Pictures root with wb-web-clipper-donate[-N].jpg naming, duplicate detection by size, and long-press throttling.\n- Add versions.json 1.0.12 entry.\n\nAll 271 tests pass."
+  },
+  {
+   "tag": "1.0.12",
+   "name": "v1.0.12 - Weitoutiao paragraph spacing",
+   "publishedAt": "2026-12-14T05:48:24Z",
+   "prerelease": false,
+   "notes": "## v1.0.12 — 微头条正文段落空行修复\n\n修复今日头条微头条（`/w/{id}/`）剪藏后正文没有段落空行的问题。\n\n### 问题\n\n微头条接口返回的正文：\n\n- `content` 用**单个 `\\n`** 分段\n- `rich_content` 用**单个 `<br>`** 分段\n\n实测 `https://www.toutiao.com/w/1884423426332684/` 共 9 段、双换行 0 个。旧逻辑按 `\\n{2,}` 分段、把 `<br>` 转成段内硬换行，导致最终 Markdown 段落之间没有空行，长文读起来是一整块。\n\n### 修复\n\n- `fetcher.ts` 新增 `richTextToParagraphs()`：微头条 `rich_content` 无 `<p>` 时按 `<br>` 切段、去空段后包成 `<p>`，复用现有段落规则产出段间 `\\n\\n`\n- 已有 `<p>` 的内容原样返回，避免二次嵌套\n- `plainTextToHtml()` 分段符改为 `/\\n+/`，覆盖单换行纯文本兜底\n- 不改全局转换器规则，不影响其它站点、列表与表格\n\n### 验证\n\n- `npm run build` 通过\n- `npm test` 254 项全通过（新增/改写 4 项微头条回归）\n\n安装：下载 `wb-web-clipper-v1.0.12.zip`，解压后把 `main.js`、`manifest.json`、`styles.css` 放入 `<Vault>/.obsidian/plugins/wb-web-clipper/`。"
+  },
+  {
+   "tag": "1.0.11",
+   "name": "v1.0.11 - Pre code blocks and normalized lockfile",
+   "publishedAt": "2026-12-13T06:07:53Z",
+   "prerelease": false,
+   "notes": "## v1.0.11\n\n- **代码块支持**：HTML → Markdown 转换新增 `<pre>` 代码块识别，多行代码保留缩进与换行并输出为围栏代码块（` ``` `）；支持 `language-*` 语言标记、代码内含反引号时自动换用 `~~~~` 围栏。\n- **规范化依赖锁文件**：用 npm 官方源重建 `package-lock.json`，补齐全部条目的 `resolved` / `integrity`，回应社区自动审核的依赖解析提示。\n- 验证：`npm run build` 通过，`npm test` 251 项全部通过。\n\n安装：下载 `wb-web-clipper-v1.0.11.zip` 解压后把文件夹放入 `<Vault>/.obsidian/plugins/`；或直接使用 `main.js` / `manifest.json` / `styles.css` 三文件。"
+  },
+  {
+   "tag": "1.0.10",
+   "name": "v1.0.10 - Community review fixes",
+   "publishedAt": "2026-12-13T04:55:07Z",
+   "prerelease": false,
+   "notes": "## v1.0.10 — Community review fixes\n\n- Remove the obsolete `__zse_ck` challenge-solving channel (`eval` / `new Function` / navigator fingerprinting). Zhihu now uses the `z_c0` login ticket as the only cookie channel, with SSR/API fallbacks.\n- Fix community automated-review errors: manifest author no longer contains an email address, inline styles moved to CSS classes, command name no longer repeats the plugin name, and the unused `builtin-modules` dependency is removed.\n- Cookie export tools now provide `z_c0` only.\n- Add an English overview to the README.\n\nInstall by copying `main.js`, `manifest.json`, and `styles.css` into `.obsidian/plugins/wb-web-clipper/`, or use the included `wb-web-clipper-v1.0.10.zip`."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2026-12-13T04:04:11Z",
+   "prerelease": false,
+   "notes": "网页剪藏助手 v1.0.9（社区上架合规微调）\n\n- 插件显示名改为英文 WB Web Clipper（id 不变），符合社区命名建议\n- manifest 描述改英文句点结尾、去掉特殊符号；仓库补充英文描述\n- 附带 wb-web-clipper-v1.0.9.zip 精简插件包，解压即可手动安装\n\n功能与 v1.0.8 一致：知乎 z_c0 通道、安卓分享剪藏、图片本地化、收款码内嵌。详见仓库 README.md 与 history.md。"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-12-13T03:28:16Z",
+   "prerelease": false,
+   "notes": "网页剪藏助手 v1.0.8\n\n- 知乎剪藏改用 z_c0 登录票据通道，安卓端可绕开安全验证\n- 精简设置项与文档，收款码内嵌进代码\n- 支持安卓与桌面端\n\n详见仓库 README.md 与 history.md。"
+  }
+ ]
+}

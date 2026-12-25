@@ -61,9 +61,9 @@
 				percentage after a new version, compared with the seven days before it.
 				Part of each wave is people updating a plugin that they already have.
 			</p>
-			<ul class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<ul class="mt-4 grid grid-cols-1 gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each waves as plugin (plugin.id)}
-					<li class="link-card p-4">
+					<li class="link-card">
 						<div class="flex items-baseline justify-between gap-3">
 							<a class="text-link cover-link truncate font-semibold" href="/plugins/{plugin.id}"
 								>{plugin.name}</a
@@ -123,7 +123,7 @@
 		</section>
 	{/each}
 
-	<p class="mt-10 flex flex-wrap gap-3">
+	<p class="mt-10 flex flex-wrap gap-x-6 gap-y-2">
 		<a class="link-button link-button-main" href="/following">Follow the plugins you use</a>
 		<a class="link-button" href="/new">See this week's new plugins</a>
 	</p>

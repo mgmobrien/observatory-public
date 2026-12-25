@@ -1,0 +1,141 @@
+{
+ "repo": "gestaltfabrik/obsidian-opentodo-shortcodes",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1797975048000,
+ "releases": [
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-12-22T21:30:48Z",
+   "prerelease": false,
+   "notes": "### 🧩 Blocks and filters\n\n- A block that carries options only (`sort: due`, `noinput`, ...) now lists every open task. Before it showed a red filter error. The same goes for the empty block the **Build a block** window produces when no condition is picked.\n- `due = 2026-12` (a whole month) and `due = 2026-W49` (an ISO week, Monday to Sunday) now match. Both were parsed, but matched nothing. A month outside 1 to 12 or a week that does not exist (`2025-W53`) matches nothing and shows no error.\n- Tasks of a project that is archived, in the Trash, or no longer listed by the server are hidden, as the OpenTodo apps do. Restoring the project brings them back.\n- The **Build a block** preview applies the same visibility rules as a rendered block.\n- A task the sync brought in before its title arrived (created on another device) no longer breaks the whole block: searching and sorting by title are guarded.\n\n### 📅 Quick add\n\n- The same label typed twice is attached once: `@urgent @urgent` used to send the id twice.\n- A time with no date is no longer lost: `14:00`, `9h`, `15h30` alone make the task due **today at that time**, or **tomorrow** when that time has already passed, the rule of OpenTodo's own quick add. Before, the token left the title and nothing came of it. A date typed with the time still wins (`tomorrow 9h`).\n- Typing only tokens in a block's add field (`#project p2 tomorrow`, nothing left as a title) no longer sends a nameless task the server refused with a 400: the text stays in the field.\n\n### ✅ Subtasks and sections\n\n- **Ticking a task ticks its open subtasks** with it, and **deleting a task deletes its subtasks**, as the OpenTodo apps do (the server does not cascade, so the plugin sends one write per task). Offline, both join the queue as usual.\n- A subtask whose parent did not match the filter is now shown as a task of its own in a `sections` block, instead of disappearing. A subtask is still indented under its parent when that parent is in the block.\n- The weekday wording is now documented and pinned by tests: in a filter `due = friday` includes today when today is Friday, while in quick add `friday` typed on a Friday is next week's. Both match OpenTodo's own behaviour.\n\n### 🔄 Sync\n\n- **A server restored from a backup** now makes the plugin reset its position in the change log and reload everything from the server, instead of reading from a cursor that belonged to the old log (which could have skipped changes). A cursor saved before the server reported a log generation is treated the same way.\n- `data.json` is no longer rewritten on every idle poll: the sync state is only saved when the cursor or the generation actually moved.\n- Operations the server refuses one by one (`rejected` in the sync answer) are read and logged instead of being ignored.\n\n### 📝 Notes\n\n- Nothing to redo after the update: no data or settings format changed.\n- Wrongly worded documentation about the task origin is fixed: the apps take the note's name from the link, no extra field is sent.\n- The plugin still never touches custom fields; the field some task panels show comes from the project or workspace settings in OpenTodo.\n\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.7.3...0.8.0"
+  },
+  {
+   "tag": "0.7.3",
+   "name": "0.7.3",
+   "publishedAt": "2026-12-22T05:28:35Z",
+   "prerelease": false,
+   "notes": "### ✏️ Edits and deletions are queued too\n\n- Everything the blocks can write now joins the queue when the server is unreachable: creating a task (already there), completing or reopening it, editing it (inline title, editor window, context-menu due date and priority) and deleting it.\n- The change is applied in the blocks right away (ticked, renamed, gone) and the row shows a *Queued* badge until the server has it, with a notice saying the change is waiting.\n- The queue is replayed **in order**: a task created offline and then ticked offline is created first, and the tick follows on the id the server hands back - no duplicate, no lost edit. A queued subtask waits for its parent and is pointed at the real id.\n- Several changes on one task are folded into a single `PATCH`: tick, rename and reschedule offline, and one request carries all three when the network returns.\n- A change on a task that already has one waiting stays behind it, so an older queued write can never overwrite it.\n\n### 🔁 What the replay does when the server answers\n\n- A network failure or a 5xx postpones the replay to the next sync exchange, as before, and a refused token (401/403) still keeps the whole queue until it is fixed.\n- A 404 - the task was deleted elsewhere in the meantime - drops that one change with a notice, and the rest of the queue goes on.\n- Deleting a task created offline before its creation was sent cancels the creation outright: nothing leaves the device.\n\n### 🏷️ Queued rows stay editable\n\n- A queued creation is no longer read-only: the checkbox, the title, the subtask `+` and the editor window work, and their writes join the queue behind the creation. Only **View on the server** and Ctrl/Cmd+click stay inert (there is no page on the server yet).\n- Right-click still offers **Remove from queue** on a queued creation; the edits queued behind it go with it.\n\n### 📝 Notes\n\n- A queue already saved by 0.7.x (creations only) is read as-is: nothing to redo after the update.\n- Known limits: a queued edit or deletion cannot be given up one by one (only a queued creation can), and the queue has no size limit.\n\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.7.2...0.7.3"
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2026-12-22T05:01:25Z",
+   "prerelease": false,
+   "notes": "### ⚡ Queued creations leave as soon as the network is back\n\n- The plugin now listens to the browser's *online* event: the queue is replayed right away, instead of waiting for the next poll (up to 30 seconds). If Obsidian started offline and the initial load had failed, the connection coming back also retries it.\n- Where that event never fires (some mobile webviews), the poll remains the fallback: nothing changes for you there.\n\n### 🗑️ Remove a queued creation from the queue\n\n- A task created offline by mistake (a typo, the wrong note) no longer has to be sent: **right-click a *Queued* row** and pick **Remove from queue**. It is never sent and the row disappears, with a notice.\n- Offered even in read-only mode, since a queued creation never left your device: dropping it is not an edit of the server data.\n- A creation whose request is already in flight cannot be recalled: if the server creates it, the row becomes the real task.\n\n### 📋 The queue shows up in the settings\n\n- While creations are waiting, the plugin settings show **how many**, with a **Send now** button that forces a sync exchange (which replays the queue).\n- The row only exists while the queue is not empty, and it follows along while it is on screen: a new queued creation, a replay that empties the queue.\n\n### 🐛 Fixes\n\n- A queued item is removed from the queue by identity, not by position: removing one while a replay was running used to drop the *next* item from the queue without sending it.\n\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.7.1...0.7.2"
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-12-22T04:13:35Z",
+   "prerelease": false,
+   "notes": "### 🔁 No duplicate project or label after a lost response\n\n- Creating a project or a label now sends an `Idempotency-Key`, like task creation does: retrying the same creation (a POST that went through but whose answer never came back) returns the entity the server already made instead of creating a second one. The key is kept for two minutes per name and dropped as soon as the entity exists.\n- Creating a project or a label from the task editor now uses the entity the server returned, instead of looking the name up in the store: a new project can no longer land on an archived one that carries the same name.\n\n### 📅 Due date picker\n\n- The calendar button of the editor no longer stays dead when the browser refuses to open the picker (no user gesture, detached or immutable field): it falls back to a plain click.\n\n### 🌐 Interface language\n\n- Simplified Chinese (`zh-CN`, `zh-Hans`, `zh-SG`) now gets the English interface instead of the Traditional Chinese strings. Traditional Chinese (`zh-TW`, `zh-HK`, `zh-Hant`) is unchanged.\n\n### 🎨 Styling\n\n- The `+` subtask button of a task row and the calendar button of the editor are no longer stretched by the theme's own `button` rules: the `+` stays a 20×20 square and the calendar a 40×40 one.\n\n### 🐛 Fixes\n\n- Pressing Enter while a `+ Create` request from the block input is still running no longer creates the task with the unresolved token in its title: creating an entity redraws the block, and the rebuilt field now knows that a creation is in flight.\n- The inline title editor no longer leaves a block unable to redraw itself if the block is unloaded while the editor is open.\n\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.7.0...0.7.1"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-12-22T03:23:02Z",
+   "prerelease": false,
+   "notes": "### ✈️ Offline: creations are queued and replayed\n\nCreating a task while the server is unreachable no longer fails: the task is kept in a queue in `data.json` and sent at the next successful sync exchange.\n\n- The queued task appears right away with a *Queued* badge and stays read-only until it has a server id.\n- Each queued creation carries an `Idempotency-Key`: a replay after a lost response cannot create the same task twice.\n- Server errors (5xx) are treated like network failures: the queue is kept and replayed later. A rejected request (4xx) drops only that item, with a notice; an expired token (401/403) keeps the whole queue intact.\n- Only creations are queued for now: editing, completing or deleting a task still needs the server (see the *Known limitations* in the README).\n\n### 🏷️ Creating projects and labels from Obsidian\n\n- Two new commands, **Create a project** and **Create a label**: one field, the closest existing names listed while you type, an exact match refused (ignoring case). No note or block needed, so a hotkey works. The new entity is usable at once in `#project` / `@label` tokens.\n- In the suggestion popup, when the typed name matches nothing exactly (2 characters minimum), the last row offers **+ Create \"name\"**: accepting it creates the project or label on the server and completes the token. Works in all four input fields: block input, quick capture, subtask modal, inline title editing.\n\n### 📝 Task editor\n\n- A project or label can be created from the dialog itself (last entry of the project list, `+ New label…` chip) without leaving it.\n- Due date: a calendar button next to the natural-language field, the current date highlighted.\n- New **Delete task** button in the footer.\n- The fields now share the same height, padding and text size.\n\n### 🎛️ Display settings\n\n- New **Inline editing** toggle: off, clicking a task opens the editor window instead of editing the title in place.\n- New **Ribbon icon** toggle: the ribbon icon that opens the block builder (same modal as the **Build a block** command; opened that way only *Copy* is offered, since there is no editor).\n- The display options live in their own **Display** card.\n- The credits no longer load the Buy Me a Coffee badge image: a plain yellow button, so the settings page makes no request to a third party.\n\n### 🗑️ Deleting a task\n\n- Deleting from the context menu asks the question in a dialog (`Delete \"task title\"?`, Cancel / Delete task) instead of a two-item menu.\n- The same confirmation is used by the new **Delete task** button of the editor.\n- Deleting no longer shows a bogus *Update failed: Unexpected end of JSON input* notice: the API client handles empty (204) responses.\n\n### 🐛 Fixes\n\n- Editing a title no longer drops labels the text does not mention, and keeps the time of a due date whose day has not changed.\n- A title that already carries `@label` / `#project` now attaches that label and project instead of leaving them in the title.\n- Labels typed in a subtask title are sent, and the subtask modal cannot create the same subtask twice (Enter + click).\n- Text being typed survives a re-render (creating a project/label, a poll): block input, inline title editing.\n- Enter on the suggestion popup no longer submits the field, and the popup shows up wherever the field is.\n- The whole task row is the click target, the hover is lighter, the `+` subtask button is square, and clicking inside a text selection no longer opens the task in OpenTodo in read-only mode.\n- Settings: quitting Obsidian right after a change no longer loses it (the debounced save is flushed on unload).\n\n### 📚 Documentation\n\n- README: table of contents, *Contributing*, *License* (MIT), *Troubleshooting* and a *Network requests* table listing every endpoint the plugin calls.\n- GitHub issue forms for bug reports and feature requests.\n\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.6.2...0.7.0"
+  },
+  {
+   "tag": "0.6.2",
+   "name": "0.6.2",
+   "publishedAt": "2026-12-21T20:53:44Z",
+   "prerelease": false,
+   "notes": "### 🧹 Removed the Server-Sent Events stream\n\nThe plugin shipped a real-time path (`GET /api/v1/sync/events` via `fetch`, with automatic fallback to polling). It never actually connected — OpenTodo servers answer no CORS preflight, and Obsidian's `requestUrl` cannot stream — so it was dead weight that also triggered the *\"Unexpected use of 'fetch'\"* notice of the Obsidian catalog.\n\nEverything now goes through Obsidian's `requestUrl`:\n\n- **No `fetch` left in the plugin** — the catalog notice is gone.\n- Blocks are synced by **polling every 30 seconds** by default (**Refresh interval** setting, minimum 10). Changes made in Obsidian are applied immediately; changes made in the OpenTodo app or on another device appear at the next poll.\n- Removed along with it: the sync dot in the block header, the `sync-live` string in all 13 languages, and the eslint override that allowed `fetch` (the `requestUrl` rule is enforced again).\n- README: the *Known limitation* section now explains why updates are not real-time, and the \"Network requests\" list no longer includes the stream endpoint.\n\n`main.js` is ~145 lines lighter, and a good chunk of never-executed code is gone from the sync engine. If OpenTodo ever exposes a push mechanism usable from Obsidian (or answers the CORS preflight), real-time updates can come back — the previous implementation stays in the git history.\n\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.6.1...0.6.2"
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2026-12-21T20:29:05Z",
+   "prerelease": false,
+   "notes": "### 📄 Documentation\n\n- **New \"Network requests\" section** in both READMEs: the full list of calls the plugin makes — everything to *your* OpenTodo server through Obsidian's `requestUrl` (`/healthz`, `/api/v1/me`, tasks / projects / labels / sections, `/api/v1/sync`, task create / update / delete), the optional real-time stream, and the static badge image on the settings page. No telemetry, no other endpoint.\n- **Synchronization section rewritten** around the known limitation: changes made in the OpenTodo app (or on another device) are not pushed to Obsidian — they show up at the next poll, every **30 seconds** by default (adjustable with the **Refresh interval** setting, minimum 10). Changes made in Obsidian are applied immediately.\n- Explains why (the stream needs `fetch`, which is subject to CORS from Obsidian's `app://obsidian.md` origin, and stock OpenTodo servers answer no preflight) and how **self-hosted servers** can enable it (`Access-Control-Allow-Origin: app://obsidian.md` + `Access-Control-Allow-Headers: authorization, accept, cache-control` on `/api/v1/sync/events`, or a reverse-proxy rule).\n\n### ⚖️ License\n\n- Relicensed under the **MIT License** (was AGPL-3.0-or-later).\n\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.6.0...0.6.1"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-12-21T15:03:00Z",
+   "prerelease": false,
+   "notes": "### ✏️ Full task editor\n\nEdit any task from the block's context menu (**Edit task…**): title, due date in natural language (`tomorrow 3pm`, `in 3 days`, `15/01/2027`, `2027-01-15 09:00`), priority P1–P4, project, labels and description. Live due-date preview; only the fields you actually changed are sent, so a concurrent edit from another device is never overwritten.\n\n### 🏷️ New filters\n\n- `assignee:any` / `assignee:none` / `assignee:<id>` (FR: `assigné:`, `aucun`, `personne`, `quelqu'un`)\n- `estimate:90`, `estimate > 30`, `estimate <= 2h` (durations: `m`, `min`, `h`, `heures`…)\n- `no estimate` (FR: `sans estimation`)\n- `has subtasks` / `no subtasks` (FR: `avec sous-tâche` / `sans sous-tâche`)\n\n### ⚙️ Display settings\n\nAvailable once connected, in Settings → OpenTodo Shortcodes:\n- **Edit tasks** - off = read-only blocks; clicking a title opens the task in OpenTodo\n- **Add tasks** - hides the quick-add input in blocks\n- **Task metadata** - hides the due date / priority / project / labels / badges line\n- **Refresh interval (seconds)** - how often the server is polled (30 by default, 10 minimum)\n\nNew block option `nometa` hides the metadata line in a single block, like `noinput` already did for the input.\n\n### ✨ Also\n\n- `+` button on hover to add a subtask, and Recurring / Habit badges on tasks\n- The sync indicator now only shows (green) when the real-time stream is actually connected — OpenTodo servers answer no CORS preflight, so polling is the normal mode, with a single console warning about the fallback\n- All strings translated in all 13 languages; 177 automated tests\n\n### 🐛 Fixes\n\n- **API token from Obsidian's keychain** (#1): the secret field stores the secret's *name*, not its value — the token is now resolved from Obsidian's secret storage (raw tokens from older installs keep working) ; thanks @kquinsland01 🙏\n- Polling kept running after Disconnect\n- A pending cache snapshot could be written back after Disconnect\n- Changing the refresh interval did not reschedule the pending poll\n- Blocks opened before a (re)connect kept listening to the previous engine\n- An out-of-range priority could throw when opening the editor\n\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.5.0...0.6.0"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-12-07T14:10:32Z",
+   "prerelease": false,
+   "notes": "### 🧱 Block builder (command palette → \"Build a block\")\nAssemble your opentodo code blocks visually instead of writing filter syntax by hand:\n- Stack filter conditions — project, label, priority, due/deadline/created dates with operators, keywords, search, energy, section, no-project/no-labels flags\n- Combine them with AND / OR\n- Block options: sort (with desc), limit, show-more, subtasks, sections, show completed, read-only (no input)\n- Live preview of the generated code and the matching tasks\n- Insert at the cursor, or copy the code to the clipboard\n\n### ⚡ Quick capture (\"Add a task\")\nCreate a task from anywhere in Obsidian — no note or block needed. Assign it a hotkey in Settings → Hotkeys. One text field with live parsing of the quick-add syntax (@label, #project, p1–p4, dates, times…), with a preview of what will be applied. Without a project or a date, the task lands in the inbox. Enter creates, Escape closes; the modal stays open on failure so your text is never lost.\n\n###  ✨ Token autocompletion\nWhile typing # or @ in any input field (block input, quick capture, subtask modal, inline title editing), a popup lists matching existing projects and labels — arrow keys to navigate, Enter/Tab to accept. Names with spaces are quoted automatically (#\"My project\"). Unknown names are never created and never shown as chips.\n\n###  Also\n- Command names no longer duplicate the plugin prefix in the palette (Obsidian adds it already)\n- Full i18n: all new strings translated in all 13 languages\n- 147 automated tests passing\n\n\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.4.5...0.5.0"
+  },
+  {
+   "tag": "0.4.5",
+   "name": "0.4.5",
+   "publishedAt": "2026-12-06T15:09:07Z",
+   "prerelease": false,
+   "notes": "Offline-friendly task creation\n\n  - Clear, dedicated offline message when creating a task without a network connection — no more raw browser error strings\n    (offline detection covers all write operations)\n  - i18n follows Obsidian's interface language again (moment.locale) instead of the system language\n  - Credits moved below the settings card (no more stray separators); connection fields are omitted once connected for a cleaner\n    card\n\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.4.4...0.4.5"
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4",
+   "publishedAt": "2026-12-06T14:09:27Z",
+   "prerelease": false,
+   "notes": "Editing polish\n  - Inline title editing: the same quick-add syntax as creation now applies when saving (@label, #project, p1–p4, dates and times\n    are extracted; the rest stays the title)\n  - Priority, project and label are now extracted from edited titles — not just dates\n  - Minor i18n and rendering fixes\n\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.4.3...0.4.4"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-12-06T13:40:14Z",
+   "prerelease": false,
+   "notes": "## Corrections\n\n  - Section support (crédits) à nouveau visible dans les réglages — régression de la migration vers les réglages déclaratifs\n  - Lint local avec le jeu de règles officiel `eslint-plugin-obsidianmd` (`npm run lint`) ; dernier avertissement résiduel : `fetch` pour le streaming SSE, faux positif documenté\n  (`requestUrl` ne supporte pas le streaming)\n  \n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.4.2...0.4.3"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-12-06T13:26:04Z",
+   "prerelease": false,
+   "notes": "## Nouveautés\n\n  - **Réglages déclaratifs** (`getSettingDefinitions`) : les champs Serveur et Jeton API sont désormais recherchables dans la recherche des réglages d'Obsidian (1.13+)\n  - Le champ Jeton API utilise le type `secret` natif\n\n  ## Modifications\n\n  - `minAppVersion` passe de 1.8.7 à **1.13.2** (API déclarative des réglages) — les versions d'Obsidian antérieures à 1.13 ne sont plus prises en charge\n  - Détection de langue via `navigator.language` uniquement (plus d'accès à `localStorage`)\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.4.1...0.4.2"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-12-06T13:13:56Z",
+   "prerelease": false,
+   "notes": "## Corrections\n\n  - Licence AGPL-3.0 au format canonique (meilleure détection par GitHub)\n  - CSS : suppression de tous les `!important` (spécificité par double classe), conformité au lint du catalogue Obsidian\n  - Styles statiques remplacés par des classes CSS ; `document.createElement` remplacé par les helpers Obsidian (`createEl`)\n  - Compatibilité fenêtres popout : `window.setTimeout`/`window.clearTimeout`\n  - Typages plus sûrs (assignments `any` éliminés, assertions inutiles retirées)\n  - Attestations de build (provenance) générées pour les assets de release\n  - API dépréciée remplacée (`setWarning` → `setDestructive`)\n  \n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.4.0...0.4.1"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-12-06T12:49:51Z",
+   "prerelease": false,
+   "notes": "## Nouveautés\n  \n  - **Cache disque** : affichage instantané des blocs au démarrage + lecture hors-ligne (les données sont persistées dans `data.json` et rendues avant même le chargement réseau)\n  - **Options de bloc** : `show: completed` (inclure les tâches terminées), `noinput` (masquer le champ de création, pour dashboards lecture seule), `sort: … desc` (tri inverse sur les 4\n  modes de tri)\n  - **Heure dans le quick-add** : `14:00`, `9h`, `15h30` — appliquée à la date d'échéance, en création comme en édition de titre\n  - **Étiquettes au menu contextuel** : ajout/retrait au clic droit, ✓ marque les étiquettes présentes\n  - **Commandes de palette** : « OpenTodo: refresh » et « OpenTodo: insert a block »\n  - Priorité `p4` acceptée dans le quick-add et l'édition de titre\n  - Section support dans les réglages : dépôt, auteur, signalement de bug, demande de fonctionnalité, Buy Me a Coffee\n\n  ## Corrections\n\n  - Sous-tâches et suppression fonctionnent sur mobile (modals Obsidian — `window.prompt`/`confirm` ne fonctionnent pas dans les webviews mobiles)\n  - Réglage « Default project » supprimé : les défauts extraits du filtre suffisent\n  - Double « vv » dans la version du serveur affichée dans les réglages\n  - Suite de tests déterministe (fake timers)\n\n\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.3.1...0.4.0"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-12-05T22:16:16Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.3.0...0.3.1"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-12-05T21:59:39Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.2.0...0.3.0"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-12-05T21:47:49Z",
+   "prerelease": false,
+   "notes": "**Features**\n- Interface translated into 12 languages (auto)\n- Color coding for priorities and overdue/due-today dates\n- Quick filters and task creation in French: due today, tonight, in 3 days, overdue, no project, and more\n\n**Fixes** (7 bugs, including several features documented in the README that had never worked)\n- Time zone handling (now consistently uses local time)\n- Fixed `search:`, `notes:`, `section:`, and `energy:` filters\n- Fixed `completed = today`, the subtask filter, and “day after tomorrow” in Quick Add\n- Added error handling and a **Retry** button to prevent endless loading\n- Fixed refresh, SSE debouncing, and `saveSettings`\n\n**Quality**\n- 121 unit tests and GitHub Actions CI on every push and pull request\n- Cleaned up version history\n\n**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/compare/0.1.0...0.2.0"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-12-05T04:47:06Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/gestaltfabrik/obsidian-opentodo-shortcodes/commits/0.1.0"
+  }
+ ]
+}

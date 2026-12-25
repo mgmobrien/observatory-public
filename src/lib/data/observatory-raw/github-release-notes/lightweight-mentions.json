@@ -1,0 +1,43 @@
+{
+ "repo": "amato21/Lightweight-Mentions",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:32:40Z",
+ "obsidianUpdated": 1786484294000,
+ "releases": [
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3 — Fixes a nasty mention-loop bug (thanks @jlconlin!)",
+   "publishedAt": "2026-08-11T21:38:14Z",
+   "prerelease": false,
+   "notes": "Big thanks to **@jlconlin** for the extremely well-diagnosed bug report in [#21](https://github.com/Amato21/Lightweight-Mentions/issues/21), fix included — this release ships exactly what was suggested.\n\n## Fixed\n- **Trigger re-firing inside its own link** (#21): selecting a note whose name starts with the trigger character (e.g. a note named `@Amato`) inserted the correct link, but the plugin then mistook the `@` inside its own `[[@Amato]]` for the start of a brand new mention, reopening the suggester and corrupting anything typed afterward. Fixed by recognizing a trigger character already followed by a closed `]]` link.\n- Picking a template in the promotion picker could silently produce an empty note (no frontmatter, no template content) due to a timing issue in the picker's modal lifecycle.\n- Promoting with a template that has no `{{content}}` placeholder no longer discards whatever you'd written under the mention heading — it's now appended at the end of the note instead of lost.\n\n## Added\n- The mention suggester now matches a note's frontmatter aliases (`alias`/`aliases`), not just its filename. Picking an alias inserts `[[Note|Alias]]`.\n\n## Documentation\n- Corrected the Templater note: Templater syntax in a template *does* get processed on promotion, as long as Templater's own \"Trigger Templater on new file creation\" setting is enabled.\n\nSee [CHANGELOG.md](https://github.com/Amato21/Lightweight-Mentions/blob/main/CHANGELOG.md) for full details.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below and copy them into `<vault>/.obsidian/plugins/lightweight-mentions/`, or add as a beta plugin via [BRAT](https://github.com/TfTHacker/obsidian42-brat) using this repo's URL."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2 — Pick a template on promotion",
+   "publishedAt": "2026-07-19T18:03:23Z",
+   "prerelease": false,
+   "notes": "## Changed\n- **Template folder instead of a single template file**: promoting a mention now shows a picker listing every template in a configured folder (or none, via Esc), instead of always applying the same fixed template. Handy if you keep separate templates per type of note (person, place, project...).\n\n## Note\n- This plugin does not run Templater syntax through Templater when applying a template — the template's text is used as-is with `{{title}}`/`{{content}}` substitution. See the README's \"Templater note\" under Commands for details. Real Templater integration is tracked as [issue #14](https://github.com/Amato21/Lightweight-Mentions/issues/14).\n\nSee [CHANGELOG.md](https://github.com/Amato21/Lightweight-Mentions/blob/main/CHANGELOG.md) for full details.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below and copy them into `<vault>/.obsidian/plugins/lightweight-mentions/`, or add as a beta plugin via [BRAT](https://github.com/TfTHacker/obsidian42-brat) using this repo's URL."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1 — Real fix for mention-ranking noise, plus data-access transparency",
+   "publishedAt": "2026-07-18T15:55:22Z",
+   "prerelease": false,
+   "notes": "0.2.0 was tagged before the word-boundary ranking fix landed, so it's shipping separately here.\n\n## Fixed\n- **The actual fix for the \"unrelated results\" bug**: querying \"test\" was still surfacing titles like \"Fatestrange Fake\" because \"test\" is a coincidental mid-word substring of \"Fa**test**range\" — the previous tiering counted that as a real match. Matching now requires the query to start an *actual word* in the title, not just appear as a substring anywhere. Fuzzy matches are also no longer mixed in alongside real matches — they only show up on their own when nothing real matched at all.\n\n## Documentation\n- Added a \"Data access\" section to the README disclosing that the plugin reads every file name in the vault (plus stub file headings) to power the mention suggester — never file content, no network requests — per the Obsidian plugin review's recommendation.\n\nSee [CHANGELOG.md](https://github.com/Amato21/Lightweight-Mentions/blob/main/CHANGELOG.md) for details.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below and copy them into `<vault>/.obsidian/plugins/lightweight-mentions/`, or add as a beta plugin via [BRAT](https://github.com/TfTHacker/obsidian42-brat) using this repo's URL."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0 — Better mention ranking, cleaner code",
+   "publishedAt": "2026-07-18T15:36:15Z",
+   "prerelease": false,
+   "notes": "## Fixed\n- **Mention suggester ranking on large vaults**: on an 800-note vault, querying something like \"Vivien\" could surface a totally unrelated note (\"Vivy - Fluorite Eye's Song\") instead of what you meant, because Obsidian's fuzzy search matches by scattered subsequence and results were never scored or sorted. Matches are now ranked in tiers — exact match, then \"starts with\", then \"contains\" — with fuzzy matching only as a last-resort fallback. When nothing solid matches, \"Create ...\" is now shown first instead of buried at the end.\n- Cleaned up the four issues flagged by the Obsidian plugin review bot: an unawaited promise, an unsafe `any` assignment, an `EditorSuggest.selectSuggestion` override with the wrong return type, and a dependency swap (`builtin-modules` → Node's own `module.builtinModules`).\n\n## Added\n- A regression test suite (`npm test`) covering the ranking fix, proven to actually catch the bug (reverted the fix, confirmed the test failed with the exact reported symptom, then restored it).\n\nSee [CHANGELOG.md](https://github.com/Amato21/Lightweight-Mentions/blob/main/CHANGELOG.md) for details.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below and copy them into `<vault>/.obsidian/plugins/lightweight-mentions/`, or add as a beta plugin via [BRAT](https://github.com/TfTHacker/obsidian42-brat) using this repo's URL."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0 — Lightweight mentions, minus the mention overhead",
+   "publishedAt": "2026-07-18T15:09:33Z",
+   "prerelease": false,
+   "notes": "First release of **Lightweight Mentions**: a plugin for people who mention way more things than they actually want to turn into full notes.\n\n## What it does\n- Type `@` (configurable) followed by a name.\n- Matches an existing note → links straight to it.\n- Nothing matches yet → appends a heading to a shared stub file (`Mentions.md` by default) and links to that instead of forcing you to create a whole new note.\n- Run **Promote mention to full note** whenever a stub deserves better: it extracts the heading into a real note (optionally through a template) and rewrites every existing link across the vault to point at the new note instead of the old heading.\n\n## Install\nDownload `main.js`, `manifest.json`, and `styles.css` below and copy them into `<vault>/.obsidian/plugins/lightweight-mentions/`. Or add it as a beta plugin via [BRAT](https://github.com/TfTHacker/obsidian42-brat) using this repo's URL.\n\nSee [CHANGELOG.md](https://github.com/Amato21/Lightweight-Mentions/blob/main/CHANGELOG.md) for details.\n\n## Known limitations\n- One global stub file — no per-topic/per-folder stub files yet.\n- Heading matching for promotion is by exact text + heading level, so renaming a stub heading by hand before promoting can break the link rewrite.\n- No alias support yet on file mentions."
+  }
+ ]
+}

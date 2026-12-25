@@ -1,0 +1,43 @@
+{
+ "repo": "nick-vogel/obsidian-riverbed",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1795812384000,
+ "releases": [
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-11-27T20:46:24Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* obsidian-riverbed#9 Releases are built, attested and published by a workflow on the tag by @nick-vogel in https://github.com/nick-vogel/obsidian-riverbed/pull/12\n\n\n**Full Changelog**: https://github.com/nick-vogel/obsidian-riverbed/compare/0.2.2...0.2.3"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-11-24T12:37:24Z",
+   "prerelease": false,
+   "notes": "No change to how the plugin works. This release carries the plugin's new description, \"Sync your saved Riverbed captures into your vault as Markdown notes.\", and ships with the MIT LICENSE and a README that says what the plugin needs: a Riverbed account, network access to your Riverbed instance only, and write access inside your vault only."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-08-01T13:52:16Z",
+   "prerelease": false,
+   "notes": "A capture that could never sync is no longer stuck forever.\n\n## The fix\n\nAn outbox entry arriving without a `suggestedFilename` was rejected as `malformed outbox entry` on **every poll, forever**. Nothing you could do fixed it: the article was never the problem, and Riverbed's Outbox showed the entry as ordinary **Pending**, so it looked merely slow rather than permanently stuck.\n\nThe field was always recoverable. `sanitizeFilename` derives a name from the entry id and takes that id for exactly this case, so only a missing body is genuinely fatal. The guard now splits along that line, and such an entry is written as `riverbed-capture-<id>.md` with a line in the log saying why.\n\n## Why entries arrived without one\n\nRiverbed writes `suggestedFilename` only on its save path, the column has no default, and the outbox API serves it straight through. So a save created by any other route — the REST API, the admin panel, a test fixture, a migration — reached the plugin with no filename and could never be delivered.\n\n## Verified\n\nEnd to end against a live Riverbed instance: an entry previously rejected on every pass now delivers and acks. The built bundle was checked directly — the old rejection message is gone, the new one and the fallback log are present.\n\n150 unit tests, typecheck and production build clean."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-07-27T01:17:31Z",
+   "prerelease": false,
+   "notes": "Two follow-up batches from the manual gate walkthrough, plus one correctness fix.\n\n## Fixed: the destination folder could point outside your vault\n\nThe **Destination folder** setting was only trimmed of slashes and never checked for `..`, so typing `../../notes` wrote outside the vault entirely. Obsidian's `normalizePath` does not resolve `..`, but the vault adapter joins the result with the vault path and Node's `path.join` does. The README promised the plugin never writes outside your destination folder, which was false for that input.\n\nNested folders keep working, because that is a supported destination: `research/inbox` still nests, and every level is created for you. What is removed is the ability to leave the vault. Absolute paths and Windows drive prefixes are corrected the same way, and the settings field tells you what it used instead rather than letting you find out on the next sync.\n\n## Added: a ribbon icon\n\nThe Riverbed wave mark now sits in the left ribbon and runs a manual sync, the same as the command palette entry. The palette is only discoverable if you already know to look for it.\n\n## Added: you can see a sync happening\n\n- The status bar shows `Riverbed: syncing...` as soon as a pass starts, then `syncing 2 of 4` as captures land. Previously it kept showing the last pass's outcome for the whole run, so a slow or stuck sync looked exactly like an idle one.\n- An empty pass now says `Riverbed: nothing to sync`, and tells you so in a notice when you triggered the sync yourself. Running **Sync now** against an empty outbox used to be indistinguishable from the command not firing.\n- A pass where captures failed to write now says so, and a partial pass names the failures instead of reporting only the successes.\n\nNotices stay quiet for automatic passes, which would otherwise interrupt you every interval. The status bar always updates, so a failing scheduled sync is still visible there.\n\n## Also\n\n- Folder names are checked for characters your filesystem cannot take, one path segment at a time, so the separators between segments survive.\n- The README documents the corrections the settings field makes, the interval default, and every status-bar state.\n\n## Install\n\nManual: download `main.js` and `manifest.json` into `<vault>/.obsidian/plugins/riverbed/`, then reload plugins. BRAT installs update automatically."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-07-26T00:13:26Z",
+   "prerelease": false,
+   "notes": "Supersedes 0.1.0. Install this one.\n\nSecurity fix\n- `sanitizeFilename` sanitized the server-supplied filename but interpolated the outbox\n  entry id into the fallback name unchanged. A hostile or buggy instance could send an id\n  containing `../` alongside an unusable filename and have the capture written outside the\n  vault. The id is now sanitized with the same rules, capped, and falls back to a fixed\n  name when nothing usable survives.\n- Filenames also strip bidi override characters, which are invisible and can make a name\n  render as something other than what is written to disk.\n\nFixes\n- Windows reserved device names are detected on the segment before the first dot, so\n  `CON.txt.md` and `CON .md` no longer slip through and strand the capture.\n- A malformed outbox entry is reported and left pending instead of being dropped silently,\n  so it appears in the reader's Outbox with a Retry.\n- The sync interval has an upper bound. Past about 35,791 minutes the underlying timer\n  overflows and fires continuously instead of never.\n- A response that is not JSON reports an actionable message rather than failing the pass\n  with a parse error.\n- No sync is attempted after the plugin is unloaded.\n\nDocs\n- README covers turning on community plugins in a fresh vault, all four Test-connection\n  outcomes, the status bar strings, and the interval ceiling.\n\nRequires Obsidian 1.5.0 or later."
+  }
+ ]
+}

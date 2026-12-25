@@ -211,7 +211,7 @@ date: "{{date:YYYY-MM-DD}}"
 		>If you only write daily notes, Obsidian’s own Daily notes is all you need, and you can add
 		Calendar if you want a month to click on. For weekly or monthly notes as well, we lean toward
 		Journals if you are setting up now, while a Periodic Notes setup that works for you can stay as
-		it is.</svelte:fragment
+		it is. You can also <a href="#try">copy a template</a> for a daily note.</svelte:fragment
 	>
 
 	<figure>
@@ -429,7 +429,7 @@ date: "{{date:YYYY-MM-DD}}"
 	</ul>
 	<p>Back up your vault before you connect or rename notes in bulk.</p>
 
-	<h2>How to try each one</h2>
+	<h2 id="try">How to try each one</h2>
 	<div class="three">
 		<div>
 			<h3>Daily notes and Calendar</h3>
@@ -521,9 +521,6 @@ date: "{{date:YYYY-MM-DD}}"
 <style lang="postcss">
 	.scroller {
 		overflow-x: auto;
-		padding: clamp(10px, 2.5vw, 28px);
-		border-radius: 14px;
-		background: hsl(var(--muted));
 	}
 	.grid-table {
 		width: 100%;
@@ -562,9 +559,6 @@ date: "{{date:YYYY-MM-DD}}"
 		color: hsl(var(--foreground) / 0.75);
 	}
 	@media (max-width: 600px) {
-		.scroller {
-			padding: 10px 6px;
-		}
 		.grid-table {
 			border-spacing: 2px;
 			font-size: 12px;

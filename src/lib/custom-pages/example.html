@@ -1,0 +1,196 @@
+<title>TaskNotes and its rivals</title>
+<style>
+	.pair {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0 28px;
+	}
+	.mine td {
+		font-weight: 600;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li + li {
+		margin-top: 14px;
+		padding-top: 14px;
+		border-top: 1px solid var(--border);
+	}
+	li p {
+		margin: 2px 0 0;
+	}
+	.bar {
+		display: block;
+		height: 8px;
+		margin-top: 5px;
+		border-radius: 4px;
+		background: var(--c1);
+	}
+	@media (max-width: 760px) {
+		.pair {
+			grid-template-columns: 1fr;
+		}
+		.wide {
+			display: none;
+		}
+	}
+</style>
+
+<h1 id="headline">Loading the newest numbers…</h1>
+<p id="summary" class="muted"></p>
+<h2>Downloads a week</h2>
+<div class="pane" id="race"></div>
+
+<h2>This week</h2>
+<div class="pane"><table id="table"></table></div>
+
+<div class="pair">
+	<section>
+		<h2>What the others released lately</h2>
+		<div class="pane"><ul id="releases"></ul></div>
+	</section>
+	<section>
+		<h2 id="versions-title">Your newest versions</h2>
+		<div class="pane"><ul id="versions"></ul></div>
+	</section>
+</div>
+
+<h2 id="new-title">New in your category</h2>
+<div class="pane"><ul id="new"></ul></div>
+
+<script type="module">
+	// Change these to see another plugin
+	const MINE = 'tasknotes';
+	const RIVALS = ['obsidian-tasks-plugin', 'operon', 'obsidian-kanban', 'obsidian-reminder-plugin'];
+	const RECENT_DAYS = 45;
+
+	const { plugin, weeks, changes, get, chart, el, number, percent, date, dayBefore } = observatory;
+	const $ = (id) => document.getElementById(id);
+	const ids = [MINE, ...RIVALS];
+	const link = (id, name) => el('a', { href: `/plugins/${id}` }, name);
+	const change = (value) =>
+		el('span', { class: value >= 0.005 ? 'up' : value <= -0.005 ? 'down' : '' }, percent(value));
+
+	const known = (id) =>
+		weeks(id).catch((error) => {
+			$('headline').textContent = `We have no weekly numbers for a plugin with the id "${id}"`;
+			$('summary').textContent = 'It may be too new. Or check the id: it is the last part of the plugin\'s address on Observatory, with the same capital letters.';
+			throw error;
+		});
+	const all = await Promise.all(ids.map(known));
+	const facts = await plugin(MINE);
+	const [me, ...rivals] = all;
+	const today = facts.dataDate;
+
+	const before = me.downloads.at(-2);
+	const compared =
+		before == null ? '' : before === me.week ? ', the same as the week before' : `, ${me.week > before ? 'up' : 'down'} from ${number(before)} the week before`;
+	$('headline').textContent = `${me.name} had ${number(me.week)} downloads this week${compared}`;
+	const others = rivals.filter((other) => other.change != null).sort((a, b) => b.change - a.change);
+	const ahead = others.filter((other) => other.change > me.change);
+	$('summary').textContent =
+		(me.change == null
+			? `${me.name} is too new to compare with the week before.`
+			: !others.length
+			? `That is ${percent(me.change)}. ${rivals.length === 1 ? `${rivals[0].name} is` : "The others are"} too new to compare.`
+			: ahead.length
+			? `${ahead.length < others.length ? `${ahead.length} of ${others.length} rivals` : others.length === 1 ? 'Your rival' : `All ${others.length} rivals`} did better: ${ahead.map((other) => `${other.name} (${percent(other.change)})`).join(', ')}, against ${percent(me.change)} for ${me.name}.`
+			: `No rival did better than ${percent(me.change)}.`) +
+		(me.change != null && others.length && others.length < rivals.length ? ' The rest are too new to compare.' : '') +
+		` Data through ${date(today)}. Downloads include updates.`;
+
+	const { dates } = all.reduce((a, b) => (b.dates.length > a.dates.length ? b : a));
+	if (all.some(({ downloads }) => downloads.filter((count) => count != null).length > 1)) {
+		chart('#race', {
+			dates,
+			series: all.map(({ name, downloads }, i) => ({
+				name,
+				// Every list ends with the same week, and a new plugin's is shorter
+				values: [...Array(dates.length - downloads.length).fill(null), ...downloads],
+				strong: i === 0
+			}))
+		});
+	} else $('race').textContent = 'These plugins are too new for a chart.';
+
+	const [health, notes] = await Promise.all([
+		get('/observatory/plugin-maintenance.json'),
+		Promise.all(ids.map((id) => changes(id).catch(() => null)))
+	]);
+	const head = ['Plugin', 'Downloads', 'Change', 'Share', 'Open issues', 'Stars', 'Last release'];
+	const total = all.reduce((sum, { week }) => sum + week, 0);
+	$('table').append(
+		el('thead', null, el('tr', null, head.map((name, i) => el('th', { class: i > 2 && i < 6 ? 'wide' : null }, name)))),
+		el(
+			'tbody',
+			null,
+			all
+				.map((one, i) => ({ ...one, repo: health[one.id] ?? {}, latest: notes[i]?.versions[0] }))
+				.sort((a, b) => b.week - a.week)
+				.map(({ id, name, week, change: moved, repo, latest }) =>
+					el(
+						'tr',
+						{ class: id === MINE ? 'mine' : null },
+						el('td', null, link(id, name)),
+						el('td', null, number(week)),
+						el('td', null, change(moved)),
+						el('td', { class: 'wide' }, `${Math.round((week / total) * 100)}%`),
+						el('td', { class: 'wide' }, number(repo.openIssues)),
+						el('td', { class: 'wide' }, number(repo.stars)),
+						el('td', null, latest ? date(latest.date) : 'unknown')
+					)
+				)
+		)
+	);
+
+	const since = dayBefore(today, RECENT_DAYS);
+	const released = notes
+		.slice(1)
+		.filter(Boolean)
+		.map((one) => ({ ...one, recent: one.versions.filter((version) => version.date >= since) }))
+		.filter(({ recent }) => recent.length)
+		.sort((a, b) => b.recent[0].date.localeCompare(a.recent[0].date));
+	$('releases').append(
+		...released.map(({ id, name, headline, recent }) => {
+			const note = headline ?? recent.flatMap((version) => version.notes).find((text) => text.length > 30);
+			const count = recent.length === 1 ? '' : `, the newest of ${recent.length} in ${RECENT_DAYS} days`;
+			return el(
+				'li',
+				null,
+				el('a', { href: `/plugins/${id}/changes#${recent[0].version}` }, `${name} ${recent[0].version}`),
+				el('span', { class: 'muted' }, ` on ${date(recent[0].date)}${count}`),
+				note ? el('p', null, note.length > 220 ? `${note.slice(0, 220)}…` : note) : null
+			);
+		})
+	);
+	if (!released.length) $('releases').append(el('li', null, `None of them released anything in ${RECENT_DAYS} days.`));
+
+	$('versions-title').textContent = `How often each ${me.name} version was downloaded`;
+	const versions = facts.versions.highest.slice(0, 6);
+	const most = Math.max(...versions.map(({ downloads }) => downloads));
+	$('versions').append(
+		...versions.map(({ version, firstSeen, downloads }) =>
+			el(
+				'li',
+				null,
+				el('a', { href: `/plugins/${MINE}/changes#${version}` }, version),
+				` ${number(downloads)} `,
+				el('span', { class: 'muted' }, `since ${date(firstSeen)}`),
+				el('span', { class: 'bar', style: `width:${(downloads / most) * 100}%` })
+			)
+		)
+	);
+
+	const { plugins } = await get('/observatory/page-data/new.json');
+	const arrivals = plugins.filter(({ category }) => category?.id === facts.category.id);
+	$('new-title').textContent = `${arrivals.length} new plugins in ${facts.category.name} this week`;
+	$('new').append(
+		...arrivals
+			.slice(0, 6)
+			.map(({ id, name, description, downloads }) =>
+				el('li', null, link(id, name), el('span', { class: 'muted' }, ` ${number(downloads)} downloads`), el('p', null, description))
+			),
+		el('li', null, el('a', { href: `/categories/${facts.category.id}` }, `See everything in ${facts.category.name}`))
+	);
+</script>

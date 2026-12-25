@@ -1,0 +1,92 @@
+{
+ "repo": "iparips/open-or-create-file-obsidian-plugin",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797546764000,
+ "releases": [
+  {
+   "tag": "0.5.7",
+   "name": "0.5.7: Stricter lint and coverage gates",
+   "publishedAt": "2026-12-17T22:32:44Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Code quality\n\n- Ported the obsidian-tyto ESLint rules and turned on the typescript-eslint rules obsidianmd's preset relaxes. Code and tests now meet them.\n- The build fails on fallow and coverage findings. Every function the coverage gate reported as untested now has a test.\n- Removed exports and methods nothing used.\n- Added the code health report to the build.\n\nNo change to the plugin's behaviour.\n\nFull changelog: https://github.com/iparips/open-or-create-file-obsidian-plugin/compare/0.5.6...0.5.7"
+  },
+  {
+   "tag": "0.5.6",
+   "name": "0.5.6: Keep test utilities out of the review scan",
+   "publishedAt": "2026-12-04T05:55:45Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Plugin review compliance\n\n- Moved test utilities from `src/test-support/` to `src/testUtils/`. The review scan skips `testUtils*`, so it no longer reports the test-only DOM polyfill's `document.createElement` as plugin code.\n\nNo change to the plugin's behaviour: `main.js` is built from the same source as 0.5.5.\n\nFull changelog: https://github.com/iparips/open-or-create-file-obsidian-plugin/compare/0.5.5...0.5.6"
+  },
+  {
+   "tag": "0.5.5",
+   "name": "0.5.5: Obsidian review warning fixes",
+   "publishedAt": "2026-12-04T05:45:07Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Plugin review compliance\n\n- Promise rejections use Error objects. Error notices read as before.\n- The settings import builds its file input with `createEl` on the active document, so it also works in popout windows.\n- Removed debug logging from the \"Use previous note as template\" toggle.\n- Async settings handlers no longer pass a promise where Obsidian expects void.\n- The ESLint config uses ES module imports.\n- Removed the unused `builtin-modules` and `esbuild` dependencies.\n- Updated dependencies. `bun audit` reports no vulnerabilities.\n\n### Tooling\n\n- Lint runs `eslint-plugin-obsidianmd`, the rule set the community plugin review uses, and fails the build on any warning.\n- The build type-checks the source.\n- CI runs every step through Bun.\n\nFull changelog: https://github.com/iparips/open-or-create-file-obsidian-plugin/compare/0.5.4...0.5.5"
+  },
+  {
+   "tag": "0.5.4",
+   "name": "0.5.4",
+   "publishedAt": "2026-12-04T01:06:28Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Plugin review compliance\n\n- Replaced React with Preact. React DOM's script hoisting put `createElement(\"script\")` calls in `main.js`, which the plugin review blocks. `main.js` now creates no script elements, and it shrank from about 1.1 MB to about 106 KB.\n\n### Fixes\n\n- Settings: importing an invalid settings file no longer replaces your settings with the defaults. It leaves them unchanged.\n- Settings: Export settings is hidden on mobile, where it never produced a file. Mobile export is planned.\n\n### Tooling\n\n- Settings import opens a plain file input, replacing the use-file-picker dependency.\n- Component tests run on @testing-library/preact.\n\nFull changelog: https://github.com/iparips/open-or-create-file-obsidian-plugin/compare/0.5.2...0.5.4"
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-12-03T02:47:12Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Breaking\n\n- Requires Obsidian 1.5.7 or later. The plugin uses vault APIs introduced in that version; earlier versions were never supported in practice.\n\n### Fixes\n\n- Settings: labels and inputs no longer sit flush against the edges of each setting card.\n\n### Plugin review compliance\n\n- Removed every `!important` from the stylesheet. Error highlighting, the mobile layout and reduced-motion support look and behave as before.\n- Raised `minAppVersion` to match the Obsidian APIs the plugin uses.\n\n### Tooling\n\n- Release assets (`main.js`, `manifest.json`, `styles.css`) now carry a GitHub build provenance attestation. Verify with `gh attestation verify main.js --repo iparips/open-or-create-file-obsidian-plugin`.\n- Reorganised the docs: architecture under `docs/architecture`, code rules under `docs/rules`, and one folder per feature under `docs/spec`.\n\nFull changelog: https://github.com/iparips/open-or-create-file-obsidian-plugin/compare/0.5.1...0.5.2"
+  },
+  {
+   "tag": "0.5.1",
+   "name": "Plugin review compliance and security update",
+   "publishedAt": "2026-12-02T02:14:00Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n  No functional changes. Existing settings, including those saved under the old `commandConfigs` key, load as before.\n\n  ### Plugin review compliance\n\n    - Removed eslint-disable comments for `@typescript-eslint/no-explicit-any` in settings parsing, which the Obsidian plugin review rejects. The legacy settings key is now typed instead.\n\n  ### Security\n\n    - Updated happy-dom to 21.0.4, fixing GHSA-834v-8h66-3h79 (high): unsanitised ESM import alias allows host code execution. happy-dom is a test-only dependency and is not part of the\n  shipped plugin.\n\n  ### Tooling\n\n    - Added `./install`, which builds the plugin and installs it into a local vault set in `.env`. The default mode copies the files so Obsidian Sync can carry them to mobile; `--link`\n  symlinks the repo for desktop development. Switching from a link to a copy keeps the plugin's settings.\n\n  Full changelog: https://github.com/iparips/open-or-create-file-obsidian-plugin/compare/0.4.0...0.5.1"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "Security and dependency updates",
+   "publishedAt": "2026-09-01T00:35:33Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\nNo functional changes. This release updates the toolchain and dependencies.\n\n### Security\n\n  - Updated vitest to 4.1.11, fixing CVE-2026-47429 (critical): arbitrary file\n    read and execution via the Vitest UI server.\n\n### Dependency updates\n\n  - All dependencies bumped to latest, including react 19.2.8, obsidian API\n    typings 1.13.1, typescript 6.x, eslint 10, and vitest 4.\n  - @codemirror/state and @codemirror/view pinned to the exact versions the\n    obsidian package requires as peer dependencies.\n\n### Tooling\n\n  - Migrated eslint configuration to flat config (eslint.config.js).\n  - Switched tsconfig moduleResolution to bundler.\n  - CI: bumped actions/checkout to v5 and build container to Node 24.\n\nFull changelog: https://github.com/iparips/open-or-create-file-obsidian-plugin/compare/0.3.2...0.4.0"
+  },
+  {
+   "tag": "0.3.2",
+   "name": "Fix settings sync discarding valid commands on partial invalid state",
+   "publishedAt": "2026-03-30T05:04:00Z",
+   "prerelease": false,
+   "notes": "# Bug Fixes\n\n  - Fixed a settings sync issue where an external reload (e.g. via Obsidian Sync) would replace all\n  commands with the built-in default if any single command was in an invalid state — for example,\n  while a new command was being configured in the settings tab. Only the invalid command(s) are now\n  removed; valid commands are preserved and remain registered. A notice confirms how many commands\n  were dropped.\n\n# Improvements\n\n  - Settings files written by older versions of the plugin (which used the commandConfigs field) are\n  now handled correctly when loaded alongside the current format. This prevents data loss in\n  mixed-version scenarios, such as Obsidian Sync pushing a file written by an older device.\n\n# Internal\n\n  - Significant refactoring of the settings layer: introduced CreateOrOpenFilePluginSettings and\n  OpenOrCreateCommandConfiguration model classes, consolidated validation into a dedicated\n  common/validation directory, and extracted parseSettings as a single entry point for all settings\n  loading.\n\n# Compatibility\n\n  - Requires Obsidian v0.15.0+\n  - Compatible with all operating systems\n\n# Full Changelog\n\nhttps://github.com/iparips/open-or-create-file-obsidian-plugin/compare/0.3.1...0.3.2"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "Settings Synchronisation via Obsidian Sync",
+   "publishedAt": "2025-12-06T22:40:29Z",
+   "prerelease": false,
+   "notes": "What's New in v0.3.1\n\n  🚀 New Features\n\n  - Real-time Settings Synchronisation: Plugin settings now automatically sync across devices when using Obsidian Sync. Changes made on one device will\n  be reflected immediately on other devices without requiring a restart.\n  - Settings Validation with User Feedback: Invalid settings are now detected and reported with clear error messages via notifications, ensuring users\n  are informed when configuration issues occur.\n\n  📝 Documentation\n\n  - Updated unit test guidelines with best practices for test organization and mocking\n  - Added test structure guidelines for context-based test organization\n\n\n  Full Changelog: https://github.com/iparips/open-or-create-file-obsidian-plugin/compare/0.3.0...0.3.1"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "Feature: Option to use last period's note as a template",
+   "publishedAt": "2025-11-22T02:24:33Z",
+   "prerelease": false,
+   "notes": "## New Features\n\n  Use Previous Note as Template\n  - Added ability to use the previous period's note as a template when creating new notes\n  - Automatically detects time-shift patterns (daily, weekly, monthly, yearly) from your file path patterns\n  - Finds the most recent matching note to use as template content\n  - New toggle in command settings to enable/disable this feature per command\n\n  Documentation\n\n  - Added maintainability rules for LLM-assisted development\n  - Added unit testing guidelines\n  - Documented release process\n  - Added requirements documentation for the template feature\n\n  Technical Changes\n\n  - Bumped version to 0.3.0\n  - Added new previous-note-candidate-finder module with time shift detection\n  - Extended command settings to support usePreviousNoteAsTemplate option\n  - Improved validation and type guards for settings"
+  },
+  {
+   "tag": "0.1.11",
+   "name": "0.1.11",
+   "publishedAt": "2025-10-13T03:38:56Z",
+   "prerelease": false,
+   "notes": "Addresses Obsidian review comments"
+  },
+  {
+   "tag": "0.1.10",
+   "name": "",
+   "publishedAt": "2025-06-17T12:14:38Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

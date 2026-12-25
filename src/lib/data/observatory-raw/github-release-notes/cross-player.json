@@ -1,0 +1,267 @@
+{
+ "repo": "imed-ghomari/cross-player-obsidian",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1794422698000,
+ "releases": [
+  {
+   "tag": "1.3.3",
+   "name": "1.3.3",
+   "publishedAt": "2026-11-11T18:44:58Z",
+   "prerelease": false,
+   "notes": "# Cross Player 1.3.3\n\nTwo small but noticeable fixes: downloads now show the name of the media instead of a raw file path, and tapping the video on mobile pauses **and** resumes playback.\n\n## Download names you can actually read\n\n- While a download runs, the download panel used to show the full path yt-dlp printed — with the file extension cut off — which made two downloads nearly impossible to tell apart.\n- Each download now shows the media file name, for example `How_to_build_a_cabin.mp4`, as soon as yt-dlp reports it, and it updates to the final name after merging video and audio.\n- This makes it obvious which item to pause, retry or cancel when several downloads are running at once.\n\n## Tap the video to play and pause on mobile\n\n- With **Pause on mobile tap** enabled, tapping anywhere on the picture now works both ways: tap to pause, tap again to resume. Previously only pausing worked, and the second tap just hid the controls.\n- The play/pause button updates to match, and after resuming the controls stay up for a moment so you can see the state before they fade.\n- Taps on the overlay buttons and the progress bar are unchanged — they still handle their own action and never toggle playback by accident.\n- With the setting turned off, tapping the picture keeps its original behaviour: it only shows or hides the controls.\n\n## Notes\n\n- Nothing changes about configuration: yt-dlp and ffmpeg are still required for YouTube downloads."
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2",
+   "publishedAt": "2026-11-11T18:19:31Z",
+   "prerelease": false,
+   "notes": "# Cross Player 1.3.2\n\nDownloads are calmer to watch now. The queue only gains a file once it has finished downloading, notifications arrive one per file, the total progress bar holds its line, and the download panel looks like it was always part of Obsidian.\n\n## Only finished files reach the queue\n\n- Downloading one link used to add several entries: yt-dlp writes each stream to a temporary fragment first, and those fragments were treated as real media. They now stay out of your vault, so a download adds exactly one item when it is done.\n- The queue no longer changes while a video is still being fetched.\n\n## One notification per file\n\n- You get a single **Added to queue** notice when a file has finished downloading, instead of a stream of notices per file.\n- Scanning the watched folder is quiet now, so starting Obsidian or refreshing the folder no longer produces a notice for every file.\n\n## A steady total progress bar\n\n- Each download's progress only moves forward. Mixed formats (video plus audio), audio conversion, and the final processing step can no longer push a bar backwards.\n- The total keeps its position when another download joins the batch or a finished one leaves the list, so it reads as steady progress rather than up-and-down movement.\n\n## Smoother queue while downloading\n\n- The download panel no longer redraws itself on every yt-dlp status line, so scrolling stays smooth while files are arriving.\n- The queue keeps its scroll position and no longer shifts sideways when its scrollbar appears.\n\n## A download panel that belongs in Obsidian\n\n- The section now uses Obsidian's own colours, spacing, icons and type scale instead of custom values, so it matches the rest of the app in light and dark themes.\n- Each file shows its name, percentage, and speed · ETA above a slim accent progress bar.\n- Pause, Resume, Retry and Cancel are now small icon buttons that appear on hover — and stay visible on touch screens.\n- The header keeps its download icon, file count and chevron, and clicking it still collapses the panel.\n\n## Notes\n\n- How downloads are configured has not changed: yt-dlp and ffmpeg are still required for YouTube downloads."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2026-11-06T16:33:00Z",
+   "prerelease": false,
+   "notes": "# Cross Player 1.3.1\n\nThis release makes cross-device syncing more reliable, keeps deleted media deleted, and fixes YouTube downloads with current versions of yt-dlp.\n\n## Deleted media stays deleted\n\n- Deleting a file from the queue — including **Delete Current File** and **Clean Consumed Media** — now tells every device that the file was intentionally removed.\n- If Resilio Sync (or another sync tool) restores an older copy a moment later, Cross Player removes it again instead of putting it back in the queue.\n- The same protection applies on the other devices, so an old copy left on an offline device can no longer keep bringing the file back.\n- A genuinely new file at the same path is still recognized after the short sync-protection window, so re-downloading or re-importing a title works normally.\n\n## More reliable cross-device state\n\n- Each device now keeps its own queue and playback state file inside the plugin's `state` folder. Sync tools no longer have to merge two devices writing the same file.\n- Queue order, playback progress, completed items, and deletions keep flowing between desktop and mobile as before.\n- The first time a device runs this version, its existing queue and progress are migrated automatically.\n\n## YouTube downloading fixed\n\n- Removed the forced `android_vr` YouTube player client. That client now requires a GVS PO Token, which made yt-dlp skip its formats and fail every download with **HTTP Error 403: Forbidden**.\n- Cross Player now lets yt-dlp use its normal player-client rotation.\n- Verified with **yt-dlp 2026.10.26** and **ffmpeg 9.0.2**: an audio download produces a real `.mp3`, and a video download produces one merged `.mp4` with no leftover format files.\n\n## Download requirements\n\n- **yt-dlp and ffmpeg are both mandatory** for YouTube downloads.\n- ffmpeg is needed for every MP3 conversion and for merging video and audio into a single MP4.\n- Both programs must be on your `PATH`, or you can set their full paths in **Settings > Cross Player**.\n- On macOS, Cross Player automatically adds `/usr/local/bin` and `/opt/homebrew/bin` to the `PATH` it uses."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-10-21T17:02:51Z",
+   "prerelease": false,
+   "notes": "# Cross Player 1.3.0\n\nCross Player can now stop playback on its own, so you can fall asleep without waking up to the next episode.\n\n## Sleep timer\n\n### Set a timer\n1. Open the **Cross Player** queue.\n2. Click the **moon icon** in the queue header.\n3. Pick a preset — 5, 15, 30, 45, 60 or 90 minutes — or choose **Custom…** and enter any number of minutes.\n\nWhile the timer runs, the moon becomes a live countdown in the queue header, for example **🌙 24m**. In the last minute it switches to seconds and turns orange. Click the countdown at any time to change the duration or turn it off.\n\n### Stop after the current file\nChoose **End of current file** to finish exactly what you are watching or listening to and then stop. This also skips **Auto-play Next**, so a new episode will not start while you are asleep.\n\n### Good to know\n- The timer keeps running even if you close the queue view; playback still pauses at the deadline.\n- If you pause and come back, the countdown continues from where it is. It is a wall-clock timer.\n- Timers are per device and last until you restart Obsidian. They are not synced between devices.\n- Pick a new duration at any time to replace the old one.\n\n## New commands\n- **Set Sleep Timer** — opens the queue and shows the sleep timer menu.\n- **Cancel Sleep Timer** — appears only while a timer is active.\n\n## New setting\n- **Sleep Timer Presets** — choose which durations appear in the sleep timer menu. Leave it empty to only offer **Custom…** and **End of current file**."
+  },
+  {
+   "tag": "1.2.24",
+   "name": "1.2.24",
+   "publishedAt": "2026-10-19T07:38:19Z",
+   "prerelease": false,
+   "notes": "# Cross Player 1.2.24\n\nThis patch release makes the left/right arrow keys follow the Seek Forward/Backward settings, and removes the now redundant Seek Forward/Backward commands.\n\nHighlights:\n- Left/right arrow keys now jump by the configured Seek Forward and Seek Backward seconds. The duration-based jumping introduced in 1.2.23 has been reverted.\n- The Seek Forward and Seek Backward commands have been removed from the command palette, since the arrow keys replace them.\n- The on-screen seek buttons and the arrow keys share the same intervals, so seeking behaves consistently everywhere.\n- You can change the jump size any time in Settings > Cross Player > Seek Forward/Backward Seconds.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.23...1.2.24"
+  },
+  {
+   "tag": "1.2.23",
+   "name": "1.2.23",
+   "publishedAt": "2026-10-19T07:31:57Z",
+   "prerelease": false,
+   "notes": "# Cross Player 1.2.23\n\nThis patch release fixes left/right arrow key seeking in the player and makes the jump size adapt to the length of the media.\n\nHighlights:\n- Left/right arrow keys now seek reliably, including right after opening a file, when the player controls hold focus.\n- The arrow keys now jump by about 5% of the media length (minimum 5 seconds, maximum 30 seconds) instead of the fixed Seek Forward/Backward interval. Short clips move in small steps; long videos move in bigger ones.\n- The Seek Forward/Backward setting is unchanged and still applies to the Seek Forward/Backward commands and the on-screen seek buttons.\n- Pressing the arrow keys before a file has finished loading no longer causes an error.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.22...1.2.23"
+  },
+  {
+   "tag": "1.2.22",
+   "name": "1.2.22",
+   "publishedAt": "2026-10-16T21:48:56Z",
+   "prerelease": false,
+   "notes": "# Cross Player 1.2.22\n\nThis patch release fixes playback progress being reset after adding new files externally (e.g. Android downloads) and restarting Obsidian.\n\nHighlights:\n- Playback merge before save is now strictly last-writer-wins by `playbackUpdatedAt`: a stale `data.json` copy can no longer clobber newer local progress for already-saved, non-playing files.\n- Genuinely newer progress from another device still syncs, and the actively playing file is still never yanked mid-playback.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.21...1.2.22"
+  },
+  {
+   "tag": "1.2.21",
+   "name": "1.2.21",
+   "publishedAt": "2026-10-09T14:44:28Z",
+   "prerelease": false,
+   "notes": "# Cross Player 1.2.21\n\nThis patch release fixes playback progress being lost when a second device adds a file before receiving the latest sync.\n\nHighlights:\n- Reloads no longer discard newer in-memory playback when `data.json` reverts to a stale copy (e.g. Resilio Sync offline-wins). Newer `playbackUpdatedAt` is restored and re-saved.\n- Folder scans reload from disk first, so a download/new file no longer forks over another device's fresh progress.\n- Delayed the first startup scan to give Resilio Sync time to deliver an updated `data.json` before bumping `queueUpdatedAt`."
+  },
+  {
+   "tag": "1.2.20",
+   "name": "1.2.20",
+   "publishedAt": "2026-10-02T19:21:31Z",
+   "prerelease": false,
+   "notes": "This release adds speed presets for quick switching between frequently used playback speeds.\n\nHighlights:\n- New Speed Presets setting: write multiple speeds separated by commas (e.g. 1, 1.5, 2, 2.5).\n- The media queue speed row now has a presets dropdown that jumps straight to a saved speed.\n- Invalid entries are ignored and the dropdown can be hidden by leaving the setting empty.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.19...1.2.20"
+  },
+  {
+   "tag": "1.2.19",
+   "name": "1.2.19",
+   "publishedAt": "2026-10-02T19:12:49Z",
+   "prerelease": false,
+   "notes": "This patch release fixes new and downloaded files not appearing in the queue.\n\nHighlights:\n- Fixed media duration probing so a probe failure can no longer block files from being added to the queue.\n- New files fall back to unknown duration and fill in their length once playable.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.18...1.2.19"
+  },
+  {
+   "tag": "1.2.18",
+   "name": "1.2.18",
+   "publishedAt": "2026-10-01T16:56:36Z",
+   "prerelease": false,
+   "notes": "This patch release addresses the Obsidian community review warnings with no change to playback, queue, sync, or downloads.\n\nHighlights:\n- Settings now appear in Obsidian's settings search on 1.13 and later.\n- Cleaned up internal typing and logging flagged by the plugin review.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.17...1.2.18"
+  },
+  {
+   "tag": "1.2.17",
+   "name": "1.2.17",
+   "publishedAt": "2026-10-01T16:01:39Z",
+   "prerelease": false,
+   "notes": "This patch release makes cross-device sync seamless for queue position and file deletion.\n\nHighlights:\n- Deleted media is now always permanently removed from disk, bypassing Obsidian trash and system trash settings so cleaned files cannot come back.\n- Fixed cleaned or deleted files reappearing when another device syncs late.\n- Fixed queue reorders and deletes being wiped by background sync reloads.\n- Fixed playback progress handling so small updates retry promptly instead of waiting a full cycle, reducing lost progress on abrupt Android close.\n- Fixed playback position jumping mid-play when another device saves a newer timestamp for the same file.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.16...1.2.17"
+  },
+  {
+   "tag": "1.2.16",
+   "name": "1.2.16",
+   "publishedAt": "2026-06-22T11:59:22Z",
+   "prerelease": false,
+   "notes": "This patch release fixes cross-device queue sync and hardens progress saving.\n\nHighlights:\n- Fixed media queue order not syncing to other devices — reorders, sorts, adds and removals now sync correctly.\n- Fixed playback progress handling so position updates always go through the save queue, reducing lost progress when Obsidian closes abruptly on Android.\n- Tightened save typing with no behavior change.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.15...1.2.16"
+  },
+  {
+   "tag": "1.2.15",
+   "name": "1.2.15",
+   "publishedAt": "2026-06-11T17:22:39Z",
+   "prerelease": false,
+   "notes": "This patch release keeps the Android-to-desktop playback sync fix from 1.2.14 and resolves Obsidian community review warnings.\n\nHighlights:\n- Deleted files now respect your Obsidian trash preference instead of being permanently deleted.\n- Fixed settings sliders to use supported tooltip calls.\n- Uses Obsidian's Platform API for Android checks.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.14...1.2.15"
+  },
+  {
+   "tag": "1.2.14",
+   "name": "1.2.14",
+   "publishedAt": "2026-06-10T09:11:22Z",
+   "prerelease": false,
+   "notes": "This patch release republishes the Android-to-desktop playback sync fix with corrected plugin release metadata.\n\nHighlights:\n- Preserves newer Android playback positions when desktop opens and scans the watched folder.\n- Avoids rewriting synced playback data when a desktop scan finds no queue changes.\n- Updates the release script so `manifest.json` is bumped alongside `package.json` in future releases.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.12...1.2.14"
+  },
+  {
+   "tag": "1.2.12",
+   "name": "1.2.12",
+   "publishedAt": "2026-05-26T18:27:16Z",
+   "prerelease": false,
+   "notes": "This patch release smooths out queue updates during Android playback and includes the latest queue state persistence fix.\n\nHighlights:\n- Fixed an Android playback hitch that could happen when a newly created media file was added to the queue while another file was already playing.\n- Deferred expensive duration probing for newly detected Android media until playback is idle, while still adding the item to the queue immediately.\n- Includes the latest save-order fix so queue updates do not overwrite newer playback positions.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.11...1.2.12"
+  },
+  {
+   "tag": "1.2.11",
+   "name": "1.2.11",
+   "publishedAt": "2026-05-12T22:10:27Z",
+   "prerelease": false,
+   "notes": "Store-listing fix only — nothing changed inside the plugin.\n\nCorrects the plugin version metadata missed in 1.2.10.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.10...1.2.11"
+  },
+  {
+   "tag": "1.2.10",
+   "name": "1.2.10",
+   "publishedAt": "2026-05-12T22:07:28Z",
+   "prerelease": false,
+   "notes": "This patch release fixes media deletion and queue scroll handling.\n\nHighlights:\n- Deleted queue files and Clean Consumed Media now permanently remove files from disk instead of sending them to Obsidian trash.\n- Fixed queue scroll position being reset when the list refreshes.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.9...1.2.10"
+  },
+  {
+   "tag": "1.2.9",
+   "name": "1.2.9",
+   "publishedAt": "2026-05-12T18:07:35Z",
+   "prerelease": false,
+   "notes": "Store review cleanup only — nothing changed in how the queue looks or plays.\n\n- Queue scans and folder lookup now traverse folders directly instead of using vault-wide file APIs (same behavior).\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.8...1.2.9"
+  },
+  {
+   "tag": "1.2.8",
+   "name": "1.2.8",
+   "publishedAt": "2026-05-12T18:03:38Z",
+   "prerelease": false,
+   "notes": "This patch release sharpens the plugin messaging around its main goal: smooth playback across desktop and mobile devices.\n\nHighlights:\n- Updated the plugin description and README to emphasize cross-device playback as the main focus.\n- Includes the latest submission-cleanup source and CSS lint fixes in the release bundle.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.7...1.2.8"
+  },
+  {
+   "tag": "1.2.7",
+   "name": "1.2.7",
+   "publishedAt": "2026-05-12T17:44:06Z",
+   "prerelease": false,
+   "notes": "This patch release fixes the Obsidian community review issues and aligns the published release assets with the repository.\n\nHighlights:\n- Added a repository license and cleaned up plugin metadata for community submission.\n- Replaced the Obsidian v1.8.7-only local storage calls with browser-compatible storage so the plugin remains valid for `minAppVersion` 1.7.2.\n- Removed hostname-based device naming and other review-triggering runtime patterns.\n- Updated the release workflow to generate GitHub artifact attestations for future releases.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.6...1.2.7"
+  },
+  {
+   "tag": "1.2.6",
+   "name": "1.2.6",
+   "publishedAt": "2026-05-12T16:14:34Z",
+   "prerelease": false,
+   "notes": "- Preserved the queue scroll position when jumping to the next media item.\n- Preserved the queue scroll position when using queue secondary actions like `Set as Unread`.\n- Fixed cleaning consumed media so deleting the currently loaded file no longer shows a false playback error or leaves the stale blank player screen behind.\n- Styled file extensions in the media queue with a more muted Obsidian text color to better distinguish them from the media title.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.5...1.2.6"
+  },
+  {
+   "tag": "1.2.5",
+   "name": "1.2.5",
+   "publishedAt": "2026-05-10T13:04:20Z",
+   "prerelease": false,
+   "notes": "This patch release improves cross-device syncing for playback progress and fixes a pane-close regression that could reset the saved position back to the beginning.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.4...1.2.5"
+  },
+  {
+   "tag": "1.2.4",
+   "name": "1.2.4",
+   "publishedAt": "2026-05-04T13:00:11Z",
+   "prerelease": false,
+   "notes": "This patch release fixes playback progress persistence and queue progress updates for audio files with unstable browser-reported durations, especially mp3.\n\nHighlights:\n- Fixed saved playback position updates so they persist during playback instead of only when switching files.\n- Fixed queue progress bar updates for mp3 playback.\n- Preserved the current playback position when closing the player pane.\n- Hardened progress and completion tracking for other media formats that can report duration changes after loading.\n\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.3...1.2.4"
+  },
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2026-05-03T17:39:02Z",
+   "prerelease": false,
+   "notes": "- Removed extra view padding that was leaving wasted space around the player, especially in desktop layouts.\n- Repositioned the mobile progress controls so they stay above Obsidian's bottom navigation without sitting unnecessarily high on screen.\n- Ensured the progress bar is not tappable when hidden on mobile and tablet.\n\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.2...1.2.3"
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-05-03T16:40:40Z",
+   "prerelease": false,
+   "notes": "This patch release fixes media deletion so cleanup actually frees disk space instead of routing files into Obsidian's local `.trash` folder. \n\n> [!WARNING]\n> If you used earlier versions of the plugin, make sure to clean up the Obsidian trash folder using [the trash explorer plugin](https://github.com/proog/obsidian-trash-explorer).\n\nHighlights:\n- Fixed manual queue deletion to permanently remove media files from disk instead of sending them to Obsidian local trash.\n- Fixed `Clean Consumed Media` to permanently delete completed files from disk so watched devices do not keep filling up.\n- Updated the cleanup confirmation copy and deletion notice to reflect the new permanent-delete behavior.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.1...1.2.2"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-05-03T10:49:04Z",
+   "prerelease": false,
+   "notes": "- Added support for more browser-playable audiobook and audio formats, including `m4b`, `weba`, `aif`, `aiff`, and `caf`.\n- Fixed the mobile progress strip so taps in that area cannot seek or trigger control actions while the overlay is hidden.\n- Replaced the hard black bottom padding area with theme-aware spacing so the player blends correctly in light and dark themes.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.2.0...1.2.1"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-04-30T15:24:51Z",
+   "prerelease": false,
+   "notes": "- Removed the hidden inset around the player so the media view fills the pane more cleanly, especially in light mode.\n- Improved mobile fullscreen sizing so the player no longer keeps the bottom toolbar gap in fullscreen landscape.\n- Fixed the mobile overlay so hidden controls wake up on first tap instead of triggering actions underneath."
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2026-04-21T19:58:46Z",
+   "prerelease": false,
+   "notes": "- Added sync health checks with toast warnings when required plugin files or synced data look incomplete on a device.\n- Restored the watched folder more safely after partial sync issues and cleaned queue items outside the selected folder.\n- Fixed queue playback speed changes so the queue scroll position stays stable."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-04-16T20:59:31Z",
+   "prerelease": false,
+   "notes": "This patch release fixes the player overlay interaction regression introduced by the idle placeholder work."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-04-16T12:05:58Z",
+   "prerelease": false,
+   "notes": "Replaced the browser's default empty video placeholder with a cleaner in-app idle state.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.1.1...1.1.2"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-04-16T11:44:33Z",
+   "prerelease": false,
+   "notes": "Fixed the overlay progress bar fill so it stays visible in dark mode.\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.1...1.1.1"
+  },
+  {
+   "tag": "1.1",
+   "name": "1.1",
+   "publishedAt": "2026-04-16T11:38:05Z",
+   "prerelease": false,
+   "notes": "This release focuses on everyday playback quality, especially on mobile.\n\nHighlights:\n- Added a safer `Clean Consumed Media` action in the queue with a confirmation dialog.\n- Added optional wrapped queue text for long media names.\n- Improved the mobile overlay with a coherent seek bar, visible playback times, and fullscreen access directly from the progress strip.\n- Improved mobile fullscreen and tap-to-show overlay behavior.\n- Added audio boost and sound normalization options for quiet media.\n- Added persistent consumption statistics stored in compact daily buckets.\n- Tuned the progress strip to follow the active Obsidian theme better in light and dark mode.\n- Add Opus audio support\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.0.3...1.1"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-01-30T08:57:52Z",
+   "prerelease": false,
+   "notes": "YouTube extractor compatibility improvements.\n\n**Highlights:**\n- Added YouTube extractor argument for Android VR player client compatibility\n- Improves YouTube video extraction reliability\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.0.2...1.0.3"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-01-28T14:57:45Z",
+   "prerelease": false,
+   "notes": "macOS fixes, JS Runtime support, and YouTube download improvements.\n\n**Highlights:**\n- Added JS Runtime Path setting (support for node, deno, or bun for YouTube signature extraction)\n- Fixed macOS PATH issues for yt-dlp and ffmpeg discovery\n- Improved root folder watching (empty path = watch entire vault)\n- Enhanced YouTube download with restricted filenames and format sorting\n- Improved download progress detection with better filename extraction\n- Added conversion/post-processing detection with destination path parsing\n- Auto-scan watched folder after downloads complete with 2-second delay\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.0.1...1.0.2"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-01-25T10:38:39Z",
+   "prerelease": false,
+   "notes": "Improved playback handling and UI rendering.\n\n**Highlights:**\n- Improved playback handling with new `stop()` method to properly reset video state\n- Enhanced media position tracking with force parameter\n- Fixed UI rendering with progress bar improvements (changed from background gradient to separate progress element)\n- Added scroll position persistence for the queue list\n- Improved download title detection with multiple parsing strategies\n- Context rewind feature: automatically resume 2 seconds before last position\n- Better handling of duration mismatches during source transitions\n\n**Full Changelog**: https://github.com/imed-ghomari/cross-player-obsidian/compare/1.0.0...1.0.1"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-01-24T10:29:12Z",
+   "prerelease": false,
+   "notes": "First release of Cross Player for Obsidian.\n\n- Turn a watched folder into a managed playback queue for video and audio.\n- Player view with smart resume, variable speed, seek controls, and subtitle support.\n- Mobile touch overlay with large controls and tap to pause/show.\n- Queue view with sorting, drag-and-drop reorder, progress indicators, and storage estimates.\n- YouTube downloader for video/audio via yt-dlp with batch links and quality choice.\n- Clean Consumed Media to free space, plus storage-limit warnings."
+  }
+ ]
+}

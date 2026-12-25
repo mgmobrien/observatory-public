@@ -1,0 +1,78 @@
+{
+ "repo": "poltavtcev/dream-analyzer",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1787138747000,
+ "releases": [
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-08-19T11:25:47Z",
+   "prerelease": false,
+   "notes": "This release completely redesigns how connections between dreams are detected.\n\nInstead of reducing different kinds of similarity to a single score, dream connections are now identified through three independent signals. Each connection also explains why the dreams were linked.\n\n### ✨ New\n\n- **Narrative Similarity**\n  Detects dreams with strongly similar plots, events, or atmosphere using vector similarity.\n  - Default threshold: `0.80`\n\n- **Dream Signs**\n  Detects recurring Characters, Places, Objects, Symbols, and Concepts.\n  - Common entities are filtered by global frequency.\n  - Default maximum frequency: `4`\n\n- **Emotional Resonance**\n  Detects dreams sharing meaningful emotional states.\n  - Common emotions are filtered to avoid linking large numbers of unrelated dreams.\n  - Default maximum frequency: `3`\n\n- **Explainable connections**\n  Every connection now shows the reason it was found, for example:\n  - `Shared Dream Signs: Airport, Airplane`\n  - `Emotional Resonance: Irritation`\n  - `Narrative Similarity: 81%`\n\n### 🐛 Fixed\n\n- Fixed emotions being omitted from dream connection analysis.\n- Fixed the old entity similarity calculation that diluted important Dream Signs in detailed dreams.\n- Fixed double-counting of the current dream during frequency calculation.\n- Prevented `keywords` from being treated as Dream Signs.\n\n### 🔧 Changed\n\n- Removed the old `combinedScore` calculation.\n- Removed the old `entitySim` ratio from dream connection analysis.\n- Replaced the single `similarityThreshold` connection setting with three independent settings:\n  - `narrativeThreshold`\n  - `dreamSignMaxFrequency`\n  - `emotionMaxFrequency`\n- The old `similarityThreshold` remains only for backward compatibility and entity-context generation.\n\n### 🔍 Verification\n\n- Audited all 19 dreams and all 171 possible dream pairs.\n- Verified 47 unique connections / 94 directional links.\n- Re-tested Dream Sign, emotional, and narrative connections.\n- `npm run build` passes successfully."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2026-07-30T09:19:59Z",
+   "prerelease": false,
+   "notes": "# Release 1.0.9\n\nRelease 1.0.9 adds full support for OpenAI GPT-5 Mini (`gpt-5-mini`), improved dream text extraction, redesigned settings layout, cleaner Markdown links, and better compatibility with Obsidian standards.\n\n---\n\n## What's New & Fixed\n\n### GPT-5 Mini and Reasoning Models Support\n\n- Fixed OpenAI HTTP 400 errors by automatically removing custom `temperature` values for `gpt-5-mini` and reasoning models that do not support custom temperature settings.\n- Added native `openAiRequest` network handling using `window.fetch` to reliably capture complete API responses and error messages.\n\n### Smart Dream Text Extraction\n\n- Added `extractDreamTextOnly` for extracting only the actual dream narrative.\n- Automatically removes YAML frontmatter, previous `# AI аналіз` sections, blockquote markers (`>`), and template placeholders.\n- Ensures clean text is sent to OpenAI even when dreams are stored inside templates or analyzed multiple times.\n\n### Redesigned Settings UI\n\n- Updated complex settings fields such as OpenAI API Key and Templater Template Path with a clearer vertical layout.\n- Added SecretStorage support for selecting saved API keys directly from Obsidian.\n\n### Link Formatting and Dream Connections\n\n- Fixed broken date links by removing `[YYYY-MM-DD]` formatting that created invalid Obsidian links.\n- Added automatic deduplication of shared entity links in dream connection summaries.\n- Fixed connection calculation issues caused by incorrect argument order and missing `normalizePath` import.\n\n### Obsidian Compatibility Improvements\n\n- Replaced static style assignments with Obsidian's official `.setCssStyles({...})` API.\n- Replaced destructive button methods with the native `.mod-warning` CSS class.\n- Fixed regex escape warnings and improved TypeScript type safety."
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-07-29T19:42:56Z",
+   "prerelease": false,
+   "notes": "Release 1.0.8 — Clean Template Restoration, Year/Month Folders, ID Standardization & Vector Auto-Indexing \n                                                                                                              \n - Restored clean original dream note frontmatter and template structure, removing redundant metadata      \n  fields and evaluation blocks.                                                                               \n - Re-established Year / Month subfolder hierarchy for dream notes (e.g., Dreams/2026/07 - липень/29.07.   \n  2026 середа.md).                                                                                            \n - Standardized entity embedding IDs back to the legacy format (emb_timestamp_entityname) and set status to\n  done.                                                                                                       \n - Added auto-migration logic to repair temporary entity_ IDs in note frontmatter and vector databases.    \n - Implemented syncUnindexedDreams to automatically index any un-embedded dream notes into                 \n  dream_embeddings.json as the single source of truth.                                                        \n - Automatic purging of non-existent/deleted dream files from dream_embeddings.json to eliminate phantom   \n  links.                                                                                                      \n - Set minAppVersion to 0.15.0 in manifest.json for universal Obsidian client compatibility."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-07-29T17:20:26Z",
+   "prerelease": false,
+   "notes": "- Removed all experimental and version-restricted APIs, replacing setHeading with backward-compatible CSS \n  class styling setting-item-heading.                                                                         \n - Refactored Obsidian secretStorage property access using dynamic safe indexing.                          \n - Replaced getUnlinkableLeaf with standard typed getLeaf(true) calls.                                     \n - Enforced strict Record<string, unknown> type narrowing for metadataCache frontmatter properties in      \n  analyzer and embeddings.                                                                                    \n - Removed unused imports and variable declarations across dreamCreator and analyzer modules.              \n - Fixed variable scope shadowing in setting tab file completion handlers."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-07-29T16:45:41Z",
+   "prerelease": false,
+   "notes": "- Complete TypeScript refactoring: eliminated all explicit any types, unsafe calls, unsafe assignments,   \n  and unsafe returns across all project modules.                                                              \n - Created strict DreamFrontmatter, OpenAiEmbeddingResponse, and OpenAiChatResponse interfaces for type    \n  safety.                                                                                                     \n - Replaced experimental Setting.addComponent with backward-compatible setting.controlEl DOM access.       \n - Implemented getSettingDefinitions() for Obsidian 1.13+ settings search compatibility.                   \n - Resolved unawaited promises using explicit void operators in event handlers.                            \n - Removed unnecessary console logs and require() imports."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-07-29T16:28:34Z",
+   "prerelease": false,
+   "notes": "- Fixed obsidianmd/no-unsupported-api linter errors by bypassing experimental addComponent with backward- \n  compatible controlEl DOM access.                                                                            \n - Updated minAppVersion to 1.8.10 for full API alignment.                                                 \n - Removed unused imports and catch binding variables across all modules.                                  \n - Included package-lock.json for reproducible build verification."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-07-29T15:46:47Z",
+   "prerelease": false,
+   "notes": "### Obsidian API Compatibility Improvements\n\n- Updated minimum supported Obsidian version:\n  - Set `minAppVersion` to `1.7.7` to align with native `SecretStorage` and `FileManager.trashFile()` APIs.\n\n- Improved internationalization support:\n  - Replaced `localStorage.getItem(\"language\")` with the native `getLanguage()` API.\n\n- Improved file deletion handling:\n  - Replaced `Vault.delete()` with `FileManager.trashFile()` to respect user trash preferences.\n\n- Improved popout window compatibility:\n  - Replaced popout window timers with `window.setInterval()` and `window.clearInterval()`.\n\n### Build and Code Quality Improvements\n\n- Added `package-lock.json` for reproducible dependency installation and build verification.\n\n- Removed deprecated UI button methods and unnecessary console logs."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-07-29T15:37:40Z",
+   "prerelease": false,
+   "notes": "### Obsidian API Compatibility Improvements\n\n- Updated plugin metadata:\n  - Removed the redundant word \"Obsidian\" from the manifest description.\n\n- Improved compatibility with current Obsidian APIs:\n  - Replaced deprecated `setWarning()` button method with `setDestructive(true)`.\n  - Replaced `localStorage.getItem(\"language\")` with the native `getLanguage()` API.\n  - Replaced direct `Vault.delete()` usage with `FileManager.trashFile()` to respect user trash preferences.\n  - Replaced global `setInterval()` and `clearInterval()` calls with `window.setInterval()` and `window.clearInterval()` for improved popout window compatibility.\n\n### Build and Development Improvements\n\n- Added `package-lock.json` for reproducible dependency installation and byte-for-byte build verification.\n\n- Improved TypeScript code quality:\n  - Fixed type definitions.\n  - Removed unused variables and warnings across modules.\n\n## Summary\n\nThis release improves Dream Analyzer compatibility with Obsidian standards, strengthens API usage, and improves build reproducibility and maintainability."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "Release 1.0.1 — Security and Entity Management Improvements",
+   "publishedAt": "2026-07-29T10:13:15Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Security and SecretStorage\n\n- Added support for the native Obsidian `SecretStorage` API.\n- Integrated `SecretComponent` for secure API key management.\n- OpenAI API keys are now stored securely and are no longer saved as plain text in `data.json`.\n\n### Entity Deduplication and Smart Management\n\n- Added cross-category entity deduplication.\n  - Prevents duplicate entity notes with the same name across different categories.\n  - Example: `Objects/Ladder` and `Symbols/Ladder` are now recognized as the same entity.\n  - Existing entities are updated instead of creating duplicate notes.\n\n- Added stop entity filtering for trivial self-referential entities:\n  - Narrator, Dreamer, I, Me, My body\n  - Оповідач, Я, Сновидець, Моє тіло, Себе\n\n- Improved entity extraction quality:\n  - Transformational events and personal experiences are now represented as abstract concepts instead of redundant self-references.\n\n### Multi-Language Improvements\n\n- Added automatic language preservation during AI analysis.\n- Dream summaries, entity names, descriptions, and keywords are now generated in the same language as the original dream entry.\n\n- Improved dashboard localization:\n  - Existing dashboard files are updated when changing Obsidian interface language.\n  - Prevents creation of duplicate dashboard files.\n\n### Code Quality Improvements\n\n- Improved compatibility with official Obsidian Developer Guidelines:\n  - Added proper usage of `setHeading()`.\n  - Improved path handling with `normalizePath()`.\n  - Removed unsafe `innerHTML` usage.\n  - Added safer atomic frontmatter processing."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "v1.0.0 - Initial Release: AI Dream Analysis, Entity Extraction & Vector Similarity",
+   "publishedAt": "2026-07-24T15:46:11Z",
+   "prerelease": false,
+   "notes": "# Dream Analyzer v1.0.0 — Initial Release\n\nWe are excited to introduce the first release of **Dream Analyzer** for Obsidian.\n\nDream Analyzer is an AI-powered plugin for analyzing dream journals, extracting structured entities, finding semantic connections between dreams, and tracking lucid dreaming patterns.\n\n---\n\n## Key Features\n\n### AI Dream Analysis & Entity Extraction\n\nAutomatically analyzes dream entries and generates structured data:\n\n- Characters\n- Places\n- Objects\n- Emotions\n- Symbols\n- Concepts\n\nUses OpenAI models (`gpt-5-mini`, `gpt-4o-mini`, etc.) to create summaries and extract meaningful entities from dreams.\n\n### Vector Embeddings & Dream Similarity Analysis\n\nUses vector embeddings combined with entity matching to discover connections between dreams.\n\nSimilarity calculation:\n\n- 50% Vector Cosine Similarity\n- 50% Shared Entity Similarity\n\nFinds the most semantically related dreams in your journal.\n\n### Dream Analytics Dashboard\n\nIncludes an automated `Dream Dashboard.md` powered by Dataview.\n\nTracks:\n\n- Lucid Dreaming success rate\n- Dream Signs and reality check triggers\n- Emotional trends\n- Recurring concepts and creative ideas\n\n### Calendar & Templater Integration\n\nProvides dream note templates compatible with:\n\n- Templater\n- Calendar\n\n### Interactive Date Picker\n\nCreate dream notes for today or select any historical date using a built-in date selection modal.\n\n### Real-Time Rename Synchronization\n\nAutomatically updates vector database references when dream or entity notes are renamed inside Obsidian.\n\n### Data Management Utilities\n\nIncludes:\n\n- Native Obsidian Frontmatter processing\n- Full database reset and cleanup tools for testing and migration\n\n---\n\n## Installation\n\nCopy the release files into:\n\n`.obsidian/plugins/dream-analyzer/`\n\nRequired files:\n\n- `main.js`\n- `manifest.json`\n\n---\n\n## Requirements\n\n- Obsidian v1.5+\n- OpenAI API key\n- Community Plugins enabled\n\n---\n\nThank you for trying Dream Analyzer.\n\nFeedback, bug reports, and feature requests are welcome."
+  }
+ ]
+}

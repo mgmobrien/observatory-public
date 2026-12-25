@@ -18,6 +18,8 @@ export interface FollowedPlugin {
 	id: string;
 	name: string;
 	author: string;
+	/** GitHub login in lowercase, when the maker has a page */
+	maker?: string;
 	/** Known downloads in the last seven days, or null */
 	week: number | null;
 	/** On the week before, over the days counted in both. 0.1 is 10% more. */
@@ -96,6 +98,7 @@ const FIELDS = [
 	'id',
 	'name',
 	'author',
+	'maker',
 	'week',
 	'change',
 	'uncounted',

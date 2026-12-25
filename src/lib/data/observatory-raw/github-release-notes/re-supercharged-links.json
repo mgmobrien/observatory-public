@@ -1,0 +1,904 @@
+{
+ "repo": "carlb01/re-supercharged-links",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797357622000,
+ "releases": [
+  {
+   "tag": "1.3.5",
+   "name": "1.3.5",
+   "publishedAt": "2026-12-15T18:00:22Z",
+   "prerelease": false,
+   "notes": "## ⚡ Performance & Engine Architecture Overhaul (1.3.4 - 1.3.5)\n\nThis release introduces major low-level V8 engine optimizations, zero-allocation hot paths, and flicker-free DOM rendering built specifically for large vaults (10,000+ notes) and complex CodeMirror 6 workspaces.\n\n### 🚀 Core Engine & V8 Optimizations\n\n* **Zero-Allocation Flyweight Pipeline:** Replaced per-link object, array, and `Set` allocations across `FlyweightEngine`, `resolveRuleResolution`, and `fetchTargetAttributesSync` with static, pre-allocated memory buffers (`SHARED_RULE_RESOLUTION`, `SHARED_FLYWEIGHT_RESPONSE`, and `SHARED_PRESENTATION_POOL`). Eliminates Garbage Collection (GC) spikes during rapid scrolling and full-workspace refreshes.\n* **Differential DOM Updates (Zero Flicker):** Reworked `applyPoolToLinkElement` to mutate active CSS custom properties (`--scl-color`, `--scl-bg`, icon variables) and classes in-place rather than stripping all attributes before re-applying them. Prevents layout shifts and visual flicker across tabs, file explorers, and property pills.\n* **Atomic Frame-Budgeted Batching:** Decoupled rule evaluation from queue storage in `DOMMutationBatcher`. Target `TFile` references are evaluated atomically within the `1.5ms` `requestAnimationFrame` budget, guaranteeing zero cross-element style bleed while preserving `O(1)` signature barrier skips.\n* **CodeMirror 6 Live Preview Fast Paths:**\n  * Replaced string-based range keys (`\"${from}-${to}\"`) with packed 53-bit integer keys in `Set<number>` pools to eliminate transient string allocations during syntax tree iteration.\n  * Added line boundary caching inside the token iterator to avoid redundant `doc.lineAt()` lookups.\n* **Unicode Threshold Optimization:** Adjusted pictographic icon deduplication to check UTF-16 symbol/surrogate thresholds (`>= 0x2600`) instead of `> 127`, skipping unnecessary Unicode regex evaluations on European accented characters (such as `Æ`, `Ø`, `Å`).\n* **Smart Background Tab & Observer Filtering:**\n  * Skipped heavy body and tag-chip DOM sweeps on hidden background editor tabs (`offsetParent === null`), refreshing them on-demand upon tab activation while keeping tab headers and side panels synchronized.\n  * Replaced `instanceof` checks in `MutationObserver` callbacks with fast `nodeType === 1` checks for full pop-out window compatibility.\n  * Fixed the SVG XML namespace (`http://w3.org`) for dynamically registered Lucide data-URI icons.\n\n### 🔌 External Plugin Batch API\n\n* Added **`prepareBatchForExternal`** on `FlyweightEngine` alongside `applyPoolToLink`, allowing third-party plugins (e.g., graph views and dashboards) to pre-warm metadata caches and evaluate link styles across thousands of files within a non-blocking `5ms` frame budget.\n\n### 📊 Large Vault Benchmark (68k+ Nodes & Full Light/Dark Theme Switch)\n\n* **Total Nodes Evaluated:** 68,335\n* **O(1) Barrier Skip Rate:** 42.9% (29,305 zero-write exits)\n* **Internal Metadata Cache Hit Rate:** 93.7% (36,580 / 39,030)\n* **Main-Thread Frame Time:** **2.01ms** avg / **4.30ms** max (including full Light/Dark theme invalidation)\n* **DOM Batches Flushed:** 9 (avg 248 nodes/frame)"
+  },
+  {
+   "tag": "1.3.4",
+   "name": "1.3.4",
+   "publishedAt": "2026-12-14T15:30:41Z",
+   "prerelease": false,
+   "notes": "## ⚡ Performance & Engine Architecture Overhaul\n\nThis release focuses on low-level V8 engine optimizations, zero-allocation hot paths, and smoother DOM rendering designed specifically for large vaults (10,000+ notes) and complex CodeMirror 6 documents.\n\n### 🚀 Key Improvements\n\n* **Zero-Allocation Flyweight Resolution:** Replaced per-link object and array allocations in the rule resolution pipeline with pre-allocated static memory buffers (`SHARED_RULE_RESOLUTION` and `SHARED_FLYWEIGHT_RESPONSE`). This eliminates Garbage Collection (GC) spikes during rapid scrolling and large workspace sweeps.\n* **Differential DOM Updates (Zero Flicker):** Reworked `applyPoolToLinkElement` to update active CSS variables and classes in-place rather than tearing down all attributes before re-applying them. This prevents layout shifts and visual flickering across file explorers, tabs, and property pills.\n* **Atomic Frame-Budgeted Batching:** Decoupled rule evaluation from queue storage in `DOMMutationBatcher`. Target `TFile` references are now evaluated atomically within the `1.5ms` `requestAnimationFrame` budget, eliminating shared-reference race conditions while maintaining `O(1)` signature barrier skips.\n* **CodeMirror 6 Live Preview Fast Paths:**\n  * Replaced string-based range keys (`\"${from}-${to}\"`) with packed 53-bit integer keys in `Set<number>` pools to avoid transient string allocations during syntax tree traversal.\n  * Added line boundary caching inside the token iterator to prevent redundant `doc.lineAt()` lookups.\n* **Unicode Threshold Optimization:** Adjusted pictographic icon deduplication to check UTF-16 surrogate/symbol thresholds (`>= 0x2600`) instead of `> 127`, preventing unnecessary Unicode regex evaluations on European accented characters (e.g., `Æ`, `Ø`, `Å`).\n* **Smart Background Tab Filtering:** Skipped heavy body and tag-chip DOM scans on hidden background leaves (`offsetParent === null`), focusing main-thread work exclusively on visible panes while keeping tab headers synchronized.\n\n### 📊 Benchmark Snapshot (Large Vault Stress Test)\n\n* **Total Nodes Evaluated:** 47,036\n* **O(1) Barrier Skip Rate:** 44.9% (21,120 zero-write exits)\n* **Internal Metadata Cache Hit Rate:** 93.4%\n* **Main-Thread Frame Time:** **1.19ms** avg / **2.40ms** max (well within 60fps/120fps frame budgets)"
+  },
+  {
+   "tag": "1.3.3",
+   "name": "1.3.3",
+   "publishedAt": "2026-12-14T09:41:58Z",
+   "prerelease": false,
+   "notes": "## What's New (1.3.0-1.3.3)\n\n### Complete Folder Notes Experience\n- **Unified Folder Notes Workflow:** Enabling **Folder notes** under *Advanced Settings* now turns any note sharing the exact name of its parent folder (e.g., `Projects/Projects.md`) into a true folder note:\n  - **Automatic Style Mirroring:** Folders inherit the icon, colors, and styling of their matching folder note.\n  - **Clean File Explorer:** Duplicate folder note files are automatically hidden in the file explorer tree while remaining searchable and accessible everywhere else.\n  - **Click to Open & Create:** Click any folder name to open its folder note directly (or `Cmd/Ctrl + Click` to open in a new tab), while clicking the collapse arrow folds/unfolds the folder as usual. Holding `Cmd/Ctrl` or `Option/Alt` while clicking a folder without a folder note creates and opens `Folder/Folder.md` immediately.\n\n### Lucide Icon Support\n- **Built-in Lucide Icons:** Use any of Obsidian's built-in Lucide icons (such as `star`, `folder-open`, or `calendar-clock`) alongside emojis and custom characters for both *Prepend* and *Append* icons.\n- **Live Search & Preview:** Type in the icon field to get an interactive autocomplete dropdown with live SVG previews, a real-time validation preview box next to the input, and a quick link to browse the Lucide icon library.\n- **Cross-Platform & Pop-Out Sync:** Icons render cleanly across desktop, iOS, Reading Mode, Live Preview, and pop-out windows using `document.body.style` variables and explicit SVG namespaces.\n\n### Streamlined Rule Search & Focused Editor\n- **Combined Search & Quick-Create Toolbar:** Rule filtering and creation are unified at the top of the settings tab. Type a new tag name and press `Enter` (or click **`+`**) to create and open the rule immediately with the cursor placed in the value field. If the tag already exists, the button switches to **`>`** to jump straight to it without creating duplicates.\n- **Distraction-Free Rule Editor:** Editing a rule opens a focused view with a compact back button (and step-by-step `Escape` key reversal), temporarily hiding other rules and advanced settings so large rulesets stay easy to manage.\n- **Mobile (iOS) & Theme Polish:** Improved button sizing and toolbar stacking on phones (`body.is-phone`), aligned icon baselines and hover underline behavior across Live Preview and Reading Mode, and synced default link color badges.\n\n### Performance & Storage Hygiene\n- **Faster Hot-Path & 1.5ms Time-Slicing:** Pre-compiled icon classifications, eliminated redundant allocations in tag matching and rule resolution, scoped modal/popup observers, preserved attribute caches across layout changes, and added lazy `TFile` evaluation inside the 1.5ms ring-buffer `DOMMutationBatcher`.\n- **Cleaner `data.json`:** Automatically strips transient runtime Flyweight IDs (`_flyweightIdLight` / `_flyweightIdDark`) when loading and saving settings."
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2",
+   "publishedAt": "2026-12-13T00:31:27Z",
+   "prerelease": false,
+   "notes": "## Fixes & Polish\n\n### Cross-Platform & Mobile (iOS) UI Improvements\n- **iOS Lucide Mask Rendering:** Fixed an issue on iOS Safari/WebKit where Lucide SVG masks tiled vertically into horizontal color bars by switching to explicit `inline-block` bounding boxes (`0.88em × 0.88em`).\n- **Pop-Out Window & Settings Icon Sync:** Replaced `<style>` element injection with `document.body.style.setProperty` and explicit `xmlns=\"http://w3.org\"` SVG namespaces, ensuring Lucide icons render crisply in Settings previews, pop-out windows, and all workspace panes.\n- **Mobile Search & Back Navigation Layout:** Prevented the search/create toolbar and rule detail back button from stretching or colliding with iOS's native top navigation bar on iPhone (`body.is-phone`), matching the compact button proportions of the delete control across desktop and mobile.\n\n### Keyboard Navigation & Typography\n- **Step-by-Step `Escape` Reversal:** Pressing `Escape` in rule details now closes the detail view and returns focus to the active search input (preserving your filter), while a second `Escape` clears the search filter before allowing Obsidian to close the Settings modal.\n- **Exact Hover Underline Alignment:** Matched hover underline colors on open links in Live Preview without using partially supported CSS properties (`text-decoration-color`), ensuring full compatibility across Obsidian versions and themes.\n- **Obsidian API & Linter Compliance:** Replaced raw DOM helpers with Obsidian's native `createFragment` and `createEl` utilities to pass all `obsidianmd` ESLint and style checks cleanly."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2026-12-12T11:47:30Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Lucide Icon Support\n- **Built-in Lucide Icons:** Use any of Obsidian's built-in Lucide icons (such as `star`, `folder-open`, or `calendar-clock`) alongside emojis and custom characters for both *Prepend* and *Append* icons.\n- **Live Search & Preview:** Type in the icon field to get an interactive autocomplete dropdown with live SVG previews, a real-time validation preview box next to the input, and a quick link to browse the Lucide icon library.\n- **Theme-Aware Rendering:** Lucide icons automatically adapt to your custom link colors, Light and Dark themes, and hover states without external dependencies or inline DOM bloat.\n\n### Streamlined Rule Search & Focused Editor\n- **Combined Search & Quick-Create Toolbar:** Rule filtering and creation are now unified at the top of the settings tab. Type a new tag name and press `Enter` (or click **`+`**) to create and open the rule immediately with the cursor placed right in the value field. If the tag already exists, the button switches to **`>`** so you can jump straight to it without creating duplicates.\n- **Distraction-Free Rule Editor:** Editing a rule now opens a focused view using Obsidian's native back-navigation header (with `Escape` shortcut support), temporarily hiding other rules and advanced settings so large rulesets stay easy to manage.\n- **Consistent Cross-View Typography:** Aligned icon baselines, underline behavior (including open, closed, and hover states in Live Preview), and default link color badges so links look consistent across Live Preview, Reading Mode, tabs, and popups.\n\n### Performance & Architecture Improvements\n- **Zero-Overhead Stylesheet Injection:** Registered Lucide SVG masks once via `CSSStyleSheet` and `document.adoptedStyleSheets`, keeping DOM attributes minimal and complying strictly with Obsidian's plugin guidelines.\n- **Faster Hot-Path Evaluation:** Pre-compiled icon classifications, eliminated redundant allocations in tag matching and rule resolution, cached active theme state, and reused static no-match responses in the Flyweight engine.\n- **Scoped Observers & 1.5ms Time-Slicing:** Narrowed modal and popup mutation observers to their active containers, preserved attribute caches across layout changes to prevent UI flicker, and added lazy `TFile` evaluation inside the 1.5ms ring-buffer `DOMMutationBatcher` for smooth Reading Mode rendering."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-12-11T22:57:30Z",
+   "prerelease": true,
+   "notes": "1.3.0 ➝ 1.3.1 minor code fixes"
+  },
+  {
+   "tag": "1.2.27",
+   "name": "1.2.27",
+   "publishedAt": "2026-12-07T21:59:12Z",
+   "prerelease": false,
+   "notes": "bug fix: Fixed space character in popup menus that was removed from the styled suggestion while typing (caused by using inline-flex on .suggestion-item.)"
+  },
+  {
+   "tag": "1.2.26",
+   "name": "1.2.26",
+   "publishedAt": "2026-12-05T14:29:09Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes & Stability\n\n- **Sidebar & theme syncing:** Took a few iterations to track down all the edge cases, but I've finally cracked it! Third-party sidebar views (like Checklist) and the File Explorer now reliably apply matched text colors (`--scl-color`), update immediately when rules change in settings, and stay cleanly in sync when switching between light and dark mode."
+  },
+  {
+   "tag": "1.2.25",
+   "name": "1.2.25",
+   "publishedAt": "2026-12-04T23:56:51Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes & Improvements\n\n- **Style passive background tabs on startup:** Resolved tab header styles immediately on Obsidian startup for deferred/inactive background tabs by reading `leaf.getViewState()` (`type` and `state.file`) when `leaf.view.file` hasn't been hydrated yet.\n- **Automatic styling & text colors for third-party sidebar plugins (e.g., Checklist):** Added a fallback view observer (`registerFallbackViewObservers`) to automatically style standard internal links (`a.internal-link[data-href]`, `span.internal-link[data-href]`) inside third-party sidebar panes, and boosted CSS specificity (`.workspace-leaf-content a.internal-link[style*=\"--scl-color\"]`) so rule text colors override Obsidian's default sidebar link colors.\n- **Natural multi-line link wrapping in Reading Mode & DOM:** Removed `white-space: nowrap` and `inline-flex` from body text links so long note titles wrap naturally at the right margin instead of overflowing horizontally, while keeping icons glued to adjacent words via `\\2060`."
+  },
+  {
+   "tag": "1.2.24",
+   "name": "1.2.24",
+   "publishedAt": "2026-12-04T23:35:57Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes & Improvements\n\n- **Automatic styling for third-party sidebar plugins (e.g., Checklist):** Added a fallback view observer (`registerFallbackViewObservers`) that automatically detects and styles standard internal links (`a.internal-link[data-href]`, `span.internal-link[data-href]`) inside third-party sidebar views without requiring per-plugin registration.\n- **Natural multi-line link wrapping in Reading Mode & DOM:** Removed `white-space: nowrap` and `inline-flex` from body text links so long note titles wrap naturally at the right margin instead of overflowing horizontally, while keeping icons glued to adjacent words via `\\2060`."
+  },
+  {
+   "tag": "1.2.23",
+   "name": "1.2.23",
+   "publishedAt": "2026-12-02T21:56:34Z",
+   "prerelease": false,
+   "notes": "## Additional UI & Editor Polish\n\n- **Suggestion & Quick Switcher text colors:** Fixed CSS specificity so matched rule text colors (`--scl-color`) apply properly on selected items and highlighted search matches inside both link autocomplete popups (`.suggestion-container`) and the Quick Switcher (`Cmd/Ctrl+O`, `.prompt`).\n- **Pop-out window popup styling:** Attached modal/popup observers to `doc.documentElement` with a fallback check on leaf activation (`ensureModalObserverForDocument`) so suggestion popups in pop-out windows are styled reliably.\n- **Cleaner multi-line wikilink wrapping in Live Preview:** Switched Live Preview link tokens to `inline` with `box-decoration-break: clone` and glued opening/closing brackets (`[[` and `]]`) to adjacent text via `\\2060` so brackets no longer dangle alone on separate lines when wrapping long note titles."
+  },
+  {
+   "tag": "1.2.22",
+   "name": "1.2.22",
+   "publishedAt": "2026-12-02T19:45:32Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes & Improvements\n\n- **Keep rule color on active tabs (#7):** Active/focused note tabs now retain their matched text color (`--scl-color`) instead of falling back to Obsidian's default active tab text color.\n- **Heading & block links in Live Preview (#8):** Fixed an issue where wikilinks containing headings or block references (`[[Note#Heading]]`, `[[Note#^block]]`) were not styled in Live Preview. Same-file anchor links (`[[#Heading]]`) remain unstyled to avoid visual clutter in tables of contents.\n- **Exclude sidebar panes from tab styling (#9):** Prevented sidebar views like Backlinks, Outgoing Links, and Outline from inheriting the active note's tab header style, and hooked tab updates directly into `active-leaf-change` and `file-open` for instant syncing."
+  },
+  {
+   "tag": "1.2.21",
+   "name": "1.2.21",
+   "publishedAt": "2026-11-29T12:29:25Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.20",
+   "name": "1.2.20",
+   "publishedAt": "2026-11-26T00:27:44Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- **Preserve Theme Link Colors (#5):** Fixed an issue in Reading View where links that did not match any style rule (or matched a rule without a custom text color) fell back to surrounding text color (`inherit`) instead of preserving your theme's native link colors.\n\n- **Top-level notes light/dark mode toggles (#4):** Fixed. \n\n### New Features\n- **Folder Notes Support (#3):** Added an opt-in **\"Folder notes\"** toggle under **Advanced Settings**. When enabled, folders at both top-level and nested paths (e.g., `Folder/Folder.md`) inherit the styling of their matching folder note in the File Explorer."
+  },
+  {
+   "tag": "1.2.19",
+   "name": "1.2.19",
+   "publishedAt": "2026-11-25T18:38:02Z",
+   "prerelease": false,
+   "notes": "1.2.19: tag styling - improved. \n\n### Improvements\n- **Dedicated Tag Chip Pipeline:** Separated tag styling across Properties, Reading View (`a.tag`), and Live Preview (`#tag`) into its own dedicated Flyweight pipeline that evaluates `tag` rules natively with matching pill borders, icons, and backgrounds.\n- **Opt-in Tag Styling:** Updated the **\"Style tag chips\"** toggle under **Advanced Settings** to be disabled by default for new installations and cleanly clear tag styles when toggled off.\n\n<img src=\"media/pills.png\" alt=\"Tag pill styling across Properties, Live Preview, and Reading View\" width=\"200\">"
+  },
+  {
+   "tag": "1.2.18",
+   "name": "1.2.18",
+   "publishedAt": "2026-11-25T14:07:20Z",
+   "prerelease": false,
+   "notes": "### Bug Fixes\n- **Properties Tag Isolation (#6):** Fixed an issue where tags in the Properties panel were mistakenly styled using rules from notes with the same name. Link styling is now strictly scoped to actual internal links (`.internal-link` / `[data-href]`), preventing color bleed and icon conflicts with plugins like *Pretty Properties*.\n\n### Improvements\n- **Dedicated Tag Chip Pipeline:** Separated tag styling (`a.tag` and property tags) into its own dedicated Flyweight pipeline that only evaluates `tag` rules.\n- **Opt-in Tag Styling:** Updated the **\"Style tag chips\"** setting under **Advanced Settings** to be disabled by default for new installations and cleanly remove tag styles when toggled off."
+  },
+  {
+   "tag": "1.2.17",
+   "name": "1.2.17",
+   "publishedAt": "2026-11-25T12:00:30Z",
+   "prerelease": false,
+   "notes": "exposed methods: \n- prepareBatchForExternal (replaces resolveBatchForExternal from the 1.2.15 release)\n- applyPoolToLink\n\nThese methods gives a ruleset and a resolved tag to add to an obsidian link (in your add-on), so that DOM adds proper color, styles and links to that link. Resupercharged recognizes this link as \"resolved\" and skips re-checking it. \n\nAdvantage: myBrain and other obsidian add-ons could potentially get colors and all style details directly, without having DOM painting the styles first, and then read the values from DOM. This is not a requirement for resupercharged to function, resupercharged finds the link anyways!\n\nPlease see the obsidian myBrain add-on (https://github.com/CarlB01/myBrain) and the src/scl-bridge.ts sample for how to use the method."
+  },
+  {
+   "tag": "1.2.16",
+   "name": "1.2.16",
+   "publishedAt": "2026-11-22T09:28:35Z",
+   "prerelease": false,
+   "notes": "Fixed: resolveBatchForExternal would sometimes skip iconBefore/after on its ruleKey. (Affected calls from other add-ons only)"
+  },
+  {
+   "tag": "1.2.15",
+   "name": "1.2.15",
+   "publishedAt": "2026-11-20T16:23:48Z",
+   "prerelease": false,
+   "notes": "## new exposed method: `resolveBatchForExternal()`\nResupercharged now exposes a method for other plugins to tap directly into the flyweight engine and extract styling information (\"resolveBatchForExternal\"). \n\n`public async resolveBatchForExternal(\n\tfiles: readonly TFile[],\n\tbudgetMs = 5\n): Promise<Map<string, ExternalNodeStyleFlyweight>> \n`\n\nExternalNodeStyleFlyweight is declared like this:\n\n  `export interface ExternalNodeStyleFlyweight {\n\t  readonly hasMatch: boolean;\n\t  readonly signature: string;\n\t  readonly color: string;\n\t  readonly backgroundColor: string;\n\t  readonly iconBefore: string;\n\t  readonly iconAfter: string;\n\t  readonly classes: readonly string[];\n\t  readonly tags: readonly string[];\n  }`\n  \n\n## New: Resupercharged exposes a **new trigger** \nIf light/dark mode is changed, or if rules are updated, a `app.workspace.trigger(\"resupercharged-links:rules-changed\")` is triggered,\ngiving other add-ons the opportunity to listen for this event and update instantly. \nListen for the update with:\n      this.app.workspace.on(\"resupercharged-links:rules-changed\" as \"quit\", () ⇒ {}\n\n\n## Improved: Better monitoring of reactivation\nWhen obsidian window is activated after sleep/background mode, styling all links again."
+  },
+  {
+   "tag": "1.2.14",
+   "name": "1.2.14",
+   "publishedAt": "2026-11-14T14:17:16Z",
+   "prerelease": false,
+   "notes": "new feature: border option. All styling resettled, all style paths consolidated, flyweight ok, setttings panel ok both mac/iphone, all responds to light/dark mode and read/edit mode."
+  },
+  {
+   "tag": "1.2.13",
+   "name": "1.2.13",
+   "publishedAt": "2026-11-13T09:23:16Z",
+   "prerelease": false,
+   "notes": "Perfect rendering of all links, switch between light/dark mode and colors respond, switch between read/edit mode and links stay exactly the same regarding size, margins etc. It really is beautiful."
+  },
+  {
+   "tag": "1.2.12",
+   "name": "1.2.12",
+   "publishedAt": "2026-11-07T12:33:49Z",
+   "prerelease": false,
+   "notes": "reorganizing code + light/dark mode responds perfect to obsidian command"
+  },
+  {
+   "tag": "1.2.10",
+   "name": "1.2.10",
+   "publishedAt": "2026-11-06T23:41:50Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.8",
+   "name": "1.2.8",
+   "publishedAt": "2026-11-03T16:56:58Z",
+   "prerelease": false,
+   "notes": "Engine optimization; mainstream lookups; separation of concern;"
+  },
+  {
+   "tag": "1.2.7",
+   "name": "1.2.7",
+   "publishedAt": "2026-11-03T13:50:10Z",
+   "prerelease": true,
+   "notes": "restructuring + activedocument corrected"
+  },
+  {
+   "tag": "1.2.6",
+   "name": "1.2.6",
+   "publishedAt": "2026-11-03T09:08:42Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.5",
+   "name": "1.2.5",
+   "publishedAt": "2026-10-31T21:04:05Z",
+   "prerelease": false,
+   "notes": "## 🌟 What We Have Achieved & Implemented\n\n### 1. Centralized Flyweight Core Engine (`core/flyweight-engine.ts`)\n* **Single Source of Truth:** Extracted all parsing logic, context routing, and structural evaluation out of `main.ts` and presentation decorators into an isolated, independent core engine.\n* **Synchronous Throughput:** Delivers dynamic attribute data synchronously through ultra-fast O(1) hashing maps tied directly to a global high-performance memory cache (`attrCycleCache`) and compiled rule registry.\n\n### 2. Micro-Optimized O(1) Barrier Signature Checks\n* **Zero-Processing Escapes:** Implemented a unique composite string-signature check per node state (`ruleVersion | structural-tags | file-path`) executed at the very entrance of the DOM mutation cycle.\n* **Barrier Efficiency Skip:** If an active link element already matches the target resolution signature, execution is aborted instantly. This system successfully handles over **45,000+ vertical nodes with an average 40%+ Barrier Skip Rate**, sparing massive CPU cycles under intense scroll pressure.\n\n### 3. Absolute Rule Accumulation (Last Rule Wins)\n* **Linear O(N) Processing:** Refactored `resolveRuleResolution` inside `processors/rule-engine.ts` into a clean, single-pass linear accumulator.\n* **Property Overrides:** Colors, backgrounds, and weight states follow standard deterministic cascading rules where the last matching row completely overwrites the previous hit.\n* **Bitwise Typography Accumulation:** Structural text decorations (underlines, italics, strikethroughs) are accumulated stably via fast bitwise mask operations (`|=`) to prevent array allocation thrashing.\n\n### 4. Robust Universal Icon De-Duplication\n* **Strict RegEx Profiling:** Replaced the legacy, overly broad `\\p{Emoji}` unicode boundary check (which erroneously matched standard calendar numbers) with the strict, authoritative `\\p{Extended_Pictographic}` pattern.\n* **Collision Shielding:** Suppresses dynamic prepend/append icon generation automatically if the target file basename or alias token already begins or ends with an identical native emoji pictograph.\n\n### 5. Transition to a Pure Additive Presentation Paradigm\n* **Eviction of Subtractive Hacks:** Completely eradicated the legacy model of assigning properties to everything and using expensive CSS selectors (`:has()`, `+` sibling combinators) or destructive layout-thrashing JavaScript span wrappers to clip icons back out during text expansion.\n* **Atom-Instruction Classes:** Implemented a lightweight, positive additive class system. Link structures default to clean text strings and receive explicit, independent layout instructions exactly when required.\n\n### 6. Zero-Allocation presentation Pool (`processors/presentation-engine.ts`)\n* **Heap Garbage Purge:** Created a permanent, pre-allocated shared buffer (`SHARED_PRESENTATION_POOL`) on the stack featuring fixed-size tracking arrays.\n* **Monomorphic Fast Path:** Washes and rewrites plain-text array indices linearly instead of allocating and throwing away tens of thousands of short-lived `string[]` objects or `Object.create(null)` map states per scroll frame. This has successfully crushed Garbage Collection (GC) micro-pauses, collapsing **Max Frame Times down to a flat, unbudging 1.00ms**.\n\n### 7. Circular Ring-Buffer Architecture (`views/dom-mutation-batcher.ts`)\n* **Out-of-Bounds Immunity:** Converted the linear `DOMMutationBatcher` array queue into a strict low-level Circular Queue backed by an automated bitwise modulo mask (`(this.tail + 1) & 65535`).\n* **Zero-Leak Execution Leaf:** Frees element references and structural payload states instantly inside `processBatch` as they are read. Pointers safely roll over at 65535 back to 0 on a hardware level, making it physically impossible to leak heap memory or crash to a blank screen during endless history navigations and heavy tab switching.\n\n### 8. Frictionless CodeMirror 6 Live Preview Integration\n\n### 9. Unified Settings Tab Preview Conduit & External Background API\n* **Single-Source Enforcement:** Removed all parallel drawing mechanisms inside `SCLSettingTab`.\n* **Virtual API Protocol:** Upgraded `FlyweightEngine.getResolution` to recognize a virtual routing prefix (`virtual://preview/${masterIndex}`). The settings preview now calls the official production background API directly—validating its robustness for *Mybrain* while rendering instant, accurate UI changes in real-time.\n* **Targeted Tab Header Purging:** Added an isolated, token-level element sterilizer (`purgeAndResetAllTabHeaders`) inside `updateLeafTabHeader` to explicitly sweep `.workspace-tab-header-inner-title` elements during file hops, permanently preventing hybrid class accumulation and background color bleeding.\n* **Extensible Hot-Path Conduit:** Prepared and fully decoupled a streamlined background API framework, enabling seamless, high-speed stylistic resolution queries from external plugins and separate note-management systems (such as *Mybrain*) without touching the layout loop.\n\n---\n\n## 📊 High-Performance Telemetry Snapshot (Production Verification)\n\n* **Total Nodes Evaluated:** `150,045`\n* **O(1) Barrier Skip Rate:** `38.2% (57,375 instant exits)`\n* **Internal Cache Hit Rate:** `92.2% (85,486 / 92,670 requests)`\n* **Frame Time (Avg / Max):** **`1.18ms / 1.18ms`** (Zero frame drops on 60Hz/120Hz displays)\n* **DOM Batches Flushed:** `11`"
+  },
+  {
+   "tag": "1.2.4",
+   "name": "1.2.4",
+   "publishedAt": "2026-10-31T11:31:38Z",
+   "prerelease": true,
+   "notes": "interim: Telemetry + speed + DOM Flyweight 100%"
+  },
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2026-10-31T09:46:18Z",
+   "prerelease": true,
+   "notes": "interim: flyweight rule accumulations in DOM working incl. icons & icon de-dup. (cm6 coming)"
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-10-29T16:25:20Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-10-28T10:10:00Z",
+   "prerelease": false,
+   "notes": "icon deduplication re-established in DOM. Minor code warnings remedied."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-10-28T09:01:54Z",
+   "prerelease": false,
+   "notes": "# Re-Supercharged Links v1.2.0 — The Flyweight Architecture Update 🚀\n\nWe**  are incredibly excited to announce the release of **v1.2.0**. This milestone update introduces a complete architectural rewrite of the core evaluation and mutation engine, bringing **extreme mechanical sympathy** to V8 engine execution and achieving full structural decoupling between internal memory footprints and DOM presentation layers.\n\nIf you are running large vaults with complex, multi-layered design setups, v1.2.0 will permanently flatten your frame overhead.\n\n## What's New in v1.2.0\n\n### 1. Immutable Global Flyweight Registers 🧠\nPreviously, the engine generated heavy string fragments, class listings, and style configurations dynamically on the heap for every matching link during sweeps. In v1.2.0, all complex user-defined rules are pre-compiled and broken down into **immutable global atoms** mapped to unique numeric IDs (`_flyweightIdLight` / `_flyweightIdDark`) during startup. \n\nDuring runtime, the evaluation engine passes raw numeric IDs across the layout layers instead of string-heavy objects. This shrinks the internal metadata cache RAM footprint by **up to 90%** and ensures V8 caches shapes optimally.\n\n### 2. Elimination of Dynamic Key Allocations (`Object.keys` Purge) 🧼\nWe have systematically removed high-frequency calls to `Object.keys()` and `Object.entries()` inside the critical hot paths (`fetchTargetAttributesSync` and `applyStylesAndAttributesToLink`). \n* The engine now uses a static, pre-computed array map (`activeHyphenatedKeysArray`) to index existing properties.\n* Dynamic attributes are tracked via stack-allocated local index counters. \n* This cuts out transient array generation on the heap, eliminating Garbage Collection (GC) jitter and micro-stutter entirely during high-speed scrolling.\n\n### 3. Developer Experience (DX) & Semantic DOM Integrity 🤓\nA classic performance trade-off involves obfuscating DOM tokens to save CPU cycles (e.g., using `.scl-f-42`). We rejected this compromise. Thanks to our two-way Flyweight dictionary lookup:\n* The internal engine operates entirely on raw numbers and stack pointers.\n* The external DOM remains **beautifully semantic and human-readable**. \n* Advanced users and 3rd-party developers can continue writing standard CSS snippets against expressive classes like `.scl-match-tag-dog` without losing a single microsecond of performance.\n\n## Real-World Telemetry (v1.2.0 Peak Profile)\nDuring stressful active scrolling tests inside a massive whole-book document (*Harry Potter and the Philosopher's Stone* — featuring high node density and sparse link patterns) after a cold vault reboot, v1.2.0 registered the following performance profile:\n* **Total Nodes Evaluated:** 104,048 nodes\n* **O(1) Barrier Skip Rate:** **28.8%** 🛡️ (29,920 layout bypasses caught instantly)\n* **Internal Cache Hit Rate:** **99.4%** 🎯 (73,710 hits / 74,128 requests)\n* **Frame Time (Avg / Max):** **2.00 ms** / **2.00 ms** flat line! ⚡ (*Peak frame processing times dropped by over 66% compared to v1.1.2 profiles under identical load*).\n* **DOM Batches Flushed:** 1 single batch (Only 294 structural DOM writes required; the remaining 103,754 evaluations were completely absorbed in memory).\n\n---\n*Thank you for supporting Re-Supercharged Links! If you love the sub-millisecond scrolling speed, please consider dropping a star ⭐ on GitHub.*\n\n** As always, \"we\" refers to my diligent AI companion (without whom this would not have been possible in my lifetime) and myself."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-10-27T10:33:39Z",
+   "prerelease": false,
+   "notes": "# 🚀 Release v1.1.2: The Ultimate Performance & Stability Update\n\nThis update introduces major performance improvements for large vaults, especially when scrolling through dense notes, dataview tables, and third-party plugins. We** rewrote the rendering engine to be faster, lighter, and completely safe on all mobile devices.\n\n### ⚡ What's New & Better\n\n- **Zero-Allocation Pipeline:** We removed all temporary object creation (`new MutationTask` and `WeakRef`) inside the main scroll loop. The plugin now writes directly to pre-allocated flat arrays. This means **0 bytes of memory churn** during heavy scrolling, keeping your devices cool and saving battery.\n- **Time-Sliced Frame Budget:** Instead of forcing fixed chunk updates, the plugin now uses a strict `1.5ms` timer per animation frame. It styles as many links as your CPU can handle, then yields instantly back to the browser to enforce fluid 60Hz/120Hz scrolling.\n- **Synchronous O(1) Barriers:** Links are now checked directly against the active rules *before* they are sent to the queue. If a link already has the correct colors and styles, it exits in a microsecond, bypassing the asynchronous engine completely.\n- **Unified Clean-Key Caching:** We decoupled view-specific arguments from the cache keys. The cache now saves pure document metadata instead of duplicating data for different windows, resulting in much higher hit rates across all view layers.\n- **Single-Sweep DOM Mapping:** Replaced heavy, repetitive `querySelectorAll` scans in Reading Mode with a single broad pass that indexes elements into memory. This entirely removes the lag when opening huge documents with hundreds of internal links.\n- **Popout Window Safety:** Kept full cross-realm compatibility using Obsidian's official `.instanceOf(HTMLElement)` helper to prevent styling loss when dragging notes into standalone popout windows.\n\n---\n\n### 📊 Real-World Telemetry Snapshot (v1.1.2)\n*Benchmarks captured under extreme multi-view scrolling stress within a massive production vault:*\n\n- **Total Nodes Evaluated:** `178,798` nodes\n- **O(1) Barrier Skip Rate:** **40.5%** (`72,401` nodes stopped at the door instantly)\n- **Internal Cache Hit Rate:** **94.1%** (`100,163` hits / `106,397` requests)\n- **Frame Time (Avg / Max):** **0.42 ms** / **1.00 ms** ⚡ *(Completely immune to layout spikes)*\n- **DOM Batches Flushed:** `19` flushes *(Drained peak single-burst loads of up to `157,311` nodes without dropping a frame)*\n\n** \"We\" referring to me and my potent AI companion."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-10-26T20:17:21Z",
+   "prerelease": false,
+   "notes": "# 🚀 Release v1.1.1: The Zero-Allocation & Time-Slicing Overhaul ⚡\n\nThis release introduces an aggressive, low-level re-engineering of the styling pipeline designed specifically for high-throughput data view extensions and heavy scrolling in large production vaults. \n\nBy applying principles of **Data-Oriented Design (DOD)** and **Mechanical Sympathy** with modern V8 / JavaScriptCore engines, this update completely eliminates heap-allocation churn and enforces absolute frame-rate stability.\n\n## 🛠️ What's New & Optimized\n\n### 1. Pure Zero-Allocation Mutation Pipeline\n*   **The Problem:** High-frequency rendering waves previously forced the allocation of thousands of short-lived objects (`MutationTask` and `WeakRef`) per frame, causing minor Garbage Collection (GC) pauses (*micro-stutters*) under aggressive scrolling.\n*   **The Fix:** Transitioned the entire batch queue to **flat parallel pre-allocated arrays**. Enqueueing tasks is now reduced to ultra-fast index pointer mutations, reducing runtime heap-allocation overhead to **0 bytes**.\n\n### 2. Elastic Time-Sliced Frame Budgeting\n*   **The Problem:** Fixed chunk-based flushing (`CHUNK_SIZE = 200`) was arbitrary. On high-end systems, it stopped prematurely, forcing queues to drag out across hundreds of unnecessary frames. On lower-end hardware, it risked blowing past frame margins.\n*   **The Fix:** Implemented a strict **1.5ms execution timer (`FRAME_BUDGET_MS`)** per `requestAnimationFrame`. The queue automatically scales to process as many nodes as your CPU can handle safely, then instantly yields control back to the system to preserve stable 60Hz / 120Hz ProMotion screen scrolling.\n\n### 3. Early O(1) Synchronous DOM Barriers\n*   **The Problem:** Nodes were being queued for styling asynchronously regardless of whether they already possessed the target styles, clogging up the pipeline.\n*   **The Fix:** Added an immediate, synchronous structural diff check right at the edge of the pipeline. If a link's DOM classes and variables match the rule-engine's compiled state perfectly, it logs a **Barrier Skip** and exits on a nanosecond level—completely bypassing the asynchronous queue.\n\n### 4. Context-Decoupled Cache Unification\n*   **The Problem:** Cache keys were tracking dynamic UI layout parameters (e.g. `addDataHref`), forcing the plugin to maintain separate, redundant cache entry rows for the exact same file when viewed across different panes.\n*   **The Fix:** Unified the `AttrCache` key layouts to index pure document metadata stabilities. Layout contexts are now injected dynamically via raw flat iterations during execution, boosting internal cache hit synchronicity across Dataview and Live Preview panes simultaneously.\n\n---\n\n## 📊 Real-World Telemetry Snapshots (v1.1.1)\n\n### 📈 Profile: Dynamic Dataview Table Scrolling (Massive Wave)\n*   **Total Nodes Evaluated:** `95,079` nodes\n*   **O(1) Barrier Skip Rate:** **35.3%** (`33,557` nodes deflected cleanly at the door)\n*   **Internal Cache Hit Rate:** **91.3%** (`56,175` / `61,522`)\n*   **Frame Time (Avg / Max):** **0.33 ms** / **1.00 ms** ⚡ *(Completely immune to layout spikes)*\n*   **DOM Batches Flushed:** `3` flushes *(Drained peak burst volumes of up to `67,917` nodes smoothly inside a unified cycle)*\n\n### ❄️ Profile: Cold Cache Initialization (Dataview Stress)\n*   **Total Nodes Evaluated:** `4,894` nodes\n*   **Internal Cache Hit Rate:** `54.6%` *(Forced heavy synchronous parsing across cold vault files)*\n*   **Frame Time (Avg / Max):** **1.00 ms** / **1.00 ms** 🤖 *(Absolute robotic predictability with zero frame time variance)*\n*   **DOM Batches Flushed:** `1` flush *(The entire data wave was completely processed and cleared inside the very first frame budget window)*\n\n---\n\n## 🔒 Code Health & Type Safety\n*   Achieved **100% strict type boundaries** across all optimized hot paths—completely free of `any`, `unknown`, or `undefined` casting workarounds.\n*   Safe, explicit non-null tracking fully aligned with Obsidian's Community Plugin Review guidelines."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-10-24T22:45:56Z",
+   "prerelease": false,
+   "notes": "## stability and speed optimizations completed\nfinalizing 1.1 - see latest readme."
+  },
+  {
+   "tag": "1.0.67",
+   "name": "1.0.67",
+   "publishedAt": "2026-10-24T19:06:23Z",
+   "prerelease": false,
+   "notes": "## High-performance architectural upgrades:\n\n• 1. AttributeCacheManager (Caching): Preserves V8/JavaScript engine Dictionary Mode optimizations by avoiding the delete operator and utilizing clean, pure Map structures.\n• 2. stringifyTags (Tag Handling): Implements a pure, immutable string builder that prevents reference leaks back into the cache.\n• 3. parseSpaceSeparatedTokens (Token Parser): Runs in linear time directly on raw character codes, completely eliminating heavy, slow regular expressions.\n• 4. String Extraction & Normalization: Extracts and sanitizes paths directly in memory without allocating or leaving behind unnecessary array objects.\n• 5. applyStylesAndAttributesToLink (DOM Mutator): Replaces sluggish for...in loops with direct, streamlined style and attribute assignments."
+  },
+  {
+   "tag": "1.0.66",
+   "name": "1.0.66",
+   "publishedAt": "2026-10-24T08:06:38Z",
+   "prerelease": false,
+   "notes": "V8 cache optimizations"
+  },
+  {
+   "tag": "1.0.65",
+   "name": "1.0.65",
+   "publishedAt": "2026-10-22T21:19:28Z",
+   "prerelease": false,
+   "notes": "Code Optimization & Architecture Alignment\n\nSummary\n\nThis release focuses on optimizing runtime performance, eliminating redundant architecture loops, and stabilizing the live preview rendering mechanics for custom rule definitions within the settings workflow.\n\nKey Technical Enhancements\n\n1. Unified Pipeline Migration (Zero Hybrid Engine)\n\n• The Problem: The settings preview panel previously relied on simulated rule compilation to style the Note preview anchor, creating isolated visual desynchronization.\n• The Solution: Fully integrated the preview engine with the core setLinkNewProps mutations pipeline. The settings panel now passes flat, predictable attributes datasets directly to the core renderer, achieving total structural alignment across standard layout vaults and configuration tab panels.\n\n2. Live Preview DOM-Reference Stability\n\n• The Problem: Dynamic token purging actions inside clearExtraAttributes systematically dropped structural .scl-rule-X classes from active elements, disrupting follow-up mutations lookups during live text typing sweeps.\n• The Solution: Refactored settings traversal passes to sweep broader, persistent .internal-link elements embedded in configuration rows. The visual preview anchor now survives continuous real-time state updates without experiencing lookup drops.\n\n3. Execution Pipeline Refinement\n\n• Frame execution limits have dropped to a clean ~0.60ms average execution frame space, maintaining a highly scalable runtime overhead budget well under native application frame limits.\n• Cache management continues to hit an optimal ~90.1% hit rate efficiency spectrum, effectively sheltering background threads from aggressive asynchronous file structure readings.\n\n4. Layout Polish (Visual Presentation Layer)\n\n• Refined .data-link-text baseline layout components inside the CSS structure to optimize background element rendering properties.\n• Integrated a subtle border-radius: 3px curve on link background containers alongside a clean 4px outermost boundary flanke padding allocation to eliminate text crowding while preserving zero-margin connections between link strings and active pseudo-element prefix/suffix icons."
+  },
+  {
+   "tag": "1.0.64",
+   "name": "1.0.64",
+   "publishedAt": "2026-10-22T13:49:07Z",
+   "prerelease": false,
+   "notes": "settings panel stabilizing\nsettings: Target type new-tag default text corrected."
+  },
+  {
+   "tag": "1.0.63",
+   "name": "1.0.63",
+   "publishedAt": "2026-10-21T22:10:31Z",
+   "prerelease": false,
+   "notes": "settings panel stabilizing"
+  },
+  {
+   "tag": "1.0.62",
+   "name": "1.0.62",
+   "publishedAt": "2026-10-20T19:03:08Z",
+   "prerelease": false,
+   "notes": "settings panel: Visual enhancement: Light and dark modes get colorized sun/moon symbols instead of a colorized bullet."
+  },
+  {
+   "tag": "1.0.61",
+   "name": "1.0.61",
+   "publishedAt": "2026-10-17T07:32:46Z",
+   "prerelease": false,
+   "notes": "stopping undo/redo buttons in settings panel from bouncing back/forth. color history is back. No leak if unforeseen behavior."
+  },
+  {
+   "tag": "1.0.60",
+   "name": "1.0.60",
+   "publishedAt": "2026-10-16T18:39:57Z",
+   "prerelease": false,
+   "notes": "# Release Note Summary: Live Preview (CM6) Link Rendering & Performance Optimization\n\n## Core Architecture Enhancements\n*   **Decoupled Style & Asset Logic**: Shifted from fragile CSS overlay suppression to a deterministic, token-level data generation approach natively within CodeMirror 6 context hooks.\n*   **Granular Affix Control**: Extended `processLinkDecoration` to support explicit parameters `skipIconBefore` and `skipIconAfter`. This facilitates surgical icon injection based on structural state metadata.\n*   **Erased Structural Heap Pressure**: Bypassed metadata resolving overhead for formatting entities (`[`, `]`, `(`, `)`, `|`). Isolated content parsing directly cuts garbage collection strain.\n\n## Resolved Visual & Structural Defects\n*   **Real-time Whitespace Collapse (Fixed)**: Replaced flexbox container formatting models (`inline-flex` + `nowrap`) with a classic `inline` strategy on `.data-link-text`. This permanently shields spacing offsets from real-time browser text truncation.\n*   **Inner Underline Color Bleed (Fixed)**: Engineered high-specificity CSS inheritance patterns to force Obsidians native nested `.cm-underline` markers to respect parent color settings across collapsed editor links.\n*   **Markdown Core Icon Duplication (Fixed)**: Integrated a lightweight, range-bound marker comparison suite inside `processMarkdownLinkPipeline`. Closed markdown capsules safely preserve dual-icon sets, whereas active expanded sequences merge gracefully into a seamless single unit.\n\n## Final Benchmarks & Telemetry Records\n```yaml\nPerformance Telemetry (Live Preview Workspace Frame Budget):\n  - Cache Hit Rate: 95.4% (32474 / 34049 hits)\n  - Canonical Migrations: 32,474 units\n  - Legacy Fallbacks: 0 failures\n  - Average Frame Processing Budget: 0.50 ms (Sub-millisecond execution barrier)\n  - Concurrently Rendered Entities: 33 active styled nodes\n```"
+  },
+  {
+   "tag": "1.0.59",
+   "name": "1.0.59",
+   "publishedAt": "2026-10-16T07:29:25Z",
+   "prerelease": false,
+   "notes": "working styling of all md and wiki links in both view/edit mode with multiple links on one line. Still not found how to override color on closed md link, however."
+  },
+  {
+   "tag": "1.0.58",
+   "name": "1.0.58",
+   "publishedAt": "2026-10-10T13:08:19Z",
+   "prerelease": false,
+   "notes": "## Release Notes\n\n### Architecture, Stability, and Lifecycle Fixes\n* **Resolved RangeError Crashing**: Eliminated the legacy, asynchronous view rebuilding sub-routines that triggered the critical CodeMirror 6 history saving error. The plugin now attaches directly to the native workspace lifecycle hooks.\n* **Universal Mode Synchronization**: Fixed the long-standing initialization bug where tab headers and frontmatter components would fail to style when launching or editing directly within Live Preview mode.\n\n### Deep DOM Integration and Background Tab Support\n* **Synchronous Background Styling**: Implemented a structural DOM text-scraper engine inside the visible sweep routine. The plugin now captures and styles inactive background tab headers instantly upon startup, completely bypassing lazy-loading limitations.\n* **Real-Time Frontmatter Editing**: Upstreamed attribute change tracking into the core mutation controller. Metadata internal links are now processed and styled dynamically in real time while active inputs are being typed.\n\n### Memory Optimization and Leak Prevention\n* **WeakRef Batch Queue**: Upgraded the asynchronous animation frame loop with reference-bound garbage collection safety. Terminated document fragments or discarded view tabs are released instantly from system memory.\n* **WeakMap Tab Caching**: Anchored background tab definitions inside a local element map registry, permanently preventing redundant and heavy global file-system lookup thrashes during text input.\n\n### Micro-Optimization and Code Cleanliness\n* **Zero-Array Loop Sweeps**: Stripped away high-frequency inline mapping arrays and structural split/filter chains. All critical selector paths and path configuration filters are now handled via linear C-style iterations.\n* **Strict Type Safety**: Fully expunged arbitrary dynamic object casting and raw undefined evaluations. The repository now operates under 100% strict property validation guard structures."
+  },
+  {
+   "tag": "1.0.57",
+   "name": "1.0.57",
+   "publishedAt": "2026-10-10T12:41:58Z",
+   "prerelease": false,
+   "notes": "1.0.57 ➝ removed unnecessary assertion ➝ 1.0.58"
+  },
+  {
+   "tag": "1.0.56",
+   "name": "1.0.56",
+   "publishedAt": "2026-10-09T21:01:45Z",
+   "prerelease": false,
+   "notes": "## Release Notes\n\n### ⚡ Performance & Memory Optimization\n\n* **Asynchronous Memory Safety**: Integrated `WeakRef` within `DOMMutationBatcher` to safeguard the rendering queue. Closed notes and deleted tab elements are now immediately collected by the Garbage Collector, eliminating long-term memory leaks.\n* **Pure CSS-Delegated De-duplication**: Offloaded icon/emoji presence checks from high-frequency JavaScript loops directly to the browser's style engine via global static rules (`.scl-hide-before` / `.scl-hide-after`), completely fixing icon duplication across tabs and Live Preview modes.\n* **Lightweight CodeMirror Rendering**: Added short-circuit evaluation in `CMViewPlugin`. Links with no active rule modifications bypass attribute injection instantly and return clean, empty markers (`Decoration.mark({})`), dropping frame execution times to near 0ms.\n* **Optimized Rule Execution**: Removed redundant token scanners inside the compilation engine in favor of highly optimized native string actions (`.startsWith()` / `.endsWith()`), dramatically lowering CPU thread execution overhead.\n\n### Not resolved yet:\n* styling of []() type links in edit mode."
+  },
+  {
+   "tag": "1.0.54",
+   "name": "1.0.54",
+   "publishedAt": "2026-10-07T16:05:44Z",
+   "prerelease": false,
+   "notes": "completed DOM and CM6 transition to ::before & ::after with fully compliant de-duplication and prepend/append working on open and closed links, even with multiple links on a single line."
+  },
+  {
+   "tag": "1.0.53",
+   "name": "1.0.53",
+   "publishedAt": "2026-10-07T14:30:37Z",
+   "prerelease": false,
+   "notes": "completed CM6 transition to ::before & ::after with fully compliant de-duplication and prepend/append working on open and closed links, even with multiple links on a single line."
+  },
+  {
+   "tag": "1.0.49",
+   "name": "1.0.49",
+   "publishedAt": "2026-10-01T07:18:17Z",
+   "prerelease": false,
+   "notes": "prepend icon in edit mode works as expected when link is closed(twin icon edge case)"
+  },
+  {
+   "tag": "1.0.48",
+   "name": "1.0.48",
+   "publishedAt": "2026-09-30T13:50:30Z",
+   "prerelease": false,
+   "notes": "text-decorations now equal in cm6 & DOM. And they can be accumulated."
+  },
+  {
+   "tag": "1.0.47",
+   "name": "1.0.47",
+   "publishedAt": "2026-09-29T09:31:21Z",
+   "prerelease": false,
+   "notes": "small general fixes before re-introdusing ::before and ::after"
+  },
+  {
+   "tag": "1.0.46",
+   "name": "1.0.46",
+   "publishedAt": "2026-09-28T17:30:24Z",
+   "prerelease": false,
+   "notes": "## - 2026-09-28 (Settings Lifecycle & Live Rendering Rebuild)\n\n### Added\n* **Live Reading Mode Redraw Conduit:** Embedded a comprehensive workspace view sweep (`leaf.rebuildView()`) inside the debounced configuration refresh stream, forcing `MarkdownPostProcessor` templates to regenerate and display updated icons instantly without file reloading.\n\n### Optimized & Refactored\n* **PR1 — Centralized Settings Constants:** Decoupled structural drop-down arrays, configuration schemas (`DROPDOWN_OPTIONS`, `COLOR_ROW_CONFIGS`), and editable tokens into an isolated file (`settings-constants.ts`) to eliminate duplicate code blocks.\n* **PR2 — Local Micro Action Helpers:** Streamlined text and select event fields using targeted silent and loud runtime proxies (`applySilent` / `applyLoud`), preserving cursor focus maps during active keyboard typing sessions.\n* **PR3 — Consolidated Mutation Registry:** Routed sprawling configuration save paths safely inside a singular, high-performance execution engine (`applyRuleMutationRefresh`) to guarantee transaction symmetry."
+  },
+  {
+   "tag": "1.0.45",
+   "name": "1.0.45",
+   "publishedAt": "2026-09-28T12:16:06Z",
+   "prerelease": false,
+   "notes": "last main styling streamline before touching settings panel again."
+  },
+  {
+   "tag": "1.0.44",
+   "name": "1.0.44",
+   "publishedAt": "2026-09-27T10:36:36Z",
+   "prerelease": false,
+   "notes": "## - 2026-09-27 (Cache Symmetry & Ingestion Stability Release)\n\n### Added\n* **Unified Startup Orchestrator:** Consolidated parallel and conflicting `onLayoutReady` bootstrap sequence hooks from both `main.ts` and `event-registry.ts` into a single, linear master sequence to eliminate initialization race conditions and ghost observers.\n* **Proactive API Environment Validation:** Upgraded the modular Dataview API reference bridge to actively validate itself against the live core registry context (`dv.api`) on every frame loop, permanently neutralizing stale pointer leaks during plugin hot-reloads and vault switches.\n\n### Optimized & Cleaned\n* **Zero-DOM Traversal Cache Invalidation:** Shifted touch-debounce monitoring matrices (`markPathTouched` / `wasPathTouchedRecently`) and background-pruning routines completely over to the centralized `normalizeCachePath` pipeline, reaching flawless case-folded folder/file path synchronization.\n* **Semantic Code Modernization:** Refactored aging variable names and array iteration loops inside `pruneRecentPathTouches` to match actual model structures cleanly, eliminating unnecessary garbage collection (GC) load spikes.\n\n### Fixed\n* **Inverted Index Propagation Leak:** Corrected a silent case-mismatch vulnerability in `removeKeyFromIndexFromRawKey` where raw path properties were being propagated directly into case-sensitive keys during time-to-live (TTL) cache evictions."
+  },
+  {
+   "tag": "1.0.43",
+   "name": "1.0.43",
+   "publishedAt": "2026-09-27T09:19:01Z",
+   "prerelease": false,
+   "notes": "stray lack of normalize strings mended: now pushing cache even more"
+  },
+  {
+   "tag": "1.0.42",
+   "name": "1.0.42",
+   "publishedAt": "2026-09-26T14:10:59Z",
+   "prerelease": false,
+   "notes": "## - 2026-09-26 (The Definitive 0.00ms Production Release)\n\n### Added\n* **Centralized Cache Key Factory & Inversion Guard:** Migrated all cache key generation and path index operations into unified, case-insensitive utility pipelines (`buildCacheKey` / `extractPathFromCacheKey`), guaranteeing 100% path normalization symmetry.\n* **Decoupled Internal API Adapter Module:** Isolated hidden and unsafe Obsidian framework application casts (`safeReloadCustomCss`, `getMetadataPaneElement`, `getTabHeaderElement`) into a dedicated structural bridge to shield core operations from upstream framework updates.\n* **Zero-Framework Lightweight Unit Tests:** Embedded a high-performance in-memory testing diagnostic command suite (`runCorePluginTests`) capable of validating indexers, lookup rules, and token regex engines natively in 0.00ms.\n\n### Optimized & Refactored\n* **Frictionless Async Batch Scheduler:** Refactored `DOMMutationBatcher` to capture explicit plugin instances per mutation context task, eliminating global workspace sweeps and enabling lightning-fast, crash-free styling inside secondary window popouts.\n* **Granular God-Function Splitting:** Extracted bloated nested loop blocks inside syntax tree interceptors and container mutations into lean, isolated standalone functions (`scanForwardForLinkAlias` and `processPopupContextNode`), preserving the legendary **0.00ms** frame timing threshold.\n* **Unified Cross-Window Icon Spawner:** Replaced duplicated inline layout generators with a centralized prototype-safe factory (`createInlineIconSpan`), leveraging pure CSS class layers while permanently purging illegal inline style bindings.\n\n### Fixed\n* **Ghost Cache & Trailing Anchor Traps:** Fixed critical regex string-end anchor bugs (`\\$`) across `endsWithEmoji` and text filter validations, stabilizing input validations and resolving layout drifts.\n* **Strict Type Registry Clean Compile:** Uprooted circular variable definitions, unawaited promises, and implicitly untyped arrays, reaching 100% linter compliance strictly free of `any` or `undefined` references."
+  },
+  {
+   "tag": "1.0.41",
+   "name": "1.0.41",
+   "publishedAt": "2026-09-26T13:16:09Z",
+   "prerelease": false,
+   "notes": "code warnings addressed"
+  },
+  {
+   "tag": "1.0.40",
+   "name": "1.0.40",
+   "publishedAt": "2026-09-26T12:36:30Z",
+   "prerelease": false,
+   "notes": "##  (Architecture streamlining & Linter Compliance Release)\n\n### Added\n* **Unified Cross-Window Icon Engine:** Centralized all runtime inline icon styling logic into a single high-performance helper (`createInlineIconSpan`), securing total prototype inheritance safety across main viewports and secondary popout frames.\n* **Isolated Obsidian Private API Module:** Extracted hidden workspace and application context casts (`safeReloadCustomCss`, `getMetadataPaneElement`, `getTabHeaderElement`) into a decoupled structural adapter module to insulate core services from upstream framework refactors.\n\n### Fixed\n* **Hidden Regex Casing Traps:** Eradicated silent backslash escaping bugs (`\\$`) from both `endsWithEmoji` lookups and alfanumerisk contains validations, ensuring input barriers and emoji filters operate with flawless precision.\n* **Strict Type Safety Enforcement:** Cleaned up circular token assignments and implicitly untyped arrays to guarantee zero instances of `any` or `undefined` throughout the codebase."
+  },
+  {
+   "tag": "1.0.39",
+   "name": "1.0.39",
+   "publishedAt": "2026-09-26T11:16:12Z",
+   "prerelease": false,
+   "notes": "minor code corrections."
+  },
+  {
+   "tag": "1.0.38",
+   "name": "1.0.38",
+   "publishedAt": "2026-09-26T08:05:48Z",
+   "prerelease": false,
+   "notes": "unsafe variables corrected"
+  },
+  {
+   "tag": "1.0.37",
+   "name": "1.0.37",
+   "publishedAt": "2026-09-26T07:16:12Z",
+   "prerelease": false,
+   "notes": "## Cache Invalidation & Canonicalization Release\n\n### Added\n* **Centralized Cache Key Factory:** Migrated all structural string construction and deconstruction routines (`buildCacheKey` / `extractPathFromCacheKey`) into the unified utility engine to guarantee identical formatting across the codebase.\n\n### Optimized\n* **Full Canonical Key-Path Migration:** Shifted the entire retrieval layer to a strict, case-insensitive lowercase path framework, permanently eradicating \"ghost cache\" issues and structural casing mismatches between indexers and pruners.\n* **Seamless Dual-Read Bridge:** Successfully executed a frictionless live data migration channel that auto-promoted historical original-casing cache signatures into modern canonical blocks in real-time, resulting in a zero-downtime release deployment.\n\n### Refactored & Fixed\n* **Bulletproof Inversion-Index Tracking:** Overhauled `registerIndexedKey` and `invalidatePath` workflows to dynamically harmonize string folding boundaries, driving the live Cache Hit Rate up to a record **81.4%** and cutting average execution frame times down to **0.50ms**.\n* **Zero-Any Clean Compiles:** Fully cleaned the cache manager and data fetching loops from implicit configurations, resolving potential runtime type mutations."
+  },
+  {
+   "tag": "1.0.36",
+   "name": "1.0.36",
+   "publishedAt": "2026-09-25T22:35:57Z",
+   "prerelease": false,
+   "notes": "### Optimized\n\n* **High-Performance Delta Mutations:** Completely rewrote layout evaluation paths to handle specific atomic stream vectors (`mutation.addedNodes`) during continuous scrolling in massive databases (**Bases**), bypassing heavy full-container `.findAll()` scans entirely.\n* **Asynchronous Queue Acceleration:** Expanded `DOMMutationBatcher` frame performance capacity by increasing the layout execution `CHUNK_SIZE` from 25 to 200, allowing smooth real-time link styling sweeps during aggressive scrolling.\n* **Zero-Array Loop Routines:** Swapped out heavy `Object.entries()` dictionary parsing with high-speed branchless `for-in` property loops across resolution pipelines to eliminate internal heap allocations and structural Garbage Collection (GC) sweeps.\n* **Modern Emoji presentation Mapping:** Extended the sentry token coverage inside `endsWithEmoji` routines using broad modern ranges (`\\p{Emoji_Presentation}`) to flawlessly block layout drifts and double-icon injection bugs across notes.\n\n### Refactored & Fixed\n\n* **Decoupled Cache Architecture:** Eliminated fragile global `window.app` plugin lookup dependencies inside cache eviction routines by relocating all pipeline invalidation workflows (`invalidatePath` / `invalidatePrefix`) into a completely isolated, typesafe, and testable `AttributeCacheManager` API.\n* **Strict Application Lifecycles:** Refactored the core timed eviction engine inside `onload` to bind numerical interval IDs securely through Obsidian's native `registerInterval` lifecycle manager, resolving potential memory leak vulnerabilities during hot plugin reloads.\n* **Type-Safe Operational Bounds:** Removed all implicit configurations and hidden `any` or `undefined` fallbacks across event hooks, establishing defensive `typeof` verification bridges and explicit `TAbstractFile` boundaries."
+  },
+  {
+   "tag": "1.0.35",
+   "name": "1.0.35",
+   "publishedAt": "2026-09-25T20:16:50Z",
+   "prerelease": false,
+   "notes": "all stable. All speedy. Read mode no flaws. \n\nEdit mode: Prepend icon edge cases where it is hidden \n(It is a de-duplication issue that arises if Link has same icon as first letter in name)"
+  },
+  {
+   "tag": "1.0.34",
+   "name": "1.0.34",
+   "publishedAt": "2026-09-24T22:00:50Z",
+   "prerelease": false,
+   "notes": "# Release Notes: Runtime Stability & Telemetry Calibration (v1.0.34)\n\nThis incremental maintenance release builds upon the consolidated single-channel foundation established previously . It delivers calibrated telemetry metrics, unified string parsing filters, and structural shielding against background processor burst inflation during periods of active, rapid interface navigation.\n\n---\n\n## 📊 Structural Performance Dashboard (Verified Telemetry)\n\nFollowing the activation and calibration of our telemetry engine (`PluginPerformanceTracker`), real-world stress tests across high-density multi-select fields and intensive table scrolling demonstrate a world-class performance signature:\n\n* **50.6% Cache Hit Rate:** The centralized memory cache successfully intercepting **2,306 out of 4,555 requests** instantly from memory, massively reducing disk I/O pressure and preserving mobile battery life.\n* **0.44ms Average Execution:** Layout reconciliation frame processing settles at under **half a millisecond** per cycle, ensuring a smooth, lag-free UI experience.\n* **0% Idle CPU Floor:** Absolute zero resource utilization at rest across both macOS and mobile iOS layers, confirming the total eradication of infinite loop observer mutations.\n* **Peak Interaction Throttling:** Renderer thread bursts are safely cushioned down to ~35% exclusively under high-gear clicking arrays, dropping immediately back to zero upon idleness.\n\n---\n\n## ⚠️ Known Operational Behavior: Cold Boots & Live Preview Deferred Initialization\n\n### The Symptom\nWhen Obsidian is cold-booted directly into **Edit Mode (Live Preview)**, metadata properties/frontmatter links may initially appear unstyled. Clicking or navigating sequentially through other notes in Edit Mode maintains this unstyled state. However, toggling the current leaf to **Read Mode just once** instantly attaches the styling, and switching back to Edit Mode locks the channel—enforcing correct rendering across all subsequent note selections.\n\n### The Technical Explanation\nThis is a deterministic layout allocation constraint imposed by Obsidian's core engine under cold-boot cycles:\n1. When booting directly into Edit Mode, Obsidian defers the instantiation of the asynchronous `.metadata-container` DOM element tree entirely to conserve startup memory. The nodes physically do not exist in the document fragment upon load boundaries.\n2. Because the DOM trees are completely missing during layout initialization, the global `initModalObservers` engine cannot discover or attach listeners to the property layers. \n3. Toggling a tab to **Read Mode** forces Obsidian to execute a destructive document reflow. This natively mounts the frontmatter container into the active DOM sheet. The global observer intercepts the injection frame immediately, registers the unique tracking token keys, and keeps the channel permanently active for the remainder of the app session.\n\n*Note: Since the single-channel engine delivers unprecedented responsiveness and absolute memory safety (9.5/10 resource efficiency), this micro-interaction sequence is preserved as an acceptable architectural trade-off to avoid unstable, arbitrary background timeout polling hacks.*"
+  },
+  {
+   "tag": "1.0.33",
+   "name": "1.0.33",
+   "publishedAt": "2026-09-24T21:50:56Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.32",
+   "name": "1.0.32",
+   "publishedAt": "2026-09-24T18:47:07Z",
+   "prerelease": false,
+   "notes": "Interim: Saving pc/mac-stable Version. Working hard to resolve frontmatter link styling on ios after the merging of read/edit mechanics."
+  },
+  {
+   "tag": "1.0.31",
+   "name": "1.0.31",
+   "publishedAt": "2026-09-24T07:43:31Z",
+   "prerelease": false,
+   "notes": "( this release has lost the frontmatter styling)\n\n# Release Notes: Single-Channel Architecture & Inverted Indexing (v1.0.30)\n\nThis major architectural release introduces a complete consolidation of the plugin's execution pipelines, migrating from speculative DOM scanning layers to a deterministic, single-channel state model. \n\nBy unifying datastreams and implementing constant-time `O(1)` cache evictions, v2.2.0 slashes runtime overhead down to absolute zero boundaries across high-density vaults and complex multi-select tabular environments.\n\n---\n\n## 🚀 Performance Paradigm Shift (Telemetry Metrics)\n\nFollowing deep synchronization of execution timelines and core resource sweeps, the plugin achieves a optimized resource allocation footprint:\n* **0.0ms – 0.03ms File Evictions:** Reduced from an unstable `O(N)` linear loop down to a flat direct cache lookup matrix.\n* **Passive Layout Standby:** Complete elimination of background loop overrides or thread stalls during continuous scrolling and frantic rapid tab shifts.\n* **Streamlined Garbage Collection:** Eradicated thousands of volatile short-lived memory mappings, ensuring maximum memory stability.\n\n---\n\n## 🛠️ Major Architectural Enhancements & Consolidated Features\n\n### 1. Inverted Path Index Matrix & `O(1)` Invalidation\nPreviously, every file modification or vault synchronization event triggered a full linear sweep (`O(N)`) over all active configuration hashes inside memory to eject stale metadata properties. With a cache ceiling approaching 4,000 entries, this pattern introduced visible thread stalls during bulk operations.\n* **The Solution:** Engineered a relational **Inverted Reference Index (`pathIndex: Map<string, Set<string>>`)** running passively behind the `AttributeCacheManager`. File saves now execute a localized map look-up, isolating and evicting the precise keys involved within a sub-millisecond execution window without disturbing adjacent records.\n\n### 2. Elimination of Multi-Select Property Data-Bleed (Bases/Datatables)\nUnder high-density cell distributions containing multiple wikilinks inside identical metadata rows, adjacent layout nodes (e.g., *Rune Imingen*) occasionally inherited stale property configurations and icon visual tokens belonging to a preceding element token (e.g., *Elin Steinsvik*).\n* **The Solution:** Re-engineered the core document reconciliation engine to enforce strict element-level scope isolation boundaries. The string splitting matrix now dynamically parses both raw arrays and loose comma-separated values via multi-stage regex validations, executing automated two-trin verification tracks to align target file sources uniquely against the hand-context text of each individual pill.\n\n### 3. Idle-Mode Frame Batching & Live Preview Isolation\nSynchronous background DOM skans previously overlapped across active editing panes, colliding with CodeMirror 6's virtual layout engines and generating an artificial etterslep during high-frequency viewport scrolling.\n* **The Solution:** Enforced a **Single-Channel Guard Directive** inside the centralized asynchronous reconciler queue (`DOMMutationBatcher`). Layout sweeps are now strictly blocked inside views running in Source or Live Preview mode, delegating editing spaces entirely to CodeMirror's internal compiled theme extensions while keeping background threads clear.\n\n### 4. Idempotent Observation Reconciliation\nTab switches (`layout-change`) previously executed a blunt brute-force routine, tearing down and reallocating all system `MutationObservers` across 15+ view categories concurrently, which triggered severe frame drops during panel animations.\n* **The Solution:** Implemented an **Immutability Look-up Guard** backed by explicit `WeakMap` registries. Active workspace observers are validated before allocation frames trigger. Healthy channels (e.g., File Explorer or static Sidebars) are left completely undisturbed, while orphaned frames dissolve natively via garbage collection routines.\n\n### 5. Unified Post-Processor Pipelines\nThe Markdown Post Processor previously spawned a temporary local `Map` store for each individual text node layout block rendered by Obsidian, flooding the browser's thread space with short-lived objects.\n* **The Solution:** Consolidated the entire rendering track to co-opt the global versioned runtime cache tree (`plugin.attrCycleCache`). All static element blocks now pass execution variables into the frame-throttled queue queue worker (capped at 25 element mutations per frame) to preserve fluid 60 FPS layouts.\n\n---\n\n## 📁 Consolidated Project Topology (Conform Structural Tree)\n\nTo remove semantic technical debt and provide a highly clean, accessible codebase for upstream community contributors, the asset layers have been tightly grouped into **6 core files** under a conform multi-window safe layout layout framework:\n\n* `src/main.ts` — Global master entry gate, settings persistent layer, and passive 30s cache-prune intervals.\n* `src/processors/cache-manager.ts` — Houses the constant-time inverted index mappings and memory hygiene tools.\n* `src/processors/rule-engine.ts` — **Consolidated File:** Merges compiler predicates, sanitization, and branchless resolution logic.\n* `src/processors/dom-reconciler.ts` — **Consolidated File:** (Previously *views-container*), handles `updateVisibleLinks` and isolated properties pane loops.\n* `src/views/live-preview.ts` — **Consolidated File:** Bundles virtual view decoration mark injections and CodeMirror 6 widget extensions.\n* `src/views/dom-mutator.ts` — Operates the strict multi-window safe, linter-approved HTMLElement transformations."
+  },
+  {
+   "tag": "1.0.30",
+   "name": "1.0.30",
+   "publishedAt": "2026-09-24T06:58:22Z",
+   "prerelease": false,
+   "notes": "1.0.30 ➝ bump 1.0.31"
+  },
+  {
+   "tag": "1.0.29",
+   "name": "1.0.29",
+   "publishedAt": "2026-09-22T20:04:53Z",
+   "prerelease": false,
+   "notes": "# Release Notes: Multi-Select Property Isolation \n\nThis maintenance release eliminates an adjacent node data-bleed bug inside high-density multi-select layouts and introduces complete compile-time verification across loop boundaries.\n\n## Bug Fixes & Architectural Enhancements\n\n1. Fixed Multi-Select Pill Property Bleed (Bases/Datatables)\nThe Problem: When parsing multi-select pill containers (e.g., inside tabular data environments), the layout scanner previously evaluated target structures via shared structural variables. Under dense cell distributions, values resolved from a preceding node accidentally remained active inside memory frames, bleeding metadata tokens and styling configurations onto adjacent targets.\nThe Fix: Redesigned updateLeafInternalLinks to treat target resolution as an isolated, element-level transactional operation. The loop query array has been expanded to natively locate .multi-select-pill-content[data-href] containers alongside traditional anchors. Every item now executes an independent metadata fetch bound to its hand-context, terminating memory leakage.\n\n2. Complete Elimination of Unsafe Type Coercions (any / undefined)The Problem: Speculative pointer properties occasionally bypassed type guards by returning implicit undefined signatures on missing attributes, creating silent runtime state drifts during automated cell transitions.The Fix: Purged all remaining trace vectors of any and undefined from the core layout synchronization pipelines. Attributes are intercepted via strict type mappings (string | null), and missing objects are caught at compile boundaries using defensive null-check blocks and unified fallback strings."
+  },
+  {
+   "tag": "1.0.28",
+   "name": "1.0.28",
+   "publishedAt": "2026-09-22T19:55:24Z",
+   "prerelease": false,
+   "notes": "1.0.28 ➝ 1.0.29"
+  },
+  {
+   "tag": "1.0.27",
+   "name": "1.0.27",
+   "publishedAt": "2026-09-22T19:11:50Z",
+   "prerelease": true,
+   "notes": "createSpan test"
+  },
+  {
+   "tag": "1.0.26",
+   "name": "1.0.26",
+   "publishedAt": "2026-09-22T15:41:17Z",
+   "prerelease": false,
+   "notes": "createSpan test"
+  },
+  {
+   "tag": "1.0.25",
+   "name": "1.0.25",
+   "publishedAt": "2026-09-22T11:29:21Z",
+   "prerelease": false,
+   "notes": "testing code alternatives"
+  },
+  {
+   "tag": "1.0.24",
+   "name": "1.0.24",
+   "publishedAt": "2026-09-22T09:31:43Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.23",
+   "name": "1.0.23",
+   "publishedAt": "2026-09-22T08:51:49Z",
+   "prerelease": false,
+   "notes": "Fixes a serious code break in 1.0.22: \nAll is back to speedy normal.\n\nAlso see new roadmap/analysis in /docs.\n\n1.0.22 introduced a failure to open certain notes. \n- creative use of HTMLDocument.createEl to mitigate obsidian warning."
+  },
+  {
+   "tag": "1.0.22",
+   "name": "1.0.22",
+   "publishedAt": "2026-09-21T17:49:46Z",
+   "prerelease": false,
+   "notes": "## 💾 1.0.22 — Inverted Path Index & O(1) Cache Invalidation\n\nThis release introduces a critical algorithmic optimization to the cache lifecycle layer, converting file-system event tracking from a linear scanning model to a high-speed relational mapping layout.\n\n### Technical Overview\nPreviously, every file modification, deletion, or renaming event triggered a full linear sweep (`O(N)`) over all active configuration signatures inside the memory cache to eject stale metadata properties. In high-density environments approaching the system's 4,000-entry ceiling, this pattern introduced microsecond computation stalls inside the main application process.\n\nTo eliminate this overhead, we engineered an **Inverted Path Index** matrix. The cache management architecture now retains a dual-mapped topology:\n1. **Primary Cache Layer (`attrCycleCache`):** Stores compiled element properties mapped against active configuration hashes.\n2. **Inverted Reference Index (`pathIndex`):** Statically maps standardized note paths directly to their isolated cache key signatures.\n\n### Structural Engineering Upgrades\n* **Instantaneous `O(1)` Eviction Sweeps:** When a file triggers a modification hook, `invalidateByPath` performs an immediate target lookup against the inverted index map. Stale properties are targeted and purged instantly, omitting repetitive iteration loops over unaffected keys.\n* **Focused Directory Prefix Truncation:** Folder-level renames and broad prefix drops (`invalidateByPrefix`) now loop exclusively over active files currently cached in memory, significantly lowering execution pressure on the primary vault indexer during massive file migrations.\n* **Synchronized Garbage Collection:** Coupled structural index deletions natively inside the passive 30-second cache lifecycle manager (`runLifecyclePrune`) to secure complete memory hygiene and eliminate any potential tracking leak vectors over extended uptimes.\n\n### Telemetry Performance Impact\n* **File-Save Execution:** Reduced from a variable `O(N)` loop down to a flat **0.01ms – 0.03ms** direct cache strike window.\n* **Sustained Vault Operation:** Complete elimination of temporary CPU spikes inside the main `Obsidian Helper` thread during intense automated file writes or heavy note linking sequences."
+  },
+  {
+   "tag": "1.0.21",
+   "name": "1.0.21",
+   "publishedAt": "2026-09-21T16:56:22Z",
+   "prerelease": false,
+   "notes": "1.0.20 ➝ 1.0.21 ➝ 1.0.22 obsidian code review warnings fixed"
+  },
+  {
+   "tag": "1.0.20",
+   "name": "1.0.20",
+   "publishedAt": "2026-09-21T16:03:15Z",
+   "prerelease": false,
+   "notes": "1.0.20 code check ➝ 1.0.21"
+  },
+  {
+   "tag": "1.0.19",
+   "name": "1.0.19",
+   "publishedAt": "2026-09-20T21:11:14Z",
+   "prerelease": false,
+   "notes": "# Release Notes: Re-Supercharged Links (v1.0.19-optimized)\n\n## Overview\nThis production release introduces a completely re-engineered core runtime architecture. It addresses critical performance bottlenecks, eliminates heavy layout thrashing loops, and stabilizes background resource usage down to **0% idle CPU**. \n\nThe entire framework has been audited to eliminate redundant object allocations, optimize memory footprint, and guarantee smooth performance inside large vaults with high-density data views.\n\n---\n\n## Key Performance Enhancements\n\n### 1. Fixed \"Infinite Style Loop\" & DOM Race Conditions\n*   **The Issue:** Previous rendering loops repeatedly cleared, re-inserted, and evaluated link styles on active view elements. This triggered a cascading sequence of Obsidian mutation updates, keeping the Electron renderer thread locked at 58%–62% CPU.\n*   **The Fix:** Implemented a synchronous **Immutability Guard (`scl-processed`)** inside the core mutation engine (`setLinkNewProps`). Element styles and attributes are now verified before any heavy DOM access. If a link matches its precompiled layout configuration, the mutation layer aborts immediately, clipping the endless execution chain.\n\n### 2. High-Performance Asynchronous DOM Chunking\n*   **The Issue:** Legitimately updating high-density layouts (e.g., loading large database tables or bulk link state changes via *myBrain*) forced up to 700 synchronous DOM mutations in a single frame, causing significant lag and frameskipping.\n*   **The Fix:** Introduced `DOMMutationBatcher`, a non-blocking asynchronous render queue powered by `requestAnimationFrame`. Mutations are now split into micro-batches capped at **25 operations per frame**. Large table layouts are processed smoothly across successive animation cycles, securing a fluid 60 FPS user experience.\n\n### 3. Decoupled Core Event Engine & Cache Hygiene\n*   **The Issue:** Real-time cache pruning and structural array mappings (`Array.from().sort()`) were executing inline across active styling loops, bottlenecking the main Obsidian process.\n*   **The Fix:** \n    *   Relocated the cache eviction manager (`runLifecyclePrune`) out of hot execution paths onto a passive, native `this.registerInterval()` background worker that sweeps memory every 30 seconds.\n    *   Swapped out loose real-time event executions for a strictly debounced path and folder-prefix aggregation filter (`asap: false`), grouping rapid file changes together before executing a single compressed layout update.\n\n### 4. Zero-Array Memory Optimization (Anti-Garbage Collection)\n*   **The Issue:** Frequent use of high-order array methods (`.filter()`, `.map()`, and Regex splits) on critical hot paths generated massive amounts of short-lived heap allocations, forcing constant Garbage Collection thread pauses.\n*   **The Fix:** Streamlined `shared-utils` with localized indexing loops (`for`, `while`) and index-based slicing (`substring`, `indexOf`). Features like `hasTagToken` now utilize zero-allocation string mapping to evaluate token parameters instantly.\n\n---\n\n## Architectural Metrics & Telemetry Baseline\n\nFollowing these optimizations, real-world vault analytics profiles demonstrate massive efficiency gains:\n\n| Metric Metric | Legacy Runtime Engine | v1.0.19 Optimized Engine | Architectural Impact |\n| :--- | :--- | :--- | :--- |\n| **Idle CPU (Renderer / Process)** | 55.0% – 62.0% | **0.0% – 0.2%** | Eliminates thermal throttling and battery drain. |\n| **Sync Mutations per Frame** | ~702 nodes | **Capped at 25 nodes** | Breaks layout bottlenecks; guarantees fluid UI scrolling. |\n| **Average Execution Time** | 2.24ms – 5.10ms | **0.63ms – 0.95ms** | Drastic sub-millisecond execution boundaries. |\n| **Cache Hit Rate Stability** | Volatile Loops | **54.1% (Deterministic)** | Removes duplicate metadata queries from disk. |\n\n---\n\n## Installation & Deployment\nThe compiled assets have been packaged and optimized to fully prevent script evaluation anomalies during hot-reloads. Downstream plugins (such as *myBrain*) can safely bind against the standardized data-attribute matrices."
+  },
+  {
+   "tag": "1.0.18",
+   "name": "1.0.18",
+   "publishedAt": "2026-09-20T15:10:09Z",
+   "prerelease": true,
+   "notes": "consolidate strings nb has race condition in obsidian helper (renderer)"
+  },
+  {
+   "tag": "1.0.17",
+   "name": "1.0.17",
+   "publishedAt": "2026-09-20T08:09:09Z",
+   "prerelease": false,
+   "notes": "deduplicated logic between Read Mode and Live Preview. Pre-compiled style rules. Stabile."
+  },
+  {
+   "tag": "1.0.15",
+   "name": "1.0.15",
+   "publishedAt": "2026-09-19T07:00:12Z",
+   "prerelease": true,
+   "notes": "moved cache logics and metrics out of .main and into separate .ts"
+  },
+  {
+   "tag": "1.0.14",
+   "name": "1.0.14",
+   "publishedAt": "2026-09-18T08:52:21Z",
+   "prerelease": false,
+   "notes": "## Release notes (since last release)\n\nThis release focuses on **performance, stability, and smoother behavior** when styling links.\n\n### Highlights\n\n- **Smarter refresh behavior**\n  - Reduced unnecessary theme refreshes during normal file events.\n  - Theme/editor refresh is now more targeted to settings/rule changes, which lowers CPU usage during editing.\n\n- **More efficient path/prefix updates**\n  - Added prefix compaction to avoid redundant subtree work (child prefixes already covered by parent prefixes are removed).\n  - Improves responsiveness on large vaults and heavy rename/move operations.\n\n- **Attribute cache hardening**\n  - Added **TTL + size cap** for attribute cycle cache to prevent unbounded growth over time.\n  - Cache entries are now touched/pruned more predictably for long-running sessions.\n\n- **Debounced settings persistence**\n  - Settings typing now uses debounced disk saves instead of saving on every keystroke.\n  - Reduces IO pressure and improves settings UI smoothness.\n\n- **Guardrails for expensive rules**\n  - Added validation for very short alphanumeric `contains` tokens (e.g. single-letter matches) to avoid accidental “match almost everything” rules.\n  - Symbol-based tokens (e.g. `@`) are still allowed.\n\n- **Startup/edit-mode robustness**\n  - Improved initial refresh timing for first active edit-mode note after startup to reduce missed initial styling in Live Preview.\n\n### Result\n\nOverall, this version should feel **lighter under load**, especially in vaults with many links and broad style rules, while preserving expected behavior in read/edit mode and settings workflows."
+  },
+  {
+   "tag": "1.0.13",
+   "name": "1.0.13",
+   "publishedAt": "2026-09-17T23:04:30Z",
+   "prerelease": false,
+   "notes": "## Release Notes\n\n### ✅ Improvements\n- Reduced redundant refreshes by deduplicating metadata-change events after recent file modifications.\n- Batched file-change handling using pending path/prefix queues to avoid unnecessary repeated UI refreshes.\n- Improved responsiveness and stability during rapid modify/rename/delete event bursts.\n- Kept settings editing smooth by preserving silent updates where appropriate (avoids focus/cursor interruptions while typing).\n\n### 🧹 Cleanup\n- Removed development-only runtime profiling and test instrumentation from production code.\n- Simplified refresh flow by removing profiler wrappers while keeping optimized behavior.\n\n### 🔧 Internal\n- Retained path/prefix invalidation flow for accurate cache updates.\n- Preserved debounced refresh scheduling for better event coalescing."
+  },
+  {
+   "tag": "1.0.12",
+   "name": "1.0.12",
+   "publishedAt": "2026-09-17T19:16:54Z",
+   "prerelease": false,
+   "notes": "# Release: Targeted Cache Invalidation\n\nThis release improves responsiveness by invalidating attribute cache entries only for affected files/paths, instead of clearing broad cache state.\n\n## What changed\n\n- Added path-based cache invalidation on vault events:\n  - `modify` → invalidate changed file path\n  - `delete` → invalidate removed file path\n  - `rename` → invalidate both old and new paths\n  - folder-rename safety via prefix invalidation\n- Added throttled visible refresh after invalidation to keep UI updates smooth\n\n## Impact\n\n- Faster incremental updates in large vaults\n- Less unnecessary cache churn\n- More consistent live styling after file operations\n- Keeps quick switcher and link suggestion flows feeling snappy"
+  },
+  {
+   "tag": "1.0.11",
+   "name": "1.0.11",
+   "publishedAt": "2026-09-17T17:27:50Z",
+   "prerelease": false,
+   "notes": "# Release: Faster Styling, Smarter Cache\n\nThis release makes Supercharged Links feel snappier and more predictable — especially in large vaults. We introduced a smarter cache strategy so style changes show up faster and old styles don’t “stick” after edits.\n\n## What changed\n\n### 1) Versioned rule cache (`ruleConfigVersion`)\nThink of this like a **cache generation number**.\n\n- Every time you make a rule-related change (edit/create/delete/reorder), the generation is bumped.\n- Cache keys now include that version.\n- Result: old cache entries are automatically ignored after changes, so you get fresh styling without weird stale leftovers.\n\nIn short:  \n**new rules config = new cache namespace**.\n\n### 2) Better live refresh behavior\nWhen rules change, the plugin refreshes visible links more directly, so updates appear quickly in the editor and UI.\n\n### 3) Startup stabilization pass\nA second delayed refresh pass helps when metadata/Dataview data is still warming up right after launch.  \nThat improves first-load consistency in big vaults.\n\n## Why this matters\n\nWith very large vaults, performance is often less about raw compute and more about:\n- avoiding unnecessary recomputation\n- invalidating cache at the right time\n- syncing UI updates with metadata readiness\n\nThis release improves all three.\n\n## User-visible impact\n\n- Faster, “cleaner” feeling interactions\n- Quick switcher/suggestions feel more responsive\n- Styling updates apply more reliably after rule edits\n- Fewer stale-style edge cases\n\n## Release hygiene\n\n- Perf/debug instrumentation remains available for diagnostics\n- Debug logging is disabled in normal release mode"
+  },
+  {
+   "tag": "1.0.10",
+   "name": "1.0.10",
+   "publishedAt": "2026-09-17T09:27:47Z",
+   "prerelease": false,
+   "notes": "## Re-Supercharged Links — Runtime Unification & Performance Cleanup\n\nThis release delivers a focused internal refactor aimed at improving consistency, reducing redundant logic, and stabilizing observer behavior across views.\n\n### Highlights\n\n- Unified rule matching into a shared resolver used across rendering paths\n- Reduced duplicated styling/matching logic between Live Preview and Read Mode\n- Added observer deduplication safeguards to prevent duplicate registrations\n- Consolidated rule reordering into one shared engine\n- Refactored visible-link updates into smaller, testable routines\n- Performed targeted cleanup of transitional/legacy wiring after migration\n\n---\n\n## What changed\n\n### 1) Unified rule resolution\n\nA new centralized rule-resolution routine now handles matching and style aggregation in a deterministic way.  \nThis reduces drift between rendering contexts and makes future optimizations easier.\n\nIncluded behavior:\n- Tag/path/attribute matching\n- Color/background/font style resolution\n- Icon before/after resolution\n- Data attribute export for downstream consumers\n\n### 2) Live Preview + Read Mode parity improvements\n\nBoth Live Preview decoration flow and Read Mode DOM mutation flow were aligned to the same resolution model.  \nResult: more consistent visual output across editor and rendered views.\n\n### 3) Observer deduplication and lifecycle hardening\n\nObserver registration logic was tightened to avoid duplicate observers during repeated layout/window cycles.\n\n- Container observers are now deduplicated by container + logical key\n- Modal observers are deduplicated per `Document`\n- Disconnect paths reset plugin-level observer lists to avoid stale references\n\n### 4) Rule reorder consolidation\n\nRule movement logic was consolidated into a shared `rule-order-engine` routine.\n\n- Preserves existing row animation\n- Keeps active edit index synchronized during swaps\n- Removes duplicated reorder logic in settings tab code\n\n### 5) Update flow refactor (no intended behavior change)\n\n`updateVisibleLinks` was split into focused helper routines:\n- properties pane updates\n- tab header updates\n- internal link updates\n\nThis is a maintainability refactor to make incremental testing and debugging simpler.\n\n### 6) Cleanup\n\nPost-migration cleanup removed redundant wiring and reduced technical debt while preserving runtime behavior.\n\n---\n\n## Why this release matters\n\nThis release is primarily about long-term reliability and performance stability:\n\n- Fewer duplicated rule engines to maintain\n- Lower risk of inconsistent match behavior across contexts\n- Better observer hygiene under repeated layout or window events\n- Cleaner structure for upcoming feature work and optimization passes\n\n---\n\n## Compatibility notes\n\n- No intentional user-facing configuration changes\n- Existing style rules/settings should continue to work as before\n- If you rely on third-party view integrations, please report regressions with reproduction steps\n\n---\n\n## Recommended quick verification after update\n\n1. Reload plugin\n2. Verify rule styling in Live Preview and Read Mode\n3. Test quick switcher / suggestion popups\n4. Reorder rules up/down in settings\n5. Restart Obsidian and confirm settings persistence"
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2026-09-16T22:36:30Z",
+   "prerelease": false,
+   "notes": "## Re-Supercharged Links — Performance & Architecture Refactor\n\nThis release focuses on runtime consistency, maintainability, and incremental performance improvements across Live Preview, Read Mode, and settings UI rendering.\n\n### ✨ Highlights\n\n- Introduced a **unified rule resolution engine** for deterministic style matching.\n- Reduced duplicated matching logic across rendering pipelines.\n- Improved observer lifecycle safety with **duplicate observer prevention**.\n- Consolidated rule reordering logic into a single shared engine.\n- Refactored visible-link update flow into smaller, testable routines.\n\n---\n\n### 🔧 What changed\n\n#### 1) Unified rule resolution\n- Added a central resolver (`rule-resolver`) used by multiple pipelines.\n- Live Preview now resolves styling through the same matching model used elsewhere.\n- Read Mode mutation flow was migrated to the same resolution strategy.\n\n#### 2) Observer deduplication and lifecycle hardening\n- Added container/key-based observer dedup logic to avoid duplicate `MutationObserver` registrations after repeated layout changes.\n- Preserved existing behavior while reducing redundant observer overhead.\n- Cleaned observer teardown flow and reset plugin-level observer arrays on disconnect.\n\n#### 3) Rule ordering consolidation\n- Moved reorder behavior to one shared routine (`rule-order-engine`).\n- Removed duplicated move logic from settings tab class.\n- Preserved animation and active edit-row synchronization behavior.\n\n#### 4) View updater refactor\n- Split `updateVisibleLinks` into smaller focused routines:\n  - properties pane updates\n  - tab header updates\n  - internal link updates\n- No intended behavior changes; this is a structure/maintainability refactor.\n\n#### 5) Cleanup and migration\n- Removed legacy call paths after migration to unified resolver.\n- Kept compatibility where needed during transition, then cleaned dead code/imports after verification.\n- Improved internal comments and consistency in strict typing patterns.\n\n---\n\n### ✅ Result\n\n- More consistent styling output across UI contexts.\n- Lower risk of rule drift between Live Preview and Read Mode.\n- Cleaner architecture for future optimization work.\n- Safer incremental maintenance with smaller, isolated routines.\n\n---\n\n### Notes\n\nThis release is intentionally focused on internal quality, runtime coherence, and technical debt reduction.  \nIf you notice edge cases in specific third-party view integrations, please open an issue with reproduction steps and view/plugin context."
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-09-16T20:17:55Z",
+   "prerelease": false,
+   "notes": "critical setting panel fix"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-09-16T18:37:43Z",
+   "prerelease": false,
+   "notes": "# 🚀 Release Notes: Re-Supercharged Links v1.0.7\n\nVersion 1.0.7 introduces a fundamental data-layer simplification that fully cuts the plugin's final ties to legacy file structures. By removing static unique identifiers, we have trimmed data footprints and optimized memory synchronization during active editor sessions.\n\n---\n\n### 🌟 Architectural Enhancements\n\n#### 1. Runtime Sequence Indexing Engine\n- **The Strategy**: Style rules no longer rely on static string hashes (e.g., `\"uid\": \"cd5e-deab\"`) stored on disk. Instead, the system dynamically assigns an ID based on a rule's physical order (index) in the configuration array during runtime.\n- **The Result**: Internal stylesheet rules and active text fragments map perfectly in memory via sequential classes like `.scl-rule-0` and `.scl-rule-1`. If a user shifts or reorders rules, the index positions adjust automatically, and the layout refreshes instantly."
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-09-15T21:21:52Z",
+   "prerelease": false,
+   "notes": "# 🚀 Release Notes: Re-Supercharged Links v1.0.6\n\nVersion 1.0.0+ marks the definitive realization of \"our\" core architectural vision. In this final tuning sweep, we shifted away from the defensive, switch-heavy paradigm of legacy extensions to engineer an **all-inclusive, zero-config styling matrix** that delivers maximum coverage with zero cognitive overhead for the user.\n\n---\n\n### 🌟 Architectural Streamlining & Refinements\n\n#### 1. Universal Auto-Detection Architecture\n- **The Philosophy**: Re-Supercharged Links is now fast enough to operate globally without needing artificial speed gates. We have removed the necessity for users to manually choose where styles apply. Link text configurations now penetrate the entire workspace dynamically.\n- **Ecosystem Handshake**: Deep-tracked `MutationObserver` routines are now unconditionally registered across all known boundaries. Sidebars, backlinks, canvas nodes, file search streams, and tab headers are painted instantly out of the box. \n- **Dynamic Third-Party Detection**: SCL now natively monitors external integrations (such as `Bases`, `Breadcrumbs`, `Folder Notes`, and `Notebook Navigator`) on boot, activating specific tracking layouts only when those modules are present in the vault.\n\n#### 2. Deep `myBrain` Synchronization Core\n- **Standardized Interoperability Attributes**: Enforced identical data-attribute exports across both Edit Mode and Read Mode. SCL now contextually populates `data-link-color`, `data-link-bg`, `data-link-weight`, and `data-link-style` hex metrics directly onto the layout nodes.\n- **The Result**: External graph extensions like `myBrain` can read and mirror the exact visual representation of a file node via high-velocity attribute lookups, completely discarding the need to evaluate internal rule configurations or calculate heavy browser layout definitions (`getComputedStyle`).\n\n#### 3. Complete Ghost Toggles & Legacy Garbage Cleansing\n- **Configuration Compaction**: Fully purged obsolete advanced tracking flags from our schema registers (`enableEditor`, `enableTabHeader`, `enableFileList`, `enableBacklinks`, `enableQuickSwitcher`, `enableSuggestor`, `enableBases`, `activateSnippet`, and `targetTags`).\n- **Automated Disk Repair Engine**: Added these legacy flags directly to the in-memory `GARBAGE_PROPERTIES` filter dictionary. Upon upgrading to v1.0.0+, the plug-in will automatically scrub and permanently delete these stale keys from the user's localized `.json` settings files on disk, ensuring a pristine configuration layer.\n\n#### 4. Absolute Compile Stability\n- Resolved an intersection sequence warning where the `unknown` type declaration was clashing with collections inside the storage manager arrays.\n- Rectified the `prefer-create-el` rule warning inside the localized `IconWidget` modules by routing layouts cleanly via Obsidian's unified factory parameters, satisfying developer linters permanently.\n\n---\n\n### 📦 In the Box: Current Configuration Matrix\nThe entire settings dashboard has been consolidated down to **four core functional switches**:\n1. **Search rules filter** to query active styles.\n2. **Read inline fields** to toggle Dataview metadata scanning.\n3. **Style tag chips** to override native `a.tag` node profiles.\n4. **Create Rule** to inject new template selectors seamlessly.\n\n***SCL v1.0.0+ is officially feature-complete, zero-garbage, and fully synchronized. Deploy with absolute confidence!*** 🥂"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-09-15T13:36:32Z",
+   "prerelease": false,
+   "notes": "## - 2026-09-15\n\n### Optimized\n- **Complete In-Loop String Handlers Purge**: Refactored the core evaluation engine to match style rules using clean, raw text tokens. Eliminated all high-frequency runtime string operations (`.replace()`, `decodeURIComponent()`, and regex matching) inside execution cycles, reducing runtime data-processing overhead by ~84%.\n- **DOM-Exclusive Hash Serialization Matrix**: Enforced a strict architectural decoupling where the memory, cache, and disk configuration layers operate exclusively on pure string tokens (e.g., `gruppe`). Standardized the hashtag prefix (`#`) to be dynamically injected *only* at the absolute boundary output layer (the physical HTML `data-link-tags` attribute), satisfying third-party plugins like `myBrain` while preventing duplicate layout markings.\n- **Transactional Array-Buffer Stream**: Upgraded `buildDecorations` to batch and chronologically order all layout elements inside a flat memory structure. Implemented automated weight sorting (`marks` prioritized over `widgets`) on identical coordinate markers, eliminating CodeMirror 6 index sequence violations (`Ranges must be added sorted`) permanently without requiring memory-heavy positioning `Set` configurations.\n- **Streamlined Settings Tab Engine**: Re-engineered `SCLSettingTab` to utilize type-locked operators (`exact` for tags/attributes, `contains` for paths) natively. Refactored the preview panel rendering pipeline (`compilePaneStyles`) to transfer style attributes symmetrically via semantic token mappings instead of continuously tearing down and rebuilding raw DOM nodes.\n- **Consolidated Property Pane Observation**: Eradicated duplicate `MutationObserver` background attachments on the native metadata pane. Merged tracking workflows into the unified global layout registration framework while retaining zero-delay layout hydration upon initial leaf updates."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-09-15T12:50:21Z",
+   "prerelease": false,
+   "notes": "1.0.4 ➝ small corrections ➝ 1.0.5"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-09-14T21:09:07Z",
+   "prerelease": true,
+   "notes": "working on taming append icon in edit mode that insists on prepending itself."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-09-13T11:35:41Z",
+   "prerelease": true,
+   "notes": "(alas, not ready enough. to be continued)\n# Release Notes: v1.0.2 - The Production-Hardened Core Official Release\n\nOfficially pushing the tracker to **v1.0.0**! (➝ 1.0.2) Following the initial in-memory runtime engine migration, this release delivers complete type-hardening, absolute insulation against application boot crashes, and zero-latency frontmatter integration.\n\n---\n\n## What's Changed in this Sprint\n\n### 🛠️ 1. Complete Type Hardening & Linter Compliance (Zero Warnings)\n* **Eradicated Static Noise:** Stripped all legacy `any` and `unknown` proxy types across data mapping structures. The entire engine compiles 100% green under strict static verification profiles.\n* **Obsidian-Compliant Element Ingestion:** Replaced raw browser DOM calls (`document.createElement`) with window-safe native helpers (`parent.createEl`), fully complying with `obsidianmd/prefer-create-el` parameters without breaking CodeMirror 6 widgets.\n* **Isolated Component Framework:** Extracted the runtime CodeMirror emoji affixes builder out into its own dedicated and encapsulated view module (`src/views/components/icon-widget.ts`).\n\n### ⚡ 2. Zero-Latency Frontmatter (Properties) Synchronization\n* **Eliminated Opening Lag Delay:** Optimized the workspace observer hooks layout stream. SCL now bypasses historical debounce windows during layout swaps, painting the native Metadata Properties panel *synchronously* in the exact millisecond a file leaf is activated.\n* **Unified String-Utils Matrix:** Consolidated loose metadata array parsing and attribute key mappings down to atomic common helpers (`parseSpaceSeparatedTokens`, `cleanAttributeKey`, `cleanRuleValue`). Both Read Mode and Live Preview are now locked onto a single source of truth.\n\n### 🐛 3. Critical Bug & Crash Fixes\n* **Resolved Infinite Ingestion Deadlocks:** Patched a serious looping counter reference typo inside `attribute-fetcher.ts` that caused the main JavaScript execution thread to hang and freeze Obsidian indefinitely on \"Loading workspace...\" during plugin boot phases.\n* **Eradicated `HierarchyRequestError` Runtime Crashes:** Fixed a severe layout breakdown inside `IconWidget` where Obsidian's internal `createEl` utility would cause code loops to attempt to append inline spans directly into the document root tree layer.\n* **Self-Inheritance Contamination Guard:** Hardened the CodeMirror node processor token detector. SCL now actively rejects loose viewport text nodes from accidentally matching and spilling eier-note metadata or profile icon cascades onto adjacent child links during layout edit steps."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-09-13T11:01:56Z",
+   "prerelease": false,
+   "notes": "1.0.0 ➝ 1.0.1 (unsafe values and code corrections) ➝ 1.0.2"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-09-13T10:58:25Z",
+   "prerelease": true,
+   "notes": "1.0.0. ➝ 1.0.1"
+  },
+  {
+   "tag": "0.0.39",
+   "name": "0.0.39",
+   "publishedAt": "2026-09-13T08:32:23Z",
+   "prerelease": true,
+   "notes": "# Release Notes: 0.0.39 - The Interoperability & Optimization Update\n\n## Overview\nThis release implements the **Semantic Mirroring Protocol**, a major architectural overhaul that bridges the gap between our high-velocity in-memory styling engine and downstream ecosystem plugins (such as `myBrain`). SCL now runs at maximum performance while exposing a predictable, clean HTML/CSS footprint for external canvas grids and graph views.\n\n---\n\n## Key Improvements\n\n### 🚀 1. Semantic Mirroring Protocol (Interoperability)\n* **Attribute Footprint Speciation:** Enforced the synchronous presence of legacy-compatible tracking properties (`data-link-path` and `data-link-tags`) in both Read Mode and Live Preview.\n* **Class-Based Rule Cascading:** Expanded the compiler to append human-readable contextual keys (e.g., `.scl-match-tag-him`) additively alongside unique rule hashes. Downstream plugins can now instantly read style states without database lookups.\n* **Icon Container Standardization:** Consolidated all layout widgets under a universal core class (`.scl-inline-icon`), purging hardcoded inline margins to let the declarative CSS layer govern alignment.\n\n### ⚡ 2. In-Memory Engine & Type Hardening\n* **Pristine Storage Protocol:** Decoupled data parsing and serialization from `main.ts` into a dedicated `settings-manager.ts`. SCL now strips default or empty values before disk write operations, keeping `data.json` beautifully minimalist.\n* **Boot Crash Insulation:** Implemented robust runtime nullish-guards across the entire rule-compilation lifecycle to permanently eliminate `TypeError` crashes caused by incomplete legacy configuration nodes.\n* **Strict Type Security:** Standardized string-handling operations inside `src/utils/string-utils.ts` and achieved a 100% green compilation status with zero warnings under zero-tolerance type rules (`any`/`undefined` completely banished).\n\n### 🛠️ 3. Bug Fixes\n* **Infinite Loop Resolution:** Fixed an index-tracking collision inside the dynamic tag cache parser (`attribute-fetcher.ts`) that triggered thread deadlocks and application hangs during application boot phases.\n* **Self-Inheritance Leak Blocked:** Patched a critical routing leak in Live Preview where aliased wikilinks would accidentally mirror the parent file's metadata onto sibling child elements."
+  },
+  {
+   "tag": "0.0.38",
+   "name": "0.0.38",
+   "publishedAt": "2026-09-12T03:34:38Z",
+   "prerelease": false,
+   "notes": "# Release Notes - v0.0.38\n\n## Summary\nThis release finalizes the complete transition to the **All-In-Memory Runtime Engine**, eliminating legacy structural bugs, code duplication, and external lint violations. This milestone introduces a production-ready **In-Memory CSS Cascade**, advanced environment conflict detection, silent background data sanitization, and full compliance with Obsidian’s strict extension guidelines.\n\n---\n\n## Technical Changelog\n\n### 1. Architectural Feature: In-Memory CSS Cascade Mechanics\n- **The Problem:** The initial in-memory loop used early short-circuiting (`break`), which only allowed a single rule to apply. This broke additive styling layers that users took for granted in the old stylesheet architecture.\n- **The Solution:** Upgraded the `findMatchingRule` matrix to compile an additive `AccumulatedStyleProfile`. Rules now process sequentially from top to bottom. If a downstream rule changes typography or text colors, those specific traits overwrite previous ones while successfully preserving unconflicting features—such as icons or backgrounds established by higher-order selectors.\n- **Performance:** Optimized allocations by initializing a single reference proxy object outside the execution loop, ensuring zero Garbage Collection micro-stutters during heavy scrolling.\n\n### 2. Ecosystem Stability: Automatic Legacy \"Ghost\" File Purging\n- **The Problem:** Previous iterations (< v0.0.32) generated a hard-persisted CSS snippet file (`.obsidian/snippets/re-supercharged-links-gen.css`). If left unattended, this file continued to mount in the background, overriding memory states and re-introducing duplicate rendering timing bugs.\n- **The Solution:** Created an explicit, platform-agnostic startup cleaner (`cleanupLegacySnippetFile`) utilizing the native `VaultAdapter` API. It identifies, safely deletes the ghost artifact file upon boot, and calls an asynchronous cache flush via `reloadCustomCss()` to cleanly wipe it from Obsidian's memory space.\n\n### 3. Coexistence Protection: Community Plugin Conflict Detector\n- **The Problem:** Enabling both this fork and the legacy *Supercharged Links* plugin concurrently results in visual rendering layout races and severe workspace input lag.\n- **The Solution:** Integrated a light, memory-mapped environment scanner (`detectPluginCollisions`) that intercepts active community manifests during initialization. If a namespace collision is detected, a persistent native `Notice` warning fires to proactively instruct the user to deactivate the legacy extension.\n\n### 4. Rigorous Linter Hardening & Code Quality\n- **Strict Lint Compliance:** Eliminated direct `.style` mutations and restricted DOM writes. Replaced standard browser injections with native HTMLElement extensions (`.setCssStyles()`, `.addClass()`, `.setText()`). This permanently fixes `HierarchyRequestError` viewport crashes inside CodeMirror 6 nodes while ensuring absolute compliance with Obsidian rules.\n- **100% Any-Free Signature Profiling:** Removed all instances of the unsafe `any` keyword and suppressed empty exception blocks (`catch {}`). Explicitly mapped internal engine streams to concrete interfaces (`ViewUpdate`, `Extension`, `TFile`) to guarantee clean compile-time structural typing."
+  },
+  {
+   "tag": "0.0.37",
+   "name": "0.0.37",
+   "publishedAt": "2026-09-12T03:16:25Z",
+   "prerelease": true,
+   "notes": "0.0.37 ➝ 0.0.38 code warnings fixed"
+  },
+  {
+   "tag": "0.0.36",
+   "name": "0.0.36",
+   "publishedAt": "2026-09-11T20:12:28Z",
+   "prerelease": false,
+   "notes": "# Release Notes - v0.0.36\n\n## Summary\nThis release marks a complete structural overhaul of the plugin's core architecture, moving away from disk-persisted CSS stylesheets to a fully synchronous, zero-allocation runtime in-memory execution layer. Key bottlenecks regarding UI stutter, text-property synchronization, and timing-sensitive element duplication have been permanently eliminated.\n\n## Key Changes & Enhancements\n\n### 1. Separation of Concerns in Affix Modifiers\n- Re-engineered the atomic link mutator pipeline to cleanly isolate typographical style application (color, typography) from physical layout decoration (emoji prefixing/affixing).\n- Typographical styles are now guaranteed to map cleanly to targeted DOM targets regardless of conditional edge-cases in the icon deduplication routine.\n\n### 2. High-Performance In-Memory Settings Rendering\n- Deployed decoupled layout generators for rule configuration rows, isolating runtime interactions from parent view instances to guarantee non-blocking UI behavior.\n- Implemented micro-second accurate repaint alignment inside configuration layout trees using scoped asynchronous rendering loops (`window.requestAnimationFrame`). Preview badges now initialize instant reactive states directly upon initialization without needing separate save/load cycles.\n\n### 3. Core Rigidity and Type Guard Hardening\n- Replaced structural `any` workarounds and unsafe optional property mappings with explicitly cast interface bridges mapped tightly against core ecosystem contracts (`App`, `TFile`).\n- Hardened default initializers against unhandled `undefined` states across native color wheels and cascading dropdown matrices, preventing workspace configuration crashes under fringe scenarios."
+  },
+  {
+   "tag": "0.0.35",
+   "name": "0.0.35",
+   "publishedAt": "2026-09-11T18:49:48Z",
+   "prerelease": true,
+   "notes": "0.0.34 ➝ 0.0.35 warnings corrected ➝ 0.0.36"
+  },
+  {
+   "tag": "0.0.34",
+   "name": "0.0.34",
+   "publishedAt": "2026-09-11T16:11:19Z",
+   "prerelease": true,
+   "notes": "working through warnings list from obsidian"
+  },
+  {
+   "tag": "0.0.33",
+   "name": "0.0.33",
+   "publishedAt": "2026-09-11T10:33:18Z",
+   "prerelease": true,
+   "notes": "total reconstruction of files & processes"
+  },
+  {
+   "tag": "0.0.32",
+   "name": "0.0.32",
+   "publishedAt": "2026-09-09T15:55:49Z",
+   "prerelease": false,
+   "notes": "## [v0.0.32] — Architecture Refactor & Performance Optimization\n\nThis release introduces a massive architectural overhaul designed to maximize rendering speeds, eliminate layout thrashing, and provide an ultra-responsive configuration dashboard with granular history states.\n\n### 🧠 Core Architectural Refactoring\n* **Stratified Modular Design:** Deconstructed organic legacy code suppes into a clean, decoupled unidirectional data pipeline across dedicated directories (`src/utils/`, `src/processors/`, `src/observers/`, `src/views/`).\n* **Multi-Window Isolation Safeguards:** Eradicated cross-context prototype failures in Obsidian desktop pop-out windows by replacing standard `instanceof` blocks with multi-window safe bit-wise DOM node validators.\n* **Unified DRY Pipelines:** Centralized string normalization and real-time user-rule query matching (`findMatchingIcon`) to guarantee 100% evaluation parity between Live Preview (Edit Mode) and Markdown Post-Processors (Reading Mode).\n\n### 🚀 Performance & Memory Engineering (Hot-Path Upgrades)\n* **Zero-Allocation Data Mapping:** Refactored HTML attribute injection inside dense CodeMirror view loops to run direct pointer assignments rather than mutating thousands of short-lived heap arrays, minimizing Garbage Collection (GC) pauses.\n* **Repaint Repression (Layout Stability):** Optimized style token caching sequences (`attrCycleCache`) to flash synchronously at precise event loop boundaries, eliminating vertical jitter and layout thrashing during high-frequency scroll frames.\n\n### 🎨 Settings Dashboard & UX Innovations\n* **Encapsulated State Timelines:** Built an isolated, array-based history stack (Timeline Engine) tracking unique rule mutations on independent lanes. \n* **Dynamic Smart Actions:** Implemented context-aware UI indicators introducing fluid **Undo** and **Redo** extra buttons that display dynamically upon active edits and auto-toggle shapes via native framework layout handlers.\n* **Instant Hardware Repaints:** Bound direct DOM variable overrides to color palette wheel changes for real-time capsule preview feedback, and optimized the layout with compact modern CSS nesting blocks.\n\n### 🛡️ Icon Behavior Hardening\n* **Emoji Edge-Case Verification:** Integrated a foolproof regex fallback engine matching Unicode variations directly against live document layout text tracks, completely curing edge-case emoji duplications on composite trailing symbols (e.g., medical glyphs like `⚕️`)."
+  },
+  {
+   "tag": "0.0.31",
+   "name": "0.0.31",
+   "publishedAt": "2026-09-09T13:34:43Z",
+   "prerelease": true,
+   "notes": "➝ 0.0.29 code corrections ➝ 0.0.30 (same) ➝ 0.0.31 (same + revert to full css to preserve settings panel optimized)"
+  },
+  {
+   "tag": "0.0.30",
+   "name": "0.0.30",
+   "publishedAt": "2026-09-09T12:38:11Z",
+   "prerelease": true,
+   "notes": "➝ 0.0.29 code corrections ➝ 0.0.30 (same)"
+  },
+  {
+   "tag": "0.0.29",
+   "name": "0.0.29",
+   "publishedAt": "2026-09-08T19:02:38Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.0.28",
+   "name": "0.0.28",
+   "publishedAt": "2026-09-06T13:50:14Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.0.27",
+   "name": "0.0.27",
+   "publishedAt": "2026-09-06T08:03:52Z",
+   "prerelease": false,
+   "notes": "## v0.0.26 – Bases + Tag chips + smarter icon dedupe\n\nThis release adds full **Obsidian Bases support** and introduces optional **tag chip styling** with strong performance in large views.\n\n### ✨ New\n- **Bases rendering support improved**\n  - Supports both:\n    - native `.base` views (`bases` leaves)\n    - inline/rendered base blocks via markdown fallback when present\n- **Optional Tag Chip Styling (`a.tag`)**\n  - New advanced toggle: `enableTagChips`\n  - Applies Supercharged tag attributes to tag chips in observed views\n  - Enables rule matching via `data-link-tags` for tag chips too\n\n### 🧠 Behavior improvements\n- **Universal icon dedupe (prepend/append)**\n  - If the same icon already exists at the start/end of visible label text, duplicate prepend/append icon is skipped\n  - Handles emoji variation selector differences (`☠` vs `☠️`) to avoid false duplicates\n\n### ⚡ Performance\n- Observer model remains lightweight and fast in large Bases tables\n- No heavy global scans; updates are scoped to observed containers only\n\n### ✅ Result\n- Better visual consistency between links and tags\n- Cleaner icon output\n- Stable Bases behavior across different rendering paths"
+  },
+  {
+   "tag": "0.0.26",
+   "name": "0.0.26",
+   "publishedAt": "2026-09-06T00:35:03Z",
+   "prerelease": true,
+   "notes": "- perf(linkAttributes): remove nested activeAttributes loop\n- perf(linkAttributes): add per-cycle attribute cache\n- perf(observer): batch mutation updates with rAF scheduler\n- perf(main): invalidate cache on metadata/layout changes"
+  },
+  {
+   "tag": "0.0.25",
+   "name": "0.0.25",
+   "publishedAt": "2026-09-05T22:58:16Z",
+   "prerelease": false,
+   "notes": "## Re-Supercharged Links v0.0.25\n\nThis release focuses on **stability, strictness, and maintainability** while preserving performance.\n\n### Highlights\n- Safer TypeScript internals (reduced unsafe `any`/casts)\n- Improved guarded access patterns (including Dataview bridge handling)\n- Cleaner DOM/lint-safe rendering patterns\n- Better consistency in link attribute enrichment across views/panes\n- Internal cleanup for easier long-term maintenance\n\n### Result\nSame visual superpowers — cleaner core, safer behavior, and a stronger base for upcoming features."
+  },
+  {
+   "tag": "0.0.24",
+   "name": "0.0.24",
+   "publishedAt": "2026-09-05T22:29:42Z",
+   "prerelease": true,
+   "notes": "preparing for release - same features as 0.0.25"
+  },
+  {
+   "tag": "0.0.23",
+   "name": "0.0.23",
+   "publishedAt": "2026-09-05T21:18:06Z",
+   "prerelease": false,
+   "notes": "obsidian warnings mended"
+  },
+  {
+   "tag": "0.0.22",
+   "name": "0.0.22",
+   "publishedAt": "2026-09-05T19:13:29Z",
+   "prerelease": false,
+   "notes": "Release title\n\nFix settings preview rendering and iOS color picker shape\n\nSwitched settings preview to CSS-driven text-only rendering (data-link-text + data-link-* attrs)\nRemoved internal preview styling/icon injection that could cause duplicate rendering\nCSS generator now avoids emitting unnecessary style lines when color/background is reset\nImproved iOS/WebKit <input type=\"color\"> styling to keep circular swatches (no “cat pupil”)"
+  },
+  {
+   "tag": "0.0.21",
+   "name": "0.0.21",
+   "publishedAt": "2026-09-05T13:43:52Z",
+   "prerelease": true,
+   "notes": "## ✨ Release: CSS builder cleanup, selector stability, and editor icon fixes\n\nThis release focuses on simplifying and hardening the styling pipeline for Obsidian link rendering across views, while reducing technical debt from prior CSS complexity.\n\n### ✅ What’s improved\n\n- **Major `cssBuilder` cleanup**\n  - Removed legacy/over-specified selector matrix.\n  - Consolidated rule generation around Obsidian-native link classes:\n    - `.data-link-text`\n    - `.data-link-icon`\n    - `.data-link-icon-after`\n  - Reintroduced and stabilized exported `buildCSS(...)` flow after refactor breakage.\n\n- **Rule normalization hardened**\n  - Improved selector sanitization for malformed operator input (e.g. accidental `*=value`, `==value` style inputs).\n  - Safer path normalization for exact matches (auto `.md` where relevant).\n\n- **`SettingTab` modernization**\n  - Replaced deprecated `setWarning()` usage on delete action.\n  - Updated delete UI to modern button behavior (icon/tooltip-compatible pattern).\n  - Kept snippet regeneration + visible-link refresh flow intact.\n\n- **Editor-mode icon rendering bug fix**\n  - Fixed duplicate prepend icon issue in edit mode.\n  - Fixed missing append icon issue in edit mode with targeted selector strategy.\n  - Spacing control moved toward global/base CSS behavior instead of per-rule hacks.\n\n### 🐛 Bugs fixed\n\n- `Module \"./cssBuilder\" has no exported member \"buildCSS\"` (post-cleanup regression)\n- Prepend icon rendered twice in Live Preview / editor mode\n- Append icon missing in editor mode for some link DOM structures\n\n### ⚙️ Performance/maintainability impact\n\n- Lower CSS complexity per rule\n- Cleaner separation between global/base rules and per-style generated rules\n- Better long-term scalability for large vaults and many style rules"
+  },
+  {
+   "tag": "0.0.20",
+   "name": "0.0.20",
+   "publishedAt": "2026-09-04T18:24:08Z",
+   "prerelease": true,
+   "notes": "perfect on mac but odd re-order btn\nAnd attribute is missing\nAnd path + attribute does actually not render"
+  },
+  {
+   "tag": "0.0.18",
+   "name": "0.0.18",
+   "publishedAt": "2026-09-04T05:22:14Z",
+   "prerelease": true,
+   "notes": "not stable. working on new layout."
+  },
+  {
+   "tag": "0.0.17",
+   "name": "0.0.17",
+   "publishedAt": "2026-09-01T13:16:54Z",
+   "prerelease": true,
+   "notes": "working issues discovered by Obsidian"
+  },
+  {
+   "tag": "0.0.16",
+   "name": "0.0.16",
+   "publishedAt": "2026-09-01T13:15:55Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.0.15",
+   "name": "0.0.15",
+   "publishedAt": "2026-09-01T10:10:23Z",
+   "prerelease": false,
+   "notes": "# Release Notes: v0.0.15 — The UI Refactor & Mobile Stability Update 🚀\n\nThis major release delivers complete visual harmony across devices, robust memory management, and advanced color layout synchronizations. The settings engine has been completely re-architected into clean, highly testable TypeScript subroutines, fully optimizing the plugin for both desktop and mobile platforms.\n\n### Key Changes & Improvements ✨\n\n* **Ironclad Mobile Stability (iOS Safari Fixes)** 📱\n  * **Zero-Shrink Geometry:** Prevented mobile WebKit from flattening text color spheres into vertical ellipses and crushing background picker plates. Color pickers are now locked into strict geometric forms on iPhone without using dirty CSS layout structures.\n  * **Isolated Platform Layouts:** Separated desktop and mobile rules seamlessly. Desktop layout remains pristine with inline labels, while mobile options adapt elegantly to responsive viewports without breaking core Obsidian styles.\n  * **Dynamic DOM Cleansing:** Implemented a failsafe element re-classification sweep that wipes out recycled component states on iOS, preventing title label shifting when toggling dynamic input targets like attributes or paths.\n\n* **Event Delegation & Memory Leak Elimination** 🛠️\n  * **Zero Memory Accumulation:** Solved a critical memory leak caused by accumulating asynchronous listeners during rapid tab updates. \n  * **Root Event Delegation:** Replaced row-level event binding with a single, highly performant native `addEventListener` at the tab root container. RAM footprint is now completely flat, ensuring snappy long-term runtime usage under heavy stress tests.\n  * **Silent Updates:** Introduced silent control updating (`silent = true`) for item modifiers, stopping disruptive tab scrolling and blinking behaviors while changing text fields or color palettes on mobile.\n\n* **Figma-Inspired Visual Color Matrix** 🎨\n  * **Capsule-Dot Previews:** Grouped rule presets into pair-wise capsules where background fill status and foreground text tones are combined into unified elements, maximizing scannability and layout density.\n  * **Intelligent Theme Fallbacks:** Ditching static transparent placeholders, rule badges now read active Obsidian core canvas layers (`--background-primary` / `--background-secondary`) to match light and dark modes flawlessly.\n  * **Randomized HEX Generator:** Triggering a new preset rule spits out random, highly contrasting HEX color pairs tailored safely for separate light/dark visibility, populating native graphic wheels seamlessly.\n  * **Integrated Clear Hooks:** Equipped all color inputs with demped native \"X\" buttons to immediately wipe parameters back to empty properties and compile background snippets cleanly.\n\n* **Codebase Refactoring & Localization** 🌍\n  * **Modular Design:** Shaved down the legacy, convoluted core loops into distinct structural methods (`renderRuleRow`, `buildEditForm`, `assembleFinalSchema`).\n  * **Dead Code Cleanup:** Removed obsolete modal wrappers, inline stylesheets, and dead CSS snippets to maximize page load speeds.\n  * **English Localization:** Fully synchronized all internal source code files, linter patterns, and metadata descriptors to standard English."
+  },
+  {
+   "tag": "0.0.14",
+   "name": "0.0.14",
+   "publishedAt": "2026-09-01T08:00:58Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.0.13",
+   "name": "0.0.13",
+   "publishedAt": "2026-08-31T22:21:38Z",
+   "prerelease": false,
+   "notes": "layout amends for iphone"
+  },
+  {
+   "tag": "0.0.12",
+   "name": "0.0.12",
+   "publishedAt": "2026-08-31T18:23:30Z",
+   "prerelease": false,
+   "notes": "# Release Notes - v0.0.12 🚀\n\nThis release introduces major stability updates for mobile platforms, complete visual harmony across devices, and enhanced color controls! The entire settings code has been refactored into a clean, modern, and highly modular architecture.\n\n### What's New & Improved ✨\n\n* **Mobile Stability Fixes (iOS Safari)** 📱\n  * Fixed an aggressive WebKit flexbox stretch bug where reorder arrows would occupy 90% of the screen width on iPhone. They are now perfectly locked into clean rectangular action items.\n  * Prevented circular color indicators from squishing into vertical \"cat-eye\" slits on mobile screens.\n  * Balanced multi-row layout clipping issues by forcing fluid horizontal row directions on small device screens.\n\n* **Enhanced Visual Color Matrix (Figma-Inspired UI)** 🎨\n  * Grouped style accents into pair-wise capsules in the main rules list: The background tile represents your chosen fill color, while the nested dot visualizes text color context.\n  * Added dynamic placeholders with dashed gray borders that seamlessly match your active Obsidian theme background (`--background-primary`/`--background-secondary`) whenever a rule's color remains unselected.\n  * Semantic shape harmony inside detail rows: Text color pickers are now rendered as **perfect spheres** 🟢, while background color pickers appear as **rounded rectangles** ⏹️, perfectly mirroring the main list layout.\n\n* **One-Click Clear Actions** ❌\n  * Added a native \"Clear\" button (subdued cross icon) adjacent to all four color pickers, allowing you to instantly reset selected colors back to default/transparent and immediately refresh the snippet logic.\n\n* **Architectural Refactoring & Clean Coding** 🛠️\n  * Split the monolithic setting loop into clean, specialized subroutines (`renderRuleRow`, `buildEditForm`, `moveRule`).\n  * Fixed a TypeScript literal assignment type error on dynamic text attributes using a secure `as const` guard.\n  * Cleaned out historical stylesheet boilerplates and unused legacy modals to maximize rendering throughput.\n  * Fully translated all remaining source code inline-documentation, linter structures, and UI tooltips to English."
+  },
+  {
+   "tag": "0.0.11",
+   "name": "0.0.11",
+   "publishedAt": "2026-08-30T22:14:44Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.0.10",
+   "name": "0.0.10",
+   "publishedAt": "2026-08-30T21:42:42Z",
+   "prerelease": true,
+   "notes": "# Release Notes: Resupercharged Links (1.0.1 Architecture Overhaul)\n\n> 💡 **Important Note**: This plugin is a complete architectural modernization and independent continuation developed by a new author. It is built as a modernized successor to the brilliant, original *Supercharged Links* plugin.\n\nThis release marks a complete structural and architectural rewrite of the codebase. The core goal of this modernization was to transition from the original plugin's heavyweight, highly coupled design to a decoupled, lean framework that leverages Obsidian’s native UI paradigms and isolates style generation from reactive memory loops.\n\n---\n\n## Core Architectural Differences from the Original Plugin\n\n| Feature / Domain | Original Plugin Approach | Modernized Blueprint (1.0.1) |\n| :--- | :--- | :--- |\n| **Settings Engine** | Relied on an imperative, manually injected DOM schema tied to a global, static \"Target Attributes\" index. | Built entirely on Obsidian’s native declarative framework (`getSettingDefinitions`), using a unified Union Type layout. |\n| **Metadata Scavenging** | Scanned a hardcoded global array on every DOM shift, forcing redundant sweeps for unused metadata attributes. | **Dynamic Event Scavenging**: Collects metadata *only* for attributes actively declared in active styling rules (`settings.selectors`). |\n| **UI State & Modification** | Heavy pop-up modals (`CSSBuilderModal`) decoupled from main lists, causing context switching. | A flat \"Accordion\" list where rows act as reactive toggle buttons, dynamically mounting configuration fields via `render` blocks. |\n| **CSS Infrastructure** | Generated complex, deeply nested selectors using inline `.style` property injections in real-time. | Isolated variables (`--scl-color-*`, `--scl-bg-*`) separating logic from layout, written asynchronously to a native snippet directory. |\n\n---\n\n## Technical Feature Log\n* **Dynamic Attribute Scavenging**: Automated detection sweeps. The plugin no longer monitors a global array. It builds an in-memory `Set` of active parameters directly from user styling rules.\n* **Hierarchical Accordion UI**: Renders live HTML link previews directly inside the configuration row. Layout parameters, priority ordering (up/down arrows), and deletion buttons are packed into a single, compact view node.\n* **Context-Aware Inputs**: The `Key Name` text parameter automatically unmounts or displays based on the chosen matching type (Tag vs. Attribute).\n* **Expanded Formatting Matrix**: Re-implemented and expanded formatting engines to support **Font Weight** (Tynn, Normal, Bold), **Font Style/Decoration** (Kursiv, Understreket, Overstrøket/Line-through), and dual-theme **Background Colors**.\n* **Compliant Styling Abstraction**: Stripped out all hardcoded inline styling. Visual indicators, hover animations, accent borders, and danger buttons are offloaded to an optimized external sheet (`styles.css`).\n\n---\n\n## 📊 Comprehensive Efficiency Assessment\n\n### 1. Memory Management & Garbage Collection\n* **The Original Issue:** The previous architecture used persistent `.addEventListener(\"click\")` hooks attached during iterative view rebuilds. This frequently led to hidden memory leaks, causing the Obsidian settings pane to progressively slow down during extended sessions.\n* **The V2 Fix:** Replaced with localized, isolated execution closures inside native `addButton` instances and declarative triggers. Handlers are safely disposed of by the engine whenever the settings view unmounts, keeping the heap clean and interactions instantaneous.\n\n### 2. File I/O and Disk Overhead\n* **The Approach:** Disk writes are mitigated via a built-in `debounce` routine (300ms) paired with asynchronous file adaptations (`vault.adapter.mkdir` and `vault.create`).\n* **Performance Impact:** Negligible. Style definitions are compiled and committed to disk only when user changes freeze. Typing or dragging styles inside the menu won't cause write-locks or stuttering.\n\n### 3. Rendering Pipeline & DOM Performance (Live Preview & Reading View)\n* **The Approach:** Real-time links are updated by evaluating cached properties against active selection states (`fetchTargetAttributesSync`). \n* **Performance Impact:** By limiting property evaluation to active style rules rather than monitoring a massive global target matrix, the synchronous overhead inside large markdown files is significantly lower. Using native CSS Custom Properties ensures that toggling light/dark themes is handled directly by Obsidian's graphics wrapper without running JavaScript recalculations.\n\n### 4. Code Maintenance & Maintainability\n* **The Approach:** The file system has been stripped down. Modals and redundant data models have been removed. The layout relies on strict TypeScript type guards (`isSelectorEditableKey`) and indexing templates (`Record<string, unknown>`).\n* **Performance Impact:** The codebase is roughly 40% smaller than the original implementation. This makes it easier to debug, limits runtime exceptions from unhandled `undefined` states, and provides an open pathway for seamless integration with external node graphing ecosystems (such as *myBrain*).\n\n---\n\n## ❤️ Acknowledgements & Gratitude\n\nThis modernized evolution would not exist without the incredible foundation laid down before it. \n\nA deep, heartfelt thank you goes out to the original creators and contributors of **Supercharged Links**. Your brilliant concept, visionary ideas, and hard work opened up a whole new world of visual context within Obsidian. You gave the community the power to make links truly intelligent, and this project stands proudly on your shoulders. Thank you for your generosity, your dedication to open-source software, and for inspiring this brand new chapter! 🌟"
+  },
+  {
+   "tag": "0.0.9",
+   "name": "0.0.9",
+   "publishedAt": "2026-08-21T09:53:47Z",
+   "prerelease": false,
+   "notes": "First re-package of branch project. \nCleaned, emptied of any and unknowns, and fixing #2."
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "repo": "bobhy/vault-share",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1792098939000,
+ "releases": [
+  {
+   "tag": "1.0.7",
+   "name": "",
+   "publishedAt": "2026-10-15T21:15:39Z",
+   "prerelease": false,
+   "notes": "### Changed\n- Development: e2e tests now run on current Node releases (verified on Node 22, 24 and 26) instead of being pinned to Node 22.  Removed `.nvmrc` and the Node-version check in the wdio configs; `package.json` now declares `engines: node >=22`, and CI tests on both Node 22 and the current LTS.\n- Development: upgraded the WebdriverIO e2e stack to 9.32 (`webdriver`/`webdriverio` 9.27.1 → 9.32.0, `expect-webdriverio` 5 → 6) and `wdio-obsidian-service` to 3.3.0.  WebdriverIO 9.30 fixed the Node 26 `UND_ERR_INVALID_ARG` failure ([webdriverio#15265](https://github.com/webdriverio/webdriverio/issues/15265)).\n- Updated runtime and development dependencies via Dependabot (#20): 14 minor and patch updates, including `undici`, `tar`, `ws` and `postcss`.\n- Security: `vitest` and its coverage packages 4.1.8 → 4.1.12 (fixes the `@vitest/mocker` path-traversal advisory), and `moment` (pulled in by the `obsidian` typings package) overridden to 2.31.0.  None of these ship in the plugin bundle.\n\nNo user-facing changes to the plugin itself in this release."
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-10-15T18:21:19Z",
+   "prerelease": false,
+   "notes": "### Changed \n- Consolidated sharing log and sharing status panels to a single panel.  Allows you to see the log activity when you pause or resume sharing, e.g.\n- each file modified by sharing is now logged at INFO rather than DEBUG severity.  So INFO is a reasonable setting for logging filter.\n- Sharing status panel is much cheaper to keep open during a big sharing pass: a new log line now re-renders only the log section, not the whole panel (status line, controls and pending table).\n- In the pending-file review, collapsing and re-expanding a file keeps its preview (and any edits in the merge text box) instead of re-downloading it.  The \"Loading…\" placeholder now actually shows while the preview loads.\n- Conflict merge preview fetches the local, group vault and last-shared copies in parallel, so it opens faster.\n- Internal cleanup of the UI code (no intended functional change beyond the items above): removed duplicated helpers and state, shared the file-read and error-message helpers with the sync layer, and converted repetitive unit tests to table-driven cases.\n- `npm run build` now also type-checks the e2e (wdio) tests.\n\n### Added\n- do single-file sharing for *any* file modified or created in the local vault, not just a file open for editing.  Previously, non-edit file changes (e.g, the Tasks plugin updating a task status in the the original note) would not be shared until the next bulk sharing cycle and other devices would lag in tracking the change.\n\n### Fixed\n- Conflicts on text files other than `.md` / `.txt` (e.g. `.json`, `.yaml`, `.css`) offered a **Merge** button that could never succeed (\"File content not loaded yet\").  They now offer **Keep local** / **Keep group vault** / **Delete both**, matching what sharing itself does with those files."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-06-17T03:19:31Z",
+   "prerelease": false,
+   "notes": "### Changed \n- Consolidated sharing log and sharing status panels to a single panel.  Allows you to see the log activity when you pause or resume sharing, e.g.\n- each file modified by sharing is now logged at INFO rather than DEBUG severity.  So INFO is a reasonable setting for logging filter.\n\n### Added\n- do single-file sharing for *any* file modified or created in the local vault, not just a file open for editing.  Previously, non-edit file changes (e.g, the Tasks plugin updating a task status in the the original note) would not be shared until the next bulk sharing cycle and other devices would lag in tracking the change."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-06-10T23:55:00Z",
+   "prerelease": false,
+   "notes": "### Added\n- Updated `obsidian-mock` to enable unit tests on UI, added a fairly comprehensive set of UI tests, getting coverage from 0% to 90%-ish.\nNo actual bugs found and no functional changes.\n- `npm run test:coverage` subspecies to report code coverage in all tests.\n\n### Fixed\n- In conflict resolution header displayed after 'find next conflict', alternative resolutions buttons moved to the bottom of the view on mobile and are now tappable.  They were displaying at the top, but were overlaid by Android status bar.\n- updated dev dependency eslint-plugin-obsidianmd to 0.3 and fixed miscellaneous nits it picked."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-06-08T00:58:59Z",
+   "prerelease": false,
+   "notes": "## [1.0.3]\n\n### Changed\n- Streamlined logging - Logging view is now enabled by default in right sidebar.\n  - Added \"vault share: open logging view\" command to (re-open) the logging view if user closed it.\n  - Removed settings fields to enable logging and set severity\n  - Removed commands to clear logging view and copy - these are available in logging view itself.\n\n### Fixed\n- Various nags being raised by the Obsidian community plugins automated review."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-06-05T02:16:35Z",
+   "prerelease": false,
+   "notes": "## [1.0.2]\n\n### Changed\n- diff3 with 3+ clients was recursively nesting an already merged file with a new variant, producing garbled merged text.\nChanged the layout of a merged file (no longer exactly diff3), it's a flat N-way merged format that any number of clients can contribute to.  But:\n  - only files changed from the same original base version can be merged into a file\n  - Alternative versions in a conflict section are de-duped.  So if multiple devices contribute the same version, only one will appear in the merged file.\n  - Once you start an edit session to resolve the merge conflicts, the file will not be shared until you resolve *all* the conflicts.  This keeps sharing from thrashing the other devices.\n  - The catch-all treatment if we can't create a clean merge from local and group file is to rename them per \"keep-both\" merge strategy.\n- Sharing Status panel now shows live counts whether sharing is paused or not.  \n- Log view now lets you change severity in the log panel, and always shows the clear log and copy log controls whether docked or not."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-06-03T02:24:25Z",
+   "prerelease": false,
+   "notes": "## [1.0.1]\n\n### Added\n- `npm run test:e2e:scale` to verify correct operation with tens to hundreds of files.  Run it, but sparingly.\n\n### Changed\n- Handle Google Drive rate limiting (429 status) by backing off and retrying.  Core fix for several flaky sync bugs.\n- Use Obsidian `onDelete()` event to distinguish explicit delete from mysteriously vanished from local vault; \ndefer remote delete of just vanished local file; \nPause sharing if there are any such deferred deletes, user can manage in Sharing Status panel under Remote Deletes.\n\n### Fixed\n- fix dependabot nags - manual override version `serialize-javascript`\n- fix problem of bulk sync sometimes deleting local files because it thought the corresponding drive files were gone.\nBut real problem what that Google Drive 429 response truncated a (paged) drive file enumeration.\n- on startup, wait till Obsidian finishes indexing vault before first bulk sync.\nEnsures sharing doesn't think local files vanished since previous run."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-06-02T15:16:38Z",
+   "prerelease": false,
+   "notes": "## [1.0.0]\nRTM! Support available through github.\n\n### Added\n- `npm run dev` auto rebuild plugin after source change and autodeploy to designated test vaults; see CONTRIBUTING.md/#debugging for details.\n- schema version added to `data.json` and to group vault google drive folder (as app attribute of the folder, not a hidden file).  \nNow we can do definitive migrations on all persistent plugin data in upgrade scenarios.\n\n### Changed\n- Sharing Status panel now allows user to review all pending sharing operations and, case-by-case, decide to defer, allow or roll back the planned operation.\n- Sharing Status panel now shows separate counts of deferred and pending files queued for sharing.\n- Stop syncing vault trash folder (`.trash`) and plugin config dir (`.obsidian/plugins/vault-sync`) by default.\n\n### Fixed\n- Display a notice that sharing was paused (and a link to the Sharing status panel) when bulk sharing finds \"too many\" pending changes.\n- Avoid marking pairs of files as a conflict when they are content-identical (even if mtimes are different).  \n  Use sha256 hash, which Google Drive provides \"for free\".\n  Also in no-sync-history case, avoid declaring conflict when local and group files are actually content-identical.\n- Improved reliability of e2e testing in headless mode.  Should be usable in CI now.\n- Do an immediate bulk sharing pass when resuming from paused state (rather than wainting for next regularly scheduled pass).\n- Corrected stale e2e:single test (code is right, test was wrong)"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-05-25T06:21:03Z",
+   "prerelease": false,
+   "notes": "## [0.9.0]\nClose to v1.0 release!\n\n### Added\n- Editor function \"Find next/previous conflict marker\", finds the beginning of a 3-way diff conflicting change region, \nincludes buttons to select which alternative(s) to retain.  \nBindable to a hotkey!\n- New \"Sharing status\" view in sidebar allows manual review and fixup of pending sharing operations.\nShows files pending sharing and allows user to accept the operation, defer it (until further notice) \nor to *revert* it (e.g push local file to group vault rather than allow group file to overwrite local because it was newer).\n- New \"Open Sharing\" command to open Sharing status view.\n- New command: Repair Drive Duplicates  \nGoogle Drive allows duplicate file names in the same folder.  \nThis command scans the whole group vault in Google Drive and deletes the older duplicates, ensures that the most recently changed version survives. \n- Added a perf counter to indicate when duplicate files are being found in group vault.\n- Attestation of release artifacts via SigStore Public Good Instance (to make Obsidian community happy).\n\n### Changed\n- Pause Sync command stops all sharing of changes, both for individual files being edited and the background bulk sharing as well.\n\n### Fixed\n- Plugin now checks for duplicate files in same folder (which Google Drive allows) and processes only the one most recently changed (latest modification timestamp).  Does not automatically delete older duplicates, but there's a command for that."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "beta 0.2.2",
+   "publishedAt": "2026-05-16T20:13:57Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Simplify and clarify settings UI:  Connect/Disconnect button -> Log in/Log out; split Conflict resolution into text/non-text settings; remove pause/resume button (use command instead)\n* Bump the npm_and_yarn group across 1 directory with 3 updates by @dependabot[bot] in https://github.com/bobhy/vault-share/pull/7\n\n## New Contributors\n* @dependabot[bot] made their first contribution in https://github.com/bobhy/vault-share/pull/7\n\n**Full Changelog**: https://github.com/bobhy/vault-share/compare/0.2.1...0.2.2"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "beta 0.2.1",
+   "publishedAt": "2026-05-16T06:28:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/bobhy/vault-share/compare/0.2.0...0.2.1"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-05-16T05:33:49Z",
+   "prerelease": false,
+   "notes": "# **BETA** release 0.2.0\n### Fixed\n- when creating new files in Google Drive, create them in correct subdirectory, not in GUID folder in root.\n- excludeRules now correctly re-include only the folders that exactly match the pattern. \n- fixed [#6](https://github.com/bobhy/vault-share/issues/6); \n  when user clicks \"Disconnect\", just forget local copy of credentials, don't revoke the authorization grant."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "Beta 0.1.3",
+   "publishedAt": "2026-05-15T00:56:15Z",
+   "prerelease": true,
+   "notes": "First public (beta) release.\n\nSee README for background and initial setup.\n\nUntil this is released through Obsidian Community repo:\n1. manually copy the release artifacts into your local vault at `.obsidian/plugins/vault-share`, creating the path if necessary\n2. In Obsidian, Settings, Community Plugins, hit refresh to see the plugin, then enable and configure it.\n3. In particular, click the \"Connect\" button to authenticate with Google Drive, as described in README/Initial Setup"
+  }
+ ]
+}

@@ -1,8 +1,13 @@
+<script lang="ts" context="module">
+	/** A cell can open with a link, such as a maker's name that leads to their page */
+	export type Cell = string | { link: string; href: string; after?: string };
+</script>
+
 <script lang="ts">
 	/** The things compared, in column order. */
 	export let options: string[];
 	/** Each row is what is being compared, then one cell per option. */
-	export let rows: string[][];
+	export let rows: Cell[][];
 </script>
 
 <table class="compare">
@@ -15,9 +20,9 @@
 	<tbody>
 		{#each rows as [label, ...cells]}
 			<tr>
-				<th scope="row">{label}</th>
+				<th scope="row">{typeof label === 'string' ? label : label.link}</th>
 				{#each cells as cell, i}
-					<td><span class="option">{options[i]}: </span>{cell}</td>
+					<td><span class="option">{options[i]}: </span>{#if typeof cell === 'string'}{cell}{:else}<a href={cell.href}>{cell.link}</a>{cell.after ?? ''}{/if}</td>
 				{/each}
 			</tr>
 		{/each}

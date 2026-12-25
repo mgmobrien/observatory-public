@@ -1,0 +1,218 @@
+{
+ "repo": "everydaymind/obsidian-chart-hands",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797681562000,
+ "releases": [
+  {
+   "tag": "0.15.0",
+   "name": "0.15.0",
+   "publishedAt": "2026-12-23T22:52:12Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **Charts in HWPX documents.** With HWPX Exporter 0.9.36 or later, both `plotly` and `chart-hands-static` blocks are drawn into the exported document as pictures. Until now an interactive `plotly` chart stayed in the document as code when an agent exported the note. Charts with maps, WebGL traces or embedded pictures cannot be drawn this way, and the export check says which chart and why.\n- **Compare two periods, with shares.** Ask \"compare January to October exports by country with the same months last year, with each country's share\". One call gives each country's amount in both periods, the change, the rate and the share. If the two sides cover a different number of months, the answer says so and suggests the matching range.\n- **Two files in one chart.** Rows of a second CSV or note table can be joined by a key such as the month, whichever way each file writes it (`2026-01`, `2026.1`, `Jan 2026`). The answer says how many rows matched and which ones have no partner.\n- **Months and years on the axis.** Months and days get real date axes with readable ticks in the language of the chart. Labels such as `2025.09`, `24-01` or `2026 (forecast)` stay as written, so no bar is lost.\n- **Easier to read in print.** The image version of a chart has larger text at the same 1000 × 600 pixels. Long source lines wrap instead of running out of the picture. Values, labels, legends and titles get the room they need, and the sixth to eighth series have colors of their own.\n- **Titles and source lines in words.** Drafted titles name the period, the series and what is drawn. The source line no longer lists internal filter and analysis names.\n- **Units.** When the unit on the axis differs from the unit in the column name, the answer shows how the two convert, with one value as an example. Values are never changed.\n- **Image charts can be checked.** `read_charts` also lists `chart-hands-static` blocks, checks them and compares them with their data.\n\n## Fixed\n\n- A chart in a note whose labels mix numbers or dates with other text, such as `2025`, `2026 (forecast)`, lost the points that could not be read as numbers. They are shown now.\n- Heatmap suggestions pick two independent columns for the axes.\n- A new target line updates which bars are highlighted above or below it.\n\n## Compatibility\n\n- Chart blocks in your notes are not rewritten. Charts that lost bars show them now, and long source lines wrap.\n- A chart built from two files, or with shares of two periods, records how it was built in a newer form. Earlier versions of Chart Hands still draw the chart, but cannot rebuild it from the data.\n- Tool descriptions changed. As after every update, Verbex asks you to approve Chart Hands again before the agent can use its tools."
+  },
+  {
+   "tag": "0.14.0",
+   "name": "0.14.0",
+   "publishedAt": "2026-12-19T11:59:22Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **Data panel.** Profile a note table or a CSV in the right sidebar: rows and columns, column summaries, rows whose cell count differs from the header, and possible total rows, each with a jump to its line.\n- **Chart a table from the panel.** Chart candidates are chosen from the shape of the data, or from a goal, columns, aggregation and periods you set. Preview, copy or insert each candidate as an interactive or image chart block. Inserting puts the block below the source table (for a CSV, at the cursor of the last note you edited) as one edit you can undo. It finds the table again if lines moved, and refuses if the table changed or appears more than once.\n- **Where to start.** In Source mode, put the cursor in a table and use **Profile table** or **Chart this table** in the editor menu. With the cursor in a table, you can also run **Profile table at cursor** or **Chart table at cursor**. Or choose **Profile a table in this note** or **Chart a table in this note** from the note's file menu. A CSV file menu has **Profile table** and **Chart this table**. In Live Preview, Obsidian's own table menu replaces the editor menu on a rendered table, so use the commands or the file menu; the panel switches between the note's tables.\n\n## Compatibility\n\n- Chart blocks already in your notes and agent tool results are unchanged.\n- As after every update, Verbex asks you to approve Chart Hands again before the agent can use its tools."
+  },
+  {
+   "tag": "0.13.0",
+   "name": "0.13.0",
+   "publishedAt": "2026-12-18T15:21:13Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **Compare several columns across groups.** `eda_analyze` `summary` takes `by`, a category column. It returns the value of the chosen function (mean, sum and so on) for each listed column in each group, ranked within each group and overall, with fact lines and ready `build_chart` arguments. `build_chart` draws the result as bars, horizontal bars, lines, areas or a heatmap. `summary` now accepts up to 20 columns.\n- **Count answers by group.** `pivot` with the `count` function, for example `[answer, group]`, returns each group's total, the share of each answer, ranks with ties kept, ranked lines, and the rows left out because the answer or group was blank. Its chart arguments draw a share bar chart. A `summary` of a column with no numbers is refused with a ready `pivot` or `aggregate` call instead of an empty result.\n- **State changes over periods.** The new `states` analysis takes `[group, period, state]`. For each group it lists runs of the same state, each change, missing periods, periods with conflicting states and the last observed state, a page of groups at a time.\n- **A missing type is filled when only one fits.** `eda_analyze` and `build_chart` accept a call without `analysis.type` when exactly one analysis type accepts the given keys and columns, and the first line of the result says what was filled. `build_chart` without a chart `type` uses the type in `eda_analyze`'s `chartArgs`. When more than one form fits, the error lists that call's valid forms with examples.\n- **Errors that name the fix.** A pivot with too many series names the swapped columns when swapping the first two would fit. A one-column pivot shows a call to retry with and the period and category columns in the data. `aggregate` with three or more columns points to `summary` with `by`.\n- **Consistent numbers.** Analysis results drop floating-point noise, values equal to 12 significant digits share one display, and averages keep the same decimals in charts, facts and static blocks. Means between 1 and 10 show two decimals.\n- **Shorter labels and wrapped titles.** Chart categories drop a prefix that every column name shares (`Q1_a`, `Q1_b` become `a`, `b`). `highlight.labels` and `read_charts` comparisons accept either name. A title wider than the note or image wraps to two lines and leaves room for a legend at the top.\n- **Facts and captions.** In a chart with several series, the highest and lowest fact lines name the series. A source caption whose column list does not fit on one line gives the number of columns, and a caption is placed again when the chart was first drawn before it had a size.\n- **Which block goes into an HWPX note.** For a note that will be exported to HWPX, `build_chart` says to insert `staticBlock`; for other notes, `reportSnippet`.\n- **Longer profiles.** `eda_profile` returns as many columns as fit the result limit, up to 40 per page.\n\n## Compatibility\n\n- Chart blocks already in your notes are unchanged. Existing tool calls work as before; `by`, `states` and an omitted `type` are additions.\n- The tool descriptions changed. As after every update, Verbex asks you to approve Chart Hands again before the agent can use its tools."
+  },
+  {
+   "tag": "0.12.6",
+   "name": "0.12.6",
+   "publishedAt": "2026-12-18T04:45:59Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **Source captions stay clear of the axis title.** On shorter charts, the source line under a report, print or slides chart could run into the x-axis title and tick labels. It is now placed below everything drawn under the plot (axis labels and titles, outside pie labels, legends and range sliders), and the bottom margin grows to fit it. Charts already in your notes get the new placement without any change to their text, and chart images made for document export get it too.\n- **Mismatched quotes are pointed out.** When a chart block does not load because a value opened with one quote mark ends with the other, `check_chart` and `read_charts` name the line and show it with the matching quote. A note that cannot draw such a block shows the same hint under the error, each hint on its own line.\n\nChart blocks already in your notes and the tool names and arguments are unchanged. As after every update, Verbex asks you to approve Chart Hands again before the agent can use its tools."
+  },
+  {
+   "tag": "0.12.5",
+   "name": "0.12.5",
+   "publishedAt": "2026-12-17T06:17:29Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **Filter conditions that were left out are named.** `suggest_chart` used to drop inferred filter conditions without a word when there were more than four, or when together they matched no rows. The result now lists each condition it left out and why.\n- **Results say which arguments were replaced.** When a comparison is ranked by another measure than the one requested, or `source.x` is read as `source.labels`, the result states what was requested, what was used and why.\n- **Conflicts are reported together.** Problems in a chart source and in the chart arguments come in one answer. The first problem is described as before.\n- **Clearer summaries.** A summary result says whether it left out the labels of the smallest and largest values or the values themselves, and the next step names the key the result actually contains.\n\nChart blocks already in your notes and the tool names and arguments are unchanged. As after every update, Verbex asks you to approve Chart Hands again before the agent can use its tools."
+  },
+  {
+   "tag": "0.12.4",
+   "name": "0.12.4",
+   "publishedAt": "2026-12-13T03:55:03Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **A request for a change rate gets a chart of the rate.** \"Growth rate by region\" used to be suggested and drawn as the difference in values. It is now ranked, sorted and drawn by rate. When the values are already percentages, the chart keeps the difference in percentage points and says that this is not a relative change.\n- **A 100% target line only for a real target.** The comparison chart adds the line only when the reference column is a target, goal or plan. Last year's values or a budget are no longer drawn as if they were a target.\n- **\"X versus Y\" reads the columns the right way round.** Y becomes the value and X the reference, when each matches one numeric column.\n- **Percent columns are averaged by default.** `eda_analyze` used to add up percentage values. It now uses the mean for a percent column when no function is given, says so in the result, and passes the same function to the chart, so the chart shows the same numbers.\n- **Rows with extra cells are refused instead of read wrong.** A note table row with more filled cells than the header is refused with its line number, and `eda_profile` lists such rows.\n- **Summary rows are easier to leave out.** Candidate total or subtotal rows are found in every column and come with a filter that matches the original cell.\n- **Restyling a chart replaces its target line.** `build_chart` with `from_chart` no longer keeps the old target line next to the new one, and redraws the facts title.\n- **The data-insight-chart Skill** checks the data before analysis, describes the path from an Excel range to a chart, and starts for note and Markdown tables too.\n\nChart blocks already in your notes and the tool definitions are unchanged. As after every update, Verbex asks you to approve Chart Hands again before the agent can use its tools."
+  },
+  {
+   "tag": "0.12.3",
+   "name": "0.12.3",
+   "publishedAt": "2026-12-11T15:18:16Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **Chart libraries updated to Plotly 4.3.1 and d3 7.9.2.** Plotly 4.3.0 fixes a prototype pollution issue and 4.2.0 a MathJax `javascript:` link issue. Responsive charts now follow their container through a ResizeObserver (Plotly 4.1.2). `main.js` is about 54 KB smaller.\n\nChart blocks in your notes, print fitting and the tool definitions are unchanged. As after every update, Verbex asks you to approve Chart Hands again before the agent can use its tools."
+  },
+  {
+   "tag": "0.12.2",
+   "name": "0.12.2",
+   "publishedAt": "2026-12-10T22:52:34Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **Memory is released when Chart Hands is turned off or reloaded.** Before, turning the plugin off, reloading it or updating it left the previous copy, including the whole Plotly library, in memory until Obsidian was restarted. Each reload added another copy. Now the old copy is released: Chart Hands removes only the `window.Plotly` and `window.d3` it set itself, charts kept by Obsidian after the plugin stops no longer hold it, and a chart still being drawn for an export is cancelled.\n- **Refusals show a call that works.** When `build_chart` refuses a chart built from an analysis (`source.analysis`), the message now gives a complete `source` and `series` that fit the analysis and chart type, and keeps the table and filters the agent asked for. When it refuses a chart built from raw columns, it names each problem in that call, lists the numeric columns of the file, and suggests corrected arguments based on them.\n- **Fewer needless refusals.** A series whose `kind` repeats the chart type (for example `kind: bar` on a bar chart) is accepted, and the ignored field is reported. A malformed `series` gets a clear message instead of an internal error.\n- **Summaries say where the extremes are.** `eda_analyze` `summary` reports the row of each minimum and maximum, with a label such as the month or category, so the agent does not have to guess it. Rejections from `eda_analyze` follow the app language.\n\nCharts in your notes and the tool definitions are unchanged. As after every update, Verbex asks you to approve Chart Hands again before the agent can use its tools. If you update without restarting Obsidian, the copy loaded before this update stays in memory until the next restart; from this version on, reloads no longer add copies."
+  },
+  {
+   "tag": "0.12.1",
+   "name": "0.12.1",
+   "publishedAt": "2026-11-29T11:49:42Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **Bases files point to the right tool.** When an agent passes a Bases file (`.base`) as a data source, Chart Hands now says that it does not read Bases files and that the agent should render the Base with the host's `render_base` (with `summaries` for group totals) and pass the numbers as labels and series values. The error is marked as not worth retrying with the same file. Before, the generic \"only CSV or Markdown\" message invited a retry with a CSV candidate that did not exist, and one model repeated the same call many times.\n\nCharts in your notes and the tool definitions are unchanged. As after every update, Verbex asks you to approve Chart Hands again before the agent can use its tools. Group totals through `render_base` `summaries` need Verbex 0.3.3 or newer; with an earlier Verbex the agent renders the Base without them."
+  },
+  {
+   "tag": "0.12.0",
+   "name": "0.12.0",
+   "publishedAt": "2026-11-28T06:55:08Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **Charts from wide and long tables.** `build_chart` and `eda_analyze` take two new analysis sources: `summary` gives one value or share per column (for example export shares by country when each country is a column), and `pivot` turns a long table into a grid (heatmap) or one series per category (stacked bars). The numbers still come from the tools, not from the model. In a count pivot, a combination with no rows is 0.\n- **Gauges with a target.** An `indicator` can be drawn as a gauge (`gauge: true`) with a `target` threshold, from a `summary` value. Percentage gaps are shown in %p, matching the fact line.\n- **Charts already in a note.** `read_charts` can compare one chart with its source data and list the values that differ (`compare`). Charts built by `build_chart` now keep their build recipe in a second comment line, so `read_charts` returns `rebuild` and the line range of the chart with its fact lines (`snippet`) to redraw it from updated data. `build_chart` with `from_chart` restyles an existing chart (report, print or slides style, a target line, title, caption) without changing its data, even a hand-written one.\n- **Easier fixes.** When a block does not parse, `check_chart` now also points at likely causes line by line (an unquoted colour, a stray top-level key, tabs). An empty `fit: {}` no longer stops a chart from drawing.\n- **Better reading of requests.** `suggest_chart` understands chart forms (\"stacked bars\", \"bars and a line\", \"donut\", \"heatmap\"), columns named in the request, order words (\"largest first\", \"the five lowest\"), a single value to filter on (such as `2026-W45`), and offers up to three overview candidates when no goal is given.\n- **Smaller things.** Scatter and bubble points are named from `source.labels`; with a source, `series[].text` must give one name per point, and a shorter list is refused with a pointer to `source.labels` instead of labelling only the first point. Sorting by a period column is chronological. Ranked horizontal bars put the first item on top. Values keep the decimals of the data (172.4 instead of 172). Pivot charts are written as readable YAML unless they are very large. Errors name the argument to fix and show an example with the file's own column names, `source.x` on a bar or line chart is read as the category column, and a file name without a folder is found when only one file has that name.\n- **Guide and Skill.** `get_chart_guide` with `dataviewjs` starts with the current state of Dataview and its JavaScript queries, and gives an example that counts notes by a property. The \"Data insights and charts\" Skill now covers charts already in notes, charts of vault notes, live charts and HWPX documents.\n\nCharts in your notes are unchanged. A block built by this version has one more comment line, which earlier versions ignore. The tool definitions changed, so Verbex asks you to approve Chart Hands again before the agent can use its tools (as after every update). Verbex 0.3.1 recommends this version for the data and chart Skill; earlier Verbex versions work with it too."
+  },
+  {
+   "tag": "0.11.5",
+   "name": "0.11.5",
+   "publishedAt": "2026-11-27T02:22:40Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **Skill shipped with the plugin.** Chart Hands now includes a \"Data insights and charts\" Skill, in Korean and English, for AI hosts that read plugin Skills (Verbex, latest version). It guides the agent from a spreadsheet or table to evidence-based insights and report-ready charts, using the `eda_profile`, `eda_analyze`, `suggest_chart`, `build_chart` and `check_chart` tools.\n- **Settings tab shows Skill support.** The settings tab now tells you whether an enabled AI host can read this plugin's Skills, and what to do if none can.\n\nThe tools are unchanged, so older AI hosts keep working. As after every update, Verbex asks you to approve Chart Hands again before the agent can use its tools."
+  },
+  {
+   "tag": "0.11.4",
+   "name": "0.11.4",
+   "publishedAt": "2026-11-23T18:36:08Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **English request parsing in `suggest_chart`.** English requests now support negation (`except`, `without`, `not`, `n't`, …), period direction phrasing (`compared with/to`, `against`, `relative to`, `from A to B`, `as the baseline`, `year over year`/`YoY`), highlight and rank-only wording (`only the top 5`, `three largest declines`, `as a table`), target values (`target of 100`, `90% target`), and expanded goal keywords.\n- **English units and currency codes.** `eda_profile`, `eda_analyze`, `build_chart` and `suggest_chart` now parse suffix and prefix English units (`K`, `M`, `B`, `bn`, `mn`, `thousand`, `million`, `billion`, `USD`, `EUR`, `KRW`, `JPY`, `GBP`, `pp`, `pcs`, `units`, `people`, `cases`, `items`, including parenthesized negatives, and currency symbols with a scale such as `$120K` or `$3 million`) and format multi-letter English units with a consistent space (`3 million`, `1,200 USD`, `12 pp`).\n- **Month-name and half-year periods.** Period parsing and column classification now recognize English month names (`Jan 2025`, `January 2025`, `Jan-2025`, `2025 Jan`) and half-years (`H1 2025`, `2025-H1`, `H1`, `H2`), while ignoring standalone words like `may` in free-text requests.\n- **Side-by-side period comparisons for `compare`.** When `goal` is `compare` on data with repeated categories and a period column, `suggest_chart` leads with a side-by-side period comparison bar chart when two periods are applied, or cautions that the aggregate combines periods otherwise.\n- **README: Better with Verbex.** A new section shows plain-language report requests, a real tool output with its provenance line and fact sentences, and why the tools (not the model) compute every number.\n- **Same order on every computer.** Ties in `eda_profile` top values, aggregate groups and period labels are ordered with one fixed collation instead of the operating system's locale.\n\n0.11.3 was tagged but never released; this release contains its changes. The provider descriptor changes (version and the `suggest_chart` `period` description), so hosts must reapprove the provider."
+  },
+  {
+   "tag": "0.10.16",
+   "name": "0.10.16",
+   "publishedAt": "2026-11-18T22:23:12Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.10.15...0.10.16"
+  },
+  {
+   "tag": "0.10.15",
+   "name": "0.10.15",
+   "publishedAt": "2026-11-18T03:16:53Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.10.13...0.10.15"
+  },
+  {
+   "tag": "0.10.13",
+   "name": "0.10.13",
+   "publishedAt": "2026-11-17T09:06:32Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.10.12...0.10.13"
+  },
+  {
+   "tag": "0.10.12",
+   "name": "0.10.12",
+   "publishedAt": "2026-11-16T14:57:03Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.10.11...0.10.12"
+  },
+  {
+   "tag": "0.10.11",
+   "name": "0.10.11",
+   "publishedAt": "2026-11-13T12:08:50Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.10.4...0.10.11"
+  },
+  {
+   "tag": "0.10.4",
+   "name": "0.10.4",
+   "publishedAt": "2026-11-10T21:03:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.10.3...0.10.4"
+  },
+  {
+   "tag": "0.10.3",
+   "name": "0.10.3",
+   "publishedAt": "2026-11-10T03:45:42Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.10.2...0.10.3"
+  },
+  {
+   "tag": "0.10.2",
+   "name": "0.10.2",
+   "publishedAt": "2026-11-01T00:55:13Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.10.1...0.10.2"
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2026-10-31T13:57:46Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.9.8...0.10.0"
+  },
+  {
+   "tag": "0.9.8",
+   "name": "0.9.8",
+   "publishedAt": "2026-10-31T12:50:10Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.9.7...0.9.8"
+  },
+  {
+   "tag": "0.9.7",
+   "name": "0.9.7",
+   "publishedAt": "2026-10-25T23:17:06Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.9.6...0.9.7"
+  },
+  {
+   "tag": "0.9.6",
+   "name": "0.9.6",
+   "publishedAt": "2026-10-25T23:04:02Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.9.5...0.9.6"
+  },
+  {
+   "tag": "0.9.5",
+   "name": "0.9.5",
+   "publishedAt": "2026-10-25T13:24:59Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.9.4...0.9.5"
+  },
+  {
+   "tag": "0.9.4",
+   "name": "0.9.4",
+   "publishedAt": "2026-10-25T13:07:08Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.9.3...0.9.4"
+  },
+  {
+   "tag": "0.9.3",
+   "name": "0.9.3",
+   "publishedAt": "2026-10-24T19:07:27Z",
+   "prerelease": false,
+   "notes": "Agents can now recommend and build many more Plotly chart types.\n\n**Agent tools**\n- `build_chart` now makes 19 chart types, up from 5. New types: area, combo (bars and lines with a secondary axis), bubble, donut, treemap, sunburst, waterfall, funnel, histogram, box, violin, heatmap, radar and indicator. Line, area, bar and scatter charts can add a range slider.\n- `get_chart_guide` suggests a chart type based on the question the chart answers. Six new topics (`statistical`, `hierarchy`, `timeseries`, `scientific`, `maps`, `layout`) have examples of Plotly's advanced charts: sankey, candlestick, gauges, contour and 3D, polar, maps, subplots, buttons and sliders.\n- `check_chart` catches more mistakes in advanced charts, such as treemap parents, sankey links, candlestick prices and old mapbox chart types. It no longer reports false problems on buttons, sliders or heatmaps.\n\n**Fix**\n- Plotly 4 does not show a title written as plain text (`title: \"...\"`). The guide examples now use `title: {text: \"...\"}`, and `check_chart` points out titles written the old way.\n\nMap charts need an internet connection to load map outlines and tiles.\n\n**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.9.2...0.9.3"
+  },
+  {
+   "tag": "0.9.2",
+   "name": "0.9.2",
+   "publishedAt": "2026-10-24T08:01:37Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.9.1...0.9.2"
+  },
+  {
+   "tag": "0.9.1",
+   "name": "0.9.1",
+   "publishedAt": "2026-10-24T07:42:18Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/compare/0.9.0...0.9.1"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-10-24T07:18:14Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/EverydayMind/obsidian-chart-hands/commits/0.9.0"
+  }
+ ]
+}

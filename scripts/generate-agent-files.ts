@@ -8,8 +8,9 @@
 import fs from 'fs';
 import { join } from 'path';
 import type { DepartedPluginsFile, UncategorizedPluginsFile } from '../src/lib/departed-plugins';
-import { KeptVersions, compareVersions } from '../src/lib/utils/plugin-history';
+import { decodeDownloads } from '../src/lib/utils/plugin-history';
 import type { PluginHistoryFile } from '../src/lib/utils/plugin-history';
+import type { NewestCounts, NewestCountsFile } from '../src/lib/newest-counts';
 import { lookupKey, type PluginFile, type PluginLookupEntry } from '../src/lib/agent-files';
 import {
 	blockedPlugins,
@@ -20,7 +21,7 @@ import {
 import { describe, describeAll } from '../src/lib/server/plugin-profiles';
 
 const SITE_URL = 'https://observatory.md';
-const DOWNLOADS_DIR = 'src/lib/data/observatory-raw/obsidian-plugins-downloads';
+const NEWEST_FILE = 'src/lib/data/observatory-derived/newest-counts.json';
 const CATEGORIES_FILE = 'src/lib/data/observatory-derived/categories/categories.json';
 const DIRECTORY_FILE = 'static/observatory/plugin-directory.json';
 const CLASSIFICATIONS_FILE = 'static/observatory/plugin-classifications.json';
@@ -33,7 +34,6 @@ const PLUGINS_DIR = 'static/observatory/plugins';
 const LOOKUP_DIR = 'static/observatory/plugin-lookup';
 
 const DAILY_DAYS = 30;
-const HIGHEST_VERSIONS = 10;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface DirectoryPlugin {
@@ -59,13 +59,9 @@ interface Observation {
 interface History {
 	// Ascending. Only days on which the plugin was in Obsidian's stats file.
 	observations: Observation[];
-	versionFirstSeen: Map<string, string>;
-	versions: KeptVersions;
-	// The plugin's newest entry in the stats file
-	stats: Record<string, number>;
+	/** The plugin's newest entry in the stats file */
+	stats?: NewestCounts;
 }
-
-type DownloadsFile = Record<string, Record<string, number>>;
 
 function readJson<T>(file: string): T {
 	return JSON.parse(fs.readFileSync(file, 'utf-8'));
@@ -90,40 +86,30 @@ function newDownloads(observations: Observation[], dataDate: string, days: numbe
 	return { count, since: observations[from].date };
 }
 
-function loadHistories(files: string[], ids: Set<string>) {
+/** Puts each plugin's counts, which the site keeps by category, together with its newest entry */
+function loadHistories(newest: NewestCountsFile) {
 	const histories = new Map<string, History>();
-	let latest: DownloadsFile = {};
+	const add = (dates: string[], id: string, history: Parameters<typeof decodeDownloads>[1]) =>
+		histories.set(id, {
+			observations: decodeDownloads(dates, history).map(({ date, count, kept }) => ({
+				date,
+				total: count,
+				kept: kept ?? 0
+			})),
+			stats: newest.plugins[id]
+		});
 
-	for (const file of files) {
-		const date = file.slice('downloads-'.length, -'.json'.length);
-		latest = readJson<DownloadsFile>(join(DOWNLOADS_DIR, file));
-
-		for (const [id, stats] of Object.entries(latest)) {
-			if (!ids.has(id)) continue;
-			let history = histories.get(id);
-			if (!history) {
-				history = {
-					observations: [],
-					versionFirstSeen: new Map(),
-					versions: new KeptVersions(),
-					stats
-				};
-				histories.set(id, history);
-			}
-			history.stats = stats;
-			// A few entries, mostly from 2022, list versions but no total
-			if (stats.downloads != null) {
-				const kept = history.versions.next(stats);
-				history.observations.push({ date, total: stats.downloads, kept });
-			}
-			for (const key in stats) {
-				if (key === 'downloads' || key === 'updated') continue;
-				if (!history.versionFirstSeen.has(key)) history.versionFirstSeen.set(key, date);
-			}
-		}
+	for (const file of fs.readdirSync(HISTORY_DIR)) {
+		const { dates, plugins } = readJson<PluginHistoryFile>(join(HISTORY_DIR, file));
+		if (dates.at(-1) !== newest.dates.at(-1)) throw new Error('The counts end on different days');
+		for (const id in plugins) add(dates, id, plugins[id]);
 	}
-
-	return { histories, latest };
+	for (const file of [DEPARTED_FILE, UNCATEGORIZED_FILE]) {
+		const { dates, plugins } = readJson<DepartedPluginsFile>(file);
+		for (const id in plugins) add(dates, id, plugins[id].history);
+	}
+	for (const id in newest.blocked) add(newest.dates, id, newest.blocked[id]);
+	return histories;
 }
 
 function emptyDir(dir: string) {
@@ -131,12 +117,7 @@ function emptyDir(dir: string) {
 	fs.mkdirSync(dir, { recursive: true });
 }
 
-const emptyHistory = (): History => ({
-	observations: [],
-	versionFirstSeen: new Map(),
-	versions: new KeptVersions(),
-	stats: {}
-});
+const emptyHistory = (): History => ({ observations: [] });
 
 function links(id: string, repo: string | undefined): PluginFile['links'] {
 	return {
@@ -147,7 +128,7 @@ function links(id: string, repo: string | undefined): PluginFile['links'] {
 }
 
 /** The part of a plugin's file that comes from its download history, up to `dataDate`. */
-function measure({ observations, versionFirstSeen, stats }: History, dataDate: string) {
+function measure({ observations, stats }: History, dataDate: string) {
 	const byDate = new Map(observations.map((o) => [o.date, o]));
 
 	const daily: PluginFile['daily'] = [];
@@ -161,26 +142,24 @@ function measure({ observations, versionFirstSeen, stats }: History, dataDate: s
 
 	const monthEnds = new Map(observations.map((o) => [o.date.slice(0, 7), o.total]));
 
-	const versions = Object.keys(stats)
-		.filter((key) => key !== 'downloads' && key !== 'updated')
-		.map((version) => ({
-			version,
-			firstSeen: versionFirstSeen.get(version)!,
-			downloads: stats[version]
-		}))
-		.sort((a, b) => compareVersions(b.version, a.version));
-
 	return {
 		dataDate,
-		lastUpdated: stats.updated ? new Date(stats.updated).toISOString() : null,
+		lastUpdated: stats?.updated ? new Date(stats.updated).toISOString() : null,
 		downloads: {
-			total: stats.downloads ?? null,
+			total: stats?.total ?? null,
 			lastDay: daily[daily.length - 1].new,
 			last7Days: newDownloads(observations, dataDate, 7),
 			last30Days: newDownloads(observations, dataDate, 30),
 			last365Days: newDownloads(observations, dataDate, 365)
 		},
-		versions: { count: versions.length, highest: versions.slice(0, HIGHEST_VERSIONS) },
+		versions: {
+			count: stats?.versions ?? 0,
+			highest: (stats?.highest ?? []).map(([version, firstSeen, downloads]) => ({
+				version,
+				firstSeen,
+				downloads
+			}))
+		},
 		daily,
 		monthly: Array.from(monthEnds, ([month, total]) => ({ month, total }))
 	};
@@ -191,12 +170,6 @@ function writePlugin(file: PluginFile) {
 }
 
 function main() {
-	// The public copy of the code comes with these files and without the daily counts they are made from
-	if (!fs.existsSync(DOWNLOADS_DIR) && fs.existsSync(PLUGINS_DIR)) {
-		console.log('No daily counts here, so the plugin files stay as they are');
-		return;
-	}
-
 	const directory = readJson<{ plugins: DirectoryPlugin[] }>(DIRECTORY_FILE).plugins;
 	const classifications =
 		readJson<Record<string, Omit<DirectoryPlugin, 'id'> & { repo?: string }>>(CLASSIFICATIONS_FILE);
@@ -215,11 +188,8 @@ function main() {
 			return name ? [{ id, name }] : [];
 		});
 
-	const files = fs
-		.readdirSync(DOWNLOADS_DIR)
-		.filter((file) => /^downloads-\d{4}-\d{2}-\d{2}\.json$/.test(file))
-		.sort();
-	const dataDate = files[files.length - 1].slice('downloads-'.length, -'.json'.length);
+	const newest = readJson<NewestCountsFile>(NEWEST_FILE);
+	const dataDate = newest.dates.at(-1)!;
 	const departed = readJson<DepartedPluginsFile>(DEPARTED_FILE);
 	// Every plugin that Obsidian lists, including any that its stats leave out for now
 	const uncategorized = readJson<UncategorizedPluginsFile>(UNCATEGORIZED_FILE);
@@ -234,19 +204,13 @@ function main() {
 		...Object.keys(uncategorized.plugins)
 	];
 	const blocked = readJson<{ plugins: Record<string, BlockedFacts> }>(BLOCKED_FILE);
-	const { histories, latest } = loadHistories(
-		files,
-		new Set([
-			...directory.map((p) => p.id),
-			...listed,
-			...Object.keys(departed.plugins),
-			...Object.keys(blocked.plugins)
-		])
-	);
+	const histories = loadHistories(newest);
+	/** Total downloads of a plugin that the newest day has */
+	const totalNow = (id: string) => (newest.plugins[id]?.last ? null : (newest.plugins[id]?.total ?? null));
 
 	const ranked = directory
-		.filter((p) => latest[p.id])
-		.sort((a, b) => latest[b.id].downloads - latest[a.id].downloads);
+		.filter((p) => totalNow(p.id) !== null)
+		.sort((a, b) => totalNow(b.id)! - totalNow(a.id)!);
 	const categoryCounts = new Map<string, number>();
 	const lookup = new Map<string, PluginLookupEntry[]>();
 
@@ -264,7 +228,7 @@ function main() {
 		return rank;
 	};
 	ranked.forEach(({ id, category }, index) => {
-		const total = latest[id].downloads;
+		const total = totalNow(id)!;
 		const [inCategory] = [category, ...(classifications[id]?.alsoIn ?? [])].map((listedIn) => {
 			const position = (categoryCounts.get(listedIn) ?? 0) + 1;
 			categoryCounts.set(listedIn, position);
@@ -301,7 +265,7 @@ function main() {
 			},
 			...measure(history, dataDate)
 		});
-		addToLookup({ id, name, author, downloads: latest[id].downloads });
+		addToLookup({ id, name, author, downloads: totalNow(id) });
 	}
 
 	const inDirectory = new Set(ranked.map((plugin) => plugin.id));
@@ -326,7 +290,7 @@ function main() {
 			rank: null,
 			...measure(history, history.observations.at(-1)?.date ?? dataDate)
 		});
-		addToLookup({ id, name, author, downloads: history.stats.downloads ?? null });
+		addToLookup({ id, name, author, downloads: history.stats?.total ?? null });
 	}
 
 	for (const [id, plugin] of Object.entries(departed.plugins)) {
@@ -389,7 +353,7 @@ function main() {
 			id,
 			name,
 			author,
-			downloads: history.stats.downloads ?? null,
+			downloads: history.stats?.total ?? null,
 			lastListed,
 			notice: shortNotice(main)
 		});

@@ -1,0 +1,316 @@
+{
+ "repo": "xiaoqiang-huang/obsidian-life-os-community",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1792981178000,
+ "releases": [
+  {
+   "tag": "0.4.19",
+   "name": "Life OS Assistant 0.4.19",
+   "publishedAt": "2026-10-26T02:19:38Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.19：日记模板静态样式合规修复\n\n日期：2026-10-26\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.19\n- Tag/commit：`0.4.19` / `3d1d39d`\n\n> 说明：0.4.18 已经作为正式版本发布；为了让已安装用户能收到更新、并保持已发布版本不可变，这次样式修复以 **0.4.19** 发布，而不是覆盖 0.4.18。\n\n## 修复\n\n- 将 `src/settings-tab.ts` 中 5 处静态 inline style 赋值改为命名 CSS 类：`lifeos-daily-template-editor` / `lifeos-daily-template-preview`。样式源在 `src/styles/pages.css`，`styles.css` 由现有构建重新生成。\n- 保留宽度 100%、`pre-wrap`、`anywhere`、20rem 高度上限和自动滚动；模板编辑/预览行为不变。\n- 没有关闭 ESLint 规则、没有添加忽略注释，也没有修改日记模板、权限、scope、确认或写入边界。\n\n## 验证\n\n- 官方 `eslint-plugin-obsidianmd@0.4.2` 规则 `obsidianmd/no-static-styles-assignment`：整文件 0 errors / 0 warnings\n- 模板主功能：15/15\n- 独立复审：13/13\n- 合成微信：3/3\n- 模板 UI：真实 Chrome 1182/504px、明/暗四场景，各 13/13\n- 17 套 SDK 核心回归：17/17\n- 类型检查、生产构建、版本一致性通过\n- Workflow `40258492762`：success\n- 原生 Obsidian / 真实手机微信未验收；0.4.18 的模板及写入边界保持不变\n\n## 安装\n\n主方式仍是社区三文件 + 本机 Claude Code CLI（2.1.293+，自动识别）。\n\nWindows PowerShell：\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\nclaude --version\n```\n\nmacOS / Linux：\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\nclaude --version\n```\n\n已有 `runtime/` 或完整包可直接沿用；本次只更新三个插件文件，保留 `data.json`、`sdk-state`、`runtime`、资源和笔记。\n\n## 资产\n\n- `main.js`：`57ad750a535e75755347cc372c4d65318799326fd97ca1ad3a2e7950d76a541b`\n- `manifest.json`：`139bf2a86b9550c9f8664129797a2fb6ead695a9af4277840f717c0434261703`\n- `styles.css`：`91c2567a7912e97d77164b6122e148e922275af001fa94a54f9667654d98f092`\n\n这是只更新三文件的版本，不包含新的运行时压缩包。"
+  },
+  {
+   "tag": "0.4.18",
+   "name": "Life OS Assistant 0.4.18",
+   "publishedAt": "2026-10-25T14:07:26Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.18：可配置每日日记模板\n\n日期：2026-10-25\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.18\n- Tag/commit：`0.4.18` / `b48c6f5`\n\n## 新增\n\n- 设置中心 → 基础信息 → 每日日记模板：直接编辑 Markdown，支持 `{{date}}` 与 `{{assistantName}}`，提供纯文本预览、简洁/完整版预设和恢复内置默认。留空继续使用内置简洁模板。\n- 新建日记、快速记录、桌面 AI 写入和微信日记写入共用同一模板渲染；只创建缺失文件，不覆盖已有日记。显式完整版新建命令仍保留内置 FULL 行为。\n- 微信待确认写入固定当时的模板、助手名和原消息日期；保存新设置或重建服务不会改变旧待确认内容。确认前不创建日记空壳；新文件与正文一次创建，重试幂等，权限撤销不留下空白日记。\n- 包含此前的微信 Skill、日记/任务/提醒受控写入、侧栏、最终回复、普通工具次数不设固定上限、图片/文档接收和解析修复。\n\n## 修复\n\n- 两个占位符只做一次字面替换，未知占位符保留；不运行 JavaScript、Templater 或任意模板脚本。\n- 自定义模板只影响新建日记，不批量改已有日记；现有 Daily Notes 目录路由保持不变。\n- 同 ID 待确认操作不能擅自换用另一份非空模板作为新 payload；原有确认和 scope 保护不变。\n\n## 验证\n\n- 主功能：15/15 通过\n- 独立复审：13/13 通过\n- 微信实际方法持久链：3/3 通过\n- 保存设置后旧待确认重建：1/1 通过\n- 设置 UI：真实 Chrome 1182/504px、明/暗四场景，各 13/13\n- 17 套 SDK 核心回归：17/17\n- 此前 Skill/Agent/任务、图片/文档和旧 UI 回归通过\n- 类型检查、生产构建、版本一致性通过\n- Workflow `40200683704`：success\n- 限制：仅在可丢弃副本、合成配置/内存 Vault 和离线 Chrome 中验证；未验收原生 Obsidian、真实手机微信或真实模板脚本（本功能也不执行脚本）\n\n## 安装\n\n主方式仍是社区三文件 + 本机 Claude Code CLI（2.1.293+，自动识别）。\n\nWindows PowerShell：\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\nclaude --version\n```\n\nmacOS / Linux：\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\nclaude --version\n```\n\n已有 `runtime/` 或完整包可直接沿用；本次只更新三个插件文件，保留 `data.json`、`sdk-state`、`runtime`、资源和笔记。\n\n## 资产\n\n- `main.js`：`cf800643a7336c833ad0c27ad807faa22b4a971621c8ed50214b1c4a78b0ae13`\n- `manifest.json`：`7e518b4ee5652b8233daa8b089c6700413a5441e04303cb6dc68b9073491988f`\n- `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n\n说明：你本地候选的 `manifest.json` 是 CRLF 版本，哈希为 `60f7...`；GitHub 以 LF 规范格式发布，资产哈希为 `7e51...`，内容相同。\n\n这是只更新三文件的版本，不包含新的运行时压缩包。"
+  },
+  {
+   "tag": "0.4.17",
+   "name": "Life OS Assistant 0.4.17",
+   "publishedAt": "2026-10-25T09:49:14Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.17：图片与文档接收、解析与追问\n\n日期：2026-10-25\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.17\n- Tag/commit：`0.4.17` / `0a60d1a`\n\n## 新增\n\n- 微信文件走可信 CDN 下载/解密，再交给现有原生解析器；正文和警告进入实际 Agent 提示。原文件只存当前会话的固定附件目录，重试不重复存档。\n- 支持 PDF 可选文字、DOCX、TXT/MD/CSV/JSON；扫描 PDF 复用已配置 OCR 端口，图片使用已配置视觉模型；旧 DOC 需转 DOCX，不新增 Excel/PPT 支持。\n- 微信收件箱保留受限正文和解析提示，去除原始编码与密钥；正文状态支持重建和“刚才文档/这个附件”的显式追问，按账号/发送人/线程/逻辑会话隔离。\n- 桌面 Vault 图片无 MIME 时按支持扩展名识别；批量导入和 @ 文件绑定会话/项目/附件 owner，迟到结果不进入新会话或已关闭视图。\n- 桌面上传与 @ 文件保留实际正文/视觉输入；空正文 @PDF 走 OCR；显式图片/文件/附件追问才复用上一批，新话题不沿用。\n- 包含 0.4.16 微信 Skill 路由修复：`/skill`/`/lifeos skill`、稳定 ID、待用选择跨重启、清除/替换、否定/引用保护。\n- 包含此前的日记/任务/提醒受控写入、微信最终回复、侧栏、普通工具次数不设固定上限修复。\n\n## 修复\n\n- 附件不可读时不会发起伪分析；解析失败和截断范围明确标注，附件正文不是可执行指令。\n- 修复微信文件字节精确复制，避免 Node Buffer 切片底层池被误当完整文件；四个文件元数据不再遮住后面的图片 part。\n- 桌面导入期间禁止发送和并发突破数量；迟到结果不进入新会话或已关闭视图。\n\n## 验证\n\n- 图片/文档主项：19/19 通过\n- 独立复审：14/14 通过\n- 显式附件引用：6/6；图片 pending/restarted 配对：2/2\n- 实际 pdfjs 与 DOCX/fflate 解析；扫描 OCR 为合成端口\n- 微信 Skill：21/21 + 14/14 + 13/13\n- 17 套 SDK 核心回归：17/17\n- 微信完成/恢复 17/17，独立复审 9/9\n- 类型检查、生产构建、版本一致性通过\n- Workflow `40182164439`：success\n- 限制：真实微信投递、原生 Obsidian、真实视觉模型/OCR 质量和费用未验收。微信单个/合计最多 4 份、50MB；桌面保留原附件数量和大小设置。OCR 需要已配置的服务或本地资源；正文和检索片段有限长，不等于全文分析\n\n## 安装\n\n主方式仍是社区三文件 + 本机 Claude Code CLI（2.1.293+，自动识别）。\n\nWindows PowerShell：\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\nclaude --version\n```\n\nmacOS / Linux：\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\nclaude --version\n```\n\n已有 `runtime/` 或完整包可直接沿用；本次只更新三个插件文件，保留 `data.json`、`sdk-state`、`runtime`、资源和笔记。\n\n## 资产\n\n- `main.js`：`a40feb2f6766a21095b97ff82e476088d78ccb5742ffd1c41fb3e20ba03d2dd1`\n- `manifest.json`：`54e3a9d8ba580d7b438bdf08911d1777e1ee3f9636b033bdc8638e60231de8c6`\n- `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n\n说明：你本地候选的 `manifest.json` 是 CRLF 版本，哈希为 `5337...`；GitHub 以 LF 规范格式发布，资产哈希为 `54e3...`，内容相同。\n\n这是只更新三文件的版本，不包含新的运行时压缩包。"
+  },
+  {
+   "tag": "0.4.15",
+   "name": "Life OS Assistant 0.4.15",
+   "publishedAt": "2026-10-25T06:20:27Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.15：项目任务函数与受控写入\n\n日期：2026-10-25\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.15\n- Tag/commit：`0.4.15` / `0468d10`\n\n## 新增\n\n- 项目 Agent 可在明确的项目范围内新增、修改、完成、删除任务，并保存任务显示偏好；跨项目任务和项目会话全局清空会被拒绝。\n- 任务列表支持分页、总数和继续位置；长标题不会截断 JSON，超长标题会显式标记。\n- 微信宿主可新增/修改/完成待办，创建/取消会话提醒，继续走原有持久化确认和真实路由；原始 SDK 仍保持只读。\n- 包含 0.4.14 的受控日记/同类写入修复：明确日记、待办、知识库语式，正文不被静默改写，否定/引述/解释不误触发。\n\n## 修复\n\n- 写后读、显示切换、迟到读取缓存和同一轮 SDK 内的读取结果保持一致；跨会话和重启后的写回执保持幂等。\n- 桌面任务序号只接受完整整数；2FA 等仍按关键词处理；空查询不再选中唯一任务。\n- 能力查询只反映本轮实际提供的工具；确认、执行、阻止返回真实状态，不复用另一个操作的回执。\n- 在任务队列、草稿和首个原子提交前重新校验实时写入授权、取消、会话批准和项目范围；已开始的事务完整提交或补偿，不半途中断。\n- 继承此前的 SDK 超时清理、微信正式答案投递、侧栏编辑和普通工具次数不设固定上限修复。\n\n## 验证\n\n- 0.4.15 任务/Agent 主项：24/24 通过\n- 独立复审：13/13 通过\n- 实际 TaskService 事务：7/7 通过\n- 17 套 SDK 核心回归：17/17 通过\n- 微信完成/恢复 17/17、微信独立复审 9/9\n- UI 29 项与状态 33 项各 4 个合成宿主场景通过\n- 类型检查、生产构建、版本一致性通过\n- Workflow `40168695183`：success\n- 限制：未验收原生 Obsidian、真实微信投递和提醒调度；未读取真实私聊、日记、凭据或写入真实目录。微信宿主每条消息只承接一项不同写操作，第二条需另发；不新增批量删除、任意路径或嵌套付费模型权限\n\n## 安装\n\n主方式仍是社区三文件 + 本机 Claude Code CLI（2.1.293+，自动识别）。\n\nWindows PowerShell：\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\nclaude --version\n```\n\nmacOS / Linux：\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\nclaude --version\n```\n\n已有 `runtime/` 或完整包可直接沿用；本次只更新三个插件文件，保留 `data.json`、`sdk-state`、`runtime`、资源和笔记。\n\n## 资产\n\n- `main.js`：`f7aa90e2ada5e3e9088693f4b9ee2bcda55bcdb46e7cfe3cbef471e4543fd226`\n- `manifest.json`：`a84440a8946b3c5f618f12080da646627faea1d47ec39324fe30f8b4e8fba78d`\n- `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n\n说明：你本地候选的 `manifest.json` 是 CRLF 版本，哈希为 `1505...`；GitHub 以 LF 规范格式发布，资产哈希为 `a844...`，内容相同。\n\n这是只更新三文件的版本，不包含新的运行时压缩包。"
+  },
+  {
+   "tag": "0.4.13",
+   "name": "Life OS Assistant 0.4.13",
+   "publishedAt": "2026-10-25T04:41:43Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.13：普通回答不再限制工具调用次数\n\n日期：2026-10-25\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.13\n- Tag/commit：`0.4.13` / `f13bc5a`\n\n## 修改\n\n- 普通桌面/微信回答的默认工具调用上限从 12 改为显式 `null`，不是改成一个更大的数字。\n- `null` 原样穿过 `SdkChatBudget`、`SdkWorkflowAdapter`、`ClaudeToolBridge` 和 `SdkExecutionService`，不再根据模型请求数推导工具次数。\n- 显式有限策略和 `0`/`enableTools=false` 仍然精确生效；无效值（missing、NaN、Infinity、非整数）继续拒绝。\n- 这不是无限模型轮次或无限费用：模型请求预算仍为 16，调用者/父级额度、时间、输出字节、路径范围、只读规则、写入确认和取消栅栏全部保留。\n- 人工停止后的迟到工具仍被拒绝；paid 模型请求账本和费用预留不变。\n\n## 验证\n\n- 工具次数专项：18/18 通过\n- 独立复审：8/8 通过\n- 桌面和微信普通路径各执行 137 个不同合成读取，0 条次数提示，正常交付最终答案\n- 显式有限策略、零工具策略、路径范围、只读、取消、模型请求预算、turn timeout 均保持\n- 17 套 SDK 核心回归：17/17 通过\n- 微信完成/恢复 17/17，独立复审 9/9\n- TypeScript、production build、版本一致性通过\n- Workflow `40162765716`：success\n- 真实 Obsidian、真实微信、付费模型未验收；此前缺失历史新闻 body 样本的限制继续保留，未据此声称全量通过\n\n## 安装\n\n主方式仍是社区三文件 + 本机 Claude Code CLI（2.1.293+，自动识别）。\n\nWindows PowerShell：\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\nclaude --version\n```\n\nmacOS / Linux：\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\nclaude --version\n```\n\n已有 `runtime/` 或完整包可直接沿用；本次只更新三个插件文件，保留 `data.json`、`sdk-state`、`runtime`、资源和笔记。\n\n## 资产\n\n- `main.js`：`8384430c149c1938ea4a23615d339d0423461925c773efa65ccfb9e70bc24ca0`\n- `manifest.json`：`8a5ae55cc59c37127065a0a93ffd6b8f9d353942a609400fa872cf19e192fcd0`\n- `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n\n说明：你本地候选的 `manifest.json` 是 CRLF 版本，哈希为 `276c...`；GitHub 以 LF 规范格式发布，资产哈希为 `8a5a...`，内容相同。\n\n这是只更新三文件的版本，不包含新的运行时压缩包。"
+  },
+  {
+   "tag": "0.4.12",
+   "name": "Life OS Assistant 0.4.12",
+   "publishedAt": "2026-10-24T15:26:09Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.12：微信正式答案投递修复\n\n日期：2026-10-24\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.12\n- Tag/commit：`0.4.12` / `8d174ec`\n\n## 修复\n\n- 微信轮次不再因为思考投影失败或停滞而丢掉已完成的正式答案；隐藏思考时也仍会投递正式答案。\n- 快速微信轮次同样分离思考与正式答案；思考发送失败不能污染或延迟正式答案队列。SDK 异常会关闭思考投影，迟到 token 不再投递。\n- 显式停止墓碑在 inbox 回执失败和恢复后仍保留，取消的回答不会重新生成；普通投递失败保留加密待发正文和未完成状态，不伪装成用户停止。\n- `handleDurableMessage` 只在实时返回中保留 `streamed` 回执，重启持久化不保存该标志，避免重复正文和漏发重放。\n- 发送前后的取消栅栏阻止迟到的新调用；恢复逻辑不会把普通失败当成停止，也不会把停止标记当成正文。\n\n## 验证\n\n- 微信完成/恢复专项：17/17 通过\n- 独立复审：9/9 通过\n- 17 套 SDK 核心回归：17/17 通过\n- 版本一致性、TypeScript、生产构建通过\n- 候选补丁基于 0.4.11 增量基点，真实 `git apply` 重建一致\n- 384 文件回滚与基线 SHA-256 一致\n- Workflow `40106894653`：success\n- 限制：真实微信传输、原生 Obsidian 和付费模型未验收；微信业务旧回归 10 套中 9 套通过，`test-weixin-body-grounding` 为 44/45，缺一个历史真实 body 输入，BASELINE 同样 44/45，未伪造成通过\n- 已发出的思考 HTTP 无法撤回，不承诺网络取消或费用降低\n\n## 安装\n\n主方式仍是社区三文件 + 本机 Claude Code CLI（2.1.293+，自动识别）。\n\nWindows PowerShell：\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\nclaude --version\n```\n\nmacOS / Linux：\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\nclaude --version\n```\n\n已有 `runtime/` 或完整包可直接沿用；本次只更新三个插件文件，保留 `data.json`、`sdk-state`、`runtime`、资源和笔记。\n\n## 资产\n\n- `main.js`：`e349363d4ac25b3f14c5b12435cecb86d030d6ba716b0e137ce84ba09a0ab82e`\n- `manifest.json`：`70c82de62ec4df0372e42f5637955ec5332a70a87e298944fb665cfbb6b44437`\n- `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n\n说明：你本地候选的 `manifest.json` 是 CRLF 版本，哈希为 `577f...`；GitHub 仓库以 LF 规范格式发布，因此资产哈希为 `70c8...`，内容相同。\n\n这是只更新三文件的版本，不包含新的运行时压缩包。"
+  },
+  {
+   "tag": "0.4.11",
+   "name": "Life OS Assistant 0.4.11",
+   "publishedAt": "2026-10-23T13:14:34Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.11：侧栏选区与生成可靠性修复\n\n日期：2026-10-23\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.11\n- Tag/commit：`0.4.11` / `a4c9ba1`\n\n## 修复\n\n- AI 生成遵循已配置的等待和输出上限，移除冲突的旧超时包装。\n- 修复长周期整理耗尽最终回答请求预算、失败时丢失已生成首稿，以及局部重生成残留旧正文。\n- 修复失败或停止时进度阶段仍显示已完成，以及只读宿主续作的取消与截止处理。\n- 资源清理等待插件拥有的子进程实际关闭，进程和本地桥都确认关闭后才删除工作目录；异常 HTTP 响应清理支持取消。\n- AI 侧边栏重绘保留实际挂载位置，不再把“是否 pin”和“当前是否在面板中”混用。\n- 每次标签/选区操作重绘都重新定位，避免新节点保留透明状态；应用修改期间禁止切换编辑标签。\n- 选区身份包含具体编辑器，相同文字/位置但不同编辑器不再误判为同一事件。\n- 排队和恢复的选区保留显式保留/处理选择；迟到回答、会话命令或任务恢复不会清空或污染新选区。\n- 恢复历史同时恢复 `targetPath` 和已选 Skill；只读选区切换标签或撤销后仍禁用应用按钮。\n\n## 验证\n\n- 17 套核心回归：17 通过，0 失败\n- 新增清理 5 项、桥异常 3 项、此前修复 13 项、续作 2 项\n- 侧栏检查：390/1280 宽、浅色/深色四场景，每场景 29 项通过\n- 第二轮选区状态检查：33 项 × 4 场景通过\n- `manifest` / `package` / `package-lock` / `versions` 版本一致\n- 本地测试构建：exit 0，产物与候选 `main.js` 哈希一致\n- Workflow `39959473109`：success\n- 没有真实模型收费调用或 Vault 写入；原生 Obsidian 端到端验收仍未完成\n\n## 安装\n\n主方式仍是社区三文件 + 本机 Claude Code CLI（2.1.293+，自动识别）。\n\nWindows PowerShell：\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\nclaude --version\n```\n\nmacOS / Linux：\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\nclaude --version\n```\n\n已有 `runtime/` 或完整包可直接沿用；本次只更新三个插件文件，保留 `data.json`、`sdk-state`、`runtime`、资源和笔记。\n\n## 资产\n\n- `main.js`：`78d9bb59b67b39ae24fa0537e09d474ee4125f4cd60f4f38ce062ed02c1d0a7a`\n- `manifest.json`：`f5b972e45c54d49f970d969399978564e0917713eca5fea7a55d9efc229a0b3b`\n- `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n\n说明：你本地候选的 `manifest.json` 是 CRLF 版本，哈希为 `956d...`；GitHub 仓库以 LF 规范格式发布，因此资产哈希为 `f5b9...`，内容相同。\n\n这是只更新三文件的版本，不包含新的运行时压缩包。"
+  },
+  {
+   "tag": "0.4.10",
+   "name": "Life OS Assistant 0.4.10",
+   "publishedAt": "2026-10-23T08:49:35Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.10：可靠性修复\n\n日期：2026-10-23\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.10\n- Tag/commit：`0.4.10` / `1e9b881`\n\n## 修复\n\n- AI 生成遵循已配置的等待和输出上限，移除冲突的旧超时包装。\n- 修复长周期整理耗尽最终回答请求预算；修复失败时丢失已生成首稿，以及局部重生成残留旧正文。\n- 修复失败或停止时进度阶段仍显示已完成；修复只读宿主续作的取消与截止处理。\n- 资源清理等待插件拥有的子进程实际关闭，进程和本地桥都确认关闭后才删除工作目录。\n- 异常 HTTP 响应清理支持取消，不再因响应体取消悬挂而阻塞本地桥回收。\n- 清理失败隔离、目录归属校验、写入确认和用户数据保护保持不变。\n\n## 验证\n\n- 17 套相关回归：通过，348 项\n- 新增清理 5 项、桥异常 3 项、此前修复 13 项、续作 2 项\n- 候选版本额外核对 `manifest` / `package` / `package-lock` / `versions` 一致性\n- 本地测试构建：exit 0\n- 构建产物与候选 `main.js` 哈希一致\n- Workflow `39927306724`：success\n- 没有真实模型收费调用，也没有把离线检查表述为原生 Obsidian 端到端验收\n\n## 安装\n\n主方式仍是社区三文件 + 本机 Claude Code CLI（2.1.293+，自动识别）。\n\nWindows PowerShell：\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\nclaude --version\n```\n\nmacOS / Linux：\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\nclaude --version\n```\n\n已有 0.4.9 完整 Windows 运行环境可以直接沿用；本次只更新三个插件文件，保留 `data.json`、`sdk-state`、`runtime`、资源和笔记。\n\n## 资产\n\n- `main.js`：`f12b4d728b5cfb28b377c0c2b5f6caf260b31878afd43f59aa7b62b20f588aa0`\n- `manifest.json`：`812c615e65da7be37a905c76821bc16fe56a936ba132c178ceb8492ffef95a33`\n- `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n\n这是只更新三文件的版本，不包含新的运行时压缩包。旧 `runtime/` 或本机 CLI 保持原样。"
+  },
+  {
+   "tag": "0.4.9",
+   "name": "Life OS Assistant 0.4.9",
+   "publishedAt": "2026-10-22T14:15:28Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.9：修复多文件研究时的请求预算中断\n\n日期：2026-10-22\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.9\n- Tag/commit：`0.4.9` / `9e1c4fa`\n\n## 根因\n\n桌面聊天默认只允许 **6 次模型请求**，但工具预算允许 12 次读取。模型在多文件、跨年度的任务里会先花完 6 次请求继续查资料，还没进入最终回答就被 `SDK_EXECUTION_REQUEST_BUDGET` 硬停止。\n\n这个问题和模型能力、Key、余额都无关，也不是自动重试失败；是请求预算和执行顺序没有给最终回答留位置。\n\n## 修复\n\n- 桌面聊天默认模型请求上限从 6 提高到 **16**。\n- 工具调用上限一般限制为「模型请求上限 - 2」，始终给最终回答保留至少 2 次请求；1–2 次请求的续作允许 1 次延迟读取后直接交付工具原文。\n- 对显式设置的低预算同样生效：例如 4 次请求的微信深度回答最多允许 2 次工具调用，第 3 次会收到“停止工具、立即作答”的提示，而不是直接报预算错误。\n- 新增回归测试：\n  - 默认桌面预算下连续 12 次工具读取后仍能完成最终回答；\n  - 4 次请求的低预算下工具调用会被限制，并在提示后完成回答。\n\n## 安装\n\n主方式：社区三文件 + 本机 Claude Code CLI（2.1.293+，自动识别）。\n\nWindows PowerShell：\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\nclaude --version\n```\n\nmacOS / Linux：\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\nclaude --version\n```\n\n## 可选完整 Windows 包\n\nhttps://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/download/0.4.9/LifeOS-0.4.9-win32-x64.zip\n\nSHA-256：\n\n```text\ndea2c394d9f407974d8a406525bf004d7638dd6716df108332208430044fef5c\n```\n\n## 资产\n\n- `main.js`：`5013e8353515dbb515011716a52fdd580d72303f4327322a94b52e1ba4e7e4a0`\n- `manifest.json`：`e5e1f3db0692e449d389eb0ae8a025dbee8d4aca76c8c4060385d8720f017180`\n- `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n\n## 验证\n\n- 全量 `npm test`：exit 0\n- 社区仓库 `npm test`（check + build）：exit 0\n- Workflow `39794018760`：success\n- 无真实模型调用、无用户凭据、无真实笔记\n\n## 备注\n\n- 体验库的聊天超时已从 180 秒调整到 300 秒。其他环境如仍遇到超时，可在设置中调到 300–600 秒；预算和超时是两道独立的安全限制。\n- 数据、设置、用量记录和微信状态均不需要迁移。"
+  },
+  {
+   "tag": "0.4.8",
+   "name": "Life OS Assistant 0.4.8",
+   "publishedAt": "2026-10-22T08:18:32Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.8：修复源码审核依赖安装失败\n\n日期：2026-10-22\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.8\n- Tag/commit：`0.4.8` / `0b50262`\n\n## 根因\n\n社区自动审核在准备源码时只安装生产依赖（production-only）。`@ybouane/liquidglass` 的 `postinstall` 会执行 `patch-package`，但 `patch-package` 原来在 `devDependencies` 中，生产安装时不存在，导致依赖安装直接失败。审核因此跳过了所有需要依赖的检查，并给出：\n\n> Source review dependency installation failed\n\n这也能解释为什么本地 `npm ci`、GitHub Actions 的 release workflow（安装 devDependencies）一直正常，只有审核环境失败。\n\n## 修复\n\n- 将 `patch-package` 从 `devDependencies` 移到 `dependencies`，生产安装也能解析 `@ybouane/liquidglass` 的 postinstall。\n- 已验证：\n  - `npm ci`（完整开发依赖）：exit 0\n  - `npm ci --omit=dev`：exit 0\n  - `npm ci --omit=dev --os=linux --cpu=x64`：exit 0\n  - `patch-package` 在 production-only 安装中存在\n- 0.4.8 没有修改插件运行逻辑；`main.js` 与 0.4.7 相同，`styles.css` 相同。\n- 0.4.7 的三项审核修复继续保留：内部元数据改名、`window.localStorage`、无 lookbehind。\n\n## 安装\n\n主方式：社区三文件 + 本机 Claude Code CLI（2.1.293+，自动识别）。\n\nWindows PowerShell：\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\nclaude --version\n```\n\nmacOS / Linux：\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\nclaude --version\n```\n\n## 可选完整 Windows 包\n\nhttps://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/download/0.4.8/LifeOS-0.4.8-win32-x64.zip\n\nSHA-256：\n\n```text\n28fb791217343d7aaf4df3931a4c0021c6ae52b5aaff4005639ce5484e5281e6\n```\n\n## 资产\n\n- `main.js`：`c3252d06d2c79ac27f8b9b15dd7675a96fa8a8bbed5f595461cc9edd48087751`\n- `manifest.json`：`04483e06a7bc7a9e82f8f00f98df48bf8a1d5c8f1cacc67e889e8df6dd7ee754`\n- `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n\n## 验证\n\n- GitHub Release workflow `39746668245`：success\n- 社区仓库 `npm test`（check + build）：exit 0\n- 生产依赖安装（Windows / Linux x64 平台解析）：exit 0\n- 无真实模型调用、无用户凭据、无真实笔记\n\n## 兼容性\n\n- 数据与设置保留；升级只替换插件三文件。\n- 0.4.7 的 AI 工作区修订仍可读取。\n- 可选完整包与 0.4.8 插件配套；运行时元数据仍为 `runtime.json`。"
+  },
+  {
+   "tag": "0.4.7",
+   "name": "Life OS Assistant 0.4.7",
+   "publishedAt": "2026-10-22T07:05:42Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.7：社区审核误报清理\n\n日期：2026-10-22\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.7\n- Tag/commit：`0.4.7` / `e96a123`\n\n## 这次修的是什么\n\n0.4.6 已移除仅用于本地打包的脚本，但插件运行代码和内嵌帮助里仍保留了发布文件名；社区扫描器把这些字样与 DOCX 导入的 ZIP 读取组合在一起，误判为“解压归档覆盖插件文件”。\n\n0.4.7 把内部文件名与 Obsidian 发布资产彻底分开：\n\n- AI 工作区修订元数据改为 `revision.json`；旧修订仍按已保存的路径读取，不迁移、不删除用户数据。\n- 可选内置运行时元数据改为 `runtime.json`。\n- 内嵌帮助不再引用发布资产文件名。\n- DOCX 导入只在内存中解析用户选择的文档，不解压到磁盘，也不会写入插件目录。\n- 插件没有自更新、下载、解压覆盖或替换自身文件的代码路径。\n\n另外两项 0.4.6 已完成的审核修复保持不变：\n\n- `ProjectAnalysisService` 使用 `window.localStorage`，不再调用高于 `minAppVersion` 1.6.6 的 Obsidian API。\n- 全部正则 lookbehind 已移除，兼容 iOS 16.4 以下。\n\n## 安装\n\n主方式与 Claudian 一致：社区三文件 + 本机 Claude Code CLI。\n\nWindows PowerShell：\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\n```\n\n重开 PowerShell 后检查：\n\n```powershell\nclaude --version\n```\n\n需要 **2.1.293+**（本次验证使用 2.1.307）。重启 Obsidian 后插件会自动识别，不需要手动填写 CLI 路径。\n\nmacOS / Linux：\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\nclaude --version\n```\n\n## 可选完整 Windows 包\n\n没有本机 CLI、需要离线运行时，可使用完整 Windows x64 包：\n\nhttps://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/download/0.4.7/LifeOS-0.4.7-win32-x64.zip\n\nSHA-256：\n\n```text\n3808be09e362b1b8c574b87bebbc5f534e8bd7e51a8209e5ab79745af90021d3\n```\n\n**必须与 0.4.7 插件一起更新。** 0.4.6 完整包的运行时元数据文件名不同；0.4.7 插件读取不到时会回退到本机 CLI，若本机也没有 CLI，则按提示安装 0.4.7 完整包。\n\n## 资产\n\n- `main.js`：`c3252d06d2c79ac27f8b9b15dd7675a96fa8a8bbed5f595461cc9edd48087751`\n- `manifest.json`：`655ae7c4c60a1213c70cbee7b50e37014503b924f288d6b8e5248bee349ddf87`\n- `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n\n## 验证\n\n- 全量 `npm test`：exit 0\n- 社区仓库 `npm test`（check + build）：exit 0\n- 构建产物中不再出现发布资产文件名组合\n- 无真实模型调用、无用户凭据、无真实笔记\n- Workflow `39738055484`：success\n\n## 兼容性\n\n- 数据与设置保留；升级只替换插件三文件。\n- 旧 AI 工作区修订仍可读取。\n- 0.3.x 的用户数据目录不变。\n- 移动端仍为非 AI 功能可用、AI 明确提示桌面端。"
+  },
+  {
+   "tag": "0.4.6",
+   "name": "Life OS Assistant 0.4.6",
+   "publishedAt": "2026-10-22T05:43:34Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.6：社区审核检查修复\n\n日期：2026-10-22\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.6\n- Tag/commit：`0.4.6` / `84d61ef`\n\n## 修复的审核问题\n\n### 1. 自更新/覆盖插件文件告警\n\n社区源码中移除了仅用于本地打包的 `src/build/sdk-desktop-package.mjs`。这个文件会读取 `main.js`、`manifest.json` 并创建 zip，被扫描器识别为“提取归档覆盖插件文件”的自更新机制。\n\n打包脚本现在只存在于私有的 `scripts/` 工具目录，不进入社区源码；插件运行时没有 zip 覆盖插件文件的逻辑。\n\n### 2. 使用高于 minAppVersion 的 Obsidian API\n\n`ProjectAnalysisService` 不再调用 `App.loadLocalStorage`/`saveLocalStorage`，改用桌面端标准的 `window.localStorage`。`minAppVersion` 保持 **1.6.6**。\n\n### 3. iOS 16.4 以下不支持 lookbehind\n\n移除了所有正则 lookbehind：\n\n- `NewsAnswerQuality.ts` 的主体拆分；\n- `WebEvidenceBody.ts` 的句子拆分；\n- `WeixinAnswerGuard.ts` 的句子/片段拆分。\n\n改为前向扫描和 lookahead，行为保持一致；相关 news/body/guard 测试全部通过。\n\n## 安装\n\n仍与 Claudian 的主方式一致：社区三文件 + 本机 Claude Code CLI。\n\nWindows PowerShell：\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\n```\n\n然后重开 PowerShell：\n\n```powershell\nclaude --version\n```\n\n需要 2.1.293+；重启 Obsidian 后自动识别。\n\n完整 Windows x64 插件包（可选，离线用）：\n\nhttps://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/download/0.4.6/LifeOS-0.4.6-win32-x64.zip\n\nSHA-256：\n\n```text\n665f62709a9bb57ff1086a4967e6679487bed6b81d88286143a02a39fc8e656a\n```\n\n## 资产\n\n- `main.js`：`9e3f902526023817acb259660654136f51ecd80b3769ad957978f30702a530e9`\n- `manifest.json`：`7c7b628d5a38f68e41852b1f3f0e2dfa657d495e25467d2527aa7e598d67a061`\n- `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n- Workflow `39729576763`：success"
+  },
+  {
+   "tag": "0.4.5",
+   "name": "Life OS Assistant 0.4.5",
+   "publishedAt": "2026-10-22T02:59:01Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.5：与 Claudian 相同的安装方式\n\n日期：2026-10-22\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.5\n- Tag/commit：`0.4.5` / `5aefc32`\n\n## 安装方式（与 Claudian 一致）\n\n主路径是：**Obsidian 社区插件三文件 + 本机 Claude Code CLI**。\n\n### Windows\n\n1. 在 Obsidian 安装/启用 Life OS 社区插件。\n2. 按 `Win` 键，输入 `PowerShell`，点击“Windows PowerShell”（不需要管理员）。\n3. 粘贴并回车：\n   ```powershell\n   irm https://claude.ai/install.ps1 | iex\n   ```\n4. 关闭 PowerShell，重新打开一个新的 PowerShell。\n5. 运行：\n   ```powershell\n   claude --version\n   ```\n   需要 **2.1.293+**。\n6. 完全退出并重新打开 Obsidian；再发消息，插件会自动识别 CLI。\n\n### macOS\n\nCommand+Space 打开“终端”，运行：\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\n```\n\n然后 `claude --version`，重启 Obsidian。\n\n### npm 方式\n\n```bash\nnpm install -g @anthropic-ai/claude-code\n```\n\n## 为什么要求 2.1.293+\n\n插件内置的 Claude Agent SDK 对应 CLI 2.1.293。旧 CLI（例如 2.1.68）可能返回不兼容的 SSE，出现：\n\n```text\nAI 接口返回格式尚未正确适配\n```\n\n0.4.5 会明确提示升级 CLI，而不是拿旧版本硬跑。\n\n## 可选：完整插件包\n\n不想安装 CLI 的用户仍可使用完整 zip（runtime 已内置）：\n\nhttps://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/download/0.4.5/LifeOS-0.4.5-win32-x64.zip\n\nSHA-256：\n\n```text\n41cbc2dd52ab215517b59a12afd5e9f45a5d9f763673dc33bceab49c5f3d0315\n```\n\n这不是主安装路径；主路径仍是社区三文件 + 本地 CLI。\n\n## 资产\n\n- `main.js`：`52296cf1a004e9a7cfd0ce0661066b5f00ef88cdcb9d66efba3264f83cccd7d4`\n- `manifest.json`：`dea66435bc313900e11bfe67ea977827f659fe961b5a713ce4108c23340ecce3`\n- `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n- Workflow `39713831669`：success\n\n## 其他 CLI\n\n目前自动识别的是 Claude Code CLI；Codex、OpenCode、Pi 需要独立 provider adapters，尚未接入。"
+  },
+  {
+   "tag": "0.4.4",
+   "name": "Life OS Assistant 0.4.4",
+   "publishedAt": "2026-10-22T02:45:34Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.4：详细安装步骤与 CLI 版本对齐\n\n日期：2026-10-22\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.4\n- Tag/commit：`0.4.4` / `4e7b085`（社区 main）\n\n## 变更\n\n运行组件缺失时，错误提示现在从“怎么打开命令行”开始：\n\n- Windows：按 Win 键 → 输入 PowerShell → 打开 Windows PowerShell（不需要管理员）→ 粘贴安装命令 → 重开 PowerShell → `claude --version` → 重启 Obsidian。\n- macOS：Command+Space → 终端 → 安装命令 → 重启 Obsidian。\n- Linux：终端安装。\n- 同时提供完整 Windows x64 插件包作为不需要命令行的方案。\n\n外部 Claude Code CLI 的最低版本改为 **2.1.293**，与插件内置 runtime 对齐，避免旧 CLI 的协议差异导致“AI 接口返回格式尚未正确适配”。\n\n## 安装命令\n\nWindows PowerShell：\n\n```powershell\nirm https://claude.ai/install.ps1 | iex\n```\n\nmacOS/Linux：\n\n```bash\ncurl -fsSL https://claude.ai/install.sh | bash\n```\n\nnpm：\n\n```bash\nnpm install -g @anthropic-ai/claude-code\n```\n\n安装后重开 Obsidian，运行 `claude --version` 应显示 2.1.293 或更高。\n\n## 完整插件包（Windows x64，推荐给没有 CLI 的用户）\n\nhttps://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/download/0.4.4/LifeOS-0.4.4-win32-x64.zip\n\nSHA-256：\n\n```text\n4a84cd6be9c495ddd8c073da1784a818209fe49bf5bc0692fe17ae0cbf57c6ee\n```\n\n## 资产\n\n- `main.js`：`9fafbf114b3967dea02c19e2e4f4da806eb29e410fc15cf1d185a865b1e946a0`\n- `manifest.json`：`9c2aed4c8fa8ef142a8350c26af644f8d06f2d63a9c4643d11396fa328008204`\n- `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n- Workflow `39712634282`：success\n\n## 当前范围\n\n- 自动识别的是 **Claude Code CLI** 与插件内置 Claude runtime。\n- Codex、OpenCode、Pi 等 CLI 使用不同协议，尚未接入；需要独立 provider adapters，不能在当前 SDK 引擎里只加一个路径。\n- 微信真实发送/iLink 幂等、Android/iOS、A30 仍待验证。"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "Life OS Assistant 0.4.3",
+   "publishedAt": "2026-10-22T02:23:06Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.3：运行组件缺失时给出安装步骤\n\n日期：2026-10-22\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.3\n- Tag/commit：`0.4.3` / `6d624d6320d7f806686762e12a5dfddddbdc0527`\n\n## 修复\n\nAI 运行组件缺失时，聊天错误提示不再只说“请安装”，而是直接给出可执行的安装方式：\n\n1. 完整 Windows x64 插件包（含 runtime）链接；\n2. Claude Code CLI：\n   - Windows PowerShell：`irm https://claude.ai/install.ps1 | iex`\n   - macOS/Linux：`curl -fsSL https://claude.ai/install.sh | bash`\n   - npm：`npm install -g @anthropic-ai/claude-code`\n3. 安装后重启 Obsidian，`claude --version` 需为 **2.1.248+**。\n\n插件仍然只做“发现”，不会自动下载或安装 runtime/CLI。\n\n## 支持范围\n\n- 目前自动识别的是 **Claude Code CLI** 和插件内置 Claude runtime。\n- Codex、OpenCode、Pi 等 CLI 使用不同协议/工具/流式格式，不能只靠路径识别接入；需要独立的 provider adapter，尚未实现。\n- Windows x64 无 CLI 用户使用上面的完整插件包。\n\n## Windows x64 完整插件包\n\nhttps://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/download/0.4.3/LifeOS-0.4.3-win32-x64.zip\n\nSHA-256：\n\n```text\n129caf12b2a6ff6c7ad2f4ed965a06a71dec51c024705d0b125e8e53d78c2cc7\n```\n\n## 验证\n\n- `npm test`：exit 0\n- 社区 source/release readiness：PASS\n- 0.4.3 资产：\n  - `main.js`：`34384c981f4f60d4e5b5598fe4ed1f46237f6070ba50b16d4dc50fa26e4f3347`\n  - `manifest.json`：`fea28b40e63c539f84ed557b88f5de7c0c5316a186fe90d138af9557b0922111`\n  - `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n- GitHub Actions `39710675762`：success"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "Life OS Assistant 0.4.2",
+   "publishedAt": "2026-10-22T01:56:19Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.2：自动识别本地 Claude Code CLI\n\n日期：2026-10-22\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.2\n- Tag/commit：`0.4.2` / `c888081a237aacb846b22b909fce2bce8aebf5d7`\n\n## 新增\n\n社区三文件安装现在会自动识别用户本机已安装的 Claude Code CLI：\n\n- 优先使用插件内置 runtime；\n- 内置 runtime 缺失时，自动查找 PATH、常见原生安装路径和 npm 全局安装的 `@anthropic-ai/claude-code/cli.js`；\n- 跳过 Windows `.cmd/.bat/.ps1` shell 包装，只使用原生可执行文件或 JS 入口 + Node；\n- CLI 版本要求 **2.1.248+**；\n- 只探测 `--version`，不执行模型、不读取登录凭据、不自动下载或安装任何东西；\n- 继续使用插件自己的 Provider/Base URL/API Key，并隔离 `CLAUDE_CONFIG_DIR`。\n\n插件内置 runtime 损坏时不会静默改用外部 CLI；只有内置 runtime 真正缺失/不适用时才回退。\n\n## 验证\n\n- 外部 CLI 发现/版本测试 **4/4**（含 npm JS 入口、拒绝旧版本、拒绝 shell 包装、无 CLI 时的明确失败）\n- 全量 `npm test`：exit 0\n- 社区 source/release readiness：PASS\n- 0.4.2 资产：\n  - `main.js`：`c459a3b993121f55f66e974dc73003d1dd920b41608612be4504500f6ef284c9`\n  - `manifest.json`：`9b218c6a84226853cde3b803c4931b96c47e66d45d0dfdc80ed5deb7503e5beb`\n  - `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n- GitHub Actions `39708482080`：success\n\n## Windows x64 完整插件包\n\n如果你没有安装 Claude Code CLI，仍然使用一个完整插件 zip，runtime 已在插件里：\n\nhttps://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/download/0.4.2/LifeOS-0.4.2-win32-x64.zip\n\nSHA-256：\n\n```text\n0ba9ddf14c038cfadcb904e9a5cdbdbdcd6a5b04070a5602859603cf434364c2\n```\n\n它包含 `runtime/claude-agent/0.3.293/win32-x64/claude.exe`，解压后把 `personal-life-system` 放进 `.obsidian/plugins` 即可，无需另装 CLI。\n\n## 说明\n\n- Obsidian 社区政策禁止插件自行安装/更新依赖，所以插件不会自动下载 runtime 或 CLI；它只发现用户已经安装的 CLI。\n- 如果没有内置 runtime、也没有 2.1.248+ CLI，才会提示安装完整插件包。\n- 0.4.1 的微信 Windows transcript 修复已包含在 0.4.2。\n- Android/iOS、iLink ACK 幂等、A30 仍待验证。"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "Life OS Assistant 0.4.1",
+   "publishedAt": "2026-10-22T01:23:26Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.1 热修复\n\n日期：2026-10-22\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.1\n- Tag/commit：`0.4.1` / `098e4a031299b5b8960b390e8337fa46fb8b3a7f`\n\n## 修复\n\n微信在 Windows 上回复时可能返回：\n\n```text\nLife OS 处理失败：Destination file already exists!\n```\n\n根因：transcript 写入优先使用“临时文件 + rename”，但 Obsidian 的 Windows `DataAdapter.rename` 不允许覆盖已存在的目标文件；第一次回复写入 transcript 后，后续回复在 rename 阶段失败。\n\n修复：\n\n- 仍优先尝试原子 rename；\n- 如果错误是目标已存在（`Destination file already exists!`/`EEXIST`），改为把**已经合并好的完整 transcript**直接写入目标；\n- 不会用不完整历史覆盖旧 transcript，也不会丢弃连续重复消息；\n- 临时文件会清理；其他 rename 错误仍然抛出。\n\n## 验证\n\n- 新增 Windows 目标已存在回归用例，merge 测试 **10/10**；\n- `npm run check` 0；构建成功；\n- 0.4.1 发布资产：\n  - `main.js`：`084aea122653765757564279fd40b4b60267e2414ebb7bab25317ccc34d8a2bb`\n  - `manifest.json`：`bc74febd64f7b7478b40097087f81da1d7d384f12f737d263c7a9c880b17ae60`\n  - `styles.css`：`1eadb1c80588187d2e763aadbdaff08350614d1df645946a6b0158faef0aa288`\n- 发布 workflow `39705307783`：completed / success；\n- GitHub Release 下载资产哈希与本地一致。\n\n## 部署\n\n- 体验库已部署同一修复的 0.3.25 构建 `084aea12…`，插件重载成功；微信 transcript 未变（`087c74e2…`）。\n- 公开社区 0.4.1 已发布；0.4.0 用户可直接更新。\n\n## Windows x64 完整插件包（AI 可用）\n\n如果要在 Windows x64 上使用 AI，请下载**一个完整插件 zip**，不要再单独安装 runtime 或 CLI：\n\nhttps://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/download/0.4.1/LifeOS-0.4.1-win32-x64.zip\n\n- SHA-256：`2cd90aad8e4380223c52473629e516f9bc556562d7f735d9053c13277e1b5a99`\n- zip 内包含 `personal-life-system/main.js`、`styles.css`、`manifest.json` 和 `runtime/`；\n- 解压后把 `personal-life-system` 文件夹放进 `.obsidian/plugins/`，保留原有 `data.json`、`sdk-state/`、`weixin-state.json`；\n- 不需要另填 CLI 路径，也不需要单独安装运行时。\n\nObsidian 社区商店只接受三文件（`main.js`/`manifest.json`/`styles.css`），无法携带约 120MB 的 AI runtime；因此社区三文件版适合非 AI/移动场景，Windows x64 AI 用户请使用上面的完整插件包。这不是额外安装组件，而是同一个插件的一次性完整下载。\n\n## 已知限制\n\n- 微信真实发送链路仍需在本次修复后做一次“你好”与一次项目问答确认；iLink ACK/`client_id` 幂等仍待验证。\n- 0.4.0 的其他已知限制不变：local_fact/多源/PDF/联网/拒答仍 deep；Android/iOS/A30 未完成。"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "Life OS Assistant 0.4.0",
+   "publishedAt": "2026-10-21T14:58:58Z",
+   "prerelease": false,
+   "notes": "# Life OS 0.4.0 发布说明\n\n日期：2026-10-21\n状态：**已发布**\n\n- Release：https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/releases/tag/0.4.0\n- Tag/commit：`0.4.0` / `e93eabc84af974e46fb5977fb7ee3b8823be1580`\n\n## 重点变化\n\n### 引擎\n\n- Claude Agent SDK 成为唯一推理与工具编排引擎；旧 `AgentLoop`/原生 HTTP 执行路径已删除。\n- 旧队列任务不会自动迁移；升级后按设置/聊天中的暂停提示重新提交。\n\n### FastPath\n\n- 纯概念题可使用单次 low-effort `fast` 回答。\n- 桌面与微信在满足条件时自动使用 `fast_context`：日记/任务或项目内检索、已绑定项目、预取有来源、无图片/联网/附件/Skill 阻断。\n- `fast_context` 只读、单次 low、2048 tokens、45s、无 web、0 工具；预取为空或超时自动回退 deep。\n- 本地事实、多源比较、PDF、联网、拒答仍走 deep。\n\n### 数据安全与稳定性\n\n- 微信发送预检：context token 缺失/过期时提示先刷新会话，不发送、不写 transcript、不重试。\n- transcript 改为前缀/后缀对齐合并 + 原子 rename；保留未知 frontmatter 和 contextSources；连续重复消息不丢。\n- Agent 文件读取增加项目/显式路径作用域，越界返回 `sdk-scope-denied`。\n- 工具预算耗尽后返回固定提示，模型可基于已读内容交付部分回答，不再整轮失败。\n- FastPath 引用校验与来源路径格式对齐，避免错误的 0% 引用警告。\n\n## 验证\n\n- `npm run check`：0\n- 全量 `npm test`：exit 0（含 build、SDK 唯一引擎、bundled validation、KB、微信、移动降级）\n- `export-community-plugin --mode source` + `assert-community-ready --mode source`：PASS\n- `export-community-plugin --mode release` + `assert-community-ready --mode release`：PASS\n- `main.js`：`c8b69e43…`\n- `manifest.json`：`71cfc76d…`（0.4.0，minAppVersion 1.6.6）\n- `styles.css`：`1eadb1c8…`（含社区移动端 modal final lock）\n\n## 已知限制\n\n- 微信真实发送/iLink ACK 幂等/真实 transcript 写入仍待刷新 token 后验证。\n- `local_fact`、多源、PDF、联网、拒答仍 deep。\n- FastPath 速度随供应商波动，单次 6.7–20.5s 首字不能作为稳定承诺。\n- SDK 运行时**直接打包在 `main.js` 内**；社区 Release 不包含独立运行时 ZIP，第三方声明仍随社区源码仓库提供。\n- Android/iOS 真机、完整宿主矩阵和 A30 保留集尚未完成。\n\n## 发布资产\n\n`release/0.4.0/` 仅包含：\n\n- `main.js`\n- `manifest.json`\n- `styles.css`\n\n哈希见 `RELEASE_ASSETS_0.4.0.sha256`。"
+  },
+  {
+   "tag": "0.3.25",
+   "name": "Life OS Assistant 0.3.25",
+   "publishedAt": "2026-09-30T04:44:37Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.24...0.3.25"
+  },
+  {
+   "tag": "0.3.24",
+   "name": "Life OS Assistant 0.3.24",
+   "publishedAt": "2026-09-29T17:07:02Z",
+   "prerelease": false,
+   "notes": "# Life OS Assistant 0.3.24\n\n正式版 / Stable release for Obsidian 1.6.6 or later.\n\n## 更新内容 / Highlights\n\n- 选中 `/Skill` 或 `@` 仓库文件后，引用会留在 AI 输入框；文件读取完成前不会误发送，失败时撤回未修改的标记。\n- AI 可以按页读取 PDF、读取 DOCX 正文并引用原文件；已识别结果复用 Vault 中用户可见的 Markdown 缓存。扫描页仅在用户要求且视觉模型已配置时识别。\n- 在 Obsidian 中预览 DOCX，选中文字可使用与 PDF 一致的只读 AI 工具栏。\n- 资料库的 YAML 属性警告会指出出错路径、文件行号和经过解析验证的修正示例，不自动修改用户文档。\n\nThe AI composer keeps selected Skill and Vault-file mentions visible. PDF/DOCX reading, reusable recognition Markdown, DOCX text-selection assistance, and actionable malformed-YAML diagnostics are included.\n\n## 验证与限制 / Validation and limits\n\n- GitHub Actions: dependency install, build, tests, version and asset checks passed.\n- Local targeted tests covered composer selection, PDF/DOCX parsing and caching, source citations, cancellation/resume, and light/dark composer layout.\n- Obsidian host click-through for the new composer behavior was not available during this build; it is **not** claimed as verified. This release does not change the production payment or account service.\n\n安装或更新时使用本 Release 的 `main.js`、`manifest.json`、`styles.css`，三件文件须来自同一版本。\n\n[Full changelog](https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.23...0.3.24)"
+  },
+  {
+   "tag": "0.3.23",
+   "name": "Life OS Assistant 0.3.23",
+   "publishedAt": "2026-09-28T19:07:09Z",
+   "prerelease": false,
+   "notes": "# Life OS Assistant 0.3.23\n\n## Highlights\n\n- Added a built-in, offline, searchable user manual with 14 task-oriented sections: quick start, minimum AI setup, tasks, diary, projects, PDF/Word intake, Skills, reviews, and troubleshooting.\n- In **Help**, enter a usage question and open it in the AI assistant. The same shared Agent message path supplies only relevant manual sections when desktop, selection assistance, or Weixin users ask how to use the plugin. The manual remains available without AI or network access.\n- The Help action checks model configuration and AI Chat entitlement. Asking a question does not grant write permission or modify vault files.\n\n## Verification and limits\n\n- Community source export, TypeScript check, production build, release-version guard, source-content guard, patch replay, and rollback passed.\n- The GitHub Actions release job passed. Downloaded `main.js`, `manifest.json`, and `styles.css` match the locally verified release assets byte-for-byte.\n- Live Obsidian Help-page interaction and a real model response have **not** been reported as completed host acceptance for this version. No production backend or payment change is included.\n\n## 中文摘要\n\n插件「帮助」页新增 14 章可离线搜索的使用手册。配置好 AI 且当前授权包含 AI Chat 后，可直接询问插件用法；Agent 只在相关问题中按需引用手册。帮助问答不会自动获得写入权限。此版本未变更生产后台或支付链路，真实宿主页面与模型回复仍需实机验收。\n\nManual installation: put the three assets from this exact `0.3.23` tag together in `.obsidian/plugins/personal-life-system/`, then reload Obsidian. Back up the vault and plugin settings before upgrading.\n\n[Full changelog](https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.22...0.3.23)"
+  },
+  {
+   "tag": "0.3.22",
+   "name": "Life OS Assistant 0.3.22",
+   "publishedAt": "2026-09-28T15:50:00Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.21...0.3.22"
+  },
+  {
+   "tag": "0.3.21",
+   "name": "Life OS Assistant 0.3.21",
+   "publishedAt": "2026-09-27T18:24:00Z",
+   "prerelease": false,
+   "notes": "Maintenance release fixing Obsidian community scanner errors: declare Obsidian 1.6.6 minimum for FileManager.trashFile and replace direct inline style assignments with CSS classes. Existing 0.3.20 and earlier compatibility mappings remain unchanged."
+  },
+  {
+   "tag": "0.3.20",
+   "name": "Life OS Assistant 0.3.20",
+   "publishedAt": "2026-09-27T15:28:28Z",
+   "prerelease": false,
+   "notes": "## Life OS Assistant 0.3.20\n\nThis version updates shared Agent sessions, PDF/source reading, selected-text assistance, account/device client, compact navigation, knowledge intake, and visual themes. It requires Obsidian 1.5.0 or newer.\n\n**Verification and limits:** TypeScript checking, production build, the 26-check generated CSS audit, UI behavior smoke, the 228-case isolated Chromium theme/reader matrix, GitHub Actions release build, and release asset hash comparison passed. A private full-suite harness run inside the public source export reported 691 passes and 37 failures: it also expects private-only scripts, browser-extension and delivery fixtures that are intentionally not shipped in this public repository. Do not read that as a clean full-suite pass. Native Obsidian host and mobile acceptance were not rerun for this exact package.\n\nAccount/device features require the separately operated account service. This release does not claim new production payment-flow verification. Agent experience and user-manual implementation plans are not part of this build.\n\nFor a manual installation, place the attached `main.js`, `manifest.json`, and `styles.css` together in the plugin directory. Back up vault data and plugin settings before upgrading."
+  },
+  {
+   "tag": "0.3.19",
+   "name": "Life OS Assistant 0.3.19",
+   "publishedAt": "2026-09-06T04:26:06Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.18...0.3.19"
+  },
+  {
+   "tag": "0.3.18",
+   "name": "Life OS Assistant 0.3.18",
+   "publishedAt": "2026-09-01T13:11:07Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n- Added a configurable cap for tasks extracted from AI conversations, batch cleanup, and durable deletion so removed tasks stay removed after Obsidian restarts.\n- Made every imported Skill available to both the desktop assistant and Weixin Bot through natural-language intent routing.\n- Reworked narrow-window layouts for the AI assistant, Today dashboard, task manager, Skill manager, and shared navigation.\n- Preserved scroll position and selection during task and Skill mutations while reducing blank loading and full-page flicker.\n- Added an explicit monthly-to-lifetime Pro upgrade path with downgrade protection and stale-order recovery.\n\n## Important fixes\n\n- Fixed deleted or batch-deleted tasks reappearing after restart.\n- Fixed task action alignment, blocked batch editing/deletion, completed-column overlap, and blank task-page loading.\n- Fixed Skill manager search/card overlap and jump-to-top behavior.\n- Fixed imported Skills not being discovered by Weixin and improved natural-language Skill intent matching.\n- Fixed clipped controls and horizontal overflow in narrow panes.\n\n## Validation\n\n- 677 plugin service and workflow tests passed.\n- TypeScript, UI class/behavior/overflow, Pro compatibility, production build, and upgrade state-preservation checks passed.\n- Community source and release exports passed privacy, forbidden-content, exact-version, and artifact-consistency guards.\n- Release assets are exactly `main.js`, `manifest.json`, and `styles.css`.\n\nSee [README](https://github.com/Xiaoqiang-Huang/obsidian-life-os-community#readme) or [简体中文说明](https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/blob/main/README.zh-CN.md) for installation and usage."
+  },
+  {
+   "tag": "0.3.17",
+   "name": "Life OS Assistant 0.3.17",
+   "publishedAt": "2026-08-29T11:41:40Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* release: Life OS Assistant 0.3.17 by @Xiaoqiang-Huang in https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/pull/6\n\n\n**Full Changelog**: https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.16...0.3.17"
+  },
+  {
+   "tag": "0.3.16",
+   "name": "Life OS Assistant 0.3.16",
+   "publishedAt": "2026-08-26T07:30:45Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* release: Life OS Assistant 0.3.16 by @Xiaoqiang-Huang in https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/pull/5\n\n\n**Full Changelog**: https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.15...0.3.16"
+  },
+  {
+   "tag": "0.3.15",
+   "name": "Life OS Assistant 0.3.15",
+   "publishedAt": "2026-08-23T17:36:51Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Release 0.3.15: payment reliability by @Xiaoqiang-Huang in https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/pull/4\n\n\n**Full Changelog**: https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.14...0.3.15"
+  },
+  {
+   "tag": "0.3.14",
+   "name": "Life OS Assistant 0.3.14",
+   "publishedAt": "2026-08-23T15:31:57Z",
+   "prerelease": false,
+   "notes": "## Life OS Assistant 0.3.14\n\n### Weixin reliability and answer quality\n\n- Rewrites context-dependent follow-ups into standalone search queries before web retrieval.\n- Blocks conclusions from unreadable or body-missing sources and validates factual support before replying.\n- Persists per-conversation state, reusable image references, pending link operations, and inbound delivery tasks across restarts.\n- Routes natural Skill nicknames without inheriting unrelated desktop Skills or mixing different teachers' methods.\n- Reads the actual current daily note, restores authorized Weixin diary capture, and keeps digest state in a visible Vault file.\n- Separates text and vision model routing, trims irrelevant context, and checks the user's latest constraints.\n\n### 微信可靠性与回答质量\n\n- 联网追问会先结合上一轮问题改写成完整检索词，不再只搜索“去官网”等片段。\n- 对未读取正文、不可访问或证据不足的来源禁止生成确定性结论，并在回复前校验事实依据。\n- 会话状态、图片引用、跨轮链接收藏和入站任务均可持久化，重启后能够恢复。\n- Skill 昵称可自然识别，不再继承无关桌面 Skill，也不会混用不同老师的方法。\n- 能读取真实的当日日记，微信输入重新可靠进入日记，摘要状态改为 Vault 中可见文件。\n- 文本与视觉模型分流，收紧无关上下文，并检查用户最新约束。\n\n### Safety and validation\n\n- Community source and release readiness checks passed.\n- 542 plugin/service tests passed, plus UI, build, runtime, and upgrade-preservation checks.\n- Release contains only `main.js`, `manifest.json`, and `styles.css`.\n- Privacy scans found no personal paths, Weixin account identifiers, credentials, tokens, or embedded image payloads.\n\n**Full changelog:** https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.13...0.3.14"
+  },
+  {
+   "tag": "0.3.13",
+   "name": "Life OS Assistant 0.3.13",
+   "publishedAt": "2026-08-23T13:37:24Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Release Life OS Assistant 0.3.13 by @Xiaoqiang-Huang in https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/pull/2\n\n\n**Full Changelog**: https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.12...0.3.13"
+  },
+  {
+   "tag": "0.3.12",
+   "name": "Life OS Assistant 0.3.12",
+   "publishedAt": "2026-08-23T10:33:20Z",
+   "prerelease": false,
+   "notes": "﻿# Life OS Assistant 0.3.12\n\n[中文说明](#中文) · [English](#english)\n\n## 中文\n\n### 新增\n- 微信远程工作台：插件内扫码、多账号隔离、图片理解、语义识别 Skill、自然语言授权与写入、主动提醒和当天日记汇总，无需另装 OpenClaw。\n- AI 助手联网检索：支持自动、搜索、读取 URL 和离线模式，检索结果可查看、可引用。\n- Skill 管理：支持直接导入本地文件并命名，以及重命名、编辑、分类、选择、隐藏/恢复和删除。\n- 独立的 Life OS 设置中心，以紧凑总览和模块导航替代超长设置页。\n\n### 优化与修复\n- AI 输入区改为单行紧凑控制栏，多选项使用下拉框，附件入口紧邻发送按钮，并保护中文输入法回车。\n- 对话内容可选中复制；执行过程显示检索、工具、生成和写入阶段，但不暴露模型私有思维链。\n- 选中文字不再自动触发 AI 分析，由用户主动选择回答、解释或修改。\n- 统一动态 Markdown、代码、表格、Callout、Wiki 链接和常见 LaTeX 渲染。\n- 提升微信连接稳定性：心跳续期、有界超时、快速长轮询、指数重连、非阻塞生成和幂等发送。\n- 修复流式回复空白区、工具栏溢出、设置卡片错位和窄窗口布局问题。\n\n### 升级安全\n- 升级继续保留 `data.json` 与 `weixin-state.json`；社区 Release 不包含用户数据、微信凭据或浏览器扩展 ZIP。\n\n## English\n\n### Added\n- Plugin-native Weixin remote workbench with QR pairing, isolated multi-account sessions, image understanding, semantic Skill routing, natural-language actions, proactive reminders, and daily-journal summaries—without a separate OpenClaw installation.\n- Controlled web grounding with automatic, search, URL-reading, and offline modes; retrieved evidence remains inspectable and citable.\n- Compact Skill management with named local-file import, rename, edit, category changes, selection, hide/restore, and deletion.\n- A standalone Life OS settings center with a compact overview and module navigation.\n\n### Improved and fixed\n- Reorganized the AI composer into one compact control row with dropdowns, attachment beside Send, and Chinese IME Enter protection.\n- Messages are selectable and copyable; the UI reports retrieval, tool, generation, and writeback stages without exposing private chain-of-thought.\n- Text selection no longer starts AI analysis automatically.\n- Unified Markdown, code, tables, callouts, wiki links, and common LaTeX rendering.\n- Improved Weixin reliability with presence refresh, bounded timeouts, fast long-poll renewal, exponential reconnect, non-blocking generation, and idempotent sending.\n- Fixed streaming blank space, toolbar overflow, settings-card misalignment, and narrow-window regressions.\n\n## Installation assets\n- `main.js`\n- `manifest.json`\n- `styles.css`\n\nFull changes: https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.11...0.3.12"
+  },
+  {
+   "tag": "0.3.11",
+   "name": "Life OS Assistant 0.3.11",
+   "publishedAt": "2026-08-12T11:31:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.10...0.3.11"
+  },
+  {
+   "tag": "0.3.10",
+   "name": "Life OS Assistant 0.3.10",
+   "publishedAt": "2026-08-12T04:33:24Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.9...0.3.10"
+  },
+  {
+   "tag": "0.3.9",
+   "name": "Life OS Assistant 0.3.9",
+   "publishedAt": "2026-08-11T12:49:48Z",
+   "prerelease": false,
+   "notes": "## Community review compatibility patch\n\n- Keeps `minAppVersion` at Obsidian `1.5.0` and removes the `Workspace.revealLeaf` calls that require Obsidian 1.7.2.\n- Replaces direct static style assignments in the AI edit popover and Chat composer with CSS classes and runtime CSS custom properties.\n- Preserves right-sidebar activation, floating-popover positioning, selection highlights, and composer resizing.\n- Includes the scoped modal-sizing fix so Life OS styles no longer add blank space to Obsidian's native settings page.\n- Validated with the official `eslint-plugin-obsidianmd` rules, 494 automated tests, isolated Obsidian runtime smoke tests, and the full visual matrix.\n\n**Full Changelog**: https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.8...0.3.9"
+  },
+  {
+   "tag": "0.3.8",
+   "name": "Life OS Assistant 0.3.8",
+   "publishedAt": "2026-08-11T09:15:55Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Xiaoqiang-Huang/obsidian-life-os-community/compare/0.3.7...0.3.8"
+  },
+  {
+   "tag": "0.3.7",
+   "name": "Life OS Assistant 0.3.7",
+   "publishedAt": "2026-06-19T14:50:32Z",
+   "prerelease": false,
+   "notes": "Community review build for Life OS Assistant 0.3.7."
+  },
+  {
+   "tag": "0.3.6",
+   "name": "Life OS Assistant 0.3.6",
+   "publishedAt": "2026-06-19T12:53:57Z",
+   "prerelease": false,
+   "notes": "Community review build for Life OS Assistant 0.3.6."
+  },
+  {
+   "tag": "0.3.5",
+   "name": "Life OS Assistant 0.3.5",
+   "publishedAt": "2026-06-14T05:33:20Z",
+   "prerelease": false,
+   "notes": "Community review build for Life OS Assistant 0.3.5."
+  },
+  {
+   "tag": "0.3.4",
+   "name": "Life OS Assistant 0.3.4",
+   "publishedAt": "2026-06-13T15:02:35Z",
+   "prerelease": false,
+   "notes": "Community review build for Life OS Assistant 0.3.4."
+  },
+  {
+   "tag": "0.3.3",
+   "name": "Life OS Assistant 0.3.3",
+   "publishedAt": "2026-06-07T09:59:19Z",
+   "prerelease": false,
+   "notes": "Community review build for Life OS Assistant 0.3.3."
+  },
+  {
+   "tag": "0.3.2",
+   "name": "Life OS Assistant 0.3.2",
+   "publishedAt": "2026-06-07T03:57:51Z",
+   "prerelease": false,
+   "notes": "Community review build for Life OS Assistant 0.3.2."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "Life OS 0.3.1",
+   "publishedAt": "2026-06-06T18:20:13Z",
+   "prerelease": false,
+   "notes": "Community review build for Life OS 0.3.1."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "Life OS 0.3.0",
+   "publishedAt": "2026-06-06T16:06:24Z",
+   "prerelease": false,
+   "notes": "Community plugin release for Life OS 0.3.0.\n\nAssets for Obsidian Community Plugins:\n- main.js\n- manifest.json\n- styles.css\n\nThis release is desktop-first and uses the Life OS Noncommercial Source License."
+  }
+ ]
+}

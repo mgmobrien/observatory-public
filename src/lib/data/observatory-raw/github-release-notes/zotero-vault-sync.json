@@ -1,0 +1,50 @@
+{
+ "repo": "stef4678/zotero-vault-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1789855422000,
+ "releases": [
+  {
+   "tag": "0.0.6",
+   "name": "Zotero Vault Sync 0.0.6",
+   "publishedAt": "2026-09-19T22:03:42Z",
+   "prerelease": false,
+   "notes": "## Changed\n\n- **Settings are now searchable.** The settings tab was migrated to Obsidian's\n  declarative settings API, so every option in *Zotero Vault Sync* now shows up in\n  Obsidian's settings search.\n- **Numeric settings use number inputs** with inline validation. Out-of-range or\n  unparseable input is now rejected and the previous value kept, instead of being\n  silently replaced by the default.\n- **Folder and URL settings are normalized on write** — trimmed, with surrounding\n  slashes removed and an empty value falling back to the default — so a half-typed\n  path can no longer reach the mirror mid-session.\n- *Create or refresh views now* is a clickable row, the `Mirror folder` section\n  heading is now `Mirror`, and two rows gained descriptions they were missing.\n- Destructive buttons (reset mirror, confirmation dialogs) use Obsidian's\n  destructive styling.\n\n## Requirements\n\n- **Obsidian 1.13.0 or later.** The declarative settings API requires 1.13.0, so\n  `minAppVersion` has been raised from 1.4.0. If you are on an older Obsidian,\n  stay on 0.0.5.\n\n## Under the hood\n\n- Removed the deprecated `display()` and `setWarning()` APIs, clearing the\n  plugin-review findings.\n- No settings migration needed: keys, defaults and stored values are unchanged.\n- Fixes from 0.0.5 are untouched — working `zotero://select/library/items/<key>`\n  links and the annotation toggle still gate output correctly.\n\n**Full diff:** [`0.0.5...0.0.6`](https://github.com/Stef4678/zotero-vault-sync/compare/0.0.5...0.0.6)"
+  },
+  {
+   "tag": "0.0.5",
+   "name": "Zotero Vault Sync 0.0.5",
+   "publishedAt": "2026-09-19T21:31:14Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **“Open in Zotero” links now actually select the item.** Links were emitted as\n  `zotero://select/items/<key>` — a route current Zotero does not act on, so clicking one\n  opened the Zotero window but selected nothing. Every link now uses\n  `zotero://select/library/items/<key>`, which Zotero honours. This covers reference cards,\n  the *Open a Zotero item in the Zotero app* command, and generated notes.\n- **The “Open in Zotero” link in generated notes was malformed.** The default template\n  wrapped the `{{zoteroLink}}` token, which is already a markdown link, producing\n  `[Open in Zotero]([KEY](zotero://…))` — a dead target. The token is now interpolated bare.\n- **The “Include PDF annotations” toggle did nothing.** `includeAnnotations` was saved but\n  never read, so highlights were rendered regardless of the switch. It now gates the\n  annotation list, and switching it off no longer prints a misleading *“No annotations.”*\n  line under every attachment.\n\n## Changed\n\n- **Settings: the “Include in generated notes” row is now three labelled rows** —\n  *Include child notes*, *Include attachments*, *Include PDF annotations*. The three\n  toggles previously shared one name and were distinguishable only by hover tooltip.\n\n## Upgrading\n\nLinks already written into your notes are **not** rewritten by this update:\n\n| Where | How to refresh |\n| --- | --- |\n| Generated notes | *Zotero Vault Sync: Refresh all generated Zotero notes from the mirror* |\n| Reference cards | Re-insert with *Search Zotero items and insert reference card* |\n\nIf you had switched annotations off and seen no effect, that setting now takes effect on the\nnext refresh or regeneration.\n\n## Under the hood\n\n- Restored `version-bump.mjs` — the script `package.json`'s `npm version` hook has always\n  called, but which was never committed, so `npm version` could not run.\n- Added regression coverage for both fixes (the annotation test was verified to fail against\n  the previous logic).\n\n**Full diff:** [`0.0.4...0.0.5`](https://github.com/Stef4678/zotero-vault-sync/compare/0.0.4...0.0.5)"
+  },
+  {
+   "tag": "0.0.4",
+   "name": "Zotero Vault Sync 0.0.4",
+   "publishedAt": "2026-09-04T22:26:19Z",
+   "prerelease": false,
+   "notes": "## Zotero Vault Sync 0.0.4\n\nFirst release under the **Zotero Vault Sync** name (renamed from \"Zotero Mirror\" to avoid clashing with existing plugins of that name).\n\nA Zotero client inside Obsidian: syncs your **whole Zotero library** into a git-versioned mirror folder in the vault — one JSON file per item, per-PDF annotation files — and rebuilds note views & Dataview dashboards over it. Everything reads from the mirror, so it works instantly and with Zotero closed.\n\n### Highlights\n- Incremental sync via Zotero's local HTTP API (`?since=` protocol), with deletion reconcile\n- Mirror layout: `items/<key>.json`, `annotations/<attachmentKey>.json`, `index.json`, `collections.json`\n- Regenerable note \"views\" per item (metadata, child notes, PDF highlights) — user edits preserved between markers\n- Generated Dataview dashboards: items table, PDFs & annotations, library stats (created automatically after the first mirror)\n- Item picker with reference-card insertion, git-friendly no-write idle syncs\n- Local API or zotero.org Web API source (Zotero 7+)\n- Release assets carry GitHub artifact attestations\n\n### Rename note\n- Plugin id changed: `zotero-mirror` → **`zotero-vault-sync`**. Install folder is now `.obsidian/plugins/zotero-vault-sync/` — please install this release as a new plugin rather than updating over 0.0.3.\n\n### Install\n1. Download the release assets and place them in `<vault>/.obsidian/plugins/zotero-vault-sync/` (or install via BRAT using the `0.0.4` tag).\n2. Zotero 7+: Settings → Advanced → enable *\"Allow other applications on this computer to communicate with Zotero\"*.\n3. Enable the plugin and run *Sync now*.\n\nMIT © 2026 Kerekes Stefan"
+  },
+  {
+   "tag": "0.0.3",
+   "name": "Zotero Mirror 0.0.3",
+   "publishedAt": "2026-09-04T22:13:26Z",
+   "prerelease": false,
+   "notes": "## What's new in 0.0.3\n\nMaintenance release. No changes to the mirror format or plugin behavior — updating from 0.0.1/0.0.2 is safe.\n\n### Changes\n- Releases are now built, **artifact-attested** and published automatically by GitHub Actions on tag push (provenance: built from the source repository)\n- Version metadata updated to 0.0.3\n\n### Install\n1. Download the release assets and place them in `<vault>/.obsidian/plugins/zotero-mirror/` (or update via BRAT on the `0.0.3` tag).\n2. Zotero 7+: Settings → Advanced → enable *\"Allow other applications on this computer to communicate with Zotero\"*.\n3. Enable the plugin and run *Sync now*.\n\nMIT © 2026 Kerekes Stefan"
+  },
+  {
+   "tag": "0.0.2",
+   "name": "Zotero Mirror 0.0.2",
+   "publishedAt": "2026-09-04T22:11:46Z",
+   "prerelease": false,
+   "notes": "## What's new in 0.0.2\n\nHousekeeping & review-readiness release on top of 0.0.1. No changes to the mirror format — updating from 0.0.1 is safe.\n\n### Changes\n- Manifest description shortened (≤ 250 chars, community-plugin requirement)\n- Release ships `main.js`, `manifest.json` and `styles.css` as release assets\n- Release assets carry GitHub artifact attestations (built & signed in GitHub Actions on tag push)\n- Removed the plugin-name heading from the settings tab\n- Cleaned up linter findings: no `any` in the codebase, typed Node http transport, `electron` imported instead of `require()`\n- Settings buttons on `setWarning()` for Obsidian ≥ 1.4.0 compatibility\n- README: screenshots section (plugin settings) and MIT © copyright line\n\n### Install\n1. Download the release assets and place them in `<vault>/.obsidian/plugins/zotero-mirror/` (or update via BRAT on the `0.0.2` tag).\n2. Zotero 7+: Settings → Advanced → enable *\"Allow other applications on this computer to communicate with Zotero\"*.\n3. Enable the plugin and run *Sync now*.\n\nMIT © 2026 Kerekes Stefan"
+  },
+  {
+   "tag": "0.0.1",
+   "name": "Zotero Mirror 0.0.1",
+   "publishedAt": "2026-09-04T21:19:24Z",
+   "prerelease": false,
+   "notes": "## First release\n\nA Zotero client inside Obsidian: syncs your **whole Zotero library** into a git-versioned mirror folder in the vault — one JSON file per item, per-PDF annotation files — and rebuilds note views & Dataview dashboards over it. Everything reads from the mirror, so it works instantly and with Zotero closed.\n\n### Highlights\n- Incremental sync via Zotero's local HTTP API (`?since=` protocol), with deletion reconcile\n- Mirror layout: `items/<key>.json`, `annotations/<attachmentKey>.json`, `index.json`, `collections.json`\n- Regenerable note \"views\" per item (metadata, child notes, PDF highlights) — user edits preserved between markers\n- Generated Dataview dashboards: items table, PDFs & annotations, library stats (created automatically after the first mirror)\n- Item picker with reference-card insertion, git-friendly no-write idle syncs\n- Local API or zotero.org Web API source (Zotero 7+)\n\n### Install\n1. Download/copy this folder into `<vault>/.obsidian/plugins/zotero-mirror/` (or install via BRAT using the `0.0.1` tag).\n2. In Zotero (7+): Settings → Advanced → enable *\"Allow other applications on this computer to communicate with Zotero\"*.\n3. Enable the plugin and run *Zotero Mirror: Sync now*.\n\nMIT © 2026 Kerekes Stefan"
+  }
+ ]
+}

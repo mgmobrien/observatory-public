@@ -13,12 +13,17 @@ export const load: PageServerLoad = () => {
 		fs.readFileSync('static/observatory/departed-plugins.json', 'utf-8')
 	);
 
+	const makerOf: Record<string, string> = JSON.parse(
+		fs.readFileSync('static/observatory/page-data/maker-of.json', 'utf-8')
+	);
+
 	const byMonth = new Map<
 		string,
 		Array<{
 			id: string;
 			name: string;
 			author: string;
+			maker?: string;
 			lastListed: string;
 			reason?: string;
 			note?: DepartureNote;
@@ -30,7 +35,7 @@ export const load: PageServerLoad = () => {
 	for (const [id, { name, author, lastListed, reason, note }] of newestFirst) {
 		const month = lastListed.slice(0, 7);
 		if (!byMonth.has(month)) byMonth.set(month, []);
-		byMonth.get(month)!.push({ id, name, author, lastListed, reason, note });
+		byMonth.get(month)!.push({ id, name, author, maker: makerOf[id], lastListed, reason, note });
 	}
 
 	const [year, month] = listDate.split('-').map(Number);

@@ -1,0 +1,624 @@
+{
+ "repo": "obsidian-forged/better-manager",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1795438874000,
+ "releases": [
+  {
+   "tag": "1.2.45",
+   "name": "1.2.45",
+   "publishedAt": "2026-12-24T02:54:18Z",
+   "prerelease": false,
+   "notes": "# 冲突条目标注、刷新结果提示与开关滑块对齐\n\n1.2.45 把配置冲突与未保存状态直接标到受影响的 BPM 页面上，并修复新版 Obsidian 的开关滑块位置：\n\n- 冲突条目在插件卡片、设置页和导航标签上用强调色底色与警告色下划线标出；在条目行内即可选择本机或远端来源，并直接预览该来源下正常控件的状态，最终仍在「解决冲突」对话框确认并保存。\n- 未保存条目只在没有冲突时显示铅笔标记，冲突标记优先，避免两种状态互相覆盖。\n- 「解决冲突」对话框移除「展开差异」按钮和逐项路径明细，冲突定位与预览改为在条目所在页面完成。\n- 手动刷新按结果提示：已应用更新、没有更新、存在冲突、文件不完整、正在处理或有本地未保存修改，不再统一提示刷新完成。\n- 修复 Obsidian 1.16+ 的开关滑块居中问题：插件卡片放大的 40px 开关同步设置 `--toggle-width`，标签编辑器自定义开关重置原生 `translate`，旧版本行为保持不变。\n\n已通过 778 项自动测试、类型检查、Lint 和生产构建，并在独立 Obsidian 1.16.2 库核对开关几何位置。\n\n## English\n\n- Conflicts and unsaved items are now marked directly on affected BPM cards, setting rows and navigation tabs. Each marked row offers Local/Remote selection and previews the resulting control state inline; choices are still confirmed and saved in Resolve conflict.\n- Unsaved marks only appear when no conflict is active, so the two states never overwrite each other.\n- The Resolve conflict dialog no longer has a difference toggle or per-path detail list; locating and previewing differences happens on the affected page.\n- Manual refresh now reports the actual outcome (applied, unchanged, conflict, incomplete, busy, or local unsaved changes).\n- Fixed Obsidian 1.16+ toggle thumbs sitting in the middle of the track: the enlarged 40px plugin-card toggle now sets `--toggle-width`, and the custom tag-editor toggle resets the native `translate` property, keeping older versions unchanged.\n- Validated with 778 automated tests, type checking, linting and a production build, plus toggle geometry checks in an isolated Obsidian 1.16.2 vault."
+  },
+  {
+   "tag": "1.2.44",
+   "name": "1.2.44",
+   "publishedAt": "2026-11-23T13:01:14Z",
+   "prerelease": false,
+   "notes": "# 修复延迟启动下「全部插件关闭」的失效状态\n\n延迟启动会把受管插件从 `community-plugins.json` 移出，由 BPM 启动。任何启动失败都会让它们全部保持关闭。1.2.44 修复了多条会把启动流程带进这个状态的链路：\n\n- 清单暂时不完整（移动端同步、目录尚未就绪）时不再删除插件记录；只有显式卸载才裁剪记录，避免名称、分组、标签、备注和启用状态被整批清空。\n- 外观/预设投影失败不再中断设备初始化或延迟启动；按需加载初始化失败也只关闭按需功能，不影响 BPM 本体。\n- 设备预设应用失败时仍会执行一次延迟队列兜底；单个按需插件失败不会阻断其余插件。\n- 启动自检只在延迟队列已经结束、且没有失败项时才接管 `community-plugins.json`。\n- 延迟队列结束后一个受管插件都没起来时，会自动把绑定预设和记录中启用的插件恢复为原生启动；BPM 初始化失败时也会先恢复再卸载，避免下次启动被锁死。\n- 修复同步来的残缺插件记录（缺少名称、标签、启用标记等）导致的启动异常。\n\n已通过 751 项自动测试、类型检查、Lint 和生产构建。桌面独立库验证了延迟启动、启动兜底和记录保留；平板故障由用户实机复现，本轮未在平板上重新验收。\n\n## English\n\n- Partial manifest lists during sync/startup no longer delete plugin records; only an explicit uninstall prunes them.\n- Appearance/preset projection failures no longer abort device initialization or delay startup. On-demand initialization is optional.\n- A failed device application still triggers a fallback delay drain; one failing on-demand plugin cannot block the rest.\n- The startup self-check rewrites the startup list only after a settled, failure-free delay queue.\n- If no managed plugin starts, BPM restores enabled plugins from the bound preset and records to native startup. The same recovery runs before unloading after an initialization failure.\n- Malformed synced plugin records are repaired before projection.\n- Validated with 751 automated tests, type checking, linting and a production build. Desktop isolation covered delay startup, fallback drain and record preservation. The tablet failure was user-reproduced but was not re-tested on a tablet here."
+  },
+  {
+   "tag": "1.2.43",
+   "name": "1.2.43",
+   "publishedAt": "2026-11-20T06:45:45Z",
+   "prerelease": false,
+   "notes": "# 按需加载与插件清单元数据同步\n\n- 新增「按需加载」：在 Better Manager 设置中把单个插件标记为按需加载，其余插件继续遵循正常／延迟启动。首次选择会运行一次插件、记住命令，然后让它休眠；执行已记住的命令时再加载真实插件并转到原生命令。\n- 休眠插件不再出现在 Obsidian 的启动列表；重启后只保留命令占位。缓存版本与已安装清单不一致时会自动重新采集一次。\n- 按需插件使用后保持加载到本次会话结束；「遵循正常／延迟设置」会立即恢复插件并交回 Obsidian 管理。\n- 选择按需加载的插件默认提供功能区加载按钮、右侧栏休眠插件面板，以及文件／编辑器右键菜单的加载项；三项均可单独关闭。它们只是加载入口，不会伪造插件自己的 Ribbon 或右键命令。\n- 按需选择保存在 `data.json` 的 `ON_DEMAND` 中，随配置同步并进入冲突处理；设备预设仍决定插件是否启用。选择按需模式或界面入口后立即作为一次用户编辑保存，即使开启了「仅手动保存配置」也不需要在主界面再点保存。\n- 修复插件清单改名后「能搜到新名字、卡片仍显示旧名字」：刷新清单时会把名称和描述写回插件记录。旧记录升级后采用一次当前清单值；之后在界面里改过的名称或描述会被保留，点击「还原初始状态」可重新跟随清单。来源标记不进入配置冲突。\n\n已通过 742 项自动测试、类型检查、Lint 和生产构建；桌面验收覆盖首次采集、命令触发、休眠/唤醒、重启保持、功能区按钮、侧栏面板、右键菜单、选项开关与外部启停。移动端未单独验收。\n\n## English\n\n- Adds **On-demand loading**. Mark individual plugins in Better Manager settings; all other plugins keep following normal or delayed startup. The first choice runs the plugin once to remember its commands, then unloads it. Executing a remembered command loads the real plugin and forwards to the native command.\n- Sleeping plugins leave Obsidian's startup list; only command placeholders remain after a restart. A stale manifest version triggers one recapture.\n- A plugin used through on-demand stays loaded for the rest of the session. **Follow normal / delayed settings** restores it immediately and returns it to Obsidian's management.\n- On-demand plugins get Ribbon load buttons, a right-sidebar sleeping-plugin panel, and file/editor context-menu load items; each surface can be disabled. They are load entry points, not fabricated copies of the plugin's own Ribbon or context commands.\n- Choices live in `ON_DEMAND` inside `data.json`, following configuration sync and conflict resolution. Device presets still decide whether a plugin is enabled. A mode or surface choice is published immediately as a user edit, even when **Save settings manually** is enabled.\n- Fixes cards keeping an old plugin name after a manifest rename. Refreshing manifests now writes the current name and description back into plugin records. Legacy records adopt the manifest once; later user edits are preserved, and **Restore to the initial state** resumes following the manifest. Provenance markers never create a configuration conflict.\n\nValidated with 742 automated tests, type checking, linting and a production build. Desktop acceptance covered first capture, command triggering, sleep/wake, restart persistence, Ribbon buttons, the sidebar panel, context menus, option toggles and external enable/disable. Mobile was not separately tested."
+  },
+  {
+   "tag": "1.2.42",
+   "name": "1.2.42",
+   "publishedAt": "2026-11-20T04:53:44Z",
+   "prerelease": false,
+   "notes": "# 修复插件清单改名后的刷新与搜索\n\n- 手动修改自制插件的 `manifest.json` 后，管理器会自动刷新清单；无需递增插件版本号即可搜索新的名称和描述。\n- 「刷新」会重新读取磁盘清单；桌面与移动端的「重载插件列表」共用清单读取入口，并清除过期缓存。\n- 搜索同时保留管理器中的自定义名称和描述，不覆盖用户别名、分组、标签或备注，也不重启正在运行的插件。\n\n已通过 708 项自动测试、类型检查、Lint 和生产构建，并在 Linux Obsidian 1.15.0 独立测试库中验收自动刷新、手动刷新及工具栏重载。移动端真机未单独验收。\n\n## English\n\n- Editing a custom plugin's `manifest.json` automatically refreshes its metadata. New names and descriptions are searchable without changing the plugin version.\n- Refresh rereads manifests from disk. Desktop and mobile plugin-list reload actions share the same read operation and invalidate stale caches.\n- Search also includes saved custom names and descriptions. Aliases, groups, tags and notes are preserved, and running plugins are not restarted.\n\nValidated with all 708 automated tests, type checking, linting and a production build. Automatic refresh, manual Refresh and toolbar reload also passed desktop window acceptance in an isolated Linux Obsidian 1.15.0 vault. Mobile devices were not separately tested."
+  },
+  {
+   "tag": "1.2.41",
+   "name": "1.2.41",
+   "publishedAt": "2026-11-19T07:59:55Z",
+   "prerelease": false,
+   "notes": "# 修复实时同步的无路径通知\n\n当同步工具替换文件或目录时，Obsidian 可能发出没有文件路径的通知。Better Manager 在接收通知和匹配文件时都会跳过此类事件，避免恢复目录观察、共享配置提醒和设备记录监听报错。随后收到的有效路径仍会正常处理。\n\n## English\n\nObsidian can emit file-change events without a path when a sync tool replaces files or directories. Better Manager ignores these events at both the adapter and watcher boundaries, preventing errors in recovery folder observation, shared settings notifications, and device management. Subsequent events with valid paths are still processed."
+  },
+  {
+   "tag": "1.2.40",
+   "name": "1.2.40",
+   "publishedAt": "2026-11-19T02:55:25Z",
+   "prerelease": false,
+   "notes": "# 配置按修改时间同步\n\n- 「自动保留最新配置」默认开启，按 Better Manager 记录的用户修改时间决定采用哪份配置。关闭后可查看差异并手动选择。\n- 新配置停止写入修订代数，旧配置仍可读取。启动、升级、缓存维护和保存重试不会刷新用户修改时间。\n- 同步指引提供可折叠、可复制的排除规则，支持打开同步插件设置并查看操作步骤。\n- 「已设置，不再提醒」在当前设备生效，之后仍可从设置或命令面板打开指引。\n\n## English\n\n- Automatically keep the newest configuration by default, using the time Better Manager recorded the edit. Turn this option off to review differences and choose manually.\n- New configurations no longer write a revision generation number. Older configurations still load. Startup, upgrades, cache maintenance, and save retries preserve the edit time.\n- The sync guide includes collapsible, copyable exclusion rules and opens sync plugin settings with instructions.\n- Use “Configured, don’t remind again” to dismiss advisories on this device. The guide remains available in settings and the command palette."
+  },
+  {
+   "tag": "1.2.37",
+   "name": "1.2.37",
+   "publishedAt": "2026-11-15T13:48:06Z",
+   "prerelease": false,
+   "notes": "# 修复保存被误拦截与处理窗口按钮不可见\n\nBetter Manager 1.2.37 修复同步送来的新设备记录导致保存被拒绝，以及处理配置文件窗口底部按钮被文件列表挤出可视区域的问题。\n\n- 其他设备同步送达的新设备记录即使只是 JSON 格式或心跳时间不同，也不再阻止保存；设备名称、类型等真实内容变化仍需在处理窗口确认。\n- 处理配置文件的窗口改为文件列表单独滚动，操作按钮固定在底部，文件较多时也能随时点击。\n- 没有可验证已保存副本时不再显示灰色的“恢复已保存文件并保存”按钮，只保留可用的“使用当前文件并保存”。\n- `icons.css` 中由 BPM 根据已装插件生成的图标缓存不再列为需要选择的文件，差异由插件自动合并并采用当前缓存；纯自定义 CSS 仍会进入处理窗口。\n\n## English\n\n### Fix blocked saves and unreachable resolver buttons\n\nBetter Manager 1.2.37 fixes saves rejected because of newly synced device records, and resolver buttons pushed out of view by a long file list.\n\n- New device records delivered by another device no longer block saving when only JSON formatting or heartbeat timestamps differ; actual changes to names, types and other content still require confirmation in the resolver.\n- The configuration-file resolver now scrolls its file list separately and pins the action buttons to the bottom, so they stay reachable with many files.\n- The greyed-out \"Restore saved files and save\" button is no longer shown when no verified copy exists, leaving only \"Use current files and save\".\n- The icon cache that BPM generates from installed plugins inside `icons.css` is no longer a file the user must choose; differences are merged automatically from the current cache. Custom CSS alone still opens the resolver."
+  },
+  {
+   "tag": "1.2.36",
+   "name": "1.2.36",
+   "publishedAt": "2026-11-15T13:20:23Z",
+   "prerelease": false,
+   "notes": "# 首次安装自动建立配置，语言跟随 Obsidian\n\nBetter Manager 1.2.36 修复手动安装后没有 `data.json` 却提示“配置文件缺失”且无法保存的问题，并让插件语言默认跟随 Obsidian 界面语言。\n\n- 全新安装时，如果没有正在使用的同步服务，启动后立即建立配置文件，不再停留在“未保存”，保存也不会报错。\n- Obsidian 自带的 Sync 只是默认开启、尚未登录时，不再被当作活跃同步服务，因此不会阻止首次建立配置。\n- 配置文件缺失或为空时，会弹出处理窗口说明原因：可「重新检查」等待同步送达，或「创建配置文件」在本机建立配置；当前设置会保留。\n- 处理窗口中点「重新检查」会继续完成此前中断的保存，收到的配置与草稿合并，不会直接覆盖；确认创建前会再次核对文件。\n- 已在使用同步的库中，缺失的文件仍不会被后台自动重建，避免覆盖其他设备尚未送达的配置。\n- 插件语言默认读取 Obsidian 界面语言（官方 `getLanguage()`），旧版本 Obsidian 保留原有回退方式。\n\n## English\n\n### First-install configuration and language detection\n\nBetter Manager 1.2.36 fixes manual installs that had no `data.json`, reported a missing configuration, and could not save. The plugin language now follows Obsidian's interface language by default.\n\n- A first install with no active sync service creates the configuration file at startup instead of staying unsaved, and saving no longer reports a missing file.\n- Obsidian's built-in Sync, enabled by default but not signed in, no longer counts as an active sync service and does not block the first install.\n- When the configuration file is missing or empty, a dialog explains the situation and offers **Check again** to wait for sync or **Create the file** to create it locally. Current settings are kept.\n- **Check again** finishes the interrupted save and merges a delivered file with the draft instead of overwriting it; the file is verified again before creation.\n- On vaults that already sync, a missing file is still never recreated in the background, so another device's undelivered configuration is not overwritten.\n- The interface language defaults to Obsidian's language through the official `getLanguage()`, with the previous fallbacks for older Obsidian versions."
+  },
+  {
+   "tag": "1.2.35",
+   "name": "1.2.35",
+   "publishedAt": "2026-11-15T10:37:17Z",
+   "prerelease": false,
+   "notes": "# 修复同步配置无法保存\n\nBetter Manager 1.2.35 修复关联配置文件校验导致保存受阻的问题，并为需要确认的文件差异提供处理入口。\n\n- 设备记录仅 JSON 排版、字段顺序或在线时间变化，以及 BPM 自动生成的图标缓存变化，不再误拦截保存。设备名称、类型和自定义 CSS 等实际修改仍需核对。\n- 保存遇到关联文件缺失或不一致时，可从通知打开处理窗口，重新检查同步状态，或选择使用当前文件、恢复已保存副本后保存。\n- 处理文件差异时保留当前设置草稿，并在覆盖文件前保存恢复副本。没有可验证副本的文件不会提供恢复操作。\n- 确认前再次核对文件；如果期间又收到同步更新，需重新检查后选择，避免旧选择覆盖新内容。\n- 没有实际修改时不为这些缓存变化重写共享配置；正常保存保留已到达的设备在线时间和图标缓存。\n\n## English\n\n### Fix saving synced configuration\n\nBetter Manager 1.2.35 fixes saves blocked by auxiliary-file validation and provides a way to resolve file differences that need confirmation.\n\n- Device JSON formatting, key order, heartbeat timestamps and validated BPM-generated icon-cache changes no longer block saving. Actual changes to device names, types or custom CSS remain subject to review.\n- When related files are missing or inconsistent, open the resolver from the notice to check sync again, use the current files, or restore verified saved copies and save.\n- Your settings draft is preserved. Recovery copies are retained before files are overwritten; restore is unavailable without a verified copy.\n- Files are checked again before confirmation. A newer sync delivery requires a fresh review, preventing an outdated choice from overwriting new content.\n- Cache-only changes do not rewrite shared configuration when there are no actual edits. Normal saves retain received device heartbeats and icon-cache discoveries."
+  },
+  {
+   "tag": "1.2.33",
+   "name": "1.2.33",
+   "publishedAt": "2026-11-10T14:48:03Z",
+   "prerelease": false,
+   "notes": "# 同步配置像同步系统一样直接采用最新版本\n\n**Better Manager 1.2.33** 重做了同步冲突的判定：另一台设备保存的 `data.json` 同步过来后，只要本机没有未保存的用户修改，就直接采用最新配置，不再把一次普通的同步变成冲突；真正的冲突也会在发现时立即打开解决窗口，而不是等用户去点闪烁的保存键。\n\n## 跟随最新配置\n\n- 启动、打开管理器、打开设置以及收到同步文件事件时，都会检查共享配置。\n- 本机没有用户编辑时，直接采用共享文件中的最新版本并刷新界面；不写入、不覆盖 `data.json`，也不需要点保存。\n- “手机同步了电脑的配置却仍显示旧设置，保存键一直闪，点保存才弹冲突”的链路不会再出现。\n- 后台自动保存（视图状态、启动迁移、设备心跳）不再把本机标记成“有用户编辑”，不会让保存键无端闪烁。\n- 旧版本遗留下来的、本机一侧其实只是基线的冲突，在启动时自动跟随最新远端并清除。\n- 本机有真实未保存编辑时，才会保留冲突并交给用户选择。\n\n## 冲突直接显示\n\n- 启动时发现真实冲突，直接打开冲突解决窗口。\n- 运行中收到更新且本机有编辑时，检测到冲突就打开窗口，不再依赖保存键提示。\n- 已打开并被用户关闭的同一冲突不会反复弹窗，仍可从提示条重新打开。\n- 差异按实际有差异的设置项逐项成行，每项单独选择本机/远端；没有差异的项不会渲染，也不存在固定占位的类别。\n- 只有紧密相关的键才合并：分组+标签为「分组与标签」，边栏相关键为「边栏设置」，延迟相关键为「延迟启动」；其余设置各占一行，方便逐项选择。\n- 每行带一句说明，讲清这一项包含什么；设备预设差异仍按每个预设单独成行。\n- 顶层差异由行标题直接表达，不再重复显示「设置项」文本；只有嵌套路径保留「显示差异」明细。\n- 差异明细里的设置路径改用设置页名称，不再显示 `RECENT_INSTALL_DAYS` 这类原始配置键；数组项优先显示条目名或插件名。\n- “全部保留远端”等原有选择方式不变。\n\n## 冲突范围\n\n- 只把用户定制的内容放进冲突：设置项、插件记录、分组/标签、布局、边栏、设备预设、设备名称/类型、来源订阅、外观方案等。\n- BPM 生成、可重新下载/同步且重复无碍的数据不再让用户处理：设备记录文件、插件图标/配色文件、安装记录、仓库映射、安装历史、已解除来源、筛选状态、批量操作快照、排查进度等。\n- 设备记录的增删与心跳不进入冲突；共同设备的名称/类型修改仍会保留。设备预设差异继续按预设分行显示。\n- 图标文件跟随整体设置来源；设备记录保留本机合并结果。\n\n## 条目差异标记\n\n- 管理器条目新增未保存标记：本机改动与上次保存不同时，卡片上显示圆形铅笔图标。\n- 冲突状态下，条目改为圆形来源图标（本机/远端）；冲突标记优先于未保存标记。\n- 标记只显示图标，边框为圆形；未保存、本机、远端等文字放在悬浮气泡里。\n- 保存完成或冲突解决后，标记自动消失；列表重绘后也会重新挂上。\n\n## 边界\n\n- 没有增加“绝对三设备分立”开关。\n- 单机模式的行为保持不变。\n- 旧格式、丢失版本标记的共享内容仍交给冲突界面确认，不静默覆盖本机配置。\n\n## 验证\n\n- `npm run check` 通过：类型检查、Lint 和 655 项自动化测试。\n- 使用真实文件系统与真实修订逻辑复现完整链路：旧设备私有缓存 + 新 `data.json` 启动后直接显示最新配置且不写共享文件；本机编辑后收到更新会直接产生冲突并打开窗口；选择远端后正确落盘。\n- `npm run build` 通过。\n\n## English\n\n### Follow the newest synced configuration\n\n**Better Manager 1.2.33** reworks how sync conflicts are decided. When another device publishes `data.json`, a device with no unsaved user edits adopts the newest configuration immediately instead of turning an ordinary sync into a conflict. Genuine conflicts open the resolver as soon as they are detected, without waiting for a flashing Save button.\n\n#### Following the latest version\n\n- The shared configuration is checked at startup, when the manager or settings open, and when shared files change.\n- With no local user edits, the newest shared revision is adopted and the interface refreshes; `data.json` is neither rewritten nor overwritten, and Save is not required.\n- The old chain — the phone syncs the computer's file but keeps showing old settings, the Save button keeps flashing, and clicking it finally raises a conflict — no longer occurs.\n- Background automatic saves (view state, startup migrations, device heartbeats) no longer mark the device as user-edited, so the Save control no longer flashes without a real edit.\n- Conflicts left by older builds where the local side was merely the base are cleared by following the newest remote at startup.\n- A real unsaved local edit still produces a conflict for the user to resolve.\n\n#### Conflicts are shown directly\n\n- A genuine conflict found at startup opens the resolver immediately.\n- When a newer version arrives while local edits exist, the resolver opens as soon as the conflict is detected.\n- The same conflict is not repeatedly reopened after the user dismisses it; it remains available from the notice.\n- Each setting that actually differs gets its own row with an independent local/remote choice. Rows without differences are never rendered; there are no placeholder categories.\n- Only tightly related keys are combined: groups + tags as **Groups & tags**, Ribbon keys as **Ribbon settings**, and delay keys as **Delayed startup**. Every other setting is its own row for item-by-item resolution.\n- Each row carries a one-line description; device presets still appear as one row per preset.\n- Top-level differences are stated by the row title, without repeating a \"Setting\" text block; the **Show differences** details remain only for nested paths.\n- Detail paths use the setting names shown in the settings page instead of raw keys such as `RECENT_INSTALL_DAYS`; array items show their item or plugin name when available.\n- Existing choices such as **Remote version · All settings** are unchanged.\n\n#### Conflict scope\n\n- Only user-customized content enters conflicts: settings, plugin records, groups/tags, layout, Ribbon, device presets, device names/types, source subscriptions and appearance profiles.\n- BPM-generated data that can be re-downloaded or synced harmlessly is no longer user-resolved: device record files, icon/color files, install receipts, repository mappings, install history, unbound sources, saved filters, batch snapshots and troubleshooting progress.\n- Added or removed device records and heartbeats do not conflict; name/type edits on devices present on both sides remain selectable. Preset differences still appear as per-preset rows.\n- The icon file follows the overall settings source; device record files keep the local merged result.\n\n#### Item marks\n\n- Manager items now show a round pencil icon when they differ from the last save.\n- During a conflict, the item shows a round source icon (local or remote) instead; the conflict mark takes priority over the unsaved mark.\n- Marks are icon-only with a circular border; the label (Unsaved, Local, Remote) appears in the floating tooltip.\n- Marks disappear after saving or resolving, and are reattached after a list re-render.\n\n#### Boundaries\n\n- No \"absolute three-device separation\" switch was added.\n- Single-machine mode is unchanged.\n- Legacy shared content without a verifiable revision still goes through the conflict UI instead of silently replacing local settings.\n\n#### Verification\n\n- `npm run check` passes: type checking, lint and 655 automated tests.\n- The full path was reproduced with the real filesystem and revision logic: a stale private cache plus a newer `data.json` shows the latest settings at startup without writing the shared file; a local edit plus an incoming update raises and opens a conflict; choosing the remote side is written correctly.\n- `npm run build` passes."
+  },
+  {
+   "tag": "1.2.32",
+   "name": "1.2.32",
+   "publishedAt": "2026-11-10T05:47:23Z",
+   "prerelease": false,
+   "notes": "# 冲突界面可查看差异\n\n**Better Manager 1.2.32** 让配置冲突弹窗可以展开查看具体差异位置，并澄清「生效方式」与手动保存的关系。\n\n## 配置冲突\n\n- 冲突弹窗底部新增「显示差异 / 隐藏差异」按钮，默认收起。\n- 展开后按冲突分区列出发生变化的设置路径，方便判断冲突在哪。\n- 只显示设置路径，不显示两侧的具体值，避免把令牌等敏感内容展示出来。\n- 展开/收起不会重建分区，也不会丢失已选择的本机/远端版本或滚动位置。\n\n## 生效方式说明\n\n- 明确「仅本次会话」的更改立即生效、不写入配置、无需保存，重启后还原。\n- 只有「持久保存」的更改才受「仅手动保存配置」控制；不会因为切换生效方式而自动更改该设置。\n\n## 验证\n\n- `npm run check` 通过：类型检查、Lint 和 633 项自动化测试。\n- `npm run build` 通过；发布产物使用本次构建生成的 `main.js`、`manifest.json` 与 `styles.css`。\n- 在临时 vault 中制作真实同步冲突，验证差异按钮、路径列表与展开/收起状态。\n\n## English\n\n### View differences in the conflict dialog\n\n**Better Manager 1.2.32** lets the configuration-conflict dialog reveal exactly which settings differ, and clarifies how the apply mode relates to manual saving.\n\n#### Configuration conflicts\n\n- The conflict dialog gains a **Show differences / Hide differences** button, collapsed by default.\n- Expanding it lists the changed setting paths per conflict section, making the conflict easy to locate.\n- Only setting paths are shown, never the values from either side, so tokens and other sensitive content stay hidden.\n- Expanding or collapsing does not rebuild the sections or lose the selected local/remote choices or scroll position.\n\n#### Apply mode\n\n- **This session only** changes take effect immediately, are never written to configuration, do not need saving, and reset after restarting Obsidian.\n- Only **Save permanently** changes follow **Save settings manually**; switching the apply mode never changes that setting automatically.\n\n#### Verification\n\n- `npm run check` passes: type checking, lint and 633 automated tests.\n- `npm run build` passes. The release artifacts `main.js`, `manifest.json` and `styles.css` come from this build.\n- A real sync conflict was created in a temporary vault to verify the difference button, the path list and the expanded/collapsed states."
+  },
+  {
+   "tag": "1.2.31",
+   "name": "1.2.31",
+   "publishedAt": "2026-11-10T04:24:42Z",
+   "prerelease": false,
+   "notes": "# 配置同步保护加固\n\n**Better Manager 1.2.31** 加固同步库中的配置保存边界，避免后台写入覆盖其他设备的更新，也避免把同步期间暂时缺失的配置误当成首次安装。\n\n## 配置文件同步\n\n- 单机模式检测到 Obsidian Sync 或已知同步插件时，后台自动保存会保留为待保存更改；显式保存时才将本机编辑合并到当时磁盘上的配置。\n- 同步服务状态无法确认时，后台自动保存同样保持待处理，避免检测失败导致直接写入。\n- 已建立的 `data.json` 暂时缺失或为空时，不会由后台或后续重启自动重建；首次安装仍须由用户显式保存来创建配置文件。\n- 保存期间文件消失、变空或被另一设备更新时，取消本次写入并保留本机待保存更改。\n- 合并到不完整的外部文件时，仍保留运行所需的设备管理数据，不会因缺少字段而报错。\n- 接受外部或合并后的预设内容时，不再以设备本地时钟时间戳判断版本先后，减少时钟偏差导致的旧配置回写。\n- 保护模式遇到不完整的共享配置时保留修订标记与原文件，只恢复本机可用状态并提示检查同步文件，不自动修补共享配置。\n\n## 多设备模式\n\n- 同一同步库中的设备应统一开启配置同步保护。混用保护与单机模式时，设备记录格式不同仍可能产生误冲突。\n- `.bpm` 恢复目录应加入同步工具的排除列表。\n\n## 验证\n\n- `npm run check` 通过：类型检查、Lint 和 632 项自动化测试。\n- `npm run build` 通过；发布产物使用本次构建生成的 `main.js`、`manifest.json` 与 `styles.css`。\n\n## English\n\n### Stronger configuration sync protection\n\n**Better Manager 1.2.31** tightens configuration writes in synced vaults. Background saves no longer overwrite updates from another device, and a temporarily missing file is not mistaken for a fresh installation.\n\n#### Configuration sync\n\n- In single-machine mode, background saves remain pending when Obsidian Sync or a recognized sync plugin is enabled. An explicit Save merges local edits with the configuration currently on disk.\n- If the sync-service state cannot be checked, background saves also remain pending instead of writing directly.\n- Once `data.json` has been established, a temporary missing or empty file is never recreated by a background save or a later restart. A first-time installation creates it only after an explicit Save.\n- If the file disappears, becomes empty or changes on another device during a save, the write is cancelled and local changes remain pending.\n- Merging with a partial external file keeps the device-management data required at runtime, so missing fields cannot break the plugin.\n- Accepted external and merged presets no longer rely on device-local timestamps to choose a winner, reducing stale writes caused by clock skew.\n- In protected mode, an incomplete shared configuration keeps its revision marker and original files. BPM recovers only locally available state and reports the sync issue instead of repairing shared files automatically.\n\n#### Multi-device mode\n\n- Enable configuration sync protection on every device using the same synced vault. Mixing protected and single-machine modes can still cause false conflicts because device records use different representations.\n- Exclude the `.bpm` recovery directory from the sync tool.\n\n#### Verification\n\n- `npm run check` passes: type checking, lint and 632 automated tests.\n- `npm run build` passes. The release artifacts `main.js`, `manifest.json` and `styles.css` come from this build."
+  },
+  {
+   "tag": "1.2.30",
+   "name": "1.2.30",
+   "publishedAt": "2026-11-10T02:23:36Z",
+   "prerelease": false,
+   "notes": "# 配置同步修复与手动刷新\n\n**Better Manager 1.2.30** 修复多设备同步时本机覆盖其他设备修改的问题，并加入手动刷新入口。\n\n## 配置保存与同步\n\n- 单机模式保存前把本机改动合并到其他设备的最新配置上，不再整份覆盖；合并后立即同步内存，后续保存不会把外部改动改回去。\n- 磁盘在读取与写入之间再次变化时取消本次保存；支持原子读写的运行环境会使用 `adapter.process` 缩短窗口。\n- `data.json` 暂时缺失或为空时，不会把配置重置为默认值；空闲时会直接采纳外部修改。\n- 放弃未保存更改会回到最后一次成功保存的基线，读取失败也不会清空设置或预设。\n- 保护模式下删除缓存后的重建会先确认 `data.json` 未被同步更新；冲突引用的状态文件缺失时自动丢弃悬空冲突，不再每次启动失败。\n- 启动时迁移的设备记录在关闭窗口选择“不保存”后仍会保留；单机模式删除设备会同时删除旧的设备记录文件，避免下次启动复活。\n\n## 配置同步保护开关\n\n- 「启用配置同步保护」改为每台设备自己的设置，只保存在本机，不写入 `data.json`、不随同步传播，也不会影响其他设备。\n- 修改开关不需要写配置，重启 Obsidian 后生效；设置页会提示“重启后生效”。\n- 关闭保护并选择删除缓存时，只在本设备下次以单机模式启动后删除本机自己的缓存目录，不再删除整个 `.bpm` 根目录。\n- 旧版本写在 `data.json` 里的开关会迁移一次；没有开关字段的配置以修订标记或本机 `.bpm` 判断是否为旧保护库，全新安装默认关闭。\n- 从保护模式切回单机模式时，启动后自动把 `data.json` 改写成普通格式（去掉修订标记、写回设备记录）。\n\n## 手动刷新\n\n- 管理器「更多」菜单新增「刷新」，重新读取外部设置和插件列表并重绘界面。\n- 设置页顶栏新增刷新按钮，可在不重启的情况下采纳外部配置并刷新当前分类。\n\n## 验证\n\n- 自动检查通过（618 个测试），构建通过。\n- 在临时 vault 中实测了单机合并、连续自动保存、保护开关切换、保护转单机的格式转换、缓存删除范围，以及两处刷新按钮。\n\n## English\n\n### Configuration sync fixes and manual refresh\n\n**Better Manager 1.2.30** fixes local machines overwriting edits made on other devices during sync, and adds manual refresh entries.\n\n#### Saving and sync\n\n- Single-machine mode merges local edits onto the latest settings from other devices before saving instead of replacing the file; merged values are adopted into memory so later saves do not revert them.\n- If the disk changes again between the read and the write, the save is cancelled; environments with atomic read-modify-write use `adapter.process` to narrow the window.\n- A temporarily missing or empty `data.json` no longer resets settings to defaults, and external changes are adopted while idle.\n- Discarding unsaved changes returns to the last successful baseline; a failed read no longer clears settings or presets.\n- In protected mode, rebuilding after cache deletion first verifies that `data.json` has not been updated by sync; conflicts whose referenced states are missing are dropped instead of blocking every startup.\n- Device records migrated at startup survive choosing Don't save; deleting a device in single-machine mode also removes its stale record file so it does not return.\n\n#### Configuration sync protection switch\n\n- **Enable configuration sync protection** is now a per-device setting stored locally. It is not written to `data.json`, does not sync to other devices and does not affect them.\n- Changing the switch no longer writes configuration; it applies after restarting Obsidian, and the settings page shows a restart notice.\n- Turning protection off with cache deletion removes only this device's own cache directory after the next single-machine start, not the whole `.bpm` root.\n- A legacy switch stored in `data.json` is migrated once; files without the field are treated as protected only when they carry a revision marker or a local `.bpm` exists, and fresh installs default to off.\n- Switching from protected to single-machine mode rewrites `data.json` into the plain format at startup (revision marker removed, device records written back).\n\n#### Manual refresh\n\n- The manager's **More** menu adds **Refresh**, which re-reads external settings and the plugin list and redraws the interface.\n- The settings top bar adds a refresh button that adopts external configuration and refreshes the current category without restarting.\n\n#### Verification\n\n- Automated checks pass (618 tests), and the build passes.\n- Tested in a temporary vault: single-machine merging, consecutive automatic saves, switching protection, the protected-to-single-machine conversion, cache deletion scope, and both refresh buttons."
+  },
+  {
+   "tag": "1.2.29",
+   "name": "1.2.29",
+   "publishedAt": "2026-11-09T14:52:01Z",
+   "prerelease": false,
+   "notes": "# 更清晰的编辑界面与更稳妥的配置保存\n\n## 编辑与快捷创建\n\n- 编辑模式加入用途说明；自定义布局模式提示排序和分割线操作，窄屏下按内容自然排布。\n- 批量分组、添加标签和单插件快捷菜单支持直接创建分组或标签，创建后应用到所选插件；没有现有分类时也能使用。\n- 分类创建入口共用 ID 校验，防止重复 ID 和覆盖内置标签；取消创建不会修改配置。\n- 管理器悬浮提示支持图标、标题与下方说明，长文字完整换行。旧版 Obsidian 保留完整文字提示。\n\n## 配置保存与同步保护\n\n- 单文件模式保存相同内容时跳过重复写盘，减少不必要的同步事件。\n- 读取配置失败时停止保存，避免覆盖尚未成功读取的配置。\n- 保存等待期间出现新编辑或新的外部配置时，拒绝过期保存，保留待保存内容。\n- 为 `.bpm` 中已有的恢复文件建立只读内存基线，避免将相同内容或仅修改时间变化误报为外部修改；不会为此写入磁盘索引。\n- 外部修改事件仍仅用于提醒，不会自动采用配置、重建界面或暂停保存。\n\n---\n\n# Clearer editing and safer settings saves\n\n## Editing and quick creation\n\n- Edit mode explains the available actions, with ordering and separator guidance for custom layouts. Narrow screens size the bar to its content.\n- Bulk group assignment, tag addition and per-plugin quick menus can create groups or tags and apply them to selected plugins, including when no categories exist yet.\n- Creation entry points share ID validation to prevent duplicate IDs and replacement of built-in tags. Cancelling leaves settings unchanged.\n- Manager tooltips support an icon, title and wrapping explanation. Older Obsidian versions retain the complete text tooltip.\n\n## Settings saves and sync protection\n\n- Single-file mode skips writes when the configuration content is unchanged, reducing unnecessary sync events.\n- A configuration read failure stops the save instead of allowing an unread configuration to be overwritten.\n- New edits or external configuration changes while a save is waiting invalidate the stale save and preserve pending changes.\n- Existing recovery files in `.bpm` receive a read-only, in-memory baseline so identical content and modification-time-only changes do not trigger false external-change warnings. No disk index is written for this baseline.\n- External file events remain advisory: they do not automatically adopt settings, rebuild the interface or pause saving."
+  },
+  {
+   "tag": "1.2.28",
+   "name": "1.2.28",
+   "publishedAt": "2026-11-09T08:19:30Z",
+   "prerelease": false,
+   "notes": "# 一键操作与更清晰的弹窗\n\n**Better Manager 1.2.28** 新增一键更新、按筛选结果或分组/标签批量启停插件，并统一了插件商店、还原点和更新规则的弹窗样式。手机端的菜单与筛选也更紧凑。\n\n## 一键操作\n\n- 插件总览工具栏新增闪电按钮，可一键更新全部、全部启用或全部禁用「当前筛选列表」，以及按分组或标签批量启用/禁用。\n- 基础设置新增「一键操作」分组，可分别关闭不需要的单项操作。\n- 批量启停会跳过 BPM 自身和 bpm-ignore 插件；在手机上启用时还会跳过仅支持桌面的插件。\n- 操作会去重、避免重复启动，并在失败时列出失败插件，而不是静默跳过。\n\n## 批量编辑\n\n- 批量工具栏加入「全选当前列表」，与原有隐藏操作并列。\n- 批量启停不再因为个别插件失败而中断全部操作，成功的部分仍会保存。\n- 手机端的子菜单改为逐层替换，不再叠加多个菜单。\n\n## 插件商店（Preview）\n\n- 商店、详情页统一为新的弹窗标题栏与卡片布局；手机上分类改用下拉菜单，筛选可折叠。\n- 详情页的「返回列表」按钮与内容左对齐，并改为与其他 BPM 卡片一致的边框样式。\n- 分页、筛选说明与卡片间距统一，减少窄屏下的挤压。\n\n## 还原点与更新规则\n\n- 版本回退、更新规则弹窗使用同一套标题栏、卡片与分页样式。\n- 更新规则的「清除全部」移到每个插件卡片的标题行，规则项改为紧凑的单行布局，手机上更易操作。\n\n## 筛选与排序\n\n- 筛选/排序菜单的选项可带独立操作按钮；排序菜单中的「自定义布局」现在可直接进入布局编辑。\n- 改进触摸与键盘操作：滑动时不会误触选项，方向键与独立操作按钮都能正确聚焦。\n- 设置页和原生分类列表的关闭按钮英文提示修正为 Close。\n\n## 验证\n\n- 自动检查通过（584 个测试），构建通过。\n- 在临时 vault 中检查了插件商店详情页与返回按钮、一键操作菜单及筛选菜单的实际显示。\n\n## English\n\n### One-click actions and clearer dialogs\n\n**Better Manager 1.2.28** adds one-click updates, filtered-list and group/tag bulk toggles, and refreshes the plugin store, restore-point and update-rule dialogs. Mobile menus and filters are more compact.\n\n#### One-click actions\n\n- A lightning button in the plugin overview toolbar can update everything, enable or disable the current filtered list, and toggle every plugin in a group or tag.\n- Basic settings gains a One-click actions group so individual actions can be turned off.\n- Bulk toggles skip BPM itself and bpm-ignore plugins, and skip desktop-only plugins when enabling on mobile.\n- Runs are deduplicated, overlap is prevented, and failures are listed instead of silently skipped.\n\n#### Bulk editing\n\n- The bulk toolbar gains Select current list alongside the existing hide action.\n- A single plugin failure no longer aborts the whole batch; successful changes are still saved.\n- Mobile submenus replace the previous menu instead of stacking.\n\n#### Plugin store (Preview)\n\n- The store and detail pages share a new dialog header and card layout; mobile uses a tab dropdown and collapsible filters.\n- The detail page's Back to list button aligns with the content and uses the same bordered card style as other BPM controls.\n- Pagination, filter help and card spacing are unified for narrow screens.\n\n#### Restore points and update rules\n\n- Version rollback and update-rule dialogs use the same header, cards and pagination.\n- Update rules move Clear all into each plugin card header and use compact single-row settings that are easier to use on phones.\n\n#### Filters and sorting\n\n- Filter and sort menu options can carry their own action button; Custom layout in the sort menu now opens layout editing directly.\n- Touch and keyboard handling improved: swiping does not trigger options, and arrow keys and option actions keep focus.\n- The English tooltip for the settings close button is corrected to Close.\n\n#### Verification\n\n- Automated checks pass (584 tests), and the build passes.\n- Checked the plugin store detail page and back button, the one-click menu and filter menus in a temporary vault."
+  },
+  {
+   "tag": "1.2.26",
+   "name": "1.2.26",
+   "publishedAt": "2026-11-08T12:34:05Z",
+   "prerelease": false,
+   "notes": "# 默认单文件保存，多设备同步按需开启\n\n**Better Manager 1.2.26** 默认回到更简单的单机保存方式：只读写 `data.json`，不再创建 `.bpm` 恢复目录。多设备实时同步的用户可以在基础设置中开启「启用配置同步保护」。\n\n## 单机模式（默认）\n\n- 只读写 `data.json`，不创建 `.bpm`，也没有草稿文件、冲突副本和中断保存恢复。\n- 设备记录和预设保存在 `data.json`，不再维护 `data/devices/*.json` 和设备心跳文件。\n- 手动保存、自动保存、关闭时的保存询问以及「不保存」回退都保持不变。\n- 外部修改 `data.json` 后，保存前会确认一次，避免直接覆盖。\n\n## 配置同步保护（可选）\n\n- 仅在 Obsidian Sync、iCloud、Syncthing 等工具多设备实时同步本库时开启；开启后会恢复草稿、冲突副本与中断保存恢复，并创建 `.bpm` 目录。\n- 修改开关后需重启 Obsidian 生效；切换前会先保存当前配置，关闭时可选择同时删除 `.bpm`。\n- 从旧版本升级且已有配置时，会沿用原来的开启状态；全新安装默认关闭。\n- 开启后请把 `.bpm` 加入同步工具的排除列表；检测到同步插件但保护关闭时，BPM 会提示一次。\n\n## 恢复与设置界面\n\n- 删除 `.bpm` 或 `data` 目录后，BPM 会自动丢弃失效的恢复锚点并按现有 `data.json` 重建，不再无法启动；保存也能正常继续。\n- 设置分类列表右侧新增与设置页一致的搜索按钮和保存按钮；保存按钮仅在「仅手动保存配置」开启时显示。\n- 修复设置分类标题左侧齿轮图标丢失的问题。\n- 打开管理器时的内部布局整理不再产生「未保存」状态。\n\n## 验证\n\n- 自动检查通过（554 个测试），构建通过。\n- 在空的临时 vault 中实测了默认单机模式、手动/自动保存与放弃、双向切换同步保护、删除恢复目录后的启动与再次保存，以及设置列表的搜索/保存按钮。\n\n## English\n\n### Single-file saving by default, sync protection on demand\n\n**Better Manager 1.2.26** returns to a simpler single-machine setup by default: only `data.json` is read and written, and no `.bpm` recovery folder is created. If a sync tool keeps this vault in sync across devices, turn on **Enable configuration sync protection** in Basic settings.\n\n#### Single-machine mode (default)\n\n- Only `data.json` is read and written. There are no `.bpm`, draft files, conflict copies or interrupted-save recovery.\n- Device records and presets live in `data.json`; `data/devices/*.json` and device heartbeat files are no longer maintained.\n- Manual saving, automatic saving, the close prompt and Don't save rollback are unchanged.\n- If `data.json` changed externally, saving asks for confirmation instead of overwriting silently.\n\n#### Configuration sync protection (optional)\n\n- Enable it only when Obsidian Sync, iCloud, Syncthing or a similar tool syncs this vault in real time across devices. It restores drafts, conflict copies and interrupted-save recovery, and creates the `.bpm` folder.\n- Restart Obsidian after changing the switch. The current configuration is saved first, and turning protection off can also delete `.bpm`.\n- Upgraded installations with an existing configuration keep the previous enabled state; fresh installs start with it off.\n- Exclude `.bpm` from your sync tool. BPM shows one reminder if a sync plugin is detected while protection is off.\n\n#### Recovery and settings UI\n\n- Deleting `.bpm` or the `data` folder no longer prevents BPM from starting: stale anchors are discarded and the configuration is rebuilt from `data.json`; saving continues to work.\n- The settings category list gains the same search and save buttons as the settings editor; save appears only when Save settings manually is on.\n- Fixes the missing gear icon beside the settings category heading.\n- Internal layout normalization on opening the manager no longer creates an unsaved state.\n\n#### Verification\n\n- Automated checks pass (554 tests), and the build passes.\n- Tested in an empty temporary vault: default single-machine mode, manual/automatic saving and discarding, switching sync protection both ways, starting and saving after deleting the recovery folder, and the settings-list search/save buttons."
+  },
+  {
+   "tag": "1.2.25",
+   "name": "1.2.25",
+   "publishedAt": "2026-11-08T10:51:46Z",
+   "prerelease": false,
+   "notes": "# 保存更可靠，改动不再丢失\n\n**Better Manager 1.2.25** 主要修复配置保存与多设备同步的可靠性问题，并带来两处界面改进。\n\n## 保存与同步\n\n- 选择「不保存并丢弃」后，被放弃的修改不会再混进下一次保存，之前排队中的旧修改也不会重新出现。\n- 放弃过程中新做的修改会被保留；如果放弃后仍有未保存内容，窗口会保持打开，让你再确认一次。\n- 点「不保存」后，临时切换过的插件开关和外观会立即恢复成上次保存的样子。\n- 保存时如果另一台设备正好同步了配置文件，BPM 会先停下重新核对，不会覆盖对方刚同步的内容。\n- 保存被中断（同步冲突、写入失败等）不会再显示为成功；下次保存会先把文件恢复到保存前的状态，磁盘上原本存在、但不在记录里的文件也不会被删除。\n- 保存失败会写明具体原因（例如磁盘空间不足），并提示保留窗口后重试。\n- 配置不完整时，提示会逐项列出是哪个文件缺失、内容不一致，还是本该删除的文件仍然存在。\n- 只改了关联内容（图标样式、设备记录）也会显示未保存标记，直到保存或改回原样。\n\n## 设备\n\n- 给其他设备改名或修改类型现在会真正保存并同步，重启后仍然有效。\n- 改名、改类型或删除失败会提示错误并恢复原状，不会出现界面变了却实际没保存。\n- 其他设备的「最后在线时间」更新不再阻塞保存，保存时仍会带上最新时间。\n\n## 外观与菜单\n\n- 外观总览顶部统计改为按内容宽度靠左排列，不再被拉成四个等宽大块；过长的主题名会截断，悬停可查看完整名称。\n- 插件卡片「更多」菜单新增「快速添加到延迟启动组」，可直接选择延迟档位或设为无延迟；对 Better Manager 自身和标记为忽略的插件不可用。\n\n## Ribbon\n\n- 未加载插件的功能区图标归入「插件未启用」，不再算作显示中；筛选项「插件被禁用」更名为「插件未启用」，核心插件也不会再被误判为未加载。\n\n## 验证\n\n- 自动检查通过（547 个测试），构建通过。\n- 在空的临时 vault 中实测了手动保存、自动保存与放弃草稿的完整流程。\n\n## English\n\n### More reliable saving, nothing lost\n\n**Better Manager 1.2.25** focuses on reliable configuration saving and multi-device sync, with two interface improvements.\n\n#### Saving and sync\n\n- After choosing Don't save and discard, discarded changes no longer leak into the next save, and older queued changes no longer reappear.\n- Edits made while a discard is still finishing are kept. If anything is still unsaved afterwards, the window stays open so you can confirm again.\n- After choosing Don't save, temporary plugin switches and appearance changes immediately return to the last saved state.\n- If another device syncs the configuration file during a save, BPM stops and re-checks instead of overwriting the other device's content.\n- A save interrupted by a sync conflict or a failed write no longer reports success. The next save restores the pre-save state first, and files that already existed on disk but were not recorded are not deleted.\n- A failed save now explains the reason (for example, not enough disk space) and asks you to keep the window open and retry.\n- When the configuration is incomplete, the message lists exactly which file is missing, has different content, or still exists when it should have been removed.\n- Changing only related content (icon styles, device records) now also shows unsaved changes until you save or change it back.\n\n#### Devices\n\n- Renaming another device or changing its type is now actually saved and synced, and survives a restart.\n- If renaming, changing type or deleting fails, you get an error and the old state is restored, so the interface never shows a change that was not saved.\n- Other devices' Last seen updates no longer block saving, and the latest time is still included when you save.\n\n#### Appearance and menus\n\n- The statistics at the top of the appearance overview now sit left-aligned at their natural width instead of being stretched into four equal blocks. Long theme names are shortened, with the full name on hover.\n- The plugin card's More menu adds Quick add to delayed startup group, letting you pick a delay tier or no delay. It is unavailable for Better Manager itself and for plugins marked as ignored.\n\n#### Ribbon\n\n- Ribbon icons for unloaded plugins are grouped under Plugin not enabled and no longer count as visible. The filter is renamed from Plugin disabled to Plugin not enabled, and core plugins are no longer incorrectly marked as unloaded.\n\n#### Verification\n\n- Automated checks pass (547 tests), and the build passes.\n- Manual saving, automatic saving and discarding drafts were tested end to end in an empty temporary vault."
+  },
+  {
+   "tag": "1.2.23",
+   "name": "1.2.23",
+   "publishedAt": "2026-11-06T09:57:46Z",
+   "prerelease": false,
+   "notes": "# 视图状态、设置导航与 Ribbon 修正\n\n**Better Manager 1.2.23** 修复搜索/筛选被误当成待保存配置的问题，并补齐设置分类、Ribbon 和外观工具栏的状态。\n\n## 保存行为\n\n- 搜索、排序、状态/分组/标签/延迟筛选改为自动保存视图状态，不再产生手动保存草稿。\n- 打开管理器时同步内部插件记录也走自动保存，不会制造“未保存”。\n- 关闭时选择“不保存并丢弃”会真正清除本机草稿；下次打开不再闪保存按钮。\n- 只有实际配置修改才需要手动保存。\n\n## 设置导航\n\n- 分类下拉新增「全部分类」，可回到类似原生的设置分类总览，再进入各分类。\n- 延迟启动分类始终显示；未启用时变灰，并在分类行内提供开关。\n- 设置页背景改为 `var(--modal-background)`，与设置弹窗整体背景一致。\n\n## Ribbon 与外观\n\n- 修复 Obsidian 核心插件（日记、命令面板、快速切换、关系图谱、白板、模板等）被误判为「插件未加载」的问题。\n- 只有确实缺少社区插件 manifest 的 Ribbon 条目才显示未加载状态。\n- 外观总览的“+”新建按钮去掉多余边框，仅保留图标。\n\n## 验证\n\n- 搜索后 `hasUnsavedSettings` 保持 `false`，关闭不弹保存确认。\n- 设置根容器与弹窗背景一致。\n- `bun run check` 通过，464 个测试全部通过。\n- `bun run build` 通过。\n\n## English\n\n### View state, settings navigation and Ribbon fixes\n\n**Better Manager 1.2.23** stops search and filters from becoming manual-save drafts and completes settings, Ribbon and appearance toolbar states.\n\n### Saving\n\n- Search, sort, status/group/tag/delay filters are saved automatically as view state and no longer create a manual draft.\n- Internal plugin-record synchronization on opening the manager also saves automatically.\n- Choosing Don’t save and discard during close now clears the local draft; the save button no longer flashes on the next open.\n- Only real configuration changes require a manual save.\n\n### Settings navigation\n\n- The category dropdown adds **All settings**, returning to a native-like category overview before entering a category.\n- Delay Startup is always listed; when disabled it is grayed and includes an inline switch.\n- The settings root uses `var(--modal-background)` to match the settings modal.\n\n### Ribbon and appearance\n\n- Fixes Obsidian core plugins (Daily notes, Command palette, Quick switcher, Graph, Canvas, Templates and others) being incorrectly marked **Plugin unavailable**.\n- Only Ribbon entries whose community plugin manifest is actually missing show the unavailable state.\n- The appearance “+” create action no longer has an extra border.\n\n### Verification\n\n- After searching, `hasUnsavedSettings` stays `false` and closing does not ask to save.\n- The settings root and modal backgrounds match.\n- `bun run check` passes with 464 tests.\n- `bun run build` passes."
+  },
+  {
+   "tag": "1.2.22",
+   "name": "1.2.22",
+   "publishedAt": "2026-11-06T09:09:45Z",
+   "prerelease": false,
+   "notes": "# 配置保存与界面修正\n\n**Better Manager 1.2.22** 完成显式保存与冲突处理，并集中修正设置页、筛选栏和同步提示的界面细节。\n\n## 配置与保存\n\n- 管理器和设置页使用「保存更改」提交持久修改；存在未保存内容时高亮提示。\n- 保存前检查最新共享配置，冲突时保留本地与远端两份，等待用户选择。\n- 外部 `data.json` 变化不会重建当前界面、打断编辑或自动回写。\n- 关闭设置页或管理器时，按当前保存策略检查并保留未保存修改。\n- 设备管理关闭期间的修改会合并保留，不会因重新开启而丢失。\n- 迁移或更新插件时校验目标插件身份，避免写入错误的插件目录。\n\n## 界面修正\n\n- BPM 设置页背景跟随主题主背景，移除与纯黑背景割裂的灰色面板。\n- 恢复设置页功能/工具按钮选中时的强调色背景。\n- 紧凑下拉高度降至 30px，图标方格与下拉同高，图标与标签保留约 6px 间距。\n- 分组、标签、延迟筛选支持点击图标+标签直接打开对应设置；多选菜单底部增加「跳转到设置」。\n- 桌面端排序、状态、分组、标签、延迟五个筛选项保持单行。\n- 外观总览四项统计等宽，长主题名不再撑宽最后一格。\n- Ribbon 搜索框圆角与其他组件统一，并与设备作用域行紧贴。\n- 设备记录继续使用文件变更事件，不轮询。\n\n## 验证\n\n- `bun run check` 通过，464 个测试全部通过。\n- `bun run build` 通过。\n\n## English\n\n### Configuration saving and UI fixes\n\n**Better Manager 1.2.22** completes explicit saving and conflict handling and polishes the settings, filter and sync-notice interfaces.\n\n### Configuration and saving\n\n- The manager and settings pages use **Save changes** for persistent edits and highlight unsaved changes.\n- Saving checks the latest shared configuration; conflicts preserve both local and remote versions for a choice.\n- External `data.json` changes do not rebuild the current view, interrupt editing or write back automatically.\n- Closing settings or the manager checks and preserves unsaved work according to the current save policy.\n- Device-management changes made while disabled are merged and retained when re-enabled.\n- Plugin transfers validate the target plugin identity before writing files.\n\n### Interface fixes\n\n- BPM settings follow the theme primary background instead of a separate gray panel.\n- Restores the accent background for selected feature and tool buttons.\n- Compact dropdowns are 30px tall with matching icon squares and about 6px between icon and label.\n- Group, tag and delay filters open their matching settings from the icon+label; multi-select menus include a settings jump.\n- The five desktop filter fields stay on one row.\n- Appearance summary chips are equal width, so a long theme name no longer widens the last chip.\n- Ribbon search uses the shared radius and sits flush with the device scope row.\n- Device records continue to use file-change events instead of polling.\n\n### Verification\n\n- `bun run check` passes with 464 tests.\n- `bun run build` passes."
+  },
+  {
+   "tag": "1.2.20",
+   "name": "1.2.20",
+   "publishedAt": "2026-11-05T04:55:59Z",
+   "prerelease": false,
+   "notes": "# 大幅度改进界面\n\n## 开放 Preview 功能\n\n- **插件商店 (Preview)**：浏览官方目录与独立插件源，查看插件详情和历史版本，并按来源安装。支持更新排除、兼容性检查和来源替换确认。\n- **版本回退与还原点 (Preview)**：保留旧构建、创建命名还原点，并预览配置结构合并。回退时恢复原来源绑定；无法确定来源的早期还原点需要重新绑定。\n- 商店和旧版本保留可在基础配置中开启，开启控件及相关入口显示 **Preview**。旧版本备份默认关闭。\n- 回退默认保留当前配置；可选配置合并依据还原点中的实际结构，无法逆转插件的任意配置迁移或外部文件格式变化。\n\n## 设置与移动端\n\n- “Better Manager 设置”加入齿轮图标，分类导航显示“切换设置”标签与当前分类图标；切换分类时同步 Obsidian 页面标题。\n- 设置分类入口使用固定功能说明，搜索覆盖设置项名称与描述。\n- 管理器设置入口移入“更多”；关闭手动保存后，“保存更改”保留在“更多”中作为即时保存入口。\n- 统一手机端保存、更多和关闭按钮尺寸；统计、来源与外观导航使用整行下拉菜单，设置分类、搜索与保存紧凑排布。\n- Ribbon 状态筛选复用多选菜单，支持显示、隐藏及插件被禁用的组合筛选；全部选中时归为“全部”。\n- 手机端 Ribbon 状态和分组菜单并排，搜索框使用筛选区域的完整宽度；数量与展开箭头分别显示。\n- 修复手机端“保留插件旧版本”设置的正文和 Preview 标签被长按钮挤压的问题。\n- 修复窄宽度下搜索、设备和生效方式控件重叠，以及筛选栏强制等分造成的挤压。\n\n## 配置冲突与安装可靠性\n\n- 配置冲突改为独立窗口，保留分项来源选择；底部带“全部配置”标签的“本机版本／远端版本”按钮可一次应用并保存该来源的全部配置与相关文件，并与“保存更改”同排使用满圆角样式。冲突感叹号集中在通知区域，功能菜单保留差异文字提示。\n- 确认期间收到新冲突版本时，旧选择会被拒绝，保留配置供重新选择；重复点击不会重复保存。\n- 历史版本信息获取失败时显示具体错误原因，包括 HTTP 状态。\n- 加强商店安装及版本回退时的来源、文件和配置一致性检查。\n- 阻止通过插件安装入口覆盖 Better Manager 自身；管理器更新请使用 Obsidian 的原生更新入口。\n\n---\n\n# Major interface improvements\n\n## Preview features\n\n- **Plugin store (Preview)**: browse official and independent sources, inspect plugin details and historical releases, and install from the selected source. Update exclusions, compatibility checks and source replacement confirmation apply.\n- **Version rollback and restore points (Preview)**: retain previous builds, create named restore points, and preview structural settings merges. Restores recover the original source binding; older points with unknown provenance require rebinding.\n- Enable the store and previous-build retention in basic settings. Their controls and entry points display **Preview**. Build backups remain off by default.\n- Restores keep current settings by default. Optional settings merges use the structure captured in a restore point and cannot reverse arbitrary plugin migrations or external file format changes.\n\n## Settings and mobile layouts\n\n- Better Manager settings includes a gear icon and a labelled category selector. Changing categories updates Obsidian's native page title.\n- Category descriptions explain their purpose; settings search covers names and descriptions.\n- Manager settings moves into More. When manual saving is disabled, Save changes remains available in More.\n- Save, More and Close share consistent mobile dimensions. Statistics, sources and appearance use full-row dropdowns; settings categories, Search and Save share a compact layout.\n- Ribbon status filters share the multi-select component. Visible, hidden and disabled-plugin states can be combined; selecting every state returns to All.\n- Mobile Ribbon status and group menus share a row, with search filling the filter area's width. Counts and disclosure arrows remain separately visible.\n- Fix the previous-build retention setting's description and Preview label being squeezed by its long action button on mobile.\n- Fix overlapping search, device and application-mode controls and cramped filter columns in narrow layouts.\n\n## Configuration conflicts and installation reliability\n\n- Configuration conflicts use a separate dialog with individual source choices. Footer buttons marked All settings apply and save the Local version or Remote version for every configuration section and related file in one action. They share a row and fully rounded styling with Save changes. Conflict warning icons stay in the notification area; feature menus retain text indicators for differences.\n- A newer conflict invalidates an older confirmation while preserving the configurations for review. Repeated clicks do not duplicate saves.\n- Historical release metadata failures display their error reason, including HTTP status.\n- Strengthen source, file and configuration consistency checks during store installations and version restores.\n- Prevent plugin installation paths from replacing Better Manager itself. Use Obsidian's native update controls for manager updates."
+  },
+  {
+   "tag": "1.2.13",
+   "name": "1.2.13",
+   "publishedAt": "2026-11-04T15:31:25Z",
+   "prerelease": false,
+   "notes": "# 1.2.13 — 大幅改进界面，更清晰地保存与同步配置\n\n- **设置导航更清晰**：设置入口更名为「Better Manager 设置」。分类入口带有图标、设置名称和项目概览；设置视图使用单个带图标的下拉菜单切换分类，避免重复导航。窄屏工具栏的下拉菜单与操作按钮保持同行，菜单中保留图标。\n- **修复界面样式**：恢复标签按钮、插件卡片、Ribbon 筛选与搜索框的布局、间距和选中状态，改善手机端显示。保留 Obsidian 风格的悬停滚动条、触屏滚动及弹出窗口兼容性。\n- **批量隐藏与快捷分类**：插件总览支持批量隐藏、取消隐藏所选插件。通过插件的原生右键菜单，可快捷添加分组和标签。\n- **明确保存时机**：管理器和设置页提供「保存更改」按钮；存在未保存修改时，以强调色提示。保存前检查最新共享配置，冲突时保留两份，等待选择。\n- **仅本次会话**：临时调整立即生效，不改写已保存的预设，也不产生待保存修改。切回持久模式不会补存之前的临时调整。\n- **更容易定位冲突**：桌面顶栏和移动端视图菜单标出存在差异的功能项；通过项目旁或列表横栏的「本机 / 远端」按钮选择配置。外部 `data.json` 变化不会重建当前界面、退出编辑或触发自动回写。\n- **恢复目录提醒**：检测到 `.bpm/` 被外部工具修改时，在管理器通知区域提醒将其加入同步排除列表；本机正常写入不触发提醒。\n- **原生设置搜索**：Obsidian 1.13 及以上版本可通过原生设置搜索找到设置项名称和描述；旧版保留原有设置界面。\n\n基础配置新增两个带有「实时同步」「兼容措施」标签的设置：\n\n- **仅手动保存配置**：默认开启，持久修改先保留为本机草稿，点击「保存更改」才写入共享配置。关闭后，在最后一个 BPM 编辑窗口关闭时检查并保存。两种方式均保留保存前的冲突检查；「仅本次会话」更改始终不保存。\n- **频繁外部修改提醒**：同一配置文件在滚动 3 秒内发生至少 3 次有效外部内容修改时，温和提示检查实时同步设置；所有文件合计每分钟最多提醒一次。忽略本机写入、相同内容、JSON 格式与键序、版本标记及设备在线心跳，并合并 250 毫秒内的替换事件。提醒不会暂停保存或刷新界面，也不代表已确认同步循环。\n\n**保存提示**：默认设置下，需要同步到其他设备的永久修改，请点击顶栏「更多」左侧的「保存更改」。\n\n**同步排除**：请在外部同步工具中排除插件内的 `.bpm/` 目录。恢复快照可能包含敏感配置；相关 Obsidian 配置仅备份供手动恢复。\n\n---\n\n# 1.2.13 — Major interface improvements and clearer configuration saving\n\n- **Clearer settings navigation:** The entry is now named **Better Manager settings**. Categories show an icon, a setting name and an overview of their settings. The settings view uses a single icon dropdown to switch categories. Compact toolbar dropdowns stay beside their action buttons and retain icons.\n- **Interface fixes:** Restores the layout, spacing and selected states of tabs, plugin cards, Ribbon filters and search fields, with improved phone layouts. Retains Obsidian-themed hover scrollbars, touch scrolling and popout-window compatibility.\n- **Bulk visibility and quick organization:** Hide or unhide selected plugins from the overview. Add groups and tags directly through a plugin's native context menu.\n- **Clear saving behavior:** The manager and settings pages include **Save changes**, highlighted when changes are unsaved. Saving checks the latest shared settings and preserves both versions when a conflict needs a choice.\n- **This session only:** Temporary changes apply immediately without changing saved presets or marking settings as unsaved. Returning to permanent mode does not save earlier session changes.\n- **Clearer conflict navigation:** Desktop tabs and the mobile view menu identify features with configuration differences. **Local / Remote** controls beside items and in the list toolbar select the desired settings. External `data.json` changes do not rebuild the interface, interrupt editing or trigger automatic writes.\n- **Recovery folder reminders:** External changes to `.bpm/` trigger a reminder in the manager's notification area to exclude this folder from sync. Normal local writes do not trigger the reminder.\n- **Native settings search:** On Obsidian 1.13 and later, native settings search includes setting names and descriptions. Older versions retain the existing settings interface.\n\nBasic settings includes two options tagged **Realtime sync** and **Compatibility**:\n\n- **Save settings manually:** Enabled by default. Persistent changes remain in a local draft until you select **Save changes**. Turn this off to check and save when the last BPM editor closes. Both modes check for conflicts before saving. Session-only changes are never saved.\n- **Warn about frequent external changes:** Gently suggests reviewing sync settings after at least 3 effective external content changes to the same settings file within a rolling 3 seconds, at most once per minute across files. Ignores local writes, identical content, JSON formatting and key order, revision markers and device heartbeats; combines replacement events within 250 milliseconds. Warnings do not pause saving or refresh the interface, and do not confirm a sync loop.\n\n**Saving:** With the default settings, use **Save changes**, immediately to the left of **More** in the top bar, to save permanent changes for other devices.\n\n**Sync exclusions:** Exclude the plugin's `.bpm/` folder in external sync tools. Recovery snapshots can contain sensitive settings. Related Obsidian configuration files are backed up for manual recovery only."
+  },
+  {
+   "tag": "1.2.12",
+   "name": "1.2.12",
+   "publishedAt": "2026-11-03T15:43:18Z",
+   "prerelease": false,
+   "notes": "# 1.2.12 — 更稳定的配置同步与冲突处理\n\n- **配置保护**：启动时在插件内 `.bpm/` 保存相关配置快照。编辑先留在本机草稿，关闭最后一个 BPM 编辑窗口后再保存；未改变的共享配置不重写。\n- **冲突处理**：保留本机与远端版本并暂停自动回写。设备筛选器显示警告，顶栏“解决冲突”提供选择入口。\n- **配置预览**：冲突项目旁的“本机 / 远端”胶囊可切换预览；启用、禁用筛选横栏右侧的胶囊可统一选择整个插件列表，单项选择不一致时显示“混合”。预览不会切换插件的实际启用状态，确认并关闭后才保存和应用。\n- **防止同步循环**：校验配置内容及修订关系，相同内容忽略；已知旧修订按版本对最多恢复一次，重复回灌时暂停自动恢复。\n- **更新管理**：支持排除插件、跳过指定来源的版本和暂时静音提醒；一键更新先预览，再逐项执行，并汇总成功、失败与跳过结果。\n- **错误信息**：网络失败显示 HTTP 状态码及服务端提供的原因或重试时间。\n- **界面与源码整理**：清理重复、覆盖冲突的样式，保留现有工具栏自适应、设备预设与滚动交互修复。\n\n`.bpm/` 快照可能包含敏感配置。请在外部同步工具中排除此目录；隐藏目录不会被所有同步服务自动排除。相关 Obsidian 全局配置只备份供人工恢复，不自动回滚。\n\n验证：255 项自动测试、类型检查、现有 lint 检查及构建通过；在独立 Obsidian 测试库验证了预览不写共享配置、确认后等待关闭保存，以及无修改时不改变配置内容和修改时间。本次新增交互尚未进行手机真机验证。\n\n---\n\n# 1.2.12 — More reliable configuration sync and conflict handling\n\n- **Configuration protection:** Startup snapshots are stored in the plugin’s `.bpm/` directory. Edits remain local drafts until the last BPM editor closes; unchanged shared settings are not rewritten.\n- **Conflict handling:** Local and remote copies are retained while automatic writes pause. The device selector shows a warning, with a **Resolve conflict** entry in the toolbar.\n- **Configuration previews:** Source pills beside conflicting items switch between local and remote previews. The pill to the right of the enabled/disabled filter bar selects the source for the whole plugin list; individual exceptions show **Mixed**. Previews do not change running plugin states. Confirmed choices are saved and applied after editors close.\n- **Sync loop protection:** Content and revision relationships are checked. Identical content is ignored; a known older revision is restored at most once per revision pair, with repeated replays pausing automatic restoration.\n- **Update controls:** Exclude plugins, skip source-specific releases or mute reminders. Batch updates provide a preview, execute sequentially and summarize successes, failures and skips.\n- **Error details:** Network failures show HTTP status codes and any server-provided explanation or retry time.\n- **Interface and source cleanup:** Removes redundant and conflicting style declarations while retaining adaptive toolbars, device presets and scrolling fixes.\n\nSnapshots may contain sensitive settings. Exclude `.bpm/` in external sync tools; hidden folders are not excluded by every provider. Related Obsidian configuration files are backed up for manual recovery only.\n\nValidation: 255 automated tests, type checking, the configured lint checks and the production build passed. An isolated Obsidian vault verified previews without shared writes, saving only after confirmation and closing, and unchanged bytes and modification times for sessions without edits. The new interactions have not yet been tested on a physical phone."
+  },
+  {
+   "tag": "1.2.11",
+   "name": "1.2.11",
+   "publishedAt": "2026-11-02T13:17:35Z",
+   "prerelease": false,
+   "notes": "# 顶栏居中与同步通知按钮\n\n**Better Manager 1.2.11** 调整了管理器顶栏布局，并把同步循环保护提示做成齿轮左侧的紧凑通知按钮。\n\n## 顶栏布局\n\n- 栏目菜单改为以整个弹窗宽度为基准居中，不再受左侧标题宽度影响。\n- 标题保持最左，同步通知与设置/更多/关闭保持最右。\n- 空间不足时仅由栏目菜单自身横向滚动。\n\n## 同步通知\n\n- 齿轮左侧新增同步通知按钮，正常时宽度为 0。\n- 出现同步循环保护时按钮自适应展开，最大宽度 150px。\n- 左侧 `cloud-alert` 图标，右侧显示“同步异常”。\n- 点击按钮打开通知详情，说明原因和处理建议。\n- “更多”按钮不再显示 `cloud-alert` 角标。\n\n## 同步循环保护\n\n- 30 秒内重载 2 次即判定为同步热重载循环，本会话暂停自动保存。\n- 外部同步写入只合并到内存，不再回声写 `data.json`。\n- 手动修改仍会正常保存。\n- 设备记录只监听文件变更事件，不轮询；设备预设按内容版本整份保护。\n\n## 验证\n\n- 栏目菜单中心与弹窗中心实测重合：`592.585` 对 `592.589`\n- 通知按钮自适应宽度实测约 `91.8px`，最大宽度 `150px`\n- `bun run check` 通过，151 个测试全部通过\n\n## English\n\n### Centered navigation and sync notice button\n\n**Better Manager 1.2.11** adjusts the manager header layout and turns the sync loop protection warning into a compact notice button left of Settings.\n\n### Header layout\n\n- Page navigation is centered against the full modal width instead of the right content column.\n- The title stays left; the sync notice and Settings/More/Close stay right.\n- When space is tight, the navigation scrolls horizontally on its own.\n\n### Sync notice\n\n- A sync notice button sits left of Settings and has zero width normally.\n- When sync loop protection is active, it expands adaptively up to 150px.\n- A `cloud-alert` icon appears on the left with “Sync issue” on the right.\n- Clicking it opens a detail dialog with the cause and suggestions.\n- The More button no longer shows a `cloud-alert` badge.\n\n### Sync loop protection\n\n- Two reloads within 30 seconds are treated as a sync reload loop, and automatic saves are paused for the session.\n- External sync writes merge in memory without echoing back to `data.json`.\n- Manual changes still save normally.\n- Device records use file-change events instead of polling; device presets merge as a whole by revision.\n\n### Verification\n\n- Navigation center matches the modal center: `592.585` vs `592.589`.\n- The adaptive notice measured about `91.8px`, with a 150px maximum.\n- `bun run check` passes with 151 tests."
+  },
+  {
+   "tag": "1.2.10",
+   "name": "1.2.10",
+   "publishedAt": "2026-11-02T12:51:37Z",
+   "prerelease": false,
+   "notes": "# 同步循环保护与提示\n\n**Better Manager 1.2.10** 修复配置同步插件与 BPM 互相写回造成的死循环，并在暂停自动保存时给出明确提示。\n\n## 主要修复\n\n- 外部同步写入设置后，BPM 只合并到内存，不再回声写盘。\n- 外部合并结果作为新基线；关闭管理器时如果没有本机编辑，不再写 `data.json`。\n- 自动 Ribbon 登记、启动迁移、来源检查遇到同步回波时暂停写回。\n- 30 秒内检测到 2 次重载即判定为同步热重载循环，本会话暂停自动保存。\n- 暂停自动保存时弹出提示，并在全局“更多”按钮右上角显示 `cloud-alert`（云同步感叹号）角标。\n- 手动修改仍然正常保存，不受循环保护影响。\n- 设备记录只监听文件变更事件，不再轮询；设备面板的 3 秒刷新定时器已移除。\n- 设备预设按内容版本整份合并；旧快照或默认空预设不能覆盖刚配置好的本机预设。\n\n## 验证\n\n- 桌面端连续观察 15 秒：BPM `data.json` 写入 0 次，BPM 实例保持同一个\n- 桌面与平板的 `data.json`、FNS `configHashMap.json` 修改时间保持稳定\n- 两端已重载并验证 `main.js` 哈希一致\n- `bun run check` 通过，151 个测试全部通过\n\n## 升级提示\n\n请在两台设备上都更新或重载 Better Manager 1.2.10，旧版本仍可能继续写回旧快照。\n\n## English\n\n### Sync loop protection and feedback\n\n**Better Manager 1.2.10** fixes the write-back loop between configuration sync plugins and BPM, and clearly reports when automatic saving is paused.\n\n### Main fixes\n\n- After external settings arrive, BPM merges them in memory without writing them back.\n- The externally merged result becomes the new baseline; closing the manager without local edits no longer rewrites `data.json`.\n- Automatic Ribbon registration, startup migrations and source checks pause writes while sync echoes are active.\n- Two reloads within 30 seconds are treated as a sync reload loop, and automatic saves are paused for the session.\n- A notice appears when auto-save is paused, and the global More button shows a `cloud-alert` badge.\n- Manual changes still save normally.\n- Device records use file-change events instead of polling; the device panel's 3-second refresh timer is removed.\n- Device presets merge as a whole by revision; stale or default snapshots cannot replace a freshly configured local preset.\n\n### Verification\n\n- A 15-second desktop observation showed zero BPM `data.json` writes and the same BPM instance.\n- `data.json` and FNS `configHashMap.json` modification times stayed stable on desktop and tablet.\n- Both ends were reloaded and their `main.js` hashes match.\n- `bun run check` passes with 151 tests.\n\n### Upgrade note\n\nUpdate or reload Better Manager 1.2.10 on both devices; older versions may keep writing old snapshots back."
+  },
+  {
+   "tag": "1.2.8",
+   "name": "1.2.8",
+   "publishedAt": "2026-11-02T12:09:56Z",
+   "prerelease": false,
+   "notes": "# 设备预设同步修复\n\n**Better Manager 1.2.8** 修复了一个会直接影响使用体验的问题：另一台设备只是打开 BPM，就可能刷新共享文件时间，导致刚配置好的设备预设被旧快照覆盖。\n\n## 主要修复\n\n- 设备记录不再轮询；改为监听 Obsidian 适配器的文件变更事件。\n- 移动端没有文件变更事件时，改用应用重新获得焦点时合并，不再使用定时扫描。\n- 打开 BPM 和启动任务不再回写设备预设，也不再刷新 `data.json` 或设备记录文件的修改时间。\n- 设备预设新增内容版本号；同步合并时整份保留更新时间更晚的预设。\n- 只有预设内容真的变化时才更新版本号；未变化的设备记录文件不再重复写入。\n- 本机设备记录会先从自己的文件读回，不再每次启动都当成新设备重建。\n\n## 验证\n\n- 重载插件并等待启动任务完成后，`data.json` 与设备记录文件修改时间保持不变\n- 打开并关闭 BPM 管理器后，两个文件修改时间仍不变\n- 文件变更事件只对设备记录目录触发合并，其他文件不会触发\n- `bun run check` 通过，151 个测试全部通过\n\n## 1.2.7 以来的其他改进\n\n- 插件卡片版本号右侧显示灰色「移动设备 + 斜线」标记，标识 `isDesktopOnly` 插件。\n- 官方插件更新检查优先使用 Obsidian 官方统计；非官方插件优先 Atom / raw manifest。\n- GitHub API 限流时使用直接 release 下载地址兜底。\n- 更新检查弹窗新增「配置数据源」入口，GitHub Token 入口移到更新来源设置旁。\n- 外域「仅保存」预设下打开插件设置不再拦截；隐藏插件和命令面板按钮仍按本机操作拦截。\n- 窄屏 Ribbon 筛选栏支持横向滚动。\n\n## English\n\n### Device preset sync fix\n\n**Better Manager 1.2.8** fixes a severe issue where simply opening BPM on another device could refresh shared file times and let an old snapshot overwrite a freshly configured device preset.\n\n### Main fixes\n\n- Device records are no longer polled; they use Obsidian adapter file-change events.\n- When the mobile adapter has no file-change event, records merge when the app regains focus instead of using a timer.\n- Opening BPM and startup tasks no longer write presets or refresh `data.json` or device record modification times.\n- Device presets now carry a content revision; synchronization keeps the newer preset as a whole.\n- Revisions change only when preset content really changes; unchanged device records are not rewritten.\n- The local device record is loaded from its own file instead of being recreated on every startup.\n\n### Verification\n\n- After reloading and waiting for startup tasks, `data.json` and the device record file keep their previous modification times.\n- Opening and closing the BPM manager leaves both modification times unchanged.\n- File-change events trigger merging only for the device record directory.\n- `bun run check` passes with 151 tests.\n\n### Other improvements since 1.2.7\n\n- A gray mobile-device-with-slash badge marks `isDesktopOnly` plugins next to the version number.\n- Official plugin checks use Obsidian statistics first; other plugins use Atom / raw manifests first.\n- Direct release download URLs act as a fallback when the GitHub API is rate-limited.\n- The update check dialog has a Configure sources entry; the GitHub token field sits next to update source settings.\n- Opening plugin settings is no longer blocked in a save-only foreign preset; hiding plugins and the command palette button remain local-only.\n- Ribbon filter bars scroll horizontally on narrow screens."
+  },
+  {
+   "tag": "1.2.7",
+   "name": "1.2.7",
+   "publishedAt": "2026-11-02T12:04:07Z",
+   "prerelease": false,
+   "notes": "# 设备预设同步保护\n\n**Better Manager 1.2.7** 修复了设备预设被其他设备打开 BPM 后覆盖的问题，并继续保留本页前面的更新源与仅桌面端标记改进。\n\n- 设备预设新增内容版本号；同步合并时整份保留更新时间更晚的预设。\n- 另一台设备仅打开 BPM 不再回写预设、不再刷新 data.json 或设备记录文件的修改时间。\n- 只有预设内容真的变化时才更新版本号；未变化的设备记录文件不再重复写入。\n- 设备记录文件轮询从 10 秒放宽到 30 秒，减少无关文件访问。\n- 同步快照如果较旧或只是默认空预设，不会覆盖刚配置好的本机预设。\n\n## 仅桌面端插件标记\n\n插件卡片版本号右侧增加灰色「移动设备 + 斜线」标识，用来标出 manifest 声明 `isDesktopOnly` 的插件。\n\n## 更新数据源与限流兜底\n\n- 官方插件更新检查优先使用 Obsidian 官方统计，不占用 GitHub API 额度。\n- 非官方插件优先使用 GitHub Atom，失败后回退到 raw manifest。\n- GitHub API 不可用时，安装会回退到直接 release 下载地址和 tag 内的 raw 文件。\n- 更新检查弹窗新增「配置数据源」入口；GitHub Token 入口移到更新来源设置旁。\n\n## 修复\n\n- 外域「仅保存」预设下，打开插件设置不再被错误拦截。\n- 隐藏插件属于本机管理器状态，外域预设下会提示并阻止修改。\n- 命令面板按钮在外域预设下保持拦截，不写入本机设置。\n- 窄屏下 Ribbon 筛选栏支持横向滚动。\n\n## English\n\n### Device preset sync protection\n\n**Better Manager 1.2.7** fixes device presets being overwritten when another device simply opens BPM, while keeping the update-source and desktop-only badge improvements.\n\n- Device presets now carry a content revision; synchronization keeps the newer preset as a whole.\n- Opening BPM on another device no longer rewrites presets, data.json, or device record modification times.\n- Revisions change only when preset content really changes; unchanged device records are not rewritten.\n- Device record polling is relaxed from 10 seconds to 30 seconds to reduce unnecessary file access.\n- A stale or default empty snapshot cannot replace a preset that was just configured locally.\n\n### Desktop-only plugin badge\n\nA gray mobile-device-with-slash badge appears to the right of the version number for plugins whose manifest declares `isDesktopOnly`.\n\n### Update sources and rate-limit fallback\n\n- Official plugin checks prefer Obsidian's official statistics and do not consume the GitHub API quota.\n- Other plugins use GitHub Atom first, then fall back to raw manifests.\n- When the GitHub API is unavailable, installation falls back to direct release assets and raw files at the tag.\n- The update check dialog now has a Configure sources entry; the GitHub token field sits next to update source settings.\n\n### Fixes\n\n- Opening plugin settings is no longer blocked while editing a save-only foreign preset.\n- Hiding a plugin is local manager state, so a foreign preset now explains and blocks the change.\n- The command palette button stays blocked in a foreign preset and never writes local settings.\n- Ribbon filter bars scroll horizontally on narrow screens."
+  },
+  {
+   "tag": "1.2.6",
+   "name": "1.2.6",
+   "publishedAt": "2026-11-02T08:00:30Z",
+   "prerelease": false,
+   "notes": "# 更清晰的界面，更顺畅的操作\n\n**Better Manager 1.2.6** 改进插件卡片、设备预设、Ribbon 和窄屏工具栏，减少重复操作与布局干扰。\n\n## 自适应工具栏\n\n- 插件总览和安装来源根据实际可用宽度调整布局，完整控件放不下一行时自动收起，空间足够后恢复。\n- 总览统计收进带图标的状态下拉菜单；批量编辑、编辑模式和刷新保留在外，其余可用操作进入「更多」。\n- 安装仓库与来源订阅合并为左侧下拉入口，五项来源统计收进右侧菜单。\n- 下拉入口与选项显示 Obsidian 内置图标，当前图标随选择更新。\n\n## Ribbon 与移动端布局\n\n- 修复 Ribbon 搜索输入一个字符就失焦的问题；输入时仅刷新结果，保留输入框、光标与选区。\n- 改善溢出顶栏的横向触摸滚动，区分横向拖动与纵向滚动，并抑制滑动后的误触。\n- Ribbon 分组编辑区随条目列表一起滚动，不再停留在顶部。\n- 修复插件卡片底部、安装来源的统计、说明和输入控件在窄屏下的布局。\n- 切换页面时同步移动端标题、图标、搜索和筛选控件；返回插件总览时保留搜索内容。\n- 隐藏插件窗口统一标题与内容边距，筛选项等宽排列、背景透明，并移除重复分隔线。\n\n## 插件卡片与设备预设\n\n- 插件卡片支持切换描述与笔记，并记住每个插件的默认展示内容。\n- 可单独把插件启用／禁用操作加入命令面板，无需为所有插件注册命令。\n- 卡片常用操作集中在「更多」菜单，减少按钮占用；新配置默认使用双列总览。\n- 快速应用设备预设时，可选择插件、筛选、Ribbon 或外观部分；未选择的部分保持目标预设原样。\n\n## English\n\n### Adaptive toolbars\n\n- Plugin overview and installation toolbars collapse when the full controls no longer fit on one row, and expand again when space is available.\n- Overview statistics become an icon-enabled status dropdown. Bulk edit, layout editing and reload remain directly accessible; other available actions move into More.\n- Installation navigation uses a left-aligned dropdown, with five source statistics in a right-aligned menu.\n- Dropdown entries use built-in Obsidian icons, and the trigger follows the current selection.\n\n### Ribbon and narrow layouts\n\n- Ribbon search updates results without replacing the input, preserving focus, caret and selection.\n- Overflowing toolbar strips support horizontal touch scrolling while preserving vertical scrolling and suppressing accidental clicks after a swipe.\n- Ribbon groups scroll together with the item list.\n- Plugin card footers, installation statistics, descriptions and input controls fit narrow containers.\n- Mobile page changes update the title, icon, search and filters; returning to the overview retains the search query.\n- The hidden-plugin dialog uses aligned content, equal-width transparent filters and fewer separator lines.\n\n### Plugin cards and device presets\n\n- Switch between a plugin's description and notes, and save a per-plugin default view.\n- Add individual plugin toggles to the command palette without registering commands for every plugin.\n- Card actions are grouped into More; new configurations default to the two-column overview.\n- Quick apply can copy selected plugin, filter, Ribbon or appearance sections while preserving unselected sections in the target preset."
+  },
+  {
+   "tag": "1.2.5",
+   "name": "1.2.5",
+   "publishedAt": "2026-11-02T02:57:23Z",
+   "prerelease": false,
+   "notes": "# 更明确的 Ribbon 状态筛选\n\n**Better Manager 1.2.5** 修复 Ribbon 设置中禁用插件条目混入「显示」或「隐藏」结果的问题。\n\n- 「显示」「隐藏」「插件被禁用」使用互斥分类，按钮数量与筛选结果保持一致。\n- 同时选择「显示」和「隐藏」时，不再包含所属插件已禁用的条目；选中「插件被禁用」后才会纳入这些条目。\n- 保留多选、全部、分组和搜索筛选。三个状态全部选中时自动切换为「全部」。\n- 筛选不会修改 Ribbon 条目原有的显示设置，重新启用插件后仍按原设置分类。\n\n## English\n\n**Better Manager 1.2.5** fixes disabled-plugin Ribbon items appearing in Visible or Hidden results.\n\n- Visible, Hidden and Plugin disabled now use mutually exclusive categories, with matching counts and results.\n- Selecting Visible and Hidden excludes items owned by disabled plugins. Select Plugin disabled to include those items.\n- Multi-select, All, groups and search remain available. Selecting all three states switches to All.\n- Filtering preserves each item's saved visibility, which applies again when its plugin is re-enabled."
+  },
+  {
+   "tag": "1.2.4",
+   "name": "1.2.4",
+   "publishedAt": "2026-11-02T01:10:29Z",
+   "prerelease": false,
+   "notes": "# 更稳定的配置同步与更清晰的界面导航\n\n**Better Manager 1.2.4** 改进外部配置更新的处理方式，新增最近安装筛选，并优化桌面与移动端的顶栏。\n\n## 外部更新保留当前编辑界面\n\n- 首次检测到外部配置变化即提醒暂时关闭外部实时同步，不再等待频繁修改阈值；连续提醒按一分钟合并。内容未变以及 BPM 自身成功保存的回声不会触发提醒。\n- 打开的 BPM 界面保留当前编辑快照，首次外部变化即启用本机恢复缓存。外部更新不会触发页面跳转、关闭弹窗、重建顶栏或重载外观。\n- 关闭最后一个 BPM 界面后，将本机编辑与最新共享配置合并。远端独立改动保留，同一字段冲突时本机编辑优先。\n- 插件、外观和 Ribbon 的运行配置在编辑结束后应用；纯筛选变化不再触发运行配置重载。应用外部预设时不再反向保存一次配置，减少重复写入。\n\n## 总览与导航\n\n- 状态筛选第一项新增「最近安装」，沿用最近安装时间范围，默认 7 天，支持与其他状态组合或排除。\n- 桌面标题区统一显示「Better Manager」，图标和页面名称随当前视图切换。\n- 全局操作保留设置、更多和独立关闭按钮；后台任务移入更多菜单，进行中的任务仍有提示标记。\n- 联系方式使用 Obsidian 原生子菜单，集中提供教程、GitHub 和 QQ 群入口。\n\n## Ribbon 移动端修复\n\n- 为主界面内嵌与独立 Ribbon 筛选栏统一限制宽度，增加「插件被禁用」等项目后仍在栏内横向滚动。\n- 同时选中显示、隐藏和插件被禁用时，自动归并为「全部」，并同步按钮高亮。\n\n## English\n\n### Stable editing during external settings updates\n\n- The first external settings change immediately recommends pausing external real-time sync. Repeated notices are grouped for one minute; unchanged content and echoes of BPM's own successful saves are ignored.\n- Open BPM views retain their editing snapshot and enable a device-specific recovery cache on the first external change. External updates do not navigate away, close dialogs, rebuild the toolbar or reload appearance.\n- After the last BPM view closes, local edits merge with the latest shared settings. Independent remote changes are preserved, and local edits take precedence for conflicting fields.\n- Plugin, appearance and Ribbon runtime changes apply after editing ends. Filter-only changes no longer reapply runtime configuration, and applying a synced preset no longer writes the settings back again.\n\n### Overview, navigation and mobile Ribbon\n\n- Added Recently installed as the first status filter, using the existing installation window (7 days by default), with multi-select and exclusion support.\n- The desktop header displays Better Manager alongside the current view's icon and name.\n- The global toolbar keeps Settings, More and a separate Close button. Background tasks move into More while retaining an active-task indicator; contact links use an Obsidian native submenu.\n- Embedded and standalone Ribbon filter bars respect narrow widths and scroll horizontally. Selecting Visible, Hidden and Plugin disabled together returns to All with matching button highlights."
+  },
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2026-11-01T14:14:28Z",
+   "prerelease": false,
+   "notes": "# 后台任务、设备同步与 Ribbon 筛选\n\n**Better Manager 1.2.3** 新增后台任务中心，完善多设备配置同步与冲突保护，并重做 Ribbon 设置筛选。\n\n## 后台任务中心\n\n- 管理器右上角新增任务入口，显示在线下载、安装、目录刷新和更新检查的实时进度。\n- 每项左侧为 2 秒一圈的加载图标，右侧两行显示当前动作和进度条。\n- 完成或失败后出现叉号可移除；进行中的任务不能被移除。\n\n## 设备配置与同步\n\n- 每个栏目（插件、主题、Ribbon）独立记住“本机 / 仅保存”作用域，切页不再串用。\n- 关闭再开启设备管理时，会合并关闭期间的本机改动与其他设备对预设的更新，不再回滚。\n- 设备名称和类型双向同步：按版本号保护较新的本地修改，其他设备的修改会直接应用并提示。\n- 其他设备修改的 `data.json` 会与当前本地改动做三方合并后立即应用；本机未保存字段优先，并显示提示。\n- “仅保存”编辑外域预设时，不再把本机新插件状态带入该预设；单次启动、重启、卸载、清空配置等真实本机操作会被拦截并提示。\n- 快速应用覆盖已有预设前增加确认。\n\n## Ribbon 设置\n\n- 插件被禁用时，名称显示删除线、图标叠加斜线，并显示「插件被禁用」标签。\n- 新增「插件被禁用」筛选项；显示 / 隐藏 / 禁用支持多选，全部按钮保持单选并清空其他状态筛选。\n- 分组筛选改为 BPM 同款下拉菜单，搜索框右对齐。\n- 显隐切换的按钮反馈与写盘顺序优化，移动端不再等待磁盘写入。\n\n## 图标与用户数据\n\n- 插件图标优先使用 Obsidian 已注册图标；本地不存在时使用 Lucide 下载兜底，再查询 Obsidian 社区目录分配的图标名，最后保留默认插头图标。\n- 生成的 SVG 与颜色规则保存在 `data/icons.css`，仓库和目录缓存保存在 `cache/`；设备记录位于 `data/devices/`。\n- 启动时自动创建 `data/` 与 `cache/`；旧设备与缓存文件会自动迁移。\n- 移除运行期 `<style>` 注入，图标颜色改为逐元素写入 CSS 变量。\n\n## 界面修复\n\n- 修复桌面端概览行统计按钮与工具按钮的垂直错位。\n- 设置搜索按钮改为透明底描边；点击后顶栏控件淡出、搜索框宽度动画展开，下方内容保持可见，结果改为浮动面板。\n- 设置任务入口移至管理器顶栏全局工具组。\n\n## English\n\n### Background tasks, device sync and Ribbon filters\n\n- Added a manager toolbar task center for online downloads, installs, catalog refreshes and update checks, with a 2-second spinner, two-line progress display, and dismiss buttons only after tasks settle.\n- Device scopes are now remembered independently for Plugins, Themes and Ribbon. Re-enabling device management merges changes made while it was off instead of rolling them back.\n- Device names and types sync both ways with revision protection; remote settings are merged into the current configuration immediately, local unsaved fields win conflicts, and notices explain what changed.\n- Save-only editing no longer captures local state for plugins missing from another preset. Real local actions such as single-start, restart, uninstall, clearing plugin data and opening plugin settings are blocked with a notice while a foreign preset is active.\n- Quick apply now asks for confirmation before overwriting a configured preset.\n- Ribbon settings mark disabled plugins with strikethrough text, a slashed icon and a “Plugin disabled” chip. Visibility filters support multi-select, All acts as a single-select reset, groups use the BPM dropdown, and search is right-aligned.\n- Plugin icons fall back from registered Obsidian icons to downloaded Lucide SVGs, then the Obsidian community directory assignment, then the default plug icon. Generated icons live in `data/icons.css`; caches live in `cache/`; device records live in `data/devices/`.\n- Fixed desktop overview alignment and redesigned the settings search interaction.\n\nUpgrade note: existing device records and caches are migrated automatically; no manual action is required."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-11-01T10:58:02Z",
+   "prerelease": false,
+   "notes": "# 稳定多端配置编辑\n\n**Better Manager 1.2.1** 改进多端同步下的编辑体验，并新增设置搜索。\n\n## 配置更新不打断编辑\n\n- 打开 BPM 时，外部 `data.json` 更新先暂存，保留当前界面、筛选、滚动位置与正在编辑的设置，不主动重绘页面或重新应用外观。\n- 短时间内频繁收到外部更新时，显示提醒并暂用本机缓存。本机改动先保存在 `data.json` 同级的独立缓存中，最后一个 BPM 窗口关闭后自动合并回共享配置。\n- 合并时保留另一端的独立改动；同一字段存在冲突时，本次编辑的改动优先。写回失败会保留恢复缓存，下次启动继续恢复。\n- 外观配置未变化时，跳过重复的主题与 CSS 重载，减少无意义的界面闪动。\n\n缓存按本机标识区分，不采用其他设备的缓存。BPM 不会自动关闭同步工具；如更新仍过于频繁，可按提醒暂时关闭实时同步。\n\n## 设置搜索\n\n- 设置顶栏新增搜索按钮，点击后顶栏切换为输入框。\n- 搜索同时覆盖设置项名称和描述，按相关性排序，优先显示名称匹配。\n- 支持中文片段、多关键词和常见拼写错误；选择结果后直接定位到原设置项。\n\n## 移动端与界面修复\n\n- 修复 Ribbon 页面设备选择组件重复显示的问题。\n- 修复“全部 / 显示 / 隐藏”切换后筛选高亮未同步的问题。\n- 手机总览的统计与操作按钮共用一行布局，左对齐并按可用宽度换行。\n- 修复窄屏“个性化 BPM”的固定高度、溢出和换行问题。\n- 缩小激活筛选标签中的叉号并修正垂直对齐；筛选数量气泡背景改为透明。\n\n## English\n\n### Stable configuration editing across devices\n\n- External `data.json` updates are buffered while BPM is open. The current interface, filters, scroll position and edits remain in place without automatically redrawing pages or reapplying appearance.\n- Frequent external updates trigger a notice and a device-specific cache beside `data.json`. Local edits merge back into shared settings when the last BPM window closes.\n- Independent remote changes are retained; local edits take precedence for conflicting fields. Failed writes keep the recovery cache for the next startup.\n- Unchanged appearance settings skip redundant theme and CSS reloads.\n\nCaches are device-specific. BPM does not disable your sync tool automatically; consider pausing real-time sync if updates remain frequent.\n\n### Settings search and interface fixes\n\n- Search setting names and descriptions from the settings toolbar, with relevance ordering, title priority, CJK fragments, multiple keywords and bounded typo tolerance. Results navigate to the original controls.\n- Removed duplicate device selectors in the mobile Ribbon page and synchronized active visibility-filter states.\n- Phone overview buttons now share a left-aligned wrapping flow. Personalization controls adapt to narrow settings panels.\n- Refined filter-chip close icons and made filter-count badge backgrounds transparent."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-11-01T09:24:38Z",
+   "prerelease": false,
+   "notes": "# 大幅度改进界面\n\n**Better Manager 1.2.0**\n\n插件管理、外观、设备与边栏编排采用更清晰的界面，常用操作更集中，小屏幕浏览也更轻松。\n\n## 界面焕新\n\n- 改进插件卡片、底部操作区、筛选控件与页面布局，可按需要显示或隐藏功能入口。\n- 顶栏默认仅当前页面显示标签，并开启悬停显示；旧版本升级时会应用这组默认值，之后仍可自行调整。\n- 各类横向顶栏统一使用浮动滚动条，不再挤占按钮高度；滑块支持拖动，触屏保留横向滑动。\n- 升级后提供一次性的截图介绍，可逐页浏览新版界面；截图随插件离线提供，关闭后不再显示。\n\n![新版插件总览](https://raw.githubusercontent.com/obsidian-forged/better-manager/1.2.0/docs/img/index.png)\n\n## 更多改进\n\n- **设备预设：** 为每种设备类型设置默认预设，在插件、外观与 Ribbon 页面使用统一的设备选择器；删除所选预设后按默认预设回退。\n- **会话生效：** 插件与外观总览支持仅本次会话或永久生效，临时改动不写入持久化预设。\n- **Ribbon：** 迁移旧格式条目并保留顺序和显隐，改进分组选择、序号控制与手机端布局。\n- **最近安装：** 版本号旁新增时钟标签，默认显示 7 天内安装的插件；时间范围设为 **0** 可关闭。\n\n![边栏编排](https://raw.githubusercontent.com/obsidian-forged/better-manager/1.2.0/docs/img/ribbonOrder.png)\n\n## 使用说明\n\n继续沿用发布日期策略：设置最小发布天数后，日期缺失或无效的版本会暂缓更新；SemVer 预发布版本仍按预发布处理。\n\n## English\n\n### Major interface improvements\n\nBetter Manager 1.2.0 brings a clearer interface to plugins, appearance, devices and Ribbon arrangement.\n\n- Refined plugin cards, bottom action rows, filters and small-screen layouts, with configurable feature visibility.\n- Toolbar labels default to the current page only, with hover labels enabled. Earlier versions adopt these defaults once on upgrade; later choices remain customizable.\n- Shared floating scrollbars preserve toolbar height and support thumb dragging and native touch scrolling.\n- A one-time screenshot tour introduces the interface after upgrading. Images are bundled offline; dismissing the tour prevents it from appearing again.\n\n### More improvements\n\n- **Device presets:** Per-type defaults and shared selectors across Plugins, Appearance and Ribbon; default-preset fallback when a selected preset is deleted.\n- **Session changes:** Choose session-only or permanent changes without saving temporary overrides into preset baselines.\n- **Ribbon:** Legacy-entry migration that preserves order and visibility, improved group selection, order-number controls and phone layouts.\n- **Recently installed:** A clock badge beside the version marks plugins installed within the last 7 days. Set the window to **0** to disable it.\n\nExisting publication-date and prerelease policies remain in effect."
+  },
+  {
+   "tag": "1.1.11",
+   "name": "1.1.11",
+   "publishedAt": "2026-10-29T14:58:47Z",
+   "prerelease": false,
+   "notes": "## 移动端 Ribbon 设置\n\n- **窗口化**：手机端把「边栏编排」「Ribbon 分组」改成两个入口按钮，点击后在独立窗口里操作；主面板高度全部留给 Ribbon 列表（实测列表可视高度 319px → 503px）。\n- **紧凑布局**：移动端工具栏说明文字收起、分组编辑区留白压缩、列表行内边距缩小。\n- **搜索框**：放大镜与清除按钮按输入框高度垂直居中。\n\n## 修复\n\n- 切换设备预设后，搜索框输入值会同步为目标预设的状态，不再出现「框里还是旧词、列表已按新预设过滤」。\n\n## 验证\n\n- `bun run check`：44 个测试通过\n- 手机（360×792）实测：窗口按钮、分组窗口、列表高度、搜索图标居中"
+  },
+  {
+   "tag": "1.1.10",
+   "name": "1.1.10",
+   "publishedAt": "2026-10-29T11:12:52Z",
+   "prerelease": false,
+   "notes": "## 界面\n\n- **移动端过滤器统一桌面端**：过滤面板改用桌面同款字段（排序、状态、分组、标签、延迟）；平板上一行排布五个字段，并默认展开。\n- **过滤开关**：改为「正方形包裹的过滤图标 + chevron」样式，展开/收起状态使用强调色。\n- **搜索框**：为 Obsidian 的放大镜与清除按钮留出内边距，提示词不再与图标重叠。\n- **Ribbon（手机）**：列表标题行与控件行统一左对齐；分组标题行的加号/折叠按钮固定 44px 触控区，不再被拉满整行。\n- **外观总览**：标签栏改为左起始排列，并显示细滚动条。\n\n## 设备\n\n- 切换设备预设时不再沿用上一个预设的搜索词（空搜索也是有效状态）。\n- 设备记录不再写入 `data.json`，只保留每设备一个记录文件；`lastSeen` 最多每 30 分钟刷新一次；旧版记录会在启动时补写成文件。\n- 设置保存增加串行队列与内容比对，内容未变化时不写盘，降低三端同步抖动。\n- 重复执行「打开管理器」会复用同一个弹窗，不再叠加多个实例。\n\n## 验证\n\n- `bun run check`：44 个测试通过\n- 手机（Android，360×792）与平板（Android，1365×853）实测：过滤器布局、Ribbon 列表对齐、外观标签、设备平台显示、快速应用菜单"
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2026-10-28T08:34:49Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- **设备清单跨设备可见**：设备记录改为每台设备一个独立文件 `.obsidian/better-plugins-manager-device-<id>.json`。此前记录只存在 `data.json` 里，一旦同步规则排除该文件（或整份写回互相覆盖），其他设备就永远看不到。\n- **合并时机**：保存设置与打开设备页时都会读回这些记录文件，同步到位后无需重载插件即可显示；本机名称/类型优先，只更新时间戳。\n- **删除不复活**：从清单移除设备会删除对应文件，并在本次会话内阻止合并把它加回来。\n\n## 文档\n\n- 安全披露新增「设备记录」条目：文件内容、存放位置、写入方式（vault adapter，不访问 vault 外部）与删除行为。\n- 设备管理章节改为说明「每设备一个记录文件，本机预设仍只存在本地」。\n\n## 验证\n\n- `bun run check`：41 个测试通过\n- 桌面 + 平板真实库：双向同步后，桌面「平板」页签显示 SM-X710，平板「电脑」页签显示桌面设备"
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2026-10-28T06:30:00Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- **平板双列布局**：双列总览在平板上不再把卡片压成内容宽度（宽窄不一、右侧大片留白），改为保留两列网格；手机仍退化为单列并铺满宽度。\n- **设备选择条**：双列网格下设备下拉条横跨整行，不再与卡片错位。\n- **卡片标题行**：平板上面板宽度足够，图标、名称与徽标改为靠左排布，与桌面一致。\n- **设置行**：平板上的普通设置行恢复左右排布，筛选面板从每行 107px 收紧到 60px。\n- **Ribbon 显隐按钮**：修复平板上图标消失只剩空方块（Obsidian 平板 app.css 的按钮内边距把图标挤成 0 宽）。\n- **Ribbon 筛选栏**：全部/显示/隐藏及分组按钮超宽时横向滚动，不再溢出或把右侧搜索框挤走。\n- **移动端软键盘**：打开管理器不再自动聚焦搜索框，避免软键盘遮挡。\n- **统计筛选**：从设备页等非插件页点击顶部统计后，插件页的搜索与过滤区会正确重建。\n\n## 调整\n\n- 标签栏顺序：外观总览移到设备管理之前。\n\n## 文档\n\n- 补充说明移动端设备记录为什么可能重复（设备唯一性的局限）。\n\n## 验证\n\n- `bun run check`：37 个测试通过\n- 生产构建通过\n- 平板实机横屏（1365×853）与竖屏（853×1365）截图复核"
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-10-28T06:03:50Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- **分组入口排序与持久化**：分组名称/图标/成员变化时先同步排序入口再保存，避免入口项或顺序丢失。\n- **新分组位置**：首次加入成员时，分组入口自动落在成员最靠前的位置，而不是固定追加到末尾。\n- **删除分组后的筛选状态**：删除当前正在筛选的分组时自动回到「全部」；删除最后一个分组时关闭并隐藏「显示已分组」开关。\n- **分组改名刷新**：名称输入框失焦后刷新列表与筛选按钮名称，输入过程中不再因重绘丢失焦点。\n- **分组项样式**：修复「显示已分组」时虚线边框被既有规则覆盖的问题，恢复强调色虚线边框。\n- **窄宽度筛选栏**：「显示已分组」开关与搜索框在窄宽度下自动换行，不再互相挤压。\n\n## 验证\n\n- `npm run check`：37 个测试通过\n- 生产构建通过"
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-10-28T05:50:12Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- **灰色禁用插件无法点击**（[#83](https://github.com/eondrcode/obsidian-manager/issues/83)）：移除插件卡片上的 `content-visibility: auto` / `contain-intrinsic-size`。该优化会让卡片内容仍被绘制但不参与命中测试，导致开关、按钮全部失效。\n- **最小发布天数**（[#87](https://github.com/eondrcode/obsidian-manager/issues/87)）：Release 列表为空但存在远端版本记录时，也会标记「暂缓：发布日期不可用」，不再绕过延迟策略。\n\n## Ribbon 分组\n\n- 分组设置现在在管理器内嵌的 Ribbon 页也可见，不再只在独立工具栏中显示。\n- 分组图标使用用户设定的图标（修复 Lucide 内置图标被误判为不可用而退回 folder 的问题）。\n- 分组本身作为 `RIBBON_SETTINGS` 中的可排序入口项参与拖拽排序，首次加入成员时落在成员最靠前的位置。\n- 分组成员拥有独立的组内排序号，不修改原项目的 `RibbonItem.order`；移出分组后按原顺序恢复。\n- 分组内的项目默认不再出现在「全部 / 显示 / 隐藏」列表，只在对应分组筛选中显示。\n- 新增「显示已分组」开关（搜索框左侧）：\n  - 打开后分组成员重新出现在全局列表，使用虚线边框、浅强调底色与分组胶囊标签区分。\n  - 列表上方提示：拖拽调整的是原项目在全部 Ribbon 中的排序，不会改变组内顺序。\n- 分组筛选按钮加入筛选栏，与「全部 / 显示 / 隐藏」之间使用原生分隔线。\n- 分组编辑区改为紧凑四列网格（图标 + 名称输入 + 删除），支持整体收起；无分组时显示「暂无分组」。\n- 分组菜单头部显示「设定图标 + 分组名」，使用 Obsidian 原生 label 样式与分隔线，图标和文字为强调色且垂直居中。\n- 成员变更后列表与计数立即刷新。\n\n## 验证\n\n- `npm run check`：37 个测试通过\n- 生产构建通过"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-10-28T05:03:09Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- **预发布识别**（[#80](https://github.com/eondrcode/obsidian-manager/issues/80)）：当 GitHub 把带 SemVer 预发布后缀的 Release 误标为 stable 时，BPM 仍会按预发布处理，避免把 `rc` / `beta` 当成正式更新推荐。\n- **最小发布天数**（[#87](https://github.com/eondrcode/obsidian-manager/issues/87)）：发布日期缺失或无法解析时，不再绕过「延迟 N 天」策略；相关来源会显示「暂缓：发布日期不可用」，不会提前提示更新。\n- **设备管理界面**：卡片标题改为「图标 + 标题 + 描述」，「新建预设」并入卡头；确认弹窗去掉标题与多余分隔线，左侧增加问号图标，确认按钮改为警示色。\n- **确认弹窗统一**：所有使用统一确认弹窗的操作都采用同一视觉结构。\n\n## 新增\n\n- **Ribbon 分组**（[#86](https://github.com/eondrcode/obsidian-manager/issues/86)）：可把多个 Ribbon 动作归入一个分组图标，点击弹出可见动作菜单；支持分组名称、图标、成员管理与列表内的分组选择。\n  - 分组随设备预设保存，并纳入导入/导出。\n  - 分组成员会在原生 Ribbon 中隐藏，只保留分组入口图标。\n\n## 验证\n\n- `npm run check`：36 个测试通过\n- 生产构建通过"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-10-28T02:41:49Z",
+   "prerelease": false,
+   "notes": "## 设备管理\n\n- 固定「电脑 / 平板 / 手机」三类设备，每类可保存多份命名预设；本机在本地绑定其中一份。\n- 每份预设独立保存插件开关与延迟、外观（主题与 CSS 片段）、Ribbon 显隐与顺序。\n- 设备管理页支持预设的新建、复制、改名、删除，以及「本机使用」绑定。\n- 每份预设可从其他预设复用配置；某类型尚未配置时，若其他类型只有一份已配置预设会自动套用，多份时在设备页手动选择。\n- 插件总览 / 外观总览 / 边栏编排提供统一的预设选择器；编辑本机预设立即生效，编辑其他预设只保存，待对应设备下次启动或重载后应用。\n- 桌面端显示名默认取主机名，移动端取型号；平台标识刷新时自动迁移设备记录。\n\n## 其他\n\n- 新增可选的延迟启动倒计时提示（默认关闭），支持自定义文案与额外等待秒数。\n- 桌面端插件总览的预设选择器并入搜索行，窄宽度下工具栏改为横向滚动。\n- 完成确认弹窗、Ribbon 筛选与搜索等中英文本地化。\n- 兼容旧数据：每类型单预设自动升级为数组，旧的单设备覆盖会并入对应类型的第一份预设。\n\n## 说明\n\n- 单设备配置已取消：移动端没有可靠的长期设备标识，命名预设已覆盖同类需求。\n- 安装来源、导入导出、冲突诊断、分组、标签和延迟档位定义保持全局。"
+  },
+  {
+   "tag": "1.0.14",
+   "name": "1.0.14",
+   "publishedAt": "2026-07-13T07:51:18Z",
+   "prerelease": false,
+   "notes": "新增\n新增「外观总览」页面：支持查看已安装主题、CSS 片段和当前外观状态。\n支持切换主题、启用/禁用 CSS 片段、打开主题/片段目录、打开主题 GitHub。\n新增外观统计信息：主题数量、启用片段数量、已追踪主题数量、当前主题。\n\n新增「外观方案」功能：可保存当前主题和 CSS 片段启用状态为方案。\n支持合并模式和精确模式。\n支持绑定主题，并在切换到绑定主题时自动应用方案。\n\n新增插件总览排序：自定义布局\n名称 A-Z / Z-A\n安装日期新到旧 / 旧到新\n更新日期新到旧 / 旧到新\n插件卡片中新增安装/更新日期元信息。\n\n命令系统增强：新增「控制插件」命令，可在命令面板中搜索插件并执行启用、禁用、单次启动、重启、打开设置、打开目录、打开仓库、复制 ID。\n新增保存当前插件状态为 Profile。\n新增恢复上一次命令操作前插件状态。\n支持为标签注册批量启用/禁用命令。\n支持为已保存的插件 Profile 注册一键应用命令。\n\n改进\n插件设置页新增/完善命令注册开关。\n插件总览的排序控件与搜索框放在同一行，筛选控件保持在下一行。\n优化插件总览 list 模式布局，移除列表容器内边距。\n优化主界面、命令面板、标签/分组相关 UI 细节。\n文档更新：补充新命令能力和命令注册说明。\n修复\n修复样式设置页中「插件总览显示模式」「目录样式」「分组样式」「标签样式」「淡化禁用插件」修改后已打开的管理器界面不实时刷新的问题。\n修复插件总览「双列」模式无实际效果的问题。\n修复「目录样式」中的永不展开、悬停展开、点击展开被 CSS 覆盖导致不生效的问题。\n修复部分弹窗和列表 UI 样式细节问题。"
+  },
+  {
+   "tag": "1.0.13",
+   "name": "1.0.13",
+   "publishedAt": "2026-07-10T03:48:17Z",
+   "prerelease": false,
+   "notes": "- 修复首次启动过慢的问题\n- 新增兼容性策略\n- 优化部分UI"
+  },
+  {
+   "tag": "1.0.12",
+   "name": "1.0.12",
+   "publishedAt": "2026-07-01T15:53:01Z",
+   "prerelease": false,
+   "notes": "- 增加插件总览更新检测配置弹窗\n- 支持按发布顺序或版本号判断更新\n- 支持全局和来源订阅设置更新延迟天数\n- 优化检测失败、无法检测状态和更新按钮逻辑\n- 增加 GitHub URL 代理重写工具\n- 在社区列表、release、raw 和安装请求中接入代理\n- 启用代理时跳过 GitHub token 输入和使用"
+  },
+  {
+   "tag": "1.0.11",
+   "name": "1.0.11",
+   "publishedAt": "2026-06-17T01:53:10Z",
+   "prerelease": false,
+   "notes": "- 修复社区风险项"
+  },
+  {
+   "tag": "1.0.10",
+   "name": "1.0.10",
+   "publishedAt": "2026-06-16T04:04:25Z",
+   "prerelease": false,
+   "notes": "- 修复社区风险项"
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2026-06-13T12:13:14Z",
+   "prerelease": false,
+   "notes": "- 修复部分错误"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-06-12T04:51:41Z",
+   "prerelease": false,
+   "notes": "- 新增“启用 BPM 管理”动作，移除 bpm-ignore 后重新纳入 BPM 管理\n- GitHub Token 改为 Obsidian Secret Storage，并补充保存/清除状态 UI\n- 优化插件总览局部刷新、批量选择和卡片状态同步"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-06-12T02:22:57Z",
+   "prerelease": false,
+   "notes": "- 优化插件来源更新检测与管理页体验"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-06-08T15:50:35Z",
+   "prerelease": false,
+   "notes": "- 修复 部分已知问题\n- 边栏编排 已作为一个可选功能\n- 新增 筛选下的多选功能"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-06-01T15:06:00Z",
+   "prerelease": false,
+   "notes": "- 修复部分已知问题"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-05-28T16:08:15Z",
+   "prerelease": false,
+   "notes": "## Better Plugins Manager 1.0.4\n\n### 新增\n- 新增插件列表批量编辑模式。\n  - 支持选择当前筛选列表中的插件。\n  - 支持批量设置/清除分组。\n  - 支持批量添加、移除、清空标签。\n  - 支持批量设置延迟启动。\n  - 支持批量启用/禁用插件，并在危险操作前确认。\n- 新增更完整的版本选择弹窗。\n  - 可查看 GitHub Release 版本列表。\n  - 显示当前安装版本、版本数量、正式版/预发布标记。\n  - 支持切换到指定 Release 版本。\n\n### 优化\n- 优化 GitHub Release 版本获取逻辑。\n  - 每页请求数量从 50 提升到 100。\n  - 支持分页获取，避免仓库 Release 较多时只能看到前一部分版本。\n- 优化插件版本点击行为，现在会解析仓库来源并拉取完整版本列表后再打开版本选择弹窗。\n- 优化分组/标签编辑弹窗。\n  - 增加统计信息、使用数量、已选择/已分配/系统标签状态。\n  - 新建分组/标签时提供颜色、ID、名称输入和实时预览。\n- 优化插件列表空状态，筛选无结果时显示明确提示。\n- 优化分组标签在插件卡片中的交互，可直接点击已有分组标签切换分组。\n- 更新中英文文案，补充批量编辑、版本选择、分组/标签编辑相关翻译。\n- 大幅调整相关界面样式，改善桌面端和移动端的布局、按钮、弹窗和列表可读性。"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-05-27T06:02:37Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-05-27T05:42:38Z",
+   "prerelease": false,
+   "notes": "## v1.0.2\n\n### 新增\n- 新增插件总览双列显示模式，可在样式设置中选择列表或双列布局。\n- 优化插件管理页布局编辑体验，将列表布局相关能力整合进编辑模式。\n- 筛选器新增“包含 / 排除”逻辑，支持更灵活地按状态、分组、标签和延迟配置筛选插件。\n\n### 优化\n- 调整插件管理页布局工具的展示逻辑，使排序、分割线和隐藏管理操作更集中。\n- 增加赞助入口，支持在插件市场信息和 README 中展示作者支持链接。\n\n### 修复\n- 修复插件重载相关问题。\n- 修复下拉列表排序异常。\n- 修复下拉列表样式叠加问题。\n- 修复版本号与发布元数据不一致的问题。\n\n### 说明\n- 本版本包含多库共享相关的内部代码准备，但当前尚未作为正式入口开放。"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-05-24T08:27:34Z",
+   "prerelease": false,
+   "notes": "## 1.0.1\n\n### 新增\n\n- 新增“打开插件市场”通用工具，可从插件管理器工具栏快速打开 Obsidian 官方插件市场。\n- 设置页新增“主页面”配置项，可自定义插件卡片功能显示位置：\n  - 展示在插件卡片上\n  - 收纳到右键菜单 / 更多菜单\n- 支持配置的主页面功能包括：检查更新、下载更新、单次启动、重启插件、隐藏插件、笔记、快捷键、复制 ID、打开仓库、打开设置、打开目录、删除插件。\n\n### 改进\n\n- 优化插件卡片显示，新增启用 / 禁用 / 管理器状态标签。\n- 插件版本信息支持点击获取远程版本并打开更新下载窗口。\n- 有笔记的插件会显示笔记图标，点击可直接打开笔记编辑器。\n- 优化桌面端右键菜单和移动端更多菜单，菜单项会根据主页面配置动态显示。\n- 重做插件笔记编辑窗口：\n  - 显示插件信息、分组、标签数和字符数\n  - 支持自动保存\n  - 显示保存状态：待保存、保存中、已保存、保存失败\n- 重做卸载插件确认窗口：\n  - 显示目标插件信息\n  - 明确卸载影响\n  - 增加卸载中的忙碌状态，避免重复操作\n- 补充中文、英文及其他语言的相关文案。\n- 优化插件卡片、笔记弹窗、卸载弹窗、主页面设置项等界面样式。\n\n### 修复\n\n- 修复 `1.0.1` 标签构建时 `querySelector<HTMLButtonElement>` 引发的 TypeScript 错误。\n- 修正 `manifest.json`、`package.json`、`versions.json` 版本号为 `1.0.1`。\n\n### 维护\n\n- `1.0.1` 标签已重新指向修复后的提交，确保标签构建使用通过验证的代码。"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-05-24T05:29:47Z",
+   "prerelease": false,
+   "notes": "## Better Plugins Manager 1.0.0\n\n### 中文更新日志\n\n相比 `0.4.3`，`1.0.0` 是一次主要功能更新，重点增强了 GitHub 安装来源、配置迁移、插件管理布局、Ribbon 管理和整体界面体验。\n\n#### 主要更新\n\n- 新增“导入 / 导出”功能，可在不同库之间迁移 BPM 配置。\n- 新增 GitHub 插件 / 主题安装来源管理。\n- 安装 GitHub 插件 / 主题时支持选择 Release 版本。\n- 新增来源订阅，可检查更新、重装、固定版本、跟随最新版和自动更新。\n- 新增插件列表自定义排序和分割线布局。\n- 将 Ribbon 功能编排整合到插件管理器页面中。\n- 新增内嵌式插件冲突排查面板。\n- 新增加入 QQ 群入口，方便用户咨询问题。\n- 重构插件管理器顶部工具栏，GitHub、教程、QQ 群、设置入口现在会在所有 Tab 中显示。\n\n#### 功能增强\n\n- 导入 / 导出：\n  - 支持导出插件、主题、插件配置、分组、标签、延迟、布局、来源和工作区设置。\n  - 支持导入配置包，并可按需应用配置。\n  - 支持从导入包下载缺失插件 / 主题。\n  - 支持单独导入插件 `data.json` 配置。\n\n- GitHub 安装与来源：\n  - 支持从 GitHub 仓库安装插件或主题。\n  - 支持读取 Release 列表并选择版本。\n  - 支持把安装仓库记录为来源订阅。\n  - 支持来源页统一管理、检查更新、更新全部可更新项。\n  - 支持固定 tag 或跟随最新版本。\n  - 新增安装历史记录。\n\n- 插件管理：\n  - 支持插件列表自定义排序。\n  - 支持添加分割线。\n  - 改进隐藏插件管理。\n  - 改进插件更新状态展示和单插件更新操作。\n  - 改进批量启用 / 禁用逻辑。\n\n- Ribbon 管理：\n  - Ribbon 编排改为由 BPM 运行时数据驱动，不再写入 Obsidian 原生 workspace 配置。\n  - 改进 Ribbon 同步、隐藏和重置行为。\n  - 改进 Ribbon 拖拽隐藏和运行时样式应用。\n\n- 冲突排查：\n  - 新增插件冲突排查页面。\n  - 支持保存排查状态，关闭窗口或重启后可恢复进度。\n  - 优化排查过程和结果展示。\n\n#### 体验优化\n\n- 优化 GitHub Release 获取逻辑：\n  - 支持预发布版本识别。\n  - 支持 Release 更新说明展示。\n  - 增加短时间缓存，减少 API 请求。\n  - 改进仓库地址解析。\n  - 改进 GitHub 限流和错误提示。\n  - 支持 GitHub API Token。\n\n- 优化设置页：\n  - 基础设置按功能分组。\n  - 新增来源启动检查更新。\n  - 新增来源自动更新开关。\n  - 多语言补充 GitHub Token 相关文案。\n\n- 优化界面：\n  - 大幅刷新桌面端和移动端界面样式。\n  - 优化插件卡片、来源卡片、导入导出卡片、标签 / 分组编辑器和排查页面。\n  - 优化移动端顶部和底部操作区。\n  - 统一所有 Tab 下的工具栏入口和排序。\n\n#### 修复与调整\n\n- 修复 `1.0.0` 版本信息问题。\n- 修复 `versions.json` 中最低 Obsidian 版本记录。\n- 修复多个 Ribbon 同步和隐藏状态边界问题。\n- 改进迁移逻辑，迁移任务现在按版本执行并支持重复运行保护。\n- 移除旧的 Markdown 导出监听逻辑，改由新的配置包导入 / 导出功能替代。\n- 移除旧分享弹窗相关文件。\n- 旧版 `EXPORT_DIR` 字段仅保留用于兼容和迁移。\n\n---\n\n### English Changelog\n\nCompared with `0.4.3`, `1.0.0` is a major feature update focused on GitHub installation sources, transfer workflows, plugin layout management, Ribbon management, and overall UI polish.\n\n#### Highlights\n\n- Added a new Import / Export workflow for transferring BPM setup between vaults.\n- Added GitHub plugin/theme source management.\n- Added GitHub Release version selection during installation.\n- Added tracked sources with update checks, reinstall, fixed-version mode, latest mode, and optional auto-update.\n- Added custom plugin list ordering and separators.\n- Integrated Ribbon management into the manager page.\n- Added an embedded plugin conflict troubleshooting panel.\n- Added a QQ group support entry.\n- Reworked the toolbar so GitHub, tutorial, QQ group, and settings are visible across all tabs.\n\n#### New Features\n\n- Import / Export:\n  - Export plugins, themes, plugin configs, groups, tags, delays, layouts, sources, and workspace settings.\n  - Import transfer packages with configurable options.\n  - Download missing plugins/themes from imported packages.\n  - Selectively import plugin `data.json` configs.\n\n- GitHub installation and sources:\n  - Install plugins or themes from GitHub repositories.\n  - Fetch and select Release versions before installation.\n  - Track installed repositories as source subscriptions.\n  - Manage sources from a dedicated source page.\n  - Check all sources for updates and update all available targets.\n  - Support fixed tag mode and latest-release mode.\n  - Added install history.\n\n- Plugin management:\n  - Added custom plugin ordering.\n  - Added layout separators.\n  - Improved hidden plugin management.\n  - Improved plugin update status display and per-plugin update actions.\n  - Improved bulk enable/disable behavior.\n\n- Ribbon management:\n  - Ribbon layout is now driven by BPM runtime data instead of writing Obsidian workspace config.\n  - Improved Ribbon sync, hide, and reset behavior.\n  - Improved drag-to-hide behavior and runtime style application.\n\n- Troubleshooting:\n  - Added an embedded troubleshooting page.\n  - Troubleshooting state can be restored after closing or restarting.\n  - Improved troubleshooting flow and result display.\n\n#### Improvements\n\n- Improved GitHub Release fetching:\n  - Prerelease awareness.\n  - Release note display.\n  - Short-lived cache to reduce API requests.\n  - Better repository URL normalization.\n  - Better GitHub rate-limit and error handling.\n  - Optional GitHub API Token support.\n\n- Improved settings:\n  - Reorganized basic settings into clearer sections.\n  - Added startup source update checks.\n  - Added source auto-update option.\n  - Added GitHub Token copy across locales.\n\n- Improved UI:\n  - Major desktop and mobile UI refresh.\n  - Better plugin cards, source cards, transfer cards, tag/group editors, and troubleshooting views.\n  - Improved mobile header and footer actions.\n  - Unified toolbar entries and ordering across all tabs.\n\n#### Fixes and Changes\n\n- Fixed `1.0.0` version metadata.\n- Fixed the minimum Obsidian version entry in `versions.json`.\n- Fixed several Ribbon sync and hidden-state edge cases.\n- Improved migration handling with version-aware, idempotent migrations.\n- Removed the old Markdown export watcher workflow in favor of the new transfer package workflow.\n- Removed old share modal files.\n- Kept the legacy `EXPORT_DIR` field only for compatibility and migration."
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-01-18T04:37:27Z",
+   "prerelease": false,
+   "notes": "0.4.3 更新日志\n\n- 修复延迟菜单不被渲染的bug\n- 把bpm面板最上方的设置按钮放到了最右侧，这样更符合用户常识\n- 优化了翻译\n\n---\n\n0.4.3 Changelog\n\n- Fixed a bug where the delayed menu was not rendering\n- Moved the settings button at the top of the BPM panel to the far right, making it more intuitive for users\n- Optimized translations"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-01-17T11:33:46Z",
+   "prerelease": false,
+   "notes": "0.4.2 更新日志\n\n- 设置添加一个选项，自动接管所有新插件，这样每次打开 Obsidian 时就不会弹出任何提示\n- 现在增加了一个预设tag“bpm 忽略”，用户可以把这个tag赋予插件，使它们不受bpm控制，被赋予此tag的插件无法由bpm启停、延迟启动\n- 修复移动端ribbon排序功能失效的bug\n- 重构ribbon排序，用户可以直接在ribbon区上下拖动排序ribbon图标，并且可以把ribbon图标拖动到Obsidian外以实现隐藏ribbon图标。如果需要重新显示图标，可以在bpm面板中找到被隐藏的ribbon图标\n\n---\n\n0.4.2 Changelog\n\n- Added an option in settings to automatically take over all new plugins, so no prompts will pop up every time you open Obsidian.\n- Introduced a preset tag called \"bpm ignore.\" Users can assign this tag to plugins to exempt them from bpm control. Plugins with this tag cannot be started, stopped, or delayed by bpm.\n- Fixed a bug where the ribbon sorting feature wasn't working on mobile.\n- Revamped ribbon sorting: users can now drag ribbon icons up or down directly in the ribbon area to reorder them. You can also drag ribbon icons outside of Obsidian to hide them. To show a hidden icon again, find it in the bpm panel."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-01-14T16:29:04Z",
+   "prerelease": false,
+   "notes": "0.4.1 更新日志\n\n- 支持ribbon显隐/排序以避免[bpm接管插件启动后导致的ribbon排序错乱问题](https://github.com/eondrcode/obsidian-manager/issues/58)，使用说明见[readme](https://github.com/eondrcode/obsidian-manager?tab=readme-ov-file#-customize-ribbon-bar-)\n\n---\n\n0.4.1 Changelog\n\n- Added support for showing/hiding and reordering the ribbon to prevent [ribbon order issues caused by bpm taking over plugin startup](https://github.com/eondrcode/obsidian-manager/issues/58). For usage instructions, see the [readme](https://github.com/eondrcode/obsidian-manager?tab=readme-ov-file#-customize-ribbon-bar-)."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-01-01T17:33:36Z",
+   "prerelease": false,
+   "notes": "0.4.0更新日志\n\n- 增加功能“排查插件冲突”，可以使用bpm面板上方按钮或命令启动，采用二分法排查插件冲突，支持“单插件”或“双插件”情况，无法应付三个及以上插件冲突的情况。完成排查后可恢复排查前的插件启用情况，还能生成一篇插件排查情况笔记\n- 启动时会检测是否存在不受bpm控制的插件，避免出现bug\n---\n\n0.4.0 ChangeLog\n\n- Added the \"Plugin Conflict Troubleshooting\" feature. You can start it using the button at the top of the BPM panel or via a command. It uses a binary search method to identify plugin conflicts and supports both \"single-plugin\" and \"dual-plugin\" scenarios. It cannot handle conflicts involving three or more plugins. After troubleshooting, you can restore the plugin activation state to what it was before the check, and it can also generate a troubleshooting report note.\n- On startup, it now checks for any plugins not controlled by BPM to prevent potential bugs."
+  },
+  {
+   "tag": "0.3.8",
+   "name": "0.3.8",
+   "publishedAt": "2026-01-01T06:19:22Z",
+   "prerelease": false,
+   "notes": "0.3.8更新日志\n\n- 现在面板和导出的笔记中会包含better plugins manager自身，但是不能通过面板或者笔记禁用自身（可以使用分组命令禁用自身）\n- 优化UI，现在桌面端与移动端UI单独设计，不再复用\n---\n\n0.3.8 Changelog\n\n- The panel and exported notes now include the Better Plugins Manager itself, but you can't disable it through the panel or notes (you can use group commands to disable it).\n- UI improvements: The desktop and mobile UIs are now designed separately and no longer share the same design."
+  },
+  {
+   "tag": "0.3.7",
+   "name": "0.3.7",
+   "publishedAt": "2025-12-23T16:08:16Z",
+   "prerelease": false,
+   "notes": "0.3.7更新日志：\n- 考虑到`bpm_ro_updated`属性会频繁更新，导致最近笔记等插件失效，0.3.6版本开始停用这个属性\n- 修复当插件数较多时，`重载插件`按钮失效的问题\n- “筛选持久化”选项可以记住上次的搜索了\n- 打开插件后，对应的设置按钮会自动出现，不用再手动刷新了\n- 增加功能：点击版本号可以下载不同版本，用于快速切换插件版本（如果从高版本切换至低版本，可能会出现兼容性问题，用户需要自己承担风险，建议降级版本前记录相关设置，降级后删除对应插件的data.json并手动配置）\n- 给面板增加了滚动条，方便用户快速滚动\n\n0.3.7 Changelog:  \n- The `bpm_ro_updated` attribute has been disabled starting from version 0.3.6, as frequent updates to this attribute were causing recent notes and other plugins to stop working.  \n- Fixed an issue where the \"Reload Plugins\" button would fail when there were many plugins installed.  \n- The \"Filter Persistence\" option now remembers your last search.  \n- When you open a plugin, its settings button will now appear automatically—no need to manually refresh anymore.  \n- New feature: Click the version number to download different versions, allowing quick switching between plugin versions. (Note: Switching from a higher version to a lower one may cause compatibility issues. Users assume any risks involved. It's recommended to back up your settings before downgrading, then delete the plugin's `data.json` file and reconfigure manually after the downgrade.)  \n- Added a scrollbar to the panel for easier and quicker scrolling."
+  },
+  {
+   "tag": "0.3.6",
+   "name": "0.3.6",
+   "publishedAt": "2025-12-14T16:01:23Z",
+   "prerelease": false,
+   "notes": "0.3.6更新日志：\n- 补充了部分文案缺失的i18n\n- 修复了当标签过长导致面板部分内容被截断的问题\n---\n0.3.6 Changelog:\n- Added i18n for some missing text content\n- Fixed an issue where overly long labels caused parts of the panel to be cut off"
+  },
+  {
+   "tag": "0.3.5",
+   "name": "0.3.5",
+   "publishedAt": "2025-12-14T12:33:17Z",
+   "prerelease": false,
+   "notes": "0.3.5更新日志：\n- 修复搜索UI异常\n- 在BPM面板中右键单击插件可以对单个插件检测更新\n- 现在只会在下载页面中安装插件时才添加`bpm install`标签，便于用户筛选手动安装的插件\n- 增加可选功能：启动时检测全部插件更新\n- 修复因为监控笔记变动导致的面板闪烁问题\n- 修复因为开关插件、退出编辑模式导致的页面闪烁\n- 修复无法打开插件对应目录的bug\n\n0.3.5 ChangeLog:\n- Fixed abnormal search UI\n- Right-click on a plugin in the BPM panel to check for updates for that single plugin\n- The `bpm install` tag is now only added when installing plugins from the download page, making it easier for users to filter manually installed plugins\n- Added optional feature: Check for updates for all plugins on startup\n- Fixed panel flickering caused by monitoring note changes\n- Fixed page flickering caused by toggling plugins or exiting edit mode\n- Fixed bug where the plugin's corresponding directory could not be opened"
+  },
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2025-12-14T06:35:09Z",
+   "prerelease": false,
+   "notes": "fix:  修复开关插件会导致面板闪烁的问题\n---\nfix:  Resolved the issue where toggling plugins caused the panel to flicker."
+  },
+  {
+   "tag": "0.3.3",
+   "name": "0.3.3",
+   "publishedAt": "2025-12-14T06:11:46Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/zenozero-dev/obsidian-manager/compare/0.3.2...0.3.3\n\n---\n\n- fix: 修复“跳转到插件项目地址页面404“的bug\n- feat: 插件更新检测，支持官方市场下载/bpm安装/手动安装并添加插件地址三种来源\n- feat: 检测到更新后可以下载插件，支持手动选择版本\n- pref: 优化UI\n\n---\n\n- fix: Fixed the bug where \"jumping to the plugin project address page resulted in a 404 error.\"\n- feat: Added plugin update detection, supporting three sources: official marketplace downloads, BPM installation, and manual installation with plugin address addition.\n- feat: After detecting updates, plugins can be downloaded, with support for manually selecting versions.\n- pref: Optimized the UI."
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2025-12-13T16:12:27Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/zenozero-dev/obsidian-manager/compare/0.3.1...0.3.2\n\n---\n\n将bpm_rw_name改为bpm_ro_name：因为如果name属性可写，当用户在笔记中修改name属性后，文件名不变，会导致重复创建笔记。\n\n现在只允许用户在bpm面板中修改name。\n\n如果是从老版本升级上来的用户，插件会自动更新属性。\n\nChange `bpm_rw_name` to `bpm_ro_name`: If the name attribute is writable, when a user modifies the name property in a note, the file name remains unchanged, which could lead to duplicate note creation.\n\nNow, users are only allowed to modify the name within the BPM panel.\n\nFor users upgrading from older versions, the plugin will automatically update the properties."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2025-12-13T12:42:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/zenozero-dev/obsidian-manager/compare/0.3.0...0.3.1"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2025-12-13T11:21:38Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* 更新了一大波功能 by @dangehub in https://github.com/zenozero-dev/obsidian-manager/pull/50\n\n## New Contributors\n* @dangehub made their first contribution in https://github.com/zenozero-dev/obsidian-manager/pull/50\n\n**Full Changelog**: https://github.com/zenozero-dev/obsidian-manager/compare/0.2.0...0.3.0\n\n---\n\n增加了大量功能与优化：\n- [x] 集成brat\n- [x] 修复列表/标签计数无法实时显示的bug\n- [x] 增加打开对应插件仓库的按钮\n- [x] 将配置导出为笔记以兼容base视图，需要在设置中配置【插件信息导出目录】后使用\n- [x] 进入编辑模式后，给面板周围增加颜色提醒\n- [x] 自动彩虹标签\n\n---\n\nAdded a lot of features and improvements:  \n- [x] Integrated brat  \n- [x] Fixed the bug where list/tag counts couldn't be displayed in real-time  \n- [x] Added a button to open the corresponding plugin repository  \n- [x] Export configurations as notes for compatibility with base view (requires setting up the 【Plugin Info Export Directory】 in settings)  \n- [x] Added color reminders around the panel after entering edit mode  \n- [x] Automatic rainbow tags"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2025-05-06T03:36:20Z",
+   "prerelease": false,
+   "notes": "- 修复 筛选无显示的BUG\n- 优化 右键菜单排序\n- 新增 点击笔记图标打开笔记功能\n- 新增 隐藏插件功能\n- 新增 复制ID功能"
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2025-05-02T07:28:14Z",
+   "prerelease": false,
+   "notes": "- 修复 访问项目地址的bug\n- 修复 当延时启动未开启时显示延时设置的BUG\n- 修复 当修改语言的时候 设置卡组无法刷新的BUG\n- 新增 更多筛选条件\n- 新增 分离样式卡组\n- 新增 单个插件重启功能\n- 新增 当打开设置的时候不再关闭页面"
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2025-03-17T14:50:46Z",
+   "prerelease": false,
+   "notes": "- 修复 命令i18n失效的问题"
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2025-03-15T13:35:45Z",
+   "prerelease": false,
+   "notes": "- 新增 单次启动功能(右键)"
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2025-02-23T11:11:02Z",
+   "prerelease": false,
+   "notes": "- 新增 按作者名查找\n- 新增 笔记记录功能\n- 新增 跳转至快捷加\n- 新增 伪跳转至Github"
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2025-02-13T10:13:48Z",
+   "prerelease": false,
+   "notes": "- 修复 目录样式下拉框显示问题"
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2025-02-13T02:47:09Z",
+   "prerelease": false,
+   "notes": "- 新增 持久化筛选\n- 新增 一键开启提示\n- 新增 一键关闭提示\n- 完善 选项翻译"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2025-01-17T09:41:15Z",
+   "prerelease": false,
+   "notes": "- 新增 可调整界面居中或靠上"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2025-01-16T13:04:01Z",
+   "prerelease": false,
+   "notes": "- 优化 新增编辑分组\n- 优化 新增编辑标签\n- 新增 筛选未分组插件\n- 修复 部分UI翻译问题"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2025-01-13T05:49:20Z",
+   "prerelease": false,
+   "notes": "- 修复命令行没有翻译的问题\n- 修复教程没有翻译的问题"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2025-01-13T04:32:33Z",
+   "prerelease": false,
+   "notes": "- 修复 语言选项更改为可选下拉框\n- 新增 法语翻译\n- 新增 西班牙语翻译"
+  },
+  {
+   "tag": "0.0.9",
+   "name": "0.0.9",
+   "publishedAt": "2025-01-12T12:30:38Z",
+   "prerelease": false,
+   "notes": "- 修复 首次启动会关闭所有插件的BUG"
+  },
+  {
+   "tag": "0.0.8",
+   "name": "0.0.8",
+   "publishedAt": "2025-01-12T10:01:26Z",
+   "prerelease": false,
+   "notes": "- 新增 延时启动作为可选功能\n- 新增 插件数量显示\n- 新增 启动插件数量显示\n- 新增 禁用插件数量显示\n- 新增 分组插件数量显示\n- 新增 标签插件数量显示\n- 新增 延时插件数量显示"
+  },
+  {
+   "tag": "0.0.7",
+   "name": "0.0.7",
+   "publishedAt": "2025-01-11T04:36:33Z",
+   "prerelease": false,
+   "notes": "- 还原 侧边栏问题的修改\n- 优化 检查更新逻辑\n- 新增 安装新插件后无需重启实时显示\n- 新增 设置界面实时显示UI\n- 新增 使用教程(曲淡歌制作)"
+  },
+  {
+   "tag": "0.0.6",
+   "name": "0.0.6",
+   "publishedAt": "2025-01-10T14:59:37Z",
+   "prerelease": false,
+   "notes": "- 新增 命令模式开关选项(重启生效)\n- 新增 命令模式组启动禁用\n- 修复 侧边栏重复打开的问题"
+  },
+  {
+   "tag": "0.0.5",
+   "name": "0.0.5",
+   "publishedAt": "2025-01-10T11:09:27Z",
+   "prerelease": false,
+   "notes": "- 新增 启动页面自动聚焦\n- 新增 Ctrl+F聚焦\n- 新增 默认快捷键启动 Ctrl+M\n- 新增 命令行启动关闭插件\n- 修复 描述问题"
+  },
+  {
+   "tag": "0.0.4",
+   "name": "0.0.4",
+   "publishedAt": "2025-01-09T05:29:18Z",
+   "prerelease": false,
+   "notes": "- 修改 添加标签实时显示样式\n- 修改 添加分组实时显示样式\n- 修改 点击标签即可编辑\n- 新增 按延时搜索\n- 新增 搜索支持描述区域"
+  },
+  {
+   "tag": "0.0.3",
+   "name": "0.0.3",
+   "publishedAt": "2025-01-08T12:42:55Z",
+   "prerelease": false,
+   "notes": "- 注意 此次更新需删除插件后重新下载\n- 修复 分组无法取消的问题\n- 新增 多国语言翻译 [英、日、韩、俄]\n- 修改 延迟选择框模式"
+  },
+  {
+   "tag": "0.0.2",
+   "name": "0.0.2",
+   "publishedAt": "2024-12-21T05:15:37Z",
+   "prerelease": false,
+   "notes": "- 修复 部分问题"
+  },
+  {
+   "tag": "0.0.1",
+   "name": "0.0.1",
+   "publishedAt": "2024-12-12T06:56:04Z",
+   "prerelease": false,
+   "notes": "- 发行版"
+  }
+ ]
+}

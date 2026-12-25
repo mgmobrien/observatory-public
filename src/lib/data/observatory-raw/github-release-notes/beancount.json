@@ -1,0 +1,50 @@
+{
+ "repo": "thomaszdxsn/obsidian-beancount",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1795876126000,
+ "releases": [
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-11-28T14:28:46Z",
+   "prerelease": false,
+   "notes": "UI/UX fixes from the architecture review (#75). Alignment now uses the **Separator column** (default 50) for **Align decimal points**, **Align amounts on save**, and **Format ledger**; set the column to 1 to restore the compact per-transaction layout.\n\n### Changed\n\n- **Align decimal points**, **Align amounts on save** and **Format ledger** put decimal points on the **Separator column** (default 50), like typing `.` and the dotted ruler, instead of the tightest column of each transaction; wide accounts still push past it. Before, saving with **Align amounts on save** pulled amounts that typing `.` had just aligned back to the left. Set the separator column to 1 for the tight layout.\n- **Flag as okay** markers follow the document as you type: adding or removing `!` updates that underline without waiting for bean-check.\n- Completion, Enter posting indent, instant alignment, Align, and align-on-save act only on ledger text (`.bean` / `.beancount` files and beancount fences). Notes without fences are not rewritten on save.\n- On untitled / `.txt`, folding, inlay, include links and flag markers apply only inside fences. **Show account balances** still only uses a `.bean` / `.beancount` file or a markdown note.\n- **Start Fava** waits until Fava answers on its port (up to 30s) before opening the browser, and reports why Fava exited.\n\n### Fixed\n\n- **Stop Fava** during launch actually kills the process; **Start Fava** right after that works again.\n- Ordinary capitalized words in note prose (`The` / `I` / `Tea`) no longer open account completion; comments and strings stay quiet.\n- Payee/narration completion, payee templates, balancing posting, and `open` target files ignore text outside fences.\n- A `\"` in prose above a fence no longer breaks in-fence alignment.\n- CJK accounts (`Expenses:餐饮`) work in quick fix / pairing / Open account.\n- `2026-10-01!` (no space before flag) folds, gets flag markers, and offers **Flag as okay**.\n- When `bean-check` cannot run, Problems keeps `bean-check could not run: …`; Notice can reappear after a later clean run.\n- Changing Entry ledger clears old report underlines (flag markers stay).\n- Start Fava explains reused ports and missing ledgers.\n\n### Internal\n\nLedger regions / validation / scanner / index / completion slot / edits / FavaProcess (#68–#74)."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-10-13T17:41:54Z",
+   "prerelease": false,
+   "notes": "清理 Obsidian 社区 Scorecard 的审核发现（#65），README 改为上手指南。\n\n- `main.js` 不再依赖安装方式：bundle 中的模块路径标记去掉 pnpm store 路径，唯一打包的依赖 `antlr4ng` 锁定精确版本。CI 构建产物与本地构建逐字节一致，并带 GitHub 构建来源证明。\n- 修复 lint 审核项：抛出 `Error` 对象、去掉多余类型断言、生成的 ANTLR parser 去掉未使用代码和无说明的 `eslint-disable`。\n- 「Beancount outline」「Beancount problems」侧栏标题改为 sentence case。\n- README 新增快速上手、账本组织方式、排错、隐私与权限说明和截图；新增 `CONTRIBUTING.md`。"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-10-12T17:33:48Z",
+   "prerelease": false,
+   "notes": "大账本性能优化，行为不变（#62，#63）。16.6k 行账本上：\n\n- 解析 277 → 6 ms；Format ledger 312 → 13 ms（fenced 笔记 297 → 16 ms）；打开余额视图（三文件 include 链）274 → 12 ms。\n- 每次保存（以及启动时每个文件）重建索引 882 → 12 ms。\n- 每次按键的内联提示 / flag 警告 / include 链接：账本 12 → 3 ms，fenced 笔记 20 → 3 ms；滚动 10 → 0.3 ms；`.` 与回车约 1 ms。\n- 解析器改用手写词法器 + 递归下降解析器，任何错误回退 ANTLR 路径，报错信息不变。\n\n完整说明见 [CHANGELOG](https://github.com/thomaszdxsn/obsidian-beancount/blob/main/CHANGELOG.md)。"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-10-10T23:41:02Z",
+   "prerelease": false,
+   "notes": "Transaction folding, ledger formatting, and an account balances view, built\non the bundled `@repo/beancount-parser`.\n\n### Added\n\n- **Format ledger** command: normalizes posting and metadata indents, collapses\n  header whitespace (leaving strings and `;` comments intact), strips trailing\n  whitespace, and aligns decimal points. A `.bean` / `.beancount` file is one\n  ledger; any other note formats each ```beancount / ```bean fence. A syntax\n  error names the document line and changes nothing.\n- Transactions fold to their header line in ledger files and fences\n  (including fences indented under list items). Each entry is parsed on its\n  own, so an entry with a syntax error loses only its own fold; an entry\n  over 300 lines gets no fold.\n- **Show account balances**: a sidebar table of per-account unit balances\n  (one line per currency), following the entry ledger's `include` chain or\n  the active ledger / note fences. Missing amounts are interpolated from\n  posting weights and quantized like beancount; `pad` / `balance` insert the\n  start-of-day difference when it exceeds tolerance. A parse or interpolation\n  error replaces the numbers.\n\n### Changed\n\n- The bundle targets ES2022 with esbuild 0.25, so the bundled Beancount\n  parser runs about 6x faster than with ES2018 output.\n- `include \"**/…\"` globs match zero or more directories, as beancount's\n  recursive glob does (Mod-click and the balance view).\n\n### Fixed\n\n- Decimal alignment skips a line that continues an open string, so a\n  posting-shaped line inside a string is left alone — on Align decimal\n  points and save-time alignment too."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-10-10T14:31:06Z",
+   "prerelease": false,
+   "notes": "Clears the community directory's automated review findings.\n\n### Changed\n\n- Settings are declared through `getSettingDefinitions()` on Obsidian 1.13+,\n  so they show up in settings search; older versions render the same table\n  imperatively.\n- Diagnostic underlines are a gradient zigzag instead of\n  `text-decoration: wavy`.\n- Mod-click on `include` paths reads the OS from Obsidian's `Platform`.\n- DOM is built with Obsidian's `createEl` helpers; timers and globals go\n  through `window` for popout windows.\n- Root `pnpm build` runs the workspace build directly instead of through\n  Turborepo, so a clean `pnpm install && pnpm run build` succeeds.\n- Release assets carry GitHub build provenance attestations."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-10-10T11:12:20Z",
+   "prerelease": false,
+   "notes": "First community plugin release (`beancount`).\n\n### Added\n\n- Syntax highlighting for `beancount` / `bean` fenced code blocks\n  (CodeMirror stream mode from `beancount.tmLanguage`).\n- Account completion and hover from vault `open` / `close` directives\n  (CJK account segments; closed accounts omitted from completion).\n- Completion ranking: prefix matches first, then subsequence fuzzy match;\n  pick count and recency (`completionUsage` in `data.json`) float frequent\n  accounts/payees to the top. A corrupt usage bag does not block startup.\n- Payee completion from historical transaction payees.\n- Directive snippets (vscode-beancount prefixes plus `txn`): type a prefix at\n  column 0 to expand; `txn` → `YYYY-MM-DD * \"\" \"\"` with the caret in the payee\n  field. Tab walks `$n` stops; dates resolve to today.\n- Posting auto-indent on Enter inside a beancount entry.\n- **Align decimal points** command; optional `alignOnSave`; instant\n  alignment when typing `.` (`instantAlignment`, `separatorColumn`).\n- **Insert today's date** (`YYYY-MM-DD`).\n- Save-time `bean-check` diagnostics (inline + gutter) for `.bean` /\n  `.beancount` files and markdown fences. Settings: `beanCheckPath`,\n  `entryLedger`. Requires `pip install beancount`.\n- **Show outline** sidebar (`*` sections, date groups, transactions,\n  `open` / `close` / `balance`).\n- Balance assertion inlay hints (single-commodity delta at the end of\n  `balance` lines; hidden when an entry ledger is set). Setting:\n  `inlayHints`.\n- Commodity completion: typing a partial commodity after an amount\n  (`10.00 U`) or after the `price` / `commodity` keyword suggests\n  commodities found in those positions across the vault.\n- Tag completion (`#`) and link completion (`^`) inside ledger text —\n  `.bean` / `.beancount` files and beancount fences.\n- Narration completion: typing the second quoted field of a transaction\n  suggests vault narrations and closes the field on pick. Off by default\n  (`completeNarration`). Payee completion can be turned off (`completePayee`).\n- Transaction flag markers (`flagWarnings`): `!` is a warning by default, `*`\n  is unmarked, so mixed incomplete/cleared ledgers get distinct underline\n  styles. Settings tab groups Alignment / Validation / Completion / Fava /\n  Flag warnings. **Start Fava** / **Stop Fava** (`favaPath`, `favaPort`, `runFavaOnActivate`).\n- Whole-file beancount presentation for `.bean` / `.beancount` files\n  (beancount-mode colors, monospace, markdown styling reset) and a separator\n  ruler (`showRuler`).\n- Inferred-amount hint on the posting that omits its amount and `≠ 0`\n  warning on transactions that do not balance within beancount's default\n  tolerance (pure JS; cost/price/arithmetic skipped).\n- Pinyin initials matching for completion (`pinyinMatching`, off by default).\n- Payee pick autofills the postings of that payee's latest transaction\n  (`payeeAutofill`).\n- Validation when a ledger file or fenced note is opened, and a **Show\n  problems** sidebar listing the latest `bean-check` report across files.\n- Mod-click on `include \"…\"` paths opens the included file.\n\n### Fixed\n\n- In-flight `bean-check` results are discarded when the plugin unloads, so a\n  late report cannot mark the editor or raise a Notice.\n- Account completion and hover read markdown notes' `beancount` / `bean`\n  fences only, so colon-joined prose (`PG_DATA_DIR:-supabase-db-data`,\n  `LangGraph长期记忆SDK:Semantic`) no longer shows up as an account.\n- `.bean` / `.beancount` editors use the monospace font, so space-padded\n  amounts line up even when the text font is proportional.\n- Account hover card has padding."
+  }
+ ]
+}

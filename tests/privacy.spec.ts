@@ -11,6 +11,7 @@ const PAGES = [
   "/categories/ai-assistance",
   "/data",
   "/following#plugins=dataview,calendar",
+  "/customize",
   "/loadouts",
   "/makers",
   "/makers/blacksmithgu",

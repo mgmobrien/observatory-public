@@ -1,0 +1,64 @@
+{
+ "repo": "alnpokrovsky/base-toolbar-config",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1795759087000,
+ "releases": [
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-11-27T05:58:07Z",
+   "prerelease": false,
+   "notes": "## Base Toolbar Config 1.2.0\n\n### What's New\n\n- **TaskNotes toolbar cleanup**: the `shortcuts` token hides the \"Keyboard shortcuts\" button, and `more` hides the \"More actions\" overflow button added by TaskNotes 5.x.\n- **New `new` token**: hides the \"New\" button in both native Bases and TaskNotes, including narrow-column embeds.\n- **Per-embed hide directives**: add `hide-<token>` to an embed alias to hide buttons for that instance only:\n\n  ![[view.base|hide-new]]\n  ![[view.base|hide-search, hide-more]]"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-11-13T08:55:43Z",
+   "prerelease": false,
+   "notes": "## Base Toolbar Config 1.1.0\n\n### What's New\n\n- **Refactored architecture**: split `main.ts` into focused modules — `commands.ts`, `toolbar/`, `ui/`, `utils/` — keeping the entry point minimal per plugin lifecycle conventions.\n- **MutationObserver** for async toolbar rendering: embeds inside `%%cols%%` tables and TaskNotes integrations now receive hide-classes correctly after the initial layout pass.\n- **i18n support**: English, Russian, and Chinese translations with runtime language switching.\n- **Settings UI**: per-`.base` file toolbar configuration with custom view-switcher buttons, drag-to-reorder, and danger zone for deleting configs.\n- **Test suite**: added Vitest with 26 passing tests covering i18n, path resolution, and settings merging.\n\n### Changed\n\n- Settings changes no longer trigger a full cache wipe + re-scan of all views; only affected UI is refreshed.\n- Improved embed path resolution: handles anchors (`file.base#view`), aliases (`file.base|text`), URL-encoding, and `vault://` / `app://` protocols."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-10-30T04:33:46Z",
+   "prerelease": false,
+   "notes": "fix for inline inside columns"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-10-29T17:34:01Z",
+   "prerelease": false,
+   "notes": "fix scroll"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-10-29T11:08:27Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-10-29T10:39:36Z",
+   "prerelease": false,
+   "notes": "## Base Toolbar Config v1.0.4\n\n### 🐛 Fixed\n- Localization is now deterministic: replaced `ts-obsidian-i18n` (`localStorage`-based) with a built-in `t()` on top of Obsidian's `getLanguage()`. Interface language always matches the user's Obsidian setting, including `zh-CN`/`ru-RU`.\n- Views button now actually hides when `hideViews` is enabled or `views` is listed in `toolbar.hide`.\n- Removed stray toolbar scrollbar caused by an unconditional `display: var(--btc-hide-*, inline-flex)` rule.\n- Plugin no longer writes to `localStorage` — the previous `language` key could interfere with Obsidian's own localization.\n- Removed duplicate `await loadSettings()` call in `onload()`.\n\n### ⚡ Improved\n- Embed resolution no longer enumerates the vault: `resolveEmbedPath()` uses `metadataCache.getFirstLinkpathDest()`.\n- Toolbar hiding is applied synchronously on `file-open` and on `.bases-toolbar` insertion (un-debounced `MutationObserver`) — no more 2–3 s flash.\n\n### 🧹 Internal\n- Removed dependencies: `ts-obsidian-i18n`, `js-yaml`, `yaml`.\n- YAML parsing via Obsidian's built-in `parseYaml`.\n- `createDiv`/`createSpan` instead of `document.createElement`; `window.setTimeout`/`window.requestAnimationFrame` for popout compatibility.\n- No `!important` in `styles.css`; specificity raised via `.workspace-leaf`.\n- `eslint`: 0 errors, 0 warnings."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-10-29T09:48:31Z",
+   "prerelease": false,
+   "notes": "## Base Toolbar Config v1.0.3\n\nThis release focuses on rendering speed, CSS correctness, and a new toolbar button. Upgrading is recommended.\n\n### ✨ New\n- **Hide the Views button.** A new `hideViews` toggle is available under **Interface**, and a matching `views` token is supported in the `.base` YAML:\n  ```yaml\n  toolbar:\n    hide:\n      - views\n  ```\n\n### ⚡ Improved\n- **Instant toolbar hiding.** Hide rules are now applied synchronously on `file-open` and on `.bases-toolbar` insertion (via an un-debounced `MutationObserver`). Buttons no longer flash for 2–3 seconds before disappearing.\n- **Settings are applied before paint.** Per-file toggles are set in the same tick the view appears, so the toolbar is rendered already in its final state.\n- **YAML parsing uses Obsidian's built-in `parseYaml`.** No external YAML dependency.\n- **Cache invalidation on file modify/rename/delete.** Edits to `toolbar.hide` in a `.base` file take effect immediately — no plugin reload required.\n\n### 🐛 Fixed\n- **Views button now actually hides.** The CSS selector targets `.bases-toolbar-views-menu` explicitly.\n- **Stray scrollbar in the toolbar.** Removed the unconditional `display: var(--btc-hide-*, inline-flex)` rule that changed layout even when no button was hidden. Hide rules now only apply `display: none` when the corresponding `bth-hide-*` class is present.\n- **Duplicate `await loadSettings()`** in `onload()` — settings were loaded twice on every startup.\n- **Missing legacy cleanup** for `bvs-hide-group` and `bvs-hide-views` in `onunload()`.\n- **Settings migration.** Old `data.json` files without newer toggles (`hideGroup`, `hideViews`) are now filled in from `DEFAULT_FILE_CONFIG` on load — no manual reset needed.\n\n### 🧹 Internal\n- Replaced `document.createElement` with Obsidian's `createDiv` / `createSpan` helpers (per `obsidianmd/prefer-create-el`).\n- Replaced bare `setTimeout` / `requestAnimationFrame` with `window.*` variants for popout window compatibility.\n- Removed all `!important` declarations from `styles.css`; specificity is raised via `.workspace-leaf` scoping instead.\n- Replaced direct `element.style.setProperty` calls with `setCssProps` (per `obsidianmd/no-static-styles-assignment`).\n- Narrowed `loadData()` result via `unknown` + type guard to satisfy `@typescript-eslint/no-unsafe-assignment`.\n- Migrated settings UI to the declarative `getSettingDefinitions()` API (Obsidian 1.13.0+).\n- `eslint` passes with **0 errors, 0 warnings**.\n\n### 📦 Installation\nDownload `main.js`, `manifest.json`, and `styles.css` from this release and place them in `<your-vault>/.obsidian/plugins/base-toolbar-config/`, then restart Obsidian.\n\n### 📋 Requirements\n- Obsidian **1.13.0** or newer."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "v1.0.1",
+   "publishedAt": "2026-10-29T07:51:48Z",
+   "prerelease": false,
+   "notes": "## Base Toolbar Config — Initial Release\n\nConfigure which toolbar buttons are visible in Obsidian Bases, both in standalone `.base` files and in embeds inside notes.\n\n### Features\n- **Per-file toolbar control** — hide the result count, search, properties, filter, sort, group, or views buttons from the plugin settings or directly from a `.base` file's YAML.\n- **Embed support** — the same hiding rules apply to `![[file.base]]` embeds.\n- **Custom view-switcher buttons** — pin frequently used views as toolbar buttons with an icon or text label.\n- **Default button** — jump to a chosen view in one click.\n- **Drag-and-drop reordering** of custom buttons.\n- **Multilingual UI** — follows Obsidian's language (English, Russian, Chinese).\n\n### How to use\n1. Open **Settings → Base Toolbar Config**.\n2. Click **+ Add Base** and pick a `.base` file.\n3. Toggle the buttons you want to hide under **Interface**.\n\n   *Or* add a `toolbar.hide` block directly to your `.base` file:\n\n   ```yaml\n   toolbar:\n     hide:\n       - search\n       - filter\n       - sort\n   ```\n\n### Requirements\n- Obsidian 1.13.0 or later.\n\n### Installation\nDownload `main.js`, `manifest.json`, and `styles.css` from this release and place them in `<your-vault>/.obsidian/plugins/base-toolbar-config/`."
+  }
+ ]
+}

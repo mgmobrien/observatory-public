@@ -1,0 +1,50 @@
+{
+ "repo": "abismalmx/OmniSync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797626710000,
+ "releases": [
+  {
+   "tag": "1.0.6",
+   "name": "OmniSync v1.0.6",
+   "publishedAt": "2026-12-18T20:45:10Z",
+   "prerelease": false,
+   "notes": "OmniSync v1.0.6                                                                                            \n                                                                                                               \n    This release focuses on security, dependency maintenance, and CI/automation hardening. There are no        \n    intended breaking changes.                                                                                 \n                                                                                                               \n    ### Security                                                                                               \n                                                                                                               \n    - Fixed dependency vulnerabilities in cross-spawn (7.1.2), minimatch (11.0.12), semver (7.8.6), and ws     \n      (8.23.4), including high-severity advisories.                                                            \n    - Added npm overrides for the Cloudflare Worker dependency tree so vulnerable transitive packages resolve  \n      to patched versions.                                                                                     \n    - Dependabot security alerts are now cleared, and the OSV-Scanner audit passes cleanly on both the plugin  \n      and Worker lockfiles.                                                                                    \n                                                                                                               \n    ### Dependencies and tooling                                                                               \n                                                                                                               \n    - Updated esbuild to 0.28.2, eslint to 10.17.0 with @eslint/js 10.0.1, eslint-plugin-security to 4.2.1,    \n      tslib to 2.9.1, typescript-eslint to 8.76.0, nostr-tools to 2.26.1, and obsidian to 1.16.0.              \n    - Kept @codemirror/view at 6.43.13 to preserve compatibility with Obsidian's exact peer dependency.        \n    - Updated GitHub Actions: actions/checkout v7.0.1, actions/setup-node v7.1.0, and github/codeql-action     \n      v4.39.1, still pinned to commit SHAs.                                                                    \n    - Fixed minor code and test assignments flagged by ESLint 10.                                              \n                                                                                                               \n    ### Automation and maintenance                                                                             \n                                                                                                               \n    - Configured Renovate for grouped weekly dependency updates with a minimum release age and immediate       \n      vulnerability handling.                                                                                  \n    - Kept Dependabot for security alerts only and removed its update-PR configuration.                        \n    - Added the OSV-Scanner workflow and least-privilege workflow permissions.                                 \n    - Updated dependency/security documentation to match the new automation setup.                             \n    - Regenerated the embedded Cloudflare Worker templates and the stable distribution artifact (main.js /     \n      zip/OmnySync_stable.zip)."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "OmniSync - 1.0.5",
+   "publishedAt": "2026-11-02T03:53:55Z",
+   "prerelease": false,
+   "notes": "### Obsidian Plugin"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "OmniSync - 1.0.4",
+   "publishedAt": "2026-10-27T21:19:34Z",
+   "prerelease": false,
+   "notes": "### OmniSync v1.0.4 — Changes & Fixes\n\nBug fixes\n\nWizard manual step (Windows): the step-by-step path did not include creating the R2 bucket or the 10-day lifecycle rule; users on that flow would never get automatic storage cleanup. Now includes both commands in all 4 languages.\nTidy attachments — Obsidian API guard: if the installed version of Obsidian does not expose getConfig/setConfig, the plugin was hiding the \"Adjuntos\" folder in the file explorer without having actually configured it. Now does nothing when the API is absent.\nWorker mailbox check — transient errors: checkWorkerMailbox was marking itself as done on any non-OK HTTP response (e.g. a 503), so a temporary server error would silently suppress the \"missing mailbox\" warning for the rest of the session. Now retries on error.\nSettings sanitizer: tidyAttachments was not going through the boolean sanitizer that protects against a tampered data.json, unlike every other boolean setting. Fixed.\nCI / distribution artifact: the zip/ folder was not included in the last commit, causing the distribution test to fail in CI. Fixed and synced.\nNew\n\nRegression test test:attachment-tidy-runtime: exercises the tidy-attachments feature on the real plugin class with a simulated DOM and vault (configure, hide, toggle off/on, user-chosen folder, API-absent Obsidian).\nKnown limitation (no patch)\n\nA file between 100 MB − 28 bytes and exactly 100 MB fails to upload when the limit is set to \"100 MB\": encryption adds 28 bytes and Cloudflare's hard cap is 100 MB. Fails cleanly with a message; the affected window is minimal and the Cloudflare cap cannot be raised."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "OmniSync - 1.0.3",
+   "publishedAt": "2026-10-27T19:50:38Z",
+   "prerelease": false,
+   "notes": "### 🧰 Sync fixes\n\nNotes written while the other device was off now arrive through the mailbox (Cloudflare, your own Worker, or a Nostr relay). The mailbox is checked on every connection, every 60 s, when the app comes back and when the network returns.\nDual path: each edit goes to the mailbox and, if a peer is connected, directly over P2P. There is also a \"Pure P2P\" mode.\nFailed sends are retried automatically (2, 5, 15, then every 60 s), kept across restarts, and flushed when the app is hidden or closed, including the last 350 ms of typing. At startup, unsynced local edits are re-queued.\nThe \"pending\" notice appears at most once every 10 minutes. Notes over 64 KB without Blossom show a short notice to enable it.\nCloudflare Worker\n\nRoot cause found: Workers deployed from an older template had no mailbox, so notes were never stored and the failure was silent. The plugin now detects this at startup and in the Cloudflare wizard, and the current template deploys the mailbox.\nWorker JSON responses now send X-Content-Type-Options: nosniff and Cache-Control: no-store.\nSecurity audit fixes\n\nA-01 to A-04: stale versions pushed to the relay, an unserialized resend queue, a reconnect loop against unstable relays, and closing the mailbox before pending sends finished.\nB-01 to B-08: false conflicts, retries ignored, costly snapshot pruning, rename retry, and the Worker-without-mailbox failure.\nL-01: CI actions pinned to commit SHAs and a 7-day Dependabot cooldown.\nAccepted risks: intentional open CORS, per-isolate anti-replay, Cloudflare's TLS 1.0/1.1 on workers.dev, and server-visible metadata (timing and approximate size).\nVerification\n\nTools: Semgrep, CodeQL, gitleaks, dependency scanners, ESLint and tsc found no secrets, no vulnerable dependencies and no real code findings.\nLive end to end test: real disposable Cloudflare Workers were tested with the other device offline. Attachments up to 95 MB came back byte for byte identical, and 101 MB was rejected cleanly.\nEncryption check: the server logs showed only opaque identifiers and AES-256-GCM ciphertext, with no paths, names or text.\nDAST: a custom fuzzer, nuclei, OWASP ZAP and testssl.sh ran in containers with 0 failures and 0 server errors.\nAutomated tests: npm test, lint and typecheck pass."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "OmniSync - 1.0.1",
+   "publishedAt": "2026-10-27T17:39:51Z",
+   "prerelease": false,
+   "notes": "### Sync fixes\n\nNotes written while the other device was off now arrive via the relay (Cloudflare, your own Worker, or any Nostr relay). The mailbox is pulled on every connection, every 60 s, on app resume and when the network returns.\nDual path: each edit goes to the relay and, if a peer is connected, over P2P. A \"Pure P2P\" mode is available in settings.\nFailed relay sends are retried (2/5/15/60 s), persist across restarts, and are flushed on hide/close, including edits still inside the 350 ms debounce. At startup, unsynced local edits are re-queued.\nThe \"P2P sync\" notices are limited to one every 10 minutes. Notes over 64 KB without Blossom show a short notice to enable Blossom.\nAudit and bugs\n\nFixed A-01 to A-04 (stale pushes, unserialized resend, reconnect loop, unload order) and B-01 to B-07.\nFull tool baseline: no secrets, no dependency vulnerabilities, no real code findings. One low CI finding (L-01) was fixed by pinning actions to SHAs and adding a 7-day Dependabot cooldown.\nNew test:dual-path suite (7 cases). Full npm test, lint and typecheck pass.\nRepo and docs\n\nVersion 1.0.1; changelog and package regenerated. CI lint errors fixed.\nREADME: new title, a Tests badge, a free real-time sync highlight.\nDeveloper Guide rewritten (EN/ES). SECURITY.md is now English, with the Spanish version in SECURITY_ES.md.\nSecurity and test docs updated."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "OmniSync - 1.0.0",
+   "publishedAt": "2026-10-27T04:19:55Z",
+   "prerelease": false,
+   "notes": "**Stable version*"
+  }
+ ]
+}

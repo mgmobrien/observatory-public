@@ -1,0 +1,505 @@
+{
+ "repo": "maxonamission/obsidian-remarkable-round-trip",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1795120737000,
+ "releases": [
+  {
+   "tag": "0.44.1",
+   "name": "0.44.1",
+   "publishedAt": "2026-11-19T20:38:57Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **Sending is faster once the plugin knows your library.** Before a send,\n  the plugin reads your reMarkable library to find the folders it sends\n  into, one item at a time. It now remembers which items are folders, and\n  on the next send it only reads what is new or changed. The first send\n  after the update still reads everything; after that, *Reading your\n  reMarkable library* only counts the new items, which is usually a handful.\n  A folder you rename or move on the tablet is read again, so the plugin\n  never works from an old name.\n\n### Fixed\n\n- **A re-sent note no longer leaves a silent duplicate.** When you send a\n  note again, the plugin moves the earlier copy on your reMarkable to the\n  trash. If it could not read that copy's details, it used to skip this\n  without a word, and you ended up with two copies. It now finds the copy\n  without needing those details. If moving it still fails, a notice names\n  the note and says the copy is still there, and the plugin tries again the\n  next time the note is sent.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.44.0...0.44.1"
+  },
+  {
+   "tag": "0.44.0",
+   "name": "0.44.0",
+   "publishedAt": "2026-11-19T13:30:56Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **You see a send happen from the moment you start it.** Progress used to\n  appear only once the upload itself began, so a send could look like it\n  did nothing while the plugin was preparing the notes, waiting for another\n  sync, or reading your reMarkable library — which can take a minute on a\n  phone. One progress message now carries every step: *Preparing 3 notes*,\n  *Waiting for the current sync to finish*, *Connecting to your\n  reMarkable*, *Reading your reMarkable library 120/340*, *Creating folder\n  \"Projects\"*, *Sending 1/3*. On desktop it is the status bar; on mobile it\n  is one notice that keeps updating. A watch-folder send only shows itself\n  when there is something to send.\n- **The finishing notice says where the notes went**, for example *Sent\n  \"Weeklog\" to Obsidian/Projects on your reMarkable*, so a note that lands\n  somewhere unexpected is visible at once.\n- **Show sync status keeps up.** The window now updates every second while\n  it is open, and a new *Now* line says what is happening at that moment,\n  in the same words as the progress message.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.43.3...0.44.0"
+  },
+  {
+   "tag": "0.43.3",
+   "name": "0.43.3",
+   "publishedAt": "2026-11-18T08:32:02Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **No more second \"Obsidian\" folder on your reMarkable.** Before sending,\n  the plugin reads your library item by item to find the folder it sends\n  into. If one item could not be read — a network hiccup, or the cloud\n  asking it to slow down — it was skipped, and when that item happened to\n  be your existing folder, a new one with the same name was made and the\n  note landed there. Now an item that fails gets a second try, and if\n  anything stays unreadable the plugin creates no folder at all: the send\n  stops with a message saying why, and trying again a moment later\n  normally works. Folders it does find are used as before.\n- **Two folders with the same name no longer split your notes.** The\n  plugin now always picks the oldest one and tells you there are\n  duplicates, so you can move the documents into it and delete the other.\n  Your notes find their documents by id, not by folder, so moving them on\n  the device is safe.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.43.2...0.43.3"
+  },
+  {
+   "tag": "0.43.2",
+   "name": "0.43.2",
+   "publishedAt": "2026-11-06T14:55:10Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Sending and importing no longer stall for good on mobile.** Since 0.43.0\n  all cloud work waits in one queue, so a single request that never\n  answered — easy to hit on a phone that sleeps or switches networks — held\n  up every send and every import until Obsidian was restarted. Every wait in\n  that queue now has a limit: a request to the simple upload endpoint gives\n  up after five minutes, and turning a handwriting page into an image gives\n  up after thirty seconds. Either one fails with a clear message instead of\n  blocking what comes after it.\n\n### Added\n\n- **See a stuck queue, and clear it yourself.** *Show sync status* now says\n  how long the current task has been running (\"Uploading (running for\n  9 min)\"). A new *Reset sync queue* command, also a button in the sync\n  status, cancels the waiting work and stops waiting for the running task,\n  so you can send or import again without restarting Obsidian. It never\n  happens on its own: a task that is let go of may still be working, and\n  whether to let it go is your call.\n\n### Security\n\n- **Updated the library that talks to the reMarkable cloud** (rmapi-js 11 to\n  14). The old version depended on a release of the validation library zod\n  with a known weakness: a crafted, very large response from the cloud\n  could exhaust memory while being checked. Only the reMarkable cloud, or a\n  self-hosted server you configured yourself, could send one, and the worst\n  outcome was a crash, but it is fixed now. Sending, importing and the\n  editable-text mode work as before.\n\n### Changed\n\n- The test runner moved to Vitest 5. This changes nothing in the plugin.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.43.1...0.43.2"
+  },
+  {
+   "tag": "0.43.1",
+   "name": "0.43.1",
+   "publishedAt": "2026-10-02T09:54:54Z",
+   "prerelease": false,
+   "notes": "Documentation and release process only: the plugin itself is unchanged\nfrom 0.43.0.\n\n### Changed\n\n- **Contributors are named on the release commit.** This repository is a\n  mirror, refreshed by a workflow in one commit per release, so until now\n  the public history credited only the bot — even for 0.43.0, which was\n  mostly lexomis' work. From this release on, the release commit carries a\n  `Co-authored-by` trailer for every contributor whose work it brings over,\n  and this first one names everyone to date.\n\n\n\n## What's Changed\n* Bump @vitest/mocker from 4.1.10 to 5.0.3 in the npm_and_yarn group across 1 directory by @dependabot[bot] in https://github.com/maxonamission/obsidian-remarkable-round-trip/pull/8\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.43.0...0.43.1"
+  },
+  {
+   "tag": "0.43.0",
+   "name": "0.43.0",
+   "publishedAt": "2026-10-02T07:55:12Z",
+   "prerelease": false,
+   "notes": "Most of this release was contributed by [lexomis](https://github.com/lexomis)\n(public PR #4), who ran into the limits of sending a few hundred notes at\nonce. The commits travel with their author's name. Thank you.\n\n### Added\n\n- **Sync status.** A *Show sync status* command, and a tablet icon in the\n  ribbon with a small menu, show what is queued, which watch-folder changes\n  are still pending, how many tracked notes are covered, and when the last\n  upload finished. Long operations show their progress in the desktop status\n  bar; mobile keeps using notices.\n- **Progress is saved every 20 uploads.** A large batch that is interrupted —\n  Obsidian closed, connection gone — keeps the records of everything already\n  delivered instead of forgetting the whole run. From lexomis' follow-up\n  work, ported on its own.\n\n### Changed\n\n- **All cloud work goes through one queue.** Folder creation finishes before\n  any upload starts, an import waits for a send that is already running, and\n  the watch folder collects its changes into one batch after the quiet\n  period. Unchanged notes are dropped before any cloud request is made.\n- **When the device folders cannot be created, nothing is sent.** Earlier\n  versions fell back to uploading the batch into the root of the device so\n  the notes would at least arrive. With hundreds of notes that fallback\n  floods the root. The batch is now left unsent, with a message saying so,\n  and you send again once the folders are there. A deliberate change.\n- **Rate limiting is handled as the service asks.** An HTTP 429 (\"too many\n  requests\") pauses all traffic for one shared cooldown instead of every\n  request retrying on its own, and the `Retry-After` the service sends is\n  followed. The device tree is read one item at a time rather than all at\n  once.\n\n### Fixed\n\n- **Folder mirroring survives a document the plugin cannot read.** One item\n  with metadata that fails to parse — written by another tool, say — used\n  to sink the whole listing and push the batch to the root. It is now\n  skipped, with a note in the console, and the rest of the tree stays\n  usable.\n- **A `Retry-After` the plugin cannot trust no longer dictates the wait.**\n  The value is kept between 1 second and 2 minutes, nonsense falls back to\n  the plugin's own schedule, and several requests tripping the limit\n  together share one cooldown instead of adding theirs up.\n\n\n\n## What's Changed\n* Bump @vitest/mocker from 4.1.10 to 5.0.0 in the npm_and_yarn group across 0 directory by @dependabot[bot] in https://github.com/maxonamission/obsidian-remarkable-round-trip/pull/6\n\n## New Contributors\n* @dependabot[bot] made their first contribution in https://github.com/maxonamission/obsidian-remarkable-round-trip/pull/6\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.42.2...0.43.0"
+  },
+  {
+   "tag": "0.42.2",
+   "name": "0.42.2",
+   "publishedAt": "2026-09-11T11:25:29Z",
+   "prerelease": false,
+   "notes": "Documentation only: the plugin itself is unchanged from 0.42.1.\n\n### Changed\n\n- **A contributing guide.** `CONTRIBUTING.md` explains what this repository\n  is — a mirror of a private development repository, refreshed wholesale by\n  every release, which is why a pull request cannot be merged here and what\n  happens to one instead: it is read and discussed in the open, and what is\n  accepted travels onward with your commits and your name on them. It also\n  says where the product's boundaries lie, so nobody spends an evening\n  building something that was never going to fit, and how to report a bug so\n  the report answers the questions I would otherwise have to ask.\n- **The README says where the project stands**, now that \"early days\" no\n  longer describes it, and points to the issues and to the contributing\n  guide for reporting something or helping out.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.42.1...0.42.2"
+  },
+  {
+   "tag": "0.42.1",
+   "name": "0.42.1",
+   "publishedAt": "2026-09-11T07:55:39Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Folder mirroring no longer depends on how old your Obsidian installer\n  is.** Setting up the vault mirror could fail with \"some folders could not\n  be created on the device\", followed by `(intermediate value).toHex is not\n  a function`. The sync connection needs a few JavaScript\n  bytes-conversion methods that only exist in newer Electron versions, and\n  Obsidian's in-app update does not renew Electron — that follows the\n  *installer* you last ran, which is why \"latest Obsidian\" was not enough.\n  The plugin now brings those methods along itself, so mirroring, the write\n  mode and the import work on older installers too, on desktop and on\n  mobile. *Check reMarkable cloud status* reports which of the two your\n  runtime used, and if a comparable method ever goes missing, the message\n  points at Settings → About instead of showing a raw error. Reported as\n  issue #5.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.42.0...0.42.1"
+  },
+  {
+   "tag": "0.42.0",
+   "name": "0.42.0",
+   "publishedAt": "2026-09-09T10:31:20Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **`![[Note#Section]]` now sends that section, not the whole note.** An\n  embed pointing at a heading, a nested `#Heading#Subheading` path or a\n  `^block-id` was resolved to the entire note — Obsidian shows just the\n  section, and so should the page you review. This also gives you a way to\n  zoom in on part of a long note without splitting it: a small note holding\n  one section embed travels to the reMarkable as its own document. A\n  subpath that names nothing in the note is reported as a missing section\n  instead of quietly sending everything.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.41.0...0.42.0"
+  },
+  {
+   "tag": "0.41.0",
+   "name": "0.41.0",
+   "publishedAt": "2026-08-21T02:17:14Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Re-import a single note.** Right-click a note → *Re-import annotations\n  from reMarkable* (or run the current-note re-import command) to read one\n  document again even when nothing changed on the device — after changing\n  a mark-style setting, for instance — without walking the whole account.\n\n### Changed\n\n- **The import administration now cleans itself.** A document you deleted\n  on the reMarkable used to stay in the plugin's import list forever, and\n  every run kept checking it. The next import now notices it is gone and\n  drops it from the administration, and the report says how many were\n  cleaned up. Your note is untouched and keeps its id — sending it again\n  re-links it seamlessly. As a safeguard, nothing is pruned when the\n  account listing comes back empty (a fresh pairing or an endpoint switch\n  looks like that, and that is not three hundred deletions).\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.40.0...0.41.0"
+  },
+  {
+   "tag": "0.40.0",
+   "name": "0.40.0",
+   "publishedAt": "2026-08-20T22:52:04Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **A stripe through a checkbox now cancels the task.** A drawn checkbox\n  understands two gestures: a tick, cross or scribble marks the task done\n  (`- [x]`), and a flat horizontal stripe straight through the box now\n  cancels it (`- [-]`) — the same result as striking through the task's\n  text, one small gesture instead of a long one. The two are easy for the\n  reader to tell apart on the page, and easy for the import too: a stripe\n  is a fraction of the box's height, every done-gesture reaches well up\n  the box.\n- **Optional link from your note to its annotations.** A new setting\n  (*Link the source note to its annotations*, off by default) keeps an\n  `annotations` property in the source note pointing at its companion\n  note after each import — the two are one click apart, in both\n  directions, since the companion note always links back.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.39.1...0.40.0"
+  },
+  {
+   "tag": "0.39.1",
+   "name": "0.39.1",
+   "publishedAt": "2026-08-20T16:58:52Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Paper Pro ink now lands exactly where you drew it.** The Paper Pro\n  writes pen strokes on its own, larger coordinate grid (1620×2160); the\n  import assumed the reMarkable 1/2 grid (1404×1872) for every device, so\n  each mark was read about 15% down-and-left of where the pen actually\n  was — an error that grew toward the bottom of the page. Ticks drawn dead\n  on a checkbox were attributed to the row below or dismissed as margin\n  scribbles, and remarks were quoted against neighbouring lines. The grid\n  is now chosen per document from the page size it was typeset at, so\n  reMarkable 1, 2, Paper Pure and Paper Pro all convert on their own grid.\n  Documents already on the device benefit immediately — no re-send needed.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.38.5...0.39.1"
+  },
+  {
+   "tag": "0.38.5",
+   "name": "0.38.5",
+   "publishedAt": "2026-08-20T05:41:22Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Ticks in the margin next to a task now count.** The drawn checkbox is\n  barely three millimetres, and in practice people tick in the margin just\n  left of it — the import's own field log showed real ticks 10 to 40\n  points left of the box, one recognized and its near-identical neighbour\n  read as a margin quote. The recognition window now reaches left into the\n  page margin for compact gestures (nothing else lives there on a task\n  line); taller margin bars spanning several lines keep their quote\n  meaning.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.38.4...0.38.5"
+  },
+  {
+   "tag": "0.38.4",
+   "name": "0.38.4",
+   "publishedAt": "2026-08-19T22:43:52Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Mobile-app edits now land where you typed them — root cause found.**\n  The always-on diagnosis of 0.38.3 showed exactly what the reMarkable\n  mobile app writes: it splits the existing text at the edit point, and\n  the tail keeps the SAME left anchor as the inserted text. Placement\n  that only followed left anchors put the tail before the insert, pushing\n  your edit to the end of the note — with every anchor \"resolved\", which\n  is why earlier fixes missed it. The right-hand anchor (\"I sit before\n  this character\") is unambiguous and now decides placement, with the\n  left anchor as fallback. A regression test carries the exact structure\n  from the field diagnosis.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.38.3...0.38.4"
+  },
+  {
+   "tag": "0.38.3",
+   "name": "0.38.3",
+   "publishedAt": "2026-08-19T22:08:52Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **Every text import now writes its diagnosis.** \"Get edited text back\"\n  leaves a full trace in `reMarkable Round-Trip log.md` on every run —\n  plugin version, outcome, and the document's internal item map (ids,\n  anchors, lengths; never your text) — not only when something could not\n  be placed. One failed test now tells the whole story, also on mobile\n  where there is no console.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.38.2...0.38.3"
+  },
+  {
+   "tag": "0.38.2",
+   "name": "0.38.2",
+   "publishedAt": "2026-08-19T21:49:38Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- The text-item reader now reads fields by their tag instead of by\n  position, matching how the format actually works — a client that writes\n  an extra or missing field (different reMarkable apps write these files\n  differently) can no longer shift the anchor values that decide where\n  edited text lands.\n\n### Added\n\n- **Diagnosis without a console.** When an edit cannot be anchored (its\n  text then sits at the end of the note), the import now says so in the\n  message and writes a compact map of the document's internal structure —\n  ids, anchors and lengths, never your text — to\n  `reMarkable Round-Trip log.md` in your vault. If placement is still\n  wrong on your device, that note tells us exactly why.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.38.1...0.38.2"
+  },
+  {
+   "tag": "0.38.1",
+   "name": "0.38.1",
+   "publishedAt": "2026-08-19T21:14:16Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Text added in the reMarkable mobile app now comes back where you typed\n  it.** The phone app stores its edits in an order the import read\n  front-to-back, so an addition whose anchor point appeared later in the\n  file fell back to \"append at the end\" — your new paragraph landed at the\n  bottom of the note. Placement now keeps resolving anchors until\n  everything has found its spot, uses the right-hand anchor as a fallback\n  when the left one points at text that was later cleaned up, and if\n  something truly cannot be placed it is still kept (at the end) and noted\n  in the console rather than lost.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.37.0...0.38.1"
+  },
+  {
+   "tag": "0.37.0",
+   "name": "0.37.0",
+   "publishedAt": "2026-08-19T20:16:27Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **The way back: your edited text returns to the note it came from.** For\n  a note sent as editable text, a new command — \"Get edited text back from\n  reMarkable\", also in the note's right-click menu — reads the edited\n  document and updates the note itself, keeping its frontmatter untouched.\n  Nothing is ever lost: the previous version is saved to a `previous`\n  folder before the note is touched, and the message names where. When the\n  note changed in your vault *and* on the device, the plugin never merges\n  silently — a dialog lets you pick which version the note keeps, and the\n  other one is saved either way. If only your note changed, or nothing\n  changed, the note is left alone and the message says so.\n\n### Improved\n\n- The text reader now reassembles device edits by their internal anchors\n  instead of file order, so insertions in the middle of a paragraph,\n  deletions across paragraphs and multiple editing sessions all come back\n  in the right place.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.36.0...0.37.0"
+  },
+  {
+   "tag": "0.36.0",
+   "name": "0.36.0",
+   "publishedAt": "2026-08-19T19:12:50Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Send a note as editable text.** A new per-send choice — right-click →\n  \"Send to reMarkable as editable text\", or the command palette — delivers\n  the note as a typed-text notebook you edit on the device with the\n  keyboard, instead of a fixed page you annotate. Headings, bold label\n  lines, bullets and task checkboxes arrive as real device paragraph\n  styles; everything else travels as literal text, so nothing of your\n  markdown is lost. Frontmatter stays home, folder mirroring applies as\n  usual, re-sending replaces the previous copy, and the annotation import\n  leaves these documents alone. Bringing the edited text back into your\n  note is the next step on the roadmap — today the trip is one-way.\n\n### Removed\n\n- The hidden write-mode spike commands (and their manual `data.json` flag)\n  made way for the real feature above.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.35.3...0.36.0"
+  },
+  {
+   "tag": "0.35.3",
+   "name": "0.35.3",
+   "publishedAt": "2026-08-19T16:54:15Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Ticks drawn the way people actually draw them are now recognized.**\n  A natural tick — a small vertex on the checkbox with a tail sweeping a\n  few lines upward — came back as a handwriting image instead of marking\n  the task done: recognition looked at the ink's centre (which hangs\n  mid-air above the box) and rejected anything larger than about a\n  centimetre. Recognition now anchors on the ink's lowest point — the\n  vertex of a tick, the foot of a cross — with a wider rim around the\n  box, so generously sized ticks, crosses and scribbles all count. On\n  stacked subtasks the nearest box wins. Strike-throughs, underlines and\n  page-scale gestures are still kept apart.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.35.2...0.35.3"
+  },
+  {
+   "tag": "0.35.2",
+   "name": "0.35.2",
+   "publishedAt": "2026-08-19T15:32:31Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- Internal test documents written by the (hidden, experimental) write-mode\n  spike carried a content field the cloud tree reader rejects, which made\n  folder mirroring fall back to root uploads for ALL sends while such a\n  document existed in the account. The spike now writes valid content. If\n  folder mirroring stopped working for you after experimenting with the\n  spike flag: delete the \"(spike …)\" documents on your device (and empty\n  the device trash), and mirroring recovers on the next send.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.35.1...0.35.2"
+  },
+  {
+   "tag": "0.35.1",
+   "name": "0.35.1",
+   "publishedAt": "2026-08-19T15:03:12Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **The plugin no longer erases keys it does not know from its own\n  `data.json`.** Saving settings used to rewrite the file wholesale, which\n  silently destroyed anything added by hand and any newer version's\n  settings after a downgrade. Unknown keys now ride along untouched.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.35.0...0.35.1"
+  },
+  {
+   "tag": "0.35.0",
+   "name": "0.35.0",
+   "publishedAt": "2026-08-19T14:50:06Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Tick a checkbox with your pen.** Draw a tick or a cross in a task's\n  drawn checkbox on the tablet, and the import marks that task done\n  (`- [x]`) in the annotated copy. Strike a task line through and it comes\n  back cancelled (`- [-]`). Pure geometry, no AI: the plugin typeset the\n  page, so it knows exactly where every box sits — this also works for\n  documents you sent with earlier versions. A partial strike over just a\n  word or two keeps its usual meaning.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.34.0...0.35.0"
+  },
+  {
+   "tag": "0.34.0",
+   "name": "0.34.0",
+   "publishedAt": "2026-08-13T13:55:57Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Choose a layout for one send.** A new *…(choose layout…)* entry on the\n  right-click menu — for a note, a folder, or a multi-selection — opens a\n  small dialog with the layout preset, sliders and page-break mode,\n  prefilled from your settings. The choice applies to that send only; your\n  saved settings stay untouched. Also available from the command palette\n  for the current note. Annotations on documents sent this way anchor\n  exactly as always: every upload records the layout it was typeset with.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.33.1...0.34.0"
+  },
+  {
+   "tag": "0.33.1",
+   "name": "0.33.1",
+   "publishedAt": "2026-08-13T11:18:00Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Folder mirroring no longer fails on desktop with a large device\n  library.** Listing the device's folder tree fired one burst of requests\n  per document, all at once; with a few hundred items on the device,\n  desktop Obsidian refused the burst (`net::ERR_INSUFFICIENT_RESOURCES`)\n  and sends fell back to the device root. Requests are now queued through\n  a small concurrency gate — the same discipline mobile's network stack\n  applies natively — and that specific error is retried instead of\n  aborting the send. Very likely the same root cause as the Android\n  \"unexpected end of stream\" failures some users saw.\n- The CORS shim now always patches the window the plugin actually runs\n  in; previously a popped-out window that had focus during a settings\n  change could end up patched instead, breaking folder mirroring on\n  desktop until restart.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.33.0...0.33.1"
+  },
+  {
+   "tag": "0.33.0",
+   "name": "0.33.0",
+   "publishedAt": "2026-08-13T07:45:37Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Smart page breaks.** A new default for \"Start a new page at headings\":\n  the typesetter measures each `#`/`##` section and turns the page only\n  when the section would otherwise be split. A weekly log with a heading\n  per day still gets each day on its own page, while a compact exercise\n  card stays on one — no `\\pagebreak` markers or per-note settings needed.\n  The fixed options (off / `#` / `##`) are still there if you prefer them,\n  and `\\pagebreak` keeps working everywhere. Existing installs keep their\n  current setting; the packing choice travels with each upload, so\n  annotations on earlier documents stay anchored.\n- **Label paragraphs keep their emphasis.** A paragraph that is entirely\n  bold (`**Goal**`) or entirely italic (`*Strength block*`) — a common way\n  to label sections without headings — is now typeset in bold or italic\n  instead of plain text, in PDF and EPUB alike. Mixed styling inside\n  sentences is still flattened. Documents sent earlier replay the plain\n  look on import, so their annotations stay anchored.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.32.2...0.33.0"
+  },
+  {
+   "tag": "0.32.2",
+   "name": "0.32.2",
+   "publishedAt": "2026-08-12T23:34:08Z",
+   "prerelease": false,
+   "notes": "### Improved\n\n- **A note that opens with a heading repeating its own file name no longer\n  shows that title twice.** The typeset page already carries the title; a\n  first `# heading` saying the same thing (any casing) is now skipped, in\n  PDF and EPUB alike. Notes whose first heading says something else are\n  untouched, and documents sent earlier replay the duplicate on import so\n  their annotations stay anchored.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.32.1...0.32.2"
+  },
+  {
+   "tag": "0.32.1",
+   "name": "0.32.1",
+   "publishedAt": "2026-08-12T23:07:10Z",
+   "prerelease": false,
+   "notes": "### Improved\n\n- **Fill-in rows are a touch tighter** (2.0 line steps instead of 2.4 —\n  still ample for a pen line), so a log table more often shares a page with\n  the text it belongs to instead of moving to its own. Documents sent\n  earlier keep their roomier rows on import.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.32.0...0.32.1"
+  },
+  {
+   "tag": "0.32.0",
+   "name": "0.32.0",
+   "publishedAt": "2026-08-12T22:27:05Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **Obsidian 1.13 is now the minimum version.** The plugin shipped two\n  renderings of its settings screen since 0.24.0 — the modern declarative\n  one and a fallback for older Obsidian versions. With 1.13 now the stable\n  public release, the fallback is deleted: the community scan's six\n  deprecation notices are gone, the Unpair button uses the proper\n  destructive styling, and pairing state updates through the 1.13 API. If\n  your Obsidian is older than 1.13, you keep the current plugin version and\n  receive updates again after updating the app. Nothing else changes — the\n  two remaining scan notices (vault file listing, clipboard) are capability\n  disclosures for features the README explains, not issues.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.31.0...0.32.0"
+  },
+  {
+   "tag": "0.31.0",
+   "name": "0.31.0",
+   "publishedAt": "2026-08-12T22:05:37Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Automatic page breaks at headings.** Under *Settings → Page layout*,\n  choose to start a new page before `#` headings, or before `#` and `##` —\n  a weekly log with a heading per day gets each day on its own page, no\n  markers needed. The very first heading after the title stays put, and\n  `\\pagebreak` keeps working everywhere. Off by default.\n- **Tables stay whole, headings stay with their text.** A table that fits\n  on one page no longer snaps in two at a page boundary — it moves to a\n  fresh page whole. And a heading no longer dangles at the bottom of a page\n  with its content on the next: it needs room for at least two lines under\n  it, or it moves along. No settings — just better typesetting. As always,\n  documents sent with earlier versions replay their own layout on import,\n  so existing annotations stay anchored.\n\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.30.0...0.31.0"
+  },
+  {
+   "tag": "0.30.0",
+   "name": "0.30.0",
+   "publishedAt": "2026-08-12T21:23:49Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **`\\pagebreak` starts a new page.** Put it on its own line (Pandoc's\n  convention) and the PDF turns the page there — give each day of a weekly\n  log its own page. In EPUB, which reflows, it renders as a rule.\n- **Pick your reMarkable model.** Pages are now sized to the screen of the\n  device you choose under *Settings → Page layout* — reMarkable 1/2/Paper\n  Pure or Paper Pro — so what you send fills your screen exactly. Each\n  upload remembers its page size, so annotations on documents sent at\n  another size still anchor correctly. (The Paper Pro Move's 9:16 screen\n  needs its own ink-mapping work and a real device to validate against, so\n  it is not offered yet.)\n- **Layout presets.** Choose what a page is for instead of juggling sliders:\n  *Easy reading* (larger type, roomy lines), *Fill-in form* (balanced, with\n  writing space), *Compact* (as much on a page as fits) — or *Custom*, which\n  keeps the three sliders exactly as you set them.\n\n### Improved\n\n- **Label rows get writing space too.** A table row where only the first\n  column is filled — \"Sleep (hours) | \" with the value left to complete on\n  the device — now gets the same writing height and faint rule as an\n  all-empty row. The label is drawn as usual.\n\n### Fixed\n\n- **A word that exactly fills its table column is no longer broken.** The\n  0.29.0 word-breaking compared measured widths that differ only by float\n  noise (56.13 vs 56.129999999999995), so a two-column table sized by its\n  longest word split that very word (\"Achillespee/s\"). Width comparisons now\n  carry a hairline tolerance. Documents sent with 0.29.0 replay the old\n  behaviour on import, so their annotations stay anchored.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.29.1...0.30.0"
+  },
+  {
+   "tag": "0.29.1",
+   "name": "0.29.1",
+   "publishedAt": "2026-08-12T16:41:11Z",
+   "prerelease": false,
+   "notes": "### Improved\n\n- **Label rows get writing space too.** A table row where only the first\n  column is filled — \"Sleep (hours) | \" with the value left to complete on\n  the device — now gets the same writing height and faint rule as an\n  all-empty row. The label is drawn as usual.\n\n### Fixed\n\n- **A word that exactly fills its table column is no longer broken.** The\n  0.29.0 word-breaking compared measured widths that differ only by float\n  noise (56.13 vs 56.129999999999995), so a two-column table sized by its\n  longest word split that very word (\"Achillespee/s\"). Width comparisons now\n  carry a hairline tolerance. Documents sent with 0.29.0 replay the old\n  behaviour on import, so their annotations stay anchored.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.29.0...0.29.1"
+  },
+  {
+   "tag": "0.29.0",
+   "name": "0.29.0",
+   "publishedAt": "2026-08-12T13:39:07Z",
+   "prerelease": false,
+   "notes": "### Improved\n\n- **Narrow table columns no longer collide.** A word wider than its column\n  used to be drawn as-is and run into the neighbouring column — on a\n  many-column table the headers merged into one unreadable string. Words now\n  hard-break mid-word to fit the column, in tables and everywhere else (long\n  URLs included).\n- **Empty table rows become writing rows.** A table row with nothing in it is\n  a fill-in row — a training log, a checklist, a form. It now gets real\n  writing height and a faint rule to write on, instead of a one-line sliver\n  no pen fits in.\n- **Checkboxes are drawn, not spelled.** A `- [ ]` task renders as a real\n  square you can tick on the tablet; `- [x]` comes with its check mark drawn\n  in.\n- **Real typography.** Em and en dashes, curly quotes, ellipses and bullets\n  now reach the page as themselves instead of ASCII stand-ins (`--`, `...`);\n  block quotes get a drawn quote bar instead of a `|` character.\n- All of this only applies to documents sent from 0.29.0 on. Each upload now\n  records the typesetting behaviour it was laid out with, so annotations on\n  documents sent earlier still come back in exactly the right place.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.28.0...0.29.0"
+  },
+  {
+   "tag": "0.28.0",
+   "name": "0.28.0",
+   "publishedAt": "2026-08-12T12:12:29Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Sending a folder keeps its structure — even with mirroring off.** Until\n  now, *Send folder to reMarkable* with \"Mirror vault folders\" disabled\n  dropped every note flat into the device root. The sent folder now\n  recreates its own subfolders on the device, rooted at the device root:\n  mirroring off means \"don't recreate my whole vault path\", not \"flatten\n  everything\". With mirroring on, nothing changes.\n- **A subtle what's-changed notice after updates.** When the plugin steps up\n  a minor or major version, a brief notice links to the release notes.\n  Patch releases stay silent, a fresh install stays silent, and the notice\n  can be turned off under *Settings → Updates*.\n\n### Fixed\n\n- **\"Folder mirroring failed (root generation was stale; try put again)\" now\n  retries instead of failing.** When the tablet (or another client) was\n  syncing at the same moment a note was sent, the cloud refused the write.\n  The retry machinery existed for exactly this case but never engaged: the\n  error class rmapi-js throws carries the generic `Error` name at runtime,\n  so it slipped past our detection. It is now recognised directly and the\n  send is tried up to four times (three retries) against a refreshed view\n  of the device tree. If the cloud stays busy the message says so — wait\n  for the tablet to finish syncing and send again — instead of suggesting\n  you disable folder mirroring, and that explanation now also reaches the\n  notice when notes fall back to the root, not just the console. Retries\n  leave a console trail so reports can show whether they engaged.\n- Development-toolchain dependencies patched (`npm audit` clean); the\n  shipped bundle is unchanged by this.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.27.1...0.28.0"
+  },
+  {
+   "tag": "0.27.1",
+   "name": "0.27.1",
+   "publishedAt": "2026-08-12T11:50:08Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **\"Folder mirroring failed (root generation was stale; try put again)\" now\n  retries instead of failing.** When the tablet (or another client) was\n  syncing at the same moment a note was sent, the cloud refused the write.\n  The retry machinery existed for exactly this case but never engaged: the\n  error class rmapi-js throws carries the generic `Error` name at runtime,\n  so it slipped past our detection. It is now recognised directly, the send\n  retries up to four times against a refreshed view of the device tree, and\n  if the cloud stays busy the message says so — wait for the tablet to\n  finish syncing and send again — instead of suggesting you disable folder\n  mirroring. Retries also leave a console trail so reports can show whether\n  they engaged.\n- Development-toolchain dependencies patched (`npm audit` clean); the\n  shipped bundle is unchanged by this.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.27.0...0.27.1"
+  },
+  {
+   "tag": "0.27.0",
+   "name": "0.27.0",
+   "publishedAt": "2026-07-29T22:21:37Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **License: MIT → GPL-3.0-or-later.** Copyleft keeps derivatives open — in\n  particular of the `.rm` stroke reader, which did not exist in JavaScript\n  before this plugin — and matches the author's other projects. Versions up\n  to and including 0.26.2 were released under MIT and remain so; nothing\n  changes for plugin *users*, only for anyone redistributing modified copies\n  of the code.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.26.2...0.27.0"
+  },
+  {
+   "tag": "0.26.2",
+   "name": "0.26.2",
+   "publishedAt": "2026-07-29T06:12:53Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **The plugin is live in the community directory** — the README now points\n  there for installation instead of BRAT, and the beta note reflects it.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.26.1...0.26.2"
+  },
+  {
+   "tag": "0.26.1",
+   "name": "0.26.1",
+   "publishedAt": "2026-07-28T21:45:54Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **New short description**, in the owner's words: write in your vault, review\n  on reMarkable, get your remarks back in the note they came from. Also\n  satisfies the registry rule that a description must not contain the word\n  \"Obsidian\" — inside the plugin directory that context is a given.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.26.0...0.26.1"
+  },
+  {
+   "tag": "0.26.0",
+   "name": "0.26.0",
+   "publishedAt": "2026-07-28T21:34:07Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **The README and plugin description now open with the moment this plugin is\n  for** — the idea you know is on the tablet and cannot find in your vault —\n  instead of a summary of what the plugin does. Every promise in the new text\n  maps to a shipped, tested feature; the imagination is in the showing, not in\n  the claims.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.25.0...0.26.0"
+  },
+  {
+   "tag": "0.25.0",
+   "name": "0.25.0",
+   "publishedAt": "2026-07-28T21:11:03Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **Rewritten README and plugin description**, leading with the problem the\n  plugin solves rather than the list of things it does. The short description\n  now says what you get back rather than how the link is made.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.24.0...0.25.0"
+  },
+  {
+   "tag": "0.24.0",
+   "name": "0.24.0",
+   "publishedAt": "2026-07-28T17:09:03Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **The settings are findable in Obsidian's settings search** on 1.13 and\n  later, through the declarative settings API. Obsidian 1.12 and earlier keep\n  the settings screen they always had — the minimum version stays 1.7.2.\n\nBoth are rendered from a single description of the screen, so a setting can\nnever appear in one and go missing from the other.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.23.0...0.24.0"
+  },
+  {
+   "tag": "0.23.0",
+   "name": "0.23.0",
+   "publishedAt": "2026-07-28T15:12:01Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **No dynamic code execution in the release build.** Obsidian's plugin scan\n  reported four dynamic `<script>` element creations and a `new Function`.\n  None of it was this plugin's own code: it came from the `setImmediate`\n  polyfills baked into JSZip, which reaches the bundle through `rmapi-js`.\n  JSZip is now stubbed out — the plugin writes its own EPUB archives and reads\n  device documents entry by entry, so it never needed it. The bundle is 148 KB\n  smaller.\n- **Pop-out windows.** The plugin patched `fetch` on the shared global and\n  created its canvas on the shared document. Obsidian runs plugins per window,\n  so both now target the window the plugin is actually loaded in.\n\n### Changed\n\n- The README explains what each capability the plugin scan reports is for —\n  vault listing, clipboard, reads and writes — and what it deliberately does\n  not do.\n- Every build now checks the bundle for dynamic code execution and Node\n  builtins, so a future dependency cannot reintroduce either quietly.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.22.0...0.23.0"
+  },
+  {
+   "tag": "0.22.0",
+   "name": "0.22.0",
+   "publishedAt": "2026-07-28T12:41:19Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Pages you add on the tablet come back.** The reMarkable can insert a blank\n  page into a PDF to write on — often where the actual thinking ends up. Such\n  a page now comes back whole, as an image placed after the text it follows,\n  and labelled as an added page rather than a stray remark.\n\n### Fixed\n\n- **An inserted page no longer shifts the annotations after it.** A page added\n  in the middle pushed every following page down by one, so marks on later\n  pages were quoted against the wrong part of the note. The plugin now reads\n  which source page each device page actually shows, instead of assuming page\n  N is page N.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.21.0...0.22.0"
+  },
+  {
+   "tag": "0.21.0",
+   "name": "0.21.0",
+   "publishedAt": "2026-07-28T10:54:26Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **You decide what a mark means.** Under *Settings → What a pen mark\n  becomes*, each of the three inline marks — a line through words, a loop\n  around them, a line under them — can be set to strikethrough, bold, italic,\n  underline, highlight, or left alone. The shapes are fixed, because that is\n  what a pen can draw; what they mean is your convention. Margin bars always\n  quote the lines they ran alongside and handwriting always comes back as an\n  image, so those have no setting.\n\n### Changed\n\n- The README now documents every recognised mark: what to draw, how it is\n  recognised, what you get, and the rules behind it — several strokes count as\n  one strike-through, the baseline decides between striking and underlining,\n  and marks side by side stay separate. It also says when anchoring is not\n  possible and what happens instead.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.20.0...0.21.0"
+  },
+  {
+   "tag": "0.20.0",
+   "name": "0.20.0",
+   "publishedAt": "2026-07-28T09:16:45Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **A strike-through drawn in several passes is one strike-through.** The\n  tablet records every pass separately, so the same phrase came back marked\n  two or three times — and a pass that sagged below the baseline was read as\n  an underline, leaving text both struck and underlined, which it can never\n  be. Passes over the same words on the same row are now joined, and a\n  strike-through in the group decides the kind.\n- **A line right on the baseline reads as a strike-through**, not an\n  underline. Only ink clearly below the letters is an underline now.\n- Two separate marks side by side on one line still stay two marks — joining\n  needs real overlap, not proximity.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.19.0...0.20.0"
+  },
+  {
+   "tag": "0.19.0",
+   "name": "0.19.0",
+   "publishedAt": "2026-07-28T08:02:21Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Marks inside another mark render again.** 0.18.0 blamed the quotes around\n  a struck sentence; they were not the cause. The real rule is that markdown\n  is not parsed inside an inline HTML tag — and an underline has to be\n  `<u>…</u>`, because markdown has no underline. So a `~~strike~~` written\n  within it stayed on screen as tildes, and the same happened to a strike\n  inside a highlight. A mark that falls inside an HTML wrapper now uses its\n  own HTML tag (`<s>`, `<strong>`); a mark on its own stays plain markdown.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.18.0...0.19.0"
+  },
+  {
+   "tag": "0.18.0",
+   "name": "0.18.0",
+   "publishedAt": "2026-07-28T07:47:04Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Striking through a quoted sentence renders again.** Marking\n  `\"Laten we de cijfers maar eens bekijken.\"` produced `~~\"Laten …\"~~`, and\n  Obsidian left the tildes visible as text: a markdown delimiter that opens\n  against a quote instead of a word is not treated as a delimiter. Marks that\n  use markdown delimiters now start and end on a letter or digit, so the\n  quotes fall just outside the mark — same meaning, and it renders.\n- A mark covering nothing but punctuation no longer leaves an empty `~~~~`\n  behind.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.17.0...0.18.0"
+  },
+  {
+   "tag": "0.17.0",
+   "name": "0.17.0",
+   "publishedAt": "2026-07-28T07:11:49Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Pen marks land on the line you drew them on again.** Strike-throughs,\n  underlines and circles were coming back about three text rows too low. The\n  cause was in this plugin's own typesetter, not in the tablet: since 0.11.0\n  the document title was drawn at the body text size instead of a title size,\n  which shrank the title block by 49.7 pt. Any document sent before that\n  change could no longer be reproduced faithfully, so every row on page 1 sat\n  fifty points too high — and every mark landed three rows below where it was\n  drawn. Existing annotations come out right without re-sending anything.\n- **The document title is a title again**, 19 pt rather than the same size as\n  the body text.\n- **No more stray `~~` in the text.** A strike-through that ran half into a\n  highlight closed inside it, and markdown left the marker visible\n  (\"maken en~~ investeren in\"). Marks are now cut at the edges of whatever\n  nests around them.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.16.0...0.17.0"
+  },
+  {
+   "tag": "0.16.0",
+   "name": "0.16.0",
+   "publishedAt": "2026-07-27T23:01:43Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Highlight colours come back as the colours you used.** Until now every\n  highlight arrived in the same shade, because the field being read was the\n  highlighter *tool*, not its colour. The device report settled it: the colour\n  trails the highlighted text as a 32-bit BGRA value, and it is real RGB\n  rather than an index into a palette — so the copy in your vault now shows\n  the exact tint the tablet did. Confirmed against yellow, pink and light\n  blue from a real account.\n\n### Known\n\n- Pen marks can still land on the wrong line. The explanation offered in\n  0.15.0 — a shifted page view — is ruled out by the same report: the device\n  records no zoom or pan at all. Every mark now names the words it landed on,\n  so the next check needs no screenshots, only that list.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.15.0...0.16.0"
+  },
+  {
+   "tag": "0.15.0",
+   "name": "0.15.0",
+   "publishedAt": "2026-07-27T22:43:24Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **Diagnosis for pen marks that land on the wrong line.** Comparing the\n  annotated PDF with the copy in the vault showed every pen mark sitting about\n  three text rows too low, while its horizontal position was exact and text\n  highlights — which are placed by their own text rather than by geometry —\n  were perfect. Re-typesetting the note put a number on it: a constant 55.5 pt\n  downward, the same at the top of the page as two thirds down. Constant and\n  not proportional means the scale is right and the origin is not.\n- The import report now records what is needed to fix that rather than guess\n  at it: the raw ink bounds of every mark and where they land on the page, the\n  view settings the device stores in `.content` (zoom mode, custom zoom,\n  transform, and any unrecognised view field), and — around each highlight —\n  the bytes before the text plus any float values inside the device's\n  coordinate range. If a highlight carries its own rectangles, they are what\n  will calibrate the pen marks on that page.\n\n### Known\n\n- Pen marks are still placed too low; this release measures the cause, it does\n  not yet correct it.\n- Highlight colours still come back as one colour. The field that carries them\n  is not one of the ones read so far.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.14.0...0.15.0"
+  },
+  {
+   "tag": "0.14.0",
+   "name": "0.14.0",
+   "publishedAt": "2026-07-27T21:33:19Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Your notes are found by their id, not by where they sit.** Move or rename\n  an annotated note in Obsidian and the link to the reMarkable survives: the\n  plugin looks the note up by the `remarkable-id` in its frontmatter, updates\n  the recorded path, and writes the annotation note next to the note's new\n  location instead of the old one.\n- **A note that changed after you sent it now says so.** The annotation block\n  opens with a warning, the import report names it per note, and the closing\n  notice counts them. Marks from an earlier version are still imported — they\n  are real — but you can see that they describe the text as it was.\n- The report also distinguishes a note that moved (found again by its id) from\n  one that has disappeared from the vault entirely.\n\n### Changed\n\n- When the source check knows a note was edited, the report says that plainly\n  instead of offering \"changed, or sent as EPUB\" and leaving you to guess.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.13.0...0.14.0"
+  },
+  {
+   "tag": "0.13.0",
+   "name": "0.13.0",
+   "publishedAt": "2026-07-27T19:38:31Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **The import report now says what ended up in your vault**, not just what\n  was read from the tablet. Per note: whether it became an annotated copy of\n  your text or fell back to a summary — and if it fell back, why. The previous\n  version could quietly write a summary while reporting a successful import,\n  which is exactly how a broken alignment stayed hidden for two test rounds.\n\n### Changed\n\n- More detail on highlights in the report, aimed at pinning down the colour:\n  every tagged number in the highlight record, both widths, plus the bytes\n  following the highlighted text. The colour is in none of the fields read so\n  far, so it has to be in there.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.12.1...0.13.0"
+  },
+  {
+   "tag": "0.12.1",
+   "name": "0.12.1",
+   "publishedAt": "2026-07-27T19:22:25Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **The annotated copy never appeared.** 0.12.0 gave up on lining the note up\n  with the marks and fell back to the old summary without saying so, which\n  looked like an import that did nothing. The cause: the document sent to the\n  tablet opens with a title the note itself does not carry, and a word from\n  that title matched somewhere further down the note — dragging the alignment\n  past everything above it. Matching is now bounded to the immediate\n  neighbourhood, and it first looks for the point where the two texts really\n  meet.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.12.0...0.12.1"
+  },
+  {
+   "tag": "0.12.0",
+   "name": "0.12.0",
+   "publishedAt": "2026-07-27T13:25:32Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **The annotated copy is now your note, marked up — not a rebuild of it.**\n  The previous version reassembled the text from the PDF layout, and so\n  inherited everything the typesetter throws away: bold, italics, links, en\n  dashes, heading levels. Now the plugin takes the note exactly as it is and\n  only *inserts* markup where the pen touched. Your formatting is untouched,\n  because it is never rewritten.\n\n### Fixed\n\n- **Overlapping marks of the same kind produced `~~~~`**, which markdown reads\n  as nothing at all. Ranges of one kind are merged before the markup goes in.\n- Headings kept their own level instead of being pushed one deeper.\n- Frontmatter stays frontmatter instead of coming back as a bullet list.\n- Lists keep their spacing and their numbering.\n\n### Note\n\nHighlight colours still come back as plain `==highlights==` on this firmware:\nthe field that looked like the colour reads the same value for yellow, blue\nand pink, so it is the highlighter tool, not the colour. The import report\nnow lists every numeric field in the highlight record, which is what will\nidentify the real one.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.11.0...0.12.0"
+  },
+  {
+   "tag": "0.11.0",
+   "name": "0.11.0",
+   "publishedAt": "2026-07-27T09:04:42Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **Annotations now come back as an annotated copy of the document**, instead\n  of a list of fragments. You get the whole text — headings, lists, quotes —\n  with your marks in place:\n\n  | On the tablet | In your vault |\n  |---|---|\n  | Highlight | `==text==`, or an inline `<mark>` in the colour you used |\n  | Line through words | `~~text~~` |\n  | Line under words | `<u>text</u>` |\n  | Loop around words | `**text**` |\n  | Bar in the margin | that paragraph becomes a `>` quote |\n  | Anything else | a remark callout at that spot, with the ink |\n\n  A list of fragments makes you rebuild the argument in your head; the text\n  with the marks in it *is* the reading. Writing into the source note itself\n  keeps the old summary form — a full copy there would double the note.\n\n- **Only four shapes are read now**: strike-through, underline, circle and a\n  bar in the margin. Arrows were guessed far too eagerly — plain handwriting\n  kept coming back as \"Arrow at …\" — so anything that is not clearly one of\n  the four is a remark at that spot.\n\n### Fixed\n\n- **Highlights are ordered by page**, not by the order the cloud happened to\n  return the page files in.\n- Highlight colours are carried through to the copy.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.10.0...0.11.0"
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2026-07-26T21:14:19Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Text highlights come back at last.** They were never missing from your\n  tablet — they were hiding somewhere this plugin did not look. On current\n  firmware the \"smart\" highlighter does not write a separate highlight file;\n  the highlighted text lives inside the page's own pen-stroke file, right\n  next to your handwriting. The plugin now reads it there, with its colour\n  and page number.\n\n### Fixed\n\n- **An arrow drawn down the margin was reported as a margin mark.** It is\n  tall, narrow and nearly straight, so it looked like a bar. A bar has no\n  corner and an arrow does — that is now the test.\n\n### Note\n\nThe import report lists the block types found in each page file. If a\nhighlight still does not come back, that line says whether the page contained\none at all.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.9.1...0.10.0"
+  },
+  {
+   "tag": "0.9.1",
+   "name": "0.9.1",
+   "publishedAt": "2026-07-26T16:20:42Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **A network failure was reported as a possible pairing problem.** When your\n  device cannot look up the reMarkable server at all — no connection, or a\n  VPN, private DNS or ad-blocking resolver in the way — it never reaches\n  reMarkable, so pairing cannot be the cause. Messages now say which of the\n  three it is: a network problem, refused credentials, or an error from the\n  cloud itself. This applies to sending, importing, and the read-only cloud\n  check alike.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.9.0...0.9.1"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-07-26T12:33:35Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Pen marks come back as text, not as pictures of ink.** A circle around a\n  phrase used to return as an empty oval; a strike-through as a stray line.\n  The plugin now reads what the mark *did* — from its shape and from where it\n  sits on the page — and writes that:\n\n  | On the tablet | In your vault |\n  |---|---|\n  | Line through words | ~~the struck words~~ — struck through |\n  | Line under words | the underlined words — underlined |\n  | Loop around a phrase | **the circled phrase** — circled |\n  | Bar in the margin | Marked in the margin, with those lines quoted |\n  | Arrow | Arrow: \"from here\" → \"to here\" |\n\n  Searchable, linkable markdown that names the exact words. No OCR and no\n  model involved: because the plugin typeset the page, it already knows where\n  every word is. Handwritten *words* still come back as an image with the\n  sentence they were written against — there the ink is the content.\n\n### Fixed\n\n- **Annotations arrived in the wrong order** (page 2, then 4, then 3, then 1):\n  they followed the order the cloud listed the files in rather than the order\n  of the document.\n\n### Note\n\nThe import report now lists every file the cloud returned for a document.\nThat is deliberate: if your text highlights do not come back, the report\nshows whether the device sent a highlight file at all.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.8.0...0.9.0"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-07-26T06:49:01Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Handwriting now comes back with the sentence it belongs to.** A remark\n  written next to a paragraph used to return as a cropped drawing with no\n  context. The plugin typesets your PDF itself, so it knows which line sits\n  at which height on which page — imported ink is projected back onto that\n  layout and quoted:\n\n  > the sentence you wrote next to\n  >\n  > ![your handwriting]\n\n- **One image per remark, not one per page.** Ink is grouped by where it sits\n  on the page, so a note beside the second paragraph and an underline in the\n  fifth come back as two images with their own quotes.\n\n### Fixed\n\n- **Page numbers were wrong.** Annotations were numbered by the order of the\n  files the device returned, and only annotated pages get a file — so a\n  remark on page 7 of a document reported as \"page 1\". Page numbers now come\n  from the document's own page order. This also restores the page headings\n  for text highlights, which had been missing entirely.\n\n### Note\n\nQuoting needs the note to still match what was sent; if you edited it since,\nthe images come back without quotes rather than with the wrong ones, and the\nimport report says so. Send the note again to restore the link. EPUB reflows\non the device and has no fixed page layout, so it stays at page level.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.7.1...0.8.0"
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-07-25T23:06:19Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **The import report contradicted itself.** After a run that rendered your\n  handwriting, the summary still claimed importing handwriting \"is not built\n  yet\" — advice from before 0.7.0 that the report never stopped giving. It\n  now counts the rendered pages: they show up per note, and the closing\n  sentence tells you the pages came back as images. When strokes are found\n  but nothing is rendered, it says whether the setting is off or the pages\n  could not be read, instead of blaming a missing feature.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.7.0...0.7.1"
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-07-25T22:54:35Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Handwriting comes back too.** Handwritten notes and freehand marks are\n  pen strokes rather than text, so they need rendering: each written page is\n  now drawn to a PNG and embedded with your annotations, cropped to the ink\n  so it stays readable. Switchable off, with a configurable folder for the\n  images. Re-importing overwrites a page instead of piling up copies.\n\nWith that, the round trip is closed: send a note, annotate it by hand or by\nhighlighting text, and both come back linked to the note they came from.\n\n### Note\n\nThe reMarkable stroke format is not officially documented and no JavaScript\nlibrary for it existed, so this reader was written from scratch and verified\nagainst real device files. Unusual pens or a future firmware may still\nsurprise it; the import report tells you when a page could not be read.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.6.0...0.7.0"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-07-25T22:37:28Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Importing annotations found nothing.** The plugin asked the cloud for a\n  document's file list under the wrong name, so it always got an empty list\n  — no highlights could ever be found. It now uses the same address the\n  reMarkable API expects.\n\n### Added\n\n- **Every import writes a report**: to `reMarkable Round-Trip log.md` in\n  your vault and to your clipboard. Per note it says what was found — how\n  many files, how many highlight files, how many pen strokes — and ends\n  with the most likely explanation when nothing came back. No console\n  needed, which matters on mobile.\n- New command **Re-import all annotations (ignore what was already\n  imported)**, for when a normal import skips everything because it has\n  seen those documents before.\n\n### Note\n\nOnly *text* highlights come back: the reMarkable writes a highlight file\nwhen you select text and highlight it. Freehand marks and handwriting are\npen strokes; importing those is the next step and the report now tells you\nwhen that is what your document contains.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.5.2...0.6.0"
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-07-25T22:05:50Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- New command **Check reMarkable cloud status (read-only)**. If your tablet\n  reports a sync error, this tells you whether the problem sits in your\n  cloud account or on the device itself — useful when you only have a phone\n  at hand. It reads and reports; it never writes, uploads or deletes. The\n  report is copied to your clipboard so you can paste it somewhere.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.5.1...0.5.2"
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-07-25T20:28:17Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- Uploads no longer fail when the reMarkable cloud is busy. If your tablet\n  (or another app) writes to the cloud at the same time, the server refuses\n  the change — \"failed to upload root schema\". The plugin now refreshes its\n  view of your document tree and retries, and only gives up after several\n  attempts, with an explanation instead of a raw error.\n\n### Changed\n\n- Every message from this plugin is now prefixed with **reMarkable\n  Round-Trip**, so you can tell at a glance whether a notification came from\n  here, from Obsidian, or from the reMarkable app.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.5.0...0.5.1"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-07-25T17:03:24Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **The round trip begins: annotations come back.** New command *Import\n  annotations from reMarkable* reads the text highlights you made on the\n  device and writes them into your vault, linked to the note they came\n  from. Documents you have not touched since the last import are skipped.\n- Highlights land in a **companion note** by default (`Note — annotations.md`),\n  which leaves your source note untouched and links back to it. You can\n  switch to a section inside the source note instead — either way the plugin\n  only ever replaces its own marked block, so anything you write around it\n  survives a re-import.\n- Highlights are grouped per page and keep their colour.\n\nHandwritten annotations are not included yet — that is the next step.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.4.0...0.5.0"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-07-25T16:33:41Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **EPUB as an alternative format** (*Settings → Document format*). PDF\n  keeps a fixed page layout, which is what annotations anchor to — still the\n  default, and the right choice if you plan to write on the document. EPUB\n  reflows, so the device picks the font size, it carries a table of contents\n  built from your headings, and it keeps non-Latin scripts intact where the\n  PDF path falls back to ASCII. Best for reading only.\n- The PDF typography settings are hidden while EPUB is selected: an EPUB is\n  laid out by the reader, not by the plugin.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.3.0...0.4.0"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-07-25T16:25:09Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Send a multi-selection: select several notes (and/or folders) in the file\n  explorer, right-click, and send them in one batch. Folders in the\n  selection are expanded recursively, and a note that is both selected and\n  inside a selected folder is sent only once.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.2.3...0.3.0"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-07-25T16:19:07Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- \"Frontmatter as title block\" now actually shows your fields: list values\n  (`tags:` with `- items`, or `[a, b]`) were silently dropped, and `tags`\n  and `aliases` were hidden by default — so the block could come out empty.\n  Only the plugin's own `remarkable-id` and Obsidian styling keys stay\n  hidden now.\n\n### Changed\n\n- Clearer wording for the \"Frontmatter as title block\" setting: frontmatter\n  is left out of the PDF unless you turn this on.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.2.2...0.2.3"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-07-25T12:52:32Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- Sending no longer fails on mobile when the connection to the reMarkable\n  folder API drops (\"unexpected end of stream\"): requests are retried, and\n  if folder mirroring stays unreachable your notes are delivered to the\n  device root instead of the send being refused.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.2.1...0.2.2"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-07-23T21:07:54Z",
+   "prerelease": false,
+   "notes": "First beta feedback — thank you!\n\n### Fixed\n\n- Tables no longer truncate cell text: cells now wrap across lines, column\n  widths follow the content (narrow columns stay readable, wide ones wrap),\n  and the header row gets a separator line.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/compare/0.2.0...0.2.1"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-07-23T18:14:28Z",
+   "prerelease": false,
+   "notes": "First public beta (via BRAT).\n\n### Added\n\n- Send a note or folder to your reMarkable from the command palette or the\n  file context menu, with per-file error reporting for batches.\n- Obsidian-flavored markdown preprocessing: wikilinks flattened, embeds\n  resolved inline (with cycle guards), callouts as titled quotes, comments\n  removed, frontmatter stripped or rendered as a title block.\n- E-ink friendly PDF typesetting on the reMarkable 2 page grid with\n  configurable font size, line spacing and margins.\n- Vault folder mirroring on the device under a configurable base folder;\n  re-sending replaces the previous copy (old copy moves to the device trash).\n- Stable `remarkable-id` in the note frontmatter + PDF metadata: the\n  foundation for the upcoming round-trip of annotations.\n- Watch folder (off by default): auto-convert and upload notes dropped into a\n  configurable vault folder; unchanged notes are skipped.\n- Official reMarkable cloud (one-time pairing code) or self-hosted\n  rmfakecloud endpoint.\n\n\n\n**Full Changelog**: https://github.com/maxonamission/obsidian-remarkable-round-trip/commits/0.2.0"
+  }
+ ]
+}

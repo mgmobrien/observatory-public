@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { ListStatCard, TitleWithLink } from '../types';
-	import { Card } from '$lib/components/ui/card';
 	import StatValue from './StatValue.svelte';
 
 	export let card: ListStatCard;
@@ -10,8 +9,7 @@
 	}
 </script>
 
-<Card class="h-full bg-accent/40">
-	<div class="flex h-full flex-col p-6">
+<div class="flex h-full flex-col border-t py-5">
 		<h2 class="pb-6 text-sm font-medium text-muted-foreground">
 			{#if isTitleWithLink(card.title)}
 				{card.title.text}
@@ -60,5 +58,4 @@
 				{/if}
 			{/each}
 		</div>
-	</div>
-</Card>
+</div>

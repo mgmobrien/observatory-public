@@ -24,6 +24,9 @@ const PAGES = [
 	'/new',
 	'/updates',
 	'/following',
+	'/themes',
+	'/themes/pink',
+	'/themes/minimal',
 	'/boom',
 	'/departed',
 	'/guides',
@@ -49,6 +52,7 @@ const CHART_LINKS = [
 	'/new',
 	'/updates',
 	'/departed',
+	'/themes',
 	'/boom',
 	'/guides/falling-downloads',
 	'/plugins/tag-wrangler',
@@ -177,8 +181,8 @@ test('The share menu copies a link to the chart as it is', async ({ page, contex
 	await page.goto('/plugins/dataview');
 	const share = page.locator('[data-share="downloads"]');
 	await page.waitForLoadState('networkidle');
-	await share.getByRole('button', { name: 'Share this chart' }).click();
-	const menu = page.getByRole('dialog', { name: 'Share this chart' });
+	await share.getByRole('button', { name: 'Share or embed this chart' }).click();
+	const menu = page.getByRole('dialog', { name: 'Share or embed this chart' });
 	await expect(menu.getByRole('img')).toHaveAttribute(
 		'src',
 		/^\/og\/plugins\/dataview\/chart\/downloads\.png\?period=year&v=/

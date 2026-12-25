@@ -1,0 +1,92 @@
+{
+ "repo": "saltcoffee/hover-bar",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797323108000,
+ "releases": [
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-12-15T08:25:08Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- Protect Obsidian block IDs from edits while allowing formatting up to the space before an ID.\n- Keep ordinary punctuation, entities, and existing escapes intact when toggling basic formatting. Preserve the selection around parenthesized content so the same button can remove the formatting.\n- Check formatting boundaries and actual line lengths before enabling a command. Explain unsafe changes without writing to the note.\n- Keep blank lines and selection direction through multi-line edits, including selections with only one non-empty line."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-12-01T07:39:16Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Update English and Simplified Chinese README installation instructions to install Hover Bar directly from the Obsidian Community plugins directory."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-11-27T05:52:37Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Share a single in-flight vault metadata collection across consecutive note-picker queries within the same selection session, panel lifecycle, and metadata epoch so rapid typing no longer aborts and restarts full-vault scans.\n- Keep only the highest-ranked page during note matching and reuse the empty-query page within a picker snapshot. Preserve match priorities, UTF-16 path order, total matched counts, and full exact-match conflict detection for quick-link.\n- Replace `document.createDocumentFragment()` in toolbar initialization with Obsidian's container helper on the toolbar element and migrate IME checks off deprecated `KeyboardEvent.keyCode === 229` to `isComposing`, `key === 'Process'`, toolbar composition tracking, and composition-end confirmation guards.\n\n### Fixed\n\n- Verify metadata notifications for pending files against disk content and cache identity. Retry verification after a move or a transient read failure, coalesce bursts of metadata refresh events per microtask, and close active sessions when an ancestor directory is renamed/deleted or the active note path is replaced by a newly created file.\n- Restore focus to the note-picker search input (preserving query text and caret) when a focused retry button is removed by a manual retry or automatic metadata recovery.\n- Refresh the open picker when a quick-link target fails validation, and keep an IME confirmation reported as `Process` held until the physical Enter key is released."
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2026-11-20T06:19:08Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Reuse a validated metadata snapshot across consecutive note-picker queries within the same selection session and metadata epoch, avoiding repeated full-vault metadata scans while keeping quick-link writes and candidate confirmation freshly verified against live host metadata.\n- Add declarative settings definitions (`getSettingDefinitions`, `getControlValue`, and `setControlValue`) for Obsidian 1.13+ settings search indexing while retaining the legacy `display()` fallback for Obsidian 1.8.7–1.12.x and routing all persistence through `PreferencesStore`.\n- Migrate all plugin UI and settings DOM construction from `document.createElement` to Obsidian's container DOM helpers (`createEl`, `createDiv`, and `createSpan`).\n\n### Fixed\n\n- Remove hover tooltips from note search result options so candidate rows remain unobscured while browsing.\n- Replace `!important` hidden rules and the `:has()` settings switch focus selector in `styles.css` with scoped specificity rules and an adjacent-sibling focus ring.\n- Narrow custom toolbar layout copying in `copyLayout` without unsafe `any` spread assignments, and bind the color palette apply callback to its receiver."
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-11-17T09:45:10Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Offline note search by name, full path, and frontmatter aliases, matching Chinese and English text without reading note bodies.\n- Deterministic result ordering: exact name matches, then exact alias matches, then name/alias prefix matches, then other contains matches, with same-priority results ordered by original path.\n- Search explanations for every result (exact name, name prefix, name contains, alias, or path) in English and Simplified Chinese, plus the matched alias and a disabled reason for targets that cannot be linked safely.\n- Quick-link decisions now share the picker's exact name/alias match set, so a note whose alias matches is linked instead of the first same-named file, and true conflicts open the picker.\n\n### Changed\n\n- Scan the complete note set before sorting and truncating to the first 50 results, instead of stopping at the 50th match, so high-priority targets late in the vault are still found.\n- The note picker opens with the original selected text as its initial query when quick-link needs confirmation, and reports loading, index-not-ready, empty, failed, stale, and truncated states with visible retry actions.\n- Confirming a note revalidates the search result identity, the target file instance, the current alias signature, and the final host link resolution before writing; path-unchanged alias changes and stale results are rejected without editing.\n- Note renames and deletes end only the affected session, while metadata changes invalidate open candidates and let the current picker search again.\n\n### Fixed\n\n- Use fixed lowercase normalization for queries, names, and aliases rather than locale-aware casing, keeping ordering stable across system locales.\n- Treat a missing or unreadable note cache as not-ready rather than as \"no aliases\", and keep a single-file duplicate name/alias hit from creating a false conflict.\n- Keep quick links working against a freshly captured snapshot instead of cancelling them, and treat a modified note as not-ready until a metadata re-index confirms it, so stale aliases cannot be auto-linked.\n- Migrate pending metadata waits across file and directory renames instead of adding waits a rename cannot clear, and require each observed modification to be confirmed so an older re-index notification cannot release a newer one.\n- Keep the original selected text as the picker query when the host can resolve a path, and never downgrade an unknown host resolution into an unresolved link.\n- Ignore directories in vault create/modify events so a folder named with a `.md` suffix cannot leave note search and quick links waiting for an index update that never arrives."
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-11-11T04:14:50Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Multi-line formatting for a continuous selection of ordinary paragraph lines and blank lines, applying bold, italic, strikethrough, or highlight to each non-empty segment in one undoable transaction.\n- Three-state toolbar feedback for multi-line selections: all lines, none, or only some lines carry the format, exposed with `aria-pressed=\"mixed\"`.\n\n### Changed\n\n- Apply multi-line changes all-or-nothing: any unsupported segment rejects the whole operation before writing, and the updated selection is mapped back over the formatted content.\n- Multi-line selections accept only ordinary paragraph text; headings, lists, tasks, quotes, tables, code, math, YAML, links, inline HTML, colors, and mixed formatting are rejected with an explicit reason.\n- Colors, inline code, and internal links are disabled for multi-line selections and explain why; single-line behavior is unchanged.\n- Add clearer rejection messages for too many lines, structural lines, and unsafe multi-line content.\n- Use a bounded syntax lookahead for long selections and compute multi-line mark availability without rebuilding a full plan, keeping large selections responsive.\n\n### Fixed\n\n- Keep the toolbar open after a multi-line apply by mapping the selection to whole formatted segments, so a second click can remove the format.\n- Anchor the toolbar on the visible endpoint of a long multi-line selection instead of letting it disappear when the selection extends beyond the viewport.\n- Keep single-line selection on the visible text after applying a mark, and announce the partial multi-line state in the button label."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-11-03T13:44:47Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Custom text and background colors with strict HEX input, a panel preview, and an explicit Apply action in English and Simplified Chinese.\n- Separate per-vault lists of the last five successfully applied text and background colors, with clear, retry, and reload controls.\n- Live Preview decorations for any supported canonical HEX color, preserving existing Markdown and single-span color output.\n\n### Changed\n\n- Migrate plugin data to schema 3 on the next explicit change or successful color use, preserving switches and toolbar layouts. Older plugin versions reject schema 3; keep a pre-upgrade plugin-data backup if downgrading.\n- Keep recent-color persistence, failures, and history-only conflicts independent of editor sessions and note undo history.\n- Preserve colors successfully applied while recent history reloads, including reuse of an unchanged history head, and save the latest combined result.\n- Support keyboard navigation between recent colors, presets, HEX input, Apply, and color removal, with composition-aware confirmation.\n- Hand focus to a connected control before an external history update removes the active swatch, while preserving retained swatches, HEX drafts, and caret positions.\n\n### Fixed\n\n- Keep the HEX input's composition-confirming Enter blocked through key repeats until key release.\n- Scroll the color panel body after layout so its initially focused swatch remains visible in short panes.\n- Update an existing recent-color notice when a save failure becomes an external conflict, preserving English and Chinese messages and dismissal state.\n- Describe repaired recent-color history accurately when valid colors are retained, and label failed preference-load actions as Retry in English and Simplified Chinese."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-10-30T10:16:29Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Per-vault toolbar layouts with pin, unpin, move up, move down, and restore-default controls that work with the keyboard.\n- A unified More panel for unpinned actions and actions that do not fit the current editor pane, including colors and note selection.\n- Visible Back controls and staged Escape navigation from More to color palettes and note search.\n\n### Changed\n\n- Allocate toolbar actions using the available pane width; the default layout prioritizes strikethrough and active basic formats, while custom layouts follow the configured order.\n- Adapt color palettes from four columns to one while preserving usable targets, focus, and keyboard navigation.\n- Migrate existing preferences to schema 2 on the next explicit change or restore, preserving all four switches and the default layout.\n\n### Fixed\n\n- Keep preference-save status changes from closing an active toolbar, and refresh settings controls after external reloads without overwriting the loaded order.\n- Persist explicit restores even when invalid preferences have already recovered to the same default values in memory.\n- Stop queued writes after external conflicts, preserve the latest snapshot on retry, and prevent stale save or load completions from replacing newer state.\n- Close formatting panels only after a successful edit or valid no-op, and hand focus to a current control before removing its old location.\n- Handle Escape in the toolbar's host keyboard scope so Obsidian does not steal focus during staged panel returns."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-10-28T07:47:45Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Actionable selection diagnostics for editor availability, editing preferences, read-only state, text composition, multiple selections, line breaks, protected syntax, and length limits.\n- Consistent action availability across the toolbar, palettes, and menus, with keyboard access to unavailable actions and their explanations.\n\n### Changed\n\n- Restrict Hover Bar to desktop Obsidian and remove touch selection, the mobile bottom toolbar, and on-screen keyboard layout support.\n- Update English and Chinese usage guides and preference text for desktop use.\n\n### Fixed\n\n- Reject formatting and links before writing when the resulting full line would exceed the source limit.\n- Apply the same length checks to quick-link availability and execution.\n- Distinguish link output length limits from invalid link text, targets, and formatting conflicts.\n- Ignore measurements and note queries from closed sessions without consuming a newer session's focus request.\n- Return focus after Escape and successful links without requiring the closed selection to remain editable.\n- Preserve text composition in note search, including confirmation keys delivered after composition ends, so they cannot prematurely insert a link.\n- Upgrade the Obsidian development SDK's transitive Moment dependency to 2.31.0 to fix CVE-2026-17495."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-10-26T12:58:33Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Mobile support with automatic touch selection, a swipeable bottom toolbar, 44-pixel touch targets, and a close button.\n- Scrollable color and note panels that adapt to the on-screen keyboard and visual viewport.\n\n### Changed\n\n- Allow installation on iOS and Android alongside desktop Obsidian.\n- Update English and Chinese usage guides and automatic-toolbar preference text for touch screens.\n\n### Fixed\n\n- Keep the toolbar open when switching from note search to colors or more formatting on touch screens.\n- Preserve the native copy/paste menu in note search without closing the picker."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-10-26T01:26:10Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Lower the minimum supported desktop Obsidian version to 1.8.7 after host compatibility validation.\n- Use each version's changelog section for GitHub release notes.\n\n### Fixed\n\n- Keep the note picker focused when clicking a result so the selected link is inserted before the picker closes."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-10-24T11:41:16Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/saltcoffee/hover-bar/commits/0.1.0"
+  }
+ ]
+}

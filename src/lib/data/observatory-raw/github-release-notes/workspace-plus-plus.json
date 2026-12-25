@@ -1,0 +1,323 @@
+{
+ "repo": "s1m4ne/obsidian-workspace-plus",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797543602000,
+ "releases": [
+  {
+   "tag": "0.12.1",
+   "name": "0.12.1",
+   "publishedAt": "2026-12-17T21:40:02Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: save and restore popout windows per workspace (#134) by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/136\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.12.0...0.12.1"
+  },
+  {
+   "tag": "0.12.0",
+   "name": "0.12.0",
+   "publishedAt": "2026-11-01T09:59:13Z",
+   "prerelease": false,
+   "notes": "## Choose where the cursor starts\n\n0.10.0 removed the setting for where the cursor lands when the quick switcher or the session manager opens. It is back as **Where the cursor starts**, under **Session search**, with three choices: the current session, the name filter, or the new session name (#128). The name filter is offered while **Show a name filter** is on.\n\nA choice made before 0.10.0 was not kept. If you had one, choose it again.\n\n## Reload discards changes only when you ask\n\n- In the quick switcher, selecting the session you are already in now just closes it. Before, it reloaded the session without saving and discarded unsaved layout changes. Shift-select still saves.\n- Reloading from the reload button, the session menu, the command or a status bar action asks first when there are unsaved changes, under **Warn before switching without saving**. With no unsaved changes there is nothing to discard, and it says so.\n- In auto-save mode, reload is not offered. The command is hidden, and a status bar action set to reload tells you why.\n- **Confirm save in quick switcher** now applies to saving only.\n\n(#129)\n\n## Enter goes to what you typed\n\nIn the quick switcher:\n\n- Typing selects the session whose name matches exactly, or else the top match, and Enter switches to it. Before, Enter stayed on the current session whenever it also matched.\n- The row that Enter and Delete act on is always highlighted.\n- The mouse selects the row it moves over. Before, after using the arrow keys, the mouse and the keyboard could point at different rows.\n- The down arrow in the filter moves to the row below the highlighted one.\n- **Search sessions** opens with the cursor in the filter.\n\nIn the session manager's filter, the row Enter goes to is highlighted the same way. Enter works with several matches, not only when one is left (#132)."
+  },
+  {
+   "tag": "0.11.0",
+   "name": "0.11.0",
+   "publishedAt": "2026-10-03T07:52:08Z",
+   "prerelease": false,
+   "notes": "## Phones and desktops keep their own layouts\n\nObsidian keeps two workspaces, `workspace.json` and `workspace-mobile.json`. Workspace++ kept one layout per session, so a phone and a desktop sharing a vault overwrote each other's. A phone's sidebars are drawers, and a desktop given them builds two empty sidebars, which needed a restart to recover (#124).\n\nEach session now keeps one layout for desktops and one for phones and tablets. The name, place in the list and group stay shared. A session you have never opened on this kind of device shows the other device's notes and keeps your own sidebars. Existing sessions need nothing: a phone's layout is recognised by its drawers.\n\n## Changes made on another device are merged, not overwritten\n\nSync tools such as iCloud, Dropbox and Syncthing move whole files, sometimes a minute late. A device that saved before the other's change arrived could wipe it: a session created on the phone vanished from both devices, and a deleted one came back.\n\n- A session created on one device is kept even if the other device saves first.\n- A deleted session stays deleted, even if the other device used it in the meantime. Deletions are remembered for thirty days. Restoring a backup or importing still brings a session back.\n- Each kind of layout keeps whichever was saved last.\n- The session file is checked every five seconds, so a change shows up shortly after your sync tool delivers it. Before, it could wait a minute or more.\n\n## Version history survives syncing\n\nEach time another device's changes arrived, the version history of every session was dropped, and the next save emptied `history.json`. That was the history that could have undone the overwrite. Restoring a backup and importing did the same. All three keep it now.\n\nDevices still on an earlier version don't record deletions. Update every device, or a deleted session may come back while an older one is in use."
+  },
+  {
+   "tag": "0.10.1",
+   "name": "0.10.1",
+   "publishedAt": "2026-09-30T05:52:11Z",
+   "prerelease": false,
+   "notes": "## Numbered switch commands follow a drag reorder\n\nThe \"Switch to session 1-9\" commands switch by position, and their names show which session is in each position. When you reordered sessions by dragging in the session manager, the order changed but the names didn't. The command palette and the hotkey settings kept showing the old names until the next reload, while the hotkeys already switched by the new order. The names now update as soon as you drop.\n\nReordering from the search overlay was not affected.\n\nThis fixes part of #123. Numbered hotkeys are still bound to a position, not to a session: after a reorder, the same key opens whichever session is now in that position.\n\nThanks to @niudungh for the fix (#125)."
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2026-09-03T14:36:34Z",
+   "prerelease": false,
+   "notes": "Workspace++ now requires **Obsidian 1.13.0 or newer.** If you are on 1.12 or below, this update will not reach you.\n\nThe settings screen has been rebuilt on Obsidian's own settings API, and two defects that rebuild uncovered are fixed. One of them had been quietly costing people their history.\n\n## Version history kept the last hour, not the last month\n\nThe setting offered a month of history, thinned as it aged: everything from the last hour, one entry per hour for a day, one per day for a week, one per week for a month. It never produced that. Measured by running the thinning the way the plugin does — on every snapshot — for a day of two-minute snapshots: thirty-two entries survived and the oldest was **sixty-two minutes old.** No daily entry, no weekly entry, for anyone, ever.\n\nThe buckets were keyed on how old an entry was rather than on when it was taken, and \"between one and two hours old\" is a window that slides. An entry landed there when it passed sixty minutes and stayed for an hour — and during that hour every newer entry crossed the same line into the same bucket and won, being newer. Nothing ever graduated to the next rung.\n\nKeyed on the moment an entry was taken, the bucket stops moving underneath it. History now reaches back about four weeks: roughly 24 hourly entries, 7 daily, 4 weekly.\n\nExisting history is not lost, but it only holds the last hour, because that is all it ever held. It will fill out from here.\n\n## Backups: a pool you can size, instead of three fixed slots\n\nBackups were three files rotated on the hour, which covers about three hours. \"Put it back the way it was last Tuesday\" had no answer, and there was no natural fourth slot, so keeping more was not a question the scheme could be asked.\n\nEach backup is its own file now, and the set kept comes from a ladder of target ages taken in priority order — now, 1 day, 1 week, 6 hours, 3 days, 2 hours, 2 weeks, 1 month, and so on. **You choose how many to keep: 3, 5, 8 or 12, five by default.** That one number decides how deep the ladder goes, and the schedule follows from it. Three generations give you \"now, yesterday, last week\" rather than three of the last three hours.\n\n- **Your existing backups migrate automatically** on first use, keeping their original timestamps.\n- **Restore from the list**, each entry showing when it was taken, how long ago, how many sessions it holds, and which machine took it.\n- **A backup you asked for by hand is never thinned away.**\n- **Pressing \"Back up now\" twice writes one backup.** If nothing has changed since the newest one, nothing is written and it says so — which matters when there are only so many slots and a second press used to spend one on a duplicate.\n- The pool stays inside a 20 MB budget, giving up its oldest entries first, and never the newest.\n\n## The settings screen\n\nRebuilt on `getSettingDefinitions()`, which means **every setting is now reachable from Obsidian's own settings search** — type \"backup\" or \"reset\" in the search box at the top and you land on the row.\n\nThe four custom tabs are gone. The screen is a single page of grouped settings with six pages behind it for the dense parts: status bar click actions, scroll switching, session groups, version history, backups, and where data is stored. The resets are at the foot of the main page.\n\nWording went through row by row, in all 21 languages, under two rules: a toggle's name says what it *does* rather than that it enables something, and a description that mentions the toggle's state uses one word for it throughout. Nine strings that no longer had a home were removed.\n\nTwo settings-screen defects found and fixed along the way: nine of the twelve status-bar rows were showing a dropdown with **no name at all** — the labels that depend on your platform (⌘ vs Ctrl) were rendering as empty — and changing the language left the language row itself in the previous language until the settings were reopened.\n\n## Removed\n\nThe overlay's opening focus setting. It offered three answers and the other two were one keystroke from the first; the session overlay now always opens on the session you opened it from. If you had chosen one of the other two, that choice is gone.\n\n## Under the hood\n\n`minAppVersion` 1.13.0 removed the compatibility layer that rendered the settings for 1.11 and 1.12, and with it every one of the 40 recorded lint suppressions — the project is at **zero** lint violations. 522 tests and seventeen gates run on every commit; the seventeenth is new, and exists because the status-bar labels above were invisible to every check the project already had."
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-09-03T07:13:13Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* ci: run tests, i18n check, and build on push and PR by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/112\n* chore: stop tracking the built main.js by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/113\n* fix: keep session cycling responsive under rapid keypresses by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/114\n* i18n: detect indirect key references and drop 12 dead keys by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/115\n* Modernize src/: TypeScript, class composition, and Obsidian guideline compliance by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/116\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.8.0...0.9.0"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-08-29T15:20:28Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: sync sessions via data.json (fixes #105, #102) and bump version to 0.8.0 by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/106\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.7.17...0.8.0"
+  },
+  {
+   "tag": "0.7.17",
+   "name": "0.7.17",
+   "publishedAt": "2026-07-14T12:18:36Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Handle session sync updates and reset cleanup by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/99\n* Add sidebar restore setting by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/100\n* Refresh README media layout by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/101\n* Support Obsidian Sync for session files by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/104\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.7.16...0.7.17"
+  },
+  {
+   "tag": "0.7.16",
+   "name": "0.7.16",
+   "publishedAt": "2026-06-20T17:24:30Z",
+   "prerelease": false,
+   "notes": "## Changes\n- Add an action to overwrite a selected session with the currently open workspace layout. (#95)\n- Add more localizations, including Vietnamese and Thai. (#95)\n- Highlight the status bar when the current manual-save session has unsaved workspace changes. (#96)\n- Refactor session management helpers for safer shared behavior. (#97)\n- Add a command to save the current note name as a session, write `workspace-session` frontmatter, and create or overwrite the matching session. (#98)\n- Make the new note-name session command available as a status bar click action. (#98)\n- Reduce frontmatter session loading so it reacts to newly loaded files instead of repeated focus changes. (#98)\n\n## Checks\n- npm test\n- npm run check:i18n\n- npm run build\n- git diff --check"
+  },
+  {
+   "tag": "0.7.15",
+   "name": "0.7.15",
+   "publishedAt": "2026-05-25T12:20:51Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.7.14...0.7.15"
+  },
+  {
+   "tag": "0.7.14",
+   "name": "0.7.14",
+   "publishedAt": "2026-03-22T14:50:05Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Feature: Load session via front-matter property `workspace-session` (#87, #88)\n  - Add `workspace-session` front-matter property to auto-load sessions when opening a note\n  - Support `group/session` format with automatic group detection\n  - Show notices for missing sessions and already-active sessions\n  - i18n translations for all 14 languages"
+  },
+  {
+   "tag": "0.7.13",
+   "name": "0.7.13",
+   "publishedAt": "2026-03-13T12:25:48Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Fix: Workspace search disappeared (#84, #86)"
+  },
+  {
+   "tag": "0.7.12",
+   "name": "0.7.12",
+   "publishedAt": "2026-03-09T17:49:43Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix settings not persisted after restart by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/82\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.7.11...0.7.12"
+  },
+  {
+   "tag": "0.7.11",
+   "name": "0.7.11",
+   "publishedAt": "2026-03-08T06:32:01Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* @Frumkin13 fix missing localization in session switching settings (#77) by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/79\n* @craziedde expand status bar click actions and session switch feedback (#78) by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/80\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.7.10...0.7.11"
+  },
+  {
+   "tag": "0.7.10",
+   "name": "0.7.10",
+   "publishedAt": "2026-03-07T09:47:20Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Add status bar scroll session switching by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/75\n* Add configurable middle-click status bar actions by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/76\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.7.9...0.7.10"
+  },
+  {
+   "tag": "0.7.9",
+   "name": "0.7.9",
+   "publishedAt": "2026-03-07T05:40:46Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Refine modal keyboard navigation by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/69\n* Guard startup layout restoration race by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/70\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.7.8...0.7.9"
+  },
+  {
+   "tag": "0.7.8",
+   "name": "0.7.8",
+   "publishedAt": "2026-03-01T17:34:19Z",
+   "prerelease": false,
+   "notes": "## New: Customizable Status Bar Clicks (#60)\n\n- Left-click and right-click actions on the status bar are now independently configurable\n- Choose from: open session manager, quick switcher, quick overlay, context menu, or do nothing\n- New \"Filter sessions\" toggle added to session manager toolbar\n- Quick overlay edge-resize now works from all four edges\n\n## Improvements\n\n- Hide active session from command palette session list (#62)\n- Numbered hotkey commands (Load session 1–5) can now be toggled on/off in settings (#62)\n- \"Save As\" now allows overwriting a session with the same name, with confirmation (#64)"
+  },
+  {
+   "tag": "0.7.6",
+   "name": "0.7.6",
+   "publishedAt": "2026-03-01T03:55:58Z",
+   "prerelease": false,
+   "notes": "## New: Quick Settings Context Menu (#58)\n\n- Right-click empty area in Session Manager or Quick Switcher to open settings menu\n- Toggle auto-save, warnings, confirmations, version history, and groups directly\n- Create rotation backup, jump to hotkey settings, or open plugin settings\n- Quick Switcher includes \"Reset position and size\" option\n\n## Improvements\n\n- Reorganized settings page: clearer section names, auto-save dependent settings hidden when auto-save is ON\n- Renamed \"Auto-save on session switch\" → \"Auto-save mode\" for clarity (all 14 languages)\n- Fixed misleading setting: \"Confirm before deleting by hotkey\" → \"Confirm before deleting a session\" (affects all delete paths)\n- Aligned main modal spacing with Quick Switcher layout"
+  },
+  {
+   "tag": "0.7.5",
+   "name": "0.7.5",
+   "publishedAt": "2026-03-01T02:46:14Z",
+   "prerelease": false,
+   "notes": "## New: \"Move to group\" context menu (#56)\n\n- Right-click any session → \"Move to group\" submenu shows all available groups\n- Current group is indicated with a checkmark\n- Works in quick overlay, main modal, and status bar context menus\n- Hidden when no groups exist or group feature is disabled"
+  },
+  {
+   "tag": "0.7.4",
+   "name": "0.7.4",
+   "publishedAt": "2026-02-28T14:34:59Z",
+   "prerelease": false,
+   "notes": "## Quick overlay UX improvements (#54)\n\n- Tooltips with 250ms delay on all action icons (quick overlay, main modal, group tabs)\n- Enter (reload) / Shift+Enter (save) shortcuts for active session in quick overlay\n- Confirmation dialogs for save/reload actions (setting-controlled, default OFF)\n- Default selection highlights active session on overlay open\n- Overlay width increased by 10%\n- Footer shows Shift+Enter save hint (hidden when auto-save is ON)\n- Group add (+) button tooltip\n- Improved backup list display with generation numbers and relative time"
+  },
+  {
+   "tag": "0.7.3",
+   "name": "0.7.3",
+   "publishedAt": "2026-02-28T12:50:19Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n- **Quick overlay tooltips**: Hover over action icons (save, reload, rename, delete) in the quick switcher overlay to see tooltip labels (#52)"
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2026-02-28T12:45:29Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n- **Rotation backup**: Automatic backup of session data every hour (up to 3 generations)\n- **Backup restore UI**: Restore from backups in Settings → Sessions → Backup section\n- **Manual backup button**: Create backups on demand from settings"
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-02-28T12:05:57Z",
+   "prerelease": false,
+   "notes": "### Bug fix\n- **Periodic snapshot timer**: Now only runs when auto-save is enabled. Previously, the snapshot timer silently overwrote session layouts even when auto-save was OFF, contradicting the user's intent to manually control saves. (#48)\n- **Settings UI**: Snapshot interval setting is now hidden when auto-save is OFF."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-02-28T10:25:07Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### New Features\n* Add session layout version history with Time Machine-style compaction (#28)\n  - Layouts are automatically saved to history before any overwrite\n  - Tiered compaction: all within 1h, hourly for 1-24h, daily for 1-7d, weekly for 7-30d\n  - Periodic snapshot timer detects structural layout changes\n  - History viewer modal with date-grouped entries\n  - Mod+RMB quick restore on status bar (Cmd on Mac, Ctrl on Windows/Linux)\n  - Settings in Sessions tab (snapshot interval, quick restore, confirm before restore)\n  - Enabled by default\n\n### Improvements\n* Add tabbed settings UI with 4 tabs (General, Sessions, Groups, Advanced)\n* Add plugin icon (panels-top-left) for installed plugins list (#32)\n* Add reload button, status bar context menu, and refactor session menus (#30)\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.6.4...0.7.0"
+  },
+  {
+   "tag": "0.6.4",
+   "name": "0.6.4",
+   "publishedAt": "2026-02-28T08:00:17Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Add 'Save As' command for sessions by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/27\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.6.3...0.6.4"
+  },
+  {
+   "tag": "0.6.3",
+   "name": "0.6.3",
+   "publishedAt": "2026-02-27T03:32:02Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Prompt for session name on first save by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/25\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.6.2...0.6.3"
+  },
+  {
+   "tag": "0.6.2",
+   "name": "0.6.2",
+   "publishedAt": "2026-02-25T12:13:45Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Stabilize quick overlay and group switching by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/23\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.6.1...0.6.2"
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2026-02-24T12:39:10Z",
+   "prerelease": false,
+   "notes": "## Fixes\n- Restore switch overlay (⌘⇧Enter) horizontal card layout broken since v0.5.0\n- Scope quick switcher theme variable overrides to search overlay only"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-02-24T07:52:59Z",
+   "prerelease": false,
+   "notes": "## What's New\n- Resizable quick switcher overlay with 4-corner drag handles\n- Size persists across sessions (double-click to reset)\n- Viewport edge clamping prevents overlay from going out of bounds\n- Font and icon sizes now follow Obsidian theme variables"
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-02-22T17:40:44Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: improve quick switcher overlay positioning by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/19\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.5.0...0.5.1"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-02-21T09:27:38Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: add quick switcher overlay for status bar click by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/17\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.4.1...0.5.0"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-02-16T16:26:14Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* chore: code cleanup and command name improvements by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/15\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.4.0...0.4.1"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-02-16T15:48:03Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: add named session commands to command palette by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/13\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.3.2...0.4.0"
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-02-15T18:49:24Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.3.1...0.3.2"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-02-15T18:36:51Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: isolate vault data storage and refine settings UX by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/5\n* 7 fr add ctrlshift click save workspace by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/10\n* feat: reload current session without saving by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/11\n\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.2.4...0.3.1"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-02-09T06:02:40Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n* feat: isolate vault data storage and refine settings UX by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/5\n* chore: release 0.3.0\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.2.4...0.3.0"
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-02-07T17:37:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.2.3...0.2.4"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-02-07T16:01:38Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: add session search in modal and overlay with full i18n by @s1m4ne in https://github.com/s1m4ne/obsidian-workspace-plus/pull/3\n\n## New Contributors\n* @s1m4ne made their first contribution in https://github.com/s1m4ne/obsidian-workspace-plus/pull/3\n\n**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.2.2...0.2.3"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-02-02T13:48:12Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.2.1...0.2.2"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-02-01T13:57:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.2.0...0.2.1"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-02-01T13:19:51Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.1.3...0.2.0"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-02-01T08:26:32Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.1.2...0.1.3"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-01-30T19:02:17Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.1.1...0.1.2"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-01-30T18:40:38Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/compare/0.1.0...0.1.1"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-01-30T17:07:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/s1m4ne/obsidian-workspace-plus/commits/0.1.0"
+  }
+ ]
+}

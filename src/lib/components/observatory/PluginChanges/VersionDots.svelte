@@ -2,7 +2,6 @@
 	// Every version as a dot by its day and by how many changes its notes list
 	import type { ChangeKind, VersionChanges } from '$lib/changes';
 	import { dateTicks, formatCount, longDate, valueTicks } from '$lib/downloads/axis';
-	import { LINE_COLORS } from '$lib/downloads/colors';
 	import { toDate, toDay } from '$lib/downloads/series';
 	import { versionAnchor } from '$lib/versions';
 
@@ -59,7 +58,7 @@
 		<li class="flex items-center gap-2"><span class="h-3 w-3 rounded-full border-2 border-foreground/40"></span>No notes</li>
 	{/if}
 </ul>
-<div class="pane chart-pane mt-3" style:--glow={LINE_COLORS[2].glow}>
+<div class="mt-5">
 <p class="mb-3 text-xs text-muted-foreground">
 	Changes listed in the notes of each version{beyond
 		? `. ${beyond === 1 ? 'One version lists' : `${beyond} versions list`} more than fits, so ${beyond === 1 ? 'it sits' : 'they sit'} at the top edge.`
@@ -78,9 +77,9 @@
 			<a
 				href="#{versionAnchor(version.version)}"
 				tabindex="-1"
-				class="dot absolute h-3 w-3 -translate-x-1/2 translate-y-1/2 rounded-full ring-1 ring-card {count
+				class="dot absolute h-3 w-3 -translate-x-1/2 translate-y-1/2 rounded-full ring-1 ring-ground {count
 					? COLORS[kindOf(version)].dot
-					: 'border-2 border-foreground/40 bg-card'}"
+					: 'border-2 border-foreground/40 bg-ground'}"
 				style="left:{x(version.date)}%;bottom:{y(count)}%"
 			>
 				<span

@@ -491,7 +491,7 @@
 		<div>
 			<h3>Ink</h3>
 			<p>
-				Install <a href="/plugins/ink">Ink</a>, by Dale de Silva, open a note on the device with your
+				Install <a href="/plugins/ink">Ink</a>, by <a href="/makers/daledesilva">Dale de Silva</a>, open a note on the device with your
 				pen, and
 				<a href="https://github.com/daledesilva/obsidian_ink/blob/main/src/main.ts">run</a>
 				<code>Ink: New handwriting section</code> or <code>Ink: New drawing</code> where you want it.

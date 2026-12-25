@@ -1,0 +1,99 @@
+{
+ "repo": "ondreu/proton-sdk-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1796079650000,
+ "releases": [
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-11-30T23:00:50Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Conflict inbox.** One command or the settings row opens tabs for files\n  waiting on a decision, conflict copies, and settled history. Copies made on\n  another device are discovered from the vault, not only from this device's\n  history; related copies are grouped under their note. Search filters the\n  current tab. Trashing a copy always asks first, uses the system trash, and\n  never removes the last copy of a note that is gone.\n- **Safe merge for notes created twice.** When both devices create the same\n  markdown note and the two bodies differ only by one being a prefix of the\n  other, the longer version is kept without a conflict copy. Off by default\n  under Advanced → “Combine notes created twice”; frontmatter must match.\n- **Plugin code and settings switches.** `syncPluginCode` and\n  `syncPluginSettings` control the two halves of `.obsidian/plugins`\n  separately. Plugin code is large, executable and device-specific; settings\n  are small and usually useful everywhere. In a vault shared with others,\n  plugin code always stays local.\n- **Plugin conflicts settle by version.** When two devices update the same\n  plugin to different releases, the whole plugin folder is taken from the side\n  whose `manifest.json` version is newer, instead of mixing files by mtime.\n\n### Fixed\n\n- A conflict copy whose name was shortened to fit still groups under its real\n  note, and an orphan stays an orphan even when an old history entry names its\n  note.\n- Pre-release versions compare below their release (`1.0.0-beta` < `1.0.0`),\n  so both devices pick the same side.\n- Impossible timestamps in conflict-copy names no longer sort as recent, and\n  a BOM at the start of a local manifest no longer hides its version.\n- Toggling either plugin switch now starts a sync immediately instead of\n  waiting for the next vault event.\n- Opening a markdown file from outside the vault no longer writes a `file:`\n  ghost into the sync state; existing ghosts are dropped on load.\n- The conflict inbox returns from Compare to the inbox, and its tabs separate\n  manual decisions, automatic conflict copies and settled outcomes.\n- A pre-release plugin version no longer produces an invalid Proton client\n  identifier that made every sync fail before it started."
+  },
+  {
+   "tag": "1.3.0-beta.12",
+   "name": "1.3.0-beta.12",
+   "publishedAt": "2026-11-30T22:19:50Z",
+   "prerelease": true,
+   "notes": "Never records paths outside the vault: external files opened in Obsidian no longer create file: sync-state ghosts. Existing ghosts are dropped on load. Beta only."
+  },
+  {
+   "tag": "1.3.0-beta.11",
+   "name": "1.3.0-beta.11",
+   "publishedAt": "2026-11-30T21:45:43Z",
+   "prerelease": true,
+   "notes": "Compare returns to the inbox; tabs explain manual vs automatic conflicts; settled history shows the outcome. Beta only."
+  },
+  {
+   "tag": "1.3.0-beta.10",
+   "name": "1.3.0-beta.10",
+   "publishedAt": "2026-11-30T21:41:02Z",
+   "prerelease": true,
+   "notes": "Compare now returns to the conflict inbox; tabs explain manual vs automatic conflicts. Beta only, not production."
+  },
+  {
+   "tag": "1.3.0-beta.9",
+   "name": "1.3.0-beta.9",
+   "publishedAt": "2026-11-30T21:00:19Z",
+   "prerelease": true,
+   "notes": "Fixes the Proton client identifier for beta builds: 1.3.0-beta.8 sent an invalid x-pm-appversion and every sync failed. Beta only, not production."
+  },
+  {
+   "tag": "1.3.0-beta.8",
+   "name": "1.3.0-beta.8",
+   "publishedAt": "2026-11-30T04:39:27Z",
+   "prerelease": true,
+   "notes": "Beta for testing the 1.3 conflict inbox, safe both-created merge and plugin code/settings switches. Not a production release."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-11-17T20:29:55Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Share any vault file with a view-only Proton link.** Right-click a file\n  (or a note) and choose “Share file with a Proton link”, pick how long the\n  link should live — 7, 30, 90 days, a custom number, or never — and copy the\n  link from the dialog. “Manage shared files” (settings and the command\n  palette) lists every link with copy, stop sharing and delete.\n- **Optional delete on expiry.** Off by default: when a link expires only the\n  link is removed and the file stays. Tick “Delete the file when the link\n  expires” in the share dialog to have the janitor move that file to the trash\n  at expiry instead. It never deletes a folder, and only a file whose current\n  sync record still matches the share can be deleted, so a hand-edited config\n  cannot target an unrelated note.\n\n### Fixed\n\n- Sharing a file whose node was remapped between the sync and the link\n  creation can no longer register a link against the wrong file; the\n  registry, the dialog and the clipboard all use the access the server\n  returned.\n- A deleted file removes its link instead of leaving it live until expiry."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-11-17T15:51:20Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- `fullSyncOnStartup`: compare the whole tree when the vault loads instead of\n  replaying Drive's events. Off in the app (event replay is cheap and usually\n  right); on in the headless daemon, which starts rarely and where a saved\n  event cursor that predates a change which then failed to apply would leave a\n  settings file stale until the next walk. That is what happened with\n  `.obsidian/community-plugins.json`: a pass read the event, the file did not\n  change, and no later poll mentioned it — a restart with a full sync fixed it."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-11-17T14:34:35Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- The headless daemon moved to [ondreu/pss-daemon](https://github.com/ondreu/pss-daemon).\n  The community directory's source scan reads every TypeScript file in the\n  repository and cannot be told that a Node-only daemon is not plugin code; its\n  findings are warnings that lower the listing's review score, and disabling\n  its rules is itself an error. The daemon pins this repository as a submodule,\n  so the engine is still one implementation and a conflict fix still lands once.\n  Nothing in `main.js` changes; the plugin is unaffected."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-11-17T14:08:27Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- The community directory rejects a description that contains the word\n  \"Obsidian\" (\"implied by the context\"), and 1.1.0 was rejected for it. The\n  About text now says \"your vault and Proton Drive\" and still names the\n  three-way conflict detection and the headless daemon.\n\n### Added\n\n- `npm run check:manifest` now enforces that rule, so a release cannot repeat\n  this. It was the one directory rule the check did not cover."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-11-17T13:39:32Z",
+   "prerelease": false,
+   "notes": "**Install / update:** drop `main.js`, `manifest.json` and `styles.css` into `.obsidian/plugins/proton-sdk-sync/` (overwrite in place), then reload the plugin. Settings, session and sync state are kept. The plugin id did not change in 1.1.0.\n\n**Headless daemon:** this release also ships the first daemon source in the repo (`headless/`): `npm --workspace headless run build` → `headless/dist/pss-daemon.cjs`, or the `Dockerfile`/`compose.yml`. It runs the same engine on a Linux server without Obsidian; see the README section.\n\n**Breaking-ish:** the default conflict policy is now `merge` instead of `keep-both` — concurrent edits are combined line by line and a conflict copy appears only for overlapping lines. Existing installs keep their stored setting; change it in Settings → Proton-SDK-Sync → Conflict resolution if you want the new default.\n\n### Added\n\n- **Headless daemon** (`headless/`): the same engine runs on a Linux server,\n  without Obsidian. `login`/`status`/`once`/`watch`/`verify`, a Dockerfile and\n  compose file, one-process-per-vault locks, redacted logs, encrypted session at\n  rest. See the README section and `docs/headless-daemon.md`.\n- `resolve-folder` command, which also creates the sync folder with the SDK's\n  own ids (a folder made by the Proton CLI cannot be read by this SDK).\n\n### Changed\n\n- **Merge is the default conflict policy.** Concurrent edits of a note are\n  combined line by line; a conflict copy appears only when both sides changed\n  the same lines, and `keep-both` remains available in settings. In the\n  headless daemon the default is the same.\n\n### Fixed\n\n- Sign-in no longer fails with \"Destination file already exists!\" on a device\n  that already holds a session file (shipped as 1.0.1).\n- `verify` compares the tree the engine actually syncs: `.git` is not reported\n  as untracked, and the device registry files are not reported as remote\n  divergence.\n- The headless daemon no longer reports a stall while it is idle with nothing\n  queued."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-11-17T12:21:35Z",
+   "prerelease": false,
+   "notes": "Fixes sign-in failing with 'Destination file already exists!' when a session file is already present (every second and later sign-in). The new envelope is written in place instead of failing the rename."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-11-15T22:26:49Z",
+   "prerelease": false,
+   "notes": "First release under the new name. The plugin id changes to `proton-sdk-sync`, so\nit installs beside the old one rather than over it; the stored session and the\ndevice id are adopted once on first start, so switching over does not sign you\nout.\n\n### Data safety\n\n- Stop and ask before trashing a large share of the vault on Drive, so an\n  unmounted card or an emptied folder cannot wipe the Drive copy. Threshold is\n  configurable, and the pass resumes once you decide.\n- Merging two edits no longer duplicates a line that sits on a span boundary.\n- Downloads are written to a temporary file and renamed into place, so a crash\n  mid-write cannot leave a truncated note behind.\n- A remote folder delete is checked against the nodes before anything is\n  removed locally; unverified children are skipped.\n- A Drive file whose active revision cannot be decrypted is skipped instead of\n  being treated as deleted remotely.\n- A file moved out of a folder just before the folder was trashed is no longer\n  deleted locally.\n- The 2-second self-write hold is replaced by a stat comparison, so real edits\n  made right after a download are no longer dropped.\n- Files above the size cap are skipped with a reason instead of retried; mobile\n  now has a default cap of 200 MB.\n\n### Security\n\n- The session is never written in the clear while a PIN is set: a refresh that\n  arrives during lock is kept aside and written, encrypted, at the next unlock.\n- An unreadable session file no longer looks like \"no PIN\": the plugin records\n  that a PIN was set, so a torn write or a keychain that is not ready cannot\n  turn into a plaintext session.\n- A 401 from a captive portal or a proxy no longer signs you out; only a\n  rejection that names a dead token does.\n- A refresh that a gateway may already have processed is not retried, so a\n  timeout cannot present a token Proton has just replaced.\n- Only a genuine credential rejection signs out. A timeout, a captive portal or\n  a transient network failure retries instead of wiping the session and the PIN.\n- PIN envelopes use a higher work factor, wrong PINs back off, and the failure\n  count survives a restart. Existing envelopes still open.\n- Locking and signing out clear the decrypted key material, and the session\n  info listener is no longer registered once per start.\n\n### Reliability\n\n- `stop()` actually stops: in-flight transfers are aborted, the running pass is\n  awaited, and a stale pass can no longer overwrite the state file.\n- Android sign-in survives the network dropping right after the browser\n  approval, and says it succeeded with setup finishing on the next sync.\n- One unreadable file no longer fails a whole pass.\n- Full sync and connect are single-flight, so two unlock paths cannot start the\n  engine twice.\n- Conflict choices always keep the losing side as a conflict copy.\n- Tapping a pending deletion in the panel no longer recreates the note.\n- Windows reserved names in multi-dot file names are renamed correctly, and no\n  longer renamed again on every pass.\n- Merging very large text files no longer allocates a full LCS table on the UI\n  thread.\n- A text file that is not valid UTF-8 is kept as a conflict copy instead of\n  being merged with replacement characters.\n- Exclusion patterns match case-insensitively on case-insensitive filesystems,\n  and lookalike spellings of `.obsidian` can no longer slip past the exclusion.\n- The settings tab no longer rescans the other plugins in the vault, and the\n  plugin no longer reports on them. That belonged to one deployment, not to a\n  plugin anyone can install."
+  }
+ ]
+}

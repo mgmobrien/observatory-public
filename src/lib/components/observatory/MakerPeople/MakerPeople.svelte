@@ -100,8 +100,7 @@
 	{/if}
 </ul>
 <div
-	class="pane chart-pane mt-3 grid grid-cols-[minmax(0,2fr)_2.5rem_minmax(0,3fr)] sm:grid-cols-[minmax(0,12rem)_minmax(3rem,1fr)_minmax(0,17rem)_1.5rem_minmax(0,26rem)]"
-	style:--glow="#257de0"
+	class="mt-3 grid grid-cols-[minmax(0,2fr)_2.5rem_minmax(0,3fr)] sm:grid-cols-[minmax(0,12rem)_minmax(3rem,1fr)_minmax(0,17rem)_1.5rem_minmax(0,26rem)]"
 	data-testid="maker-people"
 >
 	<p class="pb-3 text-sm font-medium">Plugin</p>

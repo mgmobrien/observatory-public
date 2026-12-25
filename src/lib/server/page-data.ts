@@ -1,4 +1,6 @@
 import { error, isHttpError, redirect } from '@sveltejs/kit';
+import type { NumbersFile } from '$lib/answer-numbers';
+import type { AwardMonthPageData, AwardPageData } from '$lib/awards';
 import type { BlockedFacts } from '$lib/blocked-plugins';
 import type { ChangesPageData } from '$lib/changes';
 import type { DirectoryPage } from '$lib/directory-page';
@@ -18,6 +20,7 @@ import {
 } from '$lib/page-data';
 import type { CategoryLeaders } from '$lib/next-plugins';
 import type { BoomPageData } from '$lib/plugin-boom';
+import type { ThemePageData, ThemesData } from '$lib/themes';
 import type { SubcategoryCard, SubcategoryPageData } from '$lib/subcategory-page';
 import { nameSlug } from '$lib/plugin-names';
 // Written by scripts/generate-page-data.ts, which runs before the build
@@ -30,6 +33,27 @@ async function loadPageData<T>(fetch: Fetch, path: string, notFound?: string): P
 	if (response.status === 404 && notFound) throw error(404, notFound);
 	if (!response.ok) throw error(500, `Failed to load page data: ${path}`);
 	return response.json();
+}
+
+const ofAnotherDay = new WeakSet<Fetch>();
+
+/** For a fetch that reads files as they were on some day, so that they never stand in for today's */
+export function neverKept(fetch: Fetch): Fetch {
+	ofAnotherDay.add(fetch);
+	return fetch;
+}
+
+/** Reads a file once per server instance, unless it is one of another day */
+function keptOnce<T>(load: (fetch: Fetch) => Promise<T>): (fetch: Fetch) => Promise<T> {
+	let kept: Promise<T> | undefined;
+	return (fetch) => {
+		if (ofAnotherDay.has(fetch)) return load(fetch);
+		kept ??= load(fetch).catch((err) => {
+			kept = undefined;
+			throw err;
+		});
+		return kept;
+	};
 }
 
 export function loadPlugin(fetch: Fetch, id: string): Promise<PluginPageData> {
@@ -63,6 +87,15 @@ export function loadNew(fetch: Fetch): Promise<NewPageData> {
 /** What lies behind the growth in plugins */
 export function loadBoom(fetch: Fetch): Promise<BoomPageData> {
 	return loadPageData(fetch, 'boom');
+}
+
+/** The themes in the chart on /themes, or every theme */
+export function loadThemes(fetch: Fetch, which: 'themes' | 'all-themes'): Promise<ThemesData> {
+	return loadPageData(fetch, which);
+}
+
+export function loadTheme(fetch: Fetch, id: string): Promise<ThemePageData> {
+	return loadPageData(fetch, `themes/${encodeURIComponent(id)}`, `Theme not found: ${id}`);
 }
 
 export function loadUpdates(fetch: Fetch): Promise<UpdatesPageData> {
@@ -117,6 +150,23 @@ export function loadSubcategories(
 	return loadPageData(fetch, 'subcategories');
 }
 
+/** Every month with awards, newest first */
+export function loadAwardMonths(fetch: Fetch): Promise<string[]> {
+	return loadPageData(fetch, 'awards');
+}
+
+export function loadAwardMonth(fetch: Fetch, month: string): Promise<AwardMonthPageData> {
+	return loadPageData(fetch, `awards/${encodeURIComponent(month)}`, `No awards for ${month}`);
+}
+
+export function loadAward(fetch: Fetch, month: string, field: string): Promise<AwardPageData> {
+	return loadPageData(
+		fetch,
+		`awards/${encodeURIComponent(month)}/${encodeURIComponent(field)}`,
+		`No award for ${field} in ${month}`
+	);
+}
+
 export function loadCategories<T>(fetch: Fetch): Promise<T> {
 	return loadPageData(fetch, 'categories');
 }
@@ -126,61 +176,26 @@ export function loadDirectoryOpening(fetch: Fetch): Promise<DirectoryPage> {
 	return loadPageData(fetch, 'directory-opening');
 }
 
-let directory: Promise<DirectoryPageData> | undefined;
-
 /**
  * Every plugin, for searching and sorting. The file is several MB, so it is parsed once per
  * server instance. Data only changes with a deployment, which starts new instances.
  */
-export function loadDirectory(fetch: Fetch): Promise<DirectoryPageData> {
-	directory ??= loadPageData<DirectoryPageData>(fetch, 'directory').catch((err) => {
-		directory = undefined;
-		throw err;
-	});
-	return directory;
-}
-
-let departed: Promise<DepartedSearchEntry[]> | undefined;
+export const loadDirectory = keptOnce((fetch) => loadPageData<DirectoryPageData>(fetch, 'directory'));
 
 /** Plugins no longer in Obsidian's list, most downloaded first. Kept like the directory. */
-export function loadDeparted(fetch: Fetch): Promise<DepartedSearchEntry[]> {
-	departed ??= loadPageData<DepartedSearchEntry[]>(fetch, 'departed').catch((err) => {
-		departed = undefined;
-		throw err;
-	});
-	return departed;
-}
-
-let categoryLeaders: Promise<Record<string, CategoryLeaders>> | undefined;
+export const loadDeparted = keptOnce((fetch) => loadPageData<DepartedSearchEntry[]>(fetch, 'departed'));
 
 /** The most downloaded plugins of each category, by its id. Kept like the directory. */
-export function loadCategoryLeaders(fetch: Fetch): Promise<Record<string, CategoryLeaders>> {
-	categoryLeaders ??= loadPageData<Record<string, CategoryLeaders>>(
-		fetch,
-		'category-leaders'
-	).catch((err) => {
-		categoryLeaders = undefined;
-		throw err;
-	});
-	return categoryLeaders;
-}
-
-let blocked: Promise<Record<string, BlockedFacts>> | undefined;
+export const loadCategoryLeaders = keptOnce((fetch) =>
+	loadPageData<Record<string, CategoryLeaders>>(fetch, 'category-leaders')
+);
 
 /** Facts about the plugins that only get a notice, by id. Kept like the directory. */
-export function loadBlocked(fetch: Fetch): Promise<Record<string, BlockedFacts>> {
-	blocked ??= fetch('/observatory/blocked-plugins.json')
-		.then((response) => {
-			if (!response.ok) throw error(500, 'Failed to load blocked plugins');
-			return response.json();
-		})
-		.then(({ plugins }) => plugins)
-		.catch((err) => {
-			blocked = undefined;
-			throw err;
-		});
-	return blocked;
-}
+export const loadBlocked = keptOnce(async (fetch): Promise<Record<string, BlockedFacts>> => {
+	const response = await fetch('/observatory/blocked-plugins.json');
+	if (!response.ok) throw error(500, 'Failed to load blocked plugins');
+	return (await response.json()).plugins;
+});
 
 let pluginNames: Promise<Record<string, string>> | undefined;
 
@@ -207,16 +222,11 @@ export async function redirectNameOr404(
 	throw error(404, `Plugin not found: ${requested}`);
 }
 
-let makers: Promise<MakersIndex> | undefined;
+/** What our pages show, in sentences, for the Observatory agent. Kept like the directory. */
+export const loadNumbers = keptOnce((fetch) => loadPageData<NumbersFile>(fetch, 'answer-numbers'));
 
 /** Everyone with a page under /makers, most downloaded this week first. Kept like the directory. */
-export function loadMakers(fetch: Fetch): Promise<MakersIndex> {
-	makers ??= loadPageData<MakersIndex>(fetch, 'makers').catch((err) => {
-		makers = undefined;
-		throw err;
-	});
-	return makers;
-}
+export const loadMakers = keptOnce((fetch) => loadPageData<MakersIndex>(fetch, 'makers'));
 
 /**
  * One maker's page data. The address is the GitHub login in lowercase, so other spellings redirect

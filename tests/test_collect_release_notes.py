@@ -45,6 +45,13 @@ class FakeClient:
 PLUGIN = {"id": "a", "repo": "o/a"}
 
 
+class SecretsTest(unittest.TestCase):
+    def test_leaves_out_what_looks_like_a_password(self):
+        key = "ghp" + "_" + "a1" * 18
+        release = c.parse_release(node("1.0.0", 1, f"Use {key} to test"))
+        self.assertEqual(release["notes"], "Use [removed] to test")
+
+
 class ReleaseNotesTest(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

@@ -52,7 +52,7 @@
 				</div>
 			{/each}
 		</div>
-		<ul class="pane mt-8 divide-y px-4 py-1 text-sm">
+		<ul class="mt-8 divide-y text-sm">
 			{#each plugins as { id, name, x: across, y: up, xWhy, yWhy, xWhyEnglish, yWhyEnglish, yCounted } (id)}
 				<li class="grid gap-x-6 gap-y-1 py-3 md:grid-cols-[11rem_1fr_1fr]">
 					<a class="text-link font-medium" href="/plugins/{id}">{name}</a>

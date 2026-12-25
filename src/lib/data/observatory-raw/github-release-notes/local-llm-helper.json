@@ -1,0 +1,267 @@
+{
+ "repo": "manimohans/obsidian-local-llm-helper",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1791919546000,
+ "releases": [
+  {
+   "tag": "2.6.2",
+   "name": "2.6.2",
+   "publishedAt": "2026-10-13T19:25:46Z",
+   "prerelease": false,
+   "notes": "2.6.2 makes indexing safer to retry and fixes chat and workflow requests that could leave the interface stuck.\n\n## Indexing and PDF OCR\n\n- Keep the working search entries when re-embedding fails, and retry unsaved changes even if no source changed since the failed save.\n- Preserve and recover the previous saved index if installing its replacement fails or is interrupted.\n- Remove stale search content when notes are deleted or shortened, including when the last eligible source disappears; reindex notes restored with older modification times.\n- Prevent overlapping indexing and clearing, and discard pending results when a file changes, embedding settings change, or the plugin unloads.\n- Re-extract unchanged attachments after OCR settings change, report failed PDF OCR pages instead of silently accepting partial extraction, and retry OCR worker startup after a download failure.\n\n## Chat, workflows, and settings\n\n- Prevent duplicate chat and workflow submissions from dropping an earlier reply or leaving a loading indicator stuck.\n- Preserve a draft typed while a chat response is pending, reset pending state when chats close, and handle workflow settings-save failures so the user can retry.\n- Clean up Markdown embeds that finish rendering after a conversation closes or clears.\n- Fix settings section layout and duplicate saves, and show indexing progress that reaches completion after persistence.\n\n## Verification\n\n- Clean dependency install; lint, 165 tests, TypeScript check, and production build passed.\n- Dependency audit: zero vulnerabilities; no open Dependabot alerts at release preparation.\n- Browser checks passed for real PDF extraction from a cold start and with an existing host PDF worker, plus a settings layout fixture using Obsidian CSS.\n- Full native Obsidian and mobile walkthroughs were not completed.\n\nRequires Obsidian 1.7.2 or later. Includes the PDF indexing, community-review, and dependency fixes from 2.6.1."
+  },
+  {
+   "tag": "2.6.1",
+   "name": "2.6.1",
+   "publishedAt": "2026-10-13T18:56:28Z",
+   "prerelease": false,
+   "notes": "PDF indexing now works from a fresh Obsidian session, and this release fixes the compatibility warnings reported in #17 and the outstanding dependency security alerts.\n\n- Includes Brandon Robare’s original PDF worker fix from #16, with additional protection for Obsidian’s existing PDF viewer and cleanup after failed extraction.\n- Updates PDF.js to 6.4.299 and Vitest to 4.1.11, plus patched transitive dependencies. The dependency audit reports zero vulnerabilities.\n- Reports indexing failures after saving successful results instead of showing an unconditional success message.\n- Adds searchable settings sections on Obsidian 1.13+ while retaining the older settings interface and minimum Obsidian version of 1.7.2.\n- Cleans up Markdown resources when conversations close or clear, ignores late replies to closed conversations, and preserves sidebar placement when the plugin is disabled.\n- Moves index diagnostics into an in-app dialog and adds official Obsidian lint checks to CI and releases.\n\nValidation: clean npm install; zero lint warnings; 140 tests; TypeScript and production build; browser PDF extraction from cold and pre-existing-worker sessions with no PDF network requests. Native Obsidian UI and mobile smoke testing were not completed in this release pass.\n\nMinimum supported Obsidian version: 1.7.2. Development builds now require Node.js 22.13 or later. The bundled PDF worker increases main.js from about 1.6 MB to 4.4 MB; the release still needs only main.js, manifest.json, and styles.css.\n\nThe community directory's displayed review score updates separately when Obsidian rescans the published release."
+  },
+  {
+   "tag": "2.6.0",
+   "name": "2.6.0",
+   "publishedAt": "2026-07-22T16:04:24Z",
+   "prerelease": false,
+   "notes": "- Added the Insight Canvas surface for Vault Radar so briefs can be inspected and acted on in a more structured view.\n\n- Hardened action prompting so note edits and workflow handoffs stay within the supported contract and handle stale selection state more safely.\n\n- One-week soak completed with no new GitHub issues reported after the July 15, 2026 release of 2.5.0.\n\n- git merge-base --is-ancestor 39a80c5 origin/main\n\n- git merge-base --is-ancestor 13f7959 origin/main\n\n- npm ci\n\n- npm run check — 124 tests passed and the production build succeeded\n\n- npm audit --audit-level=high — 0 vulnerabilities\n\nMinimum supported Obsidian version: 1.7.2."
+  },
+  {
+   "tag": "2.5.0",
+   "name": "2.5.0",
+   "publishedAt": "2026-07-15T21:53:17Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Vault Radar\n\n- Added Vault Radar: a compact, cited brief that turns recently changed notes into commitments, stalled projects, useful connections, and practical next actions.\n- Made every card inspectable. Open its exact sources, continue in source-scoped chat, mark it Helpful or Wrong, snooze it for seven days, or dismiss it.\n- Kept automatic runs off by default. Radar reads bounded excerpts through the configured chat endpoint, never edits notes, and only runs daily after explicit opt-in.\n\n### A stronger notes workflow\n\n- Pinned Radar and Related Notes handoffs to their original source paths, even when the active note changes.\n- Added a first-class **Notes: Index notes for RAG** command for the setup flow.\n- Rebuilt the README around the product's core loop with genuine Obsidian screenshots, a faster Ollama quick start, endpoint details, and clear privacy behavior.\n\n### Reliability and trust\n\n- Centralized OpenAI-compatible requests behind one tested client for consistent provider behavior, streaming, timeouts, retries, response validation, and safer error messages across chat, RAG, workflows, tagging, and embeddings.\n- Added incremental changed-note scanning, bounded prompts, and resilient local Radar-state persistence for large vaults.\n- Expanded privacy disclosures for semantic-retrieval queries and the limited prior-card feedback metadata reused by Radar.\n- Added continuous integration, release metadata parity checks, and build provenance attestations.\n\n## Verification\n\n- `npm ci`\n- `npm run check` — 67 tests passed and the production build succeeded\n- `npm audit --audit-level=high` — 0 vulnerabilities\n- `git diff --check`\n- Live Obsidian + Ollama smoke test verified Radar generation, exact source opening, pinned two-source chat, cited answers, feedback, snoozing, and state persistence across reloads\n\nMinimum supported Obsidian version: 1.7.2."
+  },
+  {
+   "tag": "2.4.8",
+   "name": "2.4.8",
+   "publishedAt": "2026-07-09T18:02:19Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- Hardened RAG indexing with compatible-index checks, safer temporary-file persistence, improved chunking and similarity filtering, embedding retries and timeouts, and fewer unnecessary index writes.\n- Improved note discovery and RAG UX with structured related-note results, accurate loaded-index notices, and duplicate chat submission protection.\n- Unified text actions across commands and the ribbon menu, with consistent streamed and non-streamed replacements and conversation history.\n- Preserved saved prompt IDs during edits and corrected custom prompt command cleanup to prevent collisions or stale commands.\n- Added response validation and clearer failures for auto-tagging, model discovery, SearXNG search, and embedding endpoints; valid Unicode and nested tags are now handled correctly.\n- Routed routine console output through the existing `Show agent debug` setting while keeping diagnostics, warnings, and errors visible.\n- Cleaned up plugin timers and status elements on unload, aligned all release metadata to `2.4.8`, and removed the obsolete `main.css` file; releases continue to package `styles.css`.\n\n## Verification\n\n- `npm ci`\n- `npm run build`\n- `npm audit --audit-level=high` - 0 vulnerabilities\n- `git diff --check` and `git diff --cached --check`\n- Verified `2.4.8` across `package.json`, `package-lock.json`, `manifest.json`, and `versions.json` with minimum Obsidian version `1.7.2`.\n- GitHub Actions release workflow passed, generated provenance attestations, and uploaded `main.js`, `manifest.json`, and `styles.css`."
+  },
+  {
+   "tag": "2.4.7",
+   "name": "2.4.7",
+   "publishedAt": "2026-06-13T17:55:03Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- Added optional Obsidian Markdown rendering for assistant responses across chat views, enabled by default.\n- Added a quick markdown toggle in the chat sidebar header plus a persistent `Render markdown in chat` setting.\n- Kept the plain escaped-text path available for users who prefer the old rendering behavior.\n- Preserved raw markdown copy behavior, so copying a rendered response still pastes markdown text into a note.\n- Updated `esbuild` to 0.28.1 to clear the current npm audit finding.\n\n## Verification\n\n- `npm audit`\n- `npm run build`\n- Manual Obsidian smoke test of rendered markdown and plain-text toggle behavior.\n- GitHub Actions release workflow passed and uploaded `main.js`, `manifest.json`, and `styles.css`.\n\nFixes #15."
+  },
+  {
+   "tag": "2.4.6",
+   "name": "2.4.6",
+   "publishedAt": "2026-05-15T18:30:44Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- Added optional Embedding server URL and Embedding API key settings so RAG indexing can use a separate OpenAI-compatible embedding server.\n- Kept the current single-server setup as the default: blank embedding server inherits the chat/default server, and blank embedding key inherits the chat/default key.\n- Added support for `not-needed` on the embedding API key to suppress the Authorization header.\n- Updated chat and embedding model browsing so each picker queries the correct effective server.\n- Stored embedding metadata now records the effective embedding server and model without storing API keys; old indexes remain loadable and still recommend re-indexing when the embedding backend changes.\n\n## Verification\n\n- `npm run build`\n- `git diff --check`\n- GitHub Actions release workflow passed and uploaded `main.js`, `manifest.json`, and `styles.css`."
+  },
+  {
+   "tag": "2.4.5",
+   "name": "2.4.5",
+   "publishedAt": "2026-05-14T15:19:47Z",
+   "prerelease": false,
+   "notes": "## What's changed\n\n- Added a dockable LLM Chat sidebar so chat no longer blocks the active note.\n- Combined General and Notes chat into one sidebar with scoped note chat support.\n- Added a multiline composer, target context chip, Stop state, inline readiness/error banners, and a verification reminder.\n- Improved source citations with note titles and paths that open in the main editor.\n\nFixes #13."
+  },
+  {
+   "tag": "2.4.4",
+   "name": "2.4.4",
+   "publishedAt": "2026-05-14T01:49:46Z",
+   "prerelease": false,
+   "notes": "## What changed\n- Added SearXNG as a self-hosted search provider for web and news search.\n- Added a SearXNG instance URL setting with clear errors when JSON output is disabled or unavailable.\n- Added more Obsidian notices for command failures, completed chat/workflow responses, related-note refresh failures, and approval-gated vault actions.\n\n## Verification\n- Built by the release workflow.\n- Release assets include `main.js`, `manifest.json`, and `styles.css` with build provenance attestations."
+  },
+  {
+   "tag": "2.4.3",
+   "name": "2.4.3",
+   "publishedAt": "2026-05-12T22:43:55Z",
+   "prerelease": false,
+   "notes": "Plugin review cleanup release.\n\n- Removed stale release manifest metadata.\n- Reworked auto-index timer scheduling and clarified embedding-server usage in settings.\n- Added GitHub Actions build provenance attestations for release assets."
+  },
+  {
+   "tag": "2.4.2",
+   "name": "2.4.2",
+   "publishedAt": "2026-05-12T20:58:25Z",
+   "prerelease": false,
+   "notes": "Plugin review cleanup release.\n\n- Removed stale release manifest metadata.\n- Reworked auto-index timer scheduling and clarified embedding-server usage in settings.\n- Added GitHub Actions build provenance attestations for release assets."
+  },
+  {
+   "tag": "2.4.1",
+   "name": "2.4.1",
+   "publishedAt": "2026-04-18T01:59:33Z",
+   "prerelease": false,
+   "notes": "## Bug fixes\n\n- **Fixed RAG indexing producing all-zero embedding vectors** on LM Studio and other OpenAI-compatible servers that don't honor `encoding_format=base64`. The plugin now calls `/v1/embeddings` directly via Obsidian's `requestUrl` and explicitly requests `encoding_format=float`, so embeddings come back correctly. Resolves #10.\n- Added a validation pass that throws a clear error if a server ever returns an all-zero vector, so this failure mode can't silently recur.\n\n## Security\n\n- Updated `axios`, `follow-redirects`, and `yaml` to patch moderate-severity advisories (SSRF, auth header leak, stack overflow).\n\n## Action required\n\nIf you had notes indexed with a previous version and RAG chat was returning poor or irrelevant results, open **Settings → Notes Index** and click **Re-index notes** to regenerate embeddings with valid vectors."
+  },
+  {
+   "tag": "2.4.0",
+   "name": "2.4.0",
+   "publishedAt": "2026-03-01T04:26:22Z",
+   "prerelease": false,
+   "notes": "What's in this release:                                                                                  \n  - Saved Custom Prompts — save and reuse prompts via command palette/fuzzy picker                         \n  - Persona Editing — create/edit/delete personas from settings                                            \n  - Reasoning Extraction — strips <think>/<reasoning>/<thought> blocks                                     \n  - Model Picker — fetches available models from your server                                               \n  - Fixes — server URL normalization, security vulnerability cleanup"
+  },
+  {
+   "tag": "2.3.3",
+   "name": "2.3.3",
+   "publishedAt": "2026-02-17T19:33:57Z",
+   "prerelease": false,
+   "notes": "Bug Fixes                                                                                                \n  - Fixed API key not being sent in chat requests — affects streaming, non-streaming, and chat modal paths\n  (#9)                                                                             \n  - Better error messages for authentication failures (401) — now surfaces a clear notice instead of a     \n  generic error                                                                                            \n\n  Improvements                                                                                             \n  - Added CORS note to streaming setting description — servers must have CORS enabled for streaming to work"
+  },
+  {
+   "tag": "2.3.2",
+   "name": "2.3.2",
+   "publishedAt": "2026-02-07T05:34:32Z",
+   "prerelease": false,
+   "notes": "Bug Fixes\n\n  - Embedding model changes now apply immediately — previously, changing the embedding model in\n  settings had no effect until restarting the plugin\n  - Settings save reliably on close — changing a text field and closing settings quickly no longer\n  drops the change\n\n  New\n\n  - Tavily search provider — use Tavily as an alternative to Brave for web and news search\n  - Search provider picker — switch between Tavily and Brave from Settings → Integrations"
+  },
+  {
+   "tag": "2.3.1",
+   "name": "2.3.1",
+   "publishedAt": "2026-02-03T23:07:20Z",
+   "prerelease": false,
+   "notes": "✨ New Features                                                                                         \n\n  Redesigned RAG Chat Interface                                                                           \n  - New welcome screen with example queries to get started          \n  - Clickable sources that open files directly in Obsidian                                                \n  - Clear conversation button                                                                             \n  - Better message styling and error states                             \n  \n  Changelog in Settings                                                                                   \n  - View version history anytime from Settings → About → View changelog                                                                   \n  \n🧠 RAG Improvements                                                                                     \n  Smarter Indexing                                                                                        \n  - Chunking with overlap - preserves context at chunk boundaries                                         \n  - Incremental indexing - only re-indexes files that changed (much faster!)                              \n  - Content preprocessing - strips YAML frontmatter, cleans markdown syntax                               \n  - Settings changes no longer wipe your index                                                                                            \n  \n  Better Search                                                                                           \n  - Improved RAG prompt for more accurate answers                                                         \n  - Better error messages when notes aren't indexed                                                             \n  \n  🎨 UI/UX Improvements                                                                                   \n  Commands & Menu                                                                                         \n  - Commands reorganized with prefixes: Text:, Chat:, Web:, Notes:, Settings:                             \n  - Ribbon menu grouped logically with visual separators                                                  \n  - RAG chat added to ribbon menu                                                                         \n  \n  Settings                                                                                                \n  - Settings page reorganized into 7 clear sections                                                       \n  - Cleaner labels and descriptions                                                                       \n  \n  Prompts                                                                                                 \n  - All text processing prompts improved for better LLM output                                            \n  - Persona prompts rewritten to be shorter and more actionable"
+  },
+  {
+   "tag": "2.3.0",
+   "name": "2.3.0",
+   "publishedAt": "2026-02-03T21:19:39Z",
+   "prerelease": false,
+   "notes": "Changes in this release:                                                                                \n  - ✨ New \"Edit selected text with prompt\" feature                                                       \n  - 🔒 Fixed 6 security vulnerabilities (langchain, axios, form-data, js-yaml, brace-expansion)           \n  - 🔧 Better error messages for embedding failures                                                       \n  - ⬆️ TypeScript upgraded to v5.x"
+  },
+  {
+   "tag": "2.2.1",
+   "name": "2.2.1",
+   "publishedAt": "2025-06-04T02:57:24Z",
+   "prerelease": false,
+   "notes": "🔧 Critical Bug Fix\n  - Fixed embeddings re-generating on every Obsidian restart\n  - Proper persistent storage prevents data conflicts between settings and embeddings\n\n  🚀 New Features\n  - Storage diagnostics command (Ctrl+P → \"RAG Storage Diagnostics\")\n  - Startup notifications showing loaded embedding count\n  - Enhanced console logging for debugging\n\n  ⚡ Improvements\n  - Better Ollama API error handling\n  - Settings panel shows correct indexed file count\n  - Separate storage files for settings vs embeddings\n\n  Upgrade Notes: Existing users may need to re-index notes once after this update for optimal performance."
+  },
+  {
+   "tag": "2.2.0",
+   "name": "2.2.0",
+   "publishedAt": "2025-06-03T23:52:42Z",
+   "prerelease": false,
+   "notes": "This release introduces significant new capabilities and improvements to the Local LLM Helper plugin.\n\n  ### ✨ New Features\n\n  **🔄 Multi-Provider Support**\n  - Added support for **OpenAI** and **LM Studio** alongside existing Ollama integration\n  - Easy provider switching in settings - choose between Ollama, OpenAI, or LM Studio\n  - Seamless compatibility with OpenAI-compatible APIs\n\n  **⚙️ Enhanced Configuration**\n  - **Temperature control** - Fine-tune response creativity (0-1 range)\n  - **Max tokens setting** - Control response length\n  - More granular control over AI behavior\n\n  ### 🔧 Improvements\n\n  **📁 Code Organization**\n  - Complete refactoring with files moved to `src/` directory\n  - Better project structure and maintainability\n  - Cleaner separation of concerns\n\n  **🐛 Bug Fixes**\n  - Fixed server URL tooltip inconsistency (was \"Server address\", now consistently \"Server URL\")\n  - Improved user interface clarity\n\n  **🔒 Security**\n  - Updated axios dependency to fix security vulnerability\n  - Enhanced dependency management\n\n  ### 🤖 Provider Options\n\n  - **Ollama** (default) - For local models\n  - **OpenAI** - For OpenAI API integration\n  - **LM Studio** - For local OpenAI-compatible servers\n\n  ### 🛠️ Technical Improvements\n\n  - Better error handling across providers\n  - Improved API compatibility\n  - Enhanced settings validation\n  - Streamlined provider initialization"
+  },
+  {
+   "tag": "2.1.2",
+   "name": "2.1.2",
+   "publishedAt": "2025-02-11T16:22:37Z",
+   "prerelease": false,
+   "notes": "Dependencies updated.\nWeb search capability added - requires BRAVE API KEY\nNews search capability added - requires BRAVE API KEY"
+  },
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1",
+   "publishedAt": "2024-11-04T20:58:17Z",
+   "prerelease": false,
+   "notes": "- Chat with your notes (RAG) - BETA\n- Generate backlinks - BETA\n- Index notes - BETA"
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2024-09-24T22:14:42Z",
+   "prerelease": false,
+   "notes": "- Added Kill switch functionality"
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2024-09-10T04:49:28Z",
+   "prerelease": false,
+   "notes": "Hashtag generation\nUX improvement for chat window\nBug fixes and improvements"
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2024-09-08T16:05:42Z",
+   "prerelease": false,
+   "notes": "* Chat history is now stored up to 3 previous prompts and responses.\n* Response formatting: Prepend/Append LLM responses.\n* Server port settings now removed."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2024-07-13T21:50:06Z",
+   "prerelease": false,
+   "notes": "Minor display bug fix"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2024-07-13T20:00:25Z",
+   "prerelease": false,
+   "notes": "MAJOR Update: LLM chat functionality that works with available personas\nNew UI for chat interaction : typing indicators, response formatting, modern look for chat interface\nStreamlined personas related code\nCSS styling added for different parts of the plugin"
+  },
+  {
+   "tag": "1.0.10",
+   "name": "1.0.10",
+   "publishedAt": "2024-07-10T01:57:43Z",
+   "prerelease": false,
+   "notes": "* Ollama and other LLM servers supported - which uses OpenAI API chat completions API endpoint.\n* Personas prompt are updated to be more descriptive."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2024-07-01T20:04:51Z",
+   "prerelease": false,
+   "notes": "Added personas. You can now pick one of the available personas, or leave it as 'default' for the usual behavior.\nDM/ping for new persona additions."
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2024-06-22T23:43:29Z",
+   "prerelease": false,
+   "notes": "v1.0.8\n* Removed model name specification - it doesn't matter if you're using LMStudio.\n* You can now choose whether to replace or append to the selected text."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2024-06-22T01:17:46Z",
+   "prerelease": false,
+   "notes": "- Generate text button is updated to more meaningful text\n - Command palette can now be accessed to use all the functionalities that were present before."
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2024-05-15T23:25:11Z",
+   "prerelease": false,
+   "notes": "1. Better description for status bar while plugin runs.\n2. Custom prompts capabilities (use Settings panel to set your custom prompt)\n3. Generate action items - new action"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2024-05-08T16:05:31Z",
+   "prerelease": false,
+   "notes": "- Streaming capability (settings menu added)\n- Code clean-up"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2024-04-30T19:43:45Z",
+   "prerelease": false,
+   "notes": "Removed style.css and updated release workflow."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2024-04-30T19:25:56Z",
+   "prerelease": false,
+   "notes": "1. minAppVersion updated in manifest.json\n2. fundingURL updated\n3. Updated UI elements to sentence case.\n4. Removed sample plugin residual code."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2024-04-25T18:12:01Z",
+   "prerelease": false,
+   "notes": "Fixed for community plugin feedback - \nchanged to requestUrl instead of fetch\nRemoved sample plugin function"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2024-04-24T05:50:23Z",
+   "prerelease": false,
+   "notes": "Updated manifest.json for community plugins PR"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2024-04-24T05:18:28Z",
+   "prerelease": false,
+   "notes": "Added the following LLM functionalities\n\n-- summarize\n-- generate text with selected text as prompt\n-- make selected text sound professional"
+  }
+ ]
+}

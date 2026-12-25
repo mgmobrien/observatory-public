@@ -1,0 +1,57 @@
+{
+ "repo": "wantenmn/focus-explorer",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:32:40Z",
+ "obsidianUpdated": 1788303809000,
+ "releases": [
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-09-01T23:03:29Z",
+   "prerelease": false,
+   "notes": "### Changes since 1.0.5\n\n**Fix**\n- Use `window.requestAnimationFrame` instead of `requestAnimationFrame` for popout window compatibility (`src/view.ts:461`).\n\n**Feature: Excluded folders**\n- Add setting `excludedFolders` (`src/settings.ts`, `src/main.ts`) — folders hidden from the focus search dropdown unless the folder itself is currently focused (via context menu or recent list), in which case the focused folder and all its subfolders are shown; direct parent folders of the focused folder are also shown regardless of exclusion.\n- Settings UI: Single entry `Excluded folders` navigates to a secondary page (`type: 'page'`) with a top input (folder suggester, click to show, select to add directly, no confirm, new items sorted at top) and a bottom list (value + remove button, not editable, no sorting, not sortable). Uses native `type: 'list'` with `type: 'folder'` controls and `FolderSuggest` for suggestions.\n- View filtering: `isExcludedFolder` / `shouldShowInDropdown` / `getFilteredFolders` now respect `excludedFolders` and focused state, including ancestor visibility.\n- Styles: Add input and list styling for the new setting UI."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-08-31T00:53:24Z",
+   "prerelease": false,
+   "notes": "### Changes since 1.0.4\n\n**Theme & mobile layout**\n- **Fix:** Header/bar buttons were elliptical (vertical) on mobile — enforce square with `aspect-ratio: 1`, symmetric `width`/`height`/`min-*` and `padding: 0` (`is-mobile`/`is-phone` overrides).\n- **Style:** Plugin background now uses `var(--background-secondary)` to match the side dock instead of `var(--background-primary)`.\n- **Fix:** Folder indent guides became faint on secondary background — use `var(--nav-indentation-guide-color, var(--background-modifier-border))` with `opacity: 0.85`.\n- **Fix:** Search/rename inputs mismatched — use `var(--background-modifier-form-field)` for `.focus-bar-input` and `.focus-explorer-input`.\n\n**Reveal & focus dropdown**\n- **Fix:** Reveal now centers the active file only when it is out of view; if already fully visible (`getBoundingClientRect` check), no scrolling is triggered. Keyboard `ArrowUp`/`ArrowDown` keeps `block: \"nearest\"`.\n- **Fix:** Focus-search dropdown first open after Obsidian startup/reload now correctly jumps to the current focused folder — rebuild `folderTree` on open and defer scroll correction to next `requestAnimationFrame` to handle hidden `clientHeight` and stale cache."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-08-29T09:14:52Z",
+   "prerelease": false,
+   "notes": "### Changes since 1.0.3\n\n**Focus bar dropdown**\n\n- **Fix:** Removed 200-item slice that truncated the folder list — vaults with >200 folders (e.g. 246 folders showed 46 missing) now render the full filtered list.\n- **Perf:** Virtualized rendering when folder count exceeds 150. Only the visible window (`viewport / 28px + 10` buffer) is kept in the DOM; top/bottom spacers preserve scroll height. Row height is auto-corrected from the measured `offsetHeight` to avoid drift.\n- **Perf:** Scroll handling throttled via `requestAnimationFrame` — `renderFocusDropdownVirtualWindow()` updates only once per frame.\n- **UX:** Selected folder is centered only when it is out of viewport; otherwise scroll position is preserved (matches the 1.0.3 auto-scroll behavior for large lists)."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-08-28T13:58:55Z",
+   "prerelease": false,
+   "notes": "### Changes since 1.0.2\n\n**Mobile**\n- Opening a file from Focus Explorer now collapses the left sidebar on mobile, so the editor takes focus immediately. Desktop behavior unchanged.\n\n**Focus bar dropdown**\n- **Fix:** Clicking/dragging the scrollbar no longer closes the dropdown (`pointerdown` now checks `focusDropdownEl.contains(target)`).\n- **Fix:** Selecting a folder now requires a `click` instead of `mousedown` — prevents accidental focus when pressing and moving to the scrollbar.\n- **Feat:** When already focused, opening the dropdown auto-selects the current folder and scrolls it into view. It only centers when the folder is out of viewport, otherwise preserves scroll position. Handles vaults with >200 folders via a windowed slice around the selected index.\n\n**Chore**\n- `AGENTS.md` replaced with the official Obsidian community plugin template."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-08-27T01:22:48Z",
+   "prerelease": false,
+   "notes": "Mobile UX improvement.\n\n- Tapping a file in the explorer now closes the left sidebar, so the editor takes over immediately - no second tap needed on touch devices.\n- Desktop behavior is unchanged: clicking a file keeps focus in the explorer for keyboard shortcuts."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-08-27T00:43:54Z",
+   "prerelease": false,
+   "notes": "Plugin review compliance release. No functional changes.\n\n- Manifest: removed \"Obsidian\" from the description and dropped the non-standard license field.\n- README: added an installation section.\n- Styles: replaced `!important` with a higher-specificity selector."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-08-27T00:32:29Z",
+   "prerelease": false,
+   "notes": "First stable release of Focus Explorer.\n\n## Folder focus\n\nRight-click any folder and choose **Focus** to collapse the explorer down to that folder's subtree. Pick targets from the focus bar search (fuzzy, whole-vault), the recent-history menu, or the context menu; exit anytime with `×` to restore your previous expansion state exactly.\n\nWhile focused:\n\n- Only the focused subtree is rendered.\n- New note / base / canvas land inside the focused folder, even when Obsidian's default note location points elsewhere.\n- Drag & drop respects the boundary - dropping onto empty space moves files into the focused folder.\n- Focus state persists across restarts and follows folder renames.\n\n## Full file explorer\n\nInline create / rename / duplicate, copy - cut - paste and drag & drop with multi-select, keyboard navigation (`F2`, `Delete`, `Ctrl/Cmd+C/X/V`), delete-to-trash with confirmation, middle-click to open in a new tab, auto-reveal of the active file, and extensions hidden with BASE / CANVAS style type badges.\n\n## Install\n\nDownload `main.js`, `manifest.json`, `styles.css` into `<vault>/.obsidian/plugins/focus-explorer/` or grab it from this release via BRAT. Requires Obsidian 1.13.0+."
+  }
+ ]
+}

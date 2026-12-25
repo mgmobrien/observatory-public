@@ -1,0 +1,442 @@
+{
+ "repo": "thejusticeman/pure-chat-llm",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1786491717000,
+ "releases": [
+  {
+   "tag": "2.2.0",
+   "name": "2.2.0",
+   "publishedAt": "2026-08-11T23:41:57Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Migrated settings UI from the deprecated `display()` method to the new `getSettingDefinitions()` API, which Obsidian uses directly for minAppVersion >= 1.13.0.\n- Custom LLM providers are now managed inline as a list inside the settings page, replacing the standalone `EditModalProviders` modal. Supports add, edit, reorder, and delete.\n- Added `EditEndpointModal` in `Modals.ts` for editing a single LLM provider endpoint (name, API key, URL, default model, key URL).\n\n### Fixed\n\n- Fixed {role} appending when there's already one on the role formatter.\n\n- Thanks @ajongbloets"
+  },
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1",
+   "publishedAt": "2026-05-16T00:11:24Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Updated description formatting.\n\n### Fixed\n\n- Refactored file input handling in ImportChatGPT."
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2026-05-15T22:32:32Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Release artifact attestation in CI via `actions/attest@v4` for `main.js`, `manifest.json`, and `styles.css`.\n- `arrow-body-style` ESLint rule set to `as-needed` for more consistent function style.\n\n### Changed\n\n- Bumped plugin version from `2.0.3` to `2.1.0`.\n- Updated release workflow GitHub Actions versions:\n  - `actions/checkout` from `v3` to `v4`\n  - `actions/setup-node` from `v3` to `v4`\n- Expanded release workflow permissions to include `id-token: write` and `attestations: write`.\n- Updated TypeScript compiler configuration:\n  - `moduleResolution` changed from `node` to `bundler`\n  - `lib` updated to `es2023`, `DOM`, `DOM.Iterable`\n  - `paths` map added with `\"*\": [\"./*\"]`\n  - Removed `baseUrl`\n- Major dependency refresh in `package.json` and `package-lock.json`, including:\n  - `@eslint/js` -> `^10.0.1`\n  - `eslint` -> `^10.4.0`\n  - `@typescript-eslint/parser` and `typescript-eslint` -> `^8.59.3`\n  - `typescript` -> `^6.0.3`\n  - `esbuild` -> `^0.28.0`\n  - `knip` -> `^6.14.0`\n  - `eslint-plugin-obsidianmd` -> `^0.3.0`\n  - `diff` -> `^9.0.0`\n\n### Fixed\n\n- Improved popout-window compatibility in ChatGPT JSON import file picker by using workspace `activeDocument` access instead of global `document`.\n- Hardened strict typing and null-safety in core/UI classes:\n  - definite assignment fixes for `file`, `type`, and prompt title fields\n  - optional status element handling in status rendering\n  - removed unnecessary cast in chat option parsing\n  - removed unused modal field\n- Improved command/editor compatibility by accepting both `MarkdownView` and `MarkdownFileInfo` where needed (`completeChatResponse`, `generateTitle`, editor-change handling).\n- Refined context menu event wiring by removing an unused `view` parameter.\n- Updated realtime websocket timeout calls to `window.setTimeout`/`window.clearTimeout` for browser-typed consistency."
+  },
+  {
+   "tag": "2.0.3",
+   "name": "2.0.3",
+   "publishedAt": "2026-03-21T15:09:37Z",
+   "prerelease": false,
+   "notes": "chore: update dependencies and modify constants\n\n- Updated @eslint/js from ^9.39.2 to ^9.30.1\n- Updated @typescript-eslint/parser from ^6.21.0 to ^8.56.1\n- Updated eslint from ^8.57.1 to ^9.30.1\n- Added 'think' property to alloptions in constants.ts\n- Commented out requestUrl call in LLMService.ts"
+  },
+  {
+   "tag": "2.0.2",
+   "name": "2.0.2",
+   "publishedAt": "2026-02-27T21:50:59Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- Fix the error where `parseLinktext` does not properly handle links with display text, e.g. `[[file|display]]`."
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2026-02-22T23:40:23Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\nMake cursor jump to end of content after tool calls that modify the active file (create_note, patch_note, replace_in_note) for better UX and to prevent confusion about where the changes were applied."
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2026-02-18T23:48:57Z",
+   "prerelease": false,
+   "notes": "This is a **major release** with breaking changes focused on simplification, performance optimization, and code quality improvements.\n\n### (\\*) Highlights\n\n- **42.8% Bundle Size Reduction**: main.js reduced from 211KB -> 120.7KB (90.3KB savings) through architectural simplification\n- **100% JSDoc Documentation Coverage**: All 26 TypeScript files fully documented (352 issues resolved)\n- **Comprehensive Tool Documentation**: 1,662 lines of LLM-friendly documentation for all 13 tools\n- **Repository Cleanup**: Removed 6 unnecessary files and organized scripts into dedicated folder\n- **Removed Complex Dependencies**: Eliminated ~70KB of BlueFileResolver infrastructure\n- **Added Code Quality Tools**: Integrated Knip for detecting unused code\n- **Improved Type Safety**: Added @typescript-eslint/parser for better linting\n\n### Changed - BREAKING\n\n- **Replaced BlueFileResolver with Simple Recursive Resolution**: Removed the entire BlueFileResolver architecture (~70KB of code) in favor of a lightweight, built-in recursive file resolution system. This significantly reduces bundle size while maintaining core functionality:\n  - **Removed files** (13 files total):\n    - `src/core/BlueFileResolver.ts` (34KB)\n    - `src/ui/BlueResolutionTreeView.ts` (21KB)\n    - `src/ui/ResolutionGraphRenderer.ts` (11KB)\n    - `src/ui/ResolutionTreeRenderer.ts` (3KB)\n    - All graph rendering utilities in `src/ui/graph/`\n    - Port and adapter files (`src/ports/`, `src/adapters/`)\n    - `AGENTS/BLUE_FILE_RESOLUTION.md` documentation\n  - **Removed UI components**:\n    - Blue Resolution Tree view\n    - Blue Resolution Graph view\n    - Associated ribbon icon and commands\n  - **New implementation**: File resolution now happens directly in the `Chat` class via a new `resolveContentRecursive()` method with:\n    - Chunked binary encoding for images/audio (prevents stack overflow on large files)\n    - Proper cycle detection using visited Set\n    - Configurable depth limiting (default: 10)\n    - Preserved features: recursive [[link]] resolution, image/audio embedding, section references\n  - **Settings simplified**: Replaced complex `blueFileResolution` object with a single `maxRecursionDepth` number setting\n  - **API changes**:\n    - `getChatGPTinstructions()` no longer accepts a `context` parameter\n    - `completeChatResponse()` no longer accepts a `context` parameter\n  - **Type removals**:\n    - `ResolutionEvent` interface\n    - `ResolutionNodeData` interface\n    - `ResolutionTreeData` interface\n    - `ResolutionStatus` type\n    - `BLUE_RESOLUTION_VIEW_TYPE` constant\n\n### Added\n\n- **Complete JSDoc Documentation Coverage**: Added comprehensive JSDoc documentation to all 26 TypeScript files (100% coverage)\n  - Resolved all 352 JSDoc lint issues (103 errors, 249 warnings eliminated)\n  - Every class, method, and function now has complete documentation\n  - All parameters documented with descriptions\n  - All return values documented with @returns declarations\n  - Consistent, professional documentation style throughout\n  - Tools: All 14 tool classes (UITools, SearchTools, SystemTools, AITools, VaultTools, base Tool class, ToolRegistry, ToolOutputBuilder, EditReview)\n  - Core: Chat, ChatSession, LLMService, Speech, ChatMarkdownAdapter, ImportChatGPT\n  - UI: main.ts, CodePreview, Modals, Settings, SideView, VoiceCallSideView\n  - Realtime: ChatToolExecutor, VoiceCall, GeminiLiveProvider, OpenAIRealtimeProvider\n  - Utilities: BooleanSearchParser, LowUsageTagRemover\n- **Scripts Organization**: Moved all build and utility scripts to dedicated `scripts/` folder\n  - `scripts/Release.sh` - Release automation\n  - `scripts/version-bump.mjs` - Version bumping\n  - `scripts/esbuild.config.mjs` - Build configuration\n  - Updated all package.json script paths accordingly\n  - Cleaner repository root directory\n- **Comprehensive Tool Documentation**: Completely rewrote `src/tools/GUIDE.md` (1,662 lines)\n  - All 13 tools documented with complete parameter tables\n  - Strategic \"When to Use\" heuristics for each tool\n  - Best practices for Obsidian integration\n  - JSON examples with expected outputs\n  - LLM-friendly format for better tool selection\n  - Categories: AI Tools (2), Search Tools (3), System Tools (2), UI Tools (3), Vault Tools (3)\n- **Knip Integration**: Added Knip (v5.83.1) for detecting unused files, dependencies, and exports\n  - New `knip` script in package.json: `npm run knip`\n  - Configuration file: `knip.json` with schema reference\n  - Initial analysis identifies potential cleanup opportunities (3 unused files, 1 unlisted dependency, 26 unused exports/types)\n- **Helper Function**: New `arrayBufferToBase64()` method in Chat class for safe chunked binary-to-base64 conversion\n  - Processes data in 8KB chunks to prevent stack overflow\n  - Reusable for both image and audio file handling\n\n### Changed\n\n- **Dependencies Updated**:\n  - Added `@typescript-eslint/parser` v8.55.0 for improved ESLint configuration\n  - Updated `@types/node` from v25.0.2 -> v25.2.3\n  - Updated `knip` to v5.83.1\n- **Type Safety Improvements**:\n  - Removed unsafe type assertions in `processChatWithTemplate()`\n  - Added proper MediaMessage array handling with explicit type checks\n  - Improved error handling for edge cases in recursive resolution\n  - Standardized type definitions across all tool files\n  - Enhanced code formatting consistency\n- **Documentation Format Standardization**: All markdown documentation converted to 100% ASCII-only (0x00-0x7F)\n  - Replaced Unicode emojis with ASCII emoticons: :), :D, (\\*), [+], [@], [=], [&], [#], (!), :\\*), [^], (i), [x], [~], <3\n  - Replaced special characters: box drawing -> ASCII equivalents, bullets -> \\*, em-dashes -> --, arrows -> ->\n  - Files converted: README.md (483 lines), CHANGELOG.md (690 lines), AGENTS.md (266 lines), src/tools/GUIDE.md (1,662 lines)\n  - Benefits: Universal compatibility (terminals, editors, CI/CD, all platforms), no encoding issues, no font dependencies\n  - Follows same approach as `.github/workflows/release.yml` using sed extraction\n  - No longer manually maintained, ensuring consistency with CHANGELOG\n- **README.md Complete Rewrite**: Modernized main documentation (510 lines, up from 188)\n  - Hero section with badges (version, license)\n  - Comprehensive feature breakdown organized by category\n  - Quick start guide with 4 progressive examples (basic -> agent mode)\n  - Complete tool reference table (all 13 tools with descriptions)\n  - Usage examples for real-world scenarios\n  - FAQ-style troubleshooting section\n  - Architecture highlights showcasing v2.0.0 improvements\n  - Development setup for contributors\n  - Professional appearance with ASCII emoticons for friendly, expressive documentation\n\n### Removed\n\n- **Repository Cleanup**: Removed unnecessary files for cleaner repository structure\n  - `styles copy.css` - Duplicate backup file\n  - `JSDOC_COMPLETION_GUIDE.md` - Temporary scaffolding documentation (work completed)\n  - `AGENTS/` directory (4 files) - Obsolete documentation for removed Blue File Resolution feature:\n    - `AGENTS/GRAPH_VIEW.md`\n    - `AGENTS/INTERACTIVE_GRAPH_FEATURES.md`\n    - `AGENTS/PR_SUMMARY.md`\n    - `AGENTS/TESTING_GUIDE.md`\n\n### Fixed\n\n- **Stack Overflow Prevention**: Binary data (images/audio) now converted to base64 in 8KB chunks instead of spreading entire arrays\n  - Fixes potential crashes with large media files (multi-megabyte images/audio)\n- **Build Artifacts**: Fixed `.gitignore` to properly exclude `meta.json` build artifact\n\n### Developer Experience\n\n- **Documentation Excellence**: 100% JSDoc documentation coverage across all 26 TypeScript files\n  - Zero ESLint JSDoc violations\n  - Professional-grade inline documentation\n  - Better IDE autocomplete and IntelliSense support\n  - Easier onboarding for new contributors\n- **Code Quality**: Reduced codebase by 3,851 lines (-3,851 lines, +179 lines for new implementation)\n  - Comprehensive tool documentation (1,662 lines in GUIDE.md)\n  - Standardized type definitions and formatting\n  - Improved error handling throughout\n- **Repository Organization**: Cleaner structure with scripts in dedicated folder\n  - 6 unnecessary files removed (52KB of obsolete documentation)\n  - Better separation of concerns\n  - Easier to navigate and maintain\n- **Documentation Quality**: Comprehensive, professional documentation throughout\n  - 100% ASCII-only markdown files for universal compatibility\n  - Modern README with badges, quick start, complete tool reference, and examples\n  - Auto-generated release notes from CHANGELOG for consistency\n  - Friendly ASCII emoticons enhance readability while maintaining compatibility\n  - 3,237 lines of high-quality documentation (README, CHANGELOG, guides)\n- **Maintainability**: Simplified architecture makes the codebase easier to understand and maintain\n- **Performance**: Faster load times due to smaller bundle size (38% reduction)\n- **Security**: No vulnerabilities found in CodeQL security scan\n- **Code Quality Tools**: Knip integration for detecting unused code and dependencies\n\n### Migration Guide\n\nIf you were using the Blue Resolution features:\n\n1. **Settings**: The `blueFileResolution` setting is replaced by `maxRecursionDepth` (default: 10)\n2. **Views**: The Blue Resolution Tree view is no longer available - file resolution happens automatically\n3. **API**: If you have custom code calling `getChatGPTinstructions()` or `completeChatResponse()`, remove the `context` parameter\n\n## What's Changed\n* v2.0.0: Remove BlueFileResolver, add complete JSDoc coverage, modernize documentation by @Copilot in https://github.com/TheJusticeMan/pure-chat-llm/pull/45\n\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.12.1...2.0.0"
+  },
+  {
+   "tag": "1.12.1",
+   "name": "1.12.1",
+   "publishedAt": "2026-02-10T00:39:56Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Realtime System Prompt File Setting**: Added a new setting to configure a file path for the realtime voice call system prompt. When configured, the plugin will read the system prompt from the specified file instead of using hardcoded defaults. This makes it easy to customize the AI's behavior during voice calls. The feature includes:\n  - New `realtimeSystemPromptFile` setting in plugin settings\n  - UI control in settings with file path autocomplete (press `/` or `[` to browse files)\n  - Automatic fallback to default prompts if file is not found or empty\n  - User notifications when file reading fails or file is empty\n  - Works with both OpenAI Realtime and Gemini Live providers"
+  },
+  {
+   "tag": "1.12.0",
+   "name": "1.12.0",
+   "publishedAt": "2026-01-27T18:35:10Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **ToolOutputBuilder Utility**: Introduced a new `ToolOutputBuilder` class that provides a fluent API for creating consistent, structured tool outputs across all tools with ASCII-only formatting.\n- **Enhanced Tool Output Formatting**: Completely redesigned tool outputs to be more informative and actionable for the LLM:\n  - **Rich Metadata**: Tools now return detailed metadata including file sizes, line counts, timestamps, and content statistics.\n  - **ASCII-Only Structure**: All outputs use only ASCII characters with markdown-style separators (`---`) for maximum compatibility.\n  - **Tabular Data**: File listings use markdown tables with human-readable sizes and relative timestamps.\n  - **Suggested Actions**: All tools provide contextual suggestions for logical next steps to guide the LLM.\n  - **Structured Errors**: Error messages include specific error types and actionable recovery options with example tool calls.\n- **Tool Output Format Guide**: Added comprehensive documentation in `src/tools/GUIDE.md` explaining output conventions, formatting standards, and interpretation guidelines.\n- **Setting to Remove Empty Messages**: Added a new setting option to automatically filter out empty or whitespace-only messages from chat sessions, improving chat cleanliness and relevance.\n- **Enhanced Tool Message Handling**: Improved tool message processing with better descriptions and more robust error handling.\n- **Diff Functionality in EditReview**: Implemented visual diff comparison in the EditReview component for enhanced content change visualization.\n- **onRender Callback in ResolutionGraphRenderer**: Added callback support for improved rendering control and extensibility in graph visualization.\n- **Async Stream Callbacks**: Enhanced `LLMService` and `ToolExecutor` to support asynchronous stream callbacks for more flexible response handling.\n\n### Changed\n\n- **ReadFile Output**: Enhanced to include file metadata (size, lines, last modified), content statistics (headings, links, tags), pagination info, and navigation suggestions.\n- **SearchVault Output**: Now displays search statistics (files searched, time taken), numbered results with line numbers, and follow-up suggestions.\n- **GlobFiles Output**: Upgraded to show results in table format with file sizes, modification times, summary statistics, and suggested actions.\n- **Backlinks Output**: Enhanced to show relationship strength using ASCII brackets `[***]`/`[**-]`/`[*--]`, sort by connection count, and provide exploration suggestions.\n- **ListFolders Output**: Now includes folder statistics (file counts, total sizes) with summary information.\n- **DeleteNote Modal**: Updated confirmation dialog to show file details (size, last modified) before deletion.\n- **Edit Operations (CreateNote, PatchNote, ReplaceInNote)**: Approval messages now include operation details, line counts, character counts, and suggested next actions.\n- **Error Messages**: All file-not-found and operation errors now follow a consistent format with specific error types, recovery suggestions, and correct glob patterns for root-level files.\n- **ASCII-Only Output**: Replaced all non-ASCII characters (Unicode box drawing, bullets, checkmarks, arrows, curly quotes) with ASCII equivalents throughout all tool outputs and documentation.\n- **Tool Descriptions**: Refined all tool descriptions and error messages for improved clarity and user experience.\n- **Title Generation Logic**: Updated title generation to include numbered files, allowing better handling of copied notes with automatic title numbering.\n- **JSON Parsing in ChatMarkdownAdapter**: Refactored JSON parsing for improved type safety and error resilience.\n\n### Fixed\n\n- **Tool Error Handling**: Enhanced error handling across all vault tools with better error messages and recovery strategies.\n- **Root-Level File Glob Patterns**: Fixed invalid glob patterns (`/*.md`) generated for root-level files, now correctly uses `*.md` pattern.\n- **Conditional Suggestions**: Fixed empty suggestion strings in ListFolders output when recursive mode is enabled.\n- **Streaming Performance**: Resolved UI freezing during heavy LLM response streaming by implementing buffered updates (100ms debouncing) instead of updating the editor on every token.\n- **Memory Leak**: Fixed potential memory leaks in response streaming by adding proper `ReadableStream` reader cancellation on errors and early termination.\n\n### Documentation\n\n- Updated `src/tools/GUIDE.md` with a new \"Tool Output Format Guide\" section\n- Added before/after examples for key tools (ReadFile, SearchVault, GlobFiles)\n- Documented ASCII-only formatting standards and conventions\n- Included interpretation guidelines for LLMs\n- Updated CHANGELOG.md to consolidate all changes into version 1.11.1"
+  },
+  {
+   "tag": "1.11.0",
+   "name": "1.11.0",
+   "publishedAt": "2026-01-17T04:49:55Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Graph View Mode**: Introduced a new visual way to explore file dependencies.\n    - **Interactive Graph**: Navigate the dependency tree with zoom, pan, and drag capabilities.\n    - **Minimap & Tooltips**: Added a minimap for better orientation and tooltips for file details.\n    - **Fit-to-View**: Automatically adjust the graph to fit the available viewport.\n    - **Touch Support**: Enabled interaction on touch devices.\n    - **Persistent View Mode**: The plugin now remembers your preference between Tree View and Graph View.\n\n### Changed\n\n- **Architectural Refactor**: Significant separation of concerns to improve code maintainability and testability.\n    - **Domain-Driven Design**: Introduced `ChatSession`, `ChatMarkdownAdapter`, and `ToolExecutor` classes to decouple business logic from UI.\n    - **FileSystem Port**: Abstracted file system operations behind a `FileSystemPort` interface.\n    - **Unified Rendering**: Centralized rendering logic for different views.\n\n### Fixed\n\n- **Memory Management**: Addressed critical memory leaks in the `ResolutionGraphRenderer`.\n- **Graph View Stability**: Fixed multiple issues related to click detection, icon duplication during zoom, and layout aspect ratios.\n- **Rendering Issues**: Corrected canvas clearing and dimension calculations for sharper graphics.\n- **Link Handling**: Improved support for links with whitespace and nested file resolution."
+  },
+  {
+   "tag": "1.10.0",
+   "name": "1.10.0",
+   "publishedAt": "2026-01-16T02:48:12Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Blue File Resolution System**: Introduced a robust, specialized file resolution engine (`BlueFileResolver`) designed to recursively resolve note links, images, and audio files. This system replaces the previous ad-hoc logic with a graph-based approach that intelligently handles circular dependencies, depth limits, and caching for optimal performance.\n- **Blue Resolution Tree View**: Implemented a new \"Blue Resolution Tree\" side panel view. This interactive visualization allows users to explore the dependency graph of the current note in real-time.\n    - **Interactive Hierarchy**: Expand and collapse nodes to see exactly what files are being pulled into the context.\n    - **Status Indicators**: Visual cues for resolution status (resolved, missing, cyclic dependency, ignored).\n    - **Cyber-Neon Aesthetic**: A distinct visual style with \"Blue\" accents to differentiate it from standard Obsidian views.\n    - **Navigation**: Click on any node in the tree to immediately open that file in the editor.\n- **Enhanced Documentation**: Added `BLUE_FILE_RESOLUTION.md` providing in-depth architectural details and usage guides for the new resolution system.\n- **Visual Updates**: Updated icons for the Conversation Overview and Voice Call views to better align with the new design language.\n- **Settings Overhaul**: Refactored the settings UI to accommodate the new resolution options, improving organization and usability.\n\n### Changed\n\n- **Core Logic Refactor**: Completely centralized all file resolution logic from `Chat.ts` into the `BlueFileResolver` class. This major architectural change improves maintainability and reliability of context generation.\n- **Dependency Management**: Updated the minimum required Obsidian app version to 1.11.4 to leverage the latest API capabilities.\n- **UI/UX Improvements**: Various refinements to the user interface and internal code structure for better stability and performance.\n\n### Fixed\n\n- **Stability Improvements**: Addressed various minor bugs and edge cases in the file resolution and chat handling logic."
+  },
+  {
+   "tag": "1.9.3",
+   "name": "1.9.3",
+   "publishedAt": "2026-01-15T01:48:58Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Voice Call Feature**: Introduced a dedicated Voice Call side panel with real-time audio interaction capabilities.\n- **Multi-Provider Realtime Support**: Integrated both OpenAI Realtime API and Google Gemini Live API.\n- **WebRTC Integration**: Leveraged WebRTC for high-performance, low-latency audio streaming.\n- **Tool Integration in Voice**: Enabled the AI to use vault tools (like searching and reading notes) during live voice conversations.\n- **Provider Selection UI**: Added a UI to switch between different voice call providers (OpenAI, Gemini).\n- **Audio Feedback**: Implemented visual audio levels and connection status indicators in the side panel.\n\n### Changed\n\n- **Realtime Architecture Refactor**: Overhauled the voice architecture to use a more robust provider pattern for better extensibility and maintenance.\n- **Improved Type Safety**: Enhanced type safety in `GeminiLiveProvider` and other realtime modules by defining explicit interfaces and reducing `any` usage.\n- **Refined Command Palette**: Removed redundant commands to streamline the user experience.\n\n### Fixed\n\n- **Audio Stability**: Fixed issues with audio playback underruns in Gemini Live by optimizing the scheduling logic.\n- **Connection Reliability**: Resolved a bug where the Gemini provider would hang at the \"connecting...\" state.\n- **API Authentication**: Fixed 401 Unauthorized errors by implementing proper API key validation for realtime endpoints.\n- **Tool Definition Format**: Corrected the tool definition format to comply with OpenAI's Realtime API requirements."
+  },
+  {
+   "tag": "1.9.2",
+   "name": "1.9.2",
+   "publishedAt": "2026-01-05T02:41:48Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.9.1",
+   "name": "1.9.1",
+   "publishedAt": "2025-12-31T01:54:31Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **YAML Front Matter Support**: Added a new setting to store chat metadata (model, temperature, etc.) in YAML front matter instead of JSON code blocks.\n- **Model Suggestions**: The editor now provides autocomplete suggestions for model names within both YAML front matter and JSON configuration blocks.\n\n### Changed\n\n- **Improved Tool Handling**: Refined logic for enabling all available tools when `tools: true` is set in the chat configuration.\n- **Enhanced Editor Suggestions**: Updated the suggest provider to recognize more trigger patterns for model selection."
+  },
+  {
+   "tag": "1.9.0",
+   "name": "1.9.0",
+   "publishedAt": "2025-12-30T03:54:24Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Agentic Capabilities**: Added a suite of tools for the LLM to interact with the vault:\n  - `create_obsidian_note`: Create new notes with frontmatter.\n  - `delete_obsidian_note`: Delete notes or files with user confirmation.\n  - `read_file`: Read file contents efficiently with pagination.\n  - `patch_note`: Append content to specific sections/headings atomically.\n  - `replace_in_note`: Perform search and replace or regex updates in notes.\n  - `search_vault`: Search for text or regex patterns across all notes.\n  - `glob_vault_files`: Find files using glob patterns with metadata filtering.\n  - `list_vault_folders`: Explore the vault's directory structure.\n  - `get_backlinks`: Find all notes linking to a specific file.\n  - `smart_connections_rag`: Perform semantic search using Smart Connections for RAG.\n  - `manage_workspace`: Control workspace layout (open/close files, split panes).\n  - `get_active_context`: Retrieve context about the active file and selection.\n  - `show_obsidian_notice`: Display transient notifications.\n  - `manage_plugin_settings`: Read and update plugin-specific settings.\n  - `manage_templates`: List and apply Obsidian templates.\n- **Safety Workflow**: Implemented `EditReview`, `DeleteConfirmation`, and `SettingsConfirmation` systems where modifications, deletions, and setting changes trigger a user approval modal before application.\n- **High-Performance Architecture**:\n  - Utilized `app.vault.cachedRead` for fast, memory-efficient reading.\n  - Utilized `app.vault.process` for atomic, race-condition-free file updates.\n  - Leveraged `app.metadataCache` for smart link resolution and structural editing."
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2025-12-29T19:30:53Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Modularized project structure: reorganized `src/` into `assets/`, `core/`, `ui/`, and `utils/`\n- Renamed UI components for clarity (e.g., `models.ts` -> `Modals.ts`)\n- Updated imports and configuration to reflect the new structure\n- Enhanced ESLint configuration for better code quality\n- Removed unused `src/test.ts` file\n- Improved code readability in `ImageGen.ts` and `settings.ts`"
+  },
+  {
+   "tag": "1.7.1",
+   "name": "1.7.1",
+   "publishedAt": "2025-12-28T02:47:59Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- New setting to automatically concatenate consecutive messages from the same role"
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2025-12-27T05:16:56Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Comprehensive CHANGELOG.md\n- New \"Open code preview\" context menu item for code blocks\n- Code block tracking extension to detect when cursor is inside a code block\n\n### Changed\n\n- Refactored code for consistency and readability\n- Updated dependencies and added ESLint configuration\n- Moved `CodePreview` to a separate file `src/CodepreView.ts`\n- Refactored `Chat.ts` for better type safety and error handling\n- Updated `ChatRequestOptions` interface\n- Improved error handling in `ImportChatGPT.ts`\n- Updated dependencies in `package.json`\n- Applied `void` operator to unawaited promises for better linting compliance"
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2025-12-07T20:13:57Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Add user-facing error notifications to sendChatRequest by @Copilot in https://github.com/TheJusticeMan/pure-chat-llm/pull/19\n\n## New Contributors\n* @Copilot made their first contribution in https://github.com/TheJusticeMan/pure-chat-llm/pull/19\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.5.0...1.6.0"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2025-11-28T21:54:41Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.4.10...1.5.0"
+  },
+  {
+   "tag": "1.4.8",
+   "name": "1.4.8",
+   "publishedAt": "2025-11-19T02:52:55Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.4.7...1.4.8"
+  },
+  {
+   "tag": "1.4.7",
+   "name": "1.4.7",
+   "publishedAt": "2025-11-17T02:50:55Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.4.6...1.4.7"
+  },
+  {
+   "tag": "1.4.6",
+   "name": "1.4.6",
+   "publishedAt": "2025-11-02T20:29:10Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.4.5...1.4.6"
+  },
+  {
+   "tag": "1.4.5",
+   "name": "1.4.5",
+   "publishedAt": "2025-11-02T20:23:59Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix add new template on mobile by @TheJusticeMan in https://github.com/TheJusticeMan/pure-chat-llm/pull/16\n\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.4.3...1.4.5"
+  },
+  {
+   "tag": "1.4.3",
+   "name": "1.4.3",
+   "publishedAt": "2025-11-02T19:39:01Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.4.2...1.4.3"
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2025-10-26T02:05:53Z",
+   "prerelease": false,
+   "notes": "fix: reset pretext after appending user message and improve Markdown code block handling\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.4.1...1.4.2"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2025-10-26T01:42:26Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix: convert max_completion_tokens to max_tokens for Mistral AI by @guiand888 in https://github.com/TheJusticeMan/pure-chat-llm/pull/13\n* Fix #14 markdown linting you can make a custom style of chats using eg. \\n## role: {role}\\n \n\n## New Contributors\n* @guiand888 made their first contribution in https://github.com/TheJusticeMan/pure-chat-llm/pull/13\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.3.14...1.4.1"
+  },
+  {
+   "tag": "1.3.14",
+   "name": "1.3.14",
+   "publishedAt": "2025-10-12T12:14:28Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix titling of message notes by @TheJusticeMan in https://github.com/TheJusticeMan/pure-chat-llm/pull/12\n\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.3.13...1.3.14"
+  },
+  {
+   "tag": "1.3.13",
+   "name": "1.3.13",
+   "publishedAt": "2025-09-21T11:20:19Z",
+   "prerelease": false,
+   "notes": "Add polished templates for markdown content processing and enhance existing templates for clarity and effectiveness\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.3.12...1.3.13"
+  },
+  {
+   "tag": "1.3.12",
+   "name": "1.3.12",
+   "publishedAt": "2025-09-20T21:15:50Z",
+   "prerelease": false,
+   "notes": "Refactor chat message processing to improve content extraction and formatting in PureChatLLMChat class\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.3.11...1.3.12"
+  },
+  {
+   "tag": "1.3.11",
+   "name": "1.3.11",
+   "publishedAt": "2025-09-20T20:04:05Z",
+   "prerelease": false,
+   "notes": "Add import/export functionality for templates in settings\n\n- Implemented buttons to export selection and chat prompt templates to a markdown file.\n- Added functionality to import templates from a markdown file, updating plugin settings accordingly.\n- Introduced a new markdown file (PureChatLLM-Templates.md) for template management.\n- Enhanced version-bump script to include template data from src/templates.md.\n- Created src/templates.md to define various chat and selection templates for user interaction.\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.3.10...1.3.11"
+  },
+  {
+   "tag": "1.3.10",
+   "name": "1.3.10",
+   "publishedAt": "2025-09-20T17:16:27Z",
+   "prerelease": false,
+   "notes": "Refactor chat response generation and streamline context menu actions\n\n- Updated Chat.ts to improve message handling and response generation with StreamNotice for better user feedback during processing.\n- Simplified CodeHandling.ts by condensing the EditWand click handler into a single line.\n- Cleaned up ImageGen.ts by removing unnecessary imports and optimizing code for fetching images.\n- Removed unnecessary comments and improved readability in ImportChatGPT.ts and SideView.ts.\n- Enhanced main.ts by organizing context menu actions and chat command handlers into separate methods for better maintainability.\n- Updated models.ts to streamline imports and improve code clarity.\n- Refined replaceNonKeyboard.ts for better readability and performance.\n- Updated s.json with new features and improved documentation for better user guidance.\n- Improved settings.ts for better user experience in managing plugin settings.\n- Cleaned up test.ts to enhance readability and maintainability of test functions.\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.3.9...1.3.10"
+  },
+  {
+   "tag": "1.3.9",
+   "name": "1.3.9",
+   "publishedAt": "2025-08-28T19:47:27Z",
+   "prerelease": false,
+   "notes": "Refactor code for improved readability and maintainability; add retrieveLinkContent method for enhanced link handling in PureChatLLMChat.\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.3.8...1.3.9"
+  },
+  {
+   "tag": "1.3.8",
+   "name": "1.3.8",
+   "publishedAt": "2025-08-27T01:08:10Z",
+   "prerelease": false,
+   "notes": "fix regex for assistant message handling\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.3.7...1.3.8"
+  },
+  {
+   "tag": "1.3.7",
+   "name": "1.3.7",
+   "publishedAt": "2025-08-27T01:05:00Z",
+   "prerelease": false,
+   "notes": "Add file resolution setting for chat analysis and update ProcessChatWithTemplate method\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.3.6...1.3.7"
+  },
+  {
+   "tag": "1.3.6",
+   "name": "1.3.6",
+   "publishedAt": "2025-08-26T21:18:48Z",
+   "prerelease": false,
+   "notes": "Add model and provider chooser functionality to the Pure Chat LLM plugin\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.3.5...1.3.6"
+  },
+  {
+   "tag": "1.3.5",
+   "name": "1.3.5",
+   "publishedAt": "2025-08-26T17:03:54Z",
+   "prerelease": false,
+   "notes": "Fixed a few things and added custom max tokens for selection editing.\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.3.4...1.3.5"
+  },
+  {
+   "tag": "1.3.4",
+   "name": "1.3.4",
+   "publishedAt": "2025-08-24T20:12:50Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Import conversaions from chatGPT app by @TheJusticeMan in https://github.com/TheJusticeMan/pure-chat-llm/pull/10\n\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.3.2...1.3.4"
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2",
+   "publishedAt": "2025-08-19T23:16:23Z",
+   "prerelease": false,
+   "notes": "Enhance chat functionality and update image generation descriptions\n\n- Added a check to ensure at least one user message exists for the Gemini endpoint.\n- Refactored header handling for API requests to use a dedicated method.\n- Updated image generation JSON descriptions for clarity and detail.\n- Changed command icons for better representation in the UI."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2025-07-02T20:11:58Z",
+   "prerelease": false,
+   "notes": "Fixed special wiki links not loading into chat.\nAdded new chat from file menu options\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.3.0...1.3.1"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2025-07-01T18:09:28Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Auto detect model provider from model by @TheJusticeMan in https://github.com/TheJusticeMan/pure-chat-llm/pull/7\n* Image generation and recognition implementation by @TheJusticeMan in https://github.com/TheJusticeMan/pure-chat-llm/pull/9\n\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.2.12...1.3.0"
+  },
+  {
+   "tag": "1.2.12",
+   "name": "1.2.12",
+   "publishedAt": "2025-06-26T00:54:45Z",
+   "prerelease": false,
+   "notes": "Enhance chat functionality with status updates and refine system prompt\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.2.11...1.2.12"
+  },
+  {
+   "tag": "1.2.11",
+   "name": "1.2.11",
+   "publishedAt": "2025-06-22T00:41:47Z",
+   "prerelease": false,
+   "notes": "add a command for replacing em-dashes and anything else not on a us keyboard (limited list of replacements)\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.2.10...1.2.11"
+  },
+  {
+   "tag": "1.2.10",
+   "name": "1.2.10",
+   "publishedAt": "2025-06-17T20:22:02Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* 1 private llm providers by @TheJusticeMan in https://github.com/TheJusticeMan/pure-chat-llm/pull/2\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.2.9...1.2.10"
+  },
+  {
+   "tag": "1.2.9",
+   "name": "1.2.9",
+   "publishedAt": "2025-06-17T03:01:07Z",
+   "prerelease": false,
+   "notes": "Refactor README.md installation instructions, update package-lock.json dependencies, initialize messages array in PureChatLLMChat, replace EditSelectionModal with EditWand, enhance SideView cursor behavior, and improve settings management in main.ts and types.ts.\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.2.8...1.2.9"
+  },
+  {
+   "tag": "1.2.8",
+   "name": "1.2.8",
+   "publishedAt": "2025-06-12T02:02:33Z",
+   "prerelease": false,
+   "notes": "- add 'New conversation' option in file menu for folders\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.2.7...1.2.8"
+  },
+  {
+   "tag": "1.2.7",
+   "name": "1.2.7",
+   "publishedAt": "2025-06-07T02:21:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.2.6...1.2.7"
+  },
+  {
+   "tag": "1.2.6",
+   "name": "1.2.6",
+   "publishedAt": "2025-06-04T15:40:30Z",
+   "prerelease": false,
+   "notes": "Normalize query handling in PureChatEditorSuggest to be case-insensitive\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.2.5...1.2.6"
+  },
+  {
+   "tag": "1.2.5",
+   "name": "1.2.5",
+   "publishedAt": "2025-06-01T13:41:28Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.2.4...1.2.5"
+  },
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2025-05-25T19:21:31Z",
+   "prerelease": false,
+   "notes": "Inline suggestions\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.2.2...1.2.3"
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2025-05-24T03:52:06Z",
+   "prerelease": false,
+   "notes": "## 1.2.2\n\nRefactor Pure Chat LLM Plugin: Consolidate settings, enhance selection templates, and improve user interface\n\n- Migrate settings to a new JSON structure in `src/s.json` for better organization.\n- Update `SideView.ts` and `Speech.ts` to utilize new settings structure.\n- Simplify API endpoint management and remove redundant code in `main.ts`.\n- Introduce a new `SelectionPromptEditor` modal for managing selection templates.\n- Enhance user experience with improved splash screen and README documentation.\n- Add functionality for customizable system prompts and selection commands.\n- Update TypeScript configuration to support JSON module imports.\n- Bump version to 1.2.2 and update related documentation.\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.2.1...1.2.2"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2025-05-22T21:54:18Z",
+   "prerelease": false,
+   "notes": "feat: Enhance speech functionality with OpenAI TTS API integration\n\n- Implemented PureChatLLMSpeech class for text-to-speech capabilities.\n- Added methods for enqueuing speech audio, splitting long messages, and playing audio segments sequentially.\n- Introduced streaming speech synthesis for chat messages.\n- Updated main plugin to include a command for speaking chat messages.\n- Refactored settings to include multiple AI endpoints and improved chat parser structure.\n- Created a new BrowserConsole class for better logging management.\n- Removed unused toSentanceCase utility and added toTitleCase utility.\n- Updated CSS styles for improved UI presentation.\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.2.0...1.2.1"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2025-05-21T21:53:13Z",
+   "prerelease": false,
+   "notes": "Add ReverseRoles command and AutoReverseRoles setting"
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6",
+   "publishedAt": "2025-05-16T02:28:20Z",
+   "prerelease": false,
+   "notes": "Updated the handling of non chat files.\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.1.5...1.1.6"
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2025-05-08T00:25:06Z",
+   "prerelease": false,
+   "notes": "Fixed the accumulation of newlines in the header.\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.1.4...1.1.5"
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2025-05-03T02:27:20Z",
+   "prerelease": false,
+   "notes": "## 1.1.4\n\n### Changes\n\n-   Refactored chat handling logic for improved maintainability.\n-   Added `chatParser` utility to centralize chat message parsing.\n-   Removed extra munu options prefering commands\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.1.3...1.1.4"
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2025-05-02T14:13:14Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.1.2...1.1.3"
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2025-05-02T14:08:23Z",
+   "prerelease": false,
+   "notes": "## 1.1.2\n\n### Bug Fixes\n\n-   Automatically ask for API key when **any command** requiring it is used\n\n### Changes\n\n-   Improved API key prompt logic.\n-   Minor UI tweaks.\n-   Updated dependencies.\n\n**Full Changelog**: https://github.com/TheJusticeMan/pure-chat-llm/compare/1.1.0...1.1.2"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2025-05-01T21:25:45Z",
+   "prerelease": false,
+   "notes": "## 1.1.1 (2025-05-01)\n\n### Bug Fixes\n\n-   Fixed Selection editing doesn't work\n\n### changes\n\n-   Better code documentation.\n-   Nicer styling for sidebar"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2025-05-01T03:35:03Z",
+   "prerelease": false,
+   "notes": "- Updated package version in package.json to 1.1.0.\n- Refactored Chat.ts to support multiple API endpoints and added streaming capabilities.\n- Enhanced SideView.ts to allow model selection from a dropdown menu and improved UI interactions.\n- Modified main.ts to manage API keys and endpoints dynamically.\n- Introduced new types for API endpoints in types.ts and updated default settings.\n- Improved CSS for better UI consistency.\n- Updated versions.json to reflect the new version."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2025-04-25T03:10:33Z",
+   "prerelease": false,
+   "notes": "- Fixed android selection.\n- Updated the selection handling with a wand that you can enter any prompt."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2025-04-24T04:21:11Z",
+   "prerelease": false,
+   "notes": "This is the first release.\n- It works on desktop.\n- It mostly works on mobile."
+  }
+ ]
+}

@@ -8,6 +8,12 @@ const compact = new Intl.NumberFormat('en-US', {
 });
 
 export const formatCount = (value: number) => number.format(value);
+const rounded = new Intl.NumberFormat('en-US', {
+	notation: 'compact',
+	maximumFractionDigits: 0
+});
+/** Without decimals, for a list where a bar shows the difference between 1.5M and 2.4M */
+export const formatRounded = (value: number) => rounded.format(value);
 export const formatCompact = (value: number) => (value < 10_000 ? number : compact).format(value);
 
 export function formatDate(date: string, options: Intl.DateTimeFormatOptions): string {

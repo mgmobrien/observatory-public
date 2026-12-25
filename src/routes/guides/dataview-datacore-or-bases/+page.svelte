@@ -381,7 +381,7 @@
 			> and found it nearly instant, but kept a few inline expressions and scripts.
 		</li>
 		<li>
-			Sébastien Dubois, who makes a plugin that builds on Dataview, <a
+			<a href="/makers/dsebastien">Sébastien Dubois</a>, who makes a plugin that builds on Dataview, <a
 				href="https://www.dsebastien.net/the-complete-guide-to-dataview-in-obsidian/"
 				>suggests Bases first for dashboards</a
 			> and still uses Dataview for tasks and inline values.
@@ -405,6 +405,9 @@ views:
   - type: table
     name: Table
 ```</pre>
+			<p>
+				Our <a href="/guides/bases">guide to Bases</a> has more to paste, with formulas and boards.
+			</p>
 		</div>
 		<div>
 			<h3>Datacore</h3>

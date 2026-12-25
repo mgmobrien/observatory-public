@@ -1,0 +1,176 @@
+{
+ "repo": "volcanicll/obsidian-md-publisher",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1792336230000,
+ "releases": [
+  {
+   "tag": "1.7.2",
+   "name": "1.7.2",
+   "publishedAt": "2026-10-18T15:10:30Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **发布弹窗内可直接切换排版主题**：真机预览下方新增主题选择，改主题后左侧手机预览立即重排；所选主题会同步回侧栏，关掉弹窗不会退回旧主题，发布出去的也是预览里看到的那一套\n\n### Changed\n\n- **代码高亮跟随排版主题，不再是独立选项**：每套排版主题都自带一套经过对比度校验的深色高亮（Dracula / GitHub Dark），切换主题时代码配色一起换，不必再自己判断两套配色搭不搭。想覆盖的用户仍可在设置里指定其它深色高亮，并可用「恢复跟随主题」回到自动匹配\n- **预览顶部控制条收成一行**：主题选择做成紧凑的下拉芯片放在最左，三个操作居中，发布按钮靠右；去掉整行主题区后正文可视区域变大。侧栏变窄时操作自动收成图标，再窄时主题名让位给图标，完整名称保留在悬停提示里\n- 文档同步更新：不再宣称内置 14 款可自由搭配的代码高亮，改为说明高亮随主题匹配\n\n### Fixed\n\n- **出厂默认配色下代码几乎看不清**：11 套排版主题的代码块底色都是深色，而此前默认的 GitHub 高亮是浅色配色，关键字对比度只有 1.2–2.4:1。现在默认值改为配套的深色高亮，所有主题的关键字对比度均不低于 4.5:1\n- **移除 6 款浅色代码高亮**（GitHub、One Light、Atom One Light、VS、Xcode、Kimbie Light）：它们放在深色代码块上不可读。旧配置里选中过这些主题的用户会自动迁移到当前排版主题的配套高亮，不会渲染成看不清的代码\n\n## 安装\n\n从 Obsidian 社区插件目录搜索 **Markdown Publisher** 更新，或下载下方 `main.js` / `manifest.json` / `styles.css` 覆盖到 `.obsidian/plugins/md-publisher/`。\n\n完整变更见 [CHANGELOG](https://github.com/volcanicll/obsidian-md-publisher/blob/main/CHANGELOG.md)。"
+  },
+  {
+   "tag": "1.7.1",
+   "name": "1.7.1",
+   "publishedAt": "2026-10-18T09:01:42Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **草稿可以拉回 Obsidian 继续编辑**：草稿管理里每篇草稿新增「拉取到笔记」。插件通过 `draft/get` 取回正文，把公众号保存的 HTML 还原成可编辑的 Markdown——标题层级、有序/无序/任务列表、GFM 表格、围栏代码块（含语言标注）、KaTeX 公式、图片、链接、引用块都会回到源码形态；插件自己生成的 callout 卡片还原成 `> [!tip]` 语法，主题为公众号插入的装饰符号（列表圆点、高亮背景 span）也会被剥掉，不会以乱码形式混进正文\n- 拉取时正文图片一并下载进 vault，按 Obsidian 的「附件默认位置」设置存放，正文链接改写为相对路径；封面图也会下载并作为默认封面。下载失败的图片保留原 URL 并给出数量提示，正文不会因此残缺\n- 草稿的 `media_id`、标题、作者、摘要、原文链接、封面素材 id 写进笔记 frontmatter 的 `wechat` 段。这些字段无法从正文还原，保留下来才能原样发布回去；笔记跟着 vault 走，换设备或清过插件设置后仍能认回自己的草稿\n- 拉取后打开笔记点发布，弹窗默认「覆盖更新已有草稿」，作者、摘要、原文链接、封面自动预填；发布成功后这些字段会同步回写 frontmatter。关联表丢失时也会用 frontmatter 里的 `media_id` 兜底\n- **拉取时可指定目录**：点「拉取到笔记」后先弹出目录选择，列出 vault 内全部文件夹并支持搜索；也可以直接输入一个尚不存在的路径，回车即用该路径并自动创建（含多级父目录）。默认选中上次用过的目录，重复拉取只需回车确认\n- 设置新增「草稿拉取 → 默认拉取文件夹」，作为目录选择的默认值，留空为 vault 根目录\n- **手机预览：扫码在真机查看草稿**：发布弹窗左侧新增「手机预览」标签，把草稿在微信端的真实文章链接生成二维码，用微信扫一扫即可在手机上看到最终效果——版式、字体、封面都是微信自己的渲染结果。打开已有草稿时自动取一次链接；保存草稿成功后自动切到该标签并给出提示，不必再去公众号后台找文章。草稿尚未保存时标签为禁用态并说明原因；也可点「在浏览器中打开」直接查看。二维码固定白底黑码（反色会降低扫码器识别率），以 SVG 输出，高分屏下始终清晰\n\n### Fixed\n\n- **拉取的笔记正文图片全部丢失**：公众号草稿里的图片是懒加载写法，真实地址在 `data-src` 上而 `src` 为空或占位图。此前的转换器只读 `src`，导致整篇正文的图片凭空消失、只剩文字。现在两种写法都识别，并跳过占位图\n- **`<section><img></section>` 整块内容丢失**：图片曾被当作行内节点处理，包裹在单独 section 里的图片既没进正文也没报错。现在独立图片按块级渲染\n- **图片下载成功但正文链接没回填**：草稿源码里的地址是 `&amp;`，HTML 解析后是 `&`，两边字符串不一致导致按 URL 回填全部失败——图片躺在 vault 里，笔记却仍指向远程地址。现在提取时统一解码 HTML 实体\n- **拉取后重新发布会改掉文章标题**：公众号把标题存在独立字段里，正文有时另有一个引言性质的 H1。此前发布弹窗优先读正文 H1，覆盖更新会把公众号标题改成那句引言。现在记录正文 H1 是否独立于标题（`title_in_body`），是则继续用草稿标题\n- **列表项里的代码块被压成一行**：`<li>` 内的 `<pre>` 曾按行内节点渲染，多行代码连同缩进一起丢失\n- **表格单元格丢失格式与图片**：单元格此前只取纯文本，加粗、行内代码、链接、图片全部消失\n- **删除草稿后笔记仍指向它**：删除草稿只清了插件设置里的关联表，frontmatter 里的 `media_id` 还在，下次发布会去覆盖一篇已不存在的草稿。现在一并清理笔记的 `wechat` 段\n- **拉取期间按钮状态不更新**：忙碌标记设置后没有重绘列表，用户仍可重复点击同一条或其它草稿\n- **多级目录创建失败**：Obsidian 的 `createFolder` 不会自动建父目录，指定 `a/b/c` 时若 `a` 不存在会直接失败。现在逐级创建，已存在的层级跳过\n\n### Changed\n\n- 重新发布已拉取过的笔记时，正文里已是微信 CDN 地址的图片不再重复上传：它们本来就在微信服务器上，再传一次既慢又白占永久素材配额。只有新插入的本地图片才走上传流程\n\n## 安装\n\n从 Obsidian 社区插件目录搜索 **Markdown Publisher** 更新，或下载下方 `main.js` / `manifest.json` / `styles.css` 覆盖到 `.obsidian/plugins/md-publisher/`。\n\n完整变更见 [CHANGELOG](https://github.com/volcanicll/obsidian-md-publisher/blob/main/CHANGELOG.md)。"
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2026-10-17T15:05:27Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **发布弹窗重做为「预览 + 表单」一体**：点「发布」后弹出一个左右双栏的窗口，左边是 375px 的手机预览，右边直接填标题、作者、摘要、原文链接与发布选项，改一个字预览就跟着变，不用再在「填表」和「预览效果」两个弹窗之间来回切。预览分「文章页」和「分享卡片」两栏，后者按微信聊天里的转发样式展示标题两行截断、缩略图与摘要\n- **封面对话框内直接换**：封面支持四种来源——正文首图（默认）、从 vault 选图、上传本地文件、按标题生成卡片封面，当前来源在缩略图角上有角标标明；正文完全没有图片时改按标题生成卡片封面，标题改动后预览会自动重画\n- **发布前检查收进弹窗**：链接有效性与敏感词检测改为点「发布前检查」在弹窗底部抽屉里出结果，不再打断发布流程；页脚常驻显示检查摘要，有问题只提示不拦截\n- **覆盖更新已有草稿**：同一篇笔记再次发布时不再往草稿箱里堆重复文章。插件记录每篇笔记首次发布得到的草稿，之后默认用 `draft/update` 覆盖这一篇；发布弹窗新增「发布方式」，可随时切回新建，也能从草稿箱另选一篇作为覆盖目标（笔记改名或关联丢失时用）。封面来源与上次一致时复用上传过的永久素材，不再重复上传\n- 支持 Obsidian 高亮语法 `==文本==`：渲染为带主题配色的背景高亮，并在内联样式后替换成公众号保留的 `<span>`（`<mark>` 会被微信编辑器连同文字一起过滤）\n- 支持 Obsidian 双链语法：`[[笔记]]`、`[[笔记|别名]]`、`[[笔记#小节]]` 分别输出为「笔记」「别名」「笔记 > 小节」；公众号不支持 vault 内跳转，此前方括号源码会直接出现在正文里。代码块与行内代码中的双链保持原样\n- 图片上传改为 3 路并发，多图长文的等待时间不再随图片数量线性增长；结果顺序仍与正文一致，首图仍是默认封面来源\n- 设置新增「正文顶部显示封面」，决定发布时 `show_cover_pic` 的默认值（默认开启）。此前该字段固定为 0，公众号文章页顶部不会显示封面\n- **存进草稿前先校验公众号凭证**：点发布后第一步就向微信换取一次 access_token（不读本地缓存），AppID / AppSecret 填错、两者不匹配、IP 不在白名单、手动 token 过期都会在上传图片之前直接拦下，并提示该去设置里改哪一项；不会再出现「几十张图传完才报一个不合法的 AppSecret」。凭证尚未配置时弹窗依然完整可用，可以正常填写和预览，只在点「保存到草稿」时提示补全\n- **手机预览贴近真机版式**：按 375px 逻辑宽度排版（此前被边框与双层内边距吃掉约 46px，正文只剩 329px），并补上公众号文章页的外壳——状态栏、「返回 / 公众号名 / 更多」顶栏、蓝色作者名、底部固定的赞 / 在看 / 留言条；正文宽度、字号、行高、列表缩进都取自渲染结果的内联样式，与真正发出去的那份 HTML 一致。预览固定为白底黑字，不再随 Obsidian 深色主题变暗，也不再继承宿主浏览器给 `blockquote`、列表和段落的默认外边距\n\n### Changed\n\n- 移除独立的「预览效果」弹窗，其内容并入发布弹窗左侧预览；预览与发布不再需要开两个窗口\n\n### Fixed\n\n- **代码块在文章页被打乱成一段**：预览里的 ASCII 架构图发出去后所有行挤在一起、缩进全错。公众号文章页并不遵守 `<pre>` 的 `white-space: pre`，草稿里存的真实换行会被当成普通空格折掉，整段代码按容器宽度重新折行。现在代码块在保存前就把换行固化成 `<br>`、缩进与空格固化成 `&nbsp;`，不再依赖任何 CSS；真实草稿回读确认 10 行 ASCII 图逐字符与源文件一致。行内代码不受影响\n- **表格在手机上被压成每行两三个字**：主题给 `table` 设了 `display: block` 想做横向滚动，结果浏览器把单元格拆成独立块级盒，表头「固定成本」被折成「固定成 / 本」，正文每列只剩两三个字就换行。现在表格恢复真实表格布局；4 列及以上的宽表格由外层滚动容器承载并保留最小列宽，手机上左右滑动查看，列数少的表格照常铺满正文宽度\n- **行内代码在词中间断行**：`model-policy.ts` 会被拆成 `model-` 与 `policy.ts` 两行，看起来像行没排满就折行。代码片段现在作为整体参与换行，超长片段在自己的框内折行；代码块里的高亮代码不受影响\n- **保存到草稿后列表序号错乱、条目被拆成两行**：微信保存草稿时会把列表标签之间的换行空白当成一个条目，在每个真实条目前插进空的 `<li>`，于是正文冒出一串空编号、真实条目被挤到偶数位（2、4、6…）；列表项里没被行内标签包住的文字还会被塞进块级 `<section>`，块级元素另起一行，条目的加粗小标题与后面的说明因此断成两行——预览里还是连着的，发出去却在每个 `：`、`，`、`——` 前换了行。现在渲染结束时会压平列表标签间的空白，并把条目里的裸文本包进**带内联样式的** `<span>`：无属性的 span 会被微信编辑器整个剥掉，文字重新暴露后照样被塞进 `<section>`，只有带 style 的 span 才会原样保留。已在真实草稿回读中确认微信原样保留了 `<ol><li>` 结构与条目内的行内排版\n- 任务列表在公众号里看不出勾选状态：微信编辑器会过滤 `<input>`，`- [x]` 与 `- [ ]` 渲染后完全一样。现在勾选框换成 ✓ / □ 文本符号并保留主题色，任务项也不会再叠加列表圆点\n- 脚注在公众号里出现无法点击的锚点与 `↩` 回跳符号：现在保留角标数字与脚注正文，去掉页内跳转链接和回跳符号\n- 自动摘要会把 Markdown 源码带进分享卡片：此前取正文第一行，`![](cover.png)`、`1. 第一项`、`> 引用`、`**加粗**` 会原样进入摘要。现在跳过标题、图片、表格、分隔线与代码块，引用与列表只去标记保留文字，并剥离全部行内语法\n- 标题提取会误读正文中的 `title:` 字样：现在只在 frontmatter 块内查找该字段，也不会把围栏代码块里的 `# 注释` 当成文章标题\n- 覆盖更新失败时的处理：原草稿已被删除或无权操作时自动改为新建一篇；缓存的封面素材失效时重新上传封面再覆盖一次；已经群发过的文章则明确提示改用新建。笔记重命名或移动后，草稿关联会跟着迁移，不会把同一篇笔记当成新笔记重新建草稿\n\n## 安装\n\n从 Obsidian 社区插件目录搜索 **Markdown Publisher** 更新，或下载下方 `main.js` / `manifest.json` / `styles.css` 覆盖到 `.obsidian/plugins/md-publisher/`。\n\n完整变更见 [CHANGELOG](https://github.com/volcanicll/obsidian-md-publisher/blob/main/CHANGELOG.md)。"
+  },
+  {
+   "tag": "1.6.4",
+   "name": "1.6.4",
+   "publishedAt": "2026-10-17T04:54:16Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- 图片无法预览：笔记放在子目录、图片放在附件目录（或 vault 任意位置）时，`![[图片.png]]` 与 `![](assets/x.png)` 会被按「笔记目录 + 文件名」硬拼成不存在的路径，预览面板、复制、导出图片与发布一律裂图。现在按 Obsidian 自身的链接规则解析（链接索引 → 笔记相对路径 → vault 路径 → 仅文件名兜底），四种输出方式共用同一解析器\n- 预览面板获得焦点（点主题菜单、点预览区）后 `getActiveFile()` 返回空，相对图片路径退化为 vault 根路径而全部裂图；现在固定跟随预览所镜像的笔记\n- 路径中的 `./`、`../` 与 HTML 实体（`&amp;` 等）不再导致图片查找失败\n\n## 安装\n\n从 Obsidian 社区插件目录搜索 **Markdown Publisher** 更新，或下载下方 `main.js` / `manifest.json` / `styles.css` 覆盖到 `.obsidian/plugins/md-publisher/`。\n\n完整变更见 [CHANGELOG](https://github.com/volcanicll/obsidian-md-publisher/blob/main/CHANGELOG.md)。"
+  },
+  {
+   "tag": "1.6.3",
+   "name": "1.6.3",
+   "publishedAt": "2026-10-14T15:54:15Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- 🛠️ **金额与 Shell 变量不再被改写成公式**：此前同一段落出现两个及以上 `$` 时，中间内容会被当作行内公式重排——`从 $10 到 $20 不等` 会变成乱码，`粗估 $150-250/月（集群 ~$30 + LB ~$20）` 整句损坏。现在单个 `$` 之间的内容一律按普通文本输出，块级公式 `$$...$$` 不受影响。若笔记确实用单个 `$` 写行内公式，可在 设置 → 排版 → 解析行内公式 `$...$` 中开启\n- 「复制」到公众号编辑器不再出现裂图：本地图片与外链图片会先内联为 data URL 再进剪贴板，不再残留 `assets/xxx.png` 这类无法解析的 vault 相对路径；单张图片失败时给出提示并保留其余内容\n- 复制到纯文本编辑器时不再粘贴出 HTML 源码，改用剥离标签后的纯文本\n- 列表符号恢复主题配色：公众号会丢弃 `::marker`，此前 11 套主题的列表符号着色全部失效；改用 `::before` 生成符号后可正常带到公众号。有序列表保持原生编号（不会因改用 CSS 计数器而丢失 `3.` 这类起始序号），任务列表不会多出多余圆点\n\n## 安装\n\n从 Obsidian 社区插件目录搜索 **Markdown Publisher** 更新，或下载下方 `main.js` / `manifest.json` / `styles.css` 覆盖到 `.obsidian/plugins/md-publisher/`。\n\n完整变更见 [CHANGELOG](https://github.com/volcanicll/obsidian-md-publisher/blob/main/CHANGELOG.md)。"
+  },
+  {
+   "tag": "1.6.2",
+   "name": "1.6.2",
+   "publishedAt": "2026-10-07T13:13:57Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/volcanicll/obsidian-md-publisher/compare/1.6.1...1.6.2"
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2026-10-03T15:51:35Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- 「导出为图片」的宽度改为跟随预览面板的实际宽度（上限 1080px），预览有多宽导出就有多宽；预览宽度读取失败时按 375px 导出并提示\n- 移除「导出图片宽度」设置项\n\n## 安装\n\n从 Obsidian 社区插件目录搜索 **Markdown Publisher** 更新，或下载下方 `main.js` / `manifest.json` / `styles.css` 覆盖到 `.obsidian/plugins/md-publisher/`。\n\n完整变更见 [CHANGELOG](https://github.com/volcanicll/obsidian-md-publisher/blob/main/CHANGELOG.md)。"
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-10-03T15:06:47Z",
+   "prerelease": false,
+   "notes": "# 1.6.0\n\n## Added\n\n- 新增「导出为图片」：把当前排版一键截成 PNG 长图存进 vault，用于发到不支持富文本的平台（小红书 / 微博 / 朋友圈）或存档留底\n  - 预览面板工具栏新增「导出图片」按钮；命令面板新增 **Markdown Publisher: 导出为图片**\n  - 三个设置项：导出宽度（375 / 750 / 1080 px，默认 375）、缩放（1x / 2x / 3x，默认 2x）、导出文件夹（留空则与笔记同目录）\n  - 文件名取自笔记名，同目录重名自动追加 `-1` / `-2`，不覆盖已有文件\n  - 正文中的本地图片与外链图片会先内联为 data URL 再截图，避免出现空白图；外链下载失败时该处留空并提示，不阻塞整体导出\n  - 内容高度超出画布上限时自动逐级降低缩放并提示；即使 1x 也超限则明确报错并建议拆分笔记，不会静默产出空白图\n  - 采用 `html2canvas-pro`，正确处理 `linear-gradient` 等现代 CSS 颜色函数（主题中的装饰渐变不会导致导出失败）\n\n## 安装\n\n从 Obsidian 社区插件目录搜索 **Markdown Publisher** 更新，或下载下方 `main.js` / `manifest.json` / `styles.css` 覆盖到 `.obsidian/plugins/md-publisher/`。\n\n完整变更见 [CHANGELOG](https://github.com/volcanicll/obsidian-md-publisher/blob/main/CHANGELOG.md)。"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-10-03T13:35:37Z",
+   "prerelease": false,
+   "notes": "# 1.5.0\n\n## Added\n\n- 新增三套主题方向，排版主题增至 **11 套**（沿用「纸上编辑部」约束：仅内联样式、系统字体、无 hover 与外部资源）：\n  - **终端 Terminal**（终端极客向）：h1 做成墨板底终端标题条并带信号绿 `$` 提示符，h2 用等宽 `//` 注释序标，行内代码呈迷你终端样式；适合开发教程、工具评测与 AI / 编程内容\n  - **账本 Ledger**（商务数据向）：报告头式 h1（居中标题 + 藏青双细线）、h2 藏青竖条章节条、藏青粗顶线的「分析师注」引用卡与灰底表头报表三线表；适合行业分析、财经解读与商业评论\n  - **橙意 Festive**（节庆活力向）：h2 白字橙底徽章为全篇唯一大色块，引用为橙色虚线票根卡，h3 带 `#` 话题记号；适合盘点清单、活动召集与节日运营\n- 官网在线体验 DEMO 补齐信笺 Letter、拓本 Rubbing 与三套新主题的实时预览\n\n## 安装\n\n从 Obsidian 社区插件目录搜索 **Markdown Publisher** 更新，或下载下方 `main.js` / `manifest.json` / `styles.css` 覆盖到 `.obsidian/plugins/md-publisher/`。\n\n完整变更见 [CHANGELOG](https://github.com/volcanicll/obsidian-md-publisher/blob/main/CHANGELOG.md)。"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2026-09-27T07:53:48Z",
+   "prerelease": false,
+   "notes": "维护版本：对齐 Obsidian 社区目录自动审核要求。\n\n- 样式设置改用 `setCssStyles`，配置目录运行时读取 `Vault#configDir`\n- 定时器加 `window` 前缀，`document.createElement` 改用 Obsidian 的 `createEl` / `createSvg` 助手\n\n无用户可见的功能变化。"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-09-27T07:27:31Z",
+   "prerelease": false,
+   "notes": "内容兼容性与发布前校验更新：写什么、发什么，发布前先看见公众号效果。\n\n- 内容格式兼容：Mermaid 图表自动转 PNG 上传；Callout 转公众号卡片样式（支持折叠写法）；`![[笔记名]]`、`![[笔记名#标题]]` 嵌入转引用块\n- 发布前预览与校验：手机框模拟公众号文章页效果，附链接有效性检查、敏感词检测（内置词表 + 自定义词条）与字段长度实时提示\n- 预览体验：编辑器与预览面板双向滚动同步，重渲染保持阅读位置\n- 自定义主题：「自定义 Custom」入口，或在 vault 主题文件夹中放入 .css 文件直接作为主题使用\n- 新增「素纸墨蓝」主题家族：信笺 Letter、拓本 Rubbing，排版主题增至 8 套\n- 界面：按钮统一原生 Obsidian 视觉，图标矢量化，补齐键盘焦点样式"
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2026-09-27T04:11:11Z",
+   "prerelease": false,
+   "notes": "维护版本：对齐 Obsidian 社区目录的审核建议。\n\n- 源码规范：用 Obsidian 的 `createEl` 替代 `document.createElement`，收窄 `loadData` 类型\n- README 增加 English 段落，满足目录的英文描述要求\n- 依赖安全：新增 `undici >= 6.24.0` override（运行时依赖 audit 归零）\n\n无用户可见的功能变化。"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-09-27T03:45:45Z",
+   "prerelease": false,
+   "notes": "## ✨ 六套「纸上编辑部」主题 + 发布链路增强\n\n### Fixed\n\n- 🛠️ **发布自动补齐封面**：此前缺少封面素材会被微信拒绝（40007），现按「用户指定封面图 → 正文第一张图 → 按标题自动生成标题卡片」的顺序自动补齐\n- 任一图片上传或下载失败时取消发布并明确提示，不再产出残留本地路径的裂图草稿\n- 摘要按 Unicode 码点截断，emoji 不再被截成乱码\n- 发布弹窗打开期间继续编辑笔记，发布时改用最新正文\n\n### Added\n\n- 排版主题全面重做为「纸上编辑部」体系：柔和轻氧（晨雾 Mist、蜜桃 Peach）、学院学术（学报 Journal、笔记 Notes）、杂志风尚（封面 Cover、别册 Booklet），默认主题为晨雾 Mist；旧主题已移除，升级后如显示异常请在设置或预览面板重新选择\n- 外链（http/https）图片自动下载并转存到微信 CDN\n- 草稿列表显示多图文草稿的完整篇数与其余篇目标题\n- 错误提示补充 40007（不合法的媒体文件 ID）\n\n### Changed\n\n- 警告提示样式改为橙底白字，修复警告文字不可读\n\n---\n\n主题效果见仓库 `docs/assets/theme-showcase.png`。"
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-09-13T13:34:10Z",
+   "prerelease": false,
+   "notes": "按钮禁用写法调整，消除社区平台 API 兼容性标记。"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-09-13T12:43:26Z",
+   "prerelease": false,
+   "notes": "minAppVersion 提升至 1.7.2；预览渲染改用 DOMParser；完成自动审核整改。"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-09-13T04:08:40Z",
+   "prerelease": false,
+   "notes": "Markdown Publisher 1.2.0"
+  },
+  {
+   "tag": "v1.1.5",
+   "name": "v1.1.5",
+   "publishedAt": "2026-09-01T16:08:56Z",
+   "prerelease": false,
+   "notes": "## 安装方法 / Installation\n\n1. 下载下方 **Assets** 区域中的 `main.js`、`manifest.json` 和 `styles.css` 文件。\n2. 在你的 Obsidian Vault 中通过以下路径创建插件目录：`.obsidian/plugins/md-publisher/`。\n3. 将下载的三个文件放入该目录中。\n4. 在 Obsidian 的 `设置` > `第三方插件` 中找到并启用 **Markdown Publisher**。\n\n---\n### 更新日志 / What's Changed\n\n\n**Full Changelog**: https://github.com/volcanicll/obsidian-md-publisher/compare/v1.1.4...v1.1.5"
+  },
+  {
+   "tag": "v1.1.4",
+   "name": "v1.1.4",
+   "publishedAt": "2026-04-13T01:17:06Z",
+   "prerelease": false,
+   "notes": "Bug fixes\n\n- Fix sentence case compliance for Wechat references"
+  },
+  {
+   "tag": "v1.1.3",
+   "name": "v1.1.3",
+   "publishedAt": "2026-04-12T09:45:44Z",
+   "prerelease": false,
+   "notes": "## 安装方法 / Installation\n\n1. 下载下方 **Assets** 区域中的 `main.js`、`manifest.json` 和 `styles.css` 文件。\n2. 在你的 Obsidian Vault 中通过以下路径创建插件目录：`.obsidian/plugins/md-publisher/`。\n3. 将下载的三个文件放入该目录中。\n4. 在 Obsidian 的 `设置` > `第三方插件` 中找到并启用 **Markdown Publisher**。\n\n---\n### 更新日志 / What's Changed\n\n\n**Full Changelog**: https://github.com/volcanicll/obsidian-md-publisher/compare/v1.1.2...v1.1.3"
+  },
+  {
+   "tag": "v1.1.2",
+   "name": "v1.1.2",
+   "publishedAt": "2026-04-12T04:57:22Z",
+   "prerelease": false,
+   "notes": "## 安装方法 / Installation\n\n1. 下载下方 **Assets** 区域中的 `main.js`、`manifest.json` 和 `styles.css` 文件。\n2. 在你的 Obsidian Vault 中通过以下路径创建插件目录：`.obsidian/plugins/md-publisher/`。\n3. 将下载的三个文件放入该目录中。\n4. 在 Obsidian 的 `设置` > `第三方插件` 中找到并启用 **Markdown Publisher**。\n\n---\n### 更新日志 / What's Changed\n\n\n**Full Changelog**: https://github.com/volcanicll/obsidian-md-publisher/compare/1.1.1...v1.1.2"
+  },
+  {
+   "tag": "v1.1.1",
+   "name": "v1.1.1",
+   "publishedAt": "2026-04-12T00:27:15Z",
+   "prerelease": false,
+   "notes": "## 安装方法 / Installation\n\n1. 下载下方 **Assets** 区域中的 `main.js`、`manifest.json` 和 `styles.css` 文件。\n2. 在你的 Obsidian Vault 中通过以下路径创建插件目录：`.obsidian/plugins/md-publisher/`。\n3. 将下载的三个文件放入该目录中。\n4. 在 Obsidian 的 `设置` > `第三方插件` 中找到并启用 **Markdown Publisher**。\n\n---\n### 更新日志 / What's Changed\n\n\n**Full Changelog**: https://github.com/volcanicll/obsidian-md-publisher/compare/v1.1.0...v1.1.1"
+  },
+  {
+   "tag": "v1.1.0",
+   "name": "v1.1.0",
+   "publishedAt": "2026-04-11T16:04:43Z",
+   "prerelease": false,
+   "notes": "## 安装方法 / Installation\n\n1. 下载下方 **Assets** 区域中的 `main.js`、`manifest.json` 和 `styles.css` 文件。\n2. 在你的 Obsidian Vault 中通过以下路径创建插件目录：`.obsidian/plugins/md-publisher/`。\n3. 将下载的三个文件放入该目录中。\n4. 在 Obsidian 的 `设置` > `第三方插件` 中找到并启用 **Markdown Publisher**。\n\n---\n### 更新日志 / What's Changed\n\n\n**Full Changelog**: https://github.com/volcanicll/obsidian-md-publisher/compare/v1.0.1...v1.1.0"
+  },
+  {
+   "tag": "v1.0.1",
+   "name": "v1.0.1",
+   "publishedAt": "2026-04-11T11:08:26Z",
+   "prerelease": false,
+   "notes": "## 安装方法 / Installation\n\n1. 下载下方 **Assets** 区域中的 `main.js`、`manifest.json` 和 `styles.css` 文件。\n2. 在你的 Obsidian Vault 中通过以下路径创建插件目录：`.obsidian/plugins/md-publisher/`。\n3. 将下载的三个文件放入该目录中。\n4. 在 Obsidian 的 `设置` > `第三方插件` 中找到并启用 **Markdown Publisher**。\n\n---\n### 更新日志 / What's Changed\n\n\n**Full Changelog**: https://github.com/volcanicll/obsidian-md-publisher/compare/1.0.0...v1.0.1"
+  },
+  {
+   "tag": "v1.0.0",
+   "name": "v1.0.0",
+   "publishedAt": "2026-04-10T14:53:44Z",
+   "prerelease": false,
+   "notes": "## 安装方法 / Installation\n\n1. 下载下方 **Assets** 区域中的 `main.js`、`manifest.json` 和 `styles.css` 文件。\n2. 在你的 Obsidian Vault 中通过以下路径创建插件目录：`.obsidian/plugins/md-publisher/`。\n3. 将下载的三个文件放入该目录中。\n4. 在 Obsidian 的 `设置` > `第三方插件` 中找到并启用 **Markdown Publisher**。\n\n---\n### 更新日志 / What's Changed\n\n\n**Full Changelog**: https://github.com/volcanicll/obsidian-md-publisher/commits/v1.0.0"
+  }
+ ]
+}

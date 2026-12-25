@@ -1,0 +1,134 @@
+{
+ "repo": "jamjan05/AI-Vault-for-Obsidian",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1790946865000,
+ "releases": [
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2026-10-02T13:14:25Z",
+   "prerelease": false,
+   "notes": "## AI-Vault 1.6.1\n\nA maintenance release with corrected texts. **Nothing changes in what the plugin sends or stores**, and no settings are changed.\n\n### Fixed\n\n- **English interface texts** read correctly now:\n  - missing articles — \"outside the vault\" instead of \"outside vault\",\n  - setting names in sentence case, as Obsidian recommends — \"OpenAI API key\", \"Claude API key\", \"Local API type\", \"Chat history\",\n  - one name for the **Think** mode: the chat said \"Thinking\", the settings and the README said \"Think\",\n  - \"1 chat\" instead of \"1 chats\" when you delete a project,\n  - a clearer hint for marking a note whose name has spaces: use hyphens (`#My-note`) or brackets (`#[[My note]]`),\n  - migration notices point to the developer console instead of \"F12\", which does not work on every system.\n- **Polish interface:** the right word form for the number of chats unlinked when a project is deleted (\"1 rozmowę\", \"2 rozmowy\", \"5 rozmów\").\n\n### Changed\n\n- **The README** now opens with what the plugin does, that the AI can fill in your notes (GPT and Claude only, for now), and a table of what leaves your computer in each setup:\n  - a **local model** with semantic search off — nothing,\n  - **OpenAI or Claude** — your message, the conversation and the note fragments used as context, only to the provider you chose,\n  - **semantic search** (opt-in) — also the text of every indexed note and your questions, to OpenAI, whichever chat model you use.\n\nThe plugin still has no server and sends no telemetry, analytics or crash reports."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-10-01T16:50:31Z",
+   "prerelease": false,
+   "notes": "## AI-Vault 1.6.0\n\nThis release adds **note editing**: the model can read your notes and canvases and change them, with your approval. It is **off by default** — if you do not turn it on, nothing changes in what the plugin does or sends.\n\n### Note editing\n\nIt takes two switches:\n\n1. **Settings → AI-Vault → Note editing → Let the model read and edit notes** — the master switch.\n2. **The Edit button in the chat view** — for the current conversation only. Every new or reopened conversation starts with it off.\n\nWhile both are on, the model can:\n\n- search the vault and read Markdown notes and canvases,\n- replace a passage in a note, add text at its end, or create a note,\n- add, change, remove and connect the cards of a canvas, or create a canvas.\n\nIt cannot delete, rename or move files, touch anything but `.md` and `.canvas` files, or reach hidden folders, Obsidian's configuration folder or your ignored RAG paths.\n\n### You stay in control\n\n- **You approve each change.** A dialog shows the file and a diff — for a canvas, its cards and connections before and after. Nothing is written until you press **Apply**. **Apply all in this answer** also accepts the remaining changes of the same answer.\n- **You name the notes that may be changed.** Mark a note in your message with a hash: `#Plan`, `#Projects/Plan`, `#Plan-B` or `#[[Plan B]]` for a name with spaces, `#Plan.canvas` for a canvas. Only marks you type in the chat box count — text in a note or on a web page cannot mark anything.\n- **Stop, or switching Edit off, ends it at once**, including a change whose dialog is still open.\n- Changed notes are listed under the answer, and notes the model read are listed as sources.\n\nThree settings relax these rules, all with safe defaults: *Only change notes marked with #name* (on), *A mark also covers linked notes* (off) and *Apply changes without asking* (off).\n\nNote editing works with OpenAI and Claude models, and together with web search. It is not available for Local API models.\n\n### Privacy\n\n- With note editing on, the text of every note the model chooses to read is sent to the provider you selected. This is described in [`PRIVACY.md`](https://github.com/JamJan05/AI-Vault-for-Obsidian/blob/main/PRIVACY.md), and the line above the chat input says so while it is on.\n- No new network host. With note editing on, GPT-4o and GPT-4o Mini are called through the Responses API, with `store: false` like every other Responses request.\n\n### Also in this release\n\n- The README is shorter and corrected.\n- `brace-expansion`, a development-only dependency that is not part of the plugin, is updated to versions that fix three advisories published on 2026-09-29.\n\n### After you update\n\nNothing to do. Stored data is not changed. Note editing stays off until you turn it on."
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-09-29T18:10:40Z",
+   "prerelease": false,
+   "notes": "## AI-Vault 1.5.1\n\nA release with fixes. There are no new features, and nothing changes in what the plugin stores. It sends less than 1.5.0: note fragments that are unrelated to your question are no longer added to the prompt.\n\n### After you update\n\nThe RAG index is rebuilt once, automatically, the first time indexing runs. If you use semantic search, embeddings of fragments whose text did not change are reused, so they are not sent to OpenAI again.\n\n### RAG fixes\n\n- **The model received note titles without their text.** Notes were split at every heading, so a heading often became a fragment of its own, and the search preferred those short fragments. A heading now stays with its text.\n- **Notes were missed when the question used another form of a word.** In Polish that is most questions: \"o kosmosie\" did not find a note about \"kosmos\". Word forms now match.\n- **Unrelated fragments were sent when nothing matched.** Only fragments related to the question are sent now. When there are none, the model is told that the search found nothing, so it can ask for a topic instead of claiming it cannot see your notes.\n- **Words such as \"summarize\" and \"notes\" are no longer searched for.** \"Summarize my notes about space\" is a search for \"space\".\n- **Rare words count for more** than common ones when notes are ranked.\n- **A note you name in the question** gets up to four fragments instead of one. The total stays at five.\n- Opening the chat while the index was being built at startup could replace the new index with the older copy on disk.\n- A note that could not be read during indexing kept its old fragments.\n\nA request without a topic, such as \"summarize my notes\", still finds nothing, because there is nothing to search for. Name a topic, or attach the notes with the paperclip button.\n\n### Other fixes\n\n- The project dialog is built with Obsidian's element helpers instead of `document.createElement`.\n- The release tag now points at the commit that sets the version, so `manifest.json` in the repository matches the published manifest.\n\n### Requirements\n\nObsidian 1.7.2 or newer, desktop only. Unchanged.\n\n**Full changelog:** [CHANGELOG.md](https://github.com/JamJan05/AI-Vault-for-Obsidian/blob/main/CHANGELOG.md) · [1.5.0...1.5.1](https://github.com/JamJan05/AI-Vault-for-Obsidian/compare/1.5.0...1.5.1)"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-09-29T16:56:30Z",
+   "prerelease": false,
+   "notes": "## AI-Vault 1.5.0\n\nNew models, a simpler chat view, and tighter control over what leaves your device.\n\n### Before you update\n\n- **Semantic search is now off until you turn it on.** Earlier versions sent your notes to OpenAI for embeddings whenever an OpenAI key was configured. Keyword search keeps working. To use semantic search again, turn it on in **Settings → RAG → Semantic search**. Embeddings already on your device are kept and reused.\n- **Older models are replaced automatically.** GPT-4 Turbo, GPT-5, GPT-5 Mini, GPT-5 Nano, GPT-5 Search, Claude Opus 4.5 and Claude Sonnet 4.5 are switched to their closest current model on first load, with a notice. OpenAI shuts down GPT-4 Turbo on 2026-10-23.\n- **API keys move to Obsidian's secret storage** on Obsidian 1.11.4 and newer, unless you sync your keys. The move is automatic and needs no action.\n\n### New models\n\n| Provider | Models |\n| --- | --- |\n| OpenAI | GPT-6 Sol (default), GPT-6 Astra, GPT-6 Luna, GPT-5.6 Terra |\n| Anthropic | Claude Sonnet 5.5 (default), Claude Opus 5.5 |\n| Still available | GPT-4o, GPT-4o Mini, Claude Haiku 4.5 |\n\nAny other model id can still be typed in by hand.\n\n### Chat\n\n- **One model picker** lists the models of every provider. Choosing a model also selects its provider.\n- **A line above the input says what the next message will send, and to whom**: the conversation, attached notes, RAG fragments, project context and web search.\n- **Sources open the passage that was used.** Click a source under an answer to open the note at the fragment the model was given. Sources are saved with the conversation.\n- **Thinking mode and conversation mode are menus.** Learn and Code are one menu, so they can no longer be on at the same time.\n- **Regenerate** sits under the last answer. **Export** and **Re-index** are in the \"more\" menu in the header.\n- **Web sources** cited by an OpenAI answer are listed under the message as links.\n- **Code blocks have a working copy button.**\n\n### Privacy and security\n\n- **Semantic search is opt-in**, with a dialog that states what is sent before anything is enabled. A **Delete stored embeddings** button removes the vectors from your device.\n- **OpenAI does not keep your responses.** Requests to the Responses API are sent with `store: false`, which declines OpenAI's default 30-day storage.\n- **API keys in Obsidian's secret storage** (Obsidian 1.11.4+). Settings keep only the names of the secrets. Each key is written and read back before the old copy is deleted; if anything fails, nothing is deleted.\n- **Rejected requests are not sent again.** Only timeouts, rate limits and server errors are retried.\n- **Plain HTTP asks first.** The first message to a remote Local API over plain HTTP needs your confirmation.\n- **Claude refusal fallback.** If Claude Sonnet 5.5 or Opus 5.5 declines a request, Anthropic may answer with another Claude model. The message names the model that answered. No other company receives your data.\n- **No new network hosts.** The plugin still contacts only `api.openai.com`, `api.anthropic.com` and the Local API address you configure.\n\nDetails are in [PRIVACY.md](https://github.com/JamJan05/AI-Vault-for-Obsidian/blob/main/PRIVACY.md).\n\n### Fixes\n\n- Editing several notes within three seconds updated the RAG index for the last one only.\n- The history limit of 100 could delete a conversation that was still in use. It now removes the ones used longest ago.\n- Regenerate could remove the wrong messages after a failed request.\n- Stop had no effect on Local API requests.\n- Stopping a request before any answer arrived lost the question. It is now returned to the input.\n- Conversations were not auto-titled when the interface language was Polish.\n- Claude Haiku 4.5 in Thinking mode failed when the token limit was set below 1024.\n- A failed save of the history turned a finished answer into an error.\n- Closing the chat while a message was being prepared could still send it.\n- Settings text fields wrote to disk on every keystroke.\n\n### Removed\n\n- The \"Auto-detect provider\" setting, which never changed which provider was used.\n- The GPT-5 Search model. Web search is now a toggle on every listed cloud model.\n\n### Requirements\n\nObsidian 1.7.2 or newer, desktop only. Unchanged from 1.1.2.\n\n**Full changelog:** [CHANGELOG.md](https://github.com/JamJan05/AI-Vault-for-Obsidian/blob/main/CHANGELOG.md) · [1.1.2...1.5.0](https://github.com/JamJan05/AI-Vault-for-Obsidian/compare/1.1.2...1.5.0)"
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-08-09T10:22:38Z",
+   "prerelease": false,
+   "notes": "Security-Privacy-updated"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-07-26T20:50:33Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-07-25T16:37:34Z",
+   "prerelease": false,
+   "notes": "# AI-Vault 1.1.0\n\nThis release adds path exclusions for RAG, so you decide which notes the assistant may retrieve.\n\n## Highlights\n\n- New setting **Settings → AI-Vault → RAG → Ignored RAG paths**: one pattern per line.\n- Matching notes are never indexed, never read from disk during indexing, never sent to the\n  embeddings model, never used as chat context and never listed as sources.\n- Notes excluded from RAG are also skipped when they would be reached through a `[[wikilink]]`\n  from a note you attached.\n- Existing indexes are filtered as soon as you save the list, and stored chunks of newly ignored\n  notes are removed from the RAG index without waiting for a re-index.\n\n## How to write patterns\n\n- **To exclude a single note, write the file name including its `.md` extension:**\n\n  ```text\n  finanse.md\n  Notes/Private/passwords.md\n\n  A bare name matches that file at any depth in the vault; a name with slashes matches exactly\n  that one path.\n\n- To exclude a folder, just write the folder name — nothing else is needed:\n\nAssets\nUnsorted\n\n- The whole folder and everything inside it is excluded, including subfolders.\n- For a folder that is not at the top level, give its path: Notes/Private/**.\nFor a folder of that name anywhere in the vault: **/Private/**.\n- * matches inside one name, ** crosses folders, # starts a comment, and matching ignores\nletter case.\n\nExample:\n\n# folders — just the name\nAssets\nUnsorted\n\n# single notes — with the .md extension\nfinanse.md\nNotes/Private/passwords.md\n\n# everything of one type\n*.canvas\n\nNotes\n\n- Writing finanse instead of finanse.md will not exclude the note — a name without an\nextension is treated as a folder.\n- Notes you attach manually with the paperclip are still sent. The ignore list controls automatic\nretrieval, it does not override your explicit choice.\n- This only affects AI-Vault's RAG. Nothing is hidden inside Obsidian itself.\n- Notes removed from the list come back after you press re-index.\n\nPermissions and privacy\n\n- No new network requests, no telemetry and no new dependencies.\n- Pattern matching is plain string and regular-expression logic with escaped user input — no eval\nand no dynamic code execution.\n- Excluded notes are not written to the RAG index file on disk."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2026-07-13T20:20:56Z",
+   "prerelease": false,
+   "notes": "• ## AI-Vault 1.0.8\n\n  ### Fixes\n\n  - Fixed the API key synchronization toggle.\n  - Fixed the “Save outside vault” toggle.\n  - External storage is now initialized without restarting the plugin.\n  - Improved compatibility with different Electron and Obsidian versions.\n  - Added clear error messages when changing storage settings fails.\n  - Improved API key migration between data.json and local external storage.\n\n  After updating, reload the plugin once."
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-07-11T23:14:29Z",
+   "prerelease": false,
+   "notes": "## AI-Vault 1.0.8\n\n  This maintenance release addresses the findings from the Obsidian community plugin review.\n\n  ### Fixed\n\n  - Replaced direct `fetch()` calls with Obsidian's `requestUrl()` API.\n  - Replaced static inline style assignments with CSS classes and Obsidian CSS helpers.\n  - Improved type safety in external storage and removed unsafe `any` usage.\n  - Fixed promise handling, unnecessary type assertions, unused imports, and other lint issues.\n  - Replaced vault-wide wiki-link lookup with Obsidian's metadata cache.\n  - Limited full vault enumeration to the note picker and the optional RAG index.\n  - Limited clipboard access to explicit user-triggered copy actions.\n  - Improved cancellation handling for active AI requests.\n\n  ### Security and release\n\n  - Documented desktop file-system access used by optional storage outside the vault.\n  - Added GitHub Artifact Attestations for `main.js` and `styles.css`.\n  - Verified with the official Obsidian ESLint rules, TypeScript typecheck, and production build.\n\n  No configuration migration is required."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-07-11T22:54:16Z",
+   "prerelease": false,
+   "notes": "This release adds optional API key support for Local API endpoints.\n\nAdded a new Local API key password field in Local API settings.\nLocal API requests now support optional Authorization: Bearer .\nThe key is used for both model refresh and chat requests.\nSupports authenticated Ollama/OpenAI-compatible endpoints such as Ollama Cloud, LiteLLM, LocalAI, vLLM, and third-party LLM gateways.\nCompatibility\nLocal Ollama without an API key continues to work as before.\nLM Studio without an API key continues to work as before.\nOpenAI and Anthropic providers are unchanged.\nNotes\nLeave Local API key empty for local Ollama or LM Studio.\nLocal API requests are sent only to the configured Base URL."
+  },
+  {
+   "tag": "1.0.7-beta",
+   "name": "1.0.7 beta",
+   "publishedAt": "2026-07-09T20:28:13Z",
+   "prerelease": true,
+   "notes": "## apikey-0.1 — Pre-release\n\n  This pre-release adds optional API key support for Local API endpoints.\n\n  ### Added\n  - Added a new **Local API key** password field in Local API settings.\n  - Local API requests now support optional `Authorization: Bearer <key>`.\n  - The key is used for both model refresh and chat requests.\n  - Supports authenticated Ollama/OpenAI-compatible endpoints such as Ollama Cloud, LiteLLM, LocalAI, vLLM, and third-party LLM gateways.\n\n  ### Compatibility\n  - Local Ollama without an API key continues to work as before.\n  - LM Studio without an API key continues to work as before.\n  - OpenAI and Anthropic providers are unchanged.\n\n  ### Notes\n  - Leave **Local API key** empty for local Ollama or LM Studio.\n  - Local API requests are sent only to the configured Base URL."
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-06-04T02:55:22Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-06-03T14:13:20Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-05-24T16:18:03Z",
+   "prerelease": false,
+   "notes": "## AI-Vault 1.0.4\n\n### Changed\n- Updated plugin version to `1.0.4`.\n- Updated Obsidian compatibility metadata.\n- Improved the release workflow used to package `main.js`, `manifest.json`, and `styles.css`.\n- Updated build configuration for production releases.\n- Refined plugin styling in `styles.css`.\n\n### Fixed\n- Cleaned up release automation to make published plugin assets more consistent.\n- Adjusted package metadata for the release build.\n\n### Notes\nThis release focuses mainly on packaging, release workflow, and compatibility cleanup rather than major user-facing feature changes."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-05-24T03:02:37Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/JamJan05/AI-Vault-for-Obsidian/compare/1.0.2...1.0.3"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-05-24T02:57:05Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Safety c by @JamJan05 in https://github.com/JamJan05/AI-Vault-for-Obsidian/pull/1\n\n## New Contributors\n* @JamJan05 made their first contribution in https://github.com/JamJan05/AI-Vault-for-Obsidian/pull/1\n\n**Full Changelog**: https://github.com/JamJan05/AI-Vault-for-Obsidian/compare/1.0.0...1.0.2"
+  },
+  {
+   "tag": "1.0.2-beta",
+   "name": "1.0.2-beta",
+   "publishedAt": "2026-05-21T19:09:21Z",
+   "prerelease": true,
+   "notes": "## 1.0.2 beta\n\nBeta release with fixes prepared for Obsidian Community Plugins review.\n\nThis release contains the review-fix work from sessions 1–5. It is marked as beta because the plugin is still being verified before the final stable release.\n\n### Fixed\n- Security: replaced unsafe `innerHTML` usage with safer Obsidian DOM APIs.\n- UI: improved Settings UI consistency by using the Obsidian Settings API.\n- Theming: replaced direct inline styles with CSS classes where applicable.\n- Compatibility: updated Obsidian API usage for desktop/popout compatibility.\n- API: adjusted request handling for Obsidian compatibility.\n- TypeScript: improved type safety, file checks, and async error handling.\n- UX: replaced browser `confirm()` dialogs with Obsidian modal-based confirmations.\n\n### Notes\n- This is a pre-release build for testing and verification.\n- A stable `1.0.2` release will be published after final checks."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-05-21T11:28:12Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

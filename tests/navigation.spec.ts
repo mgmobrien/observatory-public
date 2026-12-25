@@ -5,7 +5,9 @@ import { test, expect } from '@playwright/test';
 const routes = fs
 	.readdirSync('src/routes', { recursive: true, encoding: 'utf-8' })
 	.filter((file) => file.endsWith('+page.svelte'))
-	.map((file) => `/${file.replace(/\/?\+page\.svelte$/, '')}`);
+	.map((file) => `/${file.replace(/\/?\+page\.svelte$/, '')}`)
+	// A page someone saved fills the window, and its own bar leads back (tests/saved-pages.spec.ts)
+	.filter((route) => route !== '/p/[id]');
 
 /** One real page for each route with brackets. Add one here when you add such a route. */
 const examples: Record<string, { path: string; crumbs: string[] }> = {
@@ -33,9 +35,25 @@ const examples: Record<string, { path: string; crumbs: string[] }> = {
 		path: '/categories/ai-assistance/all',
 		crumbs: ['Home', 'Categories', 'AI Assistance', 'All plugins']
 	},
+	'/awards/[month]': {
+		path: '/awards/2026-11',
+		crumbs: ['Home', 'Awards', 'November 2026']
+	},
+	'/awards/[month]/[fieldId]': {
+		path: '/awards/2026-11/bases-lists',
+		crumbs: ['Home', 'Awards', 'November 2026', 'Bases and lists of notes']
+	},
 	'/loadouts/[person]': {
 		path: '/loadouts/andrej-karpathy',
 		crumbs: ['Home', 'Loadouts', 'Andrej Karpathy']
+	},
+	'/themes/[theme]': {
+		path: '/themes/minimal',
+		crumbs: ['Home', 'Themes', 'Minimal']
+	},
+	'/themes/[color=color]': {
+		path: '/themes/pink',
+		crumbs: ['Home', 'Themes', 'Pink themes']
 	},
 	'/makers/[login]': {
 		path: '/makers/blacksmithgu',

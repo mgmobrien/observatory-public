@@ -1,0 +1,78 @@
+{
+ "repo": "free-solo-lab/obsidian-readwise-tracker",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1795191861000,
+ "releases": [
+  {
+   "tag": "1.3.3",
+   "name": "1.3.3",
+   "publishedAt": "2026-11-20T16:24:21Z",
+   "prerelease": false,
+   "notes": "# Readwise Reading Tracker 1.3.3\n\nFollow-up to 1.3.2 after the Obsidian plugin review.\n\n- The note editor no longer assigns inline styles directly: it measures its height through a CSS class and publishes the result as a CSS variable (`--rwt-editor-height`), so the text area still grows with its content.\n- The timer helper no longer touches `globalThis`; it uses the plugin's window (or Node's timers in tests).\n- Release assets keep their GitHub build-provenance attestations (`gh attestation verify main.js --repo free-solo-lab/obsidian-readwise-tracker`).\n\n## Installation\n\nDownload `main.js`, `manifest.json` and `styles.css` from this release and place them in:\n\n```text\n.obsidian/plugins/readwise-reading-tracker/\n```\n\nRestart Obsidian or reload the plugin after replacing the files."
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2",
+   "publishedAt": "2026-11-20T16:01:17Z",
+   "prerelease": false,
+   "notes": "# Readwise Reading Tracker 1.3.2\n\nMaintenance release following the Obsidian plugin review.\n\n- The submit shortcut hint uses Obsidian's `Platform` API instead of sniffing the browser.\n- Timers and animation frames use the window the plugin is running in, so the workspace works in popout windows.\n- The note editor sizes itself with `setCssProps`; table wrappers are created with Obsidian's DOM helpers; selection checks work across windows.\n- Sync errors are always thrown as `Error` objects.\n- Releases are now built and published by GitHub Actions from the committed lockfile, with build-provenance attestations (`gh attestation verify main.js --repo free-solo-lab/obsidian-readwise-tracker`).\n- Math formulas in AI answers render without regex lookbehind, so they also work on older iOS.\n- AI features look for Codex Bridge under its new id, `free-solo-codex-bridge` (see 1.3.1).\n\n## Installation\n\nDownload `main.js`, `manifest.json` and `styles.css` from this release and place them in:\n\n```text\n.obsidian/plugins/readwise-reading-tracker/\n```\n\nRestart Obsidian or reload the plugin after replacing the files."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-11-20T15:20:58Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-08-11T19:32:43Z",
+   "prerelease": false,
+   "notes": "# Readwise Reading Tracker 1.2.0\n\nVersion 1.2.0 adds a complete reading-focus and planning workflow on top of the existing progress dashboard.\n\n## Reading focus and planning board\n\n- A new Board view groups books by direction and Reader state: **To Read**, **In Progress**, and **Done**.\n- Every direction row shows its book count in each state, even while collapsed.\n- Expand a direction to put it in focus and reveal its books. Several directions can be focused at the same time.\n- Non-focused directions remain compact, keeping large libraries easy to scan.\n- Drag directions to set their global priority.\n- Drag books within a direction to set their reading priority—no manual priority fields are needed.\n- Move books between columns to update Reader Later, Inbox, and Archive.\n\n![Planning board](https://raw.githubusercontent.com/free-solo-lab/obsidian-readwise-tracker/1.2.0/assets/img/planning-board.png)\n\n## Gantt reading plan\n\n- A new Gantt view turns focused directions into a sequential reading plan.\n- Scheduling uses each book's remaining reading time and an observed or manually configured daily reading pace.\n- The start date and minutes per day can be changed directly above the timeline.\n- Direction and book order are shared with the Board, so drag-and-drop priority immediately affects the schedule.\n- Books already in **Done** are excluded from the Gantt plan.\n- Collapsed directions stay out of focus until expanded.\n\n![Gantt reading plan](https://raw.githubusercontent.com/free-solo-lab/obsidian-readwise-tracker/1.2.0/assets/img/gantt-plan.png)\n\n## Dashboard improvements\n\n- Added a one-click **Clear filters** action.\n- Added date-range filtering.\n- Added subtle inactivity labels such as `Unread · 20 days` for in-progress books with no reading activity for more than two weeks.\n- Improved alignment, compact direction rows, and state counts across planning views.\n\n## Reader synchronization and reliability\n\n- Reader location changes are now persisted locally until confirmed by synchronization.\n- Moving a book to Done no longer allows stale sync data to return it to In Progress after reopening Obsidian.\n- Plugin data writes are serialized to prevent settings and book updates from overwriting one another.\n\n## Release quality\n\n- Removed unused `axios`, `uuid`, and `builtin-modules` dependencies.\n- Replaced the Node.js HTTPS implementation with Obsidian's `requestUrl` API.\n- Fixed Promise handling, popout-window compatibility, unsafe typing, and callback binding warnings reported by Obsidian Review.\n- Removed CSS `!important` declarations and strengthened pre-release lint checks.\n- Production dependency audit reports zero known vulnerabilities."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-07-11T07:35:33Z",
+   "prerelease": false,
+   "notes": "This release expands the plugin from a reading activity dashboard into a more complete Readwise Reader workflow inside Obsidian.\n\n## Reader imports\n\n- Save web pages to Reader directly from Obsidian using a URL.\n- Upload EPUB and PDF books.\n- Import HTML, TXT, and Markdown files.\n- Add an optional title before saving.\n- Assign existing Reader tags or create new tags during import.\n- Sign in to Reader when an authenticated upload is required.\n- Automatically synchronize imported documents with the local tracker.\n\n## Reading Heatmap integration\n\n- Clicking a book in the Reading Heatmap now filters the heatmap to show activity for that book.\n- The same action automatically opens the Readwise Book Highlights view in the right sidebar.\n- The selected book is synchronized between the dashboard and highlights panel.\n- Existing sidebar views are reused and focused instead of opening duplicate panels.\n\n## Book and tag management\n\n- Add tags to the selected Reader document without leaving Obsidian.\n- Choose from existing Reader tags or enter a new one.\n- Remove a book directly from its details card.\n- Book deletion is synchronized with Readwise instead of affecting local tracker data only.\n- Local book data and reading activity are removed only after Readwise confirms the deletion.\n- A confirmation dialog clearly warns that deletion is permanent.\n- Authentication and deletion failures leave local data untouched.\n\n## Highlights workflow\n\n- Improved navigation between dashboard books and their linked highlight notes.\n- Book selection automatically refreshes the visible highlights.\n- Expanded highlight state is reset when switching books.\n- Existing actions for opening highlights and creating inbox notes remain available.\n\n## Interface improvements\n\n- Added an import menu for URL and file uploads.\n- The import menu now closes when clicking outside it.\n- Added drag-and-drop file selection.\n- Added loading, authentication, success, and error states for imports.\n- Added a compact delete icon to the selected-book card.\n- The delete icon uses a subtle red border and icon on hover without a solid red fill.\n- Added localized English and Russian labels for all new actions and dialogs."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-07-11T07:20:04Z",
+   "prerelease": false,
+   "notes": "This release expands the plugin from a reading activity dashboard into a more complete Readwise Reader workflow inside Obsidian.\n\n## Reader imports\n\n- Save web pages to Reader directly from Obsidian using a URL.\n- Upload EPUB and PDF books.\n- Import HTML, TXT, and Markdown files.\n- Add an optional title before saving.\n- Assign existing Reader tags or create new tags during import.\n- Sign in to Reader when an authenticated upload is required.\n- Automatically synchronize imported documents with the local tracker.\n\n## Reading Heatmap integration\n\n- Clicking a book in the Reading Heatmap now filters the heatmap to show activity for that book.\n- The same action automatically opens the Readwise Book Highlights view in the right sidebar.\n- The selected book is synchronized between the dashboard and highlights panel.\n- Existing sidebar views are reused and focused instead of opening duplicate panels.\n\n## Book and tag management\n\n- Add tags to the selected Reader document without leaving Obsidian.\n- Choose from existing Reader tags or enter a new one.\n- Remove a book directly from its details card.\n- Book deletion is synchronized with Readwise instead of affecting local tracker data only.\n- Local book data and reading activity are removed only after Readwise confirms the deletion.\n- A confirmation dialog clearly warns that deletion is permanent.\n- Authentication and deletion failures leave local data untouched.\n\n## Highlights workflow\n\n- Improved navigation between dashboard books and their linked highlight notes.\n- Book selection automatically refreshes the visible highlights.\n- Expanded highlight state is reset when switching books.\n- Existing actions for opening highlights and creating inbox notes remain available.\n\n## Interface improvements\n\n- Added an import menu for URL and file uploads.\n- The import menu now closes when clicking outside it.\n- Added drag-and-drop file selection.\n- Added loading, authentication, success, and error states for imports.\n- Added a compact delete icon to the selected-book card.\n- The delete icon uses a subtle red border and icon on hover without a solid red fill.\n- Added localized English and Russian labels for all new actions and dialogs."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-07-06T07:36:58Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-06-01T07:28:09Z",
+   "prerelease": false,
+   "notes": "1. Change styles"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-05-29T14:07:17Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-05-20T08:23:50Z",
+   "prerelease": false,
+   "notes": "Initial public release."
+  }
+ ]
+}

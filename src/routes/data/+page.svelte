@@ -1,6 +1,9 @@
 <script lang="ts">
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
+	import { SITE } from '$lib/share';
 	import { PageHeader } from '$lib/components/observatory/PageHeader';
+
+	export let data;
 
 	const smallFiles = [
 		{
@@ -37,10 +40,29 @@
 				'Everything one maker has published, by GitHub account in lowercase: plugins, unlisted plugins, other public projects and who they work with.'
 		},
 		{
+			path: '/themes.md',
+			example: '/themes.md',
+			size: 'about 150 KB',
+			contents: 'Every Obsidian theme, with its downloads, modes, main color and repository.'
+		},
+		{
+			path: '/themes/{id}.md',
+			example: '/themes/minimal.md',
+			size: 'under 4 KB',
+			contents:
+				'One theme: downloads, colors, fonts, pictures in Obsidian and themes with similar colors. The ids are in /themes.md.'
+		},
+		{
 			path: '/llms.txt',
 			example: '/llms.txt',
 			size: 'under 15 KB',
 			contents: 'A short version of this page, for agents.'
+		},
+		{
+			path: '/openapi.json',
+			example: '/openapi.json',
+			size: 'under 20 KB',
+			contents: 'The main files and both addresses that take a POST, described for programs in the OpenAPI format.'
 		}
 	];
 
@@ -48,7 +70,7 @@
 		{
 			path: '/observatory/plugin-directory.json',
 			example: '/observatory/plugin-directory.json',
-			size: '6 MB',
+			size: '8 MB',
 			contents: 'One entry for each current plugin.'
 		},
 		{
@@ -60,7 +82,7 @@
 		{
 			path: '/observatory/top-plugins.json',
 			example: '/observatory/top-plugins.json',
-			size: '15 MB',
+			size: '17 MB',
 			contents: 'Daily history for the top 7 plugins overall and in each category.'
 		},
 		{
@@ -130,6 +152,30 @@
 		],
 		['monthly', 'The last total recorded in each month. The current month runs to dataDate. A month with no record is left out.']
 	];
+
+	// Google Dataset Search finds the data through this
+	const dataset = JSON.stringify({
+		'@context': 'https://schema.org',
+		'@type': 'Dataset',
+		name: 'Obsidian community plugin downloads since 2020',
+		description:
+			'Daily download counts of every community plugin for Obsidian, the note-taking app, since October 2020, with versions, categories and makers. The counts are the ones Obsidian reports, not installs or users. Rebuilt once a day.',
+		url: `${SITE}/data`,
+		keywords: ['Obsidian', 'plugins', 'downloads', 'software ecosystem', 'note-taking'],
+		isAccessibleForFree: true,
+		temporalCoverage: '2020-10-30/..',
+		variableMeasured: ['Total downloads', 'Daily downloads', 'Downloads by version'],
+		creator: { '@type': 'Organization', name: 'System 3', url: 'https://system3.md' },
+		distribution: [
+			...data.historyPaths,
+			...largeFiles.map(({ path }) => path).filter((path) => !path.includes('{')),
+			'/observatory/this-week.json'
+		].map((path) => ({
+			'@type': 'DataDownload',
+			encodingFormat: 'application/json',
+			contentUrl: SITE + path
+		}))
+	});
 </script>
 
 <PageMeta
@@ -137,6 +183,9 @@
 	description="Public JSON and Markdown files for every Obsidian plugin: what each file contains, how large it is and how fresh it is."
 	path="/data"
 />
+<svelte:head>
+	{@html `<script type="application/ld+json">${dataset}</script>`}
+</svelte:head>
 
 <div class="container max-w-4xl space-y-10 pb-12 pt-8">
 	<div class="-mx-4">

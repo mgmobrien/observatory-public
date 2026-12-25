@@ -1,0 +1,288 @@
+{
+ "repo": "caffa/links-coloring",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797756243000,
+ "releases": [
+  {
+   "tag": "2.1.6",
+   "name": "2.1.6",
+   "publishedAt": "2026-12-20T08:44:03Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Caffa/links-coloring/compare/2.1.5...2.1.6"
+  },
+  {
+   "tag": "2.1.5",
+   "name": "2.1.5",
+   "publishedAt": "2026-12-20T07:07:58Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Caffa/links-coloring/compare/2.1.4...2.1.5"
+  },
+  {
+   "tag": "2.1.4",
+   "name": "Release 2.1.4",
+   "publishedAt": "2026-12-20T06:35:43Z",
+   "prerelease": false,
+   "notes": "## What's new\n\nThis release rolls up everything since 2.1.0 (2.1.1, 2.1.2, 2.1.3 and 2.1.4):\n\n- **Gender indicators (Fiction writing):** a small glyph (default ❀ female / ⚔ male, configurable in settings) appears before internal links whose target note matches configured filename prefixes and has a gender field. It inherits the link's colour; the settings group stays hidden until enabled.\n- **Per-page link collision repair:** distinct link names on the same page that resolve to very similar colours are repaired with deterministic variant ladders, measured with CIEDE2000 perceptual difference, so they stay easy to tell apart.\n- **Readable colours on dark themes:** link colours are held to a 4.5:1 contrast ratio; page hue/lightness repair, contrast and hue-spread adjustments are configurable in the settings UI.\n- **Public API v1 additions:** active-page display colours are exposed so peer plugins read the exact colour painted on the page.\n- **Mobile performance (2.1.1–2.1.3):** cheaper Live Preview scroll path; indicator-only rescans deferred off the paint path; scroll-idle wake nudge that forces core link collapse on mobile, with a cross-platform scroll-idle wake and retry chain.\n- **Reroll repaints everything:** rerolling colours repaints every open pane (all Live Preview views, popout windows and mobile) immediately.\n\n## Screenshots\n\nLinks pointing to non-existent pages stay grey and dull, while existing links such as `[[Book - Meditations]]` and `[[Source - Deep Work]]` get their own colours:\n\n![Links pointing to non-existent pages stay grey and dull, while existing links get their own colours](https://github.com/Caffa/links-coloring/releases/download/2.1.4/demo-nonexistent-links-grey.png)\n\nA real Zettelkasten note where long link names each keep their own colour:\n\n![A real Zettelkasten note where long link names each keep their own colour](https://github.com/Caffa/links-coloring/releases/download/2.1.4/demo-zettelkasten-links.png)\n\nA fiction scene where character names carry optional gender glyphs (❀ / ⚔):\n\n![A fiction scene where character names carry optional gender glyphs](https://github.com/Caffa/links-coloring/releases/download/2.1.4/demo-fiction-gender-glyphs.png)\n\n## Installation\n\n1. Download `main.js`, `manifest.json` and `styles.css` from the assets below.\n2. Put them in your vault at `.obsidian/plugins/link-colorer/`.\n3. Reload Obsidian and enable **Link Colorer** in **Settings > Community plugins**."
+  },
+  {
+   "tag": "2.1.0",
+   "name": "Release 2.1.0",
+   "publishedAt": "2026-11-29T07:06:28Z",
+   "prerelease": false,
+   "notes": "## What's new\n\nThis release exposes a public, read-only color API so peer plugins can read the exact color any link text resolves to:\n\n- **`getColorForLinkText(text)`** — returns the same color the editor renders for that link text. Zero-write: peer lookups never mutate color caches or reroll statistics.\n- **`getVersion()`** — `{ api, plugin }` for compatibility checks.\n- **`getTargetColorMap()`** — cleaned lowercased link text → color map built from the current color cache.\n- **`getColorRevision()`** — bumps on theme change, reroll commands, and color state resets; useful for refresh triggers.\n\nCompanion release: **[various-complements-with-folder-priority 11.6.0](https://github.com/Caffa/various-complements-with-folder-priority/releases/tag/11.6.0)** adds the matching `colorizeInternalLinkSuggestions` setting (off by default) that paints internal-link suggestion rows with these colors, so autocomplete suggestions match the editor. Each plugin still works fully standalone."
+  },
+  {
+   "tag": "2.0.7",
+   "name": "Release 2.0.7",
+   "publishedAt": "2026-04-25T07:26:21Z",
+   "prerelease": false,
+   "notes": "Add priority file prefix and frequency-based color assignment\n\n- New setting: priorityFilePrefix (default: \"Chapter - \") to prioritize files matching this prefix during color re-roll processing\n- Links with more occurrences on priority pages now claim colors first, giving the most distinct palette colors to your most frequently-appearing characters and concepts\n- Files starting with the prefix are pre-computed before other open tabs, ensuring best color distribution\n- forceViewUpdate now calls priorityPrecompute before dispatching view updates\n- Folder-based re-roll also uses priority precomputation"
+  },
+  {
+   "tag": "2.0.6",
+   "name": "Release 2.0.6",
+   "publishedAt": "2026-03-28T13:49:49Z",
+   "prerelease": false,
+   "notes": "Optimize precomputeFileLinkColors to skip already-processed files\n\n- Add precomputedFiles Set to track which files have been preprocessed\n- Skip redundant precompute calls when switching between already-open files\n- Clear precomputedFiles on settings/color state reset\n- Clear and re-precompute on theme changes (css-change event) to ensure\n  correct colors after dark/light mode toggle\n\nThis optimization reduces unnecessary work on file switches while\nmaintaining correct behavior for theme changes and settings updates."
+  },
+  {
+   "tag": "2.0.5",
+   "name": "Release 2.0.5",
+   "publishedAt": "2026-03-28T12:43:37Z",
+   "prerelease": false,
+   "notes": "fixing a scrolling bug"
+  },
+  {
+   "tag": "2.0.4",
+   "name": "Release 2.0.4",
+   "publishedAt": "2026-03-28T12:27:23Z",
+   "prerelease": false,
+   "notes": "Fix color reset behavior to only trigger on new file opens\n\nPreviously, colors would reset when the parent folder changed, even when\njust switching between already-open tabs. This change:\n\n- Adds openedFiles Set to track files opened during session\n- Only resets colors when parent folder changes AND file is newly opened\n- Preserves openedFiles across color resets to maintain tab tracking\n- Prevents color reset when switching between already-open tabs\n\nThis allows users to click between open tabs in different folders without\ntriggering color resets, while still resetting colors when opening new\nfiles from different folders."
+  },
+  {
+   "tag": "2.0.3",
+   "name": "Release 2.0.3",
+   "publishedAt": "2026-03-28T04:08:29Z",
+   "prerelease": false,
+   "notes": "speed improvement"
+  },
+  {
+   "tag": "2.0.2",
+   "name": "Release 2.0.2",
+   "publishedAt": "2026-03-26T12:08:56Z",
+   "prerelease": false,
+   "notes": "fix up readme"
+  },
+  {
+   "tag": "2.0.1",
+   "name": "Release 2.0.1",
+   "publishedAt": "2026-03-08T15:52:06Z",
+   "prerelease": false,
+   "notes": "2.0.0"
+  },
+  {
+   "tag": "1.0.32",
+   "name": "Release 1.0.32",
+   "publishedAt": "2026-03-08T15:50:09Z",
+   "prerelease": false,
+   "notes": "Fixing up the UI to be more friendly for non-technical users.\nAdding a random feature that just does color avoidance"
+  },
+  {
+   "tag": "1.0.31",
+   "name": "Release 1.0.31",
+   "publishedAt": "2026-02-21T16:50:40Z",
+   "prerelease": false,
+   "notes": "sighs the sentence case fix even tho it is wrong"
+  },
+  {
+   "tag": "1.0.30",
+   "name": "Release 1.0.30",
+   "publishedAt": "2026-02-21T16:45:20Z",
+   "prerelease": false,
+   "notes": "added four palettes with mathematically max distinctness, and also adjustments for Ayu theme compatibility and Nord-like. \n\nPalette              Colors   C*   Character              Best For\n  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n   perceptual_optimal   8        55   Maximum distinctness   General use\n   perceptual_no_neon   8        55   Warm, no greens        Avoiding greens\n   perceptual_vibrant   7        42   Ayu-harmonized         Ayu Mirage/Light ⭐\n   perceptual_soft      8        35   Ultra-muted            Long sessions"
+  },
+  {
+   "tag": "1.0.29",
+   "name": "Release 1.0.29",
+   "publishedAt": "2026-01-31T05:45:19Z",
+   "prerelease": false,
+   "notes": "added another hashing function that looks at the similarity of the words as they are mapped to the international phonetic alphabet. Words are mapped to an IPA-inspired phonetic form. Similar-sounding words (e.g. see/sea, cat/kat) get similar colors."
+  },
+  {
+   "tag": "1.0.28",
+   "name": "Release 1.0.28",
+   "publishedAt": "2026-01-27T07:34:32Z",
+   "prerelease": false,
+   "notes": "fix plugin name to be title case"
+  },
+  {
+   "tag": "1.0.27",
+   "name": "Release 1.0.27",
+   "publishedAt": "2026-01-27T07:31:07Z",
+   "prerelease": false,
+   "notes": "fixing the Use sentence case for UI text and remove unused functions"
+  },
+  {
+   "tag": "1.0.26",
+   "name": "Release 1.0.26",
+   "publishedAt": "2026-01-22T14:12:26Z",
+   "prerelease": false,
+   "notes": "added a new palette Alternating Warm/Cool: The sequence is Red (W)\n→\n→\n Slate (C)\n→\n→\n Orange (W)\n→\n→\n Purple (C)\n→\n→\n Gold (W)\n→\n→\n Blue (C)\n→\n→\n Rose (W).\nNeighbors >90° Apart: Every adjacent color jumps across the color wheel (e.g., Orange at ~30° is followed by Purple at ~260°, a ~130° difference).\nNo Greens: The Cool slots use Slate, Purple, and Blue.\nMuted & Darker: All colors have reduced saturation and lightness for a matte finish."
+  },
+  {
+   "tag": "1.0.25",
+   "name": "Release 1.0.25",
+   "publishedAt": "2026-01-22T14:05:28Z",
+   "prerelease": false,
+   "notes": "remove green from catppuccin"
+  },
+  {
+   "tag": "1.0.24",
+   "name": "Release 1.0.24",
+   "publishedAt": "2026-01-22T13:54:36Z",
+   "prerelease": false,
+   "notes": "Adjust the saturation range and lightness range functions to avoid eye strain Changes implemented\n1. Saturation adjustments (lines 261-270)\nDark mode: 30-65% saturation (was 50-95%)\nLight mode: unchanged at 50-95%\n2. Lightness adjustments (lines 272-282)\nDark mode: 50-75% lightness with target 62% (was 60-90% with target 75%)\nLight mode: unchanged at 20-50%\nResults\nDark mode colors are softer and less saturated, reducing eye strain\nLightness is moderate (50-75%) instead of bright (60-90%)\nLight mode remains vibrant and readable"
+  },
+  {
+   "tag": "1.0.23",
+   "name": "Release 1.0.23",
+   "publishedAt": "2026-01-21T08:12:40Z",
+   "prerelease": false,
+   "notes": "fixing for obsidian code review"
+  },
+  {
+   "tag": "1.0.22",
+   "name": "Release 1.0.22",
+   "publishedAt": "2026-01-20T12:59:52Z",
+   "prerelease": false,
+   "notes": "5 New Hash Modes"
+  },
+  {
+   "tag": "1.0.21",
+   "name": "Release 1.0.21",
+   "publishedAt": "2026-01-19T16:31:27Z",
+   "prerelease": false,
+   "notes": "fixed color seed roller"
+  },
+  {
+   "tag": "1.0.20",
+   "name": "Release 1.0.20",
+   "publishedAt": "2026-01-19T14:28:11Z",
+   "prerelease": false,
+   "notes": "removed the underline feature"
+  },
+  {
+   "tag": "1.0.19",
+   "name": "Release 1.0.19",
+   "publishedAt": "2026-01-16T08:15:16Z",
+   "prerelease": false,
+   "notes": "I have rearranged every array using a Triadic or Complementary Gap Strategy.\nRather than just alternating Warm/Cool, I have ensured that if Index i is a color, Index i+1 is at least 120°–180° away on the color wheel."
+  },
+  {
+   "tag": "1.0.18",
+   "name": "Release 1.0.18",
+   "publishedAt": "2026-01-15T13:41:18Z",
+   "prerelease": false,
+   "notes": "fixing the settings menu"
+  },
+  {
+   "tag": "1.0.17",
+   "name": "Release 1.0.17",
+   "publishedAt": "2026-01-15T10:55:35Z",
+   "prerelease": false,
+   "notes": "aggressive variation in link coloring to help with differentiation after user testing"
+  },
+  {
+   "tag": "1.0.16",
+   "name": "Release 1.0.16",
+   "publishedAt": "2026-01-14T19:56:01Z",
+   "prerelease": false,
+   "notes": "Release version 1.0.15, fixed a bug. Now will ignore embeds."
+  },
+  {
+   "tag": "1.0.15",
+   "name": "Release 1.0.15",
+   "publishedAt": "2026-01-14T19:52:15Z",
+   "prerelease": false,
+   "notes": "fixed a bug. Now will ignore embeds."
+  },
+  {
+   "tag": "1.0.14",
+   "name": "Release 1.0.14",
+   "publishedAt": "2026-01-14T19:47:23Z",
+   "prerelease": false,
+   "notes": "Release version 1.0.13, feat(ui): optional underline style variations via setting to improve link distinctness"
+  },
+  {
+   "tag": "1.0.13",
+   "name": "Release 1.0.13",
+   "publishedAt": "2026-01-14T18:59:09Z",
+   "prerelease": false,
+   "notes": "feat(ui): optional underline style variations via setting to improve link distinctness"
+  },
+  {
+   "tag": "1.0.12",
+   "name": "Release 1.0.12",
+   "publishedAt": "2026-01-14T18:47:43Z",
+   "prerelease": false,
+   "notes": "Stable shade generation"
+  },
+  {
+   "tag": "1.0.11",
+   "name": "Release 1.0.11",
+   "publishedAt": "2026-01-14T15:47:09Z",
+   "prerelease": false,
+   "notes": "bug fixes for the color variation"
+  },
+  {
+   "tag": "1.0.10",
+   "name": "Release 1.0.10",
+   "publishedAt": "2026-01-14T15:44:13Z",
+   "prerelease": false,
+   "notes": "Release version 1.0.9, make the coloring more sophisticated so that even if it is the same color, it will be a different shade of that color (adjust a bit if the color is already in use for another word)"
+  },
+  {
+   "tag": "1.0.9",
+   "name": "Release 1.0.9",
+   "publishedAt": "2026-01-14T15:43:52Z",
+   "prerelease": false,
+   "notes": "make the coloring more sophisticated so that even if it is the same color, it will be a different shade of that color (adjust a bit if the color is already in use for another word)"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "Release 1.0.8",
+   "publishedAt": "2026-01-14T15:24:58Z",
+   "prerelease": false,
+   "notes": "option to change the hash function"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "Release 1.0.7",
+   "publishedAt": "2026-01-14T15:09:55Z",
+   "prerelease": false,
+   "notes": "fixing dependency conflict between the obsidian API package and the versions of @codemirror libraries I have installed"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "Release 1.0.6",
+   "publishedAt": "2026-01-14T15:04:55Z",
+   "prerelease": false,
+   "notes": "hash algo updates"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "Release 1.0.5",
+   "publishedAt": "2026-01-14T12:21:38Z",
+   "prerelease": false,
+   "notes": "Prepare for Git Release. Bump version to 1.0.5"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "Release 1.0.2",
+   "publishedAt": "2026-01-14T12:06:15Z",
+   "prerelease": false,
+   "notes": "First release. Link colorer works and there is a range of color palettes to pick from."
+  }
+ ]
+}

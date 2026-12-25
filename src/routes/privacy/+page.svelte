@@ -69,6 +69,40 @@
 		</p>
 	</section>
 
+	<section id="saved-pages" class="space-y-3">
+		<h2 class="text-xl font-semibold">Pages you save</h2>
+		<p>
+			You or your AI agent can <a class="underline" href="/customize">make a page</a> and save it with us.
+			We save the page, when it was made and changed, whether you put it in the gallery, and whether someone
+			reported it. We also save a code that lets us check your private link, but not the link itself. We
+			don't save your IP address or anything else about you.
+		</p>
+		<p>
+			Anyone who has the link can open the page and see its code, so please leave out private details. If
+			you put it in the gallery, everyone can find it. We look at saved pages, with the help of an AI
+			provider, to learn what people want from Observatory.
+		</p>
+		<p>
+			Pages are stored in the EU by Vercel until you delete them with your private link. We may delete
+			pages that harm others.
+		</p>
+		<p>
+			We don't check the pages that others make. They run apart from the rest of the site, but a harmful
+			one could pass on your IP address and what you type into it.
+		</p>
+	</section>
+
+	<section id="what-you-use" class="space-y-3">
+		<h2 class="text-xl font-semibold">What you say you use</h2>
+		<p>
+			You or your AI agent can tell us which plugins you use, what for, and why you stopped. You do this
+			through GitHub, so your GitHub name and what you write are public, there and on our pages. We don’t
+			save anything else about you. You can change or remove it at any time. GitHub keeps earlier versions,
+			so <a class="underline" href="https://system3.md/contact">write to us</a> if you want those erased too.
+			We mark lines from people who make a plugin, and we may remove spam, fakes and private details.
+		</p>
+	</section>
+
 	<section class="space-y-3">
 		<h2 class="text-xl font-semibold">Videos</h2>
 		<p>
@@ -79,6 +113,14 @@
 				class="underline"
 				href="https://policies.google.com/privacy">Google's privacy policy</a
 			> covers what it does with this.
+		</p>
+	</section>
+
+	<section class="space-y-3">
+		<h2 class="text-xl font-semibold">Charts on other sites</h2>
+		<p>
+			People can show our charts on their own sites. Such a chart loads from our host, which receives
+			your IP address, your browser details and usually the name of that site, and it sets no cookies.
 		</p>
 	</section>
 

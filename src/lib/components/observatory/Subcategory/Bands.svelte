@@ -2,7 +2,7 @@
 	// Who people download, week by week: one band of color for each of the largest plugins, and a gray
 	// one for all others. Pointing at a band reads that plugin and week, and a click or a tap brings
 	// the plugin up below. The key hides bands, which gives the small ones room.
-	import { ArrowRight } from 'lucide-svelte';
+	import ArrowRight from 'lucide-svelte/icons/arrow-right';
 	import { placeLabel, stack, outline } from '$lib/bands';
 	import {
 		dateTicks,
@@ -160,7 +160,7 @@
 	$: hiddenNames = all.filter(({ id }) => hidden.has(id)).map(({ name }) => name);
 </script>
 
-<div class="flex flex-wrap items-center justify-between gap-3">
+<div class="flex flex-wrap items-center justify-between gap-x-10 gap-y-2">
 	<SegmentedControl
 		label="What to show"
 		options={[
@@ -182,7 +182,7 @@
 	{/if}
 </div>
 
-<div class="pane chart-pane mt-3" style:--glow={LINE_COLORS[largest[0].color].glow}>
+<div class="mt-5">
 	<ChartKey
 		items={all.map(({ id, name, fill }) => ({ id, label: name, shape: 'dot', tone: fill }))}
 		bind:hidden
@@ -217,7 +217,7 @@
 						d={path}
 						stroke-width="1.5"
 						vector-effect="non-scaling-stroke"
-						class="stroke-card transition-[fill-opacity,stroke-opacity] duration-150 {area} {spot && spot.band !== i
+						class="stroke-ground transition-[fill-opacity,stroke-opacity] duration-150 {area} {spot && spot.band !== i
 							? '[fill-opacity:0.4] [stroke-opacity:0.4]'
 							: ''}"
 					/>
@@ -240,7 +240,7 @@
 						style="top:{100 - (value / top) * 100}%"
 					>
 						<span
-							class="absolute left-1.5 top-0.5 rounded bg-card/80 px-1 text-xs tabular-nums text-foreground"
+							class="absolute left-1.5 top-0.5 rounded bg-ground/80 px-1 text-xs tabular-nums text-foreground"
 							>{formatCompact(value)}</span
 						>
 					</div>
@@ -286,7 +286,7 @@
 {#if detail}
 	{@const tone = all.find(({ id }) => id === shownId)?.fill}
 	<div
-		class="pane mt-3 flex flex-col gap-x-6 gap-y-3 p-4 sm:flex-row sm:items-center"
+		class="mt-5 flex flex-col gap-x-6 gap-y-3 border-t pt-4 sm:flex-row sm:items-center"
 		aria-live="polite"
 	>
 		<div class="min-w-0 flex-1">

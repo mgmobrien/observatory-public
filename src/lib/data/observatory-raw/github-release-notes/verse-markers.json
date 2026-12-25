@@ -1,0 +1,127 @@
+{
+ "repo": "gabrielrenderos/obsidian-verse-markers",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1796198466000,
+ "releases": [
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2 — Click-to-clear highlight fix",
+   "publishedAt": "2026-12-02T08:01:06Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Verse highlight not clearing on click** — with **Keep temporary highlight until click** on, clicking could stop clearing the highlight. Obsidian now opens Settings in its own window, and updating Verse Markers there, or switching it off and on, made the plugin wait for clicks in that window instead of your notes until Obsidian was restarted. It now listens in the window that shows the highlight, which also makes clicking work for notes in pop-out windows.\n- **Links and text selection inside a highlighted verse** — with the same setting on, the first click on a link inside the highlight cleared the highlight without opening the link (always in Live Preview, on slow clicks in reading view), and dragging to select words in reading view lost the selection. The highlight now clears when you release the mouse button, so both work the first time.\n- **Highlights left behind** — turning the setting off while a highlight was showing, or opening a verse link in another Live Preview pane, left the old highlight stuck. A new jump now clears the previous highlight, and a click clears it even if the setting has changed since.\n- **Obsidian's own jump flash** — opening Settings before a verse highlight had faded could stop Obsidian's flash from showing when jumping to a heading in Live Preview.\n\n## Install\n\nDownload `main.js`, `manifest.json`, and `styles.css` below, or update from **Settings → Community plugins** once the listing syncs."
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1 — Navigation highlight and verse-part link fixes",
+   "publishedAt": "2026-11-13T20:12:41Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Navigation highlight invisible on Obsidian 1.14+** — jumping to a verse showed no highlight at all, in reading view or Live Preview, on desktop and mobile. The highlight was still being applied, but painted with a color variable (`--text-highlight-bg`) that Obsidian stopped defining when it added colored highlights, which left it transparent. It now uses Obsidian's standard highlight color — the same one its built-in jump flash uses — and falls back to the old variable on older Obsidian versions. `==highlights==` inside verse popovers and embeds were hidden by the same problem and show again.\n- **Links to heading-split verse parts** — a link to a part of a verse that a heading splits (`[[File#verse-3b]]`, `[[File#verse-3a]]`) now scrolls to that part and highlights just it; before, it often didn't scroll there and never highlighted. Ranges that start or end on such a part (`verse-3b:7`, `verse-1:3b`) highlight the right span, and their popovers and embeds show the verses instead of \"Unable to find\". A whole-verse link highlights every part of a heading-split verse in reading view again, not just the text above the first heading.\n- **Ranges starting at an authored part** — a range like `verse-3b:7`, where `[3b]` is written in the marker, no longer leaves 3b out of its popover or embed. A heading-split part inside a blockquote also keeps its quote styling in popovers.\n- **URI links with `&part=`** — `obsidian://verse-markers?file=…&verse=3&part=b` opens part b again instead of the whole verse. `file=` now finds the note the way Obsidian's own `obsidian://open` links do — a vault path, or just the note name in any letter case, `.md` optional — and a notice says so when no note matches.\n\n## Install\n\nDownload `main.js`, `manifest.json`, and `styles.css` below, or update from **Settings → Community plugins** once the listing syncs."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0 — Per-embed footnote flag",
+   "publishedAt": "2026-09-29T21:01:55Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Per-embed footnote flag** — end a verse embed's reference with `!` to leave that one embed's footnotes out: `![[File#verse-3:7!]]` renders without footnote superscripts or the definition list, while every other embed keeps following the **Show footnotes in embeds** setting. Keep footnotes on globally and drop them only where an embed should read clean. Works with every reference form — single verses, ranges, parts, disjoint references (`verse-4:6/8:10!`), sections (`verse-I.3!`), and shorthand (`3:7!`) — in both reading view and Live Preview.\n\n  The flag only ever removes footnotes (with the setting off, embeds show none either way) and applies to embeds only, so drop it if you turn an embed back into a plain link. Existing embeds render exactly as before, and flagged embeds render a little faster since they skip the footnote-definition lookup.\n\n## Improved\n\n- **Show footnotes in embeds** — the setting's description and the README now explain the per-embed flag.\n\n## Install\n\nDownload `main.js`, `manifest.json`, and `styles.css` below, or update from **Settings → Community plugins** once the listing syncs."
+  },
+  {
+   "tag": "1.4.4",
+   "name": "1.4.4 — Reading-view scroll performance fix",
+   "publishedAt": "2026-08-10T21:01:45Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Scroll stutter and freezing in reading view on long notes** — scrolling a large note (thousands of lines) with the plugin enabled caused Obsidian to stutter and, on very long files, temporarily freeze. The reading-view postprocessor was re-scanning the entire file from scratch for every block that mounted during scroll — recomputing line offsets, verse process-state, marker hits, and split-lines each time — which came out to O(N × M) work per scroll pass. On a large Bible-style note this ran into hundreds of millions of operations per scroll, blocking the main thread.\n\n  The plugin now caches these per-file computations behind a small LRU (10 files). The first block rendered from a file pays a one-time ~15 ms scan; every subsequent block mount and every scroll-driven remount is essentially free. Scrolling long notes now matches the plugin-disabled feel. Cache is released when the plugin is disabled and evicts stale entries automatically when a file is edited.\n\n## Install\n\nDownload `main.js`, `manifest.json`, and `styles.css` below, or update from **Settings → Community plugins** once the listing syncs."
+  },
+  {
+   "tag": "1.4.3",
+   "name": "1.4.3 — Declarative settings tab fix",
+   "publishedAt": "2026-08-08T19:38:21Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Empty settings tab on Obsidian 1.13.0+** — the declarative settings API adopted in 1.4.2 shipped with entries that had only a name and description, no control types. Obsidian 1.13.0+ renders directly from those definitions instead of calling the plugin's own `display()` method, so users on 1.13.0+ saw the setting names and descriptions with no toggles or input fields. Controls are now declared with proper types (toggles for booleans, a number input for the max-verses field with min-value validation), and reads/writes are wired to `plugin.settings` through the framework's `getControlValue`/`setControlValue` methods.\n\n## Install\n\nDownload `main.js`, `manifest.json`, and `styles.css` below, or update from **Settings → Community plugins** once the listing syncs."
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2 — Reading-view flash for disjoint verse references fix",
+   "publishedAt": "2026-08-08T18:51:00Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Disjoint verse reference highlights in reading view** — a link like `[[File#verse-29/43/79:80/95/102]]` only highlighted the first segment (verse 29). Obsidian's virtualized reading view mounts anchors near the viewport but not those farther away, so segments outside the initial view were silently skipped when the flash tried to wrap them. The plugin now precomputes the full set of target anchors from source text and watches the preview root, wrapping each target as it mounts during scroll. Best noticed with the **Keep temporary highlight until click** setting enabled. Live Preview was unaffected.\n\n## Improved\n\n- **Obsidian validator hygiene** — switched DOM creation to Obsidian's `createEl`/`createSpan`/`createDiv` helpers, made the reading-view flash observer cross-window safe with `.instanceOf(Element)`, and adopted the declarative settings API (`getSettingDefinitions`) so the plugin's settings show up in Obsidian's settings search on 1.13.0+.\n\n## Install\n\nDownload `main.js`, `manifest.json`, and `styles.css` below, or update from **Settings → Community plugins** once the listing syncs."
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1 — Verse markers missing from hover previews & embeds fix",
+   "publishedAt": "2026-07-01T09:33:38Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Verse markers in hover previews and embeds** — accent-colored verse labels were missing from `![[File#verse-N]]` embeds and link hover previews. Citation-gap stripping for `[///]` flows was incorrectly removing `[N]` and section markers from preview markdown, so there was nothing left for the embed/popover renderer to style. Markers display again in both contexts."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0 — Verse sections, editorial pauses (old verse breaks), new verse breaks & nested labels",
+   "publishedAt": "2026-07-01T08:30:59Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Verse sections** — group verses under roman numerals like `[I]`, `[IV]`, … with nested addresses like `verse-I.1` and `verse-II.3`. Link to section prose (`verse-I`), nested verses, cross-section ranges (`verse-I.3:II.2`), and whole sections (`verse-I:II`). Verses before the first section marker stay plain `verse-N`.\n- **`[///]` verse breaks (new)** — in sectioned notes, pause citation; gap prose is excluded from popovers, embeds, flash, and extraction. Three ways out of the gap:\n  - **Second `[///]`** — resume the saved unit (e.g. `I.1` continues after the gap)\n  - **Section marker** `[II]` — re-open nesting at section tier (`II.N` follows)\n  - **Top-level `[N]`** — flat `verse-N`, not nested under the previous section\n- **Expanded `[//]` editorial pauses** *(previously called verse breaks)* — work inside verse spans and section prose (not only flat notes).\n- **Show Roman parent in nested verses** (on by default) — nested labels display as `I.1`, hiding a redundant section marker when it immediately precedes its first nested verse. Reading view refreshes instantly when toggled.\n\n## Fixed\n\n- **Footnote-adjacent section and verse marker chips** in Live Preview restore correctly when leaving edit mode.\n- **Verse embeds** use Obsidian's native \"Unable to find …\" message when a reference cannot be resolved."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0 — Footnote visibility settings & popover blockquote fix",
+   "publishedAt": "2026-06-24T19:22:39Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Footnote visibility settings** under **Settings → Verse Markers → Show footnotes** (both toggles on by default).\n  - **Show footnotes in popovers** — controls the footnote definition list at the bottom of hover previews. When off, inline footnote references in the verse text stay visible and hoverable; only the bottom list is hidden.\n  - **Show footnotes in embeds** — controls footnotes in `![[File#verse-N]]` embeds. When off, all footnote content (superscripts and the definition list) is omitted from embeds. Toggling this setting refreshes open embeds immediately.\n\n## Fixed\n\n- **Double blockquote in single-verse hover previews** — raw verse slices already include `>` prefixes from the source, so re-wrapping them duplicated the quote bar for plain `> [N]` popovers."
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2 — Footnote-adjacent verse marker edit fix",
+   "publishedAt": "2026-06-15T20:19:48Z",
+   "prerelease": false,
+   "notes": "### Bug\n\nA verse marker `[N]` followed by whitespace and then  a footnote (`[^id]` or `[^id]:`)  rendered as a chip that could not be edited in place. The text cursor could not land between the brackets, so attempts to insert another digit went outside the marker. Changing `[1]` to `[12]` was impossible without deleting the marker and retyping. Because the widget triggered as soon as `[^id]` appeared after the marker (on the same line or on a later line with only whitespace in between) the same bug blocked typing a multi-digit marker if a footnote was already in place inmediately after the text cursor and any type of whitespace.\n\n### Cause\n\nTo prevent Obsidian's reference-link parser from hiding the marker's `[` and `]` when it was followed by another `[`, the plugin replaced the whole `[N]` with a widget (a custom HTML element rendered in place of the source characters). The widget's range was registered through `EditorView.atomicRanges`, which makes the text cursor skip the range instead of landing inside. That skip is what blocked editing the marker.\n\n### Fix\n\n- `EditorView.atomicRanges` is no longer registered. The text cursor can enter the marker's range.\n- The Live Preview extension is registered at CodeMirror's highest precedence so the plugin's decorations override Obsidian's reference-link hide and the brackets stay visible without needing to register the range as atomic.\n- Two display modes:\n  - Text Cursor outside the marker: full-token replace widget renders the chip. Same appearance as before.\n  - Text Cursor touching the marker: the chip is replaced by a `[` widget, the native digit characters, and a `]` widget. The digits are source text — insert, delete, and arrow-key navigation work normally. Obsidian's reference-link decoration drops out while the text cursor is in the range, so the digits stay plain text.\n- Clicking the chip places the text cursor at one of its outer edges, which counts as touching, which switches to the editable form. From there, click a digit for fine placement.\n- The trigger regex is tightened to `\\s` → ` ` (single space) and broadened from `\\[\\^id\\]` → `\\[` (any opening bracket). It now matches `[N] [^id]`, `[N] [link]`, and similar; it no longer matches `[N]  [^id]` (two spaces) or `[N]\\n[^id]` (newline).\n\n### Known limitations\n\n- Clicking the chip lands the text cursor at the marker's outer edge (`matchFrom` or `matchTo`), not inside the brackets. Click a digit in the editable form for an inner position.\n- The `[` and `]` widgets in the editable form are atomic for drag-select. A drag that crosses one includes the widget whole or excludes it whole.\n- The seam positions `[|N]` and `[N|]` are not reachable by click and drag up to that positions; use arrow keys."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1 — Navigation highlight polish & Live Preview markers",
+   "publishedAt": "2026-06-13T03:05:48Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Keep temporary highlight until click** setting. Off by default — the navigation highlight auto-fades after ~2 seconds. Turn it on to keep the highlight until you click elsewhere.\n\n## Improved\n\n- **Navigation highlight in Live Preview** now uses CM6 source marks instead of DOM wrapping, so the flash survives editor updates and no longer flickers or sticks on window focus.\n- **Verse markers and footnotes** are included in navigation highlights in both Live Preview and reading view.\n- **Contiguous-run caps** — rounded corners apply only to the true outer edges of each highlighted block (e.g. `3–5/6–8` rounds after verses 5 and 8, not after every verse).\n- **Unified verse marker look in Live Preview** — every `[N]` gets muted brackets and an accent label, matching `[//]` outside highlights.\n- **`[N]` before `[^id]`** uses a replace widget with the same classes so Markdown does not treat the marker as a reference link.\n\n## Fixed\n\n- **Native block flash** — verse links scroll without Obsidian's `is-flashing` layer; the custom highlight replaces it.\n- **Reading view scroll** — direct link clicks now scroll far-down verses into view.\n- **Whitespace after inline footnotes** — reading view no longer skips a space that sits in its own text node immediately after a footnote link.\n- **Trailing whitespace trim** — dropped only at the end of each contiguous highlighted run, not after every verse in a range.\n- **`[//]` editorial gaps** excluded from navigation flash ranges in both modes.\n- **`[//]` inside `==highlight==`** accents `//` only in Live Preview (consistent with verse markers).\n\n## Install\n\nDownload `main.js`, `manifest.json`, and `styles.css` below, or update from **Settings → Community plugins** once the listing syncs."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0 — Highlights, verse breaks & Live Preview flash",
+   "publishedAt": "2026-06-12T09:00:21Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **`==Highlight==` support.** Verse markers inside highlights are recognized for linking and extraction. Popovers and embeds preserve `<mark>` styling from the source.\n- **`[//]` verse breaks.** Toggle between verse text and editorial asides inline or on their own line. Odd gaps are excluded from popovers, embeds, flash, and whole-verse extraction; even gaps count as verse again. Hidden in reading view; styled like `[N]` in Live Preview.\n\n## Improved\n\n- **Navigation flash in Live Preview.** Verse navigation highlights cited text with CM6 decorations.\n- **README** updated with multi-verse-per-line authoring examples.\n\n## Fixed\n\n- **`[//]` editorial gaps** after a trailing break (including on following lines/blocks) are excluded from the navigation flash in reading view.\n- **`[//]` inside `==highlight==`** matches verse-marker styling in Live Preview.\n\n## Install\n\nDownload `main.js`, `manifest.json`, and `styles.css` below, or update from **Settings → Community plugins** once the listing syncs."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1 — Review fixes",
+   "publishedAt": "2026-06-05T09:50:28Z",
+   "prerelease": false,
+   "notes": "Maintenance release addressing Obsidian's automated review. No user-facing\nbehavior changes from 1.1.0.\n\n## Fixed\n\n- Moved the hover popover's hide-while-measuring state out of an inline\n  style and into a CSS class (`obsidianmd/no-static-styles-assignment`).\n- Removed an unnecessary type assertion on the page-preview hook."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0 — Inline verse embeds & native hover previews",
+   "publishedAt": "2026-06-05T09:30:45Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **Inline verse-range embeds.** Use `![[File#verse-N:M]]` to embed verses\n  directly in a note. Works in both Reading View and Live Preview, and\n  supports single verses, ranges, authored/derived parts, and disjoint\n  refs — styled to match Obsidian's native embeds.\n\n## Improved\n\n- **Hover previews rebuilt on Obsidian's native popover system.** Nested\n  popovers and keep-alive now work in every context, including opening a\n  verse preview from inside a native footnote popover.\n- **Footnotes** inside hover previews and embeds now render and scroll\n  correctly.\n- Verse previews are now **viewport-aware** — they flip above or clamp to\n  the screen edges instead of overflowing.\n- The \"open\" icon on previews and embeds now uses the standard maximize icon."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2 — Popout windows & timer hygiene",
+   "publishedAt": "2026-06-04T21:17:01Z",
+   "prerelease": false,
+   "notes": "Maintenance release. No user-facing feature changes — markers, references, ranges, disjoint ranges, hover previews, navigation, and flash highlighting all behave the same.\n\n### Improved\n- **Popout window support:** DOM lookups, element creation, and animation timing use the active window's document, so previews, navigation, and the flash highlight work correctly in popped-out windows.\n- **Internal cleanup:** timer calls now use `window.requestAnimationFrame`, aligning with Obsidian's plugin guidelines.\n\n### Docs\n- README now documents installing from the Obsidian community store."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1 — Mobile/iOS compatibility & review fixes",
+   "publishedAt": "2026-06-04T20:54:25Z",
+   "prerelease": false,
+   "notes": "Maintenance release addressing Obsidian community-review feedback. No user-facing feature changes — verse markers, references, ranges, disjoint ranges, hover previews, navigation, and flash highlighting all behave the same.\n\n### Fixed\n- **iOS / iPadOS compatibility:** removed a regex lookbehind that isn't supported on WebKit before 16.4, so verse markers now detect correctly on older mobile devices. Matching behavior is unchanged on every other platform.\n\n### Improved\n- **Popout window support:** DOM lookups, element creation, and animation timing now use `activeDocument` / `activeWindow`, so previews, navigation, and highlighting work in popped-out windows.\n- **API hygiene:** switched to the non-deprecated `MarkdownRenderer.render`, moved inline styles into the stylesheet, use `Setting().setHeading()` for the settings section, and tidied async/typing per Obsidian's plugin guidelines.\n\n### Notes\n- Settings tab: the top section is now labeled \"Reference syntax\" (cosmetic)."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "Initial release of Verse Markers.",
+   "publishedAt": "2026-06-04T20:10:05Z",
+   "prerelease": false,
+   "notes": "### Features\n- Inline verse numbering with `[N]` markers in reading view, styled with your theme accent color.\n- Cross-note verse references via `[[File#verse-N]]` links with rich hover previews.\n- Range references (`[[File#verse-4:6]]`) and disjoint ranges (`[[File#verse-4:6/8:10]]`) that skip verses.\n- Heading-split, footnote-split, and authored (`[5a]`) verse parts.\n- Click-to-navigate with smooth scrolling and temporary flash highlighting.\n- \"Copy verse reference\" commands and a URI protocol handler.\n\nLicensed under GPL-3.0-or-later."
+  }
+ ]
+}

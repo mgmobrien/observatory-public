@@ -24,9 +24,9 @@
 
 	{#each groups as group}
 		<h2 class="mt-10 text-xl font-semibold">{group.title}</h2>
-		<ul class="mt-4 grid gap-4 md:grid-cols-2">
+		<ul class="mt-4 grid gap-x-12 md:grid-cols-2">
 			{#each group.guides as guide}
-				<li class="link-card p-6">
+				<li class="link-card py-6">
 					<a class="cover-link text-link text-xl font-semibold" href="/guides/{guide.slug}"
 						>{guide.title}</a
 					>

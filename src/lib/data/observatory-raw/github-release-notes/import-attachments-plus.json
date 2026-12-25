@@ -1,0 +1,288 @@
+{
+ "repo": "alberti42/obsidian-import-attachments-plus",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1788861797000,
+ "releases": [
+  {
+   "tag": "1.6.6",
+   "name": "1.6.6",
+   "publishedAt": "2026-09-08T10:03:17Z",
+   "prerelease": false,
+   "notes": "A maintenance release: no new features, and nothing that changes how the plugin behaves in normal use. It clears almost all of the remaining warnings from Obsidian's community-plugin review and tightens how Node APIs are reached.\n\n## Clearer errors instead of confusing ones\n\nThe desktop-only helpers — file copying and moving, MD5 hashing for `${md5}`, path conversion — reach for Node APIs only inside the functions that use them, and now say so plainly if they are ever reached where those APIs do not exist. Previously that produced an unhelpful `TypeError: Cannot read properties of undefined`.\n\nIf you use Obsidian's **mobile emulation** developer command, note that the plugin now treats that as mobile: the desktop-only helpers refuse rather than working through Electron behind the emulation. Ordinary desktop and mobile use is unaffected.\n\n## Internal\n\n- Node's `fs`, `path` and `crypto` are reached through guarded accessors, so nothing Node-related is touched merely to load the plugin.\n- The import dialog's file picker and a few modal elements are built with Obsidian's own DOM\n  helpers.\n- Development tracing moved to `console.debug`, the level Obsidian's guidelines allow for it.\n- The reviewer's own lint rules can now be run from the repository (`npm run lint:obsidian`), which is how the remaining findings were checked rather than guessed at.\n\n**No settings migration**, and `minAppVersion` is unchanged at 1.13.0."
+  },
+  {
+   "tag": "1.6.5",
+   "name": "1.6.5",
+   "publishedAt": "2026-08-25T10:29:31Z",
+   "prerelease": false,
+   "notes": "## Requires Obsidian 1.13.0\n\n`minAppVersion` moves from 1.5.0 to **1.13.0**, because the settings tab now uses Obsidian's\ndeclarative settings API. Obsidian will keep offering 1.6.4 to anyone on an older version, so\nnothing breaks — but this release will not reach them.\n\n## Settings appear in Obsidian's settings search\n\nThe whole tab is now declared as data rather than built by hand, which is what lets Obsidian index\nit: search the settings pane for \"attachment folder path\" or \"exclude extensions\" and the plugin's\noptions show up. Everything looks and behaves as before, including the rows that appear and\ndisappear depending on other options.\n\n## One delete entry on images instead of two\n\nRight-clicking an embedded image showed both Obsidian's *Delete image* and the plugin's *Delete link\nand file*, which do the same thing there. The plugin's entry now stays out of the way on images.\n\nIt is unchanged everywhere Obsidian offers nothing: a plain link to an attachment\n(`[[Attachments/file.pdf]]`), non-image embeds, and the option to delete the file while *keeping* the\nlink in your note.\n\n## Mobile\n\nThe plugin loads on mobile and the features that do not need desktop APIs — hiding attachment\nfolders among them — keep working. Two improvements:\n\n- `fs`, `path` and `crypto` are no longer touched when the plugin loads, only inside the desktop-only\n  functions that need them, so nothing Node-related is required merely to start up.\n- A crash was fixed in the `${uuid}` / `${md5}` fallback path, which used Node's crypto where the\n  standard web API works everywhere.\n\n## Releases are now signed\n\nPublishing a release runs a workflow that rebuilds the plugin from the released tag and **refuses to\nsign it unless the result is byte-identical** to the uploaded files. From this release on you can\nverify what you downloaded:\n\n```bash\ngh attestation verify main.js --repo alberti42/obsidian-import-attachments-plus\n```\n\n## Internal\n\n- `authorUrl` now points at GitHub, which is reachable to automated checks; the LinkedIn profile was\n  not, through no fault of the link.\n- Extension-exclusion fields keep tidying their contents when they lose focus.\n- Build config moved to ESM; lint enforces two type-aware rules that catch unhandled promises.\n\n**No settings migration.** One setting was removed in 1.6.4 (*Show option in context menu of embedded\nimages*) and none in this release."
+  },
+  {
+   "tag": "1.6.4",
+   "name": "1.6.4",
+   "publishedAt": "2026-08-25T09:30:02Z",
+   "prerelease": false,
+   "notes": "The second half of the 1.6.3 delete fixes, plus Obsidian's own image menu back where it belongs.\n\n## Obsidian's context menu on embedded images is no longer replaced\n\nRight-clicking an embedded image used to show a single *Delete image file* entry **instead of**\nObsidian's menu, so *Copy image*, *Open in default app* and everything else disappeared. The plugin\nnow adds to Obsidian's menu rather than replacing it — its entry appears there as *Delete link and\nfile*.\n\nThat means the setting **\"Show option in context menu of embedded images to delete them\"** is gone:\nthere is no longer a separate menu to switch on. Your other settings are untouched, and no\nreconfiguration is needed.\n\n## Deleting an attachment now removes its link\n\n*Delete link and file* looked for the link at the text cursor, and right-clicking does not move the\ncursor — so unless the caret happened to sit on the link, the file was deleted and the link was left\nbehind in the note. The link is now located through Obsidian's own metadata cache, which knows where\nit is regardless of the caret.\n\nThe same change protects against the opposite mistake: a safety check that had never actually run\nnow prevents removing the *wrong* link when a line holds several embeds.\n\n## ⌘⌥-click reveals in Finder in popout windows\n\nModifier keys were only tracked in the main window, so in a popout ⌘⌥-click opened the attachment\nexternally instead of revealing it in Finder. They are now tracked in every window. This also fixes\na listener that was left behind each time the plugin was disabled and re-enabled.\n\n## Failures now say so\n\nSeveral operations discarded their errors, so a failure looked like nothing happening at all — the\nreason the delete bugs above survived as long as they did. Imports (drag-and-drop, paste), the move\ninto the attachment folder, attachment deletion, opening an attachment externally and saving settings\nnow report a failure with a notice, and the details land in the developer console.\n\n## Internal\n\n- All 22 unhandled-promise sites are gone, and the two lint rules that find them are now enforced,\n  so this class of silent failure cannot come back unnoticed.\n- Dropdown values in the settings tab are validated with real type guards. The previous check tested\n  the wrong half of the enum and worked only by coincidence.\n- Event callbacks are arrow-function class properties instead of constructor-bound methods, and\n  `unbound-method` is enforced with the four monkey-patch exceptions documented in place.\n- About 250 lines removed with the custom context menu, and 3.5 kB off the plugin bundle.\n\n**No settings migration**, and `minAppVersion` is unchanged at 1.5.0."
+  },
+  {
+   "tag": "1.6.3",
+   "name": "1.6.3",
+   "publishedAt": "2026-08-25T08:10:01Z",
+   "prerelease": false,
+   "notes": "## Deleting attachments works again\n\nIf you have Obsidian's **Confirm file deletion** turned on — it is on by default — then deleting\nanything through this plugin never finished. The file was moved to trash, but the plugin never\nlearned how you answered the confirmation dialog, so everything that depends on that answer was\nskipped:\n\n- the link stayed behind in the note, even with *Remove wikilink on file deletion* enabled;\n- a deleted note's attachment folder was never removed, even with *Delete the attachment folder\n  automatically* enabled.\n\nThe answer is now taken from the vault itself rather than read out of the dialog's internal markup,\nwhich is what had changed underneath the plugin. Cancelling is honoured, and the operation can no\nlonger hang waiting for an answer that never comes.\n\n## Delete image file works for every link format\n\nThe context-menu entry only ever resolved attachments linked by **absolute vault path**. With\n*Shortest path when possible* (Obsidian's default) or *Path from the current file*, it silently did\nnothing at all — no message, no deletion. Embedded links are now resolved the way Obsidian itself\nresolves them, so all link formats work, including markdown-style `![alt](path)` embeds with\nescaped characters.\n\nAlso on that menu:\n\n- it now appears on embeds in **popout windows**, where it was previously missing entirely;\n- it is no longer offered in **Reading view**, where it replaced Obsidian's own image context menu\n  (*Copy image*, *Open in default app*, …) with a single entry;\n- deleting an embed whose file is already gone now tells you so, instead of doing nothing.\n\n## Other fixes\n\n- The file picker behind *Import attachments* now opens in the window you are working in, rather\n  than always in the main one.\n- Delayed actions in the plugin's dialogs are window-scoped, so they behave correctly in popout\n  windows.\n- The attachment-folder path row in settings is hidden with a CSS class instead of an inline style,\n  so themes and snippets can override it.\n\n## Internal\n\n- One less build dependency (`builtin-modules`, replaced by Node's own `module.builtinModules`).\n  The production bundle is byte-for-byte identical across that change.\n- Cross-window-safe element checks throughout the delete path, deprecated `workspace.activeLeaf`\n  removed, and assorted type and lint cleanups.\n- Dev-only tracing along the delete path, which is what made the two bugs above findable.\n\n**No settings migration**, and `minAppVersion` is unchanged at 1.5.0."
+  },
+  {
+   "tag": "1.6.2",
+   "name": "1.6.2",
+   "publishedAt": "2026-08-11T22:47:11Z",
+   "prerelease": false,
+   "notes": "## Bug fixes\n\n- **`${md5}` now works for images pasted from the clipboard.** The token could only be resolved for attachments that already existed on disk, so a pasted screenshot fell back to a UUID. The content is now hashed directly in memory, and the resulting name is the true MD5 of the file — identical to what the same image would get when dragged in from Finder, so the two import routes agree.\n\nAttachments requested by other plugins through `FileManager.getAvailablePathForAttachment()` still fall back to a UUID for `${md5}`: on that route the file content does not exist yet, anywhere, at the moment the destination has to be chosen.\n\n**Full changelog:** https://github.com/alberti42/obsidian-import-attachments-plus/compare/1.6.1...1.6.2"
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2026-08-11T18:50:15Z",
+   "prerelease": false,
+   "notes": "## Bug fixes\n\nThis is a maintenance release that repairs the plugin's integration with the rest of the Obsidian ecosystem. No new features.\n\n- **Other plugins can request attachment paths again.** The plugin monkey patches `Vault.getAvailablePathForAttachments`, and the replacement wrongly required that the call had come through `App.saveAttachment`. Any plugin that asks Obsidian where to put an attachment *before* writing it — through `FileManager.getAvailablePathForAttachment()`, as PDF++ does for its \"paste as image\" feature — hit `Error: The variable data is unexpectedly null.` and its operation failed. The exception surfaced inside the calling plugin, so the fault looked like theirs. Thanks to @farcaller for diagnosing this across two repositories and contributing the fix (#18, #19).\n- **No more silent overwriting of attachments saved by other plugins.** Obsidian's own implementation guarantees the path it hands back is free; ours did not, so a caller that trusted it and wrote the file could clobber an existing attachment whenever the name template is not unique — which is the case for the default `${original}`. The patched function now falls back to a `name (1).ext` style path, as the built-in behaviour does.\n- **`${md5}` no longer produces broken filenames.** When the plugin is asked for a path before the file exists, the content cannot be hashed. The empty substitution that resulted turned a pattern of just `${md5}` into `.png`, and logged an `ENOENT` stack on every paste. It now falls back to a UUID, preserving uniqueness, and warns once.\n\nAttachments imported by the plugin itself — drag and drop, paste of a file, the import commands — were never affected by any of the above and keep computing a real MD5.\n\n**Full changelog:** https://github.com/alberti42/obsidian-import-attachments-plus/compare/1.6.0...1.6.1"
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-08-11T17:55:17Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## New features\n\n- **Attachments now follow the text that uses them.** When text containing attachment links is moved into another note — by extracting a selection, merging notes, or an ordinary cut-and-paste — the attachments are moved into that note's attachment folder instead of being left behind, and all links are updated. This addresses #24. An attachment is only moved when the note it is currently filed under no longer references it; one still in use stays where it is, and only folders managed by this plugin are touched. The behaviour is controlled by the new setting *\"Let attachments follow the text that uses them\"*, **enabled by default**.\n\n- **New command: \"Move stray attachments to their note's folder\"** (#26). Reviews the whole vault for attachments that are filed under one note but used by another, and lists them with a preview pane, per-file confirmation and a choice of destination when several notes reference the same file. Use it to tidy up a vault after the fact, or with the automatic behaviour disabled. Thanks to @KraXen72 for proposing and implementing this feature in #27.\n\n## Bug fixes\n\n- Attachment folders created while Obsidian was running stayed visible in the file explorer until the next restart. The plugin patched two file-explorer methods that no longer exist in current Obsidian, so the folder was only ever hidden by the pass that runs at load time. Folder visibility is now kept up to date on creation, on rename, and when a file explorer is opened after startup.\n- A note renamed so that its attachment folder no longer matches the configured pattern stayed hidden for the rest of the session; the folder now reappears as it should.\n- Markdown-style links (`[alt](file.png)`) were not recognised when looking for misplaced attachments. Links are now resolved through Obsidian's metadata cache, so both link styles behave identically.\n\n## Changes\n\n- An **empty** attachment folder is now removed without asking. There is nothing in it to lose, and *\"Automatically remove attachment folders when empty\"* is already the answer to that question. Deletion still respects your Obsidian trash preference. The confirmation setting now applies only to a folder that still contains files, and is renamed accordingly.\n\n## Under the hood\n\n- Dependencies updated and all `npm audit` advisories cleared, including a dev-server vulnerability in esbuild. The `uuid` package was dropped in favour of `crypto.randomUUID()`, leaving the plugin with **no runtime dependencies at all**.\n- Adapted to Obsidian 1.13, which made `FileManager.promptForDeletion` part of the public API.\n- Two obsolete monkey patches on the file explorer's private API were removed rather than repaired, along with the machinery that existed only to install them."
+  },
+  {
+   "tag": "1.5.12",
+   "name": "",
+   "publishedAt": "2024-11-17T21:31:31Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## Bug fix\n\n- Fixed bug #13 about deferred File Explorer view not loading at start. This causes a crashed if Obsidian was not started with the File Explorer pane selected. Some users like to start with bookmarks selected. Now the problem should be fixed.\n- Fixed bug #11 where new Obsidian electron versions did not allow to access the full path information. The plugin is now compatible with older installer versions and shows a warning message in the console recommending a fresh installation. The change is due to stricter security policy in electron apps, and documented in https://www.electronjs.org/docs/latest/api/web-utils and in https://stackoverflow.com/a/78951784/4216175."
+  },
+  {
+   "tag": "1.5.11",
+   "name": "",
+   "publishedAt": "2024-10-20T14:59:52Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## New features\n\n- Imported file names can be renamed using ${notename}, which is replaced by the name of the MarkDown notes to which the file is attached.\n- The user can choose to display the extension of the imported filename in the text displayed in place of the link\n- Detect changes to data.json which can be caused by the synchronization engine or an external editor and update the setting pane automatically."
+  },
+  {
+   "tag": "1.5.10",
+   "name": "",
+   "publishedAt": "2024-10-14T18:35:32Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## Bug fixes\n\n- Temporary fix: removed the not-yet-working button to remove elements and attachments from canvas. This feature will be implemented in the near future."
+  },
+  {
+   "tag": "1.5.9",
+   "name": "",
+   "publishedAt": "2024-10-13T23:50:04Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## Bug fixes\n\n- Quick fix allowing users to import attachments in canvas. A more powerful solution is underway.\n- Fixed a recent bug where the plugin did not allow Obsidian to start."
+  },
+  {
+   "tag": "1.5.7",
+   "name": "",
+   "publishedAt": "2024-09-29T16:07:05Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## Under-the-hood improvements\n\n- Better handling of errors when deleting files and associated links"
+  },
+  {
+   "tag": "1.5.6",
+   "name": "",
+   "publishedAt": "2024-09-25T23:13:08Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## New features (minor)\n\n- Added instructions in the preference pane how to customize the commands in Obsidian for importing attachments and open the attachment folder."
+  },
+  {
+   "tag": "1.5.5",
+   "name": "",
+   "publishedAt": "2024-09-25T20:30:13Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## Bug fixes\n\n- Small bug fixes on certain edge cases that were not recognized and nothing was happening when the user was trying to delete an attachment and the associated link in the note."
+  },
+  {
+   "tag": "1.5.4",
+   "name": "",
+   "publishedAt": "2024-09-25T08:12:27Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## Bug fixes\n\n- Corrected a bug affecting context menu for embedded graphics when working with multiple windows."
+  },
+  {
+   "tag": "1.5.3",
+   "name": "",
+   "publishedAt": "2024-09-24T20:45:38Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## New features\n\n- Support `Delete` option in the context menu for audios, videos, and images."
+  },
+  {
+   "tag": "1.5.2",
+   "name": "",
+   "publishedAt": "2024-09-24T19:51:11Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n# Bug fixes\n\n- Corrected small bug about removing links when deleting attachments."
+  },
+  {
+   "tag": "1.5.1",
+   "name": "",
+   "publishedAt": "2024-09-24T17:34:17Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## New features\n\n- Context menu to remove embedded images\n- Remove both MarkDown and Wikilinks from the editor\n\n## Bug fixes\n\n- Fixed bug where links were not removed properly for embedded attachments."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "",
+   "publishedAt": "2024-09-22T16:17:45Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## New features\n\n- Added option to delete attachments by right-clicking with the mouse on the Wikilink.\n- Added option to delete the Wikilink when deleting an attachment file.\n- Asks the user to delete the attachment folder when this is left empty; i.e., when all attachments contained in the folder have been deleted by the user.\n\n## Bug fixes\n\n- Corrected bug where attachment folders containing `.` were not hidden properly from the Navigation pane."
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2024-08-30T08:21:12Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## Bug fixes\n\n- Fixed bug where the attachment folder was not deleted when the note is deleted."
+  },
+  {
+   "tag": "1.4.1",
+   "name": "",
+   "publishedAt": "2024-08-05T08:47:59Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## New features\n\n- Support for Markdown and Wikilinks\n- Support for different links formats, aligned with Obsidian preferences (shortest, relative, absolute)\n- Support for attachment folders at different locations, aligned with Obsidian standard naming (vault folder, subfolder, same as current folder, in subfolder of current folder).\n- Various improvements under the hood"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "",
+   "publishedAt": "2024-08-04T15:48:12Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## New features\n\n- Support for Markdown and Wikilinks\n- Support for different links formats, aligned with Obsidian preferences (shortest, relative, absolute)\n- Support for attachment folders at different locations, aligned with Obsidian standard naming (vault folder, subfolder, same as current folder, in subfolder of current folder).\n- Various improvements under the hood"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "",
+   "publishedAt": "2024-07-30T18:06:02Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## New features\n\n- Command \"Open attachment folder\" now asks the user whether she/he wants to create a new attachment folder.\n- Completely reworked out the way hidden attachment folders are handled. Now, attachment folders without .md are displayed in the navigator. Often, these are orphaned folders.\n- Fixed Windows compatibility. Now, the user can correctly open in Windows Explorer the files by clicking on links.\n- Fixed compatibility with mobile versions. We bring desktop features to mobiles. In particular, if a note is renamed, now its attachment folder is automatically renamed too. If the note is deleted, then the user is asked whether to delete the attachment folder too.\n- Now it is possible to copy and paste images and HTML code. This feature was before broken. Pasted images are directly imported in the attachment folder.\n- Links are now created in the form of Wiklinks or Markdown links, depending on what the user has chosen in the Obsidian configuration pane.\n\n## Removed features\n\n- Removed the possibility whether Obsidian links should be through a relative path or absolute with respect to the vault. The plugin now follows the expected behavior the user can configure in the Obsidian configuration pane. No need to have a separate dropdown box for the same purpose."
+  },
+  {
+   "tag": "1.2.6",
+   "name": "",
+   "publishedAt": "2024-07-08T16:10:56Z",
+   "prerelease": false,
+   "notes": "# Change log\n\n## Bug fixes\n\n- Corrected a bug in Windows computers, where the imported documents used in their path the backslash, while Obsidian expects the forward slash. The path is now normalized by Obsidian function `normalizePath` to ensure compatibility across all devices."
+  },
+  {
+   "tag": "1.2.5",
+   "name": "",
+   "publishedAt": "2024-07-02T19:24:07Z",
+   "prerelease": false,
+   "notes": "Just changed the description in the manifest.json to make the functionality clearer."
+  },
+  {
+   "tag": "1.2.4",
+   "name": "",
+   "publishedAt": "2024-07-01T19:01:08Z",
+   "prerelease": false,
+   "notes": "Mobile version."
+  },
+  {
+   "tag": "1.2.3",
+   "name": "",
+   "publishedAt": "2024-06-28T17:00:17Z",
+   "prerelease": false,
+   "notes": "Added option for excluded extensions for opening in external default app and revealing files in the system's navigator."
+  },
+  {
+   "tag": "1.2.2",
+   "name": "",
+   "publishedAt": "2024-06-25T19:35:15Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.1",
+   "name": "",
+   "publishedAt": "2024-06-16T10:04:38Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.0",
+   "name": "",
+   "publishedAt": "2024-05-30T19:19:12Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.8",
+   "name": "",
+   "publishedAt": "2024-05-25T19:52:29Z",
+   "prerelease": false,
+   "notes": "Improve handling of deletion of attachment folder."
+  },
+  {
+   "tag": "1.1.7",
+   "name": "",
+   "publishedAt": "2024-05-16T13:25:09Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.6",
+   "name": "",
+   "publishedAt": "2024-05-12T12:59:37Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.5",
+   "name": "",
+   "publishedAt": "2024-05-12T11:48:51Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.4",
+   "name": "",
+   "publishedAt": "2024-05-11T13:37:23Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.3",
+   "name": "",
+   "publishedAt": "2024-05-11T12:54:48Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.2",
+   "name": "",
+   "publishedAt": "2024-05-10T21:24:47Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.1",
+   "name": "",
+   "publishedAt": "2024-05-10T20:59:20Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.0",
+   "name": "Version 1.1.0",
+   "publishedAt": "2024-05-10T20:39:30Z",
+   "prerelease": false,
+   "notes": "Added the possibility to reveal attachments in the system's file manager and open them with the default external app."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "First release",
+   "publishedAt": "2024-05-01T18:28:39Z",
+   "prerelease": false,
+   "notes": "I will test it in the next few days.\n\n**Full Changelog**: https://github.com/alberti42/obsidian-import-attachments-plus/commits/1.0.0"
+  }
+ ]
+}

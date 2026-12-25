@@ -5,6 +5,7 @@
 @layer base {
 	:root {
 		--background: 0 0% 100%;
+		--ground: var(--background);
 		--foreground: 240 10% 3.9%;
 
 		--muted: 240 4.8% 95.9%;
@@ -38,6 +39,7 @@
 
 	.dark {
 		--background: 240 10% 3.9%;
+		--ground: var(--background);
 		--foreground: 0 0% 98%;
 
 		--muted: 240 3.7% 15.9%;
@@ -116,35 +118,41 @@
 		@apply text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400;
 	}
 
-	/* A pane on the sky. Cards, tables and charts all stand on one. See docs/style-guide.md. */
-	.pane,
-	.link-card {
+	/*
+	 * A box. Most things stand straight on the sky, so this is only for a tool with its own controls
+	 * and for things that float. See docs/style-guide.md.
+	 */
+	.pane {
+		--ground: var(--card);
 		@apply rounded-xl border bg-card dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04)];
 	}
 
-	/* The edge of the pane already closes the table */
-	.pane tbody:last-child > tr:last-child {
+	/* Nothing follows the last row, so it needs no line */
+	tbody:last-child > tr:last-child {
 		border-bottom-width: 0;
 	}
 
-	/* A chart lights its own pane very faintly, in its main color */
-	.chart-pane {
-		@apply p-3 sm:p-5;
-		background-image: radial-gradient(
-			90% 80% at 50% 100%,
-			color-mix(in srgb, var(--glow, #10b981) var(--glow-strength, 9%), transparent),
-			transparent
-		);
+	/*
+	 * Something to pick, under a thin line and without a box. Its main link covers it (put
+	 * .cover-link on that link), and it lights up a little beyond its text under the pointer.
+	 */
+	.link-card {
+		@apply relative isolate border-t py-4;
 	}
 
-	/* A card whose main link covers it: put .cover-link on that link */
-	.link-card {
-		@apply relative transition-colors focus-within:border-emerald-600 hover:border-emerald-600 hover:bg-emerald-50 dark:focus-within:border-emerald-500 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40;
+	.link-card::before {
+		content: '';
+		@apply absolute inset-y-0 -left-3 -right-3 -z-10 rounded-b-xl transition-colors;
+	}
+
+	.link-card:hover::before,
+	.link-card:focus-within::before {
+		@apply bg-emerald-50 dark:bg-emerald-950/40;
 	}
 
 	.cover-link::before {
 		content: '';
-		@apply absolute inset-0 rounded-xl;
+		@apply absolute inset-y-0 -left-3 -right-3 rounded-b-xl;
 	}
 
 	/*
@@ -162,12 +170,25 @@
 		mask: var(--arrow) no-repeat right center / 0.65em;
 	}
 
+	/*
+	 * A next step, or something to do. It is plain green text that lights up a little beyond itself
+	 * under the pointer. Only the main one of a section is filled. Leave gap-x-6 between two of them.
+	 */
 	.link-button {
-		@apply inline-flex min-h-11 items-center gap-2 rounded-lg border bg-card px-4 py-2 text-sm font-medium text-emerald-700 transition-colors hover:border-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/40;
+		@apply relative isolate inline-flex min-h-11 items-center gap-2 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-400;
+	}
+
+	.link-button:not(.link-button-main)::before {
+		content: '';
+		@apply absolute inset-y-0.5 -left-2.5 -right-2.5 -z-10 rounded-lg transition-colors;
+	}
+
+	.link-button:not(.link-button-main):hover::before {
+		@apply bg-emerald-50 dark:bg-emerald-950/60;
 	}
 
 	.link-button-main {
-		@apply border-emerald-700 bg-emerald-700 text-white hover:border-emerald-800 hover:bg-emerald-800 dark:border-emerald-500 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:border-emerald-400 dark:hover:bg-emerald-400;
+		@apply rounded-lg bg-emerald-700 px-4 text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400;
 	}
 }
 

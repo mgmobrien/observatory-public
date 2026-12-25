@@ -1,0 +1,64 @@
+{
+ "repo": "nikvoronin/task-cascade",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1792955731000,
+ "releases": [
+  {
+   "tag": "1.2.5",
+   "name": "1.2.5",
+   "publishedAt": "2026-10-25T19:15:31Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\nFixed a child's status leaking into the previous neighboring branch: a checkbox nested under a plain list item (or an ignored - [?] checkbox) was counted toward the nearest earlier checkbox, even one in a different branch. It now counts only toward a checkbox above it in its own branch\n\n**Full Changelog**: https://github.com/nikvoronin/task-cascade/compare/1.2.4...1.2.5"
+  },
+  {
+   "tag": "1.2.4",
+   "name": "1.2.4",
+   "publishedAt": "2026-10-01T20:34:36Z",
+   "prerelease": false,
+   "notes": "- Resolved all `npm audit` findings in development dependencies: `moment` is forced to 2.31.x, `brace-expansion`, `fast-uri` and `js-yaml` are updated, and the test runner is upgraded to Vitest 5 (with esbuild 0.28.2); none of these are bundled into the plugin, so there is no change in behavior"
+  },
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2026-10-01T19:51:34Z",
+   "prerelease": false,
+   "notes": "## User-Facing Changes\n\n- Checkboxes inside fenced code blocks, frontmatter, `$$` math blocks, and `%%` / `<!-- -->` comments are no longer treated as tasks by the cascade sync\n- Added an `Ignore` option to **Unknown checkbox status**: checkboxes with an unrecognized single-character marker (e.g. `- [?]`) are skipped and never affect their parent\n- **Changed default:** `Ignore` is now the default for new installs and for settings that were never saved; previously unrecognized checkboxes counted as `Todo`. To keep the old behavior, set **Unknown checkbox status** to `Todo` in **Settings → Community plugins → Task Cascade**\n\n## Under the Hood and Documentation\n\n- Renamed the settings page CSS classes from `apc-*` to `tc-*`; custom CSS snippets that target the old class names need updating\n- Fixed the default rules list in this README (there are 7 rules, including \"All children Scheduling → In Progress\")\n- Added an automated test suite (`npm test`) and an ESLint configuration (`npm run lint`)\n- Rule expressions are now compiled once and reused instead of on every editor change, which makes the cascade sync faster on small notes (no change in behavior)\n\n### Compiled rule expressions\n\nTime per `computeCheckboxEdits` call with the default rules, comparing the previous implementation (compile on every call, tree walk) with the new one. Median of 7 rounds, alternating order, synthetic documents.\n\n| Case | New, ms | Old, ms | Old / new |\n|---|---|---|---|\n| 3 lines (1 tree) | 0.0011 | 0.0024 | 2.11 |\n| 30 lines, tasks | 0.0086 | 0.0109 | 1.27 |\n| 30 lines, prose | 0.0031 | 0.0059 | 1.91 |\n| 300 lines, tasks | 0.128 | 0.172 | 1.35 |\n| 300 lines, 10% tasks | 0.073 | 0.075 | 1.03 |\n| 3000 lines, tasks | 1.71 | 1.77 | 1.03 |\n| 3000 lines, 10% tasks | 0.86 | 0.89 | 1.03 |\n| 30000 lines, 10% tasks | 6.2 | 8.0 | 1.29 |\n\n- Small notes are 1.3–2.1× faster, because their time was dominated by recompiling the rules.\n- Medium and large notes are about 3% faster or the same, because line parsing and tree building dominate there. The new code is not slower in any case.\n- The 300-line (tasks) and 30000-line results stand out from their neighbours at 1.03, and are most likely noise from a single run.\n- Absolute savings are small. A 30000-line note takes about 6 ms per call, well under the 80 ms debounce, so this does not change typing lag."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-09-21T20:24:04Z",
+   "prerelease": false,
+   "notes": "- Add a `task-cascade-enable: false` frontmatter key that disables the parent-checkbox cascade sync for an individual note (the #task. → 🏁delete shortcut is unaffected)\n   ```yaml\n   ---\n   task-cascade-enable: false\n   ---\n   ```\n- Omitting the key, or setting it to true, keeps the existing default (enabled) behavior"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-09-09T19:21:55Z",
+   "prerelease": false,
+   "notes": "- Fixed ESLint and TypeScript warnings reported in src/settings.ts."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-09-08T21:11:07Z",
+   "prerelease": false,
+   "notes": "- Migrated the settings UI to Obsidian's new declarative Settings API (now requires Obsidian 1.13.0 or newer — see the warning above for older versions)\n- Rules can now be reordered by dragging, not just with up/down buttons\n- \"Reset rules to defaults\" now asks for confirmation before replacing all rules\n- Invalid rule expressions now show a clearer error banner instead of just recoloring the row description"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-09-05T18:11:33Z",
+   "prerelease": false,
+   "notes": "## Fix authorUrl\n\n`authorUrl` must not point to the plugin's own repository. A personal or organization profile is expected instead."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-09-05T16:26:25Z",
+   "prerelease": false,
+   "notes": "## Feature\n\n- Configurable default status for unrecognized markers.\n- Flag for auto-deleting done tasks.\n- A preview plate.\n- Configurable rules."
+  }
+ ]
+}

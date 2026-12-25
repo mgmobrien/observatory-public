@@ -1,0 +1,260 @@
+{
+ "repo": "grub-basket/gridsense",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1793266736000,
+ "releases": [
+  {
+   "tag": "0.27.0",
+   "name": "0.27.0",
+   "publishedAt": "2026-10-29T09:38:56Z",
+   "prerelease": false,
+   "notes": "## 0.27.0 — undo any logged operation from History, even after a restart\n\n> **Untested:** this release hasn't been tried in Obsidian yet. It passed a type check, a production build and an independent code review, but nobody has clicked through it in a real vault. Back up your vault (or try it on a copy) before relying on it, and please report anything odd.\n\n## Highlights\n\n- **\"Undo this\" in History.** Each operation in a grid's History (🕘 history, or **Grid: edit history…**) now has an **undo this** button that puts back everything it changed, even after you've restarted Obsidian and the ⌘Z stack is gone.\n- **Safe by design.** A value or note is only put back if it still holds what that operation wrote. Anything you've edited since is left alone, and the notice tells you how many changes were undone and how many were skipped.\n- **Undo the undo.** Each \"undo this\" is recorded in History too, so you can undo it the same way.\n- **Property reorders are recorded now.** Bulk reorders (from 0.26.0), their undo and redo, and moving a property in a note's property editor all appear in History and can be undone from there.\n- **Vault-wide history.** Reorders run without a grid open are recorded at the vault root. The new command **Edit history for the vault root** opens that log.\n\n## All changes\n\n### 0.27.0\n\n- **History window** (`src/history-log.ts`):\n  - **undo this** on every entry of the full log. It is not offered in the narrower row, column or cell views, which show only part of an operation; those keep the per-value **restore** button.\n  - Not offered on **add row** entries. Creating a note isn't recorded in the log, so undoing only its properties would blank the note and leave it. Delete the row instead (it goes to the GridSense trash).\n  - Reorders are listed as `property order: a, b, c → b, a, c`. The header counts note reorders alongside value writes.\n- **How \"undo this\" decides** (`revertEntry`):\n  - A value is restored only if it still equals what the entry wrote. An empty value and a missing property count as different.\n  - A value already back where it started is a silent no-op, so undoing twice is harmless.\n  - A key order is restored only if the note's properties are still in the order the entry left them. A later manual reorder is left alone (`revertKeyOrder` in `src/property-order.ts`).\n  - Notes renamed, moved or deleted since are counted and skipped.\n  - When one operation wrote the same value twice, the changes are undone newest first, so the value ends at its original state.\n- **Logging reorders:**\n  - The bulk **Reorder properties** run is logged to the open grid's folder log, or to the vault-root log without a grid. Its ⌘Z, notice-button and command undo and redo are logged too, but only for notes they actually rewrote.\n  - The single-note reorder in the property editor (drag or Alt+↑/↓) and its undo and redo are logged.\n  - Logged orders are read from the note at the moment it is written, not from Obsidian's cache, which can lag right after a change.\n- **New command:** \"Edit history for the vault root (incl. reorders run outside a grid)\".\n- **Log format:** history lines gain an optional `orders` list (`path`, `before`, `after` key orders). Older log lines keep working unchanged.\n- **Known limits:**\n  - A property reorder still rewrites the frontmatter through Obsidian, so YAML comments inside the frontmatter are dropped and aren't brought back by undo.\n  - The ⌘Z stack itself is still in memory only; History is the way back after a restart.\n\n---\n\nAI assistance: Claude (model: Claude Opus 5.5)"
+  },
+  {
+   "tag": "0.26.0",
+   "name": "0.26.0",
+   "publishedAt": "2026-10-29T09:28:35Z",
+   "prerelease": false,
+   "notes": "## 0.26.0 — reorder properties in many notes at once, with saved orders\n\n## Highlights\n\n- **Reorder properties in notes.** Put the properties of a whole folder (or the entire vault) in the order you choose, so they appear that way in Obsidian's Properties view. Only the order changes; values stay the same, and notes that are already in order are left untouched.\n- **Start from the grid.** Open it from the new **↕ key order** toolbar button, a column header's **Apply column order to notes…**, the columns & views window, or the command palette (**Reorder properties in notes**). The list starts in the grid's current column order.\n- **Choose what happens to the rest.** Properties you don't list either go after the listed ones or stay exactly where they are.\n- **See it before you apply it.** The window shows how many notes will change, asks before changing more than 200, and the whole run is one undo step.\n- **Saved orders, with backup.** Save named orders, load them later, and export or import them from **Settings → Property orders**. The export file uses a shared format that **Bases Toolbox 0.1.71** imports too, so the same saved orders work in both plugins.\n- **Heads-up:** Obsidian rewrites the frontmatter block when it saves a note, so quoting, spacing or list style in the YAML may be normalized, and **comments inside the frontmatter are dropped**.\n\n## All changes\n\n### 0.26.0\n\n- **New \"Reorder properties\" window** (`src/reorder-modal.ts`).\n  - **Notes:** \"This folder\" covers the open grid's folder, including subfolders, the same notes the grid uses. \"Entire vault\" covers every markdown note. Without an open grid, only the entire vault is offered.\n  - **Ordered list:** the grid's frontmatter columns come first, in their current order. File, file-info, heading and formula columns are skipped because they are not stored in the note. After them come the other properties found in those notes, most common first.\n  - **Each row** shows how many notes have that property, a drag handle, up/down buttons and a remove button (\"don't manage this key\"). Alt+↑/↓ moves the focused row, and focus follows the moved row.\n  - **Add a property** puts a removed or unseen property back, with autocomplete. A reset button starts the list over.\n  - **Properties not in the list:** \"Go after the listed ones\" (the default, set in settings) or \"Stay where they are\". The second keeps unlisted properties in their exact slots and fills the slots the listed ones used, in list order.\n  - **Live count** of how many notes will change. A note that lacks a listed property simply skips it, and notes already in order are not written.\n  - **Apply** asks first above 200 notes, shows progress, and runs as one undo step. Opened from a grid, it goes on that grid's undo (⌘Z / ⎌ undo). Opened without a grid, the result notice has an **Undo** button for that run, and the new **Undo last property reorder** command undoes the latest one. Undo and redo report any note that was renamed, moved or deleted in the meantime.\n- **New entry points:**\n  - the **↕ key order** toolbar button;\n  - **Apply column order to notes…** in the column header menu;\n  - **Apply to notes…** next to \"Reset to note order\" in the columns & views window;\n  - the **Reorder properties in notes** command.\n- **Saved property orders** (`{ name, keys, unlisted }`), stored in the plugin settings. The window offers **Save as…** (asks before replacing a same-named order), a **Load** menu, **Update** and **Delete**.\n- **New settings section \"Property orders\"** (`src/property-order-settings.ts`):\n  - the default for unlisted properties;\n  - the saved orders, each with rename and delete;\n  - **Export**, which copies the JSON to the clipboard and saves it to a vault file (default `property-orders.json`, path autocompleted, asks before replacing an existing file);\n  - **Import**, from a vault `.json` file or pasted JSON. Orders merge by name: new ones are added, identical ones are skipped, and for differing same-named ones you choose Replace or Keep mine.\n- **Shared export format,** identical in GridSense and Bases Toolbox: `{ \"format\": \"property-orders\", \"version\": 1, \"orders\": [ { \"name\": \"...\", \"keys\": [\"...\"], \"unlisted\": \"after\" } ] }`. A different format or version, invalid JSON, a missing name or key list, duplicate names, or an `unlisted` value other than `after` / `in-place` is rejected with a notice that names the problem.\n- **Shared key-order helper** (`src/property-order.ts`). The single-note property editor's drag and Alt+↑/↓ reorder now uses it.\n  - A property literally named `prototype` or `constructor`, or one with surrounding spaces, now keeps its place when a note is reordered or a reorder is undone.\n  - Rebuilding the frontmatter no longer treats inherited object names (such as `toString`) as properties.\n- Styles for the new window, using theme variables so it works in light and dark themes and at phone width.\n- Housekeeping: the dev repository now tracks `pnpm-lock.yaml`, matching this repository's committed lockfile.\n\n---\n\nAI assistance: Claude (model: Claude Opus 5.5)"
+  },
+  {
+   "tag": "0.25.0",
+   "name": "0.25.0",
+   "publishedAt": "2026-09-29T18:18:11Z",
+   "prerelease": false,
+   "notes": "## 0.25.0 — autocomplete in every text box that names a folder, note, tag, property or value\n\n- **One shared suggester (`src/suggest.ts`).** The existing `ListSuggest` is extended into a single `AbstractInputSuggest`-based module used by every field below. Matching is case-insensitive and order-independent, with prefix matches ranked first; vault scans run lazily when a list first opens. An Enter-safe mode is used wherever Enter already commits or submits: a plain Enter keeps what was typed, and only arrowing into the list and then Enter picks a suggestion.\n- **Grid cells suggest values** already used in that column across the vault. The list waits for a keystroke, so a fast Enter/Tab run through cells is never interrupted; with the list open, the first Escape closes it and a second cancels the edit. In a cell that already holds a list, only the item under the cursor is completed (`project, ur|, someday` → `project, urgent, someday`). The `[[` link completion in the cell editor now runs on the same module.\n- **Draft rows and the add-row form** suggest values for each column. Fixed: in the add-row form, pressing Enter in an empty focused field filled in a suggestion instead of submitting.\n- **Find & replace:** when the scope is a single column, Find and Replace with suggest that column's values.\n- **Filters:** stacked filter values suggest the property's values (folders for `file.folder`); the column filter's condition value suggests the column's values, most common first.\n- **Views and headings:** the save-view fields suggest existing view names (a plain Enter still saves exactly what was typed, so a new name is never overwritten by a similar existing one); the heading picker suggests the grid's headings.\n- **Property editor (including the inline frontmatter takeover):** the key field suggests vault property names the note doesn't already have; value fields suggest values for that key, list-item aware; chip editing and \"+ add\" suggest values (or tags, for tag properties), leaving out items already in the list.\n- **Formula builder:** the column name suggests this grid's properties, condition values suggest the property's values in the scanned folder, and the existing directory/property/heading fields move onto the shared module.\n- **Importer:** helper-column default values suggest vault values for that property; property names also come from a vault-wide scan.\n- **Settings:** the trash folder suggests folders and the config file path suggests `.json` files in the vault.\n\n## Housekeeping\n\n- Development-only build check that refuses a version number already used on another branch (not part of the published build)."
+  },
+  {
+   "tag": "0.24.0",
+   "name": "0.24.0",
+   "publishedAt": "2026-09-18T19:07:27Z",
+   "prerelease": false,
+   "notes": "## 0.24.0 — faster workspace restore for open grids\n\n- A grid left open in the workspace no longer blocks Obsidian from finishing its layout on startup.\n  Previously the grid built its whole table synchronously while the workspace was restoring each tab,\n  so a grid tab delayed the vault appearing ready by the grid's render time. The grid now loads its\n  cached snapshot and then paints on the next tick, off that critical path, so the workspace finishes\n  laying out first and the grid fills in immediately after. (The paint is scheduled with a timer\n  rather than an animation frame, so a grid restored in a background tab still paints without waiting\n  to be focused.)"
+  },
+  {
+   "tag": "0.23.0",
+   "name": "0.23.0",
+   "publishedAt": "2026-09-18T15:35:13Z",
+   "prerelease": false,
+   "notes": "## 0.23.0 — importer helper columns\n\n- **Importer: helper columns.** The spreadsheet importer gained an **Add helper column** control.\n  A helper column is an extra property that is not in the pasted data but gets seeded on every\n  imported note — leave its value empty for a blank column you fill in later, or give it a default\n  value applied to every note. This lets you paste a spreadsheet and come away with ready-to-use\n  columns the source never had (a `notes` column to write into, a `status` starting at `todo`, and\n  so on). A helper never overwrites a value that already came from the paste, so a helper named like\n  a mapped column only fills the rows the paste left blank. Helper columns appear in the import\n  preview in a muted style so they read as added rather than pasted.\n- **Properties panel: quieter switching.** Switching a note between the GridSense property editor and\n  Obsidian's own panel no longer shows a notification. The panel swaps visibly on the same click, so\n  the toast was redundant."
+  },
+  {
+   "tag": "0.22.0",
+   "name": "0.22.0",
+   "publishedAt": "2026-08-23T21:49:52Z",
+   "prerelease": false,
+   "notes": "## 0.22.0 — open Stashpad notes in Stashpad\n\n- New setting, **off by default**: when a grid row's note lives in a Stashpad folder, clicking it\n  opens the note in **Stashpad's own view** — keeping its place in the parent/children tree — instead\n  of the plain markdown editor.\n- Cmd/Ctrl-click and middle-click do the same in a new tab.\n- Only real Stashpad notes are redirected: a file needs a Stashpad `id`, so author files,\n  attachments, and any note outside a Stashpad folder open exactly as before.\n- Needs the Stashpad plugin, and says so once if you switch the setting on without it. GridSense\n  doesn't otherwise depend on Stashpad — everything works with it absent."
+  },
+  {
+   "tag": "0.21.0",
+   "name": "0.21.0",
+   "publishedAt": "2026-08-23T21:37:55Z",
+   "prerelease": false,
+   "notes": "## 0.21.0 — edit list items in place\n\n- In the GridSense property editor, each item of a list property (the chips) is now individually\n  editable. **Click a chip** to edit that one item in place; **drag a chip** to reorder it within the\n  list; the existing **×** still removes it.\n- A dashed **\"+ add\"** at the end of each list appends a single item without retyping the whole\n  comma-separated value.\n- Every one of these is a single undoable step. Items are typed like the list they belong to, so a\n  tag keeps its `#`-free form. Emptying an item's text removes it.\n- Dragging a chip onto a *different* list property is ignored, so items can't accidentally jump\n  between lists."
+  },
+  {
+   "tag": "0.20.0",
+   "name": "0.20.0",
+   "publishedAt": "2026-08-23T21:20:13Z",
+   "prerelease": false,
+   "notes": "## 0.20.0 — grab, rename and delete on every property row\n\n- Each row in the GridSense property editor now ends with three buttons: a **grab handle**, a\n  **pencil** and a **trash**.\n- Drag the grab handle to reorder a property, or press **Alt+↑ / Alt+↓** to move the selected row.\n  Reordering rewrites the frontmatter key order — YAML key order is the stored order — as a single\n  undoable step, leaving every value untouched. Keys added by something else in the meantime keep\n  their values and follow the known ones rather than being dropped.\n- The pencil opens the property name for renaming; the trash removes the property, undoably."
+  },
+  {
+   "tag": "0.19.1",
+   "name": "0.19.1",
+   "publishedAt": "2026-08-23T21:12:01Z",
+   "prerelease": false,
+   "notes": "## 0.19.1 — properties switch button fix\n\n- Fixed the button that switches a note between the GridSense property editor and Obsidian's own\n  panel. Recent Obsidian builds made the properties heading row a collapse control, and the button\n  lived inside that row — so every click flipped the mode *and* collapsed the panel, hiding the very\n  thing it had just switched to. The button now sits in its own row below the heading, and ignores\n  the pointer events the heading acts on.\n- Obsidian's collapse chevron now folds the GridSense editor too. Previously it only hid the native\n  panel, which the takeover already hides, so the chevron appeared to do nothing.\n- Obsidian's properties heading stays visible while the GridSense editor is in use, so a panel that\n  was collapsed before switching can always be reopened."
+  },
+  {
+   "tag": "0.19.0",
+   "name": "0.19.0",
+   "publishedAt": "2026-08-16T08:35:24Z",
+   "prerelease": false,
+   "notes": "## 0.19.0 — file metadata columns and date filtering\n\n- Five built-in columns taken from the file itself: **Modified**, **Created**, **Size**,\n  **Extension** and **Folder**. Turn them on per grid under `▦ columns → File metadata`. They are\n  read-only, and sort by the underlying value rather than the printed text, so ordering by Modified\n  is a true chronological sort.\n- The date columns filter by time. Their filter dropdown leads with **in the last … days**,\n  **after** and **before**, so \"the notes I edited in the last thirty days\" is a single condition on\n  the Modified column.\n- \"In the last N days\" counts from local midnight N days back, so it means whole days rather than a\n  rolling window that drifts through the afternoon. \"Before\" stops at the start of the named day and\n  \"after\" begins at the end of it, so the two never both claim the boundary day.\n- Date columns group their checkbox list by day. A list of distinct minutes would hold one entry per\n  row, so the values are days while the cell keeps its time.\n- The stacked filters accept the same fields as `file.mtime`, `file.ctime`, `file.size`, `file.ext`,\n  `file.folder`, `file.name` and `file.path`, with autocomplete, and the date operators work there\n  too.\n- The date operators also apply to ordinary properties whose values parse as dates, so a `due`\n  column answers *before 2026-09-01* without being file metadata.\n- The summary footer reports the oldest and newest date in view under a date column."
+  },
+  {
+   "tag": "0.18.1",
+   "name": "0.18.1",
+   "publishedAt": "2026-08-08T07:24:26Z",
+   "prerelease": false,
+   "notes": "## 0.18.1 — Add row form layout\n\n- The Add row form is laid out as a proper two-column grid: labels on a fixed column, and plain\n  rectangular fields that all share one width and one height. Previously each label sized itself to\n  its text, so every input started at a slightly different position and ran to a different length.\n- Fields use a standard bordered rectangle rather than a rounded pill.\n- The buttons sit together, right-aligned, below the form."
+  },
+  {
+   "tag": "0.18.0",
+   "name": "0.18.0",
+   "publishedAt": "2026-08-08T07:20:42Z",
+   "prerelease": false,
+   "notes": "## 0.18.0 — an Add row form\n\n- New **`＋ row`** button in the toolbar, plus the commands *Grid: add row…* and *Grid: add row from\n  the selected row…*. It opens a form for creating one note, rather than typing across the inline\n  draft row.\n- The form is stacked vertically — one labelled field per property column — so a grid with twenty\n  columns is still readable. The field list scrolls, keeping the note name and the buttons in view.\n- Each property field autocompletes from the values that column already holds, so entries stay\n  consistent with what is in the folder.\n- A live preview shows the exact path the note will be created at, and warns before you commit to a\n  name that is already taken.\n- **Create & add another** keeps the property values and clears the name, for entering several\n  similar rows in sequence. Enter submits from any field.\n- Choose whether the new row is pinned to the top or the bottom of the grid.\n- Creating a row is now a single undoable step: `Mod+Z` moves the whole new note to the GridSense\n  trash rather than leaving behind a note with its properties stripped, and redo brings it back with\n  its values intact. The inline draft rows at the top and bottom of the grid share this same path,\n  so they behave identically."
+  },
+  {
+   "tag": "0.17.1",
+   "name": "0.17.1",
+   "publishedAt": "2026-08-07T12:16:24Z",
+   "prerelease": false,
+   "notes": "## 0.17.1 — fuzzy value search in the column filter\n\n- The search box in a column's filter dropdown is now fuzzy, using the same scorer as Obsidian's\n  quick switcher: `dft` finds `draft`, `zla` finds `zzz-last-alphabetically`. Matches are ranked\n  best-first rather than left in alphabetical order, and plain substring searches behave as before.\n- `(Select all matching)` applies to whatever the fuzzy search currently surfaces."
+  },
+  {
+   "tag": "0.17.0",
+   "name": "0.17.0",
+   "publishedAt": "2026-08-07T12:13:44Z",
+   "prerelease": false,
+   "notes": "## 0.17.0 — Excel-style per-column filters\n\n- Every column header now carries a funnel button. Clicking it opens a filter dropdown for that\n  one column, without going through the stacked-filters modal.\n- The dropdown lists the column's distinct values with a count each, plus `(Blanks)`, a\n  `(Select all)` toggle, and a search box that narrows the list (with `(Select all matching)` while\n  a search is active). Ticking and unticking applies immediately.\n- List-valued properties contribute one entry per element, so a `tags` column offers each tag as its\n  own checkbox rather than the joined string.\n- Each dropdown also carries **Sort A→Z / Z→A** and a **condition row** — `contains`, `is`,\n  `is not`, `>`, `<`, `≥`, `≤`, `is empty`, `is not empty` — for filters that a checkbox list can't\n  express.\n- A filtered column's funnel is highlighted, and the status line reports how many column filters are\n  in force.\n- Filters compose: stacked conditions run first, then formulas are evaluated, then the per-column\n  filters, then the toolbar's quick search. Formula and heading columns are filterable on their\n  rendered text.\n- Following Excel, each dropdown's value list reflects the *other* columns' filters but not its own,\n  so a value you just excluded is still there to re-tick.\n- `Mod+Shift+L` toggles the filter buttons off and on. Turning them off clears the column filters —\n  that is the point of the toggle in Excel — and the whole toggle is undoable with `Mod+Z`.\n- New commands: *Grid: toggle column filter buttons* and *Grid: clear all column filters*. The\n  column header's context menu gained *Filter this column…* and *Clear all column filters*.\n- Internal: the scalar comparison used by formula conditions is now shared with the column filters,\n  so both agree on numeric-vs-text and case-insensitive matching."
+  },
+  {
+   "tag": "0.16.3",
+   "name": "0.16.3",
+   "publishedAt": "2026-08-01T16:15:18Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.16.3\n\n- Collapsible sections in **Columns & views** are now remembered **per grid**, layered over vault-wide defaults: set which sections start open in Settings, and any grid where you open or close a section keeps its own choice from then on.\n- Each grid can be reset to follow the defaults again (in the modal), or you can clear every grid's overrides at once from Settings.\n- Collapsing a section no longer counts as changing a view — the view dropdown won't show \"modified\" just because you opened a section."
+  },
+  {
+   "tag": "0.16.2",
+   "name": "0.16.2",
+   "publishedAt": "2026-08-01T16:09:12Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.16.2\n\n- The **Columns & views** modal now has collapsible sections. Views and Properties are open by default; Heading columns, Formula columns, Property tools and Rows & layout start collapsed, so the modal opens short. Whatever you open or close is remembered for next time."
+  },
+  {
+   "tag": "0.16.1",
+   "name": "0.16.1",
+   "publishedAt": "2026-08-01T16:04:30Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.16.1\n\n- The view dropdown now tells you the truth about what you're looking at: **\"Current setup (unsaved)\"** when no saved view is applied, the view's name when it matches exactly, and **\"Name — modified\"** (highlighted) the moment you change a column, sort or filter.\n- When a view is modified you also get **Update \"Name\"** and **Revert to \"Name\"** right in the dropdown."
+  },
+  {
+   "tag": "0.16.0",
+   "name": "0.16.0",
+   "publishedAt": "2026-07-31T19:59:28Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.16.0\n\n- **Columns now follow the order your properties appear in your notes**, instead of an internal usage order. Filling in values never reshuffles them.\n- **Reset column order**: dragging headers is still remembered per grid, and the columns manager now tells you whether a custom order is in effect and offers \"Reset to note order\".\n- **Jump to column**: a ⇥ column button (also Mod+G, and a command) opens a type-to-search picker and scrolls the grid straight to that column — no more dragging the scrollbar across a wide grid. It lands the column clear of any frozen columns.\n- **Views in the toolbar**: saved views now have a dropdown next to the filter box — switch between them, save the current setup, or open the manager. Applying a view now replaces the whole setup, so a setting the view doesn't specify (like a sort) no longer leaks in from the view you were just on."
+  },
+  {
+   "tag": "0.15.2",
+   "name": "0.15.2",
+   "publishedAt": "2026-07-31T14:50:04Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.15.2\n\n- New command: **Scan folder for blank or duplicate notes** — lists empty notes and genuine look-alike name groups (with sizes and timestamps) for the current grid's folder, and copies a full report to the clipboard. Built to capture evidence if a stray blank note ever appears.\n- The spreadsheet importer now tells you when a pasted row's name already existed and it created a numbered note instead, rather than doing it silently."
+  },
+  {
+   "tag": "0.15.1",
+   "name": "0.15.1",
+   "publishedAt": "2026-07-31T14:35:18Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.15.1\n\n- Fixed: column headers scrolled away instead of staying pinned. A style rule added for the column-resize handles was quietly cancelling the sticky header on every column except the row-number one."
+  },
+  {
+   "tag": "0.15.0",
+   "name": "0.15.0",
+   "publishedAt": "2026-07-31T14:12:57Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.15.0\n\n**Fixes**\n\n- Links to notes that don't exist now look unresolved (faded, dashed) instead of like normal links.\n- Fill down/right on many cells now locks the grid read-only, shows a progress notice saying so, keeps your scroll position, and repaints once at the end instead of flickering.\n- Editing a cell no longer makes its row vanish from an active filter mid-edit — filtered rows stay put until you change the filter or refresh.\n- The floating new-row bar no longer leaves a sliver of the last row showing underneath it.\n- Column headers are now guaranteed to stay above frozen rows while scrolling.\n\n**New**\n\n- **Stacked filters** (⛃ filters): build up property conditions with all/any matching, like Bases — the quick filter box still narrows whatever they leave.\n- The filter box has a clear (✕) button.\n- **Bases Toolbox property tools** appear in the column header menu and columns manager when that plugin is installed: format doctor, property index, allowed-value and alias audits, fork/convert, duplicate finder, inline-field migration, rollups, metadata stamp.\n- The properties switch button now names only the mode you'd switch to, and hides Obsidian's redundant \"Properties\" title while it's shown."
+  },
+  {
+   "tag": "0.14.0",
+   "name": "0.14.0",
+   "publishedAt": "2026-07-29T15:51:13Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.14.0\n\nA big batch from a round of real-world use. Highlights:\n\n**Grid**\n\n- **Freeze panes**: pin the first N columns and/or rows while you scroll (▦ columns & views).\n- **Hidden things are now obvious**: a red warning in the toolbar names how many columns are hidden and how many rows aren't shown, and opens the manager when clicked.\n- **Set a column's width by typing it** — right-click the header → Set column width, or go back to automatic.\n- Columns keep their order when you fill in values (they used to reshuffle), and new columns are always added at the end.\n- Fill down/right no longer flickers — filled cells stay filled while Obsidian catches up.\n\n**History**\n\n- **Row, column and cell history**: right-click a row number, a column header or a cell to see just that item's edits, each with a one-click **restore**.\n\n**Formulas**\n\n- New formula columns: **COUNTIF, SUMIF, CONCAT, IF, IFS and AND**, built with a condition editor (=, ≠, >, <, ≥, ≤, contains, empty, not empty). CONCAT can join properties, file.basename/path/folder, and quoted literals.\n\n**Import**\n\n- **Import notes from a spreadsheet paste**: paste your cells, map columns to properties, preview, then create the notes — nothing is written until you say so, and the raw paste is saved as a CSV first in case you want to redo it.\n\n**Files & notes**\n\n- **.grid files**: save a folder's grid as a document (folder menu → Save as .grid file) and open it like any other file.\n- The properties panel takeover can now be switched **per note** as well as globally, with commands for both.\n- Many grid actions are now commands you can bind hotkeys to: fill down/right, find & replace, undo/redo, word wrap, add column, columns & views, history, recompile, import, empty trash."
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-07-29T15:22:32Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.9.0\n\n- **Grid config can now live in your vault.** Per-grid setup (columns, widths, sort, filters, views, formulas) is normally stored in the plugin's data.json, which only travels if you sync your .obsidian folder. Turn on **Store grid config in the vault** to mirror it into a normal vault file that syncs alongside your notes — and a newer copy arriving from another device is picked up live.\n- **Deleting a row is now undoable.** Row deletes move the note into a GridSense trash folder inside your vault (browsable, restorable, ⌘Z brings it straight back) instead of going straight to Obsidian's trash. A new command, **Empty GridSense trash**, hands everything to Obsidian's trash when you're ready. Folder name is configurable.\n- Wikilinks typed in cells are tidied automatically: extra brackets like `[[[[Note]]]]` collapse to `[[Note]]`, both while typing and on save."
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-07-29T08:27:32Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.8.0\n\n**Fixes**\n\n- Columns no longer reshuffle when you fill in values — column order is stable, and newly added columns go to the end.\n- Fill down/right no longer flickers: filled cells stay filled instead of blanking out and restoring while Obsidian re-indexes.\n- Right-clicking a multi-cell selection keeps the selection (it used to collapse to one cell, which is why fill from the menu worked but the hotkey complained).\n- Clicking inside a cell you're editing no longer kicks you out of edit mode.\n- The floating new-row form can no longer cover the last data row.\n\n**New**\n\n- Internal links render as real links in cells, including aliases (`[[Note|shown text]]`), and cell editing offers note autocomplete after you type `[[`.\n- Right-click a row number to delete that note (moved to trash, with a confirmation).\n- Per-grid column width cap in ▦ columns & views.\n- Property-type icons in the columns manager.\n- A button above the note properties panel switches between GridSense's editor and Obsidian's, both ways, without a trip to settings."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-07-24T08:38:16Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.7.0\n\n- Paste straight from Excel, Google Sheets, Numbers, or LibreOffice: cells containing newlines and quotes now paste correctly (spreadsheets wrap such cells in quotes — the grid unwraps them instead of shredding rows), and Windows/unicode row separators are handled. No importer needed.\n- New ＋ header at the right edge of the grid: click, type a property name (with autocomplete over properties used in this folder and across your vault), Enter — the column is added to every note, undoable. Also available with autocomplete in the columns manager.\n- Fixed: keyboard shortcuts (undo, fill down/right, find & replace) now work in pop-out windows."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-07-23T15:12:30Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.6.0\n\n- Clearing cells no longer deletes properties: emptying a cell (Delete, find & replace, clearing a column) keeps the property with an empty value. Only explicit delete actions remove keys.\n- Fixed: the first and last rows of the grid couldn't really be edited (typing took one character, double-click did nothing) — the sticky top draft row was overlapping them. The top draft now scrolls with the grid and looks identical to the bottom one.\n- Right-click a row number (or the note link): duplicate the note (\\\"name (copy)\\\") or rename it — renames update links vault-wide.\n- Add column: header right-click or the columns manager — adds a property (empty) to every note in the grid, undoable.\n- Delete column: header right-click, with a confirmation warning that it removes the property and values from all notes in the grid — undoable while the tab is open, and always in the edit log.\n- Formulas from the note properties strip: add/edit folder formulas right where you edit a note's properties; they render computed (ƒ, never written to notes) and appear as columns on the folder's grid automatically."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-07-22T16:01:53Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.5.0\n\n- Empty draft rows at the top and bottom of every grid. Drafts are UI-only: no note is created until the row has a name and you press Enter — then the note is created, any property values you typed flush into it, and a fresh draft appears. Abandoning or clearing a draft never touches your files, and clearing cells in a real row never deletes the note.\n- Excel-style row stability: once displayed, row order is frozen — editing cells (even the sorted column) and newly created notes never reshuffle the grid. Changing sort, filter, or pressing ↺ re-derives the order. Notes committed from a draft stay pinned to the end of the grid where you made them.\n- Fixed: a background recompile could drop its follow-up refresh, leaving the grid on stale rows."
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-07-22T15:14:48Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.4.3\n\n- New setting: default row limit — applied to every grid that has no per-folder limit (0 = unlimited, the default). Per-folder limits in ▦ columns & views override it; clearing the folder field falls back to the plugin default. The row counter always shows when a limit is trimming."
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-07-22T15:12:28Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.4.2\n\n- Removed the silent default row cap (was 2,000): a fresh grid now always shows every note in scope, so you never mistake a truncated grid for the whole folder. Virtualized rendering keeps big folders fast.\n- Prominent row counter in the toolbar: \"1,234 rows\", or \"60 of 1,234 rows\" (highlighted) whenever a filter or row limit is trimming the view — with a tooltip saying which.\n- Grids over 10,000 rows show a warning button that opens the columns & views modal to hide columns or set a row limit."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-07-21T12:07:23Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.4.1\n\n- Inline properties takeover is now OFF by default while in beta (Settings toggle).\n- Property rows have a type button on the left: change property type (Text/List/Number/Checkbox/Date/Date & time), zoom the value, or delete — reserved properties (tags, aliases, cssclasses) are recognized and locked to their list types.\n- Values parse by property type: tags strip #, lists split on commas or newlines, numbers and checkboxes coerce properly.\n- List values render as chips with a visible x per item (removal is undoable).\n- Left/right arrows switch between key and value (same as Tab).\n- Fixed: double-clicking a value no longer kicks you out of edit mode; Tab after editing stays in the properties strip instead of jumping to the note body.\n- New: cell zoom — a large editor for one value, in the property menu and the grid's right-click menu."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-07-21T06:39:20Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.4.0\n\n- Inline frontmatter takeover: Obsidian's native properties panel is replaced by GridSense's keyboard-friendly editor in Live Preview and Reading mode (toggle in settings; on by default). Arrow keys navigate, Tab switches key/value, Enter edits, Cmd/Ctrl+Enter adds, Cmd/Ctrl+Backspace deletes, Cmd/Ctrl+Z undoes.\n- The properties modal and inline editor now share one component.\n- README: install from the community plugin store."
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2026-07-21T06:23:26Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.3.2\n\n- 0.3.2: view keymap Scope for ⌘D/⌘R/⌘F/⌘Z/⇧⌘Z/⌘Y — beats Obsidian's default hotkeys (⌘D was swallowed by editor:delete-paragraph)"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-07-21T05:28:59Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.3.1\n\nEvery change since 0.3.0:\n\n- 0.3.1: unified undo/redo (frontmatter edits + column hide/show/remove), redo (⇧⌘Z/⌘Y) + toolbar button, phantom-drag fix (e.buttons check), header-click focuses grid so ⌘D works, explicit fill guards both directions"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-07-20T15:26:18Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.3.0\n\nEvery change since 0.2.0:\n\n- 0.3.0: column drag-reorder, display-name rename, new-note footer row, summary footer (sum/avg/filled), view-apply recompiles heading columns"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-07-20T08:49:07Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.2.0\n\nEvery change since 0.1.6:\n\n- README: installation + license sections (publishing prep)\n- 0.2.0: virtualized rendering, snapshot fast-paint, sort, filter, content-based column widths + resize, word wrap, row limit, named views, XLOOKUP/XMATCH/heading-mapping formula columns, heading-name display setting"
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-07-20T08:38:10Z",
+   "prerelease": false,
+   "notes": "## GridSense 0.1.6 — initial public release\n\nEverything so far:\n\n- GridSense 0.1.0: folder-scoped editable frontmatter grid (selection, fill, find/replace, heading columns)\n- 0.1.0: note property editor modal, optimistic batch writes, README\n- 0.1.1: F&R scope dropdown (selection/all/column), columns show-hide modal, heading-link cells, cell context menu\n- 0.1.2: searchable find&replace scope picker (suggest, hidden columns targetable, keyed-cell refactor)\n- 0.1.3: column-header context menu (hide column, manage columns)\n- 0.1.4: hide-column × button on property headers\n- 0.1.5: immortal per-grid edit log (JSONL, includes undos) + history modal\n- 0.1.6: green pending-updates badge mid-edit + flush held-back refresh on editor close\n- Add MIT license (publishing prep)\n- README: installation + license sections (publishing prep)\n- versions.json for store publication"
+  }
+ ]
+}

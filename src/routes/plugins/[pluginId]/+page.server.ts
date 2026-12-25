@@ -7,6 +7,7 @@ import { buildSeries, weeklyTotals } from '$lib/downloads/series';
 import { prepareOpening } from '$lib/plugin-opening';
 import { decodeDownloads, sortVersions } from '$lib/utils/plugin-history';
 import { prepareVersionLine } from '$lib/version-line';
+import { whoUsesIt } from '$lib/who-uses-it';
 import type { CategoryLeaders } from '$lib/next-plugins';
 import type { PageServerLoad } from './$types';
 
@@ -35,7 +36,10 @@ export const load = (async ({ params, fetch, url }) => {
 		maker,
 		departure,
 		writeUp,
-		next
+		next,
+		awards,
+		said,
+		besideRelay
 	} = plugin;
 	if (!history) return redirectNameOr404(fetch, pluginId, '', url.search);
 
@@ -47,6 +51,8 @@ export const load = (async ({ params, fetch, url }) => {
 	// The newest count leaves some listed plugins out, and their total is then 0
 	const totalDownloads = metadata.totalDownloads || (series?.total ?? 0);
 	const versions = sortVersions(history.versions);
+
+	const { voices, ...written } = writeUp ?? {};
 
 	return {
 		// Everything the chart draws, worked out here so the page doesn't carry the full history
@@ -71,7 +77,9 @@ export const load = (async ({ params, fetch, url }) => {
 			versions,
 			now
 		}),
-		writeUp,
+		writeUp: writeUp && (written as Omit<typeof writeUp, 'voices'>),
+		who: whoUsesIt({ id: pluginId, name: metadata.name }, voices, dataDate, said),
+		besideRelay,
 		media: loadMedia(pluginId),
 		metadata: {
 			...metadata,
@@ -85,6 +93,7 @@ export const load = (async ({ params, fetch, url }) => {
 			maker
 		},
 		next,
+		awards,
 		dataDate,
 		// The totals of the other ranges come from compared.json when someone asks for them
 		leaders: categoryLeaders && { plugins: categoryLeaders.plugins, totals: categoryLeaders.totals },

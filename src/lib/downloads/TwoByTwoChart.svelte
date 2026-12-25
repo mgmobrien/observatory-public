@@ -63,7 +63,7 @@
 			: '');
 </script>
 
-<div class="pane chart-pane" style:--glow="#3b82f6">
+<div>
 <div class="two-by-two">
 	{#if key}
 		<p class="text-sm font-medium">{key}</p>
@@ -99,7 +99,7 @@
 							hint: id === self ? undefined : 'Open its page',
 							tap: true
 						}}
-						class="relative block rounded-full ring-2 ring-card {TONES[group]}"
+						class="relative block rounded-full ring-2 ring-ground {TONES[group]}"
 					>
 						<span
 							class="name pointer-events-none absolute whitespace-nowrap text-xs font-semibold text-foreground"

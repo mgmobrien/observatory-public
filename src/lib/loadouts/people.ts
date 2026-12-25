@@ -37,6 +37,8 @@ export interface Change {
 export interface Person {
 	id: string;
 	name: string;
+	/** GitHub login in lowercase, when they have a page as a plugin maker */
+	maker?: string;
 	summary: string;
 	disclosure?: string;
 	changes: Change[];
@@ -239,6 +241,7 @@ export const people: Person[] = [
 	{
 		id: 'steph-ango',
 		name: 'Steph Ango',
+		maker: 'kepano',
 		summary: 'Runs Obsidian as its CEO, and writes and publishes a personal site from Obsidian.',
 		disclosure: 'Ango is the CEO of Obsidian, and made the Minimal theme, the Flexoki colors and Permalink Opener.',
 		changes: [],
@@ -376,30 +379,43 @@ export function sourceDate(source: Source): string {
 	return source.date ? month(source.date) : `undated, read ${month(source.read ?? '')}`;
 }
 
-/** Everyone who uses, suggests or has stopped using a plugin, for that plugin's page. */
+const lower = (text: string) => text[0].toLowerCase() + text.slice(1);
+
+/**
+ * Everyone who uses, suggests or has stopped using a plugin, for that plugin's page. Each text
+ * goes on from the person's name.
+ */
 export function usesOfPlugin(pluginId: string) {
 	return people.flatMap((person) => {
-		const base = (job: string, source: number) => ({
+		const line = (
+			lane: 'use' | 'left',
+			did: string,
+			{ job, reason, source }: Use | Change,
+			maker = false
+		) => ({
 			id: person.id,
 			name: person.name,
-			job,
-			when: sourceDate(person.sources[source]),
-			url: person.sources[source].url
+			lane,
+			text: `${did} ${lower(job)}.${reason ? ` ${reason}` : ''}`,
+			url: person.sources[source].url,
+			date: person.sources[source].date,
+			read: person.sources[source].read,
+			maker
 		});
 		return [
 			...person.uses
 				.filter((u) => u.plugin === pluginId)
-				.map((u) => ({ ...base(u.job, u.source), label: u.suggested ? 'Suggests it' : '', reason: u.reason })),
+				.map((u) =>
+					u.maker
+						? line('use', 'makes it, and uses it to', u, true)
+						: line('use', u.suggested ? 'suggests it as a way to' : 'uses it to', u)
+				),
 			...person.changes
 				.filter((c) => c.toPlugin === pluginId)
-				.map((c) => ({ ...base(c.job, c.source), label: `Moved from ${c.from}`, reason: c.reason })),
+				.map((c) => line('use', `moved to it from ${c.from} to`, c)),
 			...person.changes
 				.filter((c) => c.fromPlugin === pluginId)
-				.map((c) => ({
-					...base(c.job, c.source),
-					label: c.to ? `Moved to ${c.to}` : 'Stopped using it',
-					reason: c.reason
-				}))
+				.map((c) => line('left', c.to ? `moved to ${c.to}${c.to.includes(',') ? ',' : ''} to` : 'stopped using it to', c))
 		];
 	});
 }

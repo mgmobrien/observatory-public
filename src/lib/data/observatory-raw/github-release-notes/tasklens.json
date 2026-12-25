@@ -1,0 +1,71 @@
+{
+ "repo": "nightaqua/tasklens",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1785854937000,
+ "releases": [
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-08-04T14:48:57Z",
+   "prerelease": false,
+   "notes": "### New features\n\n- **ICS calendar feed export.** TaskLens can now export tasks as a standard `.ics` calendar feed, letting due dates show up in any calendar app that supports ICS subscriptions (FA-008).\n- **Quick Add natural language parsing.** The Quick Add modal now parses natural language dates and phrasing (e.g. \"next Friday\", \"in 3 days\") directly in the title field instead of requiring the structured date pickers (FA-003).\n- **Collapsible group headers in task list.** Task list groups (by status, topic, etc.) can now be collapsed and expanded individually, with state persisted across sessions (FA-006).\n- **Inline tag/project filters on board view.** The Kanban board view now has inline filter controls for tags and projects, matching the filtering already available in the task list (FA-007).\n- **Ribbon menu additions.** The ribbon menu now includes entries to open the Timeline, Task List, and Statistics views directly, alongside the existing Dashboard entry.\n\n### Bug fixes\n\n- **`processManualUpdate` scope guard.** Manual edits outside TaskLens's managed metadata no longer trigger unintended automation side effects; the update handler now checks that the edit falls within its expected scope before acting (FA-010).\n- **Quick Add out-of-scope notice.** The Quick Add modal now surfaces a notice when a typed task falls outside the currently configured scan paths, instead of silently creating a task that will never be picked up (FA-011).\n- **Confirmation modal for destructive actions.** Deleting a task now prompts for confirmation before writing the change back to the source file (FA-001).\n- **Settings page `display()` fallback restored.** Reintroduced a fallback path for `display()` so the settings tab renders correctly on pre-1.13 desktop Obsidian builds.\n- **Right-sidebar titlebar offset fix.** Section toggles in the right sidebar no longer overlap with Obsidian's window control buttons (CQ-009).\n\n### Code quality & accessibility\n\n- CSS variable deduplication across `styles.css`.\n- Type guard renames for clarity and consistency with the rest of the codebase.\n- Additional accessibility improvements across settings and modals.\n- `eslint-plugin-obsidianmd` integrated into the lint pipeline for Obsidian API compliance checks.\n\n### Dependencies\n\n- Multiple Dependabot dependency updates.\n\n---"
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2",
+   "publishedAt": "2026-06-18T14:04:55Z",
+   "prerelease": false,
+   "notes": "### Fixes & compliance\n\n- **CSS `!important` cleanup.** Removed ~33 redundant `!important` declarations from `styles.css`. Selectors already win by specificity or source order; the seven remaining instances (Obsidian chrome `display: none` overrides) are intentional and unchanged.\n- **Duplicate padding rule removed.** A second `.tasklens-dashboard-content { padding: 12px }` block that conflicted with the first was eliminated; the canonical value is now `12px` in a single rule.\n- **License metadata corrected.** `package.json` now uses the proper SPDX identifier `PolyForm-Noncommercial-1.0.0`.\n- **Release notes.** The GitHub release workflow now extracts the relevant CHANGELOG section and includes it as the release body.\n- **README typo fixed.** \"by each widget to your liking\" → \"by customizing each widget to your liking\".\n\n---"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-04-09T20:36:16Z",
+   "prerelease": false,
+   "notes": "## TaskLens 1.3.0\n\n### What's new\n\n**Kanban board view** — tasks grouped into Active, Upcoming, Urgent, Overdue, and Completed columns. Drag a card between columns to write the date change back to your Markdown file. Enable via **Settings → Show board view**.\n\n**Inline edit & delete** — hover any task in the list to reveal edit (pencil) and delete (trash) buttons. Edit opens Quick Add pre-filled with existing data. Enable via **Settings → Appearance → Show task action buttons**.\n\n**Start date & recurrence dropdown in Quick Add** — Quick Add now includes a start date picker and a structured recurrence dropdown (daily / weekly / biweekly / monthly / quarterly / yearly) replacing the old free-text field.\n\n**Task notes in list view** — tasks with `[notes:: ...]` metadata now display their notes inline below the task row.\n\n**7-day velocity histogram & topic urgency** — two new stats in the Stats widget: daily completion counts for the past 7 days, and your most urgent topic by urgent-to-total ratio.\n\n### Bug fixes\n\n- Stats cards now respect the topic filter\n- Stat box colours restored (Upcoming and Total were broken)\n- Custom `start::` / `due::` key names now respected everywhere\n- Date off-by-one in non-UTC timezones fixed in Quick Add\n- StatsView colour theme now matches Dashboard\n\n### Accessibility\n\nFull pass across all components — `title` on every icon-only button, `aria-label`, `aria-expanded`, `aria-controls`, `for`/`id` on filter dropdowns, Enter key submission in Quick Add.\n\n### Performance\n\nStatistics and grouped task lists are now cached per render cycle. Large vaults will notice the improvement.\n\n---\n\n**Install / update:** via the BRAT plugin, or grab `main.js`, `manifest.json`, and `styles.css` from the assets below."
+  },
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2026-03-14T03:31:17Z",
+   "prerelease": false,
+   "notes": "Quick bug patching and optimization of codebase"
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-03-13T12:37:59Z",
+   "prerelease": false,
+   "notes": "## Bug fixes\n\n**Recurring task urgency restored to date-based logic.**\nRecurring tasks no longer jump straight to Urgent regardless of their due date. They now follow the standard progression — Upcoming → Urgent → Overdue — based on actual proximity.\n\n**Task edits no longer silently wipe metadata.**\nEditing a task title through the UI previously reconstructed the line from scratch, dropping `[start:: ...]`, `[repeat:: ...]`, and completion stamps. The update is now surgical — only the title and due date fields are touched; everything else is preserved in place.\n\n**StatsView state no longer lost on workspace reload.**\n`StatsView.getState()` was returning only its own state and discarding Obsidian's internal leaf state. It now merges with `super.getState()` as the other views already did, so position and context survive restarts.\n\n**Floating promise in plugin ribbon initialisation resolved.**\nThe `addRibbonIcon` handler in `main.ts` is now properly `async` with `await this.saveSettings()`, preventing an unhandled promise from being silently abandoned on startup.\n\n## Performance\n\n**Timeline layout reduced from O(N²) to O(N).**\n`TimelineComponent` now builds a `dayIndexMap` once per render instead of calling `findIndex` for every visible task bar. On wide viewports with many tasks this was the dominant render cost.\n\n**Regex allocations eliminated from the parser hot path.**\nAll dynamic regexes in `TaskParser.parseTaskMetadata` are now `private static readonly` class properties, compiled once at class load time. Previously they were recreated on every task line parsed during a vault scan.\n\n## Type safety & code quality\n\n- Collapsed `?: T | null` double-optionality on `Task.completionDate` and `Task.recurrence` to standard `?: T`\n- Applied `private readonly` to constructor-injected dependencies across service and view layers\n- Added explicit `void` return type annotations to all rendering and lifecycle methods\n- Removed commented-out dead code (`taskMatchesStatus`, `setSortBy`, `TaskSortBy`)\n- Added `null` guard before `as` cast in `StatsView.setState()` and `TaskListView.setState()`\n\n## Infrastructure\n\n- CI pipeline now runs the full Vitest suite as a mandatory gate before build — a clean build with failing tests no longer passes\n- All workflows updated to `npm ci`, with Node/npm dependency caching\n- Release workflow trigger corrected from `v*` to `[0-9]*` to match the project's unprefixed versioning policy\n- `verify-build` scripts resolve `npm` paths correctly on all Windows environments\n- GitHub Actions dependencies bumped: `actions/checkout` → v6, `actions/setup-node` → v6 (Node 24), `codeql-action` → v4\n- Dependabot configured for both npm and GitHub Actions dependencies"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-03-11T13:47:54Z",
+   "prerelease": false,
+   "notes": "**What’s fixed**\n\n* Re-completing tasks now works even if they already contain older completion markers (`completion::`, Tasks-plugin ✅, or `yyyy-mm-dd` stamps).\n* Timeline filtering in the dashboard is corrected; the **Show** dropdown now consistently filters both the task list and timeline.\n* Fixed timezone-related off-by-one issues by parsing dates at local midnight.\n\n**Note**\n\n* Storage format remains `yyyy-mm-dd`, while display and completion timestamps use `dd-mm-yyyy` (with `HH:mm` for completion) [might require fixing this logic later #todo]."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-03-11T10:58:21Z",
+   "prerelease": false,
+   "notes": "### What's fixed\n- Checking a task in the editor no longer flickers back to unchecked\n- Unchecking a completed task now correctly removes its completion stamp, so re-checking it works properly\n- Recurring task automation now works even when TaskLens views are closed (e.g. focus mode)\n- Monthly and yearly recurrence no longer overshoots: January 31 + 1 month gives February 28, not March 3\n- The Upcoming stats card is back (it was silently missing)\n- Settings no longer trigger a full vault rescan on every change\n\n### What's new\n- Recurring tasks are collapsed into a single row in the list view and a single bar on the timeline: no more duplicates flooding your views. A - ×N badge shows how many cycles you've completed\n- TaskLens now coexists cleanly with the Tasks plugin and Dataview! It reads their completion and recurrence markers before writing, so you won't get double-stamped metadata\n- The \"Completed\" stat can be toggled between all-time and today independently on each dashboard widget. It's no longer a single global setting\n- Settings accordion sections remember whether they were open or closed\n- Dates now display as dd-mm-yyyy as per writing of the plugin\n\n### Compatibility note\nTasks written with [due:: ...], [start:: ...], or the 📅 emoji are fully supported. Recurrence written with the Tasks plugin's 🔁 emoji is recognised for display. TaskLens will write clones using its own [repeat:: ...] format."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-03-03T18:10:06Z",
+   "prerelease": false,
+   "notes": "Fixed for release according to obsidian bot requirements."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-02-28T00:52:05Z",
+   "prerelease": false,
+   "notes": "First Public Release! For more info please see the [CHANGELOG](https://github.com/nightaqua/TaskLens/blob/main/CHANGELOG.md)."
+  }
+ ]
+}

@@ -649,6 +649,8 @@
 				>do it from inside Obsidian</a
 			>
 			<a href="https://community.obsidian.md/plugins/obsidian-local-rest-api">on a computer</a>.
+			Our guide to <a href="/guides/connect-ai">connecting an AI app</a> has the steps, and explains
+			when you don’t need MCP.
 		</li>
 	</ul>
 

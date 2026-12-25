@@ -87,7 +87,7 @@
 </script>
 
 <PageMeta
-	title="Obsidian plugin directory | Observatory"
+	title="Obsidian plugins: the full list, with downloads | Observatory"
 	description="Every Obsidian plugin in one place, with its downloads, growth and versions. Search by name or by what you want to do."
 	path="/plugins"
 />

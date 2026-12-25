@@ -1,0 +1,141 @@
+{
+ "repo": "zainhuang/stateful-git-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1795536307000,
+ "releases": [
+  {
+   "tag": "1.2.3",
+   "name": "Stateful Git Sync 1.2.3",
+   "publishedAt": "2026-11-24T16:05:07Z",
+   "prerelease": false,
+   "notes": "Stateful Git Sync **1.2.3** improves recovery from temporary errors while downloading individual files.\n\n### Changes\n\n- A timed-out blob read, connection error or transient server error triggers one retry of that file within the current sync.\n- Larger supported attachments receive a longer read deadline based on their size. The initial GitHub branch check still has a 10-second deadline.\n- Subsequent attempts reuse recovery copies after verifying their content hashes. Download failures report the affected file path when it is known.\n\n### Validation and upgrade\n\nValidated with the project test suite, property tests, type checking, lint, the release build, and an isolated 540-file Obsidian Vault. Tests covered a blob reaching its deadline, a larger attachment completing after 30 seconds, reuse after a restart, and a real Obsidian sync recovering from a simulated transfer timeout.\n\nUpdate through Community plugins or replace the three release assets in the existing plugin folder.\n\n### 中文说明\n\n- 同步途中某个文件超时、断线或遇到临时服务错误时，当前任务会自动补试该文件一次。\n- 较大的附件按大小获得更长的读取时间。再次同步时可复用通过哈希校验的已下载副本。\n- 下载失败时会尽可能显示具体文件路径。"
+  },
+  {
+   "tag": "1.2.2",
+   "name": "Stateful Git Sync 1.2.2",
+   "publishedAt": "2026-11-24T11:58:04Z",
+   "prerelease": false,
+   "notes": "Stateful Git Sync **1.2.2** checks GitHub before scanning and keeps confirmed syncs running after the progress window closes.\n\n### Changes\n\n- Preview checks the configured GitHub repository and branch before scanning the Vault. An unresponsive connection check times out after 10 seconds and offers Retry Preview.\n- **Sync & Verify** rechecks the branch before rescanning a reviewed plan. The sync progress window can be closed while the confirmed operation continues. Reopen Sync activity from the ribbon to see progress or the result.\n- If an app visibility change invalidates the local index during verification, the plugin runs a fresh check. File changes still follow the existing verification and Recovery rules.\n\n### Validation and upgrade\n\nValidated with the full test suite, property tests, type checking, lint, the release build, and isolated Obsidian on Windows with mobile-sized layouts and a GitHub fixture. Physical Android devices were outside this validation. Android can suspend Obsidian when the whole app is backgrounded.\n\nUpdate from Community plugins. For a manual upgrade, replace the three release assets in the existing plugin folder.\n\n### 中文说明\n\n- 先检查 GitHub 仓库和目标分支，成功后再扫描本地笔记和附件。连接检查最多等待 10 秒，失败可重试。\n- 确认同步后可关闭窗口并返回笔记，进度可从侧栏的同步图标查看。应用切回时若索引失效，插件会重新校验。"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "Stateful Git Sync 1.2.1",
+   "publishedAt": "2026-11-09T08:47:41Z",
+   "prerelease": false,
+   "notes": "Stateful Git Sync **1.2.1** improves editing during synchronization and keeps automatic sync retryable after temporary failures.\n\n### Changes\n\n- Eligible, conflict-free uploads publish a verified frozen snapshot. Edits made after staging stay local and are queued for a later sync. Changes during the initial scan may still require a fresh Preview.\n- When no transaction is pending, automatic sync retries recoverable local-change errors, temporary network failures, timeouts and supported rate-limit or server errors after the configured delay. The activity view shows the retry countdown, including after a restart when a retry was pending.\n- Ordinary content edits excluded by the plugin's Ignore Patterns do not invalidate an eligible scan. Create, delete and rename events remain tracked for file identity history.\n- Index lookups and ordinary index writes are more efficient. Technical details now show operation-level timings for Preview and execution.\n- Downloads, conflicts, deletion thresholds and pending Recovery retain their existing safeguards and review requirements. Automatic retry does not resolve conflicts or resume a retained transaction.\n\n### Validation and upgrade\n\nTypeScript, both lint configurations, the project test suite, property tests, the mobile-compatible build and the public-content audit were run before release. An isolated Windows Obsidian test used a local GitHub fixture to check snapshot uploads, queued edits, retry, Recovery protection and desktop/mobile-sized layouts. Mobile layouts were emulated; physical iOS and Android devices and a live notes repository were not part of this release validation.\n\nUpdate through Community plugins, or replace `main.js`, `manifest.json` and `styles.css` in the existing `local-mirror-sync` plugin folder. Preserve settings, BASE and pending Recovery. The first check after reload performs full reconciliation.\n\n### 中文说明\n\n**1.2.1** 为符合条件的无冲突上传使用已验证的冻结快照；快照准备后的本地编辑保留并进入后续同步。没有待恢复事务时，扫描期间的本地变化、临时网络故障、超时及受支持的限流或服务端错误，会按自动同步间隔重试，面板显示倒计时。忽略规则排除的普通内容编辑不会干扰当前扫描；文件身份相关的新增、删除、重命名事件仍会记录。下载、冲突、删除阈值和待恢复事务继续使用原有保护。"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "Stateful Git Sync 1.2.0",
+   "publishedAt": "2026-10-10T00:10:37Z",
+   "prerelease": false,
+   "notes": "Stateful Git Sync **1.2.0** adds incremental sync and smart verification to the existing Three-Way Sync executor. Daily sync reads dirty files and a rotating integrity sample, reuses verified unchanged hashes, and caches validated immutable Commit/Tree/Manifest metadata. Remote branch HEAD is still checked freshly for concurrency.\n\n**Incremental Verified** strictly verifies changed bytes, deletion/rename results, remote metadata and BASE read-back. **Full Integrity Verified** additionally audits every eligible local file. Initialization, plugin restart, mobile resume, untrusted or damaged caches, scope changes, standalone Verify and Recovery with local writes require full reconciliation. Full audits also run after 24 hours or 20 sync cycles. Missed events with unchanged size/timestamps are detected by rotating byte samples and scheduled full audits, rather than treating metadata as permanent content proof.\n\nSync events received during execution remain dirty for the next review. Verification failure retains Recovery and the previous BASE. Existing conflict choices, Tombstones, safe deletion, atomic GitHub publication and `force:false` remain in place; Manifest semantics and the sync executor are preserved.\n\nThe panel and corner activity indicator share the existing status events. Default progress is **检查差异 → 同步文件 → 安全校验** (check differences → sync files → safety verification), with actual file counts and elapsed time. Technical stages and diagnostics expand on demand. Completed sync shows a static verification result; subsequent edits reset the live status to pending changes.\n\n### Performance evidence\n\nThree sequential paired runs used a synthetic 540-file disk Vault (500 Markdown files and 40 attachments), the production SyncService and a local HTTP GitHub fixture. Values below are medians; they are not live GitHub or physical-phone timings.\n\n| Scenario | Before → 1.2.0, ms | Content/payload hash bytes | Content reads | API requests |\n| --- | ---: | ---: | ---: | ---: |\n| Initialization | 2,988.7 → 3,702.5 | 64,888,414 → 38,997,094 | 3,780 → 1,620 | 561 → 557 |\n| No changes | 2,288.5 → 403.8 | 51,782,640 → 524,288 | 3,240 → 8 | 12 → 6 |\n| Edit 1 file | 2,612.8 → 666.3 | 58,446,538 → 753,801 | 3,780 → 11 | 24 → 17 |\n| Edit 10 files | 2,646.6 → 703.9 | 58,725,369 → 1,378,557 | 3,780 → 38 | 42 → 35 |\n| Rename 25 files | 3,135.4 → 771.0 | 58,802,264 → 2,032,302 | 3,780 → 83 | 47 → 40 |\n| Mixed Push/Pull Recovery | 520.8 → 625.8 | 6,465,409 → 6,465,409 | 541 → 541 | 7 → 7 |\n\nDaily scenarios reduced elapsed time by **73.4–82.4%**. Initialization increased **23.9%** and full Recovery increased **20.2%**; both retain full verification. Hash counts cover instrumented content and upload payloads; internal metadata checksum accounting is separate and is not directly comparable with the old baseline.\n\n### Validation and installation\n\nAll **825 tests**, TypeScript, standard and Obsidian lint, the mobile-safe build and the dedicated **100-case property suite** passed locally. Nineteen isolated real Windows Obsidian suites passed **112 checks** with zero captured Console errors. iOS/Android viewport, keyboard and lifecycle checks use desktop emulation; physical devices and live notes-repository sync remain unverified. Tests did not modify a personal Vault.\n\nUpdate by disabling the plugin and replacing `main.js`, `manifest.json` and `styles.css` in the existing `local-mirror-sync` plugin folder, then enable it. Preserve settings, BASE and pending Recovery. The first sync after reload performs full reconciliation.\n\n中文：V1.2 新增持久化变更索引、可信 Hash/远端元数据复用和智能验证，日常仅读取变化文件与轮换审计样本。界面默认显示「检查差异 → 同步文件 → 安全校验」，技术过程可展开。明确区分增量验证与全量完整性验证；初始化、重启、移动端恢复、缓存异常及需要本地写入的 Recovery 回退全量。540 文件隔离基准中日常同步耗时降低 73.4–82.4%；初始化和完整 Recovery 耗时分别增加 23.9% 与 20.2%。保留现有冲突、删除、Manifest、BASE 和恢复安全规则。"
+  },
+  {
+   "tag": "1.1.23",
+   "name": "Stateful Git Sync 1.1.23",
+   "publishedAt": "2026-10-06T12:12:01Z",
+   "prerelease": false,
+   "notes": "Fixes Preview stuck at **Preparing Preview** during mobile Vault startup. New-file tracking now begins after the workspace is ready, so existing-file startup announcements no longer queue unnecessary identity/cache writes. Real create, rename and delete events remain tracked.\n\nPreview shows whether it is waiting for local identity updates, dashboard updates or pending Recovery. These waits and GitHub GET requests have a 30-second deadline and respond to cancellation. Late read responses cannot resume a timed-out caller; an error offers **Retry Preview**. Pending metadata and recovery files are retained. BASE, Manifest, explicit conflict choices and publication/recovery safety rules are unchanged.\n\n修复安卓启动后长时间停在 **Preparing Preview** 的问题：避免把启动加载的已有文件当作新建事件反复保存状态，显示具体等待阶段，并为本地状态等待和 GitHub 读取增加 30 秒超时与取消响应。出错后可点击 **Retry Preview** 重试；原有文件身份、冲突选择和恢复保护保持不变。\n\nValidation: all **759 tests**, TypeScript, standard and Obsidian lint, and the mobile-safe build passed. Isolated real Obsidian startup/timeout checks and all 13 V1 lifecycle checks passed with zero Console errors, including the 390px mobile viewport. Physical Android verification remains pending."
+  },
+  {
+   "tag": "1.1.22",
+   "name": "Stateful Git Sync 1.1.22",
+   "publishedAt": "2026-10-05T18:26:53Z",
+   "prerelease": false,
+   "notes": "Fixes published Recovery blocked by unexpected Local changes. Resume names affected files and offers an explicit Start fresh Preview from current HEAD action after local mismatches. The action verifies the transaction and current remote state, retains verified backups of current Local bytes and an audit, keeps files and BASE unchanged, and returns to normal explicit conflict review. It does not replay old writes or record interrupted work as successful. Prepared/identity/scope/history/backup checks remain protected. 修复移动端因本地文件差异卡在 Resume 的情况：显示具体文件，提供安全重新 Preview 入口；保留当前文件、原 BASE、事务与备份，冲突仍须明确选边。751 tests, TypeScript, both lint configurations, mobile-safe build, and isolated Obsidian Recovery/lifecycle regressions passed."
+  },
+  {
+   "tag": "1.1.21",
+   "name": "Stateful Git Sync 1.1.21",
+   "publishedAt": "2026-10-05T17:25:01Z",
+   "prerelease": false,
+   "notes": "Fixes the Resume/Preview recovery loop. Recovery now reports specific blocking conditions and keeps network retries in Resume. Confirmed published adoption without local writes can complete its verified snapshot BASE after another device advances main, preserving later edits for normal conflict review. Unconfirmed adoption, local-write checks, backups and verification remain protected. 修复 Resume 与 Preview 互相跳转；恢复失败显示具体原因。已确认发布且无本地写入的接管事务可在远端推进后完成原快照校验，保留后续编辑供新 Preview 审阅。728 tests, TypeScript, standard and Obsidian lint, mobile-safe build, and isolated Obsidian recovery/lifecycle regressions passed."
+  },
+  {
+   "tag": "1.1.20",
+   "name": "Stateful Git Sync 1.1.20",
+   "publishedAt": "2026-10-01T08:19:37Z",
+   "prerelease": false,
+   "notes": "Renames the source repository to stateful-git-sync, makes the complete English README the default with a separate Chinese guide, and explains verified multi-device synchronization, file identity, deletion tracking, explicit conflict review, and recovery. Plugin ID and sync behavior remain unchanged."
+  },
+  {
+   "tag": "1.1.19",
+   "name": "Stateful Git Sync 1.1.19",
+   "publishedAt": "2026-09-29T01:13:19Z",
+   "prerelease": false,
+   "notes": "Adds Chinese and English navigation for the Community and GitHub descriptions. Sync protocol, stored data, permissions, and runtime behavior are unchanged."
+  },
+  {
+   "tag": "1.1.18",
+   "name": "Stateful Git Sync 1.1.18",
+   "publishedAt": "2026-09-28T15:58:19Z",
+   "prerelease": false,
+   "notes": "Initial community release of Stateful Git Sync. This release resolves automated review findings while preserving BASE, Manifest, Three-Way Sync, Recovery, and verification behavior."
+  },
+  {
+   "tag": "1.1.17",
+   "name": "Stateful Git Sync 1.1.17",
+   "publishedAt": "2026-09-28T14:40:06Z",
+   "prerelease": false,
+   "notes": "Community directory compliance release.\\n\\n- Keeps minAppVersion 1.6.0 with a compatible SecretStorage fallback.\\n- Uses compatible workspace activation and an official semantic Settings heading.\\n- Removes the redundant product name from the directory description.\\n- Preserves plugin ID local-mirror-sync, persisted state, BASE, Manifest, Recovery, and Three-Way Sync behavior.\\n\\nValidation: 717 tests, 100 dedicated property tests, 13/13 isolated Obsidian lifecycle checks, 3/3 branding checks, and zero public-audit findings."
+  },
+  {
+   "tag": "1.1.16",
+   "name": "Stateful Git Sync 1.1.16",
+   "publishedAt": "2026-09-28T11:30:59Z",
+   "prerelease": false,
+   "notes": "Renames the public display name from VaultBridge to Stateful Git Sync for a unique Obsidian community-directory identity. The Obsidian plugin ID remains local-mirror-sync, so existing settings, deviceId, BASE, Manifest, Recovery data, command IDs and installation directory remain compatible. Sync behavior is unchanged.\n\nValidated with 716 automated tests, isolated Obsidian branding and mobile keyboard checks, the complete V1 lifecycle suite, public-source audit, package-content verification and SHA-256 read-back.\n\nZIP SHA-256: 4d1cdc504eac8acc71b2964cdead23df61863375d783a5e186f8901d405e7333"
+  },
+  {
+   "tag": "1.1.15",
+   "name": "VaultBridge 1.1.15",
+   "publishedAt": "2026-09-28T10:49:09Z",
+   "prerelease": false,
+   "notes": "VaultBridge 1.1.15 修复手机端二次确认窗口过小的问题。\n\n- 手机确认窗口现在接近全屏宽，并在空间允许时保持 380-420px 高度。\n- 手机端先显示完整提示和需要输入的精确文案，用户点击输入框后再打开键盘。\n- 键盘打开后，警告、确认短语、输入框与操作按钮仍保持在可见区域内。\n- 桌面端确认窗口同步加宽，原有自动聚焦行为保留。\n- `DELETE N`、`USE LOCAL`、`USE REMOTE` 精确匹配规则以及 BASE / Manifest / Three-Way Sync / Recovery 语义均未改变。\n\n升级时仅覆盖 `.obsidian/plugins/local-mirror-sync/` 中的 `main.js`、`manifest.json`、`styles.css`，保留 `data.json`、同步状态和恢复数据，然后重新加载插件。\n\nValidation: 716 tests and 100 property seeds passed; TypeScript, ESLint, mobile-safe build, public-source audit, mobile keyboard, Preview confirmation and full V1 isolated Obsidian suites passed with zero Console errors. Physical iPhone installation remains to be verified."
+  },
+  {
+   "tag": "1.1.14",
+   "name": "VaultBridge 1.1.14",
+   "publishedAt": "2026-09-24T05:39:54Z",
+   "prerelease": false,
+   "notes": "VaultBridge 1.1.14 将 Obsidian 插件作者名称更正为 ZainHuang。同步流程、数据格式及现有设置不变。\n\n升级时仅覆盖 `.obsidian/plugins/local-mirror-sync/` 的 `main.js`、`manifest.json`、`styles.css`，保留 `data.json`、同步状态和恢复数据。随后重新加载插件。\n\nValidation: 716 tests passed, TypeScript and ESLint passed, mobile-safe build and release checksums passed, public-source audit found no issues, and the daily Windows Obsidian Vault loaded version 1.1.14 with author ZainHuang and no captured errors."
+  },
+  {
+   "tag": "1.1.13",
+   "name": "VaultBridge 1.1.13",
+   "publishedAt": "2026-09-24T02:27:06Z",
+   "prerelease": false,
+   "notes": "VaultBridge 1.1.13 调整同步预览与确认流程：\n\n- Preview 只显示 Push、Pull 和 Conflict 文档，每页 10 条。未变化文档不再占用列表。\n- 点击 **Sync & Verify** 后，如删除数量超过原有阈值，才弹窗输入准确的 `DELETE N`。旧仓库接管时，点击 **Adopt & Verify** 后弹窗输入 `USE LOCAL` 或 `USE REMOTE`。\n- Dashboard 底部不再重复显示 History；独立的 **Sync History** 页面仍可使用。\n\n升级后重启 Obsidian。手动安装仅覆盖 `.obsidian/plugins/local-mirror-sync/` 的 `main.js`、`manifest.json`、`styles.css`，保留原有设置、BASE 和恢复数据。\n\nValidation: 716 tests, TypeScript, ESLint, mobile-safe build, isolated real Obsidian Preview/V1/Dashboard/V1.1/mobile-keyboard/Recovery integration, and public-source audit. Physical iPhone validation remains pending."
+  },
+  {
+   "tag": "1.1.12",
+   "name": "VaultBridge 1.1.12",
+   "publishedAt": "2026-09-20T16:22:43Z",
+   "prerelease": false,
+   "notes": "修复文件同步完成后，移动端仍残留旧空目录的问题。\n\n- 文件移动或删除后，从最深层开始清理有同步记录的旧空目录。\n- 即使 Push / Pull 都为 0，再执行一次 **Sync & Verify** 也可根据本机已完成的事务记录补清旧版本残留。\n- 旧空目录移入插件恢复区，不递归删除；有内容、被忽略或受保护的目录会保留。并发写入的内容会恢复或保存在恢复区。\n- 文件身份、三方冲突规则和 Manifest 格式保持不变。Preview 和独立 Verify 仍然只读。\n\n更新后重启 Obsidian，再执行 **Sync & Verify**。手动安装时只覆盖 `.obsidian/plugins/local-mirror-sync/` 下的 `main.js`、`manifest.json`、`styles.css`，保留原有设置及同步状态。不要清空 Vault 或重新初始化。\n\nValidation: 716 tests, TypeScript, ESLint, mobile-safe build, public-source audit, and isolated real Obsidian integration passed. Physical iPhone validation remains pending.\n\nAssets: three plugin files, installation ZIP, and SHA-256 checksums."
+  },
+  {
+   "tag": "1.1.11",
+   "name": "VaultBridge 1.1.11",
+   "publishedAt": "2026-09-20T14:59:30Z",
+   "prerelease": false,
+   "notes": "手机端冲突审阅与手动选边\n\n- 手机点击文件后打开独立大弹窗，两端内容可滚动，使用本地/远端和返回按钮保持可见。\n- 扩大手机主预览窗口，取消文件列表的小高度滚动限制。\n- 所有文件冲突都提供 Use LOCAL / Use REMOTE；增加一键选择全部冲突的按钮，包含筛选隐藏的冲突，保留其他正常同步操作。\n- 选择只更新预览，最后仍由 Sync & Verify 执行。明确保留无身份文件时分配新 ID，不推断重命名；保留 Tombstone、删除确认、备份、非强推和 Verify-before-BASE。\n- 无法形成有效文件路径的选择会显示诊断；仓库级 Manifest 错误不会被选边按钮绕过。\n\nLOCAL 是当前设备（手机），REMOTE 是 GitHub。下载 vaultbridge-1.1.11.zip，替换原 local-mirror-sync 插件目录中的 main.js、manifest.json、styles.css，保留设置和同步状态文件。\n\n验证：709 项测试、TypeScript、ESLint、移动安全构建及 15 套实际 Obsidian 隔离回归（87 项检查）通过。原 Preview 套件可选的匿名 GitHub 探测遇到 HTTP 403，与已通过的隔离回归独立。手机布局使用实际 Obsidian 的移动尺寸和移动样式验证，尚未直接操作实体 iPhone。"
+  },
+  {
+   "tag": "1.1.10",
+   "name": "VaultBridge 1.1.10",
+   "publishedAt": "2026-09-20T14:23:25Z",
+   "prerelease": false,
+   "notes": "修复移动端键盘遮挡确认输入框，以及 Manifest 异常时仍显示 DELETE 确认的问题。\n\n- 移动弹窗适配键盘可视区域、原生键盘高度和安全区，自动滚动到确认输入框及操作按钮。\n- 仓库级阻断预览只显示具体诊断和 Review / Repair 指引；隐藏虚假操作统计与 DELETE 输入，禁用同步。\n- 删除确认仅在真实可执行计划且删除数量超过阈值时出现。\n- 显式维护流程支持经过逐项审核的 Manifest 新增路径登记，保留已有 Stable ID、Tombstone 和全部用户文件，先备份、核验候选提交，再以非 force 方式发布。Preview 不会自动修复 Manifest。\n- 保持 Three-Way 同步语义和插件 ID `local-mirror-sync` 不变。\n\n验证：694 项单元/回归测试、14 套隔离 Obsidian 集成测试（83 组检查）、typecheck、lint、build 和公开文件扫描通过。实体 iPhone 键盘效果仍待验证；旧测试的可选匿名 GitHub 探测返回 HTTP 403，详见仓库的 validation 文档。\n\n安装或升级：下载 `vaultbridge-1.1.10.zip`，解压到 Vault 的 `.obsidian/plugins/`，目录名保持 `local-mirror-sync`。升级时只替换 `main.js`、`manifest.json`、`styles.css`，保留现有配置和同步状态，然后重新加载插件。出现旧的 Manifest 错误页面时重新运行 Preview。\n\n附件包含安装 ZIP、三个独立插件文件及 `SHA256SUMS.txt`。不要将 GitHub 自动生成的 Source code ZIP 当作安装包。"
+  },
+  {
+   "tag": "1.1.9",
+   "name": "VaultBridge 1.1.9",
+   "publishedAt": "2026-09-20T13:21:29Z",
+   "prerelease": false,
+   "notes": "## VaultBridge 1.1.9\n\nFirst public release under the VaultBridge name, using the existing stable version.\n\n- Stateful BASE / LOCAL / REMOTE Three-Way Sync with stable file identity, rename/delete propagation and explicit conflict protection.\n- Safe Auto Sync, OFF by default, with manual review for risky plans.\n- Verify before advancing BASE, plus resumable Recovery for interrupted transactions.\n- Windows, iOS and Android runtime support; cached Dashboard, local Sync History and device information.\n\n**Upgrade compatibility:** the Obsidian plugin ID remains `local-mirror-sync`. No ID or data migration. Replace only `main.js`, `manifest.json` and `styles.css` in the existing plugin folder; preserve settings, BASE and Recovery.\n\nDownload `vaultbridge-1.1.9.zip` for manual installation, or use the three standalone plugin files. `SHA256SUMS.txt` contains checksums. See the README for GitHub Token setup, initialization, mobile installation and Recovery.\n\nValidation covers Windows Obsidian and mobile emulation. Physical iPhone/Android acceptance remains pending."
+  }
+ ]
+}

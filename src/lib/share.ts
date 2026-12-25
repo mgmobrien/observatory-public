@@ -15,11 +15,12 @@ const CHARTS: Array<[page: RegExp, charts: string[]]> = [
 	[/^\/this-week$/, ['movers', 'places', 'newest', 'trends']],
 	[/^\/leaders$/, ['trends', 'replay']],
 	[/^\/plugins$/, ['sky']],
-	[/^\/categories$/, ['map']],
+	[/^\/categories$/, ['map', 'growth']],
 	[/^\/makers$/, ['map']],
 	[/^\/new$/, ['newcomers', 'spread', 'kinds', 'weeks']],
 	[/^\/updates$/, ['waves']],
 	[/^\/departed$/, ['months']],
+	[/^\/themes$/, ['colors']],
 	[/^\/boom$/, ['projects', 'ai', 'queue', 'kit']],
 	[/^\/guides\/falling-downloads$/, ['weeks', 'seasons']],
 	[/^\/plugins\/[^/]+$/, ['downloads', 'versions', 'compare', 'together', 'map', 'maker']],
@@ -59,6 +60,9 @@ export function readChartPath(path: string): { page: string; chart: string } | n
 
 /** The address of the page itself, whether or not a link to one of its charts led to it */
 export const pagePath = (path: string): string => readChartPath(path)?.page ?? path;
+
+/** Links to a chart load the page anew, because only the server knows these addresses */
+export const isChartPath = (path: string): boolean => readChartPath(path) !== null;
 
 export const chartPath = (page: string, chart: string, choice: ShareChoice = {}): string =>
 	`${page === '/' ? '' : page}/chart/${chart}${query(choice)}`;

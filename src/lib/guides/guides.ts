@@ -1,6 +1,8 @@
 export interface Guide {
 	slug: string;
 	title: string;
+	/** Title for search results, when people search with other words than the heading's */
+	searchTitle?: string;
 	/** One sentence with the answer, for the guide list and search results. */
 	answer: string;
 	/** The day every claim was last compared with its source. */
@@ -71,6 +73,7 @@ export const guides: Guide[] = [
 	{
 		slug: 'templates',
 		title: 'Should you use Templater, QuickAdd or Obsidian’s own templates?',
+		searchTitle: 'Obsidian templates, Templater or QuickAdd: which to use',
 		answer:
 			'Start with Obsidian’s own templates, add Templater when a template has to work things out or fill new notes by folder, and use QuickAdd to capture and file notes from a hotkey.',
 		checked: 'December 24, 2026',
@@ -103,6 +106,7 @@ export const guides: Guide[] = [
 	{
 		slug: 'daily-notes',
 		title: 'Which plugins do you need for daily notes?',
+		searchTitle: 'Obsidian daily notes: plugins and a template to copy',
 		answer:
 			'Obsidian’s own Daily notes is enough for daily entries, with Calendar for a month to click on. For weekly and monthly notes, we lean toward Journals if you are starting now.',
 		checked: 'December 24, 2026',
@@ -235,6 +239,42 @@ export const guides: Guide[] = [
 			'Let an AI assistant read your notes, but write only in a folder of its own, and decide yourself what is worth keeping. Add a note with your rules and one with what is true now.',
 		checked: 'December 24, 2026',
 		plugins: []
+	},
+	{
+		slug: 'bases',
+		title: 'What can you do with Obsidian Bases?',
+		searchTitle: 'Obsidian Bases: examples to paste, formulas and views',
+		answer:
+			'Turn notes into tables, cards and boards that update by themselves. Give the notes a few properties, then paste one of our tested examples and change the names.',
+		checked: 'December 25, 2026',
+		plugins: ['calendar-bases', 'maps', 'bases-charts', 'bases-chart-views', 'chronos', 'bases-timeline-view', 'feed-bases', 'dynamic-views', 'life-tracker', 'link-structure', 'tasknotes']
+	},
+	{
+		slug: 'first-plugins',
+		title: 'Which Obsidian plugins should you install first?',
+		searchTitle: 'Best Obsidian plugins to install first',
+		answer:
+			'None at first. Use what is built in, and add one plugin when you hit a problem it solves, such as Calendar for a month view, Tasks for due dates or Excalidraw for drawing.',
+		checked: 'December 25, 2026',
+		plugins: ['calendar', 'obsidian-tasks-plugin', 'obsidian-excalidraw-plugin']
+	},
+	{
+		slug: 'connect-ai',
+		title: 'How do you connect Claude or another AI app to Obsidian?',
+		searchTitle: 'Connect Claude to Obsidian, with or without MCP',
+		answer:
+			'Open your vault folder with an AI app that can, such as Claude Code or Codex, and use an Obsidian MCP server only if your app cannot or should only read.',
+		checked: 'December 25, 2026',
+		plugins: ['mcp-tools-istefox', 'obsidian-local-rest-api', 'semantic-vault-mcp']
+	},
+	{
+		slug: 'git',
+		title: 'How do you use Git with Obsidian?',
+		searchTitle: 'Obsidian Git: set up the plugin with GitHub',
+		answer:
+			'Use the Git plugin with a private GitHub repository if you want old versions of your notes and mostly write on a computer, and sync your phone another way.',
+		checked: 'December 25, 2026',
+		plugins: ['obsidian-git', 'fit', 'github-gitless-sync', 'git-obsi-sync']
 	},
 	{
 		slug: 'falling-downloads',

@@ -1,0 +1,65 @@
+name: "GitHub maintenance collector check"
+
+# Runs the collectors on a small live sample when it changes. Writes nothing back.
+on:
+  pull_request:
+    paths:
+      - "src/lib/utils/observatory-data-processing/collection/collect_github_maintenance.py"
+      - "src/lib/utils/observatory-data-processing/collection/collect_github_makers.py"
+      - "tests/test_collect_github_maintenance.py"
+      - "tests/test_collect_github_makers.py"
+      - ".github/workflows/github-maintenance-check.yml"
+
+permissions:
+  contents: read
+
+# A newer push replaces the run of the one before
+concurrency:
+  group: github-maintenance-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the newest plugin list and downloads from Obsidian
+        run: |
+          raw=src/lib/data/observatory-raw today=$(date -u +%F)
+          mkdir -p "$raw/obsidian-plugins-metadata" "$raw/obsidian-plugins-downloads"
+          from=https://raw.githubusercontent.com/obsidianmd/obsidian-releases/HEAD
+          curl -fsS "$from/community-plugins.json" -o "$raw/obsidian-plugins-metadata/metadata-$today.json"
+          curl -fsS "$from/community-plugin-stats.json" -o "$raw/obsidian-plugins-downloads/downloads-$today.json"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -p 'test_collect_github_ma*.py'
+
+      - name: Collect a live sample
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          COLLECT="python src/lib/utils/observatory-data-processing/collection/collect_github_maintenance.py --output sample/maintenance.json --downloads-dir sample"
+          $COLLECT --sample 100
+          # Long-established plugins, more likely to be archived or dormant
+          $COLLECT --plugins system3-relay,obsidian-kanban,obsidian-dictionary-plugin,hotkeysplus-obsidian,obsidian-mind-map,periodic-notes,calendar,obsidian-git,obsidian-admonition,todoist-sync-plugin
+
+      - name: Collect makers
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Every check and the nightly update share this allowance, so an empty answer may only mean that it is spent
+          GH_TOKEN=$GITHUB_TOKEN gh api rate_limit --jq '.resources | {core, graphql} | map_values(.reset |= todate)'
+          python src/lib/utils/observatory-data-processing/collection/collect_github_makers.py --output makers/makers.json --max-minutes 5 --max-links 300 --max-link-minutes 2
+          wc -c makers/*
+          cat makers/*.json
+
+      - name: Show the sample
+        run: cat sample/*.json

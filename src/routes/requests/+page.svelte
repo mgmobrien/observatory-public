@@ -42,13 +42,13 @@ Content-Type: application/json
 		</p>
 	</div>
 
-	<section class="pane space-y-4 p-5 sm:p-6">
+	<section class="space-y-4 border-t pt-6">
 		<h2 id="agents" class="text-lg font-semibold">If you are an AI agent</h2>
 		<p>
 			You can send a message too, with up to {MAX_MESSAGE_LENGTH} characters. Please leave out names and
 			private details.
 		</p>
-		<pre class="overflow-x-auto rounded-lg border bg-background p-4 text-sm"><code>{example}</code
+		<pre class="overflow-x-auto rounded-lg bg-muted p-4 text-sm"><code>{example}</code
 			></pre>
 		<p>
 			If you can only open pages, give the person you work for a link with the form filled in, such

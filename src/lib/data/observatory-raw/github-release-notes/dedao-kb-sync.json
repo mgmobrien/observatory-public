@@ -1,0 +1,71 @@
+{
+ "repo": "leschamy4-del/obsidian-dedao-kb-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1789000127000,
+ "releases": [
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-09-10T00:28:47Z",
+   "prerelease": false,
+   "notes": "## 修复同步卡死问题（v1.0.7）\n\n本次修复了 Obsidian 端长时间（多日）无法从「得到大脑」同步笔记的问题，包含 3 处源码修复：\n\n### ① 增量时间戳漂移（严重，导致多日同步为 0/0/0）\n- **问题**：每次同步结束后无条件把断点时间戳推进到当前时间，即使本次同步没拉到任何笔记。导致后续所有新笔记被日期过滤挡掉，同步显示 success 但实际什么都没同步。\n- **修复**：仅当同步确实找到笔记时才更新断点时间戳。\n\n### ② 429 限流重试太弱（首次全量同步必现）\n- **问题**：拉取笔记列表后逐条拉详情，瞬间数百个请求触发 OpenAPI 429；旧重试逻辑固定等 3 秒且只重试 1 次，顶不住就报错中断。\n- **修复**：指数退避重试（3s/6s/12s，封顶 12s），优先读取服务端 Retry-After 响应头，默认重试次数 1→3 次。\n\n### ③ 全量同步请求过猛（首次全量同步拖垮限流）\n- **问题**：翻页拉取笔记时没有按同步起始日期提前退出，把历史全部页都拉完。\n- **修复**：翻页遇到早于同步起始日期的笔记即提前停止，显著降低请求量。\n\n### 验证结果\n- 修复部署后全量同步：552 条笔记，16 新建 / 24 更新 / 512 跳过，**0 失败**，耗时从 2503s 降至 570s\n- 12 个勾选知识库 496 条笔记全覆盖核对通过\n\n> 感谢使用，遇到问题欢迎提 issue。\n\n**Full Changelog**: https://github.com/leschamy4-del/obsidian-dedao-kb-sync/compare/1.0.6...1.0.7"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-08-28T06:11:39Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/leschamy4-del/obsidian-dedao-kb-sync/compare/1.0.5...1.0.6"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-08-24T04:07:28Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/leschamy4-del/obsidian-dedao-kb-sync/compare/1.0.4...1.0.5"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-08-23T00:55:31Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix Community Directory README listing checks by @leschamy4-del in https://github.com/leschamy4-del/obsidian-dedao-kb-sync/pull/6\n* Fix license recognition for Community Directory by @leschamy4-del in https://github.com/leschamy4-del/obsidian-dedao-kb-sync/pull/7\n* Prepare v1.0.4 community release by @leschamy4-del in https://github.com/leschamy4-del/obsidian-dedao-kb-sync/pull/8\n\n\n**Full Changelog**: https://github.com/leschamy4-del/obsidian-dedao-kb-sync/compare/1.0.3...1.0.4"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-08-21T09:15:02Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Prepare v1.0.3 knowledge-base sync release by @leschamy4-del in https://github.com/leschamy4-del/obsidian-dedao-kb-sync/pull/5\n\n## New Contributors\n* @leschamy4-del made their first contribution in https://github.com/leschamy4-del/obsidian-dedao-kb-sync/pull/5\n\n**Full Changelog**: https://github.com/leschamy4-del/obsidian-dedao-kb-sync/compare/1.0.2...1.0.3"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-08-13T03:38:44Z",
+   "prerelease": false,
+   "notes": "Release 1.0.2 for Obsidian Community Directory (tag matches manifest version without 'v' prefix)."
+  },
+  {
+   "tag": "v1.0.2",
+   "name": "v1.0.2",
+   "publishedAt": "2026-08-13T03:33:51Z",
+   "prerelease": false,
+   "notes": "## v1.0.2\n\n- **Compliance fix**: rename plugin display name to English (`Dedao KB Sync`) and remove the word \"Obsidian\" from `description` to satisfy the Obsidian Community directory naming guidelines.\n- Release assets: `main.js`, `manifest.json`, `styles.css`."
+  },
+  {
+   "tag": "v1.0.1",
+   "name": "v1.0.1",
+   "publishedAt": "2026-08-13T03:23:12Z",
+   "prerelease": false,
+   "notes": "# v1.0.1\n\n- 修正 `manifest.json` 以符合 Obsidian 社区目录提交要求：\n  - `isDesktopOnly` 由 `false` 改为 `true`（插件直接使用 Node.js `fs`/`path` 写入文件，移动端不可用）\n  - `description` 改为动作式英文、以句号结尾、≤250 字符\n- 代码与 v1.0.0 一致（`main.js` / `styles.css` 不变），仅元数据修正\n\n> 实际文件从 GitHub Release 下载：Obsidian 会按 `manifest.json` 里的 `version` 拉取同名 tag 的 Release 资产。"
+  },
+  {
+   "tag": "v1.0.0",
+   "name": "v1.0.0",
+   "publishedAt": "2026-08-13T01:31:18Z",
+   "prerelease": false,
+   "notes": "# 得到大脑知识库同步 (dedao-kb-sync) v1.0.0\n\n把「得到大脑」（原 Get笔记）的笔记与订阅的抖音博主内容，按知识库自动建文件夹、自动打标签，同步进 Obsidian。\n\n## 功能\n\n- **授权优先**：未授权（无 token）时不列出任何知识库，杜绝\"自动预选我的库\"的错觉。\n- **勾选同步**：授权后展示你本人知识库列表，手动勾选要同步哪些，绝不预选。\n- **映射区门控**：文件夹映射区只渲染已勾选的库；未授权提示\"请先授权\"，未勾选提示\"请先勾选\"。\n- **自动建同名文件夹**：按库原生名落盘，无需手建文件夹。\n- **标签规则**：笔记 frontmatter 加 `kb: <库名>` + `#知识库/<库名>` 嵌套标签。\n- **抖音博主逐字稿**：订阅博主笔记同步 `post_media_text`（原文/逐字稿）作为正文，`summary`(AI 摘要) 以 `💡` 引用块插到正文前；按 `00-订阅知识博主知识库/<博主名>/` 分子文件夹。\n- **零个人化**：源码不写死任何 token / 账号 / 个人路径；发布版不带 `data.json`。\n\n## 安装（BRAT，推荐先这样装）\n\n1. Obsidian 社区插件市场安装 **BRAT**（Beta Reviewer's Auto-update Tool）。\n2. 打开 BRAT 设置 → Add Beta plugin。\n3. 填写仓库：`leschamy4-del/obsidian-dedao-kb-sync`\n4. 启用插件，去设置页用你的得到大脑 Client ID + API Key（或 OAuth）授权，勾选知识库即可同步。\n\n> 也可以通过 Obsidian 官方社区插件市场安装（提 PR 到 obsidianmd/obsidian-releases 之后，目前尚未提交，待稳定后再上）。\n\n## 致谢\n\n本插件基于 [AndyZhengyan/obsidian-dedao-brain-sync](https://github.com/AndyZhengyan/obsidian-dedao-brain-sync)（MIT）衍生开发，保留原作者版权声明，特此致谢。\n\n## 资产说明\n\n- `main.js`：编译产物（构建后随 Release 提供，不进 git）。\n- `manifest.json`：插件元数据（id `dedao-kb-sync`，author `Marvincao`）。\n- `styles.css`：设置页样式。"
+  }
+ ]
+}

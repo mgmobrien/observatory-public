@@ -8,9 +8,9 @@
 	export let dataDate: string;
 </script>
 
-<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+<ul class="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
 	{#each cards as card (card.id)}
-		<li class="link-card flex flex-col overflow-hidden">
+		<li class="link-card flex flex-col">
 			<SiblingCard {card} {categoryId} {dataDate} />
 		</li>
 	{/each}

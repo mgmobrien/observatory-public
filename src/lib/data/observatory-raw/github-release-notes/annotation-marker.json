@@ -1,0 +1,169 @@
+{
+ "repo": "uuq007/obsidian-annotation-marker",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1787857834000,
+ "releases": [
+  {
+   "tag": "3.0.18",
+   "name": "3.0.18",
+   "publishedAt": "2026-08-27T19:10:34Z",
+   "prerelease": false,
+   "notes": "## 中文\n\n### 修复\n- **iPad 颜色圆点变回椭圆形**：3.0.17 为消除代码检查告警调整了颜色圆点的填充样式写法，桌面模拟验证通过，但真机 iPad 上宿主样式优先级更高，圆点重新被撑成椭圆。现回退为经过真机验证的强制声明写法，圆点恢复正圆。代码检查的该条 Warning 已知并刻意接受（功能正确性优先）\n\n**完整变更**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.17...3.0.18\n\n---\n\n## English\n\n### Fixed\n- **iPad color dots turned elliptical again**: 3.0.17 adjusted the color dot's padding declaration to clear a code-lint warning, verified via desktop mobile simulation — but the real iPad's host stylesheet out-specifies that approach and stretched the dots back into ellipses. Reverted to the forced declaration previously verified on real hardware; dots are perfect circles again. The lint warning is known and intentionally accepted (correctness first)\n\n**Full changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.17...3.0.18\n\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.17...3.0.18"
+  },
+  {
+   "tag": "3.0.17",
+   "name": "3.0.17",
+   "publishedAt": "2026-08-27T18:47:38Z",
+   "prerelease": false,
+   "notes": "## 中文\n\n### 修复\n- **iPad 选区颜色残留（根因修复）**：iPad 上划选文字并关闭添加标注菜单（不添加标注）后，原选区颜色永久残留；多次操作会在页面多处累积残留色块，阅读模式与实时预览模式均受影响。根因为 iPadOS WebKit 对 CSS Custom Highlight API 的绘制缺陷——高亮注册被清除或替换后，旧区域的绘制不会失效。现 iPad 上不再使用克隆高亮层，原生选区在菜单弹出期间保持可见，从根源消除残留；安卓与桌面不受影响\n- **回归保障**：上一版修复的「弹菜单瞬间选区无颜色」「实时预览关闭菜单后残留」在 iPad 上依然生效\n\n### 内部改进\n- 清理官方审核 lint 告警：多余类型断言、CSS `!important`（改用双写类名提升特异性压制宿主按钮样式，实测无需强制声明）\n\n**完整变更**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.16...3.0.17\n\n---\n\n## English\n\n### Fixed\n- **iPad selection color residue (root-cause fix)**: on iPad, after selecting text and closing the annotation menu without annotating, the original selection color stayed on screen forever — and repeated actions accumulated multiple color patches across the page, in both reading mode and live preview. Root cause: an iPadOS WebKit rendering defect in the CSS Custom Highlight API — once a highlight registration is cleared or replaced, the previously painted region is never invalidated. The clone-highlight layer is no longer used on iOS; the native selection stays visible while the menu is open, eliminating the residue at its source. Android and desktop are unaffected\n- **Regression guard**: the previous fixes — \"selection color vanishing when the menu pops\" and \"residue after closing the menu in live preview\" — remain in effect on iPad\n\n### Internal\n- Cleared official review lint warnings: unnecessary type assertion and CSS `!important` (replaced with a doubled-class selector that out-specifies the host button styling — no forced declarations needed)\n\n**Full changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.16...3.0.17\n\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.16...3.0.17"
+  },
+  {
+   "tag": "3.0.16",
+   "name": "3.0.16",
+   "publishedAt": "2026-08-27T18:18:44Z",
+   "prerelease": false,
+   "notes": "## 中文\n\n### 新增\n- **标注文件完全隐藏**：标注文件不再出现在快速切换器（含「最近文件」列表）、搜索等文件枚举中，保持库视图干净。此前开启标注模式时，当前笔记的标注文件会出现在快速切换器最近列表的顶部；现在标注模式开启期间同样保持隐藏\n- **添加标注菜单可拖动**：按住菜单标题栏即可拖动菜单位置（桌面鼠标与手机/平板触摸通用）。拖开后菜单不再自动弹回选区旁，方便查看被选中的文字；重新划选弹出新菜单时恢复自动定位，菜单位置始终不会拖出屏幕\n\n### 修复\n- **移动端选区无颜色**：安卓/iPad 上在标注视图阅读模式划选文字，弹出添加标注菜单的瞬间选区颜色即消失。现已修复：弹出菜单不再误清选区\n- **iPad 实时预览选区残留**：实时预览模式划选并弹出菜单后，点击菜单外其他文字再关闭菜单，原选区颜色仍然残留（仅 iPad 出现，安卓原生行为掩盖了该问题）。现已在关闭菜单时同步塌陷编辑器选区\n- **重启后标注标签页挤占侧边栏**：保持标注会话重启 Obsidian 时，标签页恢复逻辑可能把标注视图塞进左右侧边栏并被记住，每次重启复现。现在标注标签页只在主工作区恢复，侧边栏不再被占用\n\n### 内部改进\n- 枚举过滤统一包装三个数据出口（getAllLoadedFiles / getRecentFiles / getLastOpenFiles），选区清理与菜单关闭生命周期解耦；清理官方审核 lint 告警（this 别名、unsafe 返回值）\n\n**完整变更**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.15...3.0.16\n\n---\n\n## English\n\n### Added\n- **Annotation files fully hidden**: annotation files no longer appear in the Quick Switcher (including the recent-files list), search, or other file enumerations, keeping vault views clean. Previously, while an annotation session was active, the current note's annotation file would show up at the top of the Quick Switcher's recent list; it now stays hidden even during an active session\n- **Draggable annotation menu**: hold the menu's title bar to drag it anywhere (works with both desktop mouse and phone/tablet touch). Once moved, the menu no longer snaps back to the selection so you can read the selected text; it returns to auto-positioning when a new selection pops a fresh menu, and it can never be dragged off-screen\n\n### Fixed\n- **No selection color on mobile**: on Android/iPad, selecting text in an annotation view's reading mode made the selection color vanish the moment the annotation menu popped up. Fixed — showing the menu no longer clears the selection\n- **iPad live-preview selection residue**: in live preview, after selecting text and dismissing the menu, the original selection color lingered on iPad (masked by native behavior on Android). Closing the menu now collapses the editor selection as well\n- **Annotation tabs taking over sidebars**: restarting Obsidian with an active annotation session could restore the annotation view into a sidebar and remember it, reproducing on every restart. Annotation tabs are now restored only in the main workspace\n\n### Internal\n- Unified enum filtering across three data outlets (getAllLoadedFiles / getRecentFiles / getLastOpenFiles); selection cleanup decoupled from the menu lifecycle; cleared official review lint warnings (this-aliasing, unsafe returns)\n\n**Full changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.15...3.0.16\n\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.15...3.0.16"
+  },
+  {
+   "tag": "3.0.15",
+   "name": "3.0.15",
+   "publishedAt": "2026-08-27T15:44:28Z",
+   "prerelease": false,
+   "notes": "## 中文\n\n### 新增\n- **移动端手柄调整跟随**：菜单弹出后仍可拖动选择手柄调整选区范围，菜单原地更新待标注内容、临时高亮与位置；已输入的批注和所选颜色保留（注音列表因锚定旧选区会重置）。拖动手柄期间菜单不会弹出，停手稳定约 0.6 秒后才弹，留出调整缓冲时间\n- **导入去重**：重复执行「导入旧标注数据」时，相同文本（行号相近）自动跳过并在结果中单独统计，兑现确认弹窗「重复标注将被自动跳过」的承诺，不再产生层层嵌套的重复标注\n\n### 修复\n- **iPad 选区高亮残留**：选中文字后未标注时紫色高亮永久残留、切换文件也不消失——现在点击空白处仅清除选区痕迹并保留菜单，关闭菜单时原生选区一并清空，所有关闭路径不再残留\n- **标注写入其他笔记**：添加标注菜单在切换到其他笔记标签页后仍保持打开，此时点保存会把其他笔记内容写入标注文件；现已校验活动视图归属，不匹配时安全回退\n- **回写覆盖外部修改**：标注会话期间原文件被外部修改（分屏直接编辑、同步盘更新等），此前关闭标注视图会用旧内容覆盖外部修改；现在打开时与检测到外部修改时都经 diff 合并，回写前二次核对\n- **误剥手写标签**：笔记中手写的原生 `<mark>`/`<ruby>` 标签，此前在打开并退出标注视图时会被剥成纯文本；现在只剥离插件生成的标注标签\n- **嵌套标注更新损坏**：重叠标注上修改注音可能吞掉内层标注并产生孤立闭标签\n- **全文标注重叠损坏**：对叠词做全文标注（如对「哈哈」全文标注「哈哈」）会产生损坏标签并回写污染原笔记\n- **注音内容转义**：注音含引号/尖括号时会破坏标注文件结构，现已统一转义\n- **详情菜单要点两次**：部分关闭路径残留点击监听，导致下次弹出详情菜单立即被关闭\n- **列表面板双击打不开**：快速双击悬浮球触发竞态导致面板创建失败\n\n### 改进\n- **移动端缓冲窗口**：选中后菜单延迟约 0.6 秒弹出，期间拖动选择手柄不会误弹\n- **大文档性能**：普通文字输入不再触发编辑器标注范围全量重扫；元数据变更广播防抖，不再每击键唤醒 Dataview 等重索引插件；侧边栏「全部笔记」改为并行加载\n- **导出体验**：文件夹选择列表改为打开时构建缓存；自动命名前缀跟随界面语言\n- **健壮性**：全文标注现跳过列表内缩进围栏、`~~~` 围栏与双反引号内联代码；选区出现序号失效时明确提示而非标注到错误位置\n\n### 内部改进\n- 交互入口重入保护、悬浮菜单监听统一回收等一致性加固；清理约 250 行无引用死代码（TS/CSS/i18n）；移除两处不必要的类型断言\n\n**完整变更**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.14...3.0.15\n\n---\n\n## English\n\n### Added\n- **Mobile handle-follow**: after the annotation menu pops up, you can keep dragging the selection handles to adjust the range — the menu updates its preview, highlight, and position in place; your typed note and chosen color are preserved (the ruby list resets since it was anchored to the old selection). The menu also stays out of the way while you drag the handles, appearing only after the selection settles for about 0.6s\n- **Import deduplication**: re-running \"Import legacy annotation data\" now skips entries with identical text (similar line numbers) and reports them separately, honoring the confirmation dialog's promise — no more nested duplicate annotations on repeated imports\n\n### Fixed\n- **iPad selection highlight residue**: the purple selection highlight no longer lingers forever when you select text without annotating and survives file switches — tapping blank space now clears the selection traces while keeping the menu, and closing the menu also collapses the native selection\n- **Cross-note writes**: the annotation menu stays open when you switch to another note's tab; saving at that point could write the other note's content into the annotation file. View ownership is now validated with a safe fallback\n- **Overwriting external edits**: edits made to the original file during an annotation session (split-pane editing, sync drive updates, etc.) were overwritten when closing the annotation view; changes are now merged via diff on open and whenever external modification is detected, with a second check before writing back\n- **Stripping hand-written tags**: native `<mark>`/`<ruby>` tags written by hand in notes were stripped to plain text after opening and exiting annotation mode; only plugin-generated tags are stripped now\n- **Nested annotation corruption**: editing ruby on overlapping annotations could swallow the inner annotation and produce broken markup\n- **Full-text annotation corruption**: annotating overlapping occurrences (e.g. full-text annotating \"哈哈\" matching inside itself) produced broken tags that leaked back into the original note\n- **Ruby escaping**: quotes/angle brackets in ruby text could break the annotation file structure; escaping is now applied consistently\n- **Detail menu needing two taps**: leftover click listeners from certain close paths immediately closed the next detail menu\n- **List panel failing on double-tap**: a race condition when quickly double-tapping the floating button left the panel unopened\n\n### Improved\n- **Mobile buffer window**: the menu appears about 0.6s after the selection settles, and dragging the handles during that window won't pop it accidentally\n- **Large-document performance**: typing normal text no longer triggers a full annotation-range rescan in the editor; metadata change broadcasts are debounced so reindexing plugins like Dataview aren't woken on every keystroke; the \"All notes\" sidebar mode now loads files in parallel\n- **Export experience**: the folder suggestion list is built once on open; the auto-name prefix now follows the interface language\n- **Robustness**: full-text annotation now skips indented fences, `~~~` fences, and double-backtick inline code; a stale occurrence index now shows a clear \"not found\" notice instead of annotating the wrong spot\n\n### Internal\n- Consistency hardening (re-entry guards, unified listener cleanup for floating menus); removed ~250 lines of dead code (TS/CSS/i18n); removed two unnecessary type assertions\n\n**Full changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.14...3.0.15\n\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.14...3.0.15"
+  },
+  {
+   "tag": "3.0.14",
+   "name": "3.0.14",
+   "publishedAt": "2026-08-27T12:34:33Z",
+   "prerelease": false,
+   "notes": "## 中文\n\n### 新增\n- **移动端适配**：插件现完整支持手机端操作。长按选词或拖动选择手柄扩展选区，选区稳定后自动弹出添加标注菜单，阅读模式与实时预览均支持；拖动手柄过程中不会弹窗、选中后滚动文章也不会误弹。点击（tap）已有标注即可打开操作菜单，查看批注、换色、编辑、删除与桌面一致\n- **触屏交互优化**：颜色圆点、按钮等悬停效果仅在鼠标设备生效，触屏不再出现粘滞放大态，并为色点、列表项补充按压反馈；弹出菜单不抢占焦点、不会拉起软键盘顶飞布局，软键盘弹出后菜单自动上移避让；注音预览文字在移动端也支持划选注音范围；标注列表面板的悬浮球可用手指自由拖动，拖出面板区域不丢失手势\n\n### 修复\n- 修复移动端阅读模式与实时预览中无法添加标注的问题（根因：选词交互只监听鼠标事件，触摸长按选词无法触发）\n- 修复批注悬浮气泡有时不消失、切换文件后仍残留的问题：现在切换文件/标签页、页面滚动、点击其他区域时气泡都会立即收起（滚轮滚动即收起对桌面同样生效）\n- 修复部分主题下添加标注菜单的颜色图标显示为椭圆而非正圆的问题（已对宿主主题的按钮默认样式做防御性约束）\n\n### 改进\n- **小屏菜单定位**：菜单宽度改为按实际渲染尺寸参与左右翻转判定，并新增「不超过视口减边距」的上限，窄屏设备上菜单位置计算更准确\n\n**完整变更**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.13...3.0.14\n\n---\n\n## English\n\n### Added\n- **Mobile support**: the plugin now works fully on phones. Long-press to select a word or drag the selection handles to extend it; once the selection is stable, the add-annotation menu pops up automatically (in about 0.4s), in both reading mode and live preview. No popup while dragging the handles, and scrolling after selecting won't trigger one accidentally. Tap an existing annotation to open its action menu — viewing notes, recoloring, editing, and deleting all work as on desktop\n- **Touch-friendly interactions**: hover effects on color dots and buttons now apply only to mouse devices, so touchscreens no longer get sticky highlight states, with press feedback added for dots and list items. Menus no longer steal focus or get pushed around by the soft keyboard — when the keyboard opens, the menu shifts up automatically. Ruby preview text supports touch-based text selection, and the annotation-list floating button can now be dragged freely with a finger without losing the gesture outside the panel\n\n### Fixed\n- Fixed being unable to add annotations in reading mode and live preview on mobile (root cause: text-selection handling listened only to mouse events, which touch long-press selection never fires)\n- Fixed annotation bubbles sometimes not disappearing and lingering across file switches: bubbles now dismiss immediately on file/tab switch, page scroll, or tapping elsewhere (scroll-to-dismiss also applies on desktop)\n- Fixed color icons in the add-annotation menu rendering as ellipses instead of circles under some themes (defensive constraints added against host-theme button styling)\n\n### Improved\n- **Menu positioning on small screens**: menu width is now measured from the real rendered size for the left/right flip calculation, with a new \"never wider than viewport minus margins\" cap, giving accurate placement on narrow devices\n\n**Full changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.13...3.0.14\n\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.13...3.0.14"
+  },
+  {
+   "tag": "3.0.13",
+   "name": "3.0.13",
+   "publishedAt": "2026-08-14T18:54:18Z",
+   "prerelease": false,
+   "notes": "## 中文\n\n### 新增\n- **自定义标注颜色扩展至最多 10 色**：设置 → 颜色自定义中可逐个新增标注颜色（原有 5 色基础上最多再加 5 个），每个新增颜色支持修改色值与显示名、支持删除；删除颜色后已使用该色的标注显示不受影响，重新加回后原色值与显示名自动恢复；菜单、侧边栏筛选中的颜色圆点自动换行，不会因颜色增多而变形\n- **颜色快捷标注命令**：为每种颜色注册「标注选中文本」命令，可在设置 → 快捷键中绑定，选中文字后按快捷键立即完成高亮标注；支持弹窗已打开（连同已输入的批注一并保存）、编辑器内选区、阅读模式选区等多种场景；增删颜色或修改显示名后命令列表即时更新，无需重载插件\n\n### 改进\n- **添加标注菜单交互优化**：菜单弹出后光标自动落进批注输入框，直接敲键盘即可输入；点击菜单外区域菜单不再消失（可通过右上角 × 关闭）；菜单打开期间笔记区原选区保持高亮显示，关闭后消失\n- **设置搜索适配**：适配 Obsidian 1.13+ 声明式设置 API，全部设置项（含自定义颜色）现可被 Obsidian 的设置搜索检索到；1.13 之前的版本自动回退原有设置界面，行为不变\n- 界面语言检测改用 Obsidian 官方接口，不再直接读取 localStorage\n\n### 修复\n- 修复标注模式下带 `../` 相对路径（如 `![](../images/x.png)`）的图片提示「找不到图片」无法显示的问题；纯文件名、子目录、`![[双链]]` 及外部图片不受影响\n- 完成 Obsidian 官方插件审核的全部检查项，告警清零\n\n### 内部改进\n- TypeScript `lib` 补齐至 ES2019，修复类型检查告警；UI 元素创建统一改用 Obsidian 官方 DOM 助手（`createDiv` / `createSpan`）；`obsidian` 类型依赖固定为 `^1.13.1`\n\n**完整变更**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.12...3.0.13\n\n---\n\n## English\n\n### Added\n- **Custom annotation colors expanded to 10**: add up to 5 more annotation colors in Settings → Color customization (on top of the original 5). Each added color supports editing its value and display name, and can be removed; annotations using a removed color keep displaying normally, and re-adding it restores the previous value and name. Color dots in menus and the sidebar filter wrap automatically instead of getting squashed\n- **Quick annotate commands per color**: each color now has an \"Annotate selection\" command that can be bound to a hotkey — select text, press the hotkey, and it's instantly highlighted. Works with the popup open (pending note text is saved together), with editor selections, and with reading-mode selections. The command list updates immediately after adding/removing colors or renaming them, no plugin reload needed\n\n### Improved\n- **Annotation menu interactions**: the note input is focused automatically when the menu pops up, so you can start typing right away; clicking outside the menu no longer closes it (use the × button instead); the original text selection stays highlighted while the menu is open\n- **Settings search**: adopted the Obsidian 1.13+ declarative settings API, so all settings (including custom colors) are now searchable in Obsidian's settings search; versions before 1.13 automatically fall back to the original settings UI with unchanged behavior\n- Interface language detection now uses Obsidian's official `getLanguage()` instead of reading `localStorage` directly\n\n### Fixed\n- Fixed images with `../` relative paths (e.g. `![](../images/x.png)`) failing to display in annotation mode with a \"not found\" message; plain filenames, subfolder paths, `![[wikilinks]]`, and external images were unaffected\n- Resolved every remaining check item from the official Obsidian plugin review\n\n### Internal\n- Bumped TypeScript `lib` to ES2019 to fix type-check warnings; unified DOM element creation with Obsidian's `createDiv` / `createSpan` helpers; pinned the `obsidian` type dependency to `^1.13.1`\n\n**Full changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.12...3.0.13"
+  },
+  {
+   "tag": "3.0.12",
+   "name": "3.0.12",
+   "publishedAt": "2026-06-17T18:53:31Z",
+   "prerelease": false,
+   "notes": "## 代码规范化 / Code Improvements\n\n- 移除 `main.ts` 中一处不必要的类型断言，改用类型注解（基于官方审核的 lint 建议）。无功能影响。\n\n  Removed an unnecessary type assertion in `main.ts` and replaced it with a type annotation (based on an official-review lint suggestion). No functional impact.\n\n---\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.11...3.0.12\n\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.11...3.0.12"
+  },
+  {
+   "tag": "3.0.11",
+   "name": "3.0.11",
+   "publishedAt": "2026-06-17T18:38:51Z",
+   "prerelease": false,
+   "notes": "## 修复 / Bug Fixes\n\n### 侧边栏标注卡片显示 / Sidebar annotation card display\n\n- 修复侧边栏标注卡片重复显示，以及「当前笔记」视图中混入「全部笔记」标注的问题\n\n  Fixed duplicate annotation cards in the sidebar, and annotations from \"All Notes\" incorrectly appearing in the \"Current Note\" view\n\n### 侧边栏「打开」跳转 / Sidebar \"Open\" navigation\n\n- 修复在「情况 A」下，侧边栏卡片点击「打开」会误跳转到其他插件视图的问题\n\n  Fixed clicking \"Open\" on a sidebar card incorrectly navigating to another plugin's view under \"Case A\"\n\n## 代码规范化 / Code Improvements\n\n- 按 Obsidian 官方审核要求完成 lint 整改并清零全部告警：DOM 安全写法（移除 `innerHTML`、改用 `createEl` + `text`）、CSS 注入方式（改用 `setCssProps` / `setProperty`）、规范 API 调用（`window.*` / `activeDocument` / `.instanceOf()` / `vault.configDir`）、消除 floating promise、类型安全收窄、替换废弃 API。属内部重构，不改变任何功能逻辑与交互。\n\n  Resolved all lint warnings from the official Obsidian review: DOM-safe writes (removed `innerHTML`, switched to `createEl` + `text`), CSS injection via `setCssProps` / `setProperty`, standardized API calls (`window.*` / `activeDocument` / `.instanceOf()` / `vault.configDir`), eliminated floating promises, tightened type safety, and replaced deprecated APIs. Internal refactor only; no functional or interactional changes.\n\n---\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.10...3.0.11"
+  },
+  {
+   "tag": "3.0.10",
+   "name": "v3.0.10",
+   "publishedAt": "2026-05-23T16:24:44Z",
+   "prerelease": false,
+   "notes": "## 修复 / Bug Fixes\n\n### 标注文字颜色不再被改变 / Annotation text color is now preserved\n\n- 修复阅读模式下高亮标注改变原文字体颜色的问题（通过 CSS `color: inherit` 覆盖 Obsidian 和主题的默认样式）\n\n  Fixed highlight annotations changing original text color in reading mode (CSS `color: inherit` overrides Obsidian and theme defaults)\n\n- 修复实时预览/编辑模式下高亮标注改变原文字体颜色的问题\n\n  Fixed highlight annotations changing text color in live preview / editing mode\n\n- 修复自定义 HTML 块（如 heti 诗歌排版）中标注文字颜色改变的问题（内联 `color:inherit` 确保所有渲染上下文生效）\n\n  Fixed annotation text color in custom HTML blocks (inline `color:inherit` ensures all rendering contexts are covered)\n\n### 标注选区范围限制 / Annotation selection scope restriction\n\n- 选中 frontmatter / 笔记属性区域文字不再弹出添加标注菜单\n\n  Selecting text in frontmatter / note properties area no longer triggers the add-annotation menu\n\n- 选中内联标题 / 标题栏文件名不再弹出添加标注菜单\n\n  Selecting inline title / header title no longer triggers the add-annotation menu\n\n### 标注视图标题不可编辑 / Annotation view title is now non-editable\n\n- 标注视图中的标题元素（`.inline-title`、`.view-header-title`）设为不可编辑，防止误操作\n\n  Title elements in annotation view (`.inline-title`, `.view-header-title`) are now non-editable to prevent accidental edits\n\n---\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.9...3.0.10\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.9...3.0.10"
+  },
+  {
+   "tag": "3.0.9",
+   "name": "3.0.9",
+   "publishedAt": "2026-05-22T19:51:51Z",
+   "prerelease": false,
+   "notes": "## v3.0.9 Bug 修复 / Bug Fixes\n\n### 🐛 修复 / Fixes\n\n**重启恢复保护 / Restart Recovery Protection**\n\n- 修复重启 Obsidian 时，非标注标签页被错误替换为标注视图的问题。现在只有原本在标注模式的标签页会被恢复，其他标签页内容保持不变。\n- Fixed an issue where non-annotation tabs were incorrectly replaced with annotation views after restarting Obsidian. Now only tabs that were in annotation mode are restored; other tabs remain unchanged.\n\n**自动进入标注模式 / Auto-enter Annotation Mode**\n\n- 修复启用\"自动进入标注模式\"后，在新标签页打开同一笔记时不会自动进入标注模式的问题。\n- Fixed an issue where opening the same note in a new tab did not auto-enter annotation mode when the setting was enabled.\n\n**标注列表面板清理 / Annotation Panel Cleanup**\n\n- 修复在标注视图中切换到其他文件后，标注列表面板图标仍然残留的问题。\n- Fixed annotation list panel icon remaining visible after switching to a different file from annotation view.\n\n**视图标题同步 / View Title Sync**\n\n- 修复标注模式下 `.view-header-title` 未更新为\"【标注视图】\"格式的问题。\n- Fixed `.view-header-title` not updating to the annotation view title format.\n\n**实时预览 HTML 展开 / Live Preview HTML Expansion**\n\n- 修复实时预览模式下添加标注后 HTML 源码展开的问题。\n- Fixed HTML source code expanding in live preview mode after adding an annotation.\n\n### 🔧 代码优化 / Code Improvements\n\n- 提取 `hasOtherLeafWithFile` helper 方法消除重复代码\n- 合并 `layout-change` 和 `refreshAnnotationView` 中的重复 leaf 迭代\n- Extracted `hasOtherLeafWithFile` helper to eliminate duplicate code\n- Consolidated redundant leaf iterations in `layout-change` and `refreshAnnotationView`\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.8...3.0.9"
+  },
+  {
+   "tag": "3.0.8",
+   "name": "3.0.8",
+   "publishedAt": "2026-05-22T18:07:41Z",
+   "prerelease": false,
+   "notes": "## v3.0.8\n\n### 多标签页标注模式支持 / Multi-tab Annotation Mode Support\n\n- 修复同一笔记打开多个标签页进入标注模式时，只有一个标签页显示标注列表按钮的问题\n- 修复逐一退出标注模式时，只有第一个标签页能退出，其他提示\"标注文件创建失败\"的问题\n- 在任一标签页添加标注后，所有标签页都能正确渲染高亮\n- Fixed only one tab showing the annotation list button when multiple tabs of the same note enter annotation mode\n- Fixed only the first tab being able to exit annotation mode while others show \"Failed to create annotation file\"\n- Annotations added in any tab now render correctly across all tabs\n\n### 重启恢复增强 / Enhanced Restart Recovery\n\n- 支持恢复多标签页和多分屏的标注视图（之前只能恢复单标签页）\n- 修复第二次重启后标注视图变为空白的问题\n- 修复恢复过程中 session 被误清理的问题\n- Supports restoring annotation views for multiple tabs and split panes (previously only single tab)\n- Fixed annotation views becoming blank after the second restart\n- Fixed sessions being incorrectly cleaned up during the recovery process\n\n### 标题国际化 / Title Internationalization\n\n- 标签页标题和视图区域标题同步显示标注模式标识\n- 中文显示 `【标注视图】文件名`，英文显示 `【Anno Mode】filename`\n- Tab title and view header title now both display annotation mode indicator\n- Chinese: `【标注视图】filename`, English: `【Anno Mode】filename`\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.7...3.0.8"
+  },
+  {
+   "tag": "3.0.7",
+   "name": "3.0.7",
+   "publishedAt": "2026-05-22T13:14:58Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes / 错误修复\n\n- **Fix: Annotation click menu not showing in Live Preview mode**.\n- **修复：实时预览模式下点击标注不弹出详情菜单** \n- **Fix: `previewContainer` check incorrectly filtering Live Preview clicks**. \n- **修复：实时预览模式下 previewContainer 检查误判** \n\n- **Fix: Delete button not closing the annotation detail menu**.\n- **修复：删除按钮点击后标注详情菜单不消失**\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.6...3.0.7"
+  },
+  {
+   "tag": "3.0.6",
+   "name": "3.0.6",
+   "publishedAt": "2026-05-20T02:53:31Z",
+   "prerelease": false,
+   "notes": "## 🐛 Bug 修复 / Bug Fixes\n\n### 修复编辑模式光标消失问题 / Fix cursor disappearing in editor mode\n\n**中文：**\n\n在标注视图的阅读模式下执行删除操作后切换到编辑视图，光标会消失且无法输入文字，必须切换窗口才能恢复。\n\n- **CM6 编辑器焦点丢失**：编辑模式下点击标注 HTML embed 时，mousedown 处理器拦截事件后未恢复编辑器焦点，现已在拦截后主动恢复焦点\n- **浏览器 `confirm()` 破坏焦点**：删除确认使用的浏览器原生 `confirm()` 对话框会彻底破坏 Obsidian 的焦点管理，现已替换为 Obsidian Modal\n- **刷新时光标丢失**：编辑模式下刷新标注视图时会丢失光标位置，现已在内容更新时同步保存/恢复光标\n\n**English:**\n\nAfter performing a delete operation in reading mode of the annotation view, switching to editor mode would cause the cursor to disappear, making text input impossible until the window was switched.\n\n- **CM6 editor focus loss**: When clicking on an annotation HTML embed in editor mode, the mousedown handler intercepted the event without restoring editor focus. Now proactively restores focus after interception\n- **Browser `confirm()` breaking focus**: The native browser `confirm()` dialog used for delete confirmation completely broke Obsidian's focus management. Replaced with Obsidian Modal to prevent focus loss\n- **Cursor loss during refresh**: Refreshing the annotation view in editor mode would lose cursor position. Now saves and restores cursor position during content updates\n\n---\n\n**Files changed / 修改文件：**\n- `src/view/annotationViewPlugin.ts` — 焦点恢复 / focus restoration\n- `src/ui/AnnotationMenu.ts` — Modal 替换 confirm / replace confirm with Modal\n- `src/ui/SelectionMenu.ts` — 菜单关闭恢复焦点 / restore focus on menu close\n- `src/ui/ExportModal.ts` — 通用化确认弹窗 / generalize confirm modal\n- `src/sidebar/AnnotationSidebarView.ts` — Modal 替换 confirm / replace confirm with Modal\n- `src/main.ts` — 编辑模式检查 + 光标保持 / editor mode check + cursor preservation\n- `src/utils/focusManager.ts` — 新增焦点保护工具 / new focus protection utility"
+  },
+  {
+   "tag": "3.0.5",
+   "name": "3.0.5",
+   "publishedAt": "2026-05-19T15:23:38Z",
+   "prerelease": false,
+   "notes": "## 修复 / Fixes\n\n- **全文标注跳过代码块区域**：全文标注时，围栏代码块（` ```...``` `）和内联代码（`` `...` ``）中的匹配不再被标注，仅标注正文中的匹配位置。\n- **标注视图标签页标题**：进入标注模式后，标签页标题显示为 `【标注视图】文件名` 格式，方便区分普通视图和标注视图。\n\n---\n\n- **Full-text annotation skips code blocks**: When performing full-text annotation, matches inside fenced code blocks (` ```...``` `) and inline code (`` `...` ``) are now excluded. Only matches in the main text are annotated.\n- **Annotation view tab title**: When entering annotation mode, the tab header now displays `【标注视图】filename` to distinguish the annotation view from the normal view.\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.4...3.0.5"
+  },
+  {
+   "tag": "3.0.4",
+   "name": "3.0.4",
+   "publishedAt": "2026-05-18T16:19:15Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n- **修复**：双链（Wiki-Link）格式无法正确添加标注的问题\n  - 选中完整的双链文本时，标注自动包裹整个 `[[...]]`，不再破坏链接语法\n  - 仅选中双链内部分文字时，提示用户无法标注部分双链文本\n\n## Changes\n\n- **Fix**: Annotations could not be correctly added to wiki-link text (e.g. `[[target|display]]`)\n  - When selecting the full wiki-link display text, the annotation now wraps the entire `[[...]]` without breaking the link syntax\n  - When selecting partial text within a wiki-link, a notice informs the user that partial wiki-link annotation is not supported\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.3...3.0.4"
+  },
+  {
+   "tag": "3.0.3",
+   "name": "3.0.3",
+   "publishedAt": "2026-05-18T02:32:52Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n- **新功能**：i18n 国际化支持 — 根据 Obsidian 语言设置自动切换中英文界面（简体/繁体中文 → 中文，其他语言 → 英文）\n- **改进**：将全部约 120 条 UI 字符串从硬编码中文提取为语言包，覆盖设置、菜单、侧边栏、模态框、通知等所有界面\n\n## Changes\n\n- **New**: i18n internationalization — UI language auto-switches based on Obsidian language setting (zh/zh-* → Chinese, others → English)\n- **Improvement**: All ~120 UI strings extracted from hardcoded Chinese into locale packs, covering settings, menus, sidebar, modals, notices, and all interfaces\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.2...3.0.3"
+  },
+  {
+   "tag": "3.0.2",
+   "name": "3.0.2",
+   "publishedAt": "2026-05-17T19:05:03Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n- **新功能**：实装「批注最大长度」设置项，可在设置页面自定义批注字数上限\n- **改进**：README.md 改为中英双语对照格式\n- **修复**：统一所有批注输入框的字符限制，消除硬编码 400 与默认值 500 不一致的问题\n\n## Changes\n\n- **New**: Implemented \"Max note length\" setting, customizable in the settings page\n- **Improvement**: README.md now in bilingual Chinese/English format\n- **Fix**: Unified character limit across all note input fields, resolved inconsistency between hardcoded 400 and default 500\n\n**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.1...3.0.2"
+  },
+  {
+   "tag": "3.0.1",
+   "name": "3.0.1",
+   "publishedAt": "2026-05-17T17:48:18Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/3.0.0...3.0.1"
+  },
+  {
+   "tag": "3.0.0",
+   "name": "3.0.0",
+   "publishedAt": "2026-05-17T17:09:27Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/commits/3.0.0"
+  },
+  {
+   "tag": "v2.0.2",
+   "name": "v2.0.2",
+   "publishedAt": "2026-03-20T03:30:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/v2.0.1...v2.0.2"
+  },
+  {
+   "tag": "v2.0.1",
+   "name": "Realease v2.0.1",
+   "publishedAt": "2026-03-20T02:01:47Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/v2.0.0...v2.0.1"
+  },
+  {
+   "tag": "v2.0.0",
+   "name": "Realease v2.0.0",
+   "publishedAt": "2026-03-20T01:35:40Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/uuq007/obsidian-annotation-marker/compare/v1.0.0...v2.0.0"
+  },
+  {
+   "tag": "v1.0.0",
+   "name": "v1.0.0 - Obsidian 标注插件",
+   "publishedAt": "2026-02-28T20:41:59Z",
+   "prerelease": false,
+   "notes": "## 功能特点\n\n- ✨ 不修改原文件：所有标注数据独立存储\n- 🎨 多种标注颜色：红、蓝、黄、绿、紫、无色\n- 📝 添加批注：为标注添加详细说明\n- 🔤 注音功能：为文字添加注音（Ruby 标签）\n- 🔄 自动同步：文件重命名、移动时自动迁移\n- 🗑️ 自动清理：文件删除时自动清除标注\n- 🎯 智能定位：渐进式搜索，准确匹配\n- 📱 跨设备兼容：支持桌面端和移动端\n\n## 安装\n\n1. 下载附件中的三个文件\n2. 将文件复制到 Obsidian 插件目录：`.obsidian/plugins/obsidian-annotation-marker/`\n3. 在 Obsidian 设置 → 社区插件中启用插件\n\n详细使用说明请查看 [README](https://github.com/uuq007/obsidian-annotation-marker#readme)"
+  }
+ ]
+}

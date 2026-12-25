@@ -1,0 +1,106 @@
+{
+ "repo": "aztekgold/obsidian-tables",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797535488000,
+ "releases": [
+  {
+   "tag": "1.6.2",
+   "name": "V1.6.2 - Multi-column Sort Fix",
+   "publishedAt": "2026-12-17T19:24:48Z",
+   "prerelease": false,
+   "notes": "## 1.6.2 (2026-12-17)\n\n### Bug Fixes\n\n- Fixed only the first sort rule being applied: rows that tie on the first sort column are now ordered by the next sort rule, and so on.\n- Fixed the select-all checkbox in the header not lining up with the row checkboxes.\n\n### Improvements\n\n- **Settings Search:** Tablecraft's settings now appear in Obsidian's settings search (Obsidian 1.13 and later). Older versions of Obsidian keep the existing settings page.\n- Removed the `@aztekgold/agentable` dependency, which also removes `zod` from the dependency tree. Table files and IDs are unchanged."
+  },
+  {
+   "tag": "1.6.1",
+   "name": "V1.6.1 - Filter Dropdowns, Add Row While Filtered, Fixes",
+   "publishedAt": "2026-12-04T21:28:50Z",
+   "prerelease": false,
+   "notes": "# 1.6.1\n\n## Improvements\n\n- **Filter Value Dropdown:** Filters on Select and Multi-select columns now let you pick the value from the column's options instead of typing it, so typos and casing differences can't silently match nothing.\n- **Add Row While Filtered:** Adding a row while filters are active prefills it from \"is\" filters (and \"contains\" on Multi-select columns), so the new row stays visible instead of disappearing straight away.\n- **Filtered Row Count:** The row count under the table shows \"3 of 10 Rows\" while a filter or search is hiding rows.\n- Removed the date-fns dependency in favour of a small built-in date formatter, which makes the plugin smaller.\n\n## Bug Fixes\n\n- Fixed switching a column between Select and Multi-select creating a bogus combined option (e.g. \"a,b\") from existing multi-select values.\n- Fixed the row drag handle not being vertically centered, and added padding to the row actions cell.\n- Timers now use the window versions for popout window compatibility."
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2026-12-04T21:12:02Z",
+   "prerelease": false,
+   "notes": "### New Features\n\n- **Wikilinks in Text Cells:** Text cells can now link to any number of notes using `[[Note]]`, `[[Note|alias]]` or `[[Note#Heading]]` syntax, so you no longer need a separate Note Link column for each linked note (#17).\n  - Typing `[[` while editing a text cell opens a note picker, just like in the editor.\n  - When the cell isn't being edited, links render as clickable internal links with hover preview; Cmd/Ctrl-click opens in a new tab. Click elsewhere in the cell to edit the raw text.\n  - Links in text cells of `.table.md` tables appear in the graph view and backlinks.\n  - Renaming a note updates matching wikilinks in text cells across all tables, keeping any heading and alias.\n\n### Fixes\n\n- Pinned `@codemirror/state` and `@codemirror/view` to the versions Obsidian requires, so a clean `npm ci` works again."
+  },
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2026-12-04T20:41:24Z",
+   "prerelease": false,
+   "notes": "### Changes\n\n- **Renamed to Tablecraft.** Obsidian's community directory doesn't allow plugins to be named after a core feature on its own, so the display name is now \"Tablecraft\". The plugin id (`tables`) is unchanged, so existing installs, settings and tables are unaffected.\n\n### Improvements\n\n- Use Obsidian's `createDiv`/`createSpan`/`createEl` helpers and `window` timers for popout window compatibility.\n- Replaced the `builtin-modules` build dependency with Node's built-in `module.builtinModules`.\n- Declared `@codemirror/state` and `@codemirror/view` as dev dependencies."
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-12-04T20:23:22Z",
+   "prerelease": false,
+   "notes": "### Improvements\n\n- Resolved all errors reported by Obsidian's community plugin review linter, in preparation for listing in the community plugin directory.\n- Raised minAppVersion to 1.4.10 to match the Obsidian APIs the plugin already relies on.\n- Cell values are stringified through a single helper, so malformed object values display as JSON rather than `[object Object]`.\n- Async event handlers (row drag/drop, row delete, filter removal, view rename) no longer leave unhandled promises."
+  },
+  {
+   "tag": "1.5.0",
+   "name": "V1.5.0 Formulas and Fixes",
+   "publishedAt": "2026-07-27T14:38:17Z",
+   "prerelease": false,
+   "notes": "## 1.5.0 Formulas\n\n### New Features\n\n- **Formula Column Type:** A new \"Formula\" column type computes a cell's value from other columns in the same row, using `{{ ColumnName }}` references. Supports `+ - * /` (number columns only), `== > <` comparisons, and three built-in functions:\n  - `if(condition, valueIfTrue, valueIfFalse?)` — the false branch is optional and defaults to empty.\n  - `contains(column, value)` — exact membership match for multi-select columns, substring match for everything else.\n  - `today()` — today's date at midnight, comparable with `>`/`<` against a date column (e.g. `{{ Due Date }} < today()` for \"overdue\").\n  - `date(text, format?)` — parses a literal date string for comparison against a date column; format defaults to `YYYY-MM-DD` and supports `YYYY`/`YY`/`MM`/`DD` tokens (e.g. `date(\"01/10/26\", \"DD/MM/YY\")`).\n  - A formula that resolves to a date is automatically shown as a formatted date in the cell (comparisons still use the underlying timestamp).\n  - Formulas are authored against column names but stored against column ids internally, so renaming a referenced column never breaks a formula — and any older name-based formula is upgraded automatically the next time it's computed.\n  - Sort and the Greater-than/Less-than filter both work on Function columns when the result is numeric or date-shaped.\n  - The column editor's Functions and Insert-column lists scroll instead of overflowing the popup once there are enough entries.\n\n### Improvements\n\n- Adding a column with a default name (e.g. \"Text\") that already exists now automatically appends an incrementing number (\"Text 1\", \"Text 2\", ...) instead of creating a duplicate name. This is to help with column selection during formula creation \n- Sort/Filter's numeric-column detection and the multi-select detection used by cell rendering and formulas are now each defined in one shared place instead of several independently-drifting copies."
+  },
+  {
+   "tag": "1.4.1",
+   "name": "V1.4.1 - Row Searching, Filter Enhancement, Mobile Improvements",
+   "publishedAt": "2026-07-21T14:12:25Z",
+   "prerelease": false,
+   "notes": "## 1.4.1 \n\n### New Features\n\n- **Row Search:** A search box in the toolbar filters table rows by free-text match against any visible column, case-insensitively. The search query is ephemeral per-view state (not persisted to the saved table data), and respects active sort/filter rules and CSV export.\n- **Toolbar Add Row Button:** A \"+\" button next to Table settings adds a new row directly from the toolbar, mirroring the existing \"Add row\" button at the bottom of the table.\n\n### Improvements\n\n- **Greater Than / Less Than Filters:** Filter rules now support Greater than / Less than for date and number columns, with a native date picker for date comparisons instead of raw timestamps.\n- **Mobile Popups:** Show/hide and Table settings popups now open full-screen on phone, matching the existing behavior of the column options popup.\n- **Mobile Toolbar:** Sort/Filter/Show-hide button labels are hidden on phone (icon-only) so the toolbar fits alongside the search box.\n\n### Bug Fixes\n\n- Fixed a crash (\"Failed to execute 'add' on 'DOMTokenList'\") when enabling row reordering in beta features.\n- Fixed the empty-state text in Sort/Filter popups appearing centered instead of left-aligned."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "V1.4.0 - Table Schema Re-Write and Embedded Filter Aliases",
+   "publishedAt": "2026-05-08T18:56:56Z",
+   "prerelease": false,
+   "notes": "## New Features\n\n### **Schema Re-Write - Agentable V1.0:** \nTables now use the [Agentable V1.0](https://github.com/aztekgold/agentable) schema, making data accessible to AI agents and external tooling without bespoke adapters. I have seperated the schema and table manager tools into their own repo as I plan to use across multiple projects and wanted to detail the schema and add tooling, in order to make the format more robust and assit in agentic workflows. The Schema now uses a more simplified json schema lowering file sizes and token ingestion count. Agentable V1.0 Introduces a collision-resistant Base36 row ID strategy that is natively sortable by date - TTTTTTTTTRRR (9 Time + 3 Random). Existing tables are automatically migrated in-memory on first open and persisted on next save — no manual action required and I will ensure a maintained upgrade path as the schema evolves. \n\n### **Embed View Selection:** \nObsidian Tables now allows the standard Obsidian alias syntax to pin an embed to a specific view, or create a new one on the fly:\n  - `![[MyTable.table.md|Sprint Board]]`: if a view named \"Sprint Board\" exists, the embed renders that view; if it does not exist, the view is created automatically and saved to the file.\n  - Omitting the alias (`![[MyTable.table.md]]`) renders the table's default (first) view.\n  - When specifying a view, the header is removed and the view is pinned. The embed header displays the table name and, when a view is pinned, the view name separated by a `›` \n\n### **URL Column Type:** \nNew `url` column type renders values as clickable external links when the content matches a URL pattern. Falls back to plain text otherwise. Editable inline like a standard text cell.\n\n### **Email Column Type:**\nNew `email` column type renders values as `mailto:` links when the content matches an email address pattern. Falls back to plain text otherwise. Editable inline.\n\n## Improvements\n\n- **Context Menus:** All column and row context menus migrated to Obsidian's native Bases-style panel UI for a consistent look and feel.\n- **Dropdown & Multi-select:** Options now support custom colours and can be renamed directly from the column menu. alongside addition from the cell context menu.\n- **File Handling:** Improved file rename and delete detection to reliably update linked note references across tables.\n- **Live Preview Embeds:** Embedded tables in live preview are now fully interactive, with a title header and improved layout.\n- **Row Drag Handle:** Drag handle icon resized and refined; add row button updated to match Obsidian UI conventions.\n- **CSS:** Moved all inline styles to CSS classes to reduce runtime overhead and prevent conflicts with other plugins.\n- **Settings:** Removed the legacy HTML table renderer option — the default renderer is now the only renderer.\n\n## Bug Fixes\n- Fixed filter rules not persisting correctly edits to operator or value were saved one interaction behind due to in-memory reference invalidation.\n- Fixed live preview errors caused by incorrect TypeScript output configuration.\n- Fixed embedded and inline tables not rendering correctly after the renderer consolidation.\n- Fixed column drag handle losing its placeholder position during reorder.\n- Fixed popup positioning when the table is near the edge of the viewport.\n- Fixed a race condition when creating new table files."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "V1.3.1 - Table Embed Restoration and Improved CSV Logic",
+   "publishedAt": "2026-02-20T00:25:30Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes and Improvements\n\n- Table embeds not working and throwing error (#12): Due to a previous refactor of the renderer (table - div) the ability to embed tables was broken. This has now been restored.\n\n- Embedded Table Editing: Restored editing for Text and Number cells in Live Preview. The plugin now correctly allows interactions with contentEditable within table embeds.\n\n- mproved CSV Handling: Centralized CSV logic into a dedicated utility for better reliability during imports.\n\n- Refactor and code-splitting of main renderer maiking it eaasier to work with down from 1000+ lines to 188 lines"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "V1.3.0 - CSV Viewing & Context Menu Refactor",
+   "publishedAt": "2026-02-15T21:12:52Z",
+   "prerelease": false,
+   "notes": "## ✨ New Features\n\n### CSV Support\n- You can now view `.csv` files directly using Obsidian tables!.\n- This feature still needs work, editing is limited and some functionality needs to simplified due to the constraints of the CSV format.\n\n### Change Column Types\n- Column types can now be changed, making it easier to ingest and work with files imported from Notion.\n\n### Sticky Action Column\n- The action column (add/delete row buttons) can now remain visible while scrolling horizontally.\n- This can be enabled or disabled from the settings menu.\n\n### Line Wrapping for Text Types\n- Based on user feedback, text wrapping has been added.\n\n---\n\n## 🪲 Bug Fixes & Improvements\n\n### Context Menu Refactor\n- Context menus have been refactored to use native Obsidian menus, while aligning with Bases styling and structure for improved consistency and robustness.\n\n### Table Renderer Refactor\n- The table renderer has been rewritten to use `div`-based layouts instead of HTML table tags.\n- This improves column sizing and layout flexibility.\n- If you experience any issues, you can switch between renderers in the settings menu.\n\n### Other Fixes & Improvements\n- Render type has been renamed to **Default File Format**.\n- All supported file types are now viewable by default: `table.md`, `table.json`, and `.csv`.\n- Fixed an issue where text input indicators were misaligned in empty cells.\n- Fixed transparent backgrounds on sticky columns to prevent content bleed-through.\n- Mobile support enabled - have not tested"
+  },
+  {
+   "tag": "v1.2.0",
+   "name": "V1.2.0 -  Table Embedding & Exporting",
+   "publishedAt": "2025-12-03T09:29:20Z",
+   "prerelease": false,
+   "notes": "## ✨ New Features\n\n### Table Embeds\n- You can now embed tables directly inside your notes \n- Embed using native embed syntax: ![[MyTable.table]]\n\n### CSV Exports\n- Access export from settings menu (three vertical dots on the right side of the table controls):\n- Export Table as CSV: Exports all raw data (all rows and columns).\n- Export View to CSV: Exports only what is visible (respects filters, sorting, and hidden columns).\n\n### Tag Styling\n- Dropdowns and Multi-Select now allow the ability to change the style by clicking on a existing tag from the column menu.\n\n##  🪲 Bug Fixes & Improvements\n\n### Popup Positioning Fixes\n- Popups now correctly position themselves within screen boundaries.\n\n### File Management\n- Renaming: Renaming a table file now immediately updates the displayed table title. \n- Deleting: Deleting a table file now correctly closes the view instead of showing an error."
+  },
+  {
+   "tag": "v1.1.1",
+   "name": "V1.1.1",
+   "publishedAt": "2025-11-24T08:47:11Z",
+   "prerelease": false,
+   "notes": "# v1.1.1 - V1.1 Hotfixes\n\n## ✨ Bug Fixes  \n\n - Race condition fox for new table creation - Added small delay (100ms) upon table creation to avoid missing properties\n - Fix for sort order dropdown"
+  },
+  {
+   "tag": "v1.1.0",
+   "name": "v1.1.0 - Inline Tables & Views",
+   "publishedAt": "2025-11-23T20:07:00Z",
+   "prerelease": false,
+   "notes": "# v1.1.0 - Inline Tables & Views \n\n## ✨ New Features\n\n### Inline Tables\n- Add tables directly to existing notes using command Tables: Add Inline Table\n- Add embed tables within your exiting markdown notes\n- **Note:** Inline tables do not currently support graph view for note links or auto-renaming due to performance concerns, will revisit. \n\n### CSV Import\n- Import tables from CSV files to help transition from Notion and other tools\n- Access via command palette for quick imports command: Tables: Import From CSV\n\n### Multi-View Support\n- Create multiple views per table with independent configs\n- Switch between views using tabs\n- Each view maintains its own sort, filter, and column visibility settings\n\n### Column Visibility\n- Toggle column visibility per view using the \"Show/Hide\" menu\n\n### Smart Row Pre-population\n- New rows automatically inherit values from active filters\n- Supports boolean (checkbox), dropdown, and multi-select columns\n\n### Row Count\n- Counts rows and displays total beneath table\n\n## 🐛 Bug Fixes\n- Lots of bug fixes, most annoying - Fixed Obsidian leaf issues (opening new tabs)"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0 - Initial Release",
+   "publishedAt": "2025-10-27T22:40:26Z",
+   "prerelease": false,
+   "notes": "Initial release of Tables for Obsidian.\n\nCreate and manage structured data with support for multiple column types (text, checkbox, dropdown, multi-select, note links, dates), filtering, sorting, and drag-and-drop row reordering.\n\nSee README.md for full feature list and documentation.\n\n**Full Changelog**: https://github.com/aztekgold/obsidian-tables/commits/v1.0.0"
+  }
+ ]
+}

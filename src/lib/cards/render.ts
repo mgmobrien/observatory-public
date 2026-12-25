@@ -25,9 +25,11 @@ function fonts(): string[] {
 	return fontFiles;
 }
 
-export function renderCard(card: Card): Buffer {
-	return new Resvg(drawCard(card), {
-		fitTo: { mode: 'width', value: WIDTH },
+export const renderCard = (card: Card): Buffer => renderSvg(drawCard(card), WIDTH);
+
+export function renderSvg(svg: string, width: number): Buffer {
+	return new Resvg(svg, {
+		fitTo: { mode: 'width', value: width },
 		font: {
 			loadSystemFonts: false,
 			fontFiles: fonts(),

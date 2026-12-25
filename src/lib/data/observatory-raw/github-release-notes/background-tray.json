@@ -1,0 +1,85 @@
+{
+ "repo": "synaphi/background-tray",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1789390252000,
+ "releases": [
+  {
+   "tag": "1.09.14",
+   "name": "1.09.14",
+   "publishedAt": "2026-09-14T12:50:52Z",
+   "prerelease": false,
+   "notes": "Follow-up fixes for #3 — thanks again to @Rangdy-Kor for the detailed testing.\n\n## Fixed\n\n- **Pop-out windows and the Settings window now hide and come back together with the main window.** Closing the main window (X) used to let Obsidian's own quit hook close every secondary window — a tab moved to a new window, or the Settings window (a separate window by default since Obsidian 1.13) — so only the main window came back from the tray. Hiding from the tray icon left them on screen instead. Now the whole vault goes to the tray, and the whole vault comes back.\n- **Relaunch Obsidian no longer opens the vault picker instead of your vault.** If Obsidian had been reopened from the taskbar while hidden (which leaves a hidden vault-picker window behind), a Relaunch from the tray menu made Obsidian mark the vault as closed on the way out. The same happened with several vaults open — only the last one came back. Both cases are handled.\n\nVerified on Windows 11 / Obsidian 1.13.7. Version numbers are dates: `1.09.14` = 2026-09-14."
+  },
+  {
+   "tag": "1.09.13",
+   "name": "1.09.13",
+   "publishedAt": "2026-09-13T14:48:38Z",
+   "prerelease": false,
+   "notes": "## New version numbering\n\nStarting with this release, the version **is the release date**: `<years since 2026>.<MM>.<DD>`.\n`1.09.13` = 2026-09-13 (so it is newer than 1.0.9, even though it may not look that way). A second release on the same day gets a fourth number, e.g. `1.09.13.2`. Obsidian's updater handles this normally — it should appear under Settings → Community plugins → Check for updates.\n\n## Fixed: headless Obsidian process after relaunch + Quit completely (#3)\n\nWith **Focus existing window on relaunch** enabled, reopening Obsidian from the Windows taskbar while it was hidden in the tray and then choosing **Quit completely** could leave Obsidian running with no window and no tray icon — only Task Manager could end it, and the next launch showed the vault picker instead of your vault. Reported by @Rangdy-Kor in #3.\n\n**Cause.** On relaunch, Obsidian opens a vault-picker window. Background Tray hid that window but never closed it, and Obsidian only exits once *all* windows are closed — so the hidden picker kept the process alive after your vault window was gone.\n\n**Fix.** The hidden picker is now removed whenever your window really goes away: Quit completely, closing with *Run in background* off, disabling the plugin, or turning the option off. Quitting still affects only the vault you quit from. Windows that are not the picker (another vault opened via an `obsidian://` link, pop-outs) are no longer touched.\n\nVerified on Windows 11 / Obsidian 1.13.7: the 1.0.9 behaviour was reproduced first, then 1.09.13 passed hide → relaunch (×2) → Quit completely, and plugin-off → close.\n\n## Housekeeping\n\n- `npm version` / `version-bump.mjs` removed — npm would rewrite `1.09.x` as `1.9.x` and break the release tag.\n- Smoke test: 33 checks (was 25)."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2026-08-26T04:36:55Z",
+   "prerelease": false,
+   "notes": "The settings screen is now in English.\n\nOption descriptions, notices and error messages had been Korean since 1.0.1 — only the option names were translated. No behaviour changes in this release."
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-08-26T04:25:57Z",
+   "prerelease": false,
+   "notes": "Tray icons now tell your vaults apart.\n\n- **Fix:** with several vaults open, every tray icon showed the same tooltip. Each icon now shows its own vault name.\n- The tray icon's right-click menu is headed by the vault name, so you can tell the icons apart without hovering.\n- Default tray tooltip is now `{{vault}} — Obsidian`.\n- Command-palette entries are back (**Show window**, **Hide window**, **Show / Hide window**) for hotkey binding — thanks to @theruansilva (#2)."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-06-26T01:10:47Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-06-20T21:29:35Z",
+   "prerelease": false,
+   "notes": "## What's new in 1.0.6\n\n- **Fix (important):** relaunching Obsidian from the taskbar while it was hidden in the tray could **quit the running instance** (the tray icon vanished and a second click was needed). The vault-switcher window Obsidian creates during relaunch is now hidden before it paints and closed only after the existing window is safely restored, so the app can no longer auto-quit. Root cause: an Electron `window-all-closed` race from closing the switcher window too early (regression introduced in 1.0.5).\n- **Strictly single-purpose:** removed the command-palette entries, so Obsidian no longer shows the per-plugin **Hotkeys** button. Everything stays on the tray icon's right-click menu (Show/Hide, Relaunch, Quit completely).\n\nAssets (`main.js`, `manifest.json`, `styles.css`) are attached individually with build-provenance attestation."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-06-20T17:09:06Z",
+   "prerelease": false,
+   "notes": "## What's new in 1.0.5\n\n- **Smoother relaunch.** Reopening Obsidian from the taskbar while it's hidden in the tray no longer flickers — the vault switcher window is suppressed before it ever appears.\n- **Cleaner tray tooltip.** Default is now `{{vault}} - Background Tray` (was `... | Obsidian`).\n- **Lighter docs & new banner.** README now emphasizes the plugin's single-purpose, lightweight design; higher-resolution banner.\n- **Note:** keeping Obsidian running in the tray lets Obsidian Sync keep working in the background on its own.\n\nAssets (`main.js`, `manifest.json`, `styles.css`) are attached individually with build-provenance attestation."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-06-20T09:17:54Z",
+   "prerelease": false,
+   "notes": "**Background Tray v1.0.4**\n\nCode-quality pass to clear the directory review's source-code warnings (no behaviour change):\n- Type-safe Electron access (narrow interfaces instead of `any`; no unsafe member/call/assignment warnings).\n- Access Electron via `window.require` (avoids forbidden `require()` imports); use `window.setTimeout`.\n- Dropped the `builtin-modules` dependency in favour of Node's built-in `node:module`.\n\nSame features as v1.0.1+ (run in background, tray menu, single-instance focus, PayPal funding). Build provenance attestations included."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-06-19T06:15:46Z",
+   "prerelease": false,
+   "notes": "**Background Tray v1.0.3**\n\n- Fixed the plugin description to comply with Obsidian community directory rules (the word Obsidian is not allowed in the description).\n- Release assets now include build provenance attestations.\n\nNo functional changes since v1.0.1 (run in background, tray menu, single-instance focus, PayPal funding link)."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-06-19T05:55:52Z",
+   "prerelease": false,
+   "notes": "**Background Tray v1.0.2**\n\n- Added a donation link (`fundingUrl`) — a heart/Sponsor button now appears in the plugin's settings, linking to PayPal.\n\nNo functional changes to the plugin behaviour since v1.0.1 (run in background, tray menu, single-instance focus)."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-06-19T02:36:36Z",
+   "prerelease": false,
+   "notes": "**Background Tray v1.0.1** — first public release.\n\nKeep Obsidian running in the system tray instead of quitting when you close the window.\n\n### Features\n- **Run in background** — closing the window (X) hides Obsidian to the tray instead of quitting.\n- **Tray icon** — left-click toggles show/hide; right-click menu: Show / Hide, Relaunch, Quit completely. Uses Obsidian's own app icon.\n- **Single-instance focus** — relaunching Obsidian while it's hidden restores the existing window instead of opening the vault switcher.\n- **Custom tray icon & tooltip** — `{{vault}}` is replaced with the vault name.\n- Bindable commands: Toggle window, Quit completely, Relaunch Obsidian.\n- Turning the plugin off restores all default behaviour (no leftover listeners).\n\n> Desktop only. Windows and macOS fully supported; Linux tray behaviour is best-effort.\n\n### Install (manual)\nCopy `main.js`, `manifest.json`, and `styles.css` into `<vault>/.obsidian/plugins/background-tray/`, then enable under Settings -> Community plugins."
+  }
+ ]
+}

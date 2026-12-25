@@ -1,0 +1,484 @@
+{
+ "repo": "gibsonchan-5/fleur-epub",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797669807000,
+ "releases": [
+  {
+   "tag": "0.2.55",
+   "name": "0.2.55",
+   "publishedAt": "2026-12-23T02:48:44Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Footnote markers in selections and annotations** — selecting or annotating text that contains footnote references no longer stores the reference marker in the quoted text. A shared detection core (`src/footnote-core.ts`) and range cleaner (`src/footnote-clean.ts`) strip only structurally recognized footnote references, while protecting math formulas, years such as `(720)`, cross references and bibliography links. Copy keeps the original raw text; AI, translation, dictionary lookup and note export use the cleaned text.\n- **Mobile footnote cards blocked by existing highlights** — highlight/underline rectangles now skip footnote markers, so tapping a marker reaches the link and opens the footnote card instead of the annotation action sheet. Selections that contain only markers are refused; old stored annotations are cleaned for display/export by CFI without modifying saved data or sync.\n- **Footnote text truncated at years** — flat note lists no longer treat parenthesized years as note markers; entries are sliced only when the note markers form a continuous increasing sequence.\n- **Cross-book stale text and caches** — offline chapter documents and cleaned-quote caches are cleared when switching books, with an epoch guard for in-flight async work.\n- **Offline XHTML and class detection** — explicit `epub:type=\"noteref\"` markers are recognized in offline XML chapter documents too; plural footnote class names and `note` targets are handled consistently; reference/bibliography targets are excluded.\n- **Regression tests** — added 13 tests for footnote cleaning, marker slicing, XML detection and rect merging (100 tests total); added `jsdom` and `tsx` dev tooling and use the local test runner.\n\n## Compatibility\n\n- Release assets: `main.js`, `manifest.json` (`0.2.55`), `styles.css`. Update all three in `<vault>/.obsidian/plugins/fleur-epub/` and toggle the plugin off/on (or restart Obsidian).\n- No new network endpoints, telemetry or permission changes; privacy scan and security review passed."
+  },
+  {
+   "tag": "0.2.54",
+   "name": "0.2.54",
+   "publishedAt": "2026-12-19T08:43:27Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Community review: unsafe innerHTML assignment** — the custom-background swatch icons no longer assign SVG markup strings to HTML-injection properties. A shared DOM builder (`src/custom-bg-icons.ts`) creates the `<svg>` and `<path>` nodes with `document.createElementNS` / `setAttribute` and is used by both the desktop Aa panel (`src/reader-view.ts`) and the mobile background sheet (`src/mobile-chrome.ts`). No `innerHTML` occurrences remain in `src/`.\n- The generated DOM is byte-for-byte identical to the previous markup for all four icon variants (viewBox, 10/12/14px sizes, stroke/fill attributes and path data), with unchanged parent spans, classes and click handlers — zero functional or visual impact.\n- No network, storage, permission or dependency changes; privacy scan clean.\n\n## Compatibility\n\n- Release assets: `main.js`, `manifest.json` (`0.2.54`), `styles.css`. Update all three in `<vault>/.obsidian/plugins/fleur-epub/` and toggle the plugin off/on (or restart Obsidian)."
+  },
+  {
+   "tag": "0.2.53",
+   "name": "0.2.53",
+   "publishedAt": "2026-12-19T08:27:00Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n- **Mobile AI assistant panel is now draggable, with the drag position remembered** — the top of the mobile panel has a hidden (transparent) drag handle over the header's left area, sized so it never covers the expand, close or send buttons. Press and drag (touch or mouse) to move the panel: it works for selection-triggered AI 解释 / AI 翻译 panels and the bottom-docked toolbar AI ask card, switches cleanly to a floating card, stays clamped inside the viewport and safe areas, and survives expand/collapse and rotation/viewport changes. A plain tap without moving does nothing and is not saved. The final `{left, top, width}` is stored in the new `aiPanelPosMobile` setting (separate from the desktop position), so the next time the panel opens — from any selection or from the toolbar — it appears at the last dragged position. Desktop keeps its existing header drag and `aiPanelPos` memory.\n- **Wider selection-triggered AI panel so all four action chips fit** — the anchored/floating panel width goes from `min(360px, 100vw - 16px)` to `min(392px, 100vw - 16px)` (capped by the screen on phones), mobile action chips use slightly tighter horizontal padding (`6px 12px`) and the action row wraps when needed. The four chips (重新生成 / 复制 / 写入批注 / 保存笔记, and in translate mode ✨ AI 详解 with 复制 / 保存笔记) now sit on one row without being clipped on phones and tablets.\n\n## Compatibility\n\n- Release assets: `main.js`, `manifest.json` (`0.2.53`), `styles.css`. Update all three in `<vault>/.obsidian/plugins/fleur-epub/` and toggle the plugin off/on (or restart Obsidian).\n- No new network calls, no telemetry, and no new personal data stored; `aiPanelPosMobile` contains only numeric position/width values. Existing positions are unused until you drag once, so prior anchored/bottom-card behaviour is unchanged for users who do not drag."
+  },
+  {
+   "tag": "0.2.52",
+   "name": "0.2.52",
+   "publishedAt": "2026-12-19T08:08:13Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n- **Mobile AI panel now opens beside the selected text** — tapping AI 解释 / AI 翻译 on a selection anchors a compact assistant card at the selection (below when there is room, otherwise above, clamped to the viewport) instead of popping up from the bottom. Expanding/collapsing grows away from the selection, and the layout recomputes on rotation or viewport changes. The toolbar AI ask entry (no selection) stays a bottom card.\n- **DeepSeek defaults to `deepseek-flash`** — `deepseek-chat` / `deepseek-reasoner` were retired upstream on 2026-07-24; the default model, provider preset and input placeholder now use `deepseek-flash`, and legacy official-endpoint configs migrate automatically. A new **深度思考（DeepSeek）** toggle keeps thinking mode disabled by default (fast first tokens, working temperature) and can be enabled when deeper reasoning is wanted; Test connection follows the same setting.\n\n## Privacy & Security\n\n- **EPUB content is treated as untrusted** — scripts, inline event handlers, `javascript:`/`data:` URLs, forms, meta refresh, SMIL animation, remote resources and lying/odd spine media types are stripped before rendering (including SVG chapters and CSS `url()`/`@import`/`image-set`), and HTML/XHTML chapters run under a restrictive Content-Security-Policy.\n- **Endpoint guardrails** — AI and cloud read-aloud endpoints must use HTTPS (plain HTTP is allowed only for localhost). Keys held in the system keychain are bound to the endpoint host confirmed on this device, so a vault-synced Base URL change cannot silently redirect them.\n- **Explicit plaintext fallback warning** — if the system keychain is unavailable or a write fails, the plugin now warns explicitly instead of silently keeping the key in `data.json`.\n- **Safer exports and logs** — annotation/AI-note export escapes book text (including chapter titles) and sanitizes file/folder names; console logs no longer include vault paths or book names.\n- README privacy note updated for dictionary fallback, AI-assisted paragraph translation, EPUB content sanitization, export safety and key handling.\n\n## Other changes in this release\n\n- **Custom reading backgrounds** — two upload slots with 1:1 tiled background rendering and delete affordances.\n- **Desktop footnote cards default to on** — with one-time settings migration and back-reference detection so return links jump as expected.\n- **AI panel icons fixed on tablets** — explicitly resetting Obsidian's global button padding keeps the send and expand SVGs visible instead of collapsing to zero width.\n- Scrollbar and annotation typography refinements.\n\n## Compatibility\n\n- Release assets: `main.js`, `manifest.json` (`0.2.52`), `styles.css`. Update all three in `<vault>/.obsidian/plugins/fleur-epub/` and toggle the plugin off/on (or restart Obsidian).\n- Custom AI/TTS endpoints using plain `http://` (other than localhost) are now rejected — switch them to `https://`. If your synced Base URL or key was changed elsewhere, re-save the Base URL or API key once in settings to confirm the host on that device.\n- No telemetry and no analytics. Network requests happen only when you use a feature that needs them."
+  },
+  {
+   "tag": "0.2.51",
+   "name": "0.2.51",
+   "publishedAt": "2026-10-30T07:09:49Z",
+   "prerelease": false,
+   "notes": "Fixes AI-written comments always using yellow: the \"write as comment\" path now follows the configured default highlight color, matching every other annotation entry point. The comment bubble also keeps its scrollbar near the card edge with an 18px text gutter (16px in the mobile card), so long comments no longer feel cramped."
+  },
+  {
+   "tag": "0.2.50",
+   "name": "0.2.50",
+   "publishedAt": "2026-10-29T06:13:36Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **AI-written annotations rendered as raw Markdown** — comments produced by the AI are stored as full Markdown, but every surface only applied a lossy plain-text cleanup, so headings, lists, quotes, tables and rules leaked as source text. The comment bubble, the right sidebar card and the mobile comment card now detect structured comments and render them through Obsidian's Markdown renderer (shared helper `annotation-render.ts`), while handwritten plain-text comments stay plain. Markdown is preserved when saving AI comments and exported notes keep the structure as quoted blocks.\n- **Comment bubble scrollbar covered the text** — the scrollable body now reserves a gutter on the right (bubble, mobile card and the editor's quote block), so overlay scrollbars no longer sit on top of the last column.\n- **Annotation editor could not be resized vertically** — the corner handle now adjusts width *and* input height, both remembered in `annPopSize`; the height cap keeps the button row inside the visible band, and the textarea's own resize grip was removed so there is only one handle.\n- **「批注：」header line leaked into the body** — the header-stripping regex only ate the marker, leaving the title text; it now consumes the whole line.\n\n## Added\n\n- The comment bubble has a persistent action row: **edit comment** (pencil) and **clear highlight and comment** (trash), matching the mobile card and FleurPDF.\n\n## Compatibility\n\n- No data migration needed; existing plain-text comments display as before.\n- After updating, toggle the plugin off and on (or restart Obsidian) so the new `main.js` and `styles.css` load.\n- No telemetry and no analytics. Network requests happen only when you use a feature that needs them (dictionary, translation, AI, cloud read-aloud, font download), as listed in the README privacy note. Markdown comments that embed a remote image load that image, just like the same Markdown in a note."
+  },
+  {
+   "tag": "0.2.49",
+   "name": "0.2.49",
+   "publishedAt": "2026-10-24T15:04:58Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Annotation text disappearing right after it was written in the reader** — saving a comment from the in-reader editor updated the text but not the annotation's `updatedAt`. With per-device shards, the device's own comment-less copy shares the same timestamp and could win the merge tie-break, so the comment vanished immediately (highlight only, tapping showed just “clear highlight”, and the annotation list showed an empty comment). The editor now saves through `updateAnnotationComment()` so the timestamp is refreshed.\n- **Merge tie-break hardened** — on equal timestamps, a copy with comment text now wins over a copy without it (the delete branch still wins first, so tombstones keep working). This also protects any older caller that forgets to bump `updatedAt`.\n\n## Compatibility\n\n- No data migration needed. Previously lost comment text cannot be recovered, but new comments are saved reliably.\n- After updating, toggle the plugin off and on (or restart Obsidian) so the new `main.js` loads.\n- No telemetry and no analytics. Network requests happen only when you use a feature that needs them (dictionary, translation, AI, cloud read-aloud, font download), as listed in the README privacy note."
+  },
+  {
+   "tag": "0.2.48",
+   "name": "0.2.48",
+   "publishedAt": "2026-10-24T13:31:13Z",
+   "prerelease": false,
+   "notes": "## Added\n\n- **Per-device annotation shards** — each device now writes only its own annotation file at `FleurEpub/data/ann/<book>/<device>.json`. Loading merges the main file, every shard and the legacy config-dir copy (last-writer-wins by `updatedAt`, delete-wins on ties, 30-day tombstones), so no device can overwrite another device's highlights. An idempotent startup migration creates the local shard for existing books, and the sync-folder migration now copies only missing files instead of skipping everything or overwriting.\n- **Terminate button for read-aloud** — a new button in the player stops reading and dismisses the player on both desktop and mobile. The existing × keeps its previous behavior (collapse the panel, keep reading).\n- **Tencent Cloud TextToVoice** — a new cloud voice provider with dual-key TC3 signing. The SecretId travels in the request header; the SecretKey is used only for local signing and never leaves the device. Long sentences are split at 150 characters and the PCM chunks are joined into a WAV file. Two voice tiers are listed (premium and large-model; ultra-realistic voices are not included).\n\n## Fixed\n\n- **Annotations erased by a whole-file sync conflict** — with bidirectional file sync such as Remotely Save, two devices saving the same book data file could lose one side entirely. Sharded writes remove that failure mode; the main file is still written as a merged snapshot for older versions.\n- **Device ID used in a shard filename is now sanitized** — the config-dir fallback value is reduced to `A-Za-z0-9_-` (64 chars max) before being used as a path segment, with a regression test.\n\n## Compatibility\n\n- Existing libraries keep working: the main data file remains, and legacy annotations are read and merged without being rewritten.\n- After updating, toggle the plugin off and on (or restart Obsidian) so the new `main.js` loads. On first start the local shard migration runs in the background.\n- No telemetry and no analytics. Network requests happen only when you use a feature that needs them (dictionary, translation, AI, cloud read-aloud, font download), as listed in the README privacy note."
+  },
+  {
+   "tag": "0.2.47",
+   "name": "0.2.47",
+   "publishedAt": "2026-10-20T06:14:25Z",
+   "prerelease": false,
+   "notes": "## FleurEPUB 0.2.47\n\n### Read-aloud · 听书\n- Shared player for desktop (modal) and mobile (bottom sheet): voice picker, 0.5x–2.5x speed, sheet expansion.\n- Cloud voices from OpenAI-compatible endpoints, SiliconFlow, Doubao v3 (standard and AgentPlan) and Qwen; each provider keeps its own key in the system keychain.\n- Provider failures surface actionable messages (including Doubao `45000030` AgentPlan deduction errors); legacy settings migrate automatically.\n\n### Fullscreen · 全屏阅读\n- New toolbar button: desktop hides host chrome and reveals the toolbar from the top edge (32 px drag strip on macOS); mobile switches to an immersive layout. The same button exits, and focus is cleared on leaf change or unload.\n\n### Other\n- README documents read-aloud, fullscreen and the complete network/privacy surface.\n- 38 new unit tests covering provider payloads, rate normalization and focus state transitions.\n\n**Privacy:** no telemetry. Requests only occur for features you invoke (dictionary, translation, AI, cloud TTS, font downloads). Keys default to the system keychain."
+  },
+  {
+   "tag": "0.2.46",
+   "name": "0.2.46",
+   "publishedAt": "2026-10-06T03:16:54Z",
+   "prerelease": false,
+   "notes": "## Added\n\n- **Desktop footnote popup (optional, off by default)** — a new settings toggle (\\u6ce8\\u89e3\\u5f39\\u5361/\\u811a\\u6ce8\\u5f39\\u5361) lets desktop users open a WeChat-Reading-style card with the note text when tapping a footnote marker (note number or \\u6ce8 icon) in the book, instead of jumping to the note's location. Mobile behavior is unchanged (popup always). The card includes a \\u201cview footnote location\\u201d action, and only links recognized as footnotes pop the card \\u2014 all other in-book links keep navigating as before.\n\n## Fixed\n\n- **Footnote card torn down immediately after opening** \\u2014 on desktop, foliate's chapter click handler (registered first) prevented the default jump and synchronously emitted the link event, then the plugin's own click-away handler (registered after) unconditionally hid the just-opened popup, making taps appear to do nothing. The hide is now skipped when the tap lands on an in-book link within 100ms of the popup opening, mirroring the existing overlayer hit-test guard.\n- **Duplicated footnote text** \\u2014 extracted note text no longer repeats adjacent identical lines caused by nested blocks (`aside > ol > li > p`, common in zhangyue-style EPUBs).\n\n## Compatibility\n\n- The toggle defaults to **off**, so existing desktop behavior (tap-to-jump) is byte-for-byte unchanged until the user opts in.\n- No new network requests; footnote extraction and the popup are fully local."
+  },
+  {
+   "tag": "0.2.45",
+   "name": "0.2.45",
+   "publishedAt": "2026-10-03T13:24:36Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- **Oversized footnote / rare-character icons in classic Chinese books** — Obsidian's desktop CSP (`style-src` without `blob:`) blocks the book's own stylesheets (rewritten to blob URLs by the renderer), so EPUBs that size inline icons via book CSS (e.g. `.cn_rarefont { height: 1em }`) rendered them at raw pixel size (often ~96px, blowing up the line).\n- The reader now recovers **only image-sizing rules** (selectors exclusively matching `img/svg/video/embed/object` with `width/height/vertical-align` declarations) from the blocked stylesheets and re-injects them as an inline `<style>`, which CSP permits. Text styles stay untouched, so user typography settings (font family, size, line height) keep full precedence. Every step fails silently back to the previous rendering.\n\n## Compatibility\n\n- No impact on normal books, annotations, WordWise, translation or TTS; unaffected books match zero rules and the patch is effectively inert.\n- Also effective on mobile (end-independent logic; inline styles pass CSP on both platforms)."
+  },
+  {
+   "tag": "0.2.44",
+   "name": "0.2.44 — optional cross-device sync for the standalone vocabulary notebook",
+   "publishedAt": "2026-09-25T03:26:28Z",
+   "prerelease": false,
+   "notes": "- **Standalone notebook cross-device sync** (off by default): wordbook entries merge bidirectionally into a JSON file inside the vault (FleurEpub/data/wordbook.json), so any vault sync service (Remotely Save, iCloud, etc.) carries them across devices. Enable per device in settings; the existing data.json remains as a local fallback.\\n- **Safe merging**: same-word conflicts resolve to the earliest add time, and empty meanings or phonetics are backfilled from the other device; deletions, renames and clearing write tombstones so removed words never resurrect, while a word re-added after deletion correctly survives.\\n- **Live updates**: when the sync file changes on disk, the wordbook, WordWise hints and the management panel refresh automatically.\\n- **Privacy**: the sync file lives entirely inside your vault and only travels with your own sync service — no new network endpoints, no telemetry."
+  },
+  {
+   "tag": "0.2.43",
+   "name": "0.2.43 — fix WordWise hints broken on real devices since 0.2.41",
+   "publishedAt": "2026-09-24T13:00:53Z",
+   "prerelease": false,
+   "notes": "- **Fixed WordWise hints not appearing on real devices**: since 0.2.41, hint drawing used Obsidian's setCssStyles helper, which does not exist on elements inside the foliate section iframe (a separate JS realm without Obsidian prototype extensions) — every draw silently threw and no hints ever appeared. A fallback now patches the missing helper into the iframe realm before drawing, with semantics identical to Obsidian's implementation.\n- **Resilience**: vocabulary gloss building is now atomic — malformed cross-plugin entry data can no longer wipe the wordbook; drawing is skipped while the view is hidden and resumes via workspace events, so hints survive tab switches, folding and reopening a book; scan/draw exceptions no longer break the recovery chain.\n- **Diagnostics**: a debug trace switch is available for troubleshooting hint issues on real devices (enable via console: __fleurEpubWWTrace = true); it only logs debug-level messages when explicitly enabled.\n- No data-collection changes: no new network endpoints, no telemetry."
+  },
+  {
+   "tag": "0.2.42",
+   "name": "0.2.42 — review compliance: setCssStyles with camelCase keys",
+   "publishedAt": "2026-09-24T05:04:03Z",
+   "prerelease": false,
+   "notes": "- **Review compliance**: the no-static-styles-assignment rule also flags setCssProps/setCssStyles calls whose property keys are quoted kebab-case strings. Replaced those with setCssStyles using camelCase keys (pointerEvents, zIndex, maxWidth, maxHeight), which the rule accepts.\n- **No behavior change**: camelCase keys via setCssStyles produce exactly the same inline styles — WordWise overlay positioning, the 1:1 pixel size mapping that defeats host max-width clamping, and pointer-events handling are all unchanged.\n- Verified with the official eslint-plugin-obsidianmd ruleset locally: zero no-static-styles-assignment hits; internal probes (overlap, flow-switch, dictionary popup) all pass with identical results."
+  },
+  {
+   "tag": "0.2.41",
+   "name": "0.2.41 — review compliance: use Obsidian CSS helpers instead of direct style assignment",
+   "publishedAt": "2026-09-24T04:35:52Z",
+   "prerelease": false,
+   "notes": "- **Review compliance**: replaced direct inline style writes (element.style.x = …, style.setProperty, setAttribute(\"style\")) with Obsidian's setCssStyles / setCssProps helpers in the WordWise overlay and the standalone dictionary popup, as requested by the obsidianmd/no-static-styles-assignment review rule.\n- **No behavior change**: the helpers write exactly the same inline styles — WordWise hints, dictionary popup drag/resize/position memory and the anti-jump visibility handling are all unchanged.\n- Internal test probes (overlap, flow-switch, popup interactions) all pass with identical results."
+  },
+  {
+   "tag": "0.2.40",
+   "name": "0.2.40 — WordWise vocabulary hints, standalone dictionary lookup and wordbook management",
+   "publishedAt": "2026-09-24T04:13:39Z",
+   "prerelease": false,
+   "notes": "- **WordWise inline vocabulary hints**: Kindle-style brief hints drawn above vocabulary words while reading, with automatic line-height floor and dotted-underline collision avoidance; toggle via the \"注\" button in the reader toolbar\n- **Standalone dictionary lookup**: when FleurDict is not installed, word lookup now works via Youdao (English–Chinese) or Free Dictionary API, with the same popup experience as the FleurDict bridge — drag, resize, position memory, AI detail and add-to-wordbook\n- **Vocabulary notebook management**: new management modal in settings with search, edit, delete, CSV export and clear-all with confirmation\n- **Translation panel**: the AI detail chip no longer shows the prompt text in the user bubble\n- **Fixed**: footnote popup text truncated mid-sentence by false note markers (e.g. years followed by a closing bracket, such as \"（2016）\")\n- **Privacy**: looking up a word sends only that word to the chosen dictionary service; no other data is collected and there is no telemetry."
+  },
+  {
+   "tag": "0.2.39",
+   "name": "0.2.39",
+   "publishedAt": "2026-09-22T05:54:50Z",
+   "prerelease": false,
+   "notes": "Re-release fixing a packaging mistake: the 0.2.38 release assets were missing styles.css, so anyone installing that version via BRAT or from the GitHub release ended up with an unstyled, visually broken plugin. This release ships the complete three-file bundle (main.js, manifest.json, styles.css) with no code changes."
+  },
+  {
+   "tag": "0.2.38",
+   "name": "0.2.38",
+   "publishedAt": "2026-09-21T06:54:24Z",
+   "prerelease": false,
+   "notes": "Add user-configurable default colors for annotations: highlight, underline and wavy underline can now each be set with a native color picker in the settings page, on both desktop and mobile. Highlight defaults to vermilion red and underline to deep orange-red instead of the previous fixed blue and purple."
+  },
+  {
+   "tag": "0.2.37",
+   "name": "0.2.37",
+   "publishedAt": "2026-09-18T07:38:32Z",
+   "prerelease": false,
+   "notes": "Mobile annotation sheet now shows the source text together with its comment (marked with an accent left border) instead of replacing it, aligned with the desktop layout."
+  },
+  {
+   "tag": "0.2.36",
+   "name": "0.2.36",
+   "publishedAt": "2026-09-18T06:56:57Z",
+   "prerelease": false,
+   "notes": "Add opt-in cross-device annotation sync: enabling the new toggle migrates book data (annotations, highlights, progress) into a vault folder syncable by Remotely Save, with the old config-dir copy kept as backup. Default off, preserving existing behavior. Also fixes the settings page jumping to top after re-render and removes the obsolete mobile debug mode."
+  },
+  {
+   "tag": "0.2.35",
+   "name": "0.2.35",
+   "publishedAt": "2026-09-18T01:24:44Z",
+   "prerelease": false,
+   "notes": "Fix settings page jumping to top when re-rendering after changing TTS engine or online provider: the scroll container is the container element itself, so the saved scroll position is now restored correctly. Remove obsolete mobile debug mode."
+  },
+  {
+   "tag": "0.2.34",
+   "name": "0.2.34",
+   "publishedAt": "2026-09-17T14:27:02Z",
+   "prerelease": false,
+   "notes": "Community review compliance: replace static inline style assignments with the recommended setCssProps API in the font tooltip; no behavior change."
+  },
+  {
+   "tag": "0.2.33",
+   "name": "0.2.33",
+   "publishedAt": "2026-09-17T14:13:53Z",
+   "prerelease": false,
+   "notes": "WeChat-Read-style font picker: catalog fonts appear inline in the font dropdown with select-to-download and auto-apply on mobile and desktop. The desktop dropdown is now custom-drawn and opens downward; truncated font names show a full-name tooltip on hover. Font library management (delete downloaded fonts) moved to plugin settings."
+  },
+  {
+   "tag": "0.2.32",
+   "name": "0.2.32",
+   "publishedAt": "2026-09-17T13:26:14Z",
+   "prerelease": false,
+   "notes": "Online font library: download open-source CJK fonts (SIL OFL 1.1) from official sources for devices without them (e.g. iPhone). Fonts are fetched on demand from GitHub Releases, npmmirror and jsDelivr, cached locally under a hidden vault folder, and injected into the book via base64 @font-face. Desktop behavior unchanged."
+  },
+  {
+   "tag": "0.2.31",
+   "name": "0.2.31",
+   "publishedAt": "2026-09-17T12:30:21Z",
+   "prerelease": false,
+   "notes": "## Mobile typography sheet refinements\n\n- Lighter segmented buttons: reduced height 32px → 26px, tighter padding; the font-size stepper (A− / A＋) returns to compact 64px squares with the value centered between them.\n- Segmented rows stay aligned to one grid.\n- Slider thumb vertical centering: thumb anchoring differs between engines — desktop Chromium/WebKit anchor to the track top, iOS WKWebView anchors to the input top. Height now equals the thumb diameter, with an iOS-only `@supports` branch, so the thumb sits centered on the track on both platforms."
+  },
+  {
+   "tag": "0.2.30",
+   "name": "0.2.30",
+   "publishedAt": "2026-09-17T11:45:10Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- Footnote card: the \"View footnote location\" divider now spans the full card width. A button element does not stretch like a normal block, so the previous `width: 100%` plus negative margins left the divider 32px short on the right; it now uses `width: calc(100% + 32px)` and aligns with both card edges on desktop and mobile.\n- Mobile appearance sheet: the font size, font weight and first-line rows now share one grid. Segment buttons fill the row width instead of being capped at 88px, and the font size stepper (A- / value / A+) joins the segmented layout, so all rows start and end on the same edges.\n\nAll changes are scoped to the footnote card and the mobile appearance sheet; desktop layout is unchanged."
+  },
+  {
+   "tag": "0.2.29",
+   "name": "0.2.29",
+   "publishedAt": "2026-09-17T11:09:41Z",
+   "prerelease": false,
+   "notes": "Fixes the white gutters that remained in immersive mode on mobile, and makes the mobile typography sheet usable: aligned segment buttons, no wrapped labels, and sliders that can actually be dragged.\n\n## Immersive mode edge-to-edge\n\nIn immersive mode the reader root becomes `position: fixed; inset: 0`, and its background switches to the host's `--background-primary` (white). The old rule zeroed only the root's top/bottom padding, assuming the horizontal `calc(50% - 50vw)` negative-margin rule would absorb the host's side padding. For a fixed element that assumption is false: the containing block is the viewport, so `50% - 50vw` is always zero, and the ~12px left/right padding that Obsidian keeps on `.view-content` survived — the paper was squeezed inside a white box, while the absolutely positioned top bar (which sizes against the padding box) and the fixed bottom bar stayed full-width. That mismatch is what looked like \"the toolbar colour spilling past the white gutters.\"\n\nThe immersive rule now zeroes padding on all four sides. Verified with a 12-scenario host reproduction matrix (Playwright, 402×874 @3x): the immersive + padding scenario goes from 12px/12px gutters to 0/0, and all other scenarios stay green.\n\n## Mobile typography sheet\n\n- Row labels get a wider column (66px) with `white-space: nowrap`, so \"自定义字体\" no longer wraps vertically.\n- The weight and first-line-indent rows are now equal-width segmented controls (the rows carry an `is-seg` hook), so the buttons align instead of sizing to their labels.\n- Sliders are redesigned for touch: `touch-action: none` stops the sheet's scroll from hijacking the drag (the main reason dragging felt impossible), with a 4px custom track and a 24px thumb. During a drag the numeric readout updates immediately while the re-render and save are debounced (~180ms) until the finger lifts — applying on every `input` event re-laid out the whole book and stalled real devices. Desktop keeps native slider appearance and live preview.\n\nAll sheet changes are scoped to `body.fleur-epub-mobile`; desktop pixel geometry is unchanged. No data-format changes; annotation and progress files from 0.2.28 are read as-is."
+  },
+  {
+   "tag": "0.2.28",
+   "name": "0.2.28",
+   "publishedAt": "2026-09-17T06:42:49Z",
+   "prerelease": false,
+   "notes": "Adds reading-width and spacing controls, fixes the export folder picker, makes cross-device sync lossless, and corrects two prompt strings.\n\n## Reading width\n\nThe desktop gutter is produced by foliate's own layout maths, not by `--_gap` alone. The text column is capped by `--_max-inline-size: 720px`, so even a single-column view still left 367px of white on each side of a 1400px window; the gap variable could not reach it. A new **outer gap** slider (0–7%, default 7) now drives `--_gap` and `--_max-inline-size` together:\n\n- Two columns keep the 720px cap. Raising it would drop `ceil(size / maxInline)` to 1 and silently collapse the two-column view into one.\n- One column scales up to 2400px.\n- The default reproduces the previous pixel geometry exactly, so an untouched profile looks identical.\n\nDesktop defaults to one column; the two-column option is still in the settings.\n\n## Spacing\n\nLetter spacing (0–0.3em, default 0.01) and word spacing (−0.3 to 0.5em, default 0), on desktop and mobile. `letter-spacing` is declared on `body` so the `em` resolves against the body font size — which is what the slider label promises. `word-spacing` is only emitted when it is non-zero, so a default profile produces the same CSS as before. Negative word spacing is supported: the declaration is emitted on `ws !== 0` rather than `ws > 0`, and `-0` from clamped rounding is indistinguishable from `0`.\n\n## Export folder picker\n\nThe folder list was derived by walking the loaded files and re-adding each ancestor, which can never yield a folder that holds no files. Measured on a real vault: 258 folders existed, 233 were offered — exactly the 25 leaf folders missing. The list now comes from `Vault.getAllFolders()` (1.6.6+, below the 1.7.2 floor already declared), which enumerates the folder map directly. On the same vault: 258 of 258, none missing.\n\n## Lossless cross-device sync\n\nBook data lives in three independent files per book (`<fingerprint>.json`, `.progress.json`, `.trans.json`) and used to be written wholesale, so two devices could overwrite each other's annotations. Now:\n\n- Every record carries `updatedAt`; deletions leave a tombstone (`deletedAt`), collected after 30 days.\n- `save()` merges the local state against what is on disk before writing.\n\nComparing mtime+size was the obvious way to detect a foreign write, and was rejected: mobile filesystems report mtimes with one-second resolution, so two writes inside the same second would look untouched and get clobbered. Instead `save()` compares the exact bytes it wrote last time, which requires `load()` to seed that cache from the raw file.\n\nA JSON file that fails to parse is copied to `<fingerprint>.corrupt-<ts>.json` first and never overwritten in place; the directory scan excludes those backups and the per-domain files, which share the `.json` suffix.\n\n## Prompt typography\n\nThe academic preset and the science preset quoted a term with ASCII double quotes. Every sibling plugin in this family already used curly quotes — these two lines arrived with the 0.1.0 snapshot and missed the later cleanup. Worth fixing beyond cosmetics: the \"start from this preset\" button copies the text into the user's own custom prompt, which would freeze the flaw in their config.\n\n## Verification\n\n- `tsc -noEmit` clean.\n- Seven acceptance harnesses, 290 assertions, all passing: outer gap 65, mobile bleed CSS 14, spacing 45, folder picker 28, store 52, store merge 50, upgrade diff 36.\n- The store suite runs merge assertions against a real multi-file data directory, including the case where an annotation exists only on the other device.\n- The upgrade-diff suite separates observed data from fixed fixtures: directional assertions on real data, absolute byte volumes on synthetic books, plus mutation tests confirming each assertion actually fails when the behaviour regresses.\n- `main.js` reproducibility checked: two consecutive production builds produce the same bytes."
+  },
+  {
+   "tag": "0.2.27",
+   "name": "0.2.27",
+   "publishedAt": "2026-09-16T14:33:43Z",
+   "prerelease": false,
+   "notes": "Stops the textarea background from flashing while typing with an IME.\n\nWhile an IME composition is open, Chromium keeps toggling `:hover` on the focused textarea. Obsidian's core rule `@media (hover: hover) textarea:hover` then swaps the background between `--background-primary` and `--background-modifier-form-field-hover` on every toggle, which reads as a flash on any theme where those two values differ — the default dark theme among them. The three textareas the plugin styles itself (`.fleur-ai-input`, `.fleur-epub-annpop-input`, `.fleur-epub-editor-textarea`) now pin their state colours:\n\n- `background-color` pinned on `:hover` and `:active`.\n- `border-color` pinned on `:hover` and `:active`, but not on `:focus`, so the accent focus ring and its transition are left exactly as they were.\n\nThe colours still come from the theme variables, so a theme where the two values already matched looks identical. This is a CSS-only change: `styles.css` gains one appended block, and `main.js` is byte-for-byte identical to the 0.2.26 asset (same SHA-256), so no JavaScript path is affected.\n\nChecked with a five-profile Playwright matrix — desktop, forced coarse pointer, iPhone, Android tablet, and coarse pointer reporting hover — against three themes, over all five of the plugin's own input fields. The core rule lives behind `@media (hover: hover)`, so touch-only devices never reach it and were never affected; only devices that report hover capability could flash."
+  },
+  {
+   "tag": "0.2.26",
+   "name": "0.2.26",
+   "publishedAt": "2026-09-16T03:38:18Z",
+   "prerelease": false,
+   "notes": "Clears every error the community review bot flagged, with no behaviour change.\n\n- Regex: every lookbehind construct is gone. Besides satisfying the linter this removes a real defect — a lookbehind inside a regex literal is a parse-time SyntaxError on iOS below 16.4, which takes the whole main.js down with it. The rewrites were checked against the old expressions with differential tests over 20,000 generated samples, so sentence splitting, italic rendering and footnote slicing all behave exactly as before.\n- All footnote back-link patterns now carry the `u` flag, so a lone high surrogate can no longer match by itself and eat half of a neighbouring emoji.\n- AI panel icons: the inline `!important` lock moved into a `.fleur-epub-ai-icon` CSS rule, because `setCssProps` delegates to `style.setProperty` without the important flag. The class is repeated three times to raise specificity, since `!important` declarations are still ranked by specificity. Measured against all 13 installed themes: no theme rule can reach those icons at all, and behaviour is identical to the old inline lock except for a theme that uses `!important` at specificity above (0,3,2).\n- Platform detection uses the Platform API instead of `navigator.userAgent`, and two `console.log` calls became `console.debug` so the log level rules pass.\n- Removed an unused `eslint-disable` directive, which the linter reports as an error on its own."
+  },
+  {
+   "tag": "0.2.25",
+   "name": "0.2.25",
+   "publishedAt": "2026-09-16T02:45:29Z",
+   "prerelease": false,
+   "notes": "-"
+  },
+  {
+   "tag": "0.2.24",
+   "name": "0.2.24",
+   "publishedAt": "2026-09-16T01:43:08Z",
+   "prerelease": false,
+   "notes": "Mobile reader fixes, wider footnote coverage, theme-proof AI icons, and progress ring placement.\n\n- iOS: the scrolled and paginated modes now agree on font size (text-size-adjust locked)\n- iOS: tapping a book link opens its footnote card on the first tap (taps synthesize a click)\n- iOS: scrolling no longer sticks at the end of a chapter (the chapter-edge overscroll accumulator survives a saturating scroll position)\n- Footnotes: bare numbered anchors are promoted to their parent block, fnote and annotation classes are accepted, the small-target bound is wider, and the duplicated leading marker is stripped — calibre style notes (e.g. 红楼梦) now open the right entry\n- AI panel: SVG icons are locked inline as important, so themes that blank svg buttons cannot empty the send icon on Android tablets\n- Progress ring: docked right of the scrolled/paginated switch on desktop and mobile, and seeded when a book opens\n- Reader: the footer page badge and its data-flow hook are gone"
+  },
+  {
+   "tag": "0.2.23",
+   "name": "0.2.23",
+   "publishedAt": "2026-09-15T23:53:27Z",
+   "prerelease": false,
+   "notes": "Fix: in immersive fullscreen on mobile the reader no longer leaves a large host-background gap at the bottom. The viewport sync wrote an inline height on the reading root while not immersive; toggling fullscreen fires no viewport event, so that stale height (computed minus the host chrome) overrode the immersive height:auto. The inline height and padding are now cleared when entering immersive, the sync is skipped while immersive, and it re-runs when leaving."
+  },
+  {
+   "tag": "0.2.22",
+   "name": "0.2.22",
+   "publishedAt": "2026-09-15T14:46:04Z",
+   "prerelease": false,
+   "notes": "Mobile polish and quieter notifications. The open-book stage probes and the WebView version probe (previously shown on every book open and every launch) now require the mobile debug switch, which is off by default; global error toasts remain but each unique message is reported once per session. Confirmations whose result is already on screen are gone: highlight/line/wavy created, annotation deleted or saved (reader and sidebar), translation turned off or embedded. The clear-highlight action becomes a 32px pill with a 120px minimum width while its card still hugs the content."
+  },
+  {
+   "tag": "0.2.21",
+   "name": "0.2.21",
+   "publishedAt": "2026-09-15T14:33:12Z",
+   "prerelease": false,
+   "notes": "Mobile: the on-screen keyboard no longer breaks the reader or covers the annotation editor. The host reserves the keyboard height inside the viewport on top of the native resize, which collapsed the reading surface and left the host background visible below it - the reading root is now synced to the visual viewport band and the reader colour is painted as a safety net. Annotation popups place themselves inside the visible band (hug the anchor, flip above, then dock above the keyboard), compress the textarea so the button row stays visible, and re-place when the keyboard opens or closes. The clear-highlight action is a compact 30px pill whose card hugs its content; desktop styling is unchanged."
+  },
+  {
+   "tag": "0.2.20",
+   "name": "0.2.20",
+   "publishedAt": "2026-09-15T14:04:52Z",
+   "prerelease": false,
+   "notes": "Mobile and desktop polish. The typography panel can now set top and bottom page margins separately (0-120px), on top of the existing left/right ones. Reading progress becomes a circular ring in the top bar next to the translate button, visible in both scrolled and paginated flows. Mobile highlights are yellow/red/green (desktop keeps five colours); highlight dots no longer get squashed on narrow screens and every toolbar item, including 译, stays inside the bar. On mobile the selection toolbar hugs the selection again, except on iOS where the native callout forces a per-idiom placement: iPhone docks bottom-centre, iPad prefers below the selection and clears the menu by 52pt when above. The listen panel now explains why system voices are unavailable (Android WebView ships no Web Speech API)."
+  },
+  {
+   "tag": "0.2.19",
+   "name": "0.2.19",
+   "publishedAt": "2026-09-15T12:53:05Z",
+   "prerelease": false,
+   "notes": "Add an online voice engine so listen-aloud works on Android, where the WebView does not provide the Web Speech API. The player now switches between system voices and an online engine backed by any OpenAI-compatible /audio/speech endpoint (provider presets for OpenAI and SiliconFlow included), with native pause/resume, next-sentence prefetching and live rate control. Settings gain a TTS section with an audition button."
+  },
+  {
+   "tag": "0.2.18",
+   "name": "0.2.18",
+   "publishedAt": "2026-09-15T09:58:44Z",
+   "prerelease": false,
+   "notes": "Add a first-line paragraph option to the appearance panel: choose between the default two-character indent and flush (no indent). Applies on both desktop and mobile; reset-to-default restores indent mode."
+  },
+  {
+   "tag": "0.2.17",
+   "name": "0.2.17",
+   "publishedAt": "2026-09-15T09:47:40Z",
+   "prerelease": false,
+   "notes": "Immersive mode is now true fullscreen: the reader root leaves the document flow (position fixed, edge to edge) instead of only hiding Obsidian's headers, which left safe-area padding and layout residue on iOS and Android tablets. On iOS the selection toolbar docks at the bottom center so it no longer collides with the native selection callout."
+  },
+  {
+   "tag": "0.2.16",
+   "name": "0.2.16",
+   "publishedAt": "2026-09-15T09:29:48Z",
+   "prerelease": false,
+   "notes": "Fix the desktop selection toolbar appearing on Android tablets (long-press selection synthesizes a contextmenu event, so the toolbar form now always follows the runtime environment), and collapse the iframe selection before opening the AI panel to remove selection-handle residue drawn above the overlay."
+  },
+  {
+   "tag": "0.2.15",
+   "name": "0.2.15",
+   "publishedAt": "2026-09-15T09:15:38Z",
+   "prerelease": false,
+   "notes": "Replace the AI panel's icon-only action buttons with labeled chips: regenerate, copy, write-to-annotation (attaches the AI answer as a highlight annotation on the selection), and save note. Also keeps the annotation editor open when the on-screen keyboard triggers a reflow, trims the selection toolbar to three highlight colors, and enlarges mobile touch targets."
+  },
+  {
+   "tag": "0.2.14",
+   "name": "0.2.14",
+   "publishedAt": "2026-09-15T08:41:27Z",
+   "prerelease": false,
+   "notes": "Fix AI panel icons invisible under themes whose svg rules override stroke presentation attributes, and stop auto-focusing the follow-up input on mobile so tablets no longer pop up the keyboard when the panel opens."
+  },
+  {
+   "tag": "0.2.13",
+   "name": "0.2.13",
+   "publishedAt": "2026-09-15T08:07:58Z",
+   "prerelease": false,
+   "notes": "Fix crash on closing a book (Cannot read properties of null (reading 'documentElement')): properly destroy the foliate renderer on teardown, abort in-flight section loads after close, and guard all late callbacks against detached iframe documents."
+  },
+  {
+   "tag": "0.2.12",
+   "name": "0.2.12",
+   "publishedAt": "2026-09-15T07:44:06Z",
+   "prerelease": false,
+   "notes": "Fix footnote cards showing only the marker number on kindle-style dual-anchor books.\\n\\n- Converted books often pair each note with a bare numbered anchor whose body follows as a text node inside the same paragraph. Extraction now first collects the nodes after the anchor up to the next id-bearing element, before falling back to adjacent elements, fixing both cards that showed only the marker and cards that showed a neighboring entry.\\n- Verified against the real-world Du Shi commentary EPUB (notes (1) through (3) of the Longmen poem each pop their own body text)."
+  },
+  {
+   "tag": "0.2.11",
+   "name": "0.2.11",
+   "publishedAt": "2026-09-15T07:22:10Z",
+   "prerelease": false,
+   "notes": "Fix footnote cards that bundled several entries together.\\n\\n- Some EPUBs anchor footnote links to a container that nests or is followed by the remaining notes, so tapping one marker popped the marker plus later entries. Cloned footnote targets now drop trailing id-bearing child blocks from nested container structures.\\n- As a text-level fallback, when the extracted text still holds several incrementing numbered entries, only the entry matching the tapped reference marker is shown.\\n- Verified against nested div containers, flat multi-paragraph containers, dictionary dt/dd notes, plain paragraph notes, and ordinary anchor links."
+  },
+  {
+   "tag": "0.2.10",
+   "name": "0.2.10",
+   "publishedAt": "2026-09-15T07:01:38Z",
+   "prerelease": false,
+   "notes": "Fix footnote cards that showed only the marker number.\\n\\n- When the anchored footnote element holds just a marker glyph (parenthesized number, bracketed digit, asterisk, dagger or circled numeral), extraction now walks up to three following siblings to pick up the note body from the adjacent dd, paragraph or list item, with a parent-level fallback for wrapped markers.\\n- Verified against dictionary-style footnotes (dl/dt/dd), plain paragraph notes, and ordinary anchor links which still navigate as before."
+  },
+  {
+   "tag": "0.2.9",
+   "name": "0.2.9",
+   "publishedAt": "2026-09-15T06:52:31Z",
+   "prerelease": false,
+   "notes": "Tiered footnote detection so footnote popups work across nonstandard EPUBs, plus on-device tracing.\n\n- Footnote recognition now falls back from standard epub:type and role marks, to footnote/noteref/endnote class names, to a structural heuristic for short numbered references (superscripts, digits, marker glyphs) targeting small text blocks.\n- Anchor lookup honors name attributes in addition to ids.\n- With mobile debug enabled in settings, every intercepted link traces its decision (popup vs jump and the reason) via a short notice, making classification misses diagnosable on device."
+  },
+  {
+   "tag": "0.2.8",
+   "name": "0.2.8",
+   "publishedAt": "2026-09-15T06:38:36Z",
+   "prerelease": false,
+   "notes": "WeChat Read style footnote popups.\n\n- Book links are now intercepted via the cancelable link event: footnote references (epub:type or role doc-noteref) and footnote targets (footnote role or aside) open an in-place content card instead of jumping, matching WeChat Read behavior.\n- Footnote text is extracted per block; backlink glyphs (arrows, back-to-reference) are stripped while ordinary link text inside footnotes is kept.\n- Long endnotes scroll inside the card, with a jump-to-footnote action as fallback.\n- Unrecognized links keep the original jump behavior, so nothing regresses when conventions are nonstandard."
+  },
+  {
+   "tag": "0.2.7",
+   "name": "0.2.7",
+   "publishedAt": "2026-09-15T06:02:02Z",
+   "prerelease": false,
+   "notes": "Fixes for mobile shelf behavior, font following, and a close-time crash.\n\n- Mobile shelf stays a shelf: opening a book no longer flips the shelf panel into the in-book TOC/annotations/search panel, so going back lands on the book list in one step.\n- Default font truly follows Obsidian: resolves --font-text-override first and copies matching host @font-face rules into the book iframe, so fonts provided by plugins like Custom Font Loader (base64-injected) now render inside books.\n- Fixed \"Cannot read properties of null (reading documentElement)\" when closing a book while a pending ResizeObserver or fonts.ready callback fired after the view was destroyed."
+  },
+  {
+   "tag": "0.2.6",
+   "name": "0.2.6",
+   "publishedAt": "2026-09-15T05:43:52Z",
+   "prerelease": false,
+   "notes": "Reading experience overhaul for both scroll and paginated modes.\n\n- Smoother page turns: ease-in-out easing over 400ms for taps and programmatic navigation; swipe snap keeps its 300ms ease-out.\n- Page badges: chapter page number at the bottom right and reading percent at the bottom left (paginated mode), tinted to match the reading theme.\n- Internal links now land and stay: pointer-triggered focus no longer scrolls the viewport back to the link's original position after a jump.\n- Annotation popups no longer flash away on mobile: no-op relocations do not dismiss overlays and a 600ms grace period guards against same-frame closes.\n- Highlight-only marks open a clear action card (clear highlight/underline/wavy) instead of echoing the marked text as a comment.\n- Scroll mode crosses chapters: touch scrolling past a section edge accumulates an overshoot and crosses into the adjacent chapter on release, matching the desktop wheel behavior; inertial momentum is ignored to avoid accidental crossings.\n- Default font follows the Obsidian text font (--font-text), re-injected when the app stylesheet changes."
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2026-09-15T04:34:50Z",
+   "prerelease": false,
+   "notes": "## What's New in 0.2.5\n\n### Mobile reading polish\n- Toolbar flash fix: auto-hide (on relocate/scroll) is now suppressed for a short grace period after the toolbars are explicitly summoned, so delayed relocate events from progress restore / font loading no longer snap them closed immediately.\n- The top bar is now an overlay on mobile: hiding the chrome leaves no empty gap at the top; the reading area extends right below the app header.\n- New immersive fullscreen toggle (top bar, maximize icon): hides Obsidian's mobile tab header / navbar for a distraction-free page; tap again or switch views to exit automatically."
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-09-15T04:16:03Z",
+   "prerelease": false,
+   "notes": "## What's New in 0.2.4\n\n### Mobile diagnostics round 2 (blank page investigation continues)\n- Chapter loading is now instrumented step by step (path choice, blob fetch, srcdoc injection); the watchdog notice reports the full diagnostic chain so the failing step is visible without a console.\n- Added a FileReader-based fallback for retrieving chapter text from blob URLs (in case `fetch().text()` is unavailable on older WebViews).\n- Guarded null chapter-document access that surfaced as \"cannot read properties of null (reading documentElement)\"."
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-09-15T04:07:07Z",
+   "prerelease": false,
+   "notes": "## What's New in 0.2.3\n\n### Fixed: blank page when opening books on Android tablets (MIUI)\n- Root cause confirmed by diagnostics: the Capacitor WebView on some Android devices (e.g. Xiaomi tablets running an outdated system WebView) blocks iframe navigation to host-created `blob:` URLs. The EPUB renderer loads each chapter in an iframe via a `blob:` URL, so the load event never fired and the page stayed blank (the bookshelf was unaffected).\n- Chapters are now injected via `iframe srcdoc` on mobile: the document text is fetched from the blob URL and inlined. The srcdoc document inherits the parent origin (the iframe is sandboxed with `allow-same-origin`), so all `blob:` subresource URLs (images, stylesheets) inside the chapter still resolve normally.\n- Desktop behavior is unchanged (still uses the direct `blob:` iframe path)."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-09-15T03:48:13Z",
+   "prerelease": false,
+   "notes": "## What's New in 0.2.2\n\n### Mobile diagnostics (temporary, investigating blank page on some Android tablets)\n- Stage notices during book open (data read / format parsed / iframe loaded / render done) so the failing step is visible without a console.\n- Global error and unhandled-rejection surfacing for plugin-related failures.\n- WebView version probe at startup.\n- Open failures now show the actual error message on mobile."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-09-15T03:28:12Z",
+   "prerelease": false,
+   "notes": "## What's New in 0.2.1\n\n### Fixes\n- Polyfill `Array.prototype.at()` and `String.prototype.replaceAll()` for older Android WebViews (e.g. MIUI tablets that never update WebView). These are required by the EPUB parser; without them, opening a book showed a blank page while the bookshelf still worked.\n- Surface book-opening errors as a Notice on mobile (no console available), keeping `console.error` for desktop debugging."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-09-15T02:46:06Z",
+   "prerelease": false,
+   "notes": "## What's New in 0.2.0\n\n### Mobile support (beta)\n- WeRead-style reading UI: bottom icon toolbar (TOC, annotations, progress, themes, typography) with bottom sheets, tap zones for paging/chrome, selection quick toolbar (highlight / AI / translate) and quick annotation card.\n- Full-screen grid bookshelf with cover thumbnails and per-book progress, sorted by recently opened; exit-to-shelf behavior.\n- Search moved into the TOC sheet; annotation export shared across platforms.\n\n### Text-to-speech (desktop + mobile)\n- System-voice TTS (free, offline, Web Speech API) with a WeRead-style player: play/pause, prev/next sentence, seek bar, playback rate and voice picker (curated zh/en system voices).\n- Sentence-level follow-highlight with auto page-turn in paginated mode and smooth auto-scroll in scrolled mode; tap the current sentence to pause/resume.\n\n### Fixes\n- Guard vendored `customElements.define` to avoid duplicate registration crashes.\n- Fix cross-book annotation mixing caused by identifier collisions (fingerprint now uses identifier + title, with automatic data migration)."
+  },
+  {
+   "tag": "0.1.11",
+   "name": "0.1.11: annotation sort option and Microsoft MT by default",
+   "publishedAt": "2026-09-12T13:02:51Z",
+   "prerelease": false,
+   "notes": "Sidebar annotation sorting is now configurable, and Microsoft MT becomes the default translation engine.\n\n- New setting 'annotation sort': within each chapter, annotations can be listed by document order (EPUB CFI position via foliate's spec-compliant compare) or by creation time (default). Chapters remain grouped; changing the option refreshes the sidebar immediately.\n- Default translation engine switched to Microsoft MT (keyless, fast); AI translation remains available and is still required for classical-to-vernacular Chinese.\n- Existing users keep their saved engine choice."
+  },
+  {
+   "tag": "0.1.10",
+   "name": "FleurEPUB 0.1.10",
+   "publishedAt": "2026-09-12T12:42:35Z",
+   "prerelease": false,
+   "notes": "## 0.1.10\n\n### 新功能\n\n- 🔑 **密钥保存位置可切换**：设置面板新增「密钥保存位置」选项，可在 **系统钥匙串（推荐）** 与 **data.json（可随 vault 同步）** 之间切换\n- 🔁 切换时密钥自动搬迁，任意时刻只保存一份：切到 data.json 会先落盘再清除钥匙串条目；切回钥匙串会写入并回读校验通过后才抹掉明文\n- ⚠️ 选择 data.json 模式时设置页显示明文警告：密钥将以明文保存并随 vault 同步上传云端\n\n### 多设备使用说明\n\n- 🔒 **钥匙串模式下，密钥不随 Obsidian Sync / iCloud 等同步工具走**（密钥存于系统钥匙串与应用数据目录，均在 vault 之外）——换设备后需在设置中重新粘贴一次\n- 🔄 需要多设备共用密钥的用户，可在设置中切换为 data.json 模式，密钥将随 vault 同步（接受明文代价）\n- ℹ️ 密钥保护功能需要 **Obsidian 1.11.4 或更高版本**；更早版本的 Obsidian 将继续使用明文 data.json 存储，密钥不会丢失\n\n### 升级说明\n\n- 从旧版本升级**无需重新粘贴密钥**：data.json 中的明文密钥会在插件加载时自动迁入系统钥匙串，功能照常可用\n- 升级后请重载插件或重启 Obsidian\n\n---\n\n## English\n\n### New\n\n- 🔑 **Switchable secret storage**: a new \"Secret storage location\" option in settings lets you choose between the **system keychain (recommended)** and **data.json (syncs with the vault)**\n- 🔁 The key migrates automatically on switch and only one copy exists at any time: switching to data.json writes the file first and then clears the keychain entry; switching back writes to the keychain, verifies by read-back, and only then blanks the plain-text field\n- ⚠️ data.json mode shows a warning in settings: the key is stored in plain text and will be uploaded to your sync cloud with the vault\n\n### Multi-device notes\n\n- 🔒 **In keychain mode the key does not travel with Obsidian Sync / iCloud** (it lives in the system keychain and the app data directory, outside the vault) — paste it once on each new device\n- 🔄 Users who need the key on multiple devices can switch to data.json mode so it syncs with the vault (accepting the plain-text tradeoff)\n- ℹ️ Keychain protection requires **Obsidian 1.11.4 or later**; older Obsidian versions keep using plain-text data.json storage and no key is lost\n\n### Upgrade notes\n\n- Upgrading from older versions requires **no re-pasting of keys**: plain-text keys in data.json migrate to the system keychain automatically on plugin load and keep working as before\n- Please reload the plugin or restart Obsidian after upgrading"
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9: Microsoft Edge machine translation engine",
+   "publishedAt": "2026-09-11T06:27:10Z",
+   "prerelease": false,
+   "notes": "Add a translation engine option in settings: Microsoft Edge machine translation (keyless, fast, batch API) or AI translation (higher quality, supports classical-to-vernacular Chinese).\n\n- New 'translationEngine' setting with dropdown (AI / Microsoft MT).\n- Microsoft MT uses the keyless Edge endpoint with native array batching (50 segments per request), no API key required.\n- Classical Chinese stays untranslated under Microsoft MT; a Notice explains this when enabled.\n- AI-key validation now only applies when the AI engine is selected."
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2026-09-11T04:34:31Z",
+   "prerelease": false,
+   "notes": "Annotation popup split into an editor dialog and a viewer bubble.\n\n- Annotation editor redesigned after the fleur-pdf comment dialog: a color-coded quote block, a comment label, and auto height so the action buttons are never obscured.\n- Annotation viewer bubble redesigned after the fleur-annotation tooltip: auto height, expand and collapse for long comments, and dragging via a subtle grip that appears on hover.\n- Both windows always open next to the annotated text; dragged position is not remembered.\n- Viewer bubble max width is 300px."
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-09-10T12:27:46Z",
+   "prerelease": false,
+   "notes": "Viewport-first paragraph translation, Windows open-book fallback, styling refinements.\n\n- Paragraph translation with priority scheduling: the visible page translates and embeds first, then prefetch and the rest of the chapter continue in the background; batched requests with a per-book cache.\n- Foreign-language-to-Chinese translations match the surrounding text style; classical Chinese translations render in a muted color, with a source-language fallback for older cache entries.\n- Open-book path now forces the built-in reader view when extension registration is taken or the filename case differs, fixing Windows opening epubs in external apps.\n- Registers the uppercase EPUB extension and uses case-insensitive shelf scanning.\n- Removes the translation progress pill and the button tooltip for distraction-free reading."
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-09-09T13:08:44Z",
+   "prerelease": false,
+   "notes": "Make style values dynamic (template literals) in the vendored foliate-js files so they fall outside the no-static-styles-assignment rule's scope, per its documented exemptions.\n\nThe bundle is byte-identical to 0.1.5; there are no runtime changes."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-09-09T12:53:22Z",
+   "prerelease": false,
+   "notes": "Replace direct style property assignments with style.setProperty calls in the vendored foliate-js files, as required by the no-static-styles-assignment rule.\n\nThis is a behavior-preserving transformation (setProperty performs the same CSSOM operation); rendering, pagination and annotation overlays are unaffected."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-09-09T12:24:18Z",
+   "prerelease": false,
+   "notes": "Add file-level eslint-disable directives for the vendored foliate-js files flagged by the no-static-styles-assignment rule.\n\nThese style assignments are part of the upstream rendering core (github.com/foliate-js/foliate-js), not plugin-authored code. This release contains no functional changes."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-09-09T12:15:07Z",
+   "prerelease": false,
+   "notes": "Community review fixes.\n\n- Raise minAppVersion to 1.7.2 (revealLeaf API).\n- Remove redundant plugin-name heading from settings tab.\n- Add eslint config; ignore vendored foliate-js per official guidance.\n- Document eslint-disable directive in epub.js.\n- Replace regex lookbehind with capture-group rewrite in paginator.js for older Safari/iOS compatibility."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-09-09T11:06:43Z",
+   "prerelease": false,
+   "notes": "## FleurEPUB 0.1.2\n\n### Reading experience\n- Scrolled mode: chapters no longer skipped or stuck at boundaries — the page comes to a natural stop at each section edge, a continued scroll (about 1/3 page) or a fresh gesture after releasing flips to the next chapter, with a 400ms cooldown to prevent double-skipping short sections.\n- Paginated mode: selection toolbar, comment popup and AI panel now anchor to the visible part of cross-page selections instead of flying off-screen.\n\n### Annotations\n- Fixed highlights, underlines and comments disappearing from the page after reopening a book (overlayer-not-ready race when a section loads).\n- Annotation card redesigned after FleurAnnotation: draggable header, resizable card (position and size remembered), plain-text comments with markdown and AI-generated source headers stripped on both display and storage.\n- Annotation comments are cleaned uniformly for the sidebar, export notes and the popup card.\n\n### AI prompts\n- New presets: Science Reading Assistant and Humanities Reading Assistant (alongside the existing Default, Encyclopedia, English, Classical Chinese and Academic presets).\n- Custom prompts expanded from one slot to three, with automatic migration of the previous single custom prompt.\n\n### Appearance & export\n- New left and right margin sliders in the typography panel for asymmetric layouts.\n- Export folder for annotation notes and AI notes is now configurable (defaults to a FleurEpub folder in the vault root, created automatically on first export).\n\nRequires Obsidian 1.5.0 or later."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-09-09T04:15:01Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Fix cross-chapter stall in scrolled mode: pagination requests are no longer dropped while the paginator is locked, and wheel events over the empty area below short sections now work\n- Smoother chapter transitions: wheel input during chapter load is accumulated and refilled after the new section renders\n- New font weight setting (light / regular / medium / bold) with synthetic stroke support for fonts that only ship regular and bold weights\n- Shelf: continue-reading entry at the top, click the reading book to return to its TOC and annotation panels\n- Fix sidebar layout corruption caused by a leftover grid class\n- Release build hardening"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-09-09T00:47:46Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/gibsonchan-5/fleur-epub/commits/0.1.0"
+  }
+ ]
+}

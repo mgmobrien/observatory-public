@@ -566,9 +566,6 @@ plugins:
 	}
 	.scroller {
 		overflow-x: auto;
-		padding: clamp(10px, 2.5vw, 28px);
-		border-radius: 14px;
-		background: hsl(var(--muted));
 	}
 	.vault code {
 		overflow-wrap: anywhere;
@@ -610,9 +607,6 @@ plugins:
 		@apply bg-yellow-100 text-yellow-950 dark:bg-yellow-900 dark:text-yellow-100;
 	}
 	@media (max-width: 600px) {
-		.scroller {
-			padding: 10px 6px;
-		}
 		.grid-table {
 			border-spacing: 2px;
 			font-size: 12px;

@@ -1,0 +1,99 @@
+{
+ "repo": "cha-yh/transcription-audio-obsidian-plugin",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1791773530000,
+ "releases": [
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2026-10-12T02:52:10Z",
+   "prerelease": false,
+   "notes": "- **Progress panel redesign**\n  - Each run gets a progress area under its status row: the speech chart (a placeholder while the audio is prepared), and every chunk's upload, transcription, done or failed state with Retry and Transcribe buttons\n  - The log moves inside that area with a date and time on every line. Click the status row to fold the area\n  - The info rows are now Audio, Target, Transcript and Summary\n  <img height=\"300\" alt=\"Progress panel\" src=\"https://github.com/user-attachments/assets/96f0586a-989e-4bb8-8e4e-02e55cfaf412\" />\n- **Summary files**\n  - The summary is written to its own `_summary_<audio name>_<time>.md` next to the transcript, and the note gets `![[…#Summary]]` under the transcript link instead of the pasted text\n  - The panel shows classification and summarization with the prompt that was sent. Edit it and summarize again to rewrite the summary file; Retry a failed step, even after the run has ended\n- **New ways to run**\n  - `Transcribe audio` works from an open audio file and saves only the transcript\n  - New `Summarize transcript` command: from a transcript file it saves only a summary file; from a note linking a transcript it also embeds the summary under the link\n- **Settings**\n  - `Summarize transcript` is now `Summarize after transcription` and only decides whether a summary runs automatically. The summary settings always stay visible\n  - Category classification, the default prompt and the category prompts are grouped under `Summary prompt`\n  - Options the API rejects together are hidden: Smart mode hides speaker labels and timestamps, and either of those hides custom vocabulary\n- **Lower summary cost**\n  - Classification and summarization now share the transcript as a common prefix, so the summary request can reuse Gemini's implicit cache. Usage logs show cached tokens\n- **Heads-up**\n  - Notes now embed the summary file rather than containing the summary text. Earlier notes are not changed"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-10-07T02:50:34Z",
+   "prerelease": false,
+   "notes": "- **Dedicated transcription model**\n  - Transcription now always runs on Google's speech-to-text model, `gemini-3.5-transcribe`. The `Model` setting now picks only the summary model\n  - This model does not follow prompts, so the transcription prompt is gone. Without speaker labels the transcript comes back as one block of text\n- **Transcription options**\n  - `Mode`: Verbatim (default) keeps fillers and false starts; Smart removes them and tidies punctuation and lists\n  - `Speaker labels`: a labelled paragraph per speaker, up to 8. Labels restart in every 20-minute chunk of a recording over 30 minutes\n  - `Timestamps`: each paragraph starts with its time in the recording\n  - `Custom vocabulary` and `Language hints` help with names, jargon and language detection\n  - Options the API cannot combine are greyed out, with the reason in their description\n- **Settings layout**\n  - Settings are grouped into General, Transcription, Summary and Run history. The summary model shows only while `Summarize transcript` is on\n- **Heads-up**\n  - On a Free Tier API key this model allows 10,000 input tokens per minute — about 7 minutes of audio. A recording over 30 minutes is sent as parallel chunks and can hit that limit"
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2026-09-10T11:39:30Z",
+   "prerelease": false,
+   "notes": "- **Settings layout**\n  - The run history settings now sit under their own `Run history` heading, separated from the summarization settings above them\n- **Fixes**\n  - The run history settings were hidden whenever `Summarize transcript` was off, even though they have nothing to do with summarization"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-09-10T11:26:33Z",
+   "prerelease": false,
+   "notes": "- **Mobile support**\n  - Transcription used to fail on every attempt in the Obsidian mobile app. It now runs there the same way it does on desktop\n  - Long recordings use noticeably less memory, so a phone is less likely to run out of it mid-run\n- **Simplified transcription settings**\n  - The three transcription modes are replaced by one `Summarize transcript` toggle. A transcript file is always created; turn the toggle off to keep only the transcript\n  - Template prompt settings are gone. The `Default prompt` is used for summarization, and as the fallback when category classification matches nothing\n  - The `General` category is retired — an unmatched transcript uses the default prompt instead. A prompt you had customized in `General` is carried over\n  - `.wav` recordings now produce a transcript file and a summary like every other format, and gained per-chunk retry\n- **Run history**\n  - Records stay in the panel after the plugin reloads or updates, each showing when the run started\n  - Remove a record with the × on its card, or run the `Open progress panel` command to bring the panel back without starting a transcription\n  - New settings control this: `Keep run history` (on) → `Auto-remove old records` (on) → `Records to keep` (20)\n  - A run cut short by a reload is marked `Interrupted`. Closing and reopening the sidebar while a run is going no longer loses it\n- **Model updates**\n  - Added `gemini-3.8-flash`, the new default\n- **Fixes**\n  - A short recording that failed can now be retried from the panel. Previously the Retry button never appeared for one\n  - A run that produced no transcript is reported as failed instead of successful\n  - When a transcription fails, summarization is skipped rather than run against an empty transcript\n  - An audio file whose name contains `: ` no longer breaks the note's properties\n  - A `.wav` recording no longer ignores the summarization setting\n  - Settings survive being edited or corrupted by hand: a cleared category list stays cleared, and a malformed entry is repaired rather than dropped"
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-08-20T01:48:28Z",
+   "prerelease": false,
+   "notes": "## feature\n\n- Added `gemini-3.7-flash`, `gemini-3.6-flash`, and `gemini-3.5-flash-lite` to the model list, ordered newest first.\n  - `gemini-3.7-flash` is the new default.\n  - Removed `gemini-2.5-flash` and `gemini-2.5-pro`. A setting still pointing at either falls back to the default.\n\n## fix\n\n- Fixed a failed chunk discarding the whole run. A failed chunk used to hold the run for up to ten minutes waiting on a manual retry and, on timeout, the temp file was deleted along with every chunk that had succeeded. Failed chunks now stay in the transcription file as placeholders and the run finalizes normally, so successful work survives.\n- Fixed chunk retry having a deadline. Retry now runs from the chunk's own log line with no time limit, and works during summarization as well.\n- Fixed a second failed chunk being impossible to retry once the first one had succeeded — the retry rows no longer share a watcher that ignored which chunk had finished.\n- Fixed skipped ranges inflating the chunk numbering. Progress counts only the chunks actually sent, so four planned chunks with one skipped read as `1/3` through `3/3`.\n- Fixed a skipped range showing its `[No speech detected ...]` note in reading view."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-08-11T06:49:18Z",
+   "prerelease": false,
+   "notes": "## feature\n\n- Added speech-aware chunking that plans chunks around where people actually talk.\n  - Silent stretches are never uploaded or sent to the model.\n  - A recording broken up by long silences is split into speech islands and chunked per island, so a late remark keeps its own chunk without transcribing the gap before it.\n  - Skipped ranges keep a numbered slot in the transcription file and can be transcribed later.\n  - The detail log shows a speech activity sparkline with chunk boundaries, skipped ranges, and a per-chunk timeline.\n\n  <img width=\"425\" height=\"234\" alt=\"image\" src=\"https://github.com/user-attachments/assets/5a72875c-ffd3-4b6c-9ce0-dbf1449ed264\" />\n\n- Added per-chunk retry from the progress log, rewriting only that chunk's region in the transcription file and leaving manual edits to other chunks intact.\n- Added uploaded file reuse on chunk retry so most retries skip the upload and go straight to the request.\n- Added chunk numbers and time ranges to progress log lines so parallel chunks can be told apart.\n\n## fix\n\n- Fixed a trailing chunk shorter than two minutes costing a full upload and request that returned nothing useful.\n- Fixed `NotFoundError` from `removeChild` when the plugin was disabled with the progress view open.\n- Fixed the progress view's sidebar placement being discarded when the plugin was disabled.\n- Fixed transcript text containing `$&` or `` $` `` being mangled when written to the transcription file."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-06-03T10:29:11Z",
+   "prerelease": false,
+   "notes": "## feature\n\n- Added a transcribe-then-summarize workflow that creates reusable transcript files before summarization.\n- Added long-audio transcription with time-based chunking, parallel chunk processing, temp file updates, and chunk retry handling.\n- Added category classification and category prompts for transcript summarization.\n- Added transcription-only mode and consolidated transcription mode settings.\n- Added transcript file links in generated output and removed embedded transcript links.\n- Added cached upload reuse, upload metadata logging, and the `gemini-3.5-flash` model option.\n- Removed the deprecated plain-text API key setting in favor of secure API key storage.\n\n## fix\n\n- Fixed cancellation and retry cleanup across transcription, chunk retry, classification, and summarization flows.\n- Fixed quota error handling and temporary transcription file cleanup.\n- Fixed Obsidian reload/resource cleanup issues that could trigger `offref` errors.\n- Stabilized settings loading and propagated Obsidian file write failures to callers."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-03-08T12:18:43Z",
+   "prerelease": false,
+   "notes": "## Changelog\n\n- feat: enhance transcription settings with template mode selection (`a0290e6`)\n- feat: migrate model settings from `gemini-3-pro-preview` to `gemini-3.1-pro-preview` and update README (`e3cc138`)"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-02-21T13:54:23Z",
+   "prerelease": false,
+   "notes": "## Highlights\n- Fixed plugin manifest identity to production values (`id: transcription-audio`, `name: Transcription Audio`) for the 0.4.1 line.\n- Fixed progress view registration collision by switching to a unique view type identifier, preventing activation errors like `Attempting to register an existing view type`.\n- Bumped version metadata to `0.4.1` (`package.json`, `manifest.json`, `versions.json`).\n\n## Notes\n- This release intentionally excludes test-manifest workflow details from version notes."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-02-21T13:33:13Z",
+   "prerelease": false,
+   "notes": "## Changes Since 0.3.0\n\n### New Features\n- Added Obsidian SecretStorage support for API key configuration.\n  - The legacy plain-text API key field remains as a deprecated fallback.\n- Added cancellation support in the transcription progress panel.\n  - Improved cancellation handling during upload and API request stages.\n- Improved file navigation in the progress panel.\n  - Click `File` and `Target` to open the related file.\n  - `Target` navigation moves the cursor to the exact line/character position.\n  - If the target file is already open, it reuses the open view and only moves the cursor.\n- Improved log history details.\n  - Added a locale-aware timestamp to the `Log start` line.\n- Added Gemini usage visibility.\n  - Shows prompt/output/total token usage in progress details.\n\n### Updates\n- Applied Obsidian compatibility updates.\n- Bumped plugin version to `0.4.0`.\n- Updated changelog and version mapping in `versions.json`."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-01-17T15:18:34Z",
+   "prerelease": false,
+   "notes": "- **Add gemini-3-flash-preview(default) model to settings**\n- **Enhanced Progress Tracking**: Improved transcription process with detailed progress tracking and UI updates\n  - Enhanced progress panel with more detailed status information\n  - Better visual feedback during transcription process\n  - Improved error handling and status reporting\n- **Updated Default Settings**: Updated default settings with new model and refined prompt structure\n  - Optimized default model selection\n  - Improved prompt structure for better transcription quality"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2025-12-18T09:27:30Z",
+   "prerelease": false,
+   "notes": "- [Change AI API and Add gemini-3-pro model and Using selected model in AI API](https://github.com/cha-yh/transcription-audio-obsidian-plugin/commit/e0126e8fd920905056d5d780fe6d7201514de9b3)"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2025-08-24T04:54:09Z",
+   "prerelease": false,
+   "notes": "first release 0.1.0"
+  }
+ ]
+}

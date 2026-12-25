@@ -53,10 +53,11 @@ export async function answerSearch(
 		kind,
 		sure,
 		total: plugins.length,
-		plugins: plugins.slice(0, PLUGIN_LIMIT).map(({ id, name, author, description }) => ({
+		plugins: plugins.slice(0, PLUGIN_LIMIT).map(({ id, name, author, listedAuthor, description }) => ({
 			id,
 			name,
 			author,
+			listedAuthor,
 			description
 		})),
 		departed: allDeparted

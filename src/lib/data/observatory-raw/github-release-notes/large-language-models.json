@@ -1,0 +1,771 @@
+{
+ "repo": "eharris128/Obsidian-LLM-Plugin",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1796224718000,
+ "releases": [
+  {
+   "tag": "0.25.0",
+   "name": "0.25.0",
+   "publishedAt": "2026-12-02T15:18:38Z",
+   "prerelease": false,
+   "notes": "## Before you update\n\n- **Needs Obsidian 1.13.2 or newer.** Older versions of Obsidian keep being offered 0.24.34.\n- **API keys moved into Obsidian's secret storage.** On first start your existing keys (Claude, OpenAI, Gemini, Mistral, the Claude Code token, Linear) are moved out of `data.json` into Obsidian's secret storage, and you'll see a notice. Pick or add a secret with the new key rows in Settings → Model providers. Secrets stay on the device: on a second device you choose or add them again. If you go back to an older plugin version, it will ask for your keys again.\n- **Claude Code is no longer downloaded for you.** The plugin uses the Claude Code you installed yourself (version 2.1.326 or newer). Install it from claude.com/claude-code if you haven't, then press Check in Settings → Model providers → Claude Code.\n- **Agent permission modes were renamed.** \"Ask\" is now **Manual**, \"Read-only\" is **Plan**, and \"Ask for everything\" is **Manual**. **\"Auto-approve\" is now \"Accept edits\"**: note changes still run without asking, but commands now ask. You get a one-time notice if this applies to you.\n\n## What's new\n\n**Models**\n- Claude 5 models (Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5), including their always-on thinking, and a model picker for Claude Code.\n- New models appear without a plugin update: Settings → Model providers → Refresh models asks Claude, OpenAI, Gemini and Mistral which models your key can use (it also runs once a day).\n- OpenAI reasoning models (o-series, gpt-5 and later) are sent the parameters they require.\n\n**Agent permissions** (new, modelled on the Local Chat app)\n- A permission mode for each chat tab, chosen above the message box: **Manual**, **Accept edits**, **Plan** (the agent only reads; **Approve plan** then lets it carry out the plan) and **Bypass** (behind a warning, one chat at a time). Settings → Tools sets the starting mode.\n- Hard limits that no mode turns off: the agent can't read or change the vault's settings folder or paths outside the vault, and `read_local_file` / `list_local_folder` now ask before touching anything outside the vault.\n\n**Under the hood**\n- Settings use Obsidian's new declarative settings pages (Model providers are one page now).\n- Chat, titles, memory, the agent loop, embeddings, transcription and images share one provider layer with the Local Chat app. Rate limits and dropped connections are retried, a local server that never answers times out, and Claude and Gemini requests now go through Obsidian's own network layer on mobile, which avoids the browser's cross-origin blocking (replies arrive all at once there, since it can't stream).\n- The `openai` and `@google/genai` libraries are gone: the plugin is about 1.1 MB smaller (about 5.4 MB).\n- One agent loop for Claude, OpenAI-compatible providers and Gemini. A tool call whose arguments were cut off is no longer run with empty input.\n\n## Fixes\n- Newly listed Gemini models now actually run.\n- OpenAI models were treated as an unknown local model by the agent's permission check; they are now trusted like Claude and Mistral.\n- Image generation no longer sends parameters gpt-image-1 rejects.\n- Provider errors (unreachable server, timeouts) now show a notice instead of the message silently disappearing.\n\n## Not included yet\nThe app's Auto reviewer mode and prompt-injection screen aren't in the plugin. Claude Code keeps its own approval prompts."
+  },
+  {
+   "tag": "0.24.34",
+   "name": "0.24.34",
+   "publishedAt": "2026-11-03T02:13:21Z",
+   "prerelease": false,
+   "notes": "## Changes\n- The \"Ask a question\" ribbon icon is now off by default for new installs; it can be enabled in settings (Ribbon icon)."
+  },
+  {
+   "tag": "0.24.33",
+   "name": "0.24.33",
+   "publishedAt": "2026-10-26T19:33:32Z",
+   "prerelease": false,
+   "notes": "## Fixes\n- Claude Code now appears in the model dropdown (and as the default) when only a Claude Code OAuth token is configured — previously it required an Anthropic API key, leaving the dropdown blank in the status bar chat.\n- Claude Code is now told its working directory is the Obsidian vault, so it searches the vault (notes, .canvas files) instead of the home directory."
+  },
+  {
+   "tag": "0.24.32",
+   "name": "0.24.32",
+   "publishedAt": "2026-10-08T17:57:03Z",
+   "prerelease": false,
+   "notes": "## Fixes\n- **Status bar height:** the Agent and recent-chats status bar buttons now match core item sizing, so the status bar no longer shrinks (or grows) when other status bar items are hidden. Icons use core `.status-bar-item .svg-icon` sizing and the native `mod-clickable` hover/cursor."
+  },
+  {
+   "tag": "0.24.31",
+   "name": "0.24.31",
+   "publishedAt": "2026-09-15T16:38:29Z",
+   "prerelease": false,
+   "notes": "## Changes\n- Renamed the status bar \"Ask AI\" button label to \"Agent\""
+  },
+  {
+   "tag": "0.24.29",
+   "name": "0.24.29",
+   "publishedAt": "2026-07-23T02:09:03Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Mobile settings were stuck on the General tab** (#302) — on Android/iPad, the dedicated settings modal only ever showed the \"General\" tab, with no way to reach any other tab, including API key configuration. Blocked plugin setup entirely on mobile for token-based providers.\n\nMobile settings now:\n- Show a full-width vertical list of tabs (grouped, tappable rows) — tap one to open it, with a back button to return to the list, matching common Obsidian-plugin mobile settings patterns.\n- Use Obsidian's own `mod-settings` modal chrome, so sizing, safe-area handling, and the close button match core Obsidian's mobile Settings exactly instead of an approximation.\n- No longer scroll horizontally inside a tab's content — a dropdown with long model-name options could previously drag the whole page sideways.\n\nDesktop settings are unchanged.\n\nThanks to @marc-hanheide for the report and on-device beta testing that shaped this fix."
+  },
+  {
+   "tag": "0.24.28",
+   "name": "0.24.28 (beta) — mobile settings: use Obsidian's real mod-settings chrome",
+   "publishedAt": "2026-07-23T02:00:58Z",
+   "prerelease": true,
+   "notes": "**Beta / BRAT test release** — not intended for the stable community-plugin update channel.\n\n## Changes\n- Previous attempts (0.24.26, 0.24.27) hand-rolled the mobile settings modal's full-screen sizing, safe-area padding, and header — and still didn't match core Obsidian's own mobile Settings look.\n- This release takes a different approach, based on how the Task Genius plugin solves the same problem: the modal now gets Obsidian's **real** `mod-settings` class on mobile, which supplies correct full-screen sizing, safe-area handling, a borderless look, and close-button clearance directly from core CSS — instead of us re-deriving it by hand.\n- The back-navigation header now reuses the Modal's own title bar (`titleEl`) with Obsidian's own back-button styling, rather than a custom-built header.\n\nInstall via [BRAT](https://github.com/TfTHacker/obsidian42-brat) using this repo (`eharris128/Obsidian-LLM-Plugin`) to test on-device — this is the one to check against core Obsidian's mobile Settings for a visual match."
+  },
+  {
+   "tag": "0.24.27",
+   "name": "0.24.27 (beta) — mobile settings modal chrome fix",
+   "publishedAt": "2026-07-23T01:48:25Z",
+   "prerelease": true,
+   "notes": "**Beta / BRAT test release** — not intended for the stable community-plugin update channel.\n\n## Changes\n- Follow-up to 0.24.26. Fixes two chrome issues found in on-device beta testing (compared against core Obsidian's own mobile Settings):\n  - The close (✕) button collided with the tab-list header — the list state had no header/top padding reserved for it. The header is now a persistent bar shared by both the list and detail states, with a back button hidden while on the root list.\n  - A stray dark border around the full-screen modal — was fighting the core modal's own centering/border/box-shadow with raw `100vw`/`100vh` sizing. Now uses `position: fixed; inset: 0` and explicitly zeroes border/box-shadow/margin.\n- Added safe-area-inset padding (notch/status bar, home-indicator strip) throughout.\n\nInstall via [BRAT](https://github.com/TfTHacker/obsidian42-brat) using this repo (`eharris128/Obsidian-LLM-Plugin`) to test on-device."
+  },
+  {
+   "tag": "0.24.26",
+   "name": "0.24.26 (beta) — mobile settings nav redesign",
+   "publishedAt": "2026-07-23T01:34:32Z",
+   "prerelease": true,
+   "notes": "**Beta / BRAT test release** — not intended for the stable community-plugin update channel.\n\n## Changes\n- Follow-up to 0.24.25 (#302 mobile settings fix). Beta-tester feedback: the horizontally-scrollable tab strip was usable but cramped/not a great mobile pattern.\n- Mobile settings nav is now a full-width vertical list of grouped, tappable rows (icon + label + chevron) that drills down into a tab's content with a back button — no more horizontal scrolling strip.\n\nInstall via [BRAT](https://github.com/TfTHacker/obsidian42-brat) using this repo (`eharris128/Obsidian-LLM-Plugin`) to test on-device."
+  },
+  {
+   "tag": "0.24.25",
+   "name": "0.24.25 (beta) — mobile settings tabs fix",
+   "publishedAt": "2026-07-23T01:22:52Z",
+   "prerelease": true,
+   "notes": "**Beta / BRAT test release** — not intended for the stable community-plugin update channel.\n\n## Fixes\n- Dedicated settings modal only showed the \"General\" tab on Android/iPad, with no way to reach other tabs (including API key configuration). Fixes #302.\n\nThe desktop settings modal reused Obsidian's own `mod-sidebar-layout` / `vertical-tab-header` classes to get the two-column layout, but those classes carry mobile-only single-pane behavior that this plugin's custom Modal never implemented — so the sidebar was permanently hidden on mobile. Mobile now gets its own self-contained layout: a horizontally scrollable tab strip above the content pane.\n\nInstall via [BRAT](https://github.com/TfTHacker/obsidian42-brat) using this repo (`eharris128/Obsidian-LLM-Plugin`) to test on-device before this ships in a stable release."
+  },
+  {
+   "tag": "0.24.24",
+   "name": "0.24.24",
+   "publishedAt": "2026-07-08T17:09:49Z",
+   "prerelease": false,
+   "notes": "## Highlights\n\n- **Built-in MCP server**: run a Streamable HTTP MCP server (127.0.0.1-only, bearer-token authenticated) so Claude Desktop or any other MCP client can list, read, search, create, edit, move, and delete vault notes directly — no companion plugin needed. Write actions require confirmation via a permission modal, mirroring in-app agent behavior. See the README for setup instructions and the `claude_desktop_config.json` snippet.\n- **CI fix**: the release workflow's build-provenance attestation step was failing silently on every release since 0.24.19 (esbuild was writing main.js outside the checkout). Fixed as part of this release.\n\nSee the [full commit history](https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.24.23...0.24.24) for everything else included."
+  },
+  {
+   "tag": "0.24.23",
+   "name": "0.24.23",
+   "publishedAt": "2026-06-20T00:25:53Z",
+   "prerelease": false,
+   "notes": "- fix: update standing horse pixel art sprite"
+  },
+  {
+   "tag": "0.24.22",
+   "name": "0.24.22",
+   "publishedAt": "2026-06-19T20:20:44Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- **SDK install node path** — adds Homebrew (Apple Silicon `/opt/homebrew/bin`), MacPorts, and nodenv to the node/npm binary search paths so the Claude Code runtime SDK installer works on more macOS setups"
+  },
+  {
+   "tag": "0.24.21",
+   "name": "0.24.21",
+   "publishedAt": "2026-06-19T20:12:55Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- **SDK install ENOENT fix** — when npm is at a non-standard path not found by the installer's path resolver, the node binary lookup now falls back to an independent search across common install locations (nvm, volta, fnm, asdf, system paths) instead of failing with `spawn node ENOENT`"
+  },
+  {
+   "tag": "0.24.20",
+   "name": "0.24.20",
+   "publishedAt": "2026-06-19T20:10:49Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- **Ask AI popup multi-vault fix** — the status bar Ask AI popup and recent chats popover now correctly attach to the current vault's window document. Previously, if another vault had focus when the plugin loaded, the popup element was created in the wrong window and clicking the button had no effect."
+  },
+  {
+   "tag": "0.24.19",
+   "name": "0.24.19",
+   "publishedAt": "2026-06-19T19:44:52Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Bug Fixes\n- **Claude Code SDK install in settings** — the one-time runtime SDK download (~69 MB) is now surfaced as a \"Download SDK\" button under Settings → Anthropic → Claude Code, instead of appearing as an error when trying to send a message\n- **FAB and Ask AI popup regression** — fixed FAB and status bar Ask AI popup not appearing after plugin load\n- **ESLint errors resolved** — fixed unnecessary type assertions, unused variables, bare console calls, and == vs === comparisons\n\n### Improvements\n- **Manifest linter** — `npm run build` now fails fast if `manifest.json` is missing required fields (e.g. version), preventing broken releases\n- **Obsidian plugin review** — addressed automated review warnings: replaced deprecated APIs (`activeLeaf`, `setWarning`, `Vault.trash`), switched `fetch` → `requestUrl`, added `void` to unawaited promises, updated manifest metadata"
+  },
+  {
+   "tag": "0.24.18",
+   "name": "0.24.18",
+   "publishedAt": "2026-06-19T17:48:18Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **Robust settings merge** — plugin upgrades now automatically fill in new default values for any settings object without requiring manual wiring. Prevents settings from silently resetting after a reload when new fields are added."
+  },
+  {
+   "tag": "0.24.17",
+   "name": "0.24.17",
+   "publishedAt": "2026-06-19T17:12:09Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- **Custom loading animation** — a hidden setting in Interface that replaces the default thinking dots with a custom pixel animation; also swaps the Obsidian Agent brand icon for a matching static variant. Both inherit your theme's accent color."
+  },
+  {
+   "tag": "0.24.16",
+   "name": "0.24.16",
+   "publishedAt": "2026-06-19T16:33:10Z",
+   "prerelease": false,
+   "notes": "## Bug fixes\n\n- **Skills settings panel no longer blank** — the Skills tab in settings was rendering nothing when the skill registry hadn't finished loading (a timing race with Obsidian's `onLayoutReady`) or when no root vault folder was configured. The panel now shows a descriptive message in both empty-registry cases and automatically re-renders once the registry finishes loading. When skills are present, a section heading and description are shown above the toggle rows. This also resolves the slash-menu (`/`) not appearing in the chat input for the same reason — the registry was empty when the menu was first invoked."
+  },
+  {
+   "tag": "0.24.15",
+   "name": "0.24.15",
+   "publishedAt": "2026-06-19T16:14:44Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Obsidian compliance pass ([#293](https://github.com/eharris128/Obsidian-LLM-Plugin/pull/293))\n- **Dev-gated logger** — new `src/utils/logger.ts`; `debug/log/info` stripped from production builds; `warn/error` always emit with `[LLM]` prefix. All 75 `console.*` calls across 20 files migrated.\n- **`.llm-hidden` utility** — replaced ~55 inline `style.display` reads/writes with class toggles across FAB, StatusBar, ChatContainer, RecentChats, and LLMSettingsModal.\n- **Lint** — added `npm run lint` / `lint:fix`; re-enabled `prefer-const`, `eqeqeq`, `no-console` as warnings.\n- **`normalizePath()`** on vault folder getters; `instanceof TFile` replacing `as any` casts.\n- Smoke tested by @johnny1093."
+  },
+  {
+   "tag": "0.24.14",
+   "name": "0.24.14",
+   "publishedAt": "2026-06-19T15:50:54Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n### Claude Code permission prompts in chat\nTool permission requests from Claude Code now appear as interactive Allow/Deny cards directly in the chat window — no more being told to edit `~/.claude/settings.json` or use the terminal. Auto-denied tools surface as an inline notice so you always know when an action was blocked."
+  },
+  {
+   "tag": "0.24.13",
+   "name": "0.24.13",
+   "publishedAt": "2026-06-11T18:26:27Z",
+   "prerelease": false,
+   "notes": "Fixes the 0.24.12 release which shipped with an incorrect main.js build artifact. All features from 0.24.12 are included:\n\n- `/attach` slash command — native file/folder picker with context chips\n- `read_local_file`, `list_local_folder`, `run_shell_command` tools for the Obsidian Agent\n- API key test buttons and Claude Code OAuth token validation in Settings → Anthropic\n- Auto-sync Claude Code OAuth token from macOS Keychain on load\n- Thinking animation shows active tool name during agent tool calls\n- Token usage displayed below Obsidian Agent responses\n- Stop button uses subtle styling instead of red\n- Widget restores last open chat on plugin reload\n- Slash menu positions below prompt when near top of screen"
+  },
+  {
+   "tag": "0.24.12",
+   "name": "0.24.12",
+   "publishedAt": "2026-06-11T18:17:04Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n### Local filesystem tools\n- New tools available to the Obsidian Agent: `read_local_file`, `list_local_folder`, and `run_shell_command`\n- Shell commands are **off by default** and require explicit opt-in via a warning dialog in Settings → Tools\n\n### `/attach` slash command\n- Type `/` in the chat input to open a native OS file/folder picker\n- Selected paths appear as chips above the input and are injected as context at send time\n- Hidden files are always visible in the picker (no need for Cmd+Shift+.)\n- Attached paths are saved to the chat file and restored when you reopen the conversation\n\n### API key validation & Keychain sync (macOS)\n- New \"Test\" buttons in Settings → Anthropic for both the Claude API key and OAuth token — shows ✓/✗ with the exact error from the API\n- Plugin auto-reads the Claude Code OAuth token from the macOS Keychain on load if the field is empty\n- \"Sync from Keychain\" button for manual refresh after re-authenticating with the Claude Code CLI\n\n### Agent UX improvements\n- Thinking animation now shows **\"Running: \\<tool name\\>\"** during tool execution\n- Token usage displayed below every Obsidian Agent response\n- Attached vault notes and local folders are labeled as pre-loaded context so the agent doesn't re-read them with tools\n\n### Other fixes\n- Slash menu now positions below the prompt when the chat window is near the top of the screen\n- Stop generation button is now subtle white/grey instead of red\n- Widget restores the last open chat after plugin reload"
+  },
+  {
+   "tag": "0.24.11",
+   "name": "0.24.11",
+   "publishedAt": "2026-06-10T16:24:59Z",
+   "prerelease": false,
+   "notes": "## Fix: Claude Code model now works correctly\n\nThe Claude Code model was showing a persistent 'one-time download' notice and failing silently. Root cause: `@anthropic-ai/claude-agent-sdk` no longer ships `cli.js` — the SDK now distributes platform-specific native binaries via optional packages (`claude-agent-sdk-darwin-arm64`, etc.).\n\n- Fixed `isSDKInstalled` to check for the native binary instead of the missing `cli.js`\n- Installer now explicitly installs the platform-specific binary package alongside the SDK\n- Bumped SDK to `0.3.170`\n- Removed the `node` path-resolution workaround (native binary spawns directly)"
+  },
+  {
+   "tag": "0.24.10",
+   "name": "0.24.10",
+   "publishedAt": "2026-06-08T16:33:24Z",
+   "prerelease": false,
+   "notes": "## Bug fixes\n\n- **No more silent failures when API calls fail** — missing key, invalid key, insufficient credits, and other API errors now all surface as actionable notices instead of being silently swallowed\n- **Insufficient credits** now shows: *\"Your API credit balance is too low. Add credits at console.anthropic.com/settings/billing.\"*\n- **Agent mode API key check** — sending a message in agent mode with no API key configured now immediately shows a clear error notice rather than throwing internally\n- **Obsidian Agent toggle sync** — enabling the agent from the Obsidian Agent settings tab now correctly updates the StatusBar chat container (previously only the FAB was updated)\n- **Claude models in agent settings** — entering an Anthropic API key now immediately makes Claude models available in the Agent model dropdown without needing to navigate away and back; clearing a key is also now properly saved"
+  },
+  {
+   "tag": "0.24.9",
+   "name": "0.24.9",
+   "publishedAt": "2026-06-07T15:47:20Z",
+   "prerelease": false,
+   "notes": "## ONNX local embeddings — now working in-process\n\nVault search with the ONNX provider (no server required) is now fully functional. The model runs directly inside Obsidian using native CPU bindings.\n\n### How it works\n- **One-time download (~110 MB)** — `Xenova/all-mpnet-base-v2` weights are fetched from HuggingFace and cached to disk on first use\n- **Runs in-process** — uses `onnxruntime-node` native bindings already bundled with Obsidian, no subprocess or external server needed\n- **768-dimensional embeddings** — competitive with OpenAI `text-embedding-3-small` on semantic similarity benchmarks\n- **Fully offline after first download**\n\n### Also in this release\n- Fix model status label (was showing `nomic-embed-text-v1.5`, now correctly shows `all-mpnet-base-v2`)\n- Add `onnx-models/` to `.gitignore` to prevent accidental commit of downloaded model weights"
+  },
+  {
+   "tag": "0.24.8",
+   "name": "0.24.8",
+   "publishedAt": "2026-06-07T15:36:54Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- **Embedding provider switch now re-indexes automatically** — switching from Ollama to ONNX (or any provider change) clears the old index and rebuilds it immediately, preventing stale vectors from corrupting search results\n- **Short notes are now indexed** — files with fewer than 50 characters of content (e.g. a simple \"About me\" note) were silently skipped; they are now always included\n- **Vault search sources panel shows grep results** — the collapsible \"N sources\" panel after a response now tracks notes found via `grep_vault` in addition to `search_vault_semantic`\n- **Ollama/LM Studio model refresh fixed** — the Refresh button in provider settings now uses the same HTTP stack as chat requests, resolving failures that required an Obsidian restart to work around"
+  },
+  {
+   "tag": "0.24.7",
+   "name": "v0.24.7 — Fix ONNX model download (CSP bypass)",
+   "publishedAt": "2026-06-07T03:08:54Z",
+   "prerelease": false,
+   "notes": "Fix: ONNX model download now works in Obsidian. Sets transformers.js cache dir to the plugin's OS path, forcing Node.js https (not browser fetch) — bypasses Obsidian's Content Security Policy that was blocking huggingface.co."
+  },
+  {
+   "tag": "0.24.6",
+   "name": "v0.24.6 — Fix missing version in manifest.json",
+   "publishedAt": "2026-06-07T03:02:28Z",
+   "prerelease": false,
+   "notes": "Fix: restore missing `version` field in manifest.json that was dropped during a merge. This was preventing Obsidian from recognizing the plugin update."
+  },
+  {
+   "tag": "0.24.5",
+   "name": "v0.24.5 — Multi-provider embeddings (ONNX + Ollama/OpenAI/Gemini/LM Studio)",
+   "publishedAt": "2026-06-07T02:57:21Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Embedding provider choice\n\nVault Search now lets you pick your embedding backend. **ONNX remains the default** (no server, runs in-process), but you can switch to any of the original external providers in **Settings → Embeddings**.\n\n| Provider | Notes |\n|----------|-------|\n| **ONNX** (default) | Xenova/nomic-embed-text-v1.5, q8 quantized, ~90 MB download, fully offline after first use |\n| **Ollama** | Uses your configured Ollama host; model must be pulled (e.g. `ollama pull nomic-embed-text`) |\n| **OpenAI** | Uses your OpenAI API key; default model `text-embedding-3-small` |\n| **Gemini** | Uses your Gemini API key; default model `text-embedding-004` |\n| **LM Studio** | Uses your LM Studio host; load an embedding model in LM Studio first |\n\n### Settings UI\n\n- New **Embedding provider** dropdown in the Embeddings tab\n- ONNX selection shows model download status and a Download/Load button\n- External provider selections show an editable model name field and a prerequisite hint (which API key or server is used)\n\n### Migration\n\nNo re-indexing required when switching between 768-dim models (ONNX nomic-embed-text-v1.5, Ollama nomic-embed-text). Re-index if you switch to a different output dimension (e.g. OpenAI `text-embedding-3-small` = 1536-dim)."
+  },
+  {
+   "tag": "0.24.4",
+   "name": "v0.24.4 — ONNX Local Embeddings (No Ollama Required)",
+   "publishedAt": "2026-06-07T02:50:51Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### ONNX Local Embeddings — Vault Search No Longer Requires Ollama\n\nVault Search (RAG) now runs its embedding model **entirely in-process** using [@huggingface/transformers](https://huggingface.co/docs/transformers.js). No external server needed.\n\n**Model:** Xenova/nomic-embed-text-v1.5 (q8 quantized, ~90MB)\n- 768-dim output — fully compatible with existing \\`rag-index.json\\` vectors (no re-index required)\n- Downloads once on first enable, then runs fully offline\n- Instant load on subsequent sessions once cached\n\n### Changes\n\n- **EmbeddingService** rewritten as an ONNX singleton; removed OpenAI/Gemini/Ollama/LM Studio provider routing\n- **Settings UI** — replaced provider/model dropdowns with a model status indicator and a Download/Load button with live progress reporting\n- **RAGSettings type** — removed \\`embeddingProvider\\`/\\`embeddingModel\\`, added \\`modelCached\\` flag\n- Plugin auto-warms the model on load when RAG is enabled and the model is cached\n\n### Upgrading\n\nExisting \\`rag-index.json\\` files created with \\`nomic-embed-text\\` via Ollama are **dimension-compatible** — no re-indexing required after upgrading.\n\nIf you previously used a different embedding model (non-768-dim), use the **Re-index Vault** button in settings after upgrading."
+  },
+  {
+   "tag": "0.24.3",
+   "name": "0.24.3",
+   "publishedAt": "2026-06-07T02:21:15Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Tool Category Disambiguation\nSmall models (especially local 9B-parameter models) were conflating `grep_vault`/`search_vault_semantic` with `web_search` — calling vault search tools to follow up on web search results. The system prompt now explicitly states that those tools are local-vault-only and directs the model to use `web_search` for anything internet-facing.\n\n### Learning Loop\nThe agent can now learn persistent user preferences mid-conversation. When a user says something like \"remember that\", \"always\", \"never\", \"from now on\", or \"I prefer\", the agent will update the configured agent guidance file with the new preference and confirm the update. If no guidance file is configured, the agent will prompt the user to set one in plugin settings. One-off or task-specific instructions are not written to the guidance file — only persistent preferences."
+  },
+  {
+   "tag": "0.24.2",
+   "name": "0.24.2",
+   "publishedAt": "2026-06-07T01:55:54Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Fix: Context Window Budget Calculation\n\nThe \"Context token budget (%)\" setting was broken by design — the budget was calculated as `maxTokens × contextPercent / 100`, where `maxTokens` was the **response length** setting (defaulting to 300), not the model's actual context window. This meant only ~210 tokens were ever budgeted for injected context, regardless of whether the model supports 200,000.\n\n**Changes:**\n- Added `contextWindow` to the `Model` type and populated accurate values for all known models (Claude: 200k, GPT-4.1: 1M, Gemini: 1M, Mistral: 131k, GPT4All/Ollama: 8k fallback)\n- Context budget is now calculated from the model's true context window size\n- Ollama models: clicking **Refresh** in settings now queries `/api/show` for each model's `num_ctx` and persists it — so the budget reflects that model's actual loaded context size\n- Added `ContextBuilder.estimateTokens()` static helper (chars ÷ 4 heuristic) for reuse\n\n---\n\n### Feature: Smart Response Length\n\nThe \"Tokens\" setting was a flat cap (default 300) that truncated most meaningful cloud model responses. It now works intelligently based on model type.\n\n**Cloud models (OpenAI, Claude, Gemini, Mistral):**\n- By default, **no `max_tokens` cap is sent** — the model stops naturally when done\n- The model's `maxOutputTokens` acts as a safety ceiling if a user override is set\n- Claude's internal fallback raised from 4,096 → 64,000 (the API requires the field)\n\n**Local models (Ollama, GPT4All):**\n- Response cap is computed dynamically as `contextWindow − contextTokenBudget`, floored at 1,024\n- Prevents the model from running past its window while maximizing response space\n\n**User override:**\n- Set \"Max response tokens\" to **0** (default/recommended) for smart automatic behavior\n- Set a positive number to enforce a hard cap — for local models, the lower of your override and the dynamic cap wins; for cloud models, it's clamped to the model's maximum\n\n**Setting renamed:** \"Tokens\" → \"Max response tokens\" with an updated description.\n\n---\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.24.1...0.24.2"
+  },
+  {
+   "tag": "0.24.1",
+   "name": "0.24.1",
+   "publishedAt": "2026-06-07T01:25:01Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix plugin load crash (import.meta.url) + add local E2E suite by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/291\n\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.23.3...0.24.1"
+  },
+  {
+   "tag": "0.24.0",
+   "name": "0.24.0",
+   "publishedAt": "2026-06-07T00:42:43Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Bug Fix: Plugin load crash on fresh install\n\n`@anthropic-ai/claude-agent-sdk` calls `createRequire(import.meta.url)` at module scope. esbuild's CJS output stubs `import.meta` to `{}`, causing `createRequire` to throw on plugin load:\n\n```\nTypeError [ERR_INVALID_ARG_VALUE]: The argument 'filename' must be a file URL object,\nfile URL string, or absolute path string. Received undefined\n```\n\nThis caused **the whole plugin to fail to load** on a fresh install (reproduced on Obsidian 1.12.7). Fixed with a `define` + banner shim in `esbuild.config.mjs` that derives `import.meta.url` from `__filename`.\n\n### New: Local E2E test suite\n\n`npm run test:e2e` builds the plugin, stages it into a sandbox vault, and runs 13 Mocha specs against a real downloaded Obsidian instance via [wdio-obsidian-service](https://github.com/jesse-r-s-hines/wdio-obsidian-service). First run downloads Obsidian (~150 MB, cached); after that the suite runs in ~6 seconds. No real vault, no API keys.\n\nCoverage: plugin load, core commands, widget chat UI, slash menu, chat modal, chats panel, chat details panel, header settings toggle."
+  },
+  {
+   "tag": "0.23.3",
+   "name": "0.23.3",
+   "publishedAt": "2026-06-06T19:56:33Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- Update all dependencies to latest and migrate to TypeScript 6\n- Restore full ESLint coverage and fix all lint errors\n- Split CLAUDE.md feature sections into path-scoped rules files to reduce context size"
+  },
+  {
+   "tag": "0.23.2",
+   "name": "0.23.2",
+   "publishedAt": "2026-06-06T19:35:36Z",
+   "prerelease": false,
+   "notes": "Release 0.23.2"
+  },
+  {
+   "tag": "0.23.1-beta.12",
+   "name": "installation fix",
+   "publishedAt": "2026-05-24T16:19:58Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.23.1-beta.11",
+   "name": "new features",
+   "publishedAt": "2026-05-23T21:13:01Z",
+   "prerelease": true,
+   "notes": "addresses:\n#271 \n#267 \n#207 \n\nand adds new features"
+  },
+  {
+   "tag": "0.23.1-beta.10",
+   "name": "",
+   "publishedAt": "2026-05-08T00:22:48Z",
+   "prerelease": true,
+   "notes": "more coverage for rendering backlinks in chats"
+  },
+  {
+   "tag": "0.23.1-beta.9",
+   "name": "",
+   "publishedAt": "2026-05-07T01:09:42Z",
+   "prerelease": true,
+   "notes": "- RAG indexing fix\n- Claude chat history fix\n- Show tools history in chat"
+  },
+  {
+   "tag": "0.23.1-beta.8",
+   "name": "",
+   "publishedAt": "2026-05-06T02:13:41Z",
+   "prerelease": true,
+   "notes": "- add lm studio support #279 \n- address problems in #280"
+  },
+  {
+   "tag": "0.23.1-beta.7",
+   "name": "",
+   "publishedAt": "2026-05-06T00:27:57Z",
+   "prerelease": true,
+   "notes": "minor fix for links not rendering in chat"
+  },
+  {
+   "tag": "0.23.1-beta.6",
+   "name": "",
+   "publishedAt": "2026-05-05T01:19:19Z",
+   "prerelease": true,
+   "notes": "Adds RAG"
+  },
+  {
+   "tag": "0.23.1-beta.5",
+   "name": "Chat files + new settings menu",
+   "publishedAt": "2026-05-04T02:10:54Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "0.23.1-beta.4",
+   "name": "0.23.1-beta.4",
+   "publishedAt": "2026-05-01T23:30:45Z",
+   "prerelease": true,
+   "notes": "## What's Changed\n* Agent tooling by @jsmorabito in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/275\n\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.23.1-beta.3...0.23.1-beta.4"
+  },
+  {
+   "tag": "0.23.1-beta.3",
+   "name": "0.23.1-beta.3",
+   "publishedAt": "2026-04-29T17:46:13Z",
+   "prerelease": true,
+   "notes": "## What's Changed\n* Chat from status bar and agent popover updates by @jsmorabito in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/273\n\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.23.1-beta.2...0.23.1-beta.3"
+  },
+  {
+   "tag": "0.23.1-beta.2",
+   "name": "0.23.1-beta.2",
+   "publishedAt": "2026-04-26T00:56:23Z",
+   "prerelease": true,
+   "notes": "## What's Changed\n* Ux UI fixes by @jsmorabito in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/270\n\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.23.1-beta.1...0.23.1-beta.2"
+  },
+  {
+   "tag": "0.23.1-beta.1",
+   "name": "0.23.1-beta.1",
+   "publishedAt": "2026-04-25T00:04:56Z",
+   "prerelease": true,
+   "notes": "## What's Changed\n* improved UI for agent panel popover, modal, and widget by @jsmorabito in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/268\n\n## New Contributors\n* @jsmorabito made their first contribution in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/268\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.23.0...0.23.1-beta.1"
+  },
+  {
+   "tag": "0.23.0",
+   "name": "0.23.0",
+   "publishedAt": "2026-03-15T14:32:51Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Features\n- **Updated ninja cat icon** — Fresh new ninja cat design\n\n### Model & Provider Updates\n- **Claude 4.5/4.6 models** — Added Claude Sonnet 4.6, Opus 4.6, and Haiku 4.5\n- **Updated provider docs** — Refreshed provider support info for Ollama, Mistral, and new models\n\n### Bug Fixes\n- **Ollama model registration** — Models now register globally after refresh, with request timeout support\n- **Settings persistence** — Deep-merge view settings so contextSettings persists across sessions\n- **Header bar redesign** — Implemented header bar design changes from #167\n\n### Maintenance\n- **Removed deprecated features** — Removed OpenAI Assistants feature\n- **Removed deprecated models** — Removed Gemini 1.5 Flash, Gemini 2.0 Flash exp/thinking, and Claude 3.5 Sonnet June\n- **Pinned agent SDK** — Pinned @anthropic-ai/claude-agent-sdk to 0.2.73\n- **Security** — npm audit fix\n- **Cleanup** — Removed unused DRY refactoring snapshot files"
+  },
+  {
+   "tag": "0.22.0",
+   "name": "0.22.0",
+   "publishedAt": "2026-03-08T02:52:34Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### New Model Support\n- **Claude 4.5/4.6 models** — Added Claude Sonnet 4.6, Opus 4.6, and Haiku 4.5\n- **New OpenAI models** — Added GPT-4o-mini, GPT-4.1, o3, o4-mini, and gpt-image-1\n- **Ollama provider** — Local LLM support via Ollama\n- **Mistral AI provider** — New remote provider integration\n\n### Image Generation\n- **gpt-image-1 support** — Replaced DALL-E 2/3 with OpenAI's latest image generation model\n- **Fixed b64_json handling** — gpt-image-1 returns base64 data instead of URLs; images now render correctly\n- **Improved quality settings** — Simplified image quality validation with sensible defaults\n\n### Bug Fixes\n- **Gemini 429 rate limits** — Better error messages and retry with exponential backoff for rate-limited requests\n- **Mistral API compatibility** — Strip x-stainless-* headers that caused CORS failures\n- **Gemini API key validation** — Use gemini-2.0-flash for validation checks\n- **max_tokens optional** — OpenAI models now use API defaults when max_tokens is unset, preventing errors with models that don't accept it\n\n### Other\n- User-selectable avatar SVG for empty new chat\n- Ribbon icon toggle setting\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.21.0...0.22.0"
+  },
+  {
+   "tag": "0.21.0",
+   "name": "0.21.0",
+   "publishedAt": "2026-02-11T16:57:34Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Auto-install Claude Agent SDK at runtime\nIn release builds, the Claude Agent SDK's `cli.js` and runtime files (~69 MB) aren't shipped with the plugin. This release adds automatic one-time installation via `npm install` on first use of Claude Code.\n\n- **Zero overhead after first install** — skips immediately if `cli.js` already exists\n- **Persistent notice** during download so the user knows what's happening\n- **Concurrency guard** prevents duplicate installs if triggered from multiple views\n- **2-minute timeout** with clear error messaging if install fails\n- **Cross-platform npm resolution** (nvm, volta, fnm, asdf, system paths, Windows support)\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.20.0...0.21.0"
+  },
+  {
+   "tag": "0.20.0",
+   "name": "0.20.0",
+   "publishedAt": "2026-02-09T22:55:25Z",
+   "prerelease": false,
+   "notes": "## ✨ Features\n\n- **Auto-focus chat input**: The chat input field now automatically receives focus when you open the modal, widget, or FAB. You can start typing immediately without needing to click the input first! (#258)\n\n## 🐛 Bug Fixes\n\n- **Fix duplicate message display**: Fixed an issue where user messages would briefly appear duplicated when sent, with one instance incorrectly positioned on the right side like an assistant message (#258)\n\n## 🔧 Technical Improvements\n\n- Set `tabIndex=0` on chat input for proper keyboard navigation\n- Optimized message rendering to prevent subscription and manual append conflicts\n\n---\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.19.20...0.20.0"
+  },
+  {
+   "tag": "0.19.20",
+   "name": "0.19.20",
+   "publishedAt": "2026-02-09T20:20:33Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: use a non-breaking token max count for GPT 3.5 Turbo (4096)\n* feat: Add toggle to enable/disable file context feature (#252) @SKYLXN \n* style: sentence case \"Enable file context\" setting label\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.19.19...0.19.20"
+  },
+  {
+   "tag": "v0.0.19-dev",
+   "name": "v0.0.19-dev",
+   "publishedAt": "2026-01-12T10:23:20Z",
+   "prerelease": true,
+   "notes": "Add vault context system for AI responses with file selection UI #252 @SKYLXN"
+  },
+  {
+   "tag": "v0.1.0-BRAT",
+   "name": "v0.1.0-BRAT",
+   "publishedAt": "2025-09-01T18:00:08Z",
+   "prerelease": true,
+   "notes": "Beta release to test history handling commit without pushing to prod"
+  },
+  {
+   "tag": "0.19.19",
+   "name": "0.19.19",
+   "publishedAt": "2025-08-03T17:16:07Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Consistent chat views by @r-mahoney in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/226\n* fixes issue #235.  by @r-mahoney in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/239\n* Closes issue #164. update empty chat state and empty history state.  by @r-mahoney in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/240\n* Update Icon by @r-mahoney in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/241\n* Resolves issue 244 by @r-mahoney in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/245\n* Fixes Issue #210 by @r-mahoney in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/242\n\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.19.18...0.19.19"
+  },
+  {
+   "tag": "0.19.18",
+   "name": "0.19.18",
+   "publishedAt": "2025-04-08T05:13:51Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.19.17...0.19.18"
+  },
+  {
+   "tag": "0.19.17",
+   "name": "0.19.17",
+   "publishedAt": "2025-03-15T18:38:19Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Address comments made in obsidian community releases pull request by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/236\n* Version up by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/237\n\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.19.16...0.19.17"
+  },
+  {
+   "tag": "0.19.16",
+   "name": "0.19.16",
+   "publishedAt": "2024-12-23T20:41:29Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Remove redundant Temperature in the assistants container by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/231\n* Version up by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/232\n\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.19.15...0.19.16"
+  },
+  {
+   "tag": "0.19.15",
+   "name": "0.19.15",
+   "publishedAt": "2024-12-20T17:13:19Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Add branch based release flow by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/222\n* Rm unused images by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/225\n* Address review issues by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/227\n* Version up by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/228\n\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.19.14...0.19.15"
+  },
+  {
+   "tag": "0.19.14",
+   "name": "0.19.14",
+   "publishedAt": "2024-12-10T15:46:36Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Address inline style by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/220\n* Version up by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/221\n\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.19.13...0.19.14"
+  },
+  {
+   "tag": "0.19.13",
+   "name": "0.19.13",
+   "publishedAt": "2024-12-08T23:37:50Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.19.12",
+   "name": "0.19.12",
+   "publishedAt": "2024-12-08T23:21:12Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Update name and id by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/217\n* Version up to 0.19.12 by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/218\n\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.19.11...0.19.12"
+  },
+  {
+   "tag": "0.19.11",
+   "name": "0.19.11",
+   "publishedAt": "2024-12-07T16:37:36Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Upgrade node version in GH action by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/189\n* Address security vulns by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/191\n* Run npm audit on release by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/192\n* Remove console log by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/196\n* Rm plugin name parts from commands by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/195\n* Address optional plugin recommendation to use requestUrl by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/194\n* Only prompt user if they want to switch models if there is a non empty string by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/200\n* Address non-sentence case text by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/201\n* Update README.md by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/202\n* Rm unused code by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/203\n* Use is shown by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/204\n* Cleanup TODO comments by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/205\n* Remove inline styling by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/197\n* Tear out tts by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/206\n* Use sentence case by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/208\n* Remove additional tts references by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/209\n* Specific style names by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/211\n* Use lowercase k by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/212\n* Add contributor name and address description issue by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/213\n* No headers by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/215\n* Version up by @eharris128 in https://github.com/eharris128/Obsidian-LLM-Plugin/pull/216\n\n\n**Full Changelog**: https://github.com/eharris128/Obsidian-LLM-Plugin/compare/0.19.10...0.19.11"
+  },
+  {
+   "tag": "0.19.10",
+   "name": "0.19.10",
+   "publishedAt": "2024-11-13T03:43:54Z",
+   "prerelease": false,
+   "notes": "Support mobile"
+  },
+  {
+   "tag": "0.19.9-rc9",
+   "name": "0.19.9-rc9",
+   "publishedAt": "2024-11-13T03:02:14Z",
+   "prerelease": false,
+   "notes": "option -> span"
+  },
+  {
+   "tag": "0.19.9-rc8",
+   "name": "0.19.9-rc8",
+   "publishedAt": "2024-11-13T01:56:23Z",
+   "prerelease": false,
+   "notes": "Log out the options"
+  },
+  {
+   "tag": "0.19.9-rc7",
+   "name": "0.19.9-rc7",
+   "publishedAt": "2024-11-13T01:48:18Z",
+   "prerelease": false,
+   "notes": "Simple notices"
+  },
+  {
+   "tag": "0.19.9-rc6",
+   "name": "0.19.9-rc6",
+   "publishedAt": "2024-11-13T01:24:16Z",
+   "prerelease": false,
+   "notes": "Mobile logger (no luck with vConsole x BRAT)"
+  },
+  {
+   "tag": "0.19.9-rc5",
+   "name": "0.19.9-rc5",
+   "publishedAt": "2024-11-13T01:16:00Z",
+   "prerelease": false,
+   "notes": "Create assistant file upload tinkering"
+  },
+  {
+   "tag": "0.19.9-rc4",
+   "name": "0.19.9-rc4",
+   "publishedAt": "2024-11-13T00:40:43Z",
+   "prerelease": false,
+   "notes": "Testing mobile support for file search for assistant creation"
+  },
+  {
+   "tag": "0.19.9-rc3",
+   "name": "0.19.9-rc3",
+   "publishedAt": "2024-11-12T23:38:03Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.19.9-rc2",
+   "name": "0.19.9-rc2",
+   "publishedAt": "2024-11-12T23:24:29Z",
+   "prerelease": false,
+   "notes": "Adding logging"
+  },
+  {
+   "tag": "0.19.9-rc1",
+   "name": "0.19.9-rc1",
+   "publishedAt": "2024-11-12T23:14:51Z",
+   "prerelease": false,
+   "notes": "Testing mobile support - if you pull latest via BRAT - expect there to be significant missing functionality."
+  },
+  {
+   "tag": "0.19.8",
+   "name": "0.19.8",
+   "publishedAt": "2024-11-12T20:45:40Z",
+   "prerelease": false,
+   "notes": "First release off of release.yml"
+  },
+  {
+   "tag": "0.19.7",
+   "name": "0.19.7",
+   "publishedAt": "2024-11-02T18:14:14Z",
+   "prerelease": false,
+   "notes": "Should now persist any user changes made to settings instead of reapplying default settings on every reload of plugin. Also should fix a bug seen where settings were not populating correctly causing settings view to crash trying to set field values from user settings."
+  },
+  {
+   "tag": "0.19.6",
+   "name": "",
+   "publishedAt": "2024-08-30T16:17:27Z",
+   "prerelease": false,
+   "notes": "- Add [no history view](https://github.com/r-mahoney/Obsidian-LLM-Plugin/pull/145)\n- Update design for the [settings page](https://github.com/r-mahoney/Obsidian-LLM-Plugin/pull/143)\n- Add handling for an invalid [chatgpt key](https://github.com/r-mahoney/Obsidian-LLM-Plugin/pull/142)\n- Add support for regenerating messages on the [history view](https://github.com/r-mahoney/Obsidian-LLM-Plugin/pull/141)"
+  },
+  {
+   "tag": "0.19.5",
+   "name": "0.19.5",
+   "publishedAt": "2024-08-03T19:30:34Z",
+   "prerelease": false,
+   "notes": "Fixes bugs where selected files were not being added to the array of assistant files for assistant creation"
+  },
+  {
+   "tag": "0.19.4",
+   "name": "0.19.4",
+   "publishedAt": "2024-08-02T14:07:41Z",
+   "prerelease": false,
+   "notes": "Bug fixes where initial install would cause plugin to crash do to being unable to add an api key before api call on plugin load"
+  },
+  {
+   "tag": "0.19.3",
+   "name": "0.19.3",
+   "publishedAt": "2024-08-01T23:34:12Z",
+   "prerelease": false,
+   "notes": "Major update to assistants tab:\n-Added drop down to allow users to create/update/delete assistants and vector stores\n-current functionality is for create/delete assistants and delete vector stores\n-updated file search functionality to make it easier for users to add files to assistants"
+  },
+  {
+   "tag": "0.19.2",
+   "name": "0.19.2",
+   "publishedAt": "2024-07-31T01:04:34Z",
+   "prerelease": false,
+   "notes": "Revert model dropdown changes that are breaking model selections."
+  },
+  {
+   "tag": "0.19.1",
+   "name": "0.19.1",
+   "publishedAt": "2024-07-30T21:13:39Z",
+   "prerelease": false,
+   "notes": "Implements potential bug fix caused by non-specific file checking when adding files to assistants."
+  },
+  {
+   "tag": "0.19.0",
+   "name": "0.19.0",
+   "publishedAt": "2024-07-24T20:09:32Z",
+   "prerelease": false,
+   "notes": "Release comes with File Search functionality through the assistants tooling offered by OpenAI. The new button in the header of each view will allow you to create an assistant and upload files from your vault in order to interact with an LLM on the content in those files. Adding files is done by typing out the name of the note followed by \".md\" for the file extension. For example, a note named \"Daily Planning\" should be input into the text are box as 'Daily Planning.md\". Then the assistant will show up in the list of models to choose from in the view settings and you can chat with it about your notes like you would chat with any other LLM."
+  },
+  {
+   "tag": "0.18.1",
+   "name": "0.18.1",
+   "publishedAt": "2024-06-18T23:49:53Z",
+   "prerelease": false,
+   "notes": "Still bug fixing. \nFix for this bug is either deleting data.json for settings to be refreshed, or fresh install on local comp"
+  },
+  {
+   "tag": "0.17.3",
+   "name": "0.17.3",
+   "publishedAt": "2024-06-17T17:49:39Z",
+   "prerelease": false,
+   "notes": "Actually fixes command bugs. callback changed to correct function so now commands are visible from all views instead of editor views."
+  },
+  {
+   "tag": "0.17.2",
+   "name": "0.17.2",
+   "publishedAt": "2024-06-17T17:35:03Z",
+   "prerelease": false,
+   "notes": "Should fix bug with commands not displaying in toolbar"
+  },
+  {
+   "tag": "0.17.1",
+   "name": "0.17.1",
+   "publishedAt": "2024-06-07T18:15:53Z",
+   "prerelease": false,
+   "notes": "Display version number on settings page below plugin maintainer names.\n\n![image](https://github.com/r-mahoney/Obsidian-LLM-Plugin/assets/24369866/e5cb7c6e-f070-498b-8555-b6314d652f4b)"
+  },
+  {
+   "tag": "0.17.0",
+   "name": "0.17.0",
+   "publishedAt": "2024-03-23T20:27:07Z",
+   "prerelease": false,
+   "notes": "Updates FAB header to include a closing button to match style guide.\nUpdates response styling so that anything besides text gets rendered as markdown and styled correctly"
+  },
+  {
+   "tag": "0.16.0",
+   "name": "0.16.0",
+   "publishedAt": "2024-03-16T23:23:08Z",
+   "prerelease": false,
+   "notes": "Add some settings to allow users to disable/enable the FAB if they don't want that functionality. Added donate button to settings page. Added SVG and credits to settings page. \n\nAdded some safeguards to prevent users form spamming prompts to GPT4All backend which would break UI.\n\nFixed bugs where chat index wasn't updating causing some chats to not be saved in certain views."
+  },
+  {
+   "tag": "0.15.0",
+   "name": "0.15.0",
+   "publishedAt": "2024-03-14T17:47:57Z",
+   "prerelease": false,
+   "notes": "CSS changes"
+  },
+  {
+   "tag": "0.14.0",
+   "name": "0.14.0",
+   "publishedAt": "2024-03-09T18:36:48Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.13.0",
+   "name": "0.13.0",
+   "publishedAt": "2024-03-06T21:38:24Z",
+   "prerelease": false,
+   "notes": "Updates FAB styling to Johns specs. Regenerates settings container so that settings should never be out of sync with what is displayed"
+  },
+  {
+   "tag": "0.12.6",
+   "name": "0.12.6",
+   "publishedAt": "2024-03-06T18:02:48Z",
+   "prerelease": false,
+   "notes": "still attempting to fix input visual bug"
+  },
+  {
+   "tag": "0.12.5",
+   "name": "0.12.5",
+   "publishedAt": "2024-03-06T17:58:48Z",
+   "prerelease": false,
+   "notes": "Fixing a visual bug with the FAB chat prompt text area where the button wouldn't be centered inside the text area"
+  },
+  {
+   "tag": "0.12.4",
+   "name": "0.12.4",
+   "publishedAt": "2024-03-06T17:49:17Z",
+   "prerelease": false,
+   "notes": "Implements FAB functionality"
+  },
+  {
+   "tag": "0.11.4",
+   "name": "0.11.4",
+   "publishedAt": "2024-02-29T20:49:03Z",
+   "prerelease": false,
+   "notes": "Release should fix bug where history does not show up in chat modal"
+  },
+  {
+   "tag": "0.10.3",
+   "name": "0.10.3",
+   "publishedAt": "2024-02-26T22:07:23Z",
+   "prerelease": false,
+   "notes": "fixed bug where only default model was able to be used"
+  },
+  {
+   "tag": "0.10.2",
+   "name": "0.10.2",
+   "publishedAt": "2024-02-26T18:10:57Z",
+   "prerelease": false,
+   "notes": "Fixed bugs:\n-chat history not updating after asking a question. Modal had to be closed and reopened for history to show up\n-model not saving to history if user changes model after initial chat\n-Modal and Widget use default settings when first opened in order to prevent inconsistent settings behavior\n\nImplemented:\n-Widget view\n\nWidget View:\n-implemented custom css logic to be able to easily change modal and widget css\n-extracted logic out of modal in order to make pieces reusable for widget view and eventual fab\n-implemented individual settings for widget and modal so changing one doesnt affect the other"
+  },
+  {
+   "tag": "0.9.1",
+   "name": "0.9.1",
+   "publishedAt": "2024-02-20T20:59:42Z",
+   "prerelease": false,
+   "notes": "Releases DEV-5. Releases DEV-52. Releases DEV-53. Releases DEV-58. Releases DEV-61.  Releases DEV-62. Releases DEV-63.\n\nUpdated button stylings to better reflect the overall Obsidian styles. Back arrows removed from button states. Added loading animation as a placeholder for GPT4All models to add a better user experience until streaming responses can be implemented for local LLMs. Added openAI models and a setting to add an openAI API key. OpenAI responses get streamed to response div for good UX/UI."
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2024-02-17T00:10:34Z",
+   "prerelease": false,
+   "notes": "Lots of new changes to be tested. Header icons and active state should update depending on which button you click/double click. Chat history items should now display prompt and used model in header when selecting item. Changing model to use changes header."
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2024-02-13T18:55:11Z",
+   "prerelease": false,
+   "notes": "Updated history container functionality. Allows users to edit titles of prompts and saves to chat history."
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2024-02-07T22:41:04Z",
+   "prerelease": false,
+   "notes": "Updated UI. No longer have same checks in place for note open and models downloaded/gpt4all open, still needs implementation. Pushing release for John to make comments."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2024-02-06T01:23:42Z",
+   "prerelease": false,
+   "notes": "Drafting release to show John new UI"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2024-02-01T17:25:44Z",
+   "prerelease": false,
+   "notes": "Potentially fixing a bug where model directory was wrong for Macs."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2024-01-30T16:29:41Z",
+   "prerelease": false,
+   "notes": "Cleaned up some of the UI in the chat modal. Removed the conversational chat ribbon icon that was only for testing. Added a command to open the chat modal. Added history functionality that lets you pull up old prompts"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2024-01-23T18:07:33Z",
+   "prerelease": false,
+   "notes": "Added the ability to converse with the chosen language model. Still need to add functionality to add chats to notes after generation and add a \"go back button\" in case the user wants to start a new conversation. Pushing beta BRAT release for john to play with functionality"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2024-01-17T19:57:03Z",
+   "prerelease": false,
+   "notes": "Added prompt functionality for testing purposes. Still unable to stream so UX still needs to be addressed"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2024-01-16T22:31:00Z",
+   "prerelease": false,
+   "notes": "Pushing a beta release for BRAT plugin usage"
+  }
+ ]
+}

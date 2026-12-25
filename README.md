@@ -30,10 +30,12 @@ npx vite preview
 | `src/routes/` | The pages |
 | `src/lib/` | Charts, components, search and the scripts that turn counts into pages |
 | `static/observatory/` | The numbers and texts that the site is built from |
+| `keeper/` | The program that saves messages and answers questions |
+| `scripts/` | What prepares and checks the data |
 | `tests/` | The tests |
 | `docs/` | How to write, draw charts and add pictures |
 
-This is a copy of the site's code with a snapshot of its data. The full daily history since October 2020 is over 2 GB and is not included, and neither are the release notes of smaller plugins, so some pages show less here than on the live site. The answers of the Observatory agent and the feedback form need a separate program that is not included, so they don't work in your own copy.
+The live site is published from here, and new numbers arrive every night. Obsidian's own daily files since October 2020 are over 2 GB and are kept elsewhere. The answers of the Observatory agent and the feedback form come from the small program in `keeper/`, which needs settings that only the live site has.
 
 ## License
 

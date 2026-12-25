@@ -1,0 +1,183 @@
+{
+ "repo": "ibrahimsteed/nextclaw-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1795936808000,
+ "releases": [
+  {
+   "tag": "0.2.13",
+   "name": "0.2.13",
+   "publishedAt": "2026-11-29T07:20:08Z",
+   "prerelease": false,
+   "notes": "# 0.2.13 — Community review compliance for the Scan button\n\nNo behavior change. The hidden file input behind the Scan button is now\nhidden by a stylesheet class instead of an inline style, and the input\nand the decode canvas are created with Obsidian's `createEl` helper.\nThis clears the `obsidianmd/no-static-styles-assignment` error and the\n`prefer-create-el` warnings that the community plugin review reported\nfor 0.2.12.\n\nScan, decode, fill and notice behavior is unchanged: re-verified on\ndesktop (match / no-code / wrong-format paths, hidden input confirmed)\nand on an Android emulator (stub paths plus a real camera round-trip)."
+  },
+  {
+   "tag": "0.2.12",
+   "name": "0.2.12",
+   "publishedAt": "2026-11-29T06:51:26Z",
+   "prerelease": false,
+   "notes": "# 0.2.12 — Fill in account credentials by scanning a QR code\n\n## Scan button in the account settings\n\nA new \"Scan\" button below the password row opens the system camera so a\ncustomer can point it at the QR code image we send them. The code carries\nthe account in the form `nextclaw-sync:v1:<username>:<password>`; on a\nsuccessful scan both fields are filled and saved through exactly the same\npath as typing them by hand, and a notice confirms the username only."
+  },
+  {
+   "tag": "0.2.11",
+   "name": "0.2.11",
+   "publishedAt": "2026-11-23T03:23:12Z",
+   "prerelease": false,
+   "notes": "# 0.2.11 — Correct account address auto-fill; username shown as plain text\n\nThis release combines two changes. (0.2.10 was tagged but never distributed;\nits change is included here.)\n\n## Account address template matches the hosted vault layout\n\nThe server address auto-filled for a NextClaw account now includes the\n`data/` path segment:\n\n```\nhttps://cloud.nextclaw.chat/remote.php/dav/files/<username>/data/Documents\n```\n\nOn the NextClaw host, the Nextcloud Files Desktop sync root is\n`/home/ctyun/customers/<username>` and the vault lives at\n`<sync root>/data/Documents/ObsidianVault_Math`. With the previous template\n(`.../files/<username>/Documents`) the synced vault landed one level too\nhigh, so users had to edit the address by hand. The new template fills in\nthe correct address directly; the remote folder stays `ObsidianVault_Math`.\n\nThe address field remains editable, and an address you changed yourself is\nnever overwritten when the username changes. The read-only demo vault and\nother WebDAV servers are unaffected.\n\n## Username field is no longer masked\n\nThe username input on the settings page is now plain text. The username is\nan account identifier, not a secret, and masking it made it hard to verify\nwhile typing. The password field keeps its mask and show/hide toggle.\n\nThe cross-vault session cookie fix from 0.2.9 is included.\n\nRegression suite: 683 passing, 0 failing."
+  },
+  {
+   "tag": "0.2.9",
+   "name": "0.2.9",
+   "publishedAt": "2026-11-22T13:12:16Z",
+   "prerelease": false,
+   "notes": "# 0.2.9 — Fix cross-vault session cookie interference on mobile\n\nThis release fixes a bug where syncing a second vault on the same device\ncould fail with \"Remote root directory does not exist\" even though the\ndirectory exists on the server.\n\nOn iOS, the native HTTP layer shares one app-wide cookie jar across vaults.\nA Nextcloud session cookie set while syncing the first vault was attached to\nrequests for the second vault, overriding the Basic credentials and causing\n404 responses for paths the second account cannot see.\n\nThe fix is platform-specific:\n\n- iOS: requests now send an empty Cookie header, which suppresses the native\n  session-cookie injection so the configured Basic credentials are honored.\n- Android: no Cookie header is sent. Instead, the shared cookie jar is\n  cleared once whenever the sync account (server address or username)\n  changes, so a stale session from another vault cannot leak into the new\n  account. Same-account sessions are left untouched.\n- Desktop: behavior is unchanged from 0.2.8.\n\nVerified on real devices: an Android vault under cross-account contamination\nreproduced the 404 with 0.2.8 and converged fully (1486 files) with this\nbuild; both iPad vaults converged in alternating contaminated sessions.\nRegression suite: 682 passing, 0 failing."
+  },
+  {
+   "tag": "0.2.8",
+   "name": "0.2.8",
+   "publishedAt": "2026-11-22T09:25:05Z",
+   "prerelease": false,
+   "notes": "# 0.2.8 — Restore the 0.1.13 sync engine\n\nThis release restores the NextClaw Sync implementation from 0.1.13\n(`62d1dc4`). It keeps the existing plugin ID and uses a higher version number\nso the community directory can distribute the rollback.\n\nThe 0.1.13 behavior includes conflict copies, follow-up sync after continued\nediting, deferred directory deletion, and a pause when the outcome of a\nnative write cannot be confirmed."
+  },
+  {
+   "tag": "0.2.7",
+   "name": "0.2.7",
+   "publishedAt": "2026-11-22T07:09:27Z",
+   "prerelease": false,
+   "notes": "- Daily account sync on Android and iPad now reuses clean-file verification on scheduled and startup syncs, and on Android save-triggered syncs.\n- Mobile daily sync verifies up to eight ordinary files in a rolling queue, starting the next file as soon as a slot opens.\n- Sync reuses remote file versions from the current listing when the vault’s strong collection ETag remains unchanged. If that check fails, sync verifies remote versions file by file. Local content checks and protected writes remain in place.\n\nIn a static 1,485-file vault, the listing-based check reduced a daily sync from 159.3 to 41.2 seconds on a physical iPad and from 94.7 to 20.2 seconds on an Android emulator, compared with the eight-lane rolling queue using per-file probes. WebDAV PROPFIND requests fell from 2,992 to 23 on both. These measurements cover a single unchanged-vault sync per build and platform."
+  },
+  {
+   "tag": "0.2.6",
+   "name": "0.2.6",
+   "publishedAt": "2026-11-20T08:11:17Z",
+   "prerelease": false,
+   "notes": "- Daily account sync on Android and iPad verifies unchanged files against the stored baseline and remote version. Verified files no longer require a body download or add to the pending count.\n- Changed files and files that need further verification continue through the protected sync flow."
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2026-11-20T06:44:44Z",
+   "prerelease": false,
+   "notes": "- First account sync on Android and iPad can download up to ten eligible remote-only files concurrently. Guarded local writes retain their four-operation limit and version checks.\n- Android and iPad apply a 50 MiB per-file limit and a 1,000 MiB content budget during daily account sync. Eligible larger files retain guarded downloads and conditional uploads.\n- During interrupted content recovery, independently confirmable operations can finish in one pass before a single rescan. An operation that cannot be confirmed still stops recovery."
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-11-19T23:17:25Z",
+   "prerelease": false,
+   "notes": "- Speeds up Android first account sync by allowing up to eight ordinary downloads at a time, with four guarded writers. Remote version and local overwrite checks are preserved.\n- GIF and PNG imports use a separate budget and download one at a time. Verified unchanged files can resume without another body download.\n- In a fixed 1,485-file Android emulator test, the designated note opened after automatic reload in 7 minutes 0 seconds. Independent verification passed."
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-11-19T02:43:37Z",
+   "prerelease": false,
+   "notes": "# NextClaw Sync 0.2.3\n\n- Speeds up the first switch from the read-only demo vault to an account vault on Android. Ordinary remote-only files can download and be written in bounded parallel groups. Remote version checks and local overwrite protection remain in place.\n- After the first successful switch and automatic Obsidian reload, one recovery run checks clean files without downloading their bodies again when their versions and local content still match.\n- In an Android app-storage test with 1,419 ordinary files, the full vault synced and the designated note opened after automatic reload in 9 minutes 20 seconds. This was a test with one fixed snapshot and network environment.\n\nSuspected renames stay pending on Android. The plugin does not automatically send WebDAV MOVE requests for them. While a rename collision is unresolved, deletion of other files in the same vault may also be deferred. The first-sync performance result applies to the tested Android environment."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-11-16T15:56:32Z",
+   "prerelease": false,
+   "notes": "# NextClaw Sync 0.2.2\n\n- Two-way sync uses file contents to distinguish edits from unchanged files. It can merge non-overlapping Markdown edits and preserves overlapping edits with conflict markers for review.\n- File deletions check the last synced version. An edit on the other side is preserved. Directory deletions and suspected renames remain pending. An unresolved rename collision can defer deletions of other files in the same vault.\n- Android save-triggered sync skips repeated downloads for files verified clean by remote file ID, strong ETag, and a local content hash. Periodic sync still verifies remote contents. Android does not automatically send WebDAV `MOVE` requests for renames.\n- An unknown native write result keeps subsequent writes paused across plugin reload and app restart. Preserve the files and sync records for investigation.\n\n## Verification and limits\n\nAndroid testing used stock Obsidian in an emulator with an isolated Nextcloud vault and Nextcloud Files Desktop as a sync peer. It covered saved edits, periodic discovery, deletion and rename protection, and persistence of an unknown-write pause across reload and restart.\n\nA physical iPad was tested for first sync, unchanged saves, a single-note edit, Obsidian restart recovery, periodic discovery, file deletion, deletion competing with an edit, and suspected-rename handling for a rename initiated on the iPad. The iPad lost-response `PUT` scenario remains unverified. The Android download optimization was measured on Android only. This release has no new desktop end-to-end verification or 24-hour stability result."
+  },
+  {
+   "tag": "0.1.13",
+   "name": "0.1.13",
+   "publishedAt": "2026-10-21T23:56:52Z",
+   "prerelease": false,
+   "notes": "# 0.1.13 — 同步生命周期、冲突保留与未知写入隔离\n\n- 修复同步中卸载、反复重载时数据库连接与延迟回调的释放和归属，防止已卸载实例继续修改文件。\n- 修复上传已明确成功后继续编辑时，尾写被重复保存为冲突副本的问题；保留待同步状态并自动补跑，真正双端冲突仍保留双方内容。\n- 目录删除继续安全暂缓，改为可见的待处理状态，不占致命错误预算、不阻塞其它安全文件同步；“有待处理目录”不表示全部收敛。\n- 原生变更请求发送前持久登记。无法确认写入结果时暂停后续写入及自动重试；等待、读取成功、重载或重启都不会自动解除。此时请保留本地文件及记录并联系管理员核对，不要通过删除记录强行恢复。\n- 优化诊断日志，避免日志对象额外保留已卸载的插件实例。\n\n默认使用原生传输；不提供实验性浏览器传输或测试恢复入口。\n\n验证：675项插件回归、类型检查、构建及lint；固定候选在Android模拟器、真实Obsidian/Copilot、官方Nextcloud Desktop和专用Nextcloud完成连续三轮短矩阵，覆盖连续编辑、触发重叠、延迟上传、两端冲突及普通断网恢复，三端文件/哈希与冲突副本一致、末尾两次计划零差异。后端为模拟Gateway与文件写入脚本，非真实OpenClaw、实体Android或iOS验收。\n\n**24小时长测尚未通过，不能据短时样本保证长期资源稳定。** 先前长测因驱动或宿主时钟证据门禁暂停，旧结果未拼接为通过；本版如实保留此限制。结果未知导致的暂停属于数据保护，不算自动恢复成功。目录自动删除及生产恢复UI不在本版范围。\n\n三个附件由GitHub Actions构建并提供构建来源证明；0.1.12 Release及本地回退包保留。"
+  },
+  {
+   "tag": "0.1.12",
+   "name": "0.1.12",
+   "publishedAt": "2026-10-16T23:57:35Z",
+   "prerelease": false,
+   "notes": "# 0.1.12 — 保留上传期间后续编辑的待同步状态\n\n修复连续编辑与保存、定时、手动同步交错时的一条收敛失败路径：上传成功后若本地又发生变化，旧实现会放弃已上传版本的基线，下一轮可能把自己的上传视为远端冲突，将最后一次编辑留在冲突副本而原文件回到旧内容。现在记录实际上传快照与远端观测，并持久标记后续编辑待上传；本地后续内容不会被误认为已经同步，同大小同时间戳的已检测尾写也会补传。\n\nETag条件写入、本地版本校验和真正双端冲突的副本保留不变；目录删除仍暂缓。上传成功与本地记录尚非跨系统原子事务，本次不声明掉电或任意中断零丢失。\n\n547项回归测试、类型检查、构建及相关源码lint通过；候选在专用Android模拟器与真实Nextcloud完成九项短验收，包括交错连续编辑、两轮无变化扫描、断网重连、前后台切换、插件重载与附件替换。旧行为回归和忽略待同步标记的植错已报红。正式附件复验及24小时长测需另行完成，不代表实体Android或iOS验收。\n\n附件由GitHub Actions构建并提供构建证明。0.1.11标签、附件及本地回退包保留。"
+  },
+  {
+   "tag": "0.1.11",
+   "name": "0.1.11",
+   "publishedAt": "2026-10-15T14:41:36Z",
+   "prerelease": false,
+   "notes": "# 0.1.11 — 修复 Android 下载后的重复同步中止\n\n修复一种真实设备适配器复验中发现的问题：下载后文件的 Vault 缓存时间可能长期不同于磁盘时间，导致后续无变化同步反复报“文件在扫描后发生变化”。扫描现在读取磁盘元数据，与执行前版本校验使用同一来源。文件已经消失时仅跳过 ENOENT；权限等 I/O 错误仍会中止，避免误判删除。\n\n并发版本保护、ETag 条件请求与冲突内容保留继续生效，目录删除仍暂缓。每个已枚举文件会增加一次 stat 查询；小合成库已测调用成本，尚不能推导大型库性能。此修复不是全量内容哈希扫描。\n\n540 项回归测试、类型检查和构建通过；ESLint 零错误，保留设置搜索 API 一项警告。三个新增回归在恢复旧行为时全部报红。对应代码候选已通过九项 Android 模拟器与真实 Nextcloud 短验收，包含下载后零变化扫描、触发交错、网络/前台/重载恢复和附件替换。正式 Release 附件下载后的复验与插件专属24小时长测另行记录，不宣称已完成长测、实体平板或 iOS 验收。\n\n构建附件由 GitHub Actions 生成并提供构建证明。0.1.10 标签和附件保留。"
+  },
+  {
+   "tag": "0.1.10",
+   "name": "0.1.10",
+   "publishedAt": "2026-10-15T12:46:50Z",
+   "prerelease": false,
+   "notes": "# 0.1.10 — 复核后续修复\n\n- 同步队列使用创建时所属窗口的定时器，保留正确的原生调用上下文，消除两项 `globalThis` 兼容性警告。\n- 更新 `brace-expansion` 各兼容主版本至 1.1.21、2.1.7、5.0.12，修复已知拒绝服务漏洞；包含 WebDAV 运行时依赖和开发工具链。\n\n537 项测试、类型检查和构建通过；ESLint 零错误，保留设置搜索 API 一项警告。新增定时器回归覆盖调用接收者及创建后窗口变化，植错验证通过。0.1.10 未重新进行设备或真实 Nextcloud 验收，0.1.9 的实测记录不作为新版本实测。\n\n沿用 0.1.9 的目录删除暂缓、冲突副本与版本保护行为。设置搜索 API 迁移未包含在本版；常规设置页仍可使用。本次依赖修复不表示所有其它依赖告警均已解决。\n\nRelease 附件由 GitHub Actions 构建并生成构建证明。"
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2026-10-15T11:43:32Z",
+   "prerelease": false,
+   "notes": "# 0.1.9 — 同步可靠性修复\n\n- 连续编辑或同步过程中再次保存时，保留待同步变化，在当前同步结束后补跑，避免遗漏尾写。\n- 上传、下载和文件删除核对远端 ETag；版本变化则暂停该操作，避免按过期扫描结果无条件覆盖。双方修改保留 `.sync-conflict-…` 副本。\n- 启用自动同步时，断网重连、返回前台和插件重载后自动重扫；失败采用有上限的退避重试。\n- 修正 Android 原生定时器的调用上下文，以及新文件/二进制安全发布的宿主适配。\n\n## 目录删除行为变更\n\n**暂缓自动删除目录，包括空目录。** 当前接口无法安全确认扫描后子树没有新增内容；同步计划会明确报告“目录删除暂缓”。其它安全文件任务继续执行，改名后可能保留旧空目录，请核对后手动清理。文件删除仍执行版本保护。\n\n## 恢复与兼容性\n\n冲突副本位于原文件旁，可同步到其它设备；被移走的本地版本保留于 `.trash/nextclaw-recovery-…`，中断后需手动核对，暂无自动清理。远端需提供可用强 ETag，否则受保护操作会失败而非退回无条件覆盖。普通本地变更发现仍主要依赖时间和大小；不保证任意外部写入或断电场景零丢失。模式 B 的 50% 修改保护继续保持关闭。\n\n## 验证\n\n537 项本地测试、类型检查与构建通过，ESLint 零错误（保留三项警告）。完整候选在专用 Android 合成库与真实 Nextcloud 通过九项互操作验收：直连上传、Linux Native 修改后下载、PUT/GET/DELETE 竞态的 412 保护、断网重连、前台恢复、插件重载，以及 12 个目录暂缓仍不阻塞安全任务。测试后正式插件和设置逐字节恢复；未操作客户知识内容。iOS 和断电恢复未实测。\n\nRelease 附件由 GitHub Actions 构建并生成构建证明。"
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2026-10-14T13:15:53Z",
+   "prerelease": false,
+   "notes": "Built and attested by GitHub Actions from 62d6f5b36faadf35c3810e1e8586d2063de6d84c."
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-09-26T12:09:37Z",
+   "prerelease": false,
+   "notes": "Built and attested by GitHub Actions from ae23e475494f06b46eb92641337a7e3ebcab299b."
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-09-24T11:32:26Z",
+   "prerelease": false,
+   "notes": "Built and attested by GitHub Actions from a29ad267e73f6eccf66e9321f6362a9aae7e78c7."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-09-21T07:35:36Z",
+   "prerelease": false,
+   "notes": "Built and attested by GitHub Actions from e171bed42e826a3d77cfc7b5b9fa3aca11ad3210."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-09-16T09:11:28Z",
+   "prerelease": false,
+   "notes": "Built and attested by GitHub Actions from 764082dd845aaa8a8e4329e4f30bace4e5ba3381."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-09-16T08:05:04Z",
+   "prerelease": false,
+   "notes": "Built and attested by GitHub Actions from 3ae08e2d58e7c179218094313b2a93774c719057."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-09-15T22:39:54Z",
+   "prerelease": false,
+   "notes": "Built and attested by GitHub Actions from 8d89e52fa434378900812d4c160c321e85282e0f."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-09-14T14:55:53Z",
+   "prerelease": false,
+   "notes": "Built and attested by GitHub Actions from b2d1f98e692e1e81aac97ccc349c34d4f09639d1."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-09-14T14:28:03Z",
+   "prerelease": false,
+   "notes": "First release."
+  }
+ ]
+}

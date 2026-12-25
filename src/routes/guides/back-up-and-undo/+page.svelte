@@ -297,7 +297,8 @@
 			<p>
 				The <a href="/plugins/obsidian-git">Git</a> plugin saves a version of the whole vault every few
 				minutes and can send each one to a private online repository. You can bring back one note, or
-				undo one set of changes and keep everything written since.
+				undo one set of changes and keep everything written since. Our
+				<a href="/guides/git">guide to Git</a> has the full setup.
 			</p>
 			<Confidence level="Fairly confident" />
 			<p class="small">
@@ -616,9 +617,6 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
 		gap: 28px;
-		padding: clamp(12px, 2vw, 24px);
-		border-radius: 14px;
-		@apply bg-zinc-100 dark:bg-zinc-900;
 	}
 	.grid {
 		display: grid;

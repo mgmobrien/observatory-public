@@ -1,0 +1,141 @@
+{
+ "repo": "bongho/obsidian-regex-replace",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1793680945000,
+ "releases": [
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-11-03T04:42:25Z",
+   "prerelease": false,
+   "notes": "- **`s` and `u` flags in the replace dialog.** `s` lets `.` cross a line break, so a pattern can span a block; `u` turns on unicode mode, which is what `\\p{Ll}` and friends need. Without them those patterns did not error, they just matched nothing or matched the literal characters.\n- A **Send feedback** button at the bottom of the settings tab, and issue forms that ask for the pattern, the flags and the versions."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2026-10-28T23:09:48Z",
+   "prerelease": false,
+   "notes": "- **Case operators in the replacement.** `\\u`, `\\l`, `\\U`, `\\L` and `\\E` work the way they do in sed, vim and VS Code, so a pattern can change the case of what it captured instead of only moving it around ([#24](https://github.com/bongho/obsidian-regex-replace/issues/24))\n- `` $` `` and `$'` now resolve in the preview. The preview dropped them silently, so it could disagree with what applying the replacement actually produced"
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2026-10-18T09:11:01Z",
+   "prerelease": false,
+   "notes": "- Add a Buy Me a Coffee link (`fundingUrl`), so the plugin page in Obsidian shows a way to support the plugin\n- Update dependencies to clear two high-severity `npm audit` advisories ([#22](https://github.com/bongho/obsidian-regex-replace/pull/22))\n- The test suite now imports `src/` instead of keeping copies of it ([#21](https://github.com/bongho/obsidian-regex-replace/pull/21))"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-09-30T03:41:24Z",
+   "prerelease": false,
+   "notes": "**Vault-wide replace now runs on mobile.**\n\n1.2.2 registered the two vault commands behind `!Platform.isMobile`. The reason was real: the only protection against a runaway pattern is a worker the main thread can terminate, that path had never run anywhere but the desktop, and if a mobile WebView scheduled things differently the failure mode was a hung app.\n\nThree lines of evidence now say it does not.\n\n- Freezing the page mid-scan takes the renderer from 93% of a core to 0% — the worker stops with the timers, not despite them. On thaw the watchdog fires with exactly the remainder of its 2000ms.\n- Blink says why. `DedicatedWorker::ContextLifecycleStateChanged` forwards `kFrozen` to the worker and deliberately skips `kPaused`. Backgrounding an app freezes; it does not pause.\n- The one API shaped like the dangerous case — Android's `WebView.pauseTimers()`, which stops only the main thread's scheduler — is unreachable in Obsidian's own APK, by direct call or by reflection.\n\nNo run on real hardware. `CONTRIBUTING.md` carries the full trace and names the result that should put the guard back: a phone that gets warm while backgrounded mid-scan.\n\n**Also in this release**\n\nThe test suite now tests the code that ships. `test.ts` copies the functions it exercises out of `src/`, and two copies had fallen behind: `preview` and `execute` predated replacement unescaping and the fix for lookaround in the match list, so neither behaviour had ever been covered. Both are now, and `npm test` fails when a copy drifts (#19)."
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-09-28T12:28:00Z",
+   "prerelease": false,
+   "notes": "Safety release for mobile.\n\n- **Vault replace is desktop-only for now.** Its protection against a runaway pattern is a worker the main thread can terminate, and that path has never run on a mobile device. The two vault commands (`Replace in vault`, `Undo last vault replace`) are no longer registered on mobile. `isDesktopOnly` stays `false`, so the find/replace dialog and pipelines keep working there as before (#18).\n- **The description says so**, so mobile users are not promised a command they will not see.\n- **README documents vault-wide replace**: usage, what undo can and cannot restore, and the three vault settings."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-09-28T07:28:45Z",
+   "prerelease": false,
+   "notes": "Maintenance release. No change to what the plugin does.\n\n- **The plugin's description now mentions vault-wide replace.** 1.2.0 added the feature and left the description advertising the 1.1.x feature set, so anyone reading the plugin's detail page was being told about the old plugin (#16).\n- **CI runs the test suite.** The workflow had called `npm test` since it was added, with no script behind it, so every push reported a green test step that ran nothing — the 68 cases only ran when someone typed the ts-node invocation by hand. They now run on Node 20, 22 and 24 for every push and pull request (#17).\n\nCut ahead of submitting the plugin for directory review, so a reviewer reads the current description."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-09-28T06:16:42Z",
+   "prerelease": false,
+   "notes": "**Replace across your whole vault.** The plugin could only ever edit the note in front of you; this release adds a `Replace in vault` command that works over every `.md` file, or a folder you name.\n\n### What it does\n\n- **Scan first, apply second.** You see which files match and how many times before anything is written, and you choose which files take part.\n- **Undo the whole run.** `Undo last vault replace` puts every file back. A file you edited after the replace is left alone rather than reverted on top of your work.\n- **A slow pattern cannot freeze Obsidian.** Matching runs in a worker with a timeout — a regex that backtracks is stopped and reported instead of hanging the window. This is not something yielding between files can achieve; a running regex cannot be interrupted on its own thread.\n- **Nothing is written against stale matches.** Each file is re-read and compared immediately before its write, so anything edited between the scan and the apply is skipped and reported.\n- **Scanning streams.** Reading 6,000 files takes a few seconds on a cold cache, and you watch it happen rather than waiting on a still dialog. Cancel at any point.\n- Skip frontmatter with a toggle. Exclude paths with a glob list in settings — Obsidian's own excluded-files setting is not readable from the plugin API, so this list is separate from it.\n- Apply tells you roughly how long the write will take before you confirm, and warns past a file count you can configure.\n\nMeasured on a 6,039-file vault: 48,494 matches across 5,840 files scanned in about 3s and written in 15–19s, then undone, with every file restored byte-identical.\n\nSelection is per file in this release. Per-match selection would mean drawing every match up front, which measured 8.7s for 48,020 of them; it needs virtual scrolling first.\n\n### Also\n\n- The find/replace dialog's \"select some text first\" notice now appears even when the preview is turned off (#14). Previously that message had nowhere to go, so the dialog simply looked empty.\n\n### Not yet verified\n\nVault replace has only been exercised on desktop. The worker path fails closed on a device that cannot run it — the scan refuses rather than running unprotected — but it has not been tried on mobile."
+  },
+  {
+   "tag": "1.1.9",
+   "name": "1.1.9",
+   "publishedAt": "2026-09-28T04:00:17Z",
+   "prerelease": false,
+   "notes": "- Stop \"Replace in selection only\" in the find/replace dialog from rewriting the whole note when nothing is selected (#11)"
+  },
+  {
+   "tag": "1.1.8",
+   "name": "1.1.8",
+   "publishedAt": "2026-09-16T00:03:28Z",
+   "prerelease": false,
+   "notes": "**Selection-only rulesets now stay selection-only.** Fixes #9.\n\n- **The flag lives on the ruleset.** \"Apply to selection only\" is stored per ruleset, so ticking it in the pipeline dialog persists instead of resetting the next time you open it. The settings page toggle and the dialog checkbox write the same value.\n- **`Ruleset: <name>` commands honour it.** Since 1.1.5 those commands read the whole note and wrote the whole note back, so a hotkey rewrote the entire file no matter what was selected. They now replace only the selection when the ruleset is marked selection-only.\n- **An empty selection refuses the run.** A selection-only ruleset triggered with nothing selected shows a notice and does nothing — in the dialog, its preview, and the hotkey path. It never falls back to the whole document, so a mis-fired hotkey cannot rewrite a note.\n- **New setting: \"Apply to selection only by default.\"** Seeds the flag on rulesets you add or import. Rulesets saved before this release predate the field and follow that default until you set their own toggle.\n\nScoped to pipeline rulesets; the single find/replace dialog is unchanged.\n\nThanks to @pradonak for the report."
+  },
+  {
+   "tag": "1.1.7",
+   "name": "1.1.7",
+   "publishedAt": "2026-08-31T23:27:11Z",
+   "prerelease": false,
+   "notes": "Maintenance release. No user-facing behaviour changes from 1.1.6.\n\n**`minAppVersion` is now 1.13.0.** The settings tab is built entirely on the declarative settings API (`getSettingDefinitions()`), so its settings are indexed by Obsidian's settings search. 1.1.6 tried to keep an imperative `display()` fallback for older versions while still reaching 1.13+ APIs, which the plugin review correctly rejects as inconsistent.\n\nUsers below Obsidian 1.13.0 stay on 1.1.5 via `versions.json`."
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6",
+   "publishedAt": "2026-08-31T23:10:14Z",
+   "prerelease": false,
+   "notes": "Maintenance release. No user-facing behaviour changes from 1.1.5.\n\n### Why this release exists\nThe 1.1.5 GitHub Release was published without its assets attached — `main.js`, `manifest.json`, and `styles.css` were uploaded about 20 hours later. Obsidian's automated release check ran inside that window and recorded them as missing. Release checks are version-scoped and don't re-run, so clearing that failure required a new version.\n\n### Included since 1.1.5\n- Settings tab now implements the declarative settings API (`getSettingDefinitions()`), so its settings are indexed by Obsidian's settings search on 1.13.0+.\n- The imperative `display()` path is kept as a fallback, so `minAppVersion` stays at **0.15.0** and older vaults are unaffected.\n- Replaced remaining `document.createElement` calls with Obsidian's `createEl` helpers.\n- Tightened types in `src/engine.ts` capture-group substitution (no unsafe returns or member access)."
+  },
+  {
+   "tag": "1.1.5",
+   "name": "v1.1.5: Dynamic Ruleset Commands",
+   "publishedAt": "2026-08-29T12:45:28Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### ✨ Dynamic Ruleset Commands\nEach ruleset now registers as an individual Obsidian command, allowing direct invocation without opening the modal.\n\n- **Before**: Command Palette → \"Apply ruleset (pipeline)\" → Select from dropdown → Apply\n- **After**: Command Palette → \"Ruleset: my-pipeline\" → Direct apply\n\nThis enables seamless integration with:\n- **Commander** plugin for quick access\n- **Editing Toolbar** plugin for toolbar buttons\n- **Macro** plugins for automation\n\n### 📝 Maintainer Info\nAdded maintainer information to README, identifying as a Korean developer and AI researcher.\n\n### 🔧 Technical Details\n- New `registerDynamicRuleSetCommands()` method auto-generates commands on plugin load\n- Each ruleset indexed as `ruleset-{index}` for consistent command IDs\n- Full compatibility with existing PipelineModal workflow\n\n### 🙏 Credits\nThanks [@tryonkus](https://github.com/tryonkus) for the clear feature request that made this possible!\n\n---\n\n**v1.1.5 Release Notes**\n- [Commits](https://github.com/bongho/obsidian-regex-replace/compare/1.1.4...1.1.5)\n- [Issues](https://github.com/bongho/obsidian-regex-replace/issues/8)"
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2026-07-22T07:59:21Z",
+   "prerelease": false,
+   "notes": "## What changed\n\n- Repositioned Regex Replace around safe previews and reusable cleanup pipelines\n- Added practical Markdown cleanup recipes and a built-in feature comparison\n- Aligned package metadata and documentation with the 0BSD license\n\n## Verification\n\n- Production build passed\n- 35 unit tests passed\n\nNo plugin behavior changed in this release."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-06-22T00:16:20Z",
+   "prerelease": false,
+   "notes": "### Bug fix\n\n- **Fix linter warnings in substituteGroups** (engine.ts): replaced `\\x00` sentinel character (no-control-regex) with `split('71850')` approach; added explicit parameter types to resolve no-unsafe-argument and no-unsafe-member-access"
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-06-22T00:06:31Z",
+   "prerelease": false,
+   "notes": "### Bug fixes & code quality\n\n- **Fix settings heading** ([automated review](https://community.obsidian.md)): replaced `createEl('h3')` with `new Setting().setHeading()` for consistent UI\n- **Fix Promise-in-void-callback**: `change` event listener no longer returns a Promise where void is expected\n- **Fix unsafe type assignment**: explicit cast on `loadData()` result\n- **Remove `builtin-modules` package**: replaced with Node.js built-in `builtinModules` from `module`"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-06-21T23:45:52Z",
+   "prerelease": false,
+   "notes": "### Bug fix\n\n- **Fix preview for lookbehind/lookahead patterns** ([#3](https://github.com/bongho/obsidian-regex-replace/issues/3)): The preview's \"After\" panel was computing each match's replacement by re-running the regex on the matched substring alone, stripping surrounding context. This caused lookbehind/lookahead assertions to mis-fire and display the wrong replacement in the preview. The actual replacement (Replace All) was always correct. Fixed by substituting group references directly from the `exec` result."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-06-18T01:18:10Z",
+   "prerelease": false,
+   "notes": "## Pipeline rulesets\n\n- **Reusable pipeline rulesets**: save named rulesets (rules applied in sequence) and apply them with a step-by-step preview showing each rule's match count.\n- **Import from regex-pipeline**: convert existing rulesets in `.obsidian/regex-rulesets/` into native rulesets.\n- New command: **Apply ruleset (pipeline)**.\n\nRulesets are stored natively in plugin settings; single find/replace, live preview, and pattern history are unchanged.\n\n### Internal\n- Split `main.ts` into `src/` modules (pure refactor, no behavior change)."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-06-16T09:58:16Z",
+   "prerelease": false,
+   "notes": "## Fixes\n- **Preview now scrolls to the change location for far-off matches** (#1). Previously the Before & After preview only rendered the first 1000 characters and dropped any match past that, so in large files the preview showed the unchanged top with no highlights. It now renders a window anchored on the first match and scrolls to it.\n\n## Install (manual)\nCopy `main.js`, `manifest.json`, and `styles.css` into `<vault>/.obsidian/plugins/regex-replace/`."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2025-12-09T04:49:56Z",
+   "prerelease": false,
+   "notes": "## Initial Release\n\n### Features\n- Regex find and replace with capture group support ($1, $2)\n- Real-time match highlighting\n- Preview before/after changes\n- Regex flags toggle (g, i, m)\n- Selection-only mode\n- Pattern history\n- Support for escape sequences (\\n, \\t, \\r) in replacement"
+  }
+ ]
+}

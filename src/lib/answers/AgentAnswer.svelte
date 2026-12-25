@@ -2,8 +2,10 @@
 	// The Observatory agent at work, and then its answer. It shows at once that it was asked, says what it does,
 	// and writes the answer out as it arrives. The pages it picked are listed by whoever uses this.
 	import { createEventDispatcher, onDestroy } from 'svelte';
-	import { Check, Telescope } from 'lucide-svelte';
+	import Check from 'lucide-svelte/icons/check';
+	import Dome from '$lib/components/site/Dome.svelte';
 	import { PREFILL_KEY } from '$lib/requests/api';
+	import { isChartPath } from '$lib/share';
 	import { BY_US, isOurs } from './api';
 	import { toParts, type AskState } from './ask';
 
@@ -61,7 +63,7 @@
 			has answered.{/if}
 	</p>
 	<div class="flex items-center gap-2.5">
-		<span class="face" aria-hidden="true"><Telescope class="h-4 w-4" /></span>
+		<span class="face" aria-hidden="true"><Dome class="h-4 w-4" /></span>
 		<span class="font-semibold">Observatory agent</span>
 	</div>
 
@@ -82,10 +84,14 @@
 		</div>
 	{:else if state.text}
 		<p class="mt-3 text-base leading-relaxed sm:text-lg sm:leading-relaxed">
-			{#each parts as { words, href }}{#if href}<a class="text-link" {href}>{words}</a
+			{#each parts as { words, href }}{#if href}<a
+						class="text-link"
+						{href}
+						data-sveltekit-reload={isChartPath(href) || undefined}>{words}</a
 					>{:else}{words}{/if}{/each}{#if !isWritten}<span class="caret" aria-hidden="true" />{/if}
 		</p>
-		{#if isWritten}
+		<!-- Someone who may be in danger isn't asked for feedback -->
+		{#if isWritten && !state.answer?.isUrgent}
 			<p class="mt-2 text-xs text-muted-foreground">
 				<!-- Otherwise it stands beside Relay in the links -->
 				{#if state.answer?.hasRelay && !state.answer.links.some(isOurs)}

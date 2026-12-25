@@ -1,0 +1,127 @@
+{
+ "repo": "telecomshy/TaskNotesAiReporter",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1796053640000,
+ "releases": [
+  {
+   "tag": "0.12.0",
+   "name": "0.12.0",
+   "publishedAt": "2026-11-30T15:47:20Z",
+   "prerelease": false,
+   "notes": "设置页改为 TaskNotes 风格的原生行布局，保留「模型 / 模板 / 常规」三个 tab：\n\n- **模型**：当前模型 + 思考收进同一块；供应商一行一个、右侧编辑；新增供应商走草稿弹窗，保存才落库；删除供应商先确认。\n- **供应商弹窗**：连接与模型两视图；预设 / 自定义连接行分流；「获取模型列表」与「+ 添加模型」同块，拉取失败仍可手动添加。\n- **模板**：一行一个，右侧编辑 / 删除；删除前确认；编辑器提供 15 个占位符的分组面板，点击插入光标处，面板默认折叠并带展开箭头。\n- **常规**：保留既有设置项与行为，补页面头与 section 标题。\n\n其他改进：\n\n- 供应商顺序归一：OpenAI / Anthropic 置顶，其余内置在前，自定义按创建顺序在后。\n- 新增手动添加模型命令：预设同步启用集与模型清单；自定义新增模型行。\n- 修复全局 `.tah-hidden` 规则误删导致的占位符面板、密钥提示、任务筛选等隐藏元素默认显示问题。\n- `minAppVersion` 保持 1.12.2。"
+  },
+  {
+   "tag": "0.11.0",
+   "name": "0.11.0",
+   "publishedAt": "2026-11-28T03:08:50Z",
+   "prerelease": false,
+   "notes": "接口方言、官方预设与 Responses：把更多模型接进报告生成\n\n- 新增「接口方言」：自定义供应商可选 OpenAI 兼容 / Anthropic 兼容（Anthropic 地址需含 `/v1`），并新增 Anthropic 官方预设；DeepSeek 也可走其 Anthropic 兼容入口。存量供应商缺省 OpenAI 兼容，行为不变（#105）。\n- 新增 OpenAI 官方预设与「模型请求策略」（#106）：按（供应商, 模型）决定输出额度字段、是否携带温度、输出预算与超时下限；思考能力表为 GPT 系列提供开关依据。\n- 支持 OpenAI Responses API（#110）：只对 Chat Completions 不可用的模型（`*-pro`、`gpt-oss-*`、`gpt-5.6-cyber`）改用 `/v1/responses` 并携带 `store: false`；正文仍取 `output[]`，只推理无正文照旧归「空回复」，思考测试按协议分派。\n- 思考能力的实测结论现在记录「习得来源」（接口方言 + 协议）：来源与当前配置不符时条目标为过期、界面提示并引导重测，不再静默套用；切回旧来源可复得（#112）。\n- 设置页联动：模型行 / API 地址 / 密钥 / 认证方式 / 接口方言变更后，「选择模型」下拉立即更新，不用切 Tab；改动仍即时落盘，没有新增「保存」按钮（#107 #108）。\n- 「获取模型列表」的 404 分类收进流程（#116）：只有自定义 Anthropic 网关提示「可改为手动添加模型 ID」，Anthropic 预设遇到 404 不再提示一个不存在的入口。\n- 自定义供应商「空清单」不再把已有模型误标为「已失效」（#109）。\n- 设置落盘失败不再被静默吞掉：界面提示「设置保存失败，重启后改动可能丢失」（#113）。\n- 内部重构（用户可见行为不变）：请求装配单缝 module（#111）、同构表交叉排序不变式（#114）、选择任务视图的 FakeEl 特征测试（#115）、setTasks 首帧落帧（#117）。\n\n设置自动迁移，既有供应商、模型、模板、日期口径与报告目录原样保留。"
+  },
+  {
+   "tag": "0.10.1",
+   "name": "0.10.1",
+   "publishedAt": "2026-11-24T05:40:24Z",
+   "prerelease": false,
+   "notes": "- 兼容 TaskNotes 5.x：任务标识改为以笔记路径归一。TaskNotes 5 只为新任务 / 已迁移任务写 frontmatter `id`（UUID），存量任务的 `id` 缺失；旧实现按 `task.id` 过滤会把整库任务丢掉（选择任务与标题搜索全空）。\n- 不变：TaskNotes 4.x（4.8+）行为与 0.10.0 一致。"
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2026-11-07T06:47:19Z",
+   "prerelease": false,
+   "notes": "状态筛选与「已取消」：按状态归类筛选任务，报告不再把取消项写成未完成\n\n- 选择任务左栏新增「按状态归类筛选」：待办 / 进行中 / 已结束 三档 chips 常驻，与筛选区间、标题查询叠加生效；档间多选 OR、全不选＝不过滤；「未知」不设档，选中任一档时被隐藏的未知任务计数提示「另有 N 条未显示」；「筛选结果 M · 可加入 N」与「加入全部」严格跟随筛选（#75）。\n- 状态归类新增第五档「已取消」（#76）：TaskNotes 状态目录勾了跳过（isSkipped）标志的状态落入这一档——取消的任务不再混进「待办」，也不再被写成报告的未完成；认的是语义标志，改状态值名不影响识别。\n- 报告口径随之修正（#76）：未完成子集不再包含取消项；新增 {{cancelledTasks}} / {{cancelledCount}} 占位符，可如实列出与统计本期取消的任务；{{tasks}} 全量仍含取消项。存量模板零改动照常工作。\n- 状态筛选 chips 扩为四档（#76）：新增「已取消」按钮，可单独筛出核对、可与其它档组合；中英文案齐全（Cancelled）。\n- 升级提示：自建的取消类状态需在 TaskNotes 状态设置里勾选「跳过（isSkipped）」标志才会识别为「已取消」，未勾选的仍按「待办」处理（README 有迁移指引）。\n- 内部重构与开发体验（无用户可见行为变化）：「启用模型」存储收进 providerModels、模型配置 Tab 拆分与卡级 view-model、生成装配工厂化、「思考行」呈现合成 thinkingCardModel、日历区间动作统一为 calendarEffect（#99 #100 #101 #102 #103）。\n\n设置自动迁移，无需手动操作；既有供应商、模板与日期口径设置原样保留。\n\n---\n\nStatus filtering and \"Cancelled\": filter tasks by status class, and stop reporting cancelled tasks as unfinished.\n\n- The task-selection left pane gains \"filter by status class\": To do / In progress / Completed chips stay resident and stack with the date range and title query; multi-select with OR semantics, none selected = no filter; \"unknown\" has no chip — when any class is selected, hidden unknown tasks are counted in a hint; the \"M results · N addable\" count and \"Add all\" strictly follow the filter (#75).\n- A fifth status class, \"Cancelled\" (#76): statuses flagged skipped (isSkipped) in TaskNotes' status catalog land there — cancelled tasks no longer masquerade as To do or as unfinished work in reports. Detection keys on the flag, not the name, so renaming a status value doesn't defeat it.\n- Report semantics updated (#76): the unfinished subset now excludes cancelled tasks; new {{cancelledTasks}} / {{cancelledCount}} placeholders list and count them honestly, while {{tasks}} keeps everything. Existing templates keep working unchanged.\n- The filter chips expand to four (#76) with a \"Cancelled\" button for solo checks or combinations; bilingual labels included.\n- Upgrade note: your own cancelled-type statuses are recognized as Cancelled only when marked skipped (isSkipped) in TaskNotes' status settings; unmarked ones still count as To do (see the README migration note).\n- Internal refactors and developer experience with no user-visible change: enabled-model storage moved into providerModels, model-tab slicing with a card-level view-model, generation assembly factory, thinkingCardModel composition, and calendar-action unification (#99 #100 #101 #102 #103).\n\nSettings migrate automatically; existing providers, templates, and date-field settings are preserved.\n\n覆盖 #75 #76 #99 #100 #101 #102 #103"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-11-05T00:58:11Z",
+   "prerelease": false,
+   "notes": "模型设置改版：拉取与挑选模型清单、思考两档开关、思考测试可实测\n\n- 模型清单改为「先拉取、再挑选」：「获取模型列表」是唯一手动入口，拉取后勾选要启用的模型；模型标签只读，「选择模型」下拉是唯一选择入口（#87 #90 #91）。\n- 已失效模型单独标记：上游清单里消失的已启用模型标为「已失效」；空清单照实呈现并配解释性提示，与「获取失败」区分（#87 #92）。\n- 「思考」开关收敛为「开 / 关」两档，开关跟模型走；存量「自动」自动迁移为「开」，未设置时缺省为关（#84 #88）。\n- 新增「思考测试」：对当前模型发基线请求并逐字段探测，得出「可关 / 未检出思考 / 未能关闭」，结果落档为习得能力；习得优先于内置能力表，可随时「重新测试」（#89）。\n- 供应商卡片布局统一：内置与自定义同一套语法，配置行更紧凑，「获取模型列表」固定在模型标签行右侧，行距一致，空态不再留空行。\n- 内部重构（无用户可见行为变化）：拉取流程收进独立模块、「当前模型」读面收敛为 activeModelInfo、思考测试的跑与报收敛为共享动作、设置页按 tab 切片、选择任务重绘收敛为 apply + render、新增 i18n 键完整性测试（#93 #94 #95 #96 #97 #98）。\n\n设置自动迁移，无需手动操作；既有供应商、模板与日期口径设置原样保留。\n\n---\n\nModel settings overhaul: fetch and pick the model list, two-state thinking toggle, and an on-demand thinking test.\n\n- The model list now works fetch-then-pick: \"Fetch model list\" is the only manual entry point, and enabled models are picked from the fetched catalog. Model tags are read-only; the \"Select model\" dropdown is the only selection surface (#87 #90 #91).\n- Stale models are marked: enabled models missing from the upstream catalog show as \"stale\", and an empty catalog is reported as-is with an explanatory hint distinct from a fetch failure (#87 #92).\n- The thinking toggle is now strictly on/off, stored per model; existing \"auto\" values migrate to \"on\", and the default is off (#84 #88).\n- New thinking test: sends a baseline request plus per-field probes to classify the active model as \"can disable / no thinking detected / could not disable\", recorded as a learned capability that overrides the built-in table and can be re-tested anytime (#89).\n- Unified provider card layout for built-in and custom providers, with tighter config rows and the fetch button anchored to the model label row.\n- Internal refactors with no user-visible behavior change: fetch flow extracted into its own module, activeModelInfo read surface, shared thinking-test action, per-tab settings slices, apply + render task-selection redraws, and i18n key completeness tests (#93 #94 #95 #96 #97 #98).\n\nSettings migrate automatically; existing providers, templates, and date-field settings are preserved.\n\n覆盖 #84 #87 #88 #89 #90 #91 #92 #93 #94 #95 #96 #97 #98"
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-11-02T08:30:47Z",
+   "prerelease": false,
+   "notes": "0.8.0 — 日期口径新增「修改时间」，默认口径重定\n\n- 日期口径新增「修改时间（dateModified）」，参与任务自动筛选与报告时间范围推导，支持 ISO 时间戳（含毫秒与偏移）（#80）。\n- 默认勾选口径改为 完成 + 修改 + 创建 + 计划；到期默认不勾选，可手动勾选。新默认遵循「期间内发生或安排的活动」原则，论证见 ADR-0022。\n- 日期口径清单单源化：字段名写错编译即报错，文案键按命名约定派生；行为零变更的内部重构（#81）。\n- 文档收编：ADR-0022 新增，CONTEXT.md「日期口径」词条瘦身，状态筛选 ADR-0021 与规格 #75 落盘。\n\n无数据迁移；已改动过日期口径的用户设置原样保留（含全不选 = 自动筛选关闭）。默认勾选集的变化仅影响新装与从未改动该项的用户。\n\n覆盖 #80 #81\n\n---\n\nNew date field \"Modified date (dateModified)\" taking part in auto-filter and report range derivation. Revised default selection: completed / modified / created / scheduled checked, due unchecked by default (manually selectable), following the \"activity occurring or arranged within the period\" principle recorded in ADR-0022. Internal single-sourcing refactor with zero behavior change. No data migration; existing date-field settings are preserved as-is."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-10-24T08:16:24Z",
+   "prerelease": false,
+   "notes": "0.7.0 — 选择任务区重做\n\n- 选择任务并入生成报告主弹窗：左栏筛选结果，右栏报告集合，同屏直接增删。\n- 左栏点击任务即加入右栏；已加入任务留在筛选结果原位，标记「已加入」并显示 tooltip。\n- 右栏整行点击（「－」）移除任务；键盘 Enter / Space 同样可用。\n- 周期快捷与「自定义日期」同排；当前选中的区间按钮高亮，清除范围取消高亮。\n- 左栏计数改为「筛选结果 M · 可加入 N」；「全部加入」保留。\n- 修复自定义日期与周期快捷区间相互残留（#70）。\n- 固定报告弹窗高度、日历区间完成才收起、附加要求输入框残留横线等收尾修复。\n\n界面有较大调整；无数据迁移，报告集合仍只在当前弹窗生命周期内。\n\n覆盖 #65 #67 #68 #69 #70 #71 #73 #74\n\n---\n\nMajor UI rework of the task-selection pane: the left column is the stable filter result (joined tasks stay in place with a badge), the right column is the report set, and rows are added/removed with a click. The active range button is highlighted. No data migration."
+  },
+  {
+   "tag": "0.6.1",
+   "name": "0.6.1",
+   "publishedAt": "2026-10-23T12:13:45Z",
+   "prerelease": false,
+   "notes": "0.6.1\n\n0.6.0 两轴复盘的收尾修复：\n\n- 时间页改区间不会再重新勾选用户手动取消的「可加入」任务。\n- 搜索框清除按钮的查询更新收敛到单一入口，可见性改读会话状态。\n- 补充 ADR-0018 关于抑制规则与隐藏差异的说明。"
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-10-23T06:51:18Z",
+   "prerelease": false,
+   "notes": "0.6.0\n\n选择任务的勾选不再随筛选重置：\n\n- 改搜索词、切 Tab、改时间区间不会再取消或重新勾选任务；跨搜索词累计的勾选在确认时一并生效。\n- 搜索框新增一键清除按钮（×）。"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-10-19T09:18:27Z",
+   "prerelease": false,
+   "notes": "0.5.0\n\n选择任务窗口现在会反映当前报告集合：\n\n- 已加入任务按当前筛选显示，并默认勾选；取消勾选后确认即可从主列表移除。\n- 确认只提交当前筛选可见任务的差异，筛选之外的已加入任务不受影响。\n- 已加入任务显示「已加入 / 将移除」状态徽标，按时间与按标题两个 Tab 行为一致。\n- 修复：重新打开同一筛选时看不到已加入任务的问题。\n\nThe task picker now reflects the current report set:\n\n- Joined tasks are shown and pre-selected under the active filter; unchecking one removes it on confirm.\n- Confirm only commits differences for currently visible tasks; joined tasks outside the filter are untouched.\n- Joined tasks show a Joined / Will remove badge consistently in both tabs.\n- Fixed: reopening the same filter no longer shows an empty list after adding tasks."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-09-26T02:04:57Z",
+   "prerelease": false,
+   "notes": "本次是**发布链路修复版**：插件功能与 0.4.0 完全一致（`main.js`、`styles.css` 字节相同），可放心升级。\n\n## 用户可见变化\n\n- **无功能变化**。任务筛选、模板与占位符、附加要求、模型配置、密钥存储、报告写入位置与「不覆盖既有笔记」的行为均与 0.4.0 一致。\n\n## 发布与可验证性\n\n- **release 资产全部带签名**：`main.js`、`manifest.json`、`styles.css` 现在全部由 GitHub Actions 构建、签名（GitHub artifact attestations）并上传，任何人可校验来源：\n\n  ```bash\n  gh attestation verify <file> -R telecomshy/TaskNotesAiReporter\n  ```\n\n- **资产与仓库源码字节一致**：修复 Windows 下 CRLF 检出导致的摘要不一致（0.4.0 的 `styles.css` 因此无法通过验证），全平台统一 LF，见 `.gitattributes`。\n- **不再产出草稿 release**：由 CI 直接发布，避免手动上传的文件与签名内容不匹配。\n- **release 说明不再为空**：优先读取 annotated tag 的说明，缺失时回退到 GitHub 自动生成的变更列表。\n\n## 升级方式\n\n设置 → 第三方插件 → 更新，或重新安装即可；`manifest.json` 的 `minAppVersion` 仍为 1.12.2。"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-09-25T15:01:57Z",
+   "prerelease": false,
+   "notes": "## 用户可见变化\n\n- **报告标题可辨**：报告笔记 `title` 由「报告 + 日期范围」改为「所选模板名 + 日期范围」（未选模板时以「报告」兜底）。同一段时间生成的多份报告一眼可分，标签页与快速切换器里不再靠日期猜（#55）。\n- **frontmatter 删除恒定值的 `type` 键**：该键不承载信息，想汇总 AI 生成的报告请用 `generator`（#55）。\n- 模板占位符 `{{type}}` **保留**（兼容旧模板），恒渲染「报告」；其余占位符行为完全不变（#55）。\n\n升级零风险：历史报告笔记一律不动（不回填、不迁移），生成流程、报告写入位置、不覆盖既有笔记的行为均不变。\n\n## 内部变化\n\n- 一轮内部重构：任务来源深 module、状态归一、仓库协议、生成编排、失败归因、设置 owner（#45–#53）。\n- 修复 4 处内部回归（YAML 转义、常量命名、错误注释、被掏空的测试断言）。\n- 任务来源收敛回 TaskNotes 单来源（此前的 Obsidian Tasks 行内任务来源从未发布，对既有用户无影响）。\n- 设置页迁移 Obsidian 声明式设置 API 的尝试已回退，维持手绘 UI（#54，deferred）。"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-09-19T15:56:16Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-09-15T16:27:32Z",
+   "prerelease": false,
+   "notes": "## 新增：报告模板占位符\n\n模板内容现在除 `{{tasks}}` / `{{range}}` 外，还支持：\n\n- **时间**：`{{today}}`、`{{range.start}}`、`{{range.end}}`\n- **计数**：`{{count}}`、`{{completedCount}}`、`{{inProgressCount}}`、`{{openCount}}`\n- **状态子集**：`{{completedTasks}}`、`{{inProgressTasks}}`、`{{openTasks}}`\n- **耗时**：`{{totalTrackedTime}}`\n\n占位符**按引用注入**：模板引用哪个，模型就只收到那份数据——可以用于确定性地裁剪输入、控制 token 与锁定报告结构。占位符名**大小写不敏感**、容许内部空格；**未识别的占位符原样保留**。模板编辑弹窗的提示行已列出全部可用占位符。\n\n## 变更：`{{range}}` 口径修正\n\n`{{range}}` 现为「任务数据跨度」：取所选任务在 完成 / 到期 / 计划 / **创建** 四个日期字段上的最早~最晚，统一规范化为 `YYYY-MM-DD`。因创建日期恒存在，该范围恒有定义，不再回退到「本周」。\n\n## 说明\n\n- `{{type}}` 保留以兼容，但不再文档化（报告类型 UI 尚未实现）。\n- `{{completedTasks}}` 依据状态目录的 `isCompleted`；`{{inProgressTasks}}` 按状态值名 `in-progress` 判定（自定义状态名后会为空，属已知限制）。\n- 完整决策见 [ADR-0009](https://github.com/telecomshy/TaskNotesAiReporter/blob/main/docs/adr/0009-report-template-placeholders.md)。\n\n闭环 #28"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-09-13T13:33:11Z",
+   "prerelease": false,
+   "notes": "Initial release.\n\n- Generate weekly, monthly, yearly, or custom reports from TaskNotes tasks.\n- Works with any OpenAI-compatible model (presets for DeepSeek, Qwen, Kimi, MiniMax, or a custom base URL).\n- Auto-select tasks by date, then add or remove tasks manually.\n- Bilingual UI and a separate report output language.\n- API keys are stored in Obsidian SecretStorage; no telemetry."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-09-13T06:50:00Z",
+   "prerelease": false,
+   "notes": "Initial release.\n\n- Generate weekly, monthly, yearly, or custom reports from TaskNotes tasks.\n- Works with any OpenAI-compatible model (presets for DeepSeek, Qwen, Kimi, MiniMax, or a custom base URL).\n- Auto-select tasks by date, then add or remove tasks manually.\n- Bilingual UI and a separate report output language.\n- API keys are stored in Obsidian SecretStorage; no telemetry."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-09-13T06:15:56Z",
+   "prerelease": false,
+   "notes": "Initial release.\n\n- Generate weekly, monthly, yearly, or custom reports from TaskNotes tasks.\n- Works with any OpenAI-compatible model (presets for DeepSeek, Qwen, Kimi, MiniMax, or a custom base URL).\n- Auto-select tasks by date, then add or remove tasks manually.\n- Bilingual UI and a separate report output language.\n- API keys are stored in Obsidian SecretStorage; no telemetry."
+  }
+ ]
+}

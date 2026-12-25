@@ -1,0 +1,85 @@
+{
+ "repo": "lksrpp/obsidian-book-search-covers",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1793957823000,
+ "releases": [
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-11-06T09:37:03Z",
+   "prerelease": false,
+   "notes": "Added `{{descriptionCallout+}}` that can be used as a variable in your book note template. It will include the description callout expanded instead of collapsed (the previous default). It will also work with a custom title: `{{descriptionCallout+:My title}}`.\n\nThe default variable `{{descriptionCallout}}` or `{{descriptionCallout-}}` will both include a collapsed description callout in your book note."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-10-24T22:06:33Z",
+   "prerelease": false,
+   "notes": "## New: \"Fetch or replace cover\" also updates the cover in the note\n\nUntil now, **Fetch or replace cover** only rewrote the cover property. The cover image in the note body, such as the default template's `![cover|250](…)` line, kept showing the old cover.\n\n- New setting **Replace cover in note body**, on by default: when a new cover is set, the old cover's path or URL is also replaced wherever it appears in the note body. The notice then says \"(also replaced in the note)\".\n- Works with markdown images, `![[…]]` embeds and plain text. Notes created before 1.1.4, which still have URL-encoded paths, are handled too. One exception: when the new cover is a remote URL, `![[…]]` embeds keep the old cover, because Obsidian can't embed a URL that way.\n- If the old cover doesn't appear in the body, the body is left alone. No image line is ever added.\n- If the cover property is a wikilink, e.g. from `cover: \"[[{{cover}}]]\"`, the new path is written as a wikilink too.\n- To only update the cover property as before, turn off **Settings → Book Search Covers → Replace cover in note body**."
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2026-10-22T13:38:45Z",
+   "prerelease": false,
+   "notes": "## Fix: downloaded cover paths in frontmatter, wikilinks and Bases\n\nWhen covers are downloaded into the vault, `{{cover}}` was URL-encoded everywhere (e.g. `covers/Mein%20Weltbild%20-%20Albert%20Einstein.jpg`). Obsidian resolves vault paths literally, so wikilinks like `[[{{cover}}]]` didn't resolve and Bases card views couldn't show the image.\n\n- `{{cover}}` now holds the plain vault path. It is only URL-encoded where it is used as a markdown link target, such as `![cover|250]({{cover}})`, which needs it. Frontmatter, `[[wikilinks]]`, `![[…]]` embeds and Bases all get the plain path.\n- **Fetch or replace cover** now writes the plain path into the cover property, too.\n- Remote cover URLs are unchanged.\n\nNo template changes needed: the default template and existing custom templates keep working.\n\n**Note:** Notes created earlier keep their encoded paths. Re-run **Fetch or replace cover** on a note to rewrite its cover property."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-08-10T15:24:58Z",
+   "prerelease": false,
+   "notes": "## Settings tab polish\n\n- Adopted Obsidian 1.13's declarative settings API (alongside `display()`), simplifying the settings tab internals.\n- Note template: the inline editor's description now explains *why* it's greyed out (a template file is set) instead of stating the precedence rule upfront.\n- Template file: now flagged in settings if the configured path doesn't resolve to a real note, using the same lookup note creation performs."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-07-17T21:38:33Z",
+   "prerelease": false,
+   "notes": "### Reliability: automatic retries for flaky search providers\n\nBook searches now retry automatically when a provider returns a transient server error (HTTP 5xx) or the request fails to connect. Google Books has been throwing intermittent `503 backendFailed` errors; a short bounded retry (up to 3 attempts with backoff) recovers most of these, so searches succeed instead of erroring out. If a provider is still unreachable after retries, you get a clear message with the status code (e.g. *\"temporarily unavailable (status 503)\"*) instead of a silent \"no results\".\n\nAlso fixes Open Library searches returning nothing found, and surfaces the real status code on Open Library errors too."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-07-13T09:34:56Z",
+   "prerelease": false,
+   "notes": "This update improves handling and selection of the book store you get a book's information from. A \"store\" is now an explicit choice of provider + region: either Open Library or Google Books for a specific country.\n\n**What's new**\n\n- Open Library is now a store you can pick directly, not just an automatic no-key fallback. Handy if you prefer it or don't want a Google key.\n- Quick store switcher in the search modal: change the store for a single search from the dropdown, without touching settings.\n- Curate the switcher list: a new \"Stores in quick switcher\" setting lets you narrow the dropdown to just the stores you actually use (defaults to showing all).\n- Google stores require the API key, and now show it: without a key set, Google stores are greyed out and can't be selected (in both settings and the modal), so it's obvious why they're unavailable.\n- Clearer settings wording throughout.\n- Version 1.1.1 fixes an additional css warning that was introduced in 1.1.0 and caught by the obsidian plugin reviewer\n\n**Upgrading**\n\nYour existing settings migrate automatically. Your old default region carries over into the matching Google store (or Open Library if you had no API key). Nothing to do on your end.\n\n**Note**\n\nI've read reports of Google Search Errors (503 Error). Unfortunately, these are caused by something in Google's backend and can't be fixed through the plugin. Try searching again, or a different store, that hopefully resolves the error."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-07-13T08:46:38Z",
+   "prerelease": false,
+   "notes": "This update improves handling and selection of the book store you get a book's information from. A \"store\" is now an explicit choice of provider + region: either Open Library or Google Books for a specific country.\n\n**What's new**\n\n- Open Library is now a store you can pick directly, not just an automatic no-key fallback. Handy if you prefer it or don't want a Google key.\n- Quick store switcher in the search modal: change the store for a single search from the dropdown, without touching settings.\n- Curate the switcher list: a new \"Stores in quick switcher\" setting lets you narrow the dropdown to just the stores you actually use (defaults to showing all).\n- Google stores require the API key, and now show it: without a key set, Google stores are greyed out and can't be selected (in both settings and the modal), so it's obvious why they're unavailable.\n- Clearer settings wording throughout.\n\n**Upgrading**\n\nYour existing settings migrate automatically. Your old default region carries over into the matching Google store (or Open Library if you had no API key). Nothing to do on your end.\n\n**Note**\n\nI've read reports of Google Search Errors (503 Error). Unfortunately, these are caused by something in Google's backend and can't be fixed through the plugin. Try searching again, or a different store, that hopefully resolves the error."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-06-14T10:29:56Z",
+   "prerelease": false,
+   "notes": "## Book Search + Covers 1.0.3\n\nMobile fix and improvement release.\n\n### Fixed\n- iOS: the on-screen keyboard no longer covers the search and cover-picker modals once results appear. The previous fix relied on a viewport signal that iOS does not update for the overlaying keyboard, so the dialogs grew back behind it. The plugin now reads the actual keyboard height and caps the modal to the space above it, with the result list and cover grid scrolling so the footer controls stay reachable.\n\n### Added\n- Mobile: dismiss the keyboard to browse results full-screen. Swipe the results list or cover grid to slide the keyboard away, or press the keyboard's Search/return key in the search modal. The dialog grows to fill the freed space.\n\nDesktop behavior is unchanged."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-06-13T11:56:12Z",
+   "prerelease": false,
+   "notes": "## Book Search + Covers 1.0.2\n\nMobile fix release.\n\n### Fixed\n- iOS: the on-screen keyboard no longer covers the search and cover-picker modals. On iOS the keyboard overlays the page instead of resizing it, so the Store / Cover dropdowns and the lower results used to be hidden behind it. The modals now anchor to the top and cap their height to the space above the keyboard, with the result list and cover grid scrolling so the footer controls stay reachable.\n\nDesktop behavior is unchanged."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1 - Initial release, polished",
+   "publishedAt": "2026-06-11T14:15:41Z",
+   "prerelease": false,
+   "notes": "The first public release of Book Search + Covers (1.0.0 plus small fixes from the directory review).\n\nSearch for a book as you type, pick the exact edition you mean, and get a finished note from your own template, complete with a high resolution cover.\n\n**Highlights**\n\n- Live search with covers, blurbs, and precise ISBN lookups, powered by Google Books with a keyless Open Library fallback\n- High resolution covers, stored as a link or downloaded into your vault\n- A cover picker that shows candidates from Google Books and Apple side by side, with delivered pixel sizes, to upgrade the cover of any existing note\n- Fully customizable note templates, file name included, that play well with Templater\n- Works on desktop and mobile\n\n**Changes since 1.0.0**\n\n- Release assets now ship with GitHub artifact attestations, so you can verify they were built from this repository\n- Build tooling: replaced the deprecated builtin-modules package with Node's built-in module list\n\nSee the [README](https://github.com/lksrpp/obsidian-book-search-covers#readme) for the full tour, including demo GIFs of both workflows."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0 - Initial release",
+   "publishedAt": "2026-06-11T14:00:44Z",
+   "prerelease": false,
+   "notes": "The first release of Book Search + Covers.\n\nSearch for a book as you type, pick the exact edition you mean, and get a finished note from your own template, complete with a high resolution cover.\n\n**Highlights**\n\n- Live search with covers, blurbs, and precise ISBN lookups, powered by Google Books with a keyless Open Library fallback\n- High resolution covers, stored as a link or downloaded into your vault\n- A cover picker that shows candidates from Google Books and Apple side by side, with delivered pixel sizes, to upgrade the cover of any existing note\n- Fully customizable note templates, file name included, that play well with Templater\n- Works on desktop and mobile\n\nSee the [README](https://github.com/lksrpp/obsidian-book-search-covers#readme) for the full tour, including demo GIFs of both workflows."
+  }
+ ]
+}

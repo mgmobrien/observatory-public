@@ -1,0 +1,218 @@
+{
+ "repo": "ameyxd/obsidian-tiktoker",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1785027070000,
+ "releases": [
+  {
+   "tag": "1.5.64",
+   "name": "1.5.64",
+   "publishedAt": "2026-07-26T00:51:10Z",
+   "prerelease": false,
+   "notes": "Fixes the desktop pass over tiktoks saved on mobile, which never ran.\n\nIt was triggered by workspace.onLayoutReady plus a fixed 3 second delay. That signals the workspace UI is ready, not that the metadata cache has finished indexing, so on a large vault the scan read empty frontmatter, matched nothing and returned silently.\n\n- The scan now runs when the metadata cache reports it has resolved\n- It also runs after later batches, so a tiktok arriving via sync while the desktop is already open is picked up without restarting\n- Re-entrant runs are guarded, and the listener is cleaned up on unload\n\nIf you hit issues with this version, previous releases remain available below for manual installation."
+  },
+  {
+   "tag": "1.5.63",
+   "name": "1.5.63",
+   "publishedAt": "2026-07-26T00:24:26Z",
+   "prerelease": false,
+   "notes": "Tiktoks saved on mobile are now transcribed automatically on desktop.\n\nTranscription cannot run on a phone: tiktok serves video only to clients presenting a real browser TLS handshake and matching session, and its CDN refuses to share responses with any origin other than tiktok.com. Neither Obsidian's requestUrl nor a browser fetch can get past that from a plugin.\n\nSo a tiktok saved on mobile is now marked `transcription_pending` and picked up by the desktop instead.\n\n- Desktop scans for pending notes when the vault opens and transcribes them with the normal pipeline\n- The pending flag is cleared whenever a transcript is written by any route, so transcribing a note yourself also removes it from the queue\n- Pending notes are found anywhere in the vault, so notes moved out of the tiktoks folder still get picked up\n- The tiktok url is taken from frontmatter or, failing that, from the note body, so it works whether or not the include URL setting is on\n- Notes with no usable url have the flag cleared rather than being retried forever\n- New command: Transcribe tiktoks saved on mobile, for when desktop is already open as notes sync in\n- New setting to turn the behaviour off\n- The mobile settings note now explains the real limitation instead of the outdated version 1.5.0 wording\n\nIf you hit issues with this version, previous releases remain available below for manual installation."
+  },
+  {
+   "tag": "1.5.63-beta.3",
+   "name": "1.5.63-beta.3",
+   "publishedAt": "2026-07-26T00:13:15Z",
+   "prerelease": true,
+   "notes": "Beta 3 for testing. **Not for general use** - install via BRAT only.\n\nOn-device mobile transcription proved impossible: tiktok serves video only to clients with a real browser TLS handshake, and its CDN never shares responses with a plugin origin. This build takes the reliable route instead - tiktoks saved on mobile are marked `transcription_pending` and transcribed automatically the next time the vault is opened on desktop.\n\nBRAT > Add beta plugin with frozen version > `ameyxd/obsidian-tiktoker` > `1.5.63-beta.3`\n\nStable users are unaffected: 1.5.62 remains the latest release."
+  },
+  {
+   "tag": "1.5.63-beta.2",
+   "name": "1.5.63-beta.2",
+   "publishedAt": "2026-07-25T23:57:15Z",
+   "prerelease": true,
+   "notes": "Beta 2 for phone testing. **Not for general use** - install via BRAT only.\n\nFixes from beta 1: the Transcription tab was filtered out of settings on mobile, so the on-device section and model download were unreachable. Two stale info boxes still claimed transcription was desktop-only. Transcription failures now show the actual reason in a notice instead of a bare 'Failed'.\n\nBRAT > Add beta plugin with frozen version > `ameyxd/obsidian-tiktoker` > `1.5.63-beta.2`\n\nStable users are unaffected: 1.5.62 remains the latest release."
+  },
+  {
+   "tag": "1.5.63-beta.1",
+   "name": "1.5.63-beta.1",
+   "publishedAt": "2026-07-25T23:41:43Z",
+   "prerelease": true,
+   "notes": "Beta build for phone testing. **Not for general use** - install only via BRAT.\n\nAdds on-device transcription for iOS and Android using a bundled thread-free WebAssembly build of whisper.cpp. Audio is fetched from tiktok directly (no yt-dlp needed) and transcribed locally; nothing is sent to a transcription service.\n\nTo test: BRAT > Add beta plugin with frozen version > `ameyxd/obsidian-tiktoker` > version `1.5.63-beta.1`. Then Settings > TikToker > Transcription > download a model.\n\nStable users are unaffected: 1.5.62 remains the latest release."
+  },
+  {
+   "tag": "1.5.62",
+   "name": "1.5.62",
+   "publishedAt": "2026-07-24T01:41:25Z",
+   "prerelease": false,
+   "notes": "Code quality release addressing the Obsidian plugin scorecard findings.\n\n- Removed the jszip dependency; its bundled polyfills were responsible for the dynamic code execution (new Function), dynamic script element, and timer findings. The script installer now downloads the whisper scripts as individual files pinned to the release tag.\n- Review queue blockquote embeds render as plain iframes via their video ID instead of executing TikTok's remote embed.js script.\n- All CSS overrides now rely on selector specificity instead of important flags.\n- minAppVersion raised to 1.8.7 to accurately reflect the Obsidian APIs in use; users on older Obsidian versions remain on 1.5.61.\n- Release assets now ship with GitHub build provenance attestations.\n- Added a contributing guide and a README section disclosing clipboard, shell, filesystem, and network usage.\n\nNo functional changes to note creation, transcription, or the review queue.\n\nIf you hit issues with this version, previous releases remain available below for manual installation."
+  },
+  {
+   "tag": "1.5.61",
+   "name": "1.5.61",
+   "publishedAt": "2026-07-21T22:54:00Z",
+   "prerelease": false,
+   "notes": "Follow-up fixes to 1.5.60 from code review.\n\n- Transcription child processes are now genuinely killed as a full process tree on timeout (the 1.5.60 approach only terminated the shell, leaving yt-dlp/ffmpeg/whisper running in the background)\n- Windows: the transcription script no longer requires a system yt-dlp install; the self-contained venv install is the primary path\n- Documented Node 22+ for development; CI workflows updated\n\nIf you hit issues with this version, previous releases remain available below for manual installation."
+  },
+  {
+   "tag": "1.5.60",
+   "name": "1.5.60",
+   "publishedAt": "2026-07-21T22:42:44Z",
+   "prerelease": false,
+   "notes": "Fixes transcription failures and the blocking transcription overlay.\n\n- TikTok downloads now use yt-dlp browser impersonation (curl_cffi) from a self-contained venv; required by TikTok since mid-2026\n- Download format selection prefers h264 formats, which reliably contain the audio track\n- The transcription status card no longer blocks the workspace; clicks pass through and only the card itself is interactive\n- Transcription child processes are killed as a group on timeout so the UI can never be left stuck\n- Transcription timeout floor raised to 15 minutes to accommodate real whisper runs\n- Review queue: sessions restore on view open, stale session cleanup, numeric hashtag crash fixes, safer note editing that preserves embeds\n- Existing installs of the whisper scripts update automatically on first run (the script installs its own yt-dlp); or re-download whisper-scripts.zip\n\nIf you hit issues with this version, the previous release 1.5.59 remains available below for manual installation."
+  },
+  {
+   "tag": "1.5.59",
+   "name": "1.5.59",
+   "publishedAt": "2026-03-09T02:47:42Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.58",
+   "name": "1.5.58",
+   "publishedAt": "2026-02-17T17:04:16Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.57",
+   "name": "1.5.57",
+   "publishedAt": "2026-02-17T01:33:48Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.56",
+   "name": "1.5.56",
+   "publishedAt": "2026-02-17T01:24:58Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.55",
+   "name": "1.5.55",
+   "publishedAt": "2026-02-12T03:50:20Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.54",
+   "name": "1.5.54",
+   "publishedAt": "2026-02-11T21:35:54Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.53",
+   "name": "1.5.53",
+   "publishedAt": "2026-02-11T18:12:01Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.52",
+   "name": "1.5.52",
+   "publishedAt": "2026-02-11T16:50:55Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.51",
+   "name": "1.5.51",
+   "publishedAt": "2026-02-11T04:08:31Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.5",
+   "name": "v1.5.5 - Review Bot Fixes",
+   "publishedAt": "2026-01-16T03:29:48Z",
+   "prerelease": false,
+   "notes": "## Changes\n\nThis release addresses all feedback from the Obsidian plugin review bot.\n\n### Bug Fixes\n- Fixed TypeScript type assertions and removed unnecessary `any` casts\n- Added proper promise handling with `void` operator for async callbacks\n- Updated deprecated `MarkdownRenderer.renderMarkdown` to `MarkdownRenderer.render` API\n- Fixed unnecessary escape characters in regex patterns\n\n### UI Improvements\n- Converted all UI text to sentence case per Obsidian guidelines\n- Replaced 87+ inline styles with CSS classes for better maintainability\n- Improved consistency across modal dialogs and toast notifications\n\n### Code Quality\n- Removed unused variables and cleaned up dead code\n- Better type safety throughout the codebase\n\n## Installation\n\nDownload `main.js`, `manifest.json`, and `styles.css` and place them in your vault's `.obsidian/plugins/tiktoker/` folder."
+  },
+  {
+   "tag": "1.5.4",
+   "name": "1.5.4",
+   "publishedAt": "2026-01-07T02:22:55Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.5.3",
+   "name": "1.5.3",
+   "publishedAt": "2025-11-11T22:09:14Z",
+   "prerelease": false,
+   "notes": "This release fixes critical UI bugs and improves file compatibility, bringing TikToker closer to approval for the official\n  Obsidian Community Plugins directory.\n\n  ## Bug Fixes\n\n  ### Review Queue UI Restored\n  - **Fixed:** Review Queue interface was completely broken - buttons, filters, and controls were misaligned and unstyled\n  - **Now:** Clean, properly styled interface with all controls working as intended\n\n  ### Transcription Modal Stays Visible\n  - **Fixed:** Transcription progress modal would disappear when clicking anywhere outside it, with no way to get it back\n  - **Now:** Clicking outside the modal minimizes it to the bottom-right corner instead of closing it\n  - You can now track transcription progress without keeping the modal open\n  - Click the minimized modal to expand it back when needed\n  - Modal still auto-closes when transcription completes\n\n  ## Improvements\n\n  ### Obsidian Sync Compatibility\n  - File names now work seamlessly with Obsidian Sync\n  - Automatically removes problematic characters (pipe `|` and Windows reserved characters)\n  - No more sync errors from TikTok note filenames\n\n  ### Under the Hood\n  - Improved performance and stability\n  - Better compatibility with other plugins\n  - Code improvements required for Community Plugin approval\n\n  ## What's Next\n\n  This release addresses all feedback from the Obsidian team's review of PR #7766. Once approved, TikToker will be available\n  directly in Obsidian's Community Plugins browser for easy installation!\n\n  ---"
+  },
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2025-10-19T19:20:26Z",
+   "prerelease": false,
+   "notes": "## New Features\n\n### One-Click Script Installer\n\n  - Automatic installation of transcription scripts from GitHub releases\n  - Installation modal with visual progress tracking\n  - Manual installation fallback with clear instructions and copy-to-clipboard path helper\n  - First-run notice prompts new users to set up transcription (dismissible)\n\n### Enhanced Script Detection\n\n  - Scripts are now verified on every plugin load, not just initial setup\n  - Existing script paths are validated to ensure they still exist\n  - Auto-detection works for both fresh installs and existing configurations\n\n### Improved Command Availability\n\n  - Transcription commands now always appear in command palette\n  - Helpful error messages guide users to install scripts if missing\n  - No more confusion about \"where did the transcribe command go?\"\n\n###  New Bulk Transcription Commands\n\n  - Transcribe Recent TikTok Notes (7 days) - Process notes from the last week\n  - Transcribe All Untranscribed TikTok Notes - Catch up on entire backlog\n  - Progress tracking for batch operations\n\n  #### Bug Fixes\n\n  - Fixed crash when saving settings before transcription service initialized\n  - Fixed script detection not running when path was already configured\n  - Fixed transcription commands disappearing after plugin reload\n\n  #### Installation\n\n #####  For New Users\n\n  1. Install the plugin\n  2. Wait for the setup notice (appears after 2 seconds)\n  3. Click \"Install Now\" and choose \"One-Click Install\"\n  4. Scripts download and install automatically\n  5. Start transcribing. \n\n#####  For Existing Users\n\n  - Transcription commands now appear automatically if scripts are detected\n  - If you already have scripts installed, everything works as before\n  - If commands are missing, use \"Install Transcription Scripts\" from command palette\n\n ### Documentation\n\n  Updated README with comprehensive transcription setup guide including:\n  - First-time setup walkthrough\n  - Manual installation instructions\n  - System requirements\n  - Available commands\n  - Model selection guide\n\n  #### Notes\n\n  This release focuses on making local transcription setup as smooth as possible for new users while maintaining full\n  compatibility with existing setups. The one-click installer eliminates the manual download/extract process that was previously\n   required."
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2025-10-16T17:36:21Z",
+   "prerelease": false,
+   "notes": "Mobile share menu integration with share sheet for quick access to saving tiktoks"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2025-10-13T18:09:26Z",
+   "prerelease": false,
+   "notes": "# New Features\n\n## Local Transcription Support (Desktop Only)\n\n  - Added local speech-to-text transcription using faster-whisper\n  - Requires Python 3, yt-dlp, and ffmpeg\n  - Works offline with no API keys or third-party services\n  - Five model options (tiny, base, small, medium, large) with trade-offs between speed and quality\n\n## Smart Dependency Checker\n\n  - New dependency checker tool in settings to verify Python, yt-dlp, and ffmpeg installation\n  - Provides platform-specific installation commands (macOS, Windows, Linux)\n  - Copy-to-clipboard functionality for easy terminal setup\n  - Visual status indicators for each dependency\n\n## Mobile Compatibility\n\n  - Transcription features automatically hidden on mobile devices\n  - Mobile users can still create and manage TikTok notes normally\n  - Clear messaging that transcription is available on desktop from v1.5.0 onwards\n\n# Improvements\n\n## Transcription UX\n\n  - Completion notifications for finished transcriptions (configurable in settings)\n  - Cleaner transcription modal interface\n  - Bulk processing now defaults to transcription enabled\n  - Improved modal minimize behavior with backdrop click support\n\n## Settings Organization\n\n  - Platform-aware settings UI (hides transcription options on mobile)\n  - Better organized transcription settings with setup guidance\n  - Added toggle for completion notifications\n\n## Technical Changes\n\n  - Separated transcription logic into dedicated module for better maintainability\n  - Enhanced modal system with mobile platform detection\n  - Improved error handling and user feedback during transcription\n\n  ---\n  Note: If you're upgrading from an earlier version and want to use local transcription, you'll need to install the required\n  dependencies (Python 3, yt-dlp, ffmpeg). Use the new dependency checker in settings for installation instructions."
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2025-10-10T15:51:49Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.3.2",
+   "name": "Fix mobile parsing, date formats and title descriptions",
+   "publishedAt": "2025-10-05T03:50:37Z",
+   "prerelease": false,
+   "notes": "- Fixed date timezone issue - dates now use current timezone instead of UTC\n  - Removed hashtags from note titles and filenames for cleaner organization\n  - Improved mobile TikTok /t/ URL processing\n\n  ## Changes\n  - Mobile /t/ URLs now work correctly and generate proper video IDs\n  - All dates (created, posted) respect user's local timezone\n  - Hashtag content is removed from titles but preserved in hashtag metadata"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "Release 1.3.0",
+   "publishedAt": "2025-10-03T18:17:32Z",
+   "prerelease": true,
+   "notes": "## What's New in v1.3.0\n\n### ObsidianReviewBot Compliance\n- Fixed all security and compliance issues for Obsidian Community store\n- Replaced innerHTML usage with safe DOM API methods\n- Updated file deletion to use proper Obsidian APIs\n\n### Mobile Improvements  \n- Enhanced mobile URL expansion for /t/ format TikTok URLs\n- Improved mobile compatibility and error handling\n\n### UI/UX Enhancements\n- Moved inline styles to CSS framework for better theme compatibility\n- Added debug mode toggle to control verbose logging in production\n- Improved code consistency across all features\n\n### Technical Improvements\n- Clean TypeScript compilation with proper type definitions\n- Consistent error handling and logging patterns\n- Enhanced transcription feature stability"
+  },
+  {
+   "tag": "v1.2.0.1",
+   "name": "v1.2.0.1",
+   "publishedAt": "2025-09-25T17:03:27Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "1.2.0",
+   "name": "TikToker v1.2.0 - Enhanced Mobile & Bulk Processing",
+   "publishedAt": "2025-09-11T20:13:00Z",
+   "prerelease": false,
+   "notes": "# TikToker v1.2.0\n\n## 🚀 New Features\n- **Mobile-first TikTok processing** with improved compatibility\n- **Bulk processing** for multiple TikTok URLs at once\n- **Advanced slideshow detection** and handling\n- **Private video handling** with configurable options\n- **Dual embed fallback** system for maximum compatibility\n\n## 🔧 Improvements  \n- Better TikTok video date parsing using bit manipulation\n- Enhanced duplicate file handling in bulk operations\n- Improved hashtag deduplication\n- Mobile-optimized network requests\n- Better error handling and user feedback\n\n## 📱 Mobile Support\n- Optimized for Obsidian mobile app\n- CORS-friendly request handling\n- Mobile-specific embed generation\n\n## 🔗 BRAT Installation\nUse this repository URL with BRAT: `ameyxd/obsidian-tiktoker`\n\n\nThis is the current stable release with all TikTok processing features working correctly."
+  },
+  {
+   "tag": "v1.1.3",
+   "name": "v1.1.3",
+   "publishedAt": "2025-09-11T18:40:52Z",
+   "prerelease": true,
+   "notes": ""
+  },
+  {
+   "tag": "v1.0.0",
+   "name": "v1.0.1",
+   "publishedAt": "2025-09-11T17:41:11Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/ameyxd/obsidian-tiktoker/commits/v1.0.0"
+  }
+ ]
+}

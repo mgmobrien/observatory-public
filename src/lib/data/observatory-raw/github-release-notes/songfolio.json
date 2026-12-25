@@ -1,0 +1,57 @@
+{
+ "repo": "nastase/songfolio",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1797851334000,
+ "releases": [
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2",
+   "publishedAt": "2026-12-21T11:08:54Z",
+   "prerelease": false,
+   "notes": "Fixes for Obsidian's automated review, all in the website's code. No changes to the plugin. Needs Obsidian 1.10 or later."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2026-12-17T21:24:39Z",
+   "prerelease": false,
+   "notes": "Choose where ChordPro files are exported. Needs Obsidian 1.10 or later.\n\n- New setting \"ChordPro export folder\", in its own \"ChordPro\" group: \"Export song as ChordPro file\" saves its files in this vault folder, and creates the folder if it is missing. Leave it empty to save each file next to its note, as before.\n- Exporting the same song again still replaces its file, and the notice gives the path. Works on Android too."
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-12-16T22:01:31Z",
+   "prerelease": false,
+   "notes": "ChordPro import and export. Needs Obsidian 1.10 or later.\n\nChordPro is the plain-text format most chord apps and songbook tools read and write (OnSong, SongbookPro, the ChordPro program, many song sites). Songfolio uses it to exchange songs: an imported song becomes an ordinary `songsheet` block, chords over lyrics, and the block stays the one source of the song.\n\n**Import**\n- \"Import song from clipboard\" recognises ChordPro by its `{…}` directives and inline chords, such as `Swing [G]low`, and the dialog says \"Read as ChordPro\".\n- New command \"Import ChordPro files\" opens the file picker for `.cho`, `.chordpro`, `.chopro`, `.crd` and `.pro` files; pick several at once. On Android any file can be picked, as the picker greys out unknown types. Files that are not UTF-8 are read as Windows-1252.\n- A paste or file with several songs (`{new_song}`) makes one note per song, named \"Artist - Title\". Each song is a row in the dialog with its own instrument.\n- Inline chords become chords over lyrics. Where two chords would touch, the lyric gets spaces, so each chord stays over its syllable.\n- Sections become `[Verse]`, `[Chorus]`, `[Bridge]` or their labels; `{chorus}` becomes `[Chorus] (repeat)`; `{define}` becomes `%shape`; tabs become `%ascii` boxes; `{transpose}` is applied to the chords and the key.\n- `title`, `artist`, `key`, `capo`, `tempo`, `time` and `duration` fill the song's properties, `{tag}` fills `tags`, and other metadata such as `composer` or `album` becomes a note property of the same name.\n- The instrument is the one the song names (`{meta: instrument …}`, its tuning, `{define-ukulele}` selectors or the string count of its shapes), otherwise the default instrument. You can change it in the dialog.\n- The dialog lists what is left out before you import, such as \"Left out: 2 font, size or colour directives, 1 image\".\n\n**Export**\n- New command \"Copy song as ChordPro\" puts the song on the clipboard, to paste into another app.\n- New command \"Export song as ChordPro file\" writes \"Artist - Title.cho\" next to the note; exporting again replaces it. Obsidian lists `.cho` files only with \"Detect all file extensions\" on, so the notice gives the path.\n- Both export the song under the cursor, otherwise every song in the note, separated by `{new_song}`. Both work on Android.\n- Chords are written inline at their columns; sections as verse, chorus and bridge environments (also from Portuguese names) or comments; `%shape` as `{define}`; `%tab` as ASCII tab with bar lines and chord names.\n- Strumming patterns and section notes are kept in `x_songfolio_` directives, which other apps ignore. Importing an export gives back the same song; the only loss is the rhythm of `%tab` blocks, which come back as `%ascii` boxes.\n\nThe README has a ChordPro section with both mapping tables and what is left out. As before, nothing leaves your vault: the file picker reads only the files you choose, and there are no network requests."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-12-09T20:14:06Z",
+   "prerelease": false,
+   "notes": "Ukulele, baritone ukulele and cavaquinho. Needs Obsidian 1.10 or later.\n\n**Instruments**\n- A new `instrument` property says which instrument a song is for: `guitar`, `ukulele` (also `uke`), `baritone ukulele` or `cavaquinho` (also `cavaco`).\n- When the property is empty, the new \"Default instrument\" setting decides. It is guitar out of the box, so your existing songs don't change.\n- Each instrument has its own chord diagrams and library, `%shape` string count, standard and named tunings, and `%tab` staff. Lyrics, strumming, transpose, autoscroll and PDF export work the same on every instrument.\n- Ukulele in high or low G, and D tuning (A D F# B). As with Eb tuning on guitar, chords keep their shape names and the header shows the sounding key.\n- Cavaquinho in D G B D (standard or samba) and the Portuguese C G A D. A cavaquinho in D G B E uses the baritone ukulele diagrams.\n- On ukulele, baritone ukulele and cavaquinho, a slash chord such as `D/F#` shows the diagrams of the plain chord and keeps its full name.\n- The README has an Instruments section, with the string order of `%shape` for each instrument.\n\n**Song library**\n- \"New song\" asks for the instrument and writes its standard tuning.\n- \"Import song from clipboard\" detects the instrument from what the paste names (an Ultimate Guitar ukulele page, a ukulele tuning, or the instrument's name above the song) and reads the tuning for it. You can change the instrument in the dialog.\n- \"Convert ASCII tab to %tab\" converts 4-string tabs in a ukulele, baritone or cavaquinho song.\n- Autocomplete suggests `%shape` fingerings from the song's instrument.\n- The starter base has a \"By instrument\" view.\n\n**Song property: `type: song`**\n- New and imported songs now get `type: song` instead of `type: guitar_song`. If you have saved any setting since installing, your vault keeps `guitar_song`.\n- A base made by \"Create starter songs base\" in 1.2 lists notes with either value. A `Songs.base` made by 1.1 lists `guitar_song` only. To see new songs in it, rename it and run the command again, or change its line `- note.type == \"guitar_song\"` to `- note.type == \"song\" || note.type == \"guitar_song\"`.\n\n**Fixes**\n- A 9, 11 or 13 chord with an altered 9th, such as `C13b9`, was read as having both the 9th and the flat 9th. It now gets the right diagram.\n- The importer leaves out the autoscroll \"Speed\" line of Ultimate Guitar pages.\n\nThe guitar, ukulele and cavaquinho fingerings come from chords-db (MIT). The baritone ukulele fingerings are generated from the ukulele's."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-12-07T15:22:58Z",
+   "prerelease": false,
+   "notes": "Small fixes from Obsidian's community review. No change in behaviour.\n\n- The date for `{{date:…}}` in a song template is formatted through a typed function.\n- One style rule no longer uses `:has`.\n- The README's Privacy section names the \"Song template\" suggester, which lists note paths on Obsidian before 1.13."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-12-07T10:23:15Z",
+   "prerelease": false,
+   "notes": "Song library, importer, transpose, autoscroll and editing help. Needs Obsidian 1.10 or later.\n\n**Song library**\n- \"New song\" command, from an optional template note, into a song folder you choose.\n- \"Create the starter songs base\" command: a Bases view of your songs.\n- \"Import song from clipboard\": songs copied from Ultimate Guitar or Cifra Club become a song note.\n\n**Transpose**\n- Transpose up or down from the − and + buttons in the song header, or from the commands; the `key` property changes with it.\n- \"Switch sharps and flats\", and \"Raise capo\" / \"Lower capo\" that keep the song sounding the same.\n- Tabs are never transposed; a notice says so.\n\n**Playing**\n- Autoscroll from the play button or a command, at the speed the song's `duration` property gives (or the \"Autoscroll speed\" setting). Stops when you scroll yourself, and keeps the screen on where the device allows.\n- The song's buttons stay on screen while you scroll.\n\n**Editing**\n- Autocomplete for `%` directives, pattern names and chord shapes.\n- Chords and directives highlighted in source mode.\n- Click a song in live preview to edit its source.\n- \"Convert ASCII tab to %tab\": turns an ASCII tab into alphaTex; you fill in the rhythm.\n\n**Other**\n- Settings: song folder, song property, song template, and space after lyric lines. Settings appear in Obsidian's settings search (Obsidian 1.13 and later).\n- Chord parsing and the chord library rewritten as Songfolio's own code: faster, and a smaller download.\n- Fixes for popout windows, the play button next to \"Edit this block\", and the view jumping when a song is transposed."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-11-11T16:23:47Z",
+   "prerelease": false,
+   "notes": "First version: chords over lyrics, strumming patterns, tablature, PDF export."
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+{
+ "repo": "linem-davton/obsidian-better-mindmap",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1752571503000,
+ "releases": [
+  {
+   "tag": "1.0.18",
+   "name": "1.0.18",
+   "publishedAt": "2025-07-15T09:25:03Z",
+   "prerelease": false,
+   "notes": "## Feature\n\nAdded right-click context menu for links."
+  },
+  {
+   "tag": "1.0.17",
+   "name": "1.0.17",
+   "publishedAt": "2025-07-10T11:07:20Z",
+   "prerelease": false,
+   "notes": "Fixed plugin description.\n**Full Changelog**: https://github.com/linem-davton/obsidian-better-mindmap/compare/1.0.16...1.0.17"
+  },
+  {
+   "tag": "1.0.16",
+   "name": "1.0.16",
+   "publishedAt": "2025-07-03T13:25:45Z",
+   "prerelease": false,
+   "notes": "Removed `.innerHTML` usage.\n\n**Full Changelog**: https://github.com/linem-davton/obsidian-better-mindmap/compare/1.0.15...1.0.16"
+  },
+  {
+   "tag": "1.0.15",
+   "name": "1.0.15",
+   "publishedAt": "2025-06-30T09:09:32Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/linem-davton/obsidian-better-mindmap/compare/1.0.14...1.0.15\n\n## Fixes\n- Memory leaks with Markdown Render component."
+  },
+  {
+   "tag": "1.0.14",
+   "name": "1.0.14",
+   "publishedAt": "2025-06-26T09:59:20Z",
+   "prerelease": false,
+   "notes": "This is a major stability and performance update for the Mind Map plugin. We've rewritten core parts of the plugin to be more robust, efficient, and deeply integrated with Obsidian's native features. Thank you for your feedback and support in making these improvements possible!\n\n##  Key Improvements\n\n###  More Accurate & Robust Mind Maps\n\nThe way the plugin understands your markdown file has been completely rebuilt.\n\n* **Before:** The plugin used to read your file line-by-line, which could sometimes be confused by text in code blocks or complex formatting.\n* **Now:** We now use Obsidian's built-in `metadataCache`. This means the plugin sees the structure of your document (headings and lists) exactly as Obsidian does. This eliminates false positives and ensures that what you see in your mind map is a true representation of your note's structure.\n\n###  Real-Time Editing Experience\n\nThe mind map now updates instantly and reliably as you type.\n\n* **Before:** Updates could sometimes lag or rely on less efficient `editor-change` events.\n* **Now:** We've switched to the `metadataCache.on('changed')` event listener. This is the official Obsidian-recommended method for detecting changes. It's highly efficient and triggers a refresh only when Obsidian has finished processing your changes, providing a seamless and responsive experience.\n\n### Native Link Handling\n\nInternal links in your mind map nodes now behave exactly as they do everywhere else in Obsidian.\n\n* **Before:** The plugin used a custom markdown renderer and link handler, which could sometimes be inconsistent with Obsidian's behavior.\n* **Now:** We now use Obsidian's native `MarkdownRenderer` API. This means:\n    * **Reliable Clicks:** Clicking `[[wikilinks]]` in your mind map will now correctly open notes, respecting your workspace settings (e.g., opening in a new tab or an existing one).\n    * **Full Feature Support:** All Obsidian-flavored markdown, including math blocks (`$$...$$`), is now rendered perfectly, matching the look and feel of your chosen theme.\n    * **Improved Performance:** By using Obsidian's optimized, built-in renderer, the mind map is now faster and more efficient.\n\n## Summary of Technical Fixes\n\n* **Parsing:** Moved from a RegEx-based parser to `app.metadataCache.getFileCache()`.\n* **Rendering:** Replaced `ReactMarkdown` with Obsidian's native `MarkdownRenderer.render`.\n* **State Management:** Refactored event handling to rely on `metadataCache.on('changed')` for updates, making the view more stable and removing the dependency on `getState()` for file paths."
+  },
+  {
+   "tag": "1.0.12",
+   "name": "1.0.12",
+   "publishedAt": "2025-06-24T07:58:11Z",
+   "prerelease": false,
+   "notes": "Added a toggle to expand and collapse all nodes, which allows for more interactive exploration of the mind map."
+  },
+  {
+   "tag": "1.0.11",
+   "name": "1.0.11",
+   "publishedAt": "2025-05-13T14:28:06Z",
+   "prerelease": false,
+   "notes": "# Better Mindmap – Enhanced Markdown Parsing for Mind Map Structure\n\nThis release significantly refines the Markdown parsing logic to more accurately and intuitively construct the mind map tree based on user expectations within Obsidian.\n\nThe primary focus is on ensuring that **heading and bullet hierarchies**, including complex nesting and sibling relationships, are translated into a **clean and predictable tree structure**.\n\n---\n\n## Key Improvements & Fixes\n\n### Consistent Sibling Bullets\n- Bullets at the same indentation level under a common parent (either a heading or another bullet) are now correctly treated as siblings.\n- Fixes a common issue where bullets were misinterpreted as children of preceding siblings after \"indent jumps\".\n\n**Example Fixed:**\n```markdown\n- Parent\n    - Child A  # Previously, Child B might incorrectly become a child of Child A\n    - Child B  # Now correctly treated as a sibling of Child A\n ```\n\n### Improved Tab Indentation Handling\n\nTab characters are now normalized to spaces (defaulting to 4 spaces per tab) prior to parsing.\n\nThis ensures consistent behavior whether users indent with spaces or tabs.\n\n---\n\n### Robust Parent Assignment for Bullets\n\nThe logic determining each bullet's parent has been restructured to handle a wider variety of Markdown structures.\n\n**Scenarios handled include:**\n\n- Bullets directly under headings\n- Nested bullet chains\n- Bullets appearing after heading level changes\n\n`currentHeadingContext` is now more reliably used as the anchor for bullet groups.\n\n---\n\n### Enhanced Heading Hierarchy Parsing\n\nHeading levels from `#` to `######` are now parsed with stronger guarantees of correctness.\n\nProperly handles non-sequential heading jumps (e.g., from `#` to `###`) with accurate parent-child mapping.\n\n---\n\n### Technical Notes (for contributors and advanced users)\n\n- The core parsing algorithm now uses a `parentContextStack` to maintain the current parent node at each tree level.\n- Bullet parent logic has been adjusted to distinguish between:\n  - **Child relationships** (deeper indentation)\n  - **Sibling relationships** (same indentation under a common parent)\n\n**Test suite coverage includes:**\n\n- Mixed tab/space indentation\n- Non-linear heading progressions\n- Deeply nested bullet structures\n- Edge cases involving empty lines and interleaved heading/bullet blocks\n\n---\n\n### Why These Changes Matter\n\nThese parsing improvements result in a more intuitive and reliable experience when converting Markdown outlines into structured mind maps.\n\n- The generated tree more closely mirrors your intended structure\n- Reduces surprises caused by incorrect nesting\n- Minimizes the need for manual restructuring or cleanup in the mind map view\n\nThe goal is to allow you to focus on your content while the plugin builds a faithful visual representation automatically."
+  },
+  {
+   "tag": "1.0.10",
+   "name": "1.0.10",
+   "publishedAt": "2025-05-12T14:31:37Z",
+   "prerelease": false,
+   "notes": "# Release Notes: Enhanced Mind Map Interactivity and Customization\n\nThis release significantly enhances the interactivity and customization of your mind maps directly within the view.\n\n## New Features\n\n### Interactive Layout Switching\n- Added a control button **(Switch to Horizontal/Vertical Layout)** in the top-left panel.\n- Instantly toggle the mind map layout between **Vertical (Top-to-Bottom)** and **Horizontal (Left-to-Right)**.\n- The view automatically centers and fits (`fitView`) after switching layouts for a seamless experience.\n\n### Adjustable Node Spacing\n- Fine-tune the visual density of your mind map with new **slider controls**:\n  - **Rank Separation**: Controls the spacing between levels (ranks) of the mind map. *(Modifies `--mindmap-ranksep-multiplier`)*\n  - **Node Separation**: Controls the spacing between nodes on the same level. *(Modifies `--mindmap-nodesep-multiplier`)*\n- Changes are applied **instantly** as you adjust the sliders.\n\n### In-View Control Panel\n- Layout and spacing controls are now accessible **directly within the mind map view** via a persistent panel in the top-left corner.\n\n## Improvements\n\n- **Themed Controls**: Buttons and sliders in the control panel are styled using Obsidian theme variables for better visual integration.\n- **Horizontal Layout Centering**: Layout algorithm parameters tuned to better center parent nodes relative to their children in horizontal view.\n\n## Bug Fixes\n\n- Fixed an issue where resetting the view (via \"Reset Mind Map View\" command) might not visually uncollapse nodes correctly.\n- Resolved errors related to rendering spacing control labels before values were initialized.\n- Resolved issue when collapsing nodes would lead to loss of view. \n\n## How to Use\n\n1. Open a mind map view.\n2. Locate the control panel in the top-left corner.\n3. Click the **\"Switch to...\"** button to toggle layout direction.\n4. Use the **\"Rank Sep\"** and **\"Node Sep\"** sliders to adjust spacing dynamically."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2025-05-09T17:08:36Z",
+   "prerelease": false,
+   "notes": "This release introduces enhanced rendering capabilities, improved layout responsiveness, and better interaction feedback. The plugin now more accurately reflects Obsidian’s styling and supports advanced content features.\n\n---\n\n## New Features\n\n### Math Rendering Support\n- Supports inline and block math using `$...$` and `$$...$$`, rendered with KaTeX  \n- Integrates `remark-math` and `rehype-katex` for full Markdown math coverage\n\n### Improved Layout with Dynamic Scaling\n- Node size and layout separation now respond to the editor's font size via CSS variables  \n- `--mindmap-node-width` and `--mindmap-node-height` control the layout space and rendering dimensions  \n- `ranksep` and `nodesep` are automatically scaled to maintain consistent spacing across themes\n\n### Text Wrapping in Nodes\n- Nodes now support multiline text with wrapping  \n- Improves legibility for longer content and nested outlines\n\n### Edge Highlighting for Selected Subtrees\n- When a node is selected, all edges connecting it to descendants are visually highlighted  \n- Aids navigation and visual understanding in larger trees\n\n---\n\n## Existing Features\n\n### Markdown Link Support\n- Supports `[[Link|Alias]]` and standard `[text](url)` links  \n- External links open in the browser; internal links open in a new or existing markdown pane\n\n### Live File Synchronization\n- Automatically re-renders the mindmap on file open, content change, or external modification  \n- Keeps the view up to date with the active Markdown file\n\n### Node Collapse and Expand\n- Double-click on a node to toggle visibility of its children  \n- Useful for managing large or deeply nested outlines\n\n### Theme-Aware Styling\n- Integrates with Obsidian themes via native CSS variables  \n- Uses theme-consistent typography, colors, and spacing for a seamless experience"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2025-05-08T22:04:06Z",
+   "prerelease": false,
+   "notes": "# New Features\nInteractive Mind-Map\nRender the current Markdown note as a collapsible, zoomable mind-map. Headings and bullets become draggable nodes, auto-laid out for instant structure visualization.\n\nBi-Directional Synchronization\nLive-update: edits in the editor pane (typing, indenting, adding/removing bullets) reflect in the mind-map within 100 ms, and vice versa.\n\nLink Navigation\n\nWiki-Links ([[Note]]) open the target note in a new vertical split, preserving your mind-map context side-by-side.\n\nExternal URLs launch in Obsidian’s built-in Web Viewer in a new pane.\n\n## Improvements\nStable IDs & Smooth Updates\nNodes use deterministic IDs based on their outline path; editing text updates labels in place—no flicker or full-canvas redraw.\n\nCollapse / Expand Sub-Trees\nDouble-click any node to collapse or expand its descendants. Collapsed nodes gain a subtle CSS highlight for easy scanning.\n\nThemed Styling\nAll borders, backgrounds, and text colors leverage Obsidian’s native CSS variables—automatically adapting to light/dark themes and custom palettes.\n\n## Under the Hood\nReact Flow powers the canvas for pan/zoom, edge routing, and node interactions.\n\nDagre provides a tidy hierarchical tree layout.\n\nReact-Markdown + remark-gfm renders inline formatting (bold, italics, task lists) inside each node.\n\nObsidian API Integration for opening notes and URLs without prop-drilling, keeping the plugin boundary clean.\n\n## Getting Started\nInstall or update the “Mind-Map View” plugin.\n\nOpen any Markdown note and run “Open Mind-Map” from the command palette.\n\nPan, zoom, drag nodes, double-click to collapse, and click links to navigate—all in real time."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2025-05-08T19:53:04Z",
+   "prerelease": false,
+   "notes": "# New Features\nInteractive Mind-Map\nRender the current Markdown note as a collapsible, zoomable mind-map. Headings and bullets become draggable nodes, auto-laid out for instant structure visualization.\n\nBi-Directional Synchronization\nLive-update: edits in the editor pane (typing, indenting, adding/removing bullets) reflect in the mind-map within 100 ms, and vice versa.\n\nLink Navigation\n\nWiki-Links ([[Note]]) open the target note in a new vertical split, preserving your mind-map context side-by-side.\n\nExternal URLs launch in Obsidian’s built-in Web Viewer in a new pane.\n\n## Improvements\nStable IDs & Smooth Updates\nNodes use deterministic IDs based on their outline path; editing text updates labels in place—no flicker or full-canvas redraw.\n\nCollapse / Expand Sub-Trees\nDouble-click any node to collapse or expand its descendants. Collapsed nodes gain a subtle CSS highlight for easy scanning.\n\nThemed Styling\nAll borders, backgrounds, and text colors leverage Obsidian’s native CSS variables—automatically adapting to light/dark themes and custom palettes.\n\n## Under the Hood\nReact Flow powers the canvas for pan/zoom, edge routing, and node interactions.\n\nDagre provides a tidy hierarchical tree layout.\n\nReact-Markdown + remark-gfm renders inline formatting (bold, italics, task lists) inside each node.\n\nObsidian API Integration for opening notes and URLs without prop-drilling, keeping the plugin boundary clean.\n\n## Getting Started\nInstall or update the “Mind-Map View” plugin.\n\nOpen any Markdown note and run “Open Mind-Map” from the command palette.\n\nPan, zoom, drag nodes, double-click to collapse, and click links to navigate—all in real time."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2025-05-08T16:16:21Z",
+   "prerelease": false,
+   "notes": "## Features\n\n-  Create interactive mind maps from indented Markdown\n\n-  Real-time sync between editor and mind map view\n\n-  Zoom, pan\n\n-  Minimal, clean layout optimized for readability\n\n-  Works across desktop and mobile\n\n## Notes\nEarly version: expect breaking changes in future updates\n\nFeedback and contributions are welcome"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "Better Mind Map - 1.0.3",
+   "publishedAt": "2025-05-07T19:35:34Z",
+   "prerelease": false,
+   "notes": "## Features\n\n-  Create interactive mind maps from indented Markdown\n\n-  Real-time sync between editor and mind map view\n\n-  Zoom, pan\n\n-  Minimal, clean layout optimized for readability\n\n-  Works across desktop and mobile\n\n## Notes\nEarly version: expect breaking changes in future updates\n\nFeedback and contributions are welcome"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "Better Mind Map - v1.0.0",
+   "publishedAt": "2025-05-07T18:24:07Z",
+   "prerelease": false,
+   "notes": "## Features\n\n-  Create interactive mind maps from indented Markdown\n\n-  Real-time sync between editor and mind map view\n\n-  Zoom, pan\n\n-  Minimal, clean layout optimized for readability\n\n-  Works across desktop and mobile\n\n## Notes\nEarly version: expect breaking changes in future updates\n\nFeedback and contributions are welcome"
+  }
+ ]
+}

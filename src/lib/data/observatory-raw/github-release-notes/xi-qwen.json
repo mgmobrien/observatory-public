@@ -1,0 +1,71 @@
+{
+ "repo": "zhang66633/obsidian-xi",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:32:40Z",
+ "obsidianUpdated": 1796820174000,
+ "releases": [
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0 — Web research in chat with reviewed writing",
+   "publishedAt": "2026-12-09T12:42:54Z",
+   "prerelease": false,
+   "notes": "## Web research in Chat (opt-in)\n\n- Per-session **Web** toggle next to the context scope: Xi condenses your question + current\n  note into a search query and searches via **Tavily / Bocha / DeepSeek Search** (your own API\n  key, configured in the new “Web search” settings group). Answers cite clickable `[W1]`\n  web-source cards (index badge, two-line title, hostname).\n- Privacy: only the AI-generated query is sent to the search provider — never note content.\n  Missing key, search failure, or zero results degrade gracefully to a normal answer.\n- **Reviewed writing**: insert any assistant answer at the cursor of the current note, or save\n  it as a research note (`xi-web-*.md` with `created` / `source` / `web_sources` frontmatter and\n  a backlink to the original note). Both open an editable preview first — nothing is written\n  silently.\n- Web sources and the toggle state survive restarts; old `sessions.json` files stay compatible.\n\n## Fixes\n\n- The web toggle unlocks immediately when the search key is entered in settings.\n- Hot-reload no longer renders (or persists) an empty session over restored history.\n\n## Verification\n\n- 188 unit tests, lint clean; CI + tag-driven release with build provenance attestation.\n- On-device smoke via Obsidian CLI: real search → source cards → reviewed insert → research\n  note → restart persistence → search-failure degradation."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "Xi Qwen 0.6.0",
+   "publishedAt": "2026-10-31T09:22:12Z",
+   "prerelease": false,
+   "notes": "## Xi Qwen 0.6.0\n\nThis release finishes the **Organize** and **Integrate** tabs and fixes the reason their results sometimes looked empty with reasoning models.\n\n### Organize\n\n- Index health banner: notes / chunks / vectors, with **Sync** and **Rebuild** actions and clear warnings for an empty or partially embedded index.\n- Related notes and semantic search now render cards with the best-matching heading, a cleaned snippet, and the similarity score.\n- Current tags are visible; tag suggestions can be applied one-by-one or with **Apply all** (still auto-applied inside whitelisted folders).\n- Near-duplicate pairs offer **Open both** and **Copy paths**.\n\n### Integrate\n\n- Note picker shows the selected count, supports **Select all shown** / **Clear**, enforces a 2-note minimum, and caps at 10 notes.\n- Result sections keep source chips; Compare/Gaps results have Copy and Save actions.\n- Merge drafts open in an editable textarea, so you can fix wording before **Create note**.\n- Saved notes get `created` and `source` frontmatter with links back to the compared/merged notes.\n- Gap analysis reports how many excerpts were retrieved (or that none were).\n\n### Reasoning-model fix\n\nqwen3.8-27b (and similar models) write their reasoning into `content` and often include a schema example such as `{\"consensus\":[...]}` before the real answer. The old parser read from the first `{` to the last `}`, so `JSON.parse` failed and the UI said “nothing usable” even though a valid JSON object was present.\n\n- JSON extraction now scans candidates and returns the last parseable object; arrays use the same logic.\n- Merge drafts are cut at the first Markdown heading, removing the reasoning preamble.\n- If a model still refuses to produce structured output, the raw text is shown and can be copied/saved instead of a dead end.\n\n### Verification\n\n151 unit tests, lint clean, production build, and real Obsidian 1.14.5 checks (index banner, related/search cards, picker counter, Compare, Merge, Gaps). Release assets carry a GitHub build provenance attestation.\n\nRequires Obsidian **1.13.0+**. No data migration; your API key, index cache, and sessions are untouched.\n\nFull changelog: [CHANGELOG.md](https://github.com/zhang66633/obsidian-xi/blob/master/CHANGELOG.md)"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "Xi Qwen 0.5.0",
+   "publishedAt": "2026-10-31T08:43:29Z",
+   "prerelease": false,
+   "notes": "## Xi Qwen 0.5.0\n\nA focused reliability and UX release: the two features the README already advertised — **Ask Xi about selection** and **note anatomy** — are now real, and the index no longer re-reads your whole vault on every edit.\n\n### Highlights\n\n- **Ask Xi about selection**: explains the selected text in the context of the current note.\n- **Note anatomy**: summary, key concepts, and open questions for the active note.\n- **Markdown answers** with a copy button, plus a warning when an answer hits the output limit.\n- **Incremental indexing**: unchanged notes are skipped (mtime check); manual **Rebuild index** still does a full re-read.\n- **Declarative settings** (Obsidian 1.13+): settings are searchable, language changes apply immediately, and token budgets are clamped.\n- **More robust networking**: request timeouts, embedding retries on 429/5xx/network errors, and partial-index persistence so one failed batch does not discard the whole sync.\n- **Safer sessions**: serialized writes, delete confirmation, and bilingual modals.\n\n### Fixes\n\n- Changing the interface language in settings now updates the panel and retrieval prompts without a restart.\n- Changing the embedding model clears stale vectors instead of searching with the old model.\n- `maxOutputTokens=90000`-style values are clamped; base URLs and folder paths are normalized.\n- Fixed the sidebar staying collapsed when “open on load” ran before the layout was ready.\n- Fixed the empty state remaining above the first message.\n\n### Upgrade\n\nThe community directory will pick up `0.5.0` from the manifest at the default branch; if the update is not offered immediately, use **Check for updates** in Settings → Community plugins, or install manually from the assets below.\n\nRequires Obsidian **1.13.0+**. Your API key, index cache, and sessions stay local and are not touched by the upgrade.\n\n### Verification\n\n141 unit tests, `eslint-plugin-obsidianmd` clean (0 warnings), production build, and real Obsidian 1.14.5 checks (settings, language switch, test connection, selection Q&A, note anatomy, Markdown rendering). Release assets carry a GitHub build provenance attestation.\n\nFull changelog: [CHANGELOG.md](https://github.com/zhang66633/obsidian-xi/blob/master/CHANGELOG.md)"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "Xi Qwen 0.4.2 — community review fixes",
+   "publishedAt": "2026-10-06T10:25:08Z",
+   "prerelease": false,
+   "notes": "Fixed all automated-review lint errors (settings headings, createEl, configDir, console, floating promises). 114 unit tests, official eslint plugin clean (1 documented warning)."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "Xi Qwen 0.4.1 — directory-compliant display name",
+   "publishedAt": "2026-10-06T09:58:40Z",
+   "prerelease": false,
+   "notes": "manifest name changed to Xi Qwen (directory allows Basic Latin only). In-app Chinese UI keeps the 希XI brand."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "希XI 0.4.0 — Renamed from 灵犀 Lingxi",
+   "publishedAt": "2026-10-06T09:49:30Z",
+   "prerelease": false,
+   "notes": "Renamed due to ID collision in the community directory: 灵犀 Lingxi -> 希XI (id: xi-qwen). Vault data (index cache, settings, sessions) migrated intact. 113 unit tests."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "灵犀 Lingxi 0.3.1",
+   "publishedAt": "2026-10-06T08:48:25Z",
+   "prerelease": false,
+   "notes": "Manifest compliance for community review: English-only description, minAppVersion 1.13.0 (verified baseline). Includes 0.3.0 session management."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "灵犀 Lingxi 0.3.0 — 会话管理",
+   "publishedAt": "2026-10-06T08:44:13Z",
+   "prerelease": false,
+   "notes": "Multi-session chat management: new / switch / rename / delete sessions, restored after restart. Each session remembers its own context scope; citations persist with messages. 113 unit tests."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "灵犀 Lingxi 0.2.0 — Chat / Organize / Integrate",
+   "publishedAt": "2026-10-06T08:22:53Z",
+   "prerelease": false,
+   "notes": "First public release.\n\n- Chat: vault-wide Q&A with citation chips, per-note anatomy, selection ask\n- Organize: related notes, semantic search, tag suggestions, near-duplicates\n- Integrate: compare, merge draft, knowledge gaps\n- Bilingual UI (zh/en), local embedding cache, suggestion-first write model"
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+{
+ "repo": "o1xhack/obsidian-sync-todoist",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1794269981000,
+ "releases": [
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-11-10T00:19:41Z",
+   "prerelease": false,
+   "notes": "## Sync Todoist 1.2.0\n\nThis release adds completed-only query blocks.\n\n### Added\n\n- New `completed_only` option for `sync-todoist` query blocks. It lists only tasks from the completed-task lookup, skips the active-task lookup, and reports lookup failures as errors instead of an empty list. Requested in #2.\n- Completed rows in query blocks now show their completion date as `✅ YYYY-MM-DD`.\n\n### Fixed\n\n- Completed-task windows now follow local calendar days across daylight saving time changes, including in time zones that skip midnight. Dates such as `completed_until`, `today`, and `yesterday`, and durations such as `30d`, are affected. The 6-week and 3-month limits count calendar days, and a window at the limit that a DST change makes slightly longer is fetched in two requests instead of being shortened.\n- The completed-window footer now shows the last included day instead of the exclusive end date.\n- Query blocks now show sub-subtasks instead of dropping tasks deeper than one subtask level.\n\n### Compatibility\n\n- Plugin versions without `completed_only` ignore the option. Add `include_completed: true` to the block if the note may also be opened with an older plugin version.\n- `minAppVersion` remains `1.5.0`.\n\n### Testing notes\n\n- `completed_only` was tested against the real Todoist API in a dedicated test vault.\n- Multi-page completed-task results and split-window fetches across a real DST change have not been tested against the real Todoist API; they are covered by unit tests only.\n- Obsidian mobile has not been tested for this release."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-06-12T04:13:40Z",
+   "prerelease": false,
+   "notes": "## Sync Todoist 1.1.1\n\nThis release adds a safe historical Daily Note backfill workflow.\n\n### Added\n\n- New **Backfill past Daily Notes** workflow with preview and apply steps.\n- Quick date presets for recent 7 days, recent 30 days, this month, and last month.\n- Date picker inputs for selecting historical backfill ranges.\n- Optional **Create missing Daily Notes** setting, disabled by default.\n- Reporting for missing Daily Notes and invalid Sync Todoist marker regions.\n\n### Safety boundaries\n\n- Backfill writes only inside the configured Sync Todoist Daily Note marker region.\n- Files with invalid markers are skipped and reported.\n- Marker content outside the managed region is not changed.\n- Backfill never creates, updates, completes, or deletes Todoist tasks.\n- Existing **Sync today's daily note** behavior is preserved.\n\n### Todoist history limits\n\nHistorical backfill can only use data Todoist can still provide reliably:\n\n- current active tasks,\n- completed-task archive results,\n- available activity-log snapshots for completed recurring occurrences.\n\nSync Todoist does not fabricate historical unfinished rows, task moves, or task states that Todoist can no longer prove."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-05-16T23:46:02Z",
+   "prerelease": false,
+   "notes": "## New: Daily Note recurring controls\n\n- Adds **Include incomplete recurring tasks** under Daily Note settings.\n- Lets users hide active recurring Todoist tasks whose current occurrence is due today while keeping ordinary active tasks visible.\n- Keeps the option enabled by default so existing Daily Note behavior is preserved after upgrade.\n- Keeps **Include completed recurring tasks** as a separate option for completed recurring occurrences.\n\n## Completed recurring behavior tightened\n\n- When **Include completed recurring tasks** is off, Sync Todoist now also excludes recurring tasks returned by Todoist completed-task archive queries.\n- Recently completed recurring snapshots are only merged into Daily Note output when completed recurring inclusion is enabled.\n\n## Documentation and update notes\n\n- Updated English and Simplified Chinese README content.\n- Updated the in-app bilingual update notes for version 1.0.0.\n- Updated the manual test spec with incomplete recurring Daily Note coverage.\n\n## Validation\n\n- Passed `npm run lint`.\n- Passed `npm test`.\n- Passed `npx tsc --noEmit`.\n- Passed `npm run build`."
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-05-16T23:08:41Z",
+   "prerelease": false,
+   "notes": "## New: Clean up past Daily Notes\n\n- Adds **Clean up past Daily Notes** under Daily Note settings, below **Sync Daily Note now**.\n- Opens a preview-and-confirm modal instead of changing files immediately.\n- Only edits Sync Todoist marker regions in past Daily Notes. Content outside the managed marker block is never touched.\n- Todoist tasks are never deleted by this cleanup tool.\n\n## Cleanup modes\n\n- **Remove unfinished tasks no longer due on that day**: removes historical generated rows when the Todoist task is still active but its current due date no longer matches that Daily Note date. This covers tasks moved from an old Daily Note date to today or another future date.\n- **Mark completed historical tasks**: changes stale historical rows from `[ ]` to `[x]` when Todoist confirms the task has been completed.\n- **Remove completed historical tasks**: removes historical generated rows when Todoist confirms completion, for users who prefer cleaner past Daily Notes.\n- The default cleanup mode can also mark completed historical tasks at the same time via an optional checkbox.\n\n## Safety and preview behavior\n\n- Past Daily Notes remain historical snapshots during normal sync. Cleanup only runs when the user explicitly opens and applies it.\n- The modal previews scanned files, eligible past Daily Notes, changed files, rows removed, rows marked completed, skipped unknown Todoist IDs, invalid marker files, and errors.\n- Unknown or missing Todoist IDs are skipped by default.\n- The cleanup uses active Todoist tasks plus completed-task archive lookups by both due date and completion date.\n- Completed-task archive lookups are split into Todoist-safe date ranges, so scanning past Daily Notes older than six weeks no longer fails with Todoist's due-date range limit.\n\n## Existing 0.8 behavior retained\n\n- Daily Note completed-task modes remain available: hide completed tasks, show completed tasks due today, or show all tasks completed today.\n- Existing users still migrate the old completed-task toggle to the previous completed-today behavior.\n- Version row and bilingual update notes remain in General settings.\n\n## Validation\n\n- Passed `npm run lint`.\n- Passed `npm test`.\n- Passed `npx tsc --noEmit`.\n- Passed `npm run build`.\n- Verified the real Todoist API paths used by cleanup with temporary Inbox tasks. Active task lookup and completed archive lookups by due date and completion date succeeded; temporary tasks were cleaned up successfully.\n- Re-verified the real Todoist completed-task archive API with a long 2026-01-01 to 2026-05-16 scan split into four date ranges. Both due-date and completion-date completed archive queries returned successfully."
+  },
+  {
+   "tag": "0.8.0",
+   "name": "0.8.0",
+   "publishedAt": "2026-05-16T22:17:59Z",
+   "prerelease": false,
+   "notes": "## Daily Note completed-task modes\n\n- Replaced the old **Include completed tasks** toggle with a clearer **Completed tasks** selector.\n- Added three modes: **Do not show completed tasks**, **Only tasks due today**, and **All tasks completed today**.\n- The default remains conservative: completed tasks are hidden unless the user opts in.\n- Existing users who had the old completed-task toggle enabled are migrated to **All tasks completed today**, preserving the previous behavior.\n- The Daily Note source task lookup now uses Todoist completed-task queries by due date for **Only tasks due today**, and by completion date for **All tasks completed today**.\n\n## Recurring completed tasks\n\n- Kept **Include completed recurring tasks** as a separate option.\n- The recurring option now appears whenever completed tasks are shown.\n- Sync Todoist continues to use Todoist activity logs to recover completed recurring occurrences after Todoist advances the task to the next occurrence.\n\n## Settings UI and update notes\n\n- Updated the settings tab style to match Sync Trakt: the active tab now uses a stronger accent underline, which is much easier to see on mobile.\n- Added a version row at the top of **General** settings showing the current version and build time.\n- Clicking the version opens bilingual update notes.\n- Update notes now open automatically after users upgrade to a new version, and can also be reopened manually from the version row.\n\n## Documentation and release tracking\n\n- Added `CHANGELOG.md` as the ongoing change history.\n- Updated English and Simplified Chinese README content.\n- Updated the manual test spec for the new completed-task modes.\n\n## Validation\n\n- Passed `npm run lint`.\n- Passed `npm test`.\n- Passed `npx tsc --noEmit`.\n- Passed `npm run build`.\n- Verified the real Todoist completed-task API paths with temporary Inbox tasks: `by_due_date` includes only tasks due today, while `by_completion_date` includes tasks completed today regardless of due date. Temporary test tasks were cleaned up successfully."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-05-14T05:02:34Z",
+   "prerelease": false,
+   "notes": "## 0.7.0\n\n- Adds structured due handling for all-day dates, floating local times, fixed times, and recurring occurrences.\n- Supports Markdown floating-time syntax such as 📅 2026-06-01 15:00 and due:2026-06-01 15:00.\n- Sends editable floating times to Todoist with due_datetime.\n- Preserves fixed-time and recurring Todoist metadata with hidden todoist-due comments and prevents unsafe downgrades to one-time date-only tasks.\n- Fixes Daily Note completed recurring recovery by querying Todoist activity logs with the required list parameter and using the completed occurrence date instead of the next due date.\n- Preserves recurring completions made during the current sync cycle while Todoist Activity Log is still delayed.\n- Preserves Obsidian wikilink headings such as [[note#heading]] instead of treating the heading anchor as a Todoist label.\n- Shows version/build information at the bottom of General settings.\n- Documents current limitations for Todoist duration, sections/boards, natural-language recurrence editing, fixed-time timezone editing, and Daily Note generated block edits.\n- Updates import, query block, and Daily Note due display.\n- Adds unit/API/manual test coverage for due parsing, formatting, payloads, sync rules, and Daily Note safeguards.\n\n### Current limitations\n\nDuration and sections are preserved in Todoist when Sync Todoist updates other fields, but they are not shown, created, edited, or fully synchronized from Markdown in this release. Edit those fields in Todoist."
+  },
+  {
+   "tag": "0.6.2",
+   "name": "0.6.2",
+   "publishedAt": "2026-05-14T01:38:39Z",
+   "prerelease": false,
+   "notes": "## Sync Todoist 0.6.2\n\n- Adds Daily Note completed recurring task inclusion behind the completed-task setting.\n- Allows Daily Note generated rows to sync checkbox completion while preventing generated title/date/project/label/priority fields from overwriting Todoist.\n- Protects timed and recurring Todoist due rules from being downgraded to date-only Markdown during Daily Note and ordinary imported-task sync.\n- Restores ordinary imported task rows back to Todoist current due date when a Markdown date-only edit cannot be safely pushed.\n- Adds unit tests for Daily Note generated-row selection, completion guards, timed due parsing, and due-rule push protection.\n- Includes Community Plugin review cleanup from the withdrawn 0.6.1 patch."
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-05-13T21:05:46Z",
+   "prerelease": false,
+   "notes": "Daily Note due-date fix.\n\n- Fixed Daily Note filtering so Todoist due datetimes that fall today count as due today.\n- Covers timed tasks and current recurring task occurrences whose active due datetime is today.\n- Deferred the separate completed recurring occurrence fallback until this narrower fix is verified in real use."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-05-13T05:34:33Z",
+   "prerelease": false,
+   "notes": "Daily Note completed-task fix.\n\n- Fixed Include completed tasks to include Todoist tasks marked completed today, regardless of due date.\n- Completed tasks are now fetched by completion date instead of due date.\n- Updated English and Simplified Chinese docs/settings text to match the corrected behavior."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-05-13T05:23:17Z",
+   "prerelease": false,
+   "notes": "Daily Note polish release.\n\n- Added English and Simplified Chinese settings UI, including the Daily Note tab.\n- Added Daily Note primary sort: time first or priority first, with stable fallback ordering.\n- Added optional inclusion of completed Todoist tasks due today so completed items stay sorted in the Daily Note block.\n- Added a bilingual warning that the managed Daily Note marker region is fully rewritten during sync."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-05-13T05:11:55Z",
+   "prerelease": false,
+   "notes": "Notification default fix for BRAT.\n\nWhat's changed:\n- Automatic sync notices are now enabled by default.\n- Desktop and mobile use the same automatic sync notice setting.\n- Removed the separate mobile automatic notice setting.\n- Scheduled sync notices include zero-change summaries when automatic notices are enabled.\n- Errors and conflicts still surface regardless of the automatic notice setting.\n\nValidation:\n- npm run lint\n- npx tsc --noEmit\n- npm test\n- npm run build\n\nRelease assets for BRAT and manual installation:\n- main.js\n- manifest.json\n- styles.css"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-05-13T05:07:33Z",
+   "prerelease": false,
+   "notes": "Notification polish release for BRAT.\n\nWhat's new:\n- Adds a shared Sync Todoist notice layer so plugin notices consistently start with \"Sync Todoist:\".\n- Manual sync now shows a concise completion summary with created, updated, completed, conflicts, errors, and Daily Note status counts.\n- Scheduled sync can show completion notices on desktop when enabled, including zero-change summaries.\n- Scheduled sync can show auto-dismissing mobile notices when the mobile automatic sync notice setting is enabled.\n- Errors and conflicts still surface even when scheduled success notices are disabled.\n- Daily Note manual and automatic sync paths now report clear Daily Note outcomes.\n\nValidation:\n- npm run lint\n- npx tsc --noEmit\n- npm test\n- npm run build\n\nRelease assets for BRAT and manual installation:\n- main.js\n- manifest.json\n- styles.css"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-05-13T04:44:13Z",
+   "prerelease": false,
+   "notes": "Daily Note task sync release for BRAT.\n\nWhat's new:\n- Adds a 每日 Daily Note settings tab.\n- Writes today's matching Todoist tasks into today's Obsidian Daily Note between configurable source-mode markers.\n- Adds project, label, and priority multi-select filters; empty selections mean all.\n- Loads Todoist projects and labels after API verification.\n- Adds a manual \"Sync today's daily note\" command and runs Daily Note refresh during normal sync.\n- Preserves content outside the managed marker region and refuses to write when markers are malformed.\n\nRelease assets for BRAT and manual installation:\n- main.js\n- manifest.json\n- styles.css"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-05-13T04:28:36Z",
+   "prerelease": false,
+   "notes": "Initial Sync Todoist BRAT release.\n\nThis release adds completed-task support for query blocks. Use `include_completed: true` with options such as `completed_by`, `completed_since`, `completed_until`, or `completed_range` to include matching completed Todoist tasks alongside active query results.\n\nRelease assets for BRAT and manual installation:\n- main.js\n- manifest.json\n- styles.css"
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "repo": "totok22/feishu-docs-publisher",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797848122000,
+ "releases": [
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4",
+   "publishedAt": "2026-12-21T10:15:22Z",
+   "prerelease": false,
+   "notes": "# 0.4.4\n\n## Added\n\n- Enable **Sync body only, skip note properties** to omit leading YAML properties from published notes. The setting is off by default. The next incremental sync removes the existing property quote from previously published documents. Local notes keep their properties. Plain prose and malformed YAML between leading Markdown rules are preserved, apart from local binding fields.\n\n## Fixed\n\n- Native Callout export now removes the read-only table field `merge_info` before creating blocks. Older pending requests check the remote document before retrying.\n- On macOS and Linux, npm discovery now checks beside npx and in NVM installations when normal lookup fails. Login shell messages no longer interfere with path detection. Git hooks can also locate Node.js in NVM installations.\n- The local installer skips files already in place.\n\nThanks to [leo-fengchao](https://github.com/leo-fengchao) for [#4](https://github.com/totok22/feishu-docs-publisher/pull/4) and [#5](https://github.com/totok22/feishu-docs-publisher/pull/5), and to [jasonshelter0](https://github.com/jasonshelter0/fix-feishu-docs-publisher/commit/de3a81c) for the npm discovery improvements.\n\nRequires Obsidian 1.13.0 or later on desktop.\n\n[Full changelog](https://github.com/totok22/feishu-docs-publisher/compare/0.4.3...0.4.4)"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-11-01T09:50:12Z",
+   "prerelease": false,
+   "notes": "# 0.4.3\n\n## Added\n\n- Sync local SVG images as PNG while keeping the source files, note references, captions, and display sizes. SVGs are included in image galleries, sync-ignore trees, and media change detection. Rendered images are cached by source content, with size limits for large SVGs. Obsidian uses its built-in browser; Git hooks require `resvg` on `PATH` (`brew install resvg` on macOS). Embed external images in the SVG first, and export SVGs containing scripts or HTML as plain SVG or PNG.\n\n## Fixed\n\n- Read display sizes from Markdown image captions such as `![Architecture|600](diagram.png)` and `![Architecture|600x400](diagram.png)`. Size suffixes are removed from captions, width-only sizes preserve the aspect ratio, and both Markdown and Wiki images accept `×` between dimensions.\n- Removing a folder's saved link now also removes links for its subfolders, notes, and PDFs, together with pending bindings and incremental-sync state. Old frontmatter cannot restore the removed links. An upgrade also clears descendant records left behind by earlier folder removals. Local files and Feishu/Lark files are kept.\n- Avoid a false “remote update is not yet visible” error after image uploads when the remote XML body repeats the document title as its first heading. Other body differences still fail verification, and block mappings stay aligned with the body.\n- Validate native-export block responses, image mappings, and rich-text structures before using them, and stop sync when a response is invalid.\n\nRequires Obsidian 1.13.0 or later on desktop.\n\n**Full changelog**: https://github.com/totok22/feishu-docs-publisher/compare/0.4.2...0.4.3"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-10-24T06:39:01Z",
+   "prerelease": false,
+   "notes": "# 0.4.2\n\n## Added\n\n- Export Obsidian callouts as native Feishu/Lark parent and child blocks with the new **Native Callout folding** setting. Nested callouts, lists, code, and local images and videos stay inside their parent, and `-` / `+` set the initial fold state. It is off by default. See [Native Callout and PDF export](https://github.com/totok22/feishu-docs-publisher/blob/main/docs/native-export.md) for migration notes and limits.\n- Render PDF pages and regions as images with `![[paper.pdf#page=3]]` and `![[paper.pdf#page=3&rect=10,20,110,70|300]]`. Images keep their size and a page caption. Plain PDF links such as `[[paper.pdf#page=3|Reference]]` now keep their alias and page text.\n- Highlight bold labels before a colon, such as `**Conclusion**: ...`, in red text on a yellow background with the new **Research label colors** setting. It applies to native export only and is off by default.\n- Rebuild an existing release tag on demand from the release workflow.\n\n## Changed\n\n- **Write frontmatter binding** is now off by default. Bindings stay in plugin data, and you can turn the setting on to write them to notes. Saved values are kept when you upgrade.\n\n## Fixed\n\n- Media scanning now ignores references inside nested code, inline code, and HTML comments, while still finding real references later on the same line as a comment.\n- PDF crop cache files are written atomically. A damaged cache is rendered again, and images with invalid dimensions are rejected.\n- With frontmatter writing off, unbinding a document deleted remotely only updates plugin data and leaves the note unchanged. A removed binding no longer comes back from old properties.\n\nConverting an existing document to native Callouts rebuilds its body: the URL stays, but block IDs and comments may be lost. Merge remote edits into the note first. Native export needs the `docx:document.block:convert` permission in `lark-cli`.\n\nThanks to @HeShiLie for the native Callout and PDF export work in their [fork](https://github.com/HeShiLie/feishu-docs-publisher).\n\nRequires Obsidian 1.13.0 or later on desktop.\n\n**Full changelog**: https://github.com/totok22/feishu-docs-publisher/compare/0.4.1...0.4.2"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-10-24T05:31:30Z",
+   "prerelease": false,
+   "notes": "# 0.4.1\n\n## Added\n\n- Embed vault-local MP4, M4V, MOV, and WebM videos with `![[clip.mp4]]` or `![Demo](assets/clip.mp4)`. Videos appear as Feishu/Lark file previews. Playback depends on the codec and client.\n- Reuse unchanged videos when syncing again or editing nearby text. Sync on save and Git pre-push also detect changes to referenced video files. Interrupted uploads resume from saved block IDs.\n\n## Changed\n\n- Folder scans traverse only the selected subtree. Attachment changes read only bound notes through Obsidian, and note sync builds its image and video index from the vault file list. Gallery notes continue to collect images only.\n\n## Fixed\n\n- Video examples in indented code, inline code, fenced code, and HTML comments no longer require real video files or prevent syncing. Longer code fences correctly contain shorter fence examples.\n- Video upload errors identify videos instead of images. Upload recovery records receive additional type checks.\n- Delete confirmation buttons use Obsidian's destructive action style.\n\nThanks to @KevinYoung-Kw for contributing local video support in [PR #2](https://github.com/totok22/feishu-docs-publisher/pull/2).\n\nRequires Obsidian 1.13.0 or later on desktop.\n\n**Full changelog**: https://github.com/totok22/feishu-docs-publisher/compare/0.4.0...0.4.1"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-10-22T09:31:44Z",
+   "prerelease": false,
+   "notes": "# 0.4.0\n\n## Added\n\n- Choose which files and folders to sync with the new Sync ignore page. Rules are saved in `.feishuignore` files with gitignore-style patterns and apply to folder sync, sync on save, and Git pre-push.\n- Folder sync collects images that no note embeds into a gallery note in the same folder. Later syncs refresh the gallery as images change.\n- An optional setting lists published documents and PDFs whose local files no longer exist, then asks for confirmation before deleting them from Feishu/Lark. It is off by default.\n- Folder sync shows its current step in the Published files window and progress notifications. Closing the window lets the sync continue.\n\n## Fixed\n\n- Missing local folder bindings no longer lead directly to creating another remote folder. The plugin restores a unique same-name Drive folder under the same parent when it is not bound elsewhere. Ambiguous folders and same-name Wiki pages require an explicit folder link.\n- Folder recovery is saved immediately. Concurrent requests and retries after changing the default target retain protection against duplicate creation.\n- Image uploads resume using saved block IDs, including interruptions before an image is moved into position. The plugin and Git pre-push share these records and no longer mistake an adjacent same-name image for the uploaded image.\n- Notes ending with a local image no longer fail when the image is already in its intended position.\n- Ignored folders keep their remote directory pages untouched, including during overwrite sync. Re-including a folder restores its descendants when deeper rules allow it.\n- Gallery notes clear old image references when the last image is removed or all images are ignored, while preserving their remote bindings.\n- Folder sync from the Published files window also runs the configured remote cleanup after a successful sync.\n- PDF progress now says “Checking and syncing” because unchanged PDFs can be checked and skipped without uploading again.\n\nRequires Obsidian 1.13.0 or later on desktop.\n\n**Full changelog**: https://github.com/totok22/feishu-docs-publisher/compare/0.3.1...0.4.0"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-10-18T09:53:22Z",
+   "prerelease": false,
+   "notes": "# 0.3.1\n\n## Changed\n\n- Settings now use Obsidian's declarative settings API and appear in settings search.\n- Obsidian 1.13.0 or later is now required.\n\n## Fixed\n\n- Resolved the issues reported by the Obsidian plugin review, including direct style assignments, redundant type assertions, async callback signatures, unused code, and deprecated button APIs.\n\n**Full changelog**: https://github.com/totok22/feishu-docs-publisher/compare/0.3.0...0.3.1"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-10-18T08:24:42Z",
+   "prerelease": false,
+   "notes": "# 0.3.0\n\n## Added\n\n- 在插件设置的「CLI 与授权」中安装或升级 `lark-cli`，查看版本和登录状态。\n- 在浏览器中创建飞书或 Lark CLI 应用，并支持登录、重新授权、退出和取消进行中的授权。\n- 缺少 npm 时可直接打开 Node.js 下载页，安装后重新检测。\n- 新增系统、自定义和关闭三档网络代理，并统一应用到插件启动的 `lark-cli`、npm 和 Git `pre-push` 同步。\n\n## Fixed\n\n- 重新绑定子目录时清除覆盖它的父目录断开标记。\n- 远端 PDF 被删除或移动后重新上传并更新绑定。\n\n**完整变更**：https://github.com/totok22/feishu-docs-publisher/compare/0.2.1...0.3.0"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-10-18T03:03:25Z",
+   "prerelease": false,
+   "notes": "# 0.2.1\n\n## Changed\n\n- README 中的仓库地址更新为 `feishu-docs-publisher`。\n- 发布标签与插件版本保持一致。\n\n**完整变更**：https://github.com/totok22/feishu-docs-publisher/compare/0.2.0...0.2.1"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-10-15T06:46:23Z",
+   "prerelease": false,
+   "notes": "# 0.2.0\n\n## Added\n\n- 以 **Feishu Docs Publisher** 和新插件 ID 发布，首次启动可从旧插件目录迁移设置和同步状态。\n- 新增已发布文件管理窗口、PDF 上传与持久绑定、Wiki 目录原生子页面列表。\n- 支持覆盖同步去重、独占远端绑定，以及目录发布中的 PDF 引用改写。\n\n## Fixed\n\n- 修复旧版 Wiki owner 解析、标题附近的导入图片、飞书引用块和 URL 往返格式。\n\n**完整变更**：https://github.com/totok22/feishu-docs-publisher/compare/0.1.26...0.2.0"
+  }
+ ]
+}

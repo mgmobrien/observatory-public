@@ -1,0 +1,365 @@
+{
+ "repo": "gaut3/timeflow",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1785835065000,
+ "releases": [
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1",
+   "publishedAt": "2026-08-04T09:17:45Z",
+   "prerelease": false,
+   "notes": "Maintenance release. Clears the Obsidian automated-review warnings behind the \"caution\"\nnotice on the community-plugin page. No behavior changes — the only user-visible\ndifference is capitalization in a few settings strings.\n\n### Fixed\n- Settings UI text now follows Obsidian's sentence-case guideline: emoji-prefixed strings\n  were missing their leading capital (the balance-start-date validation notices, the\n  cross-device sync heading, and the pattern-variables heading).\n\n### Security\n- Updated dev dependencies for five advisories: `brace-expansion` (denial of service via\n  unbounded brace expansion), `fast-uri` (host confusion), and `js-yaml` (quadratic CPU on\n  merge-key chains). All are transitive build/lint tooling — none ship in the plugin.\n\n### Internal\n- **Root-caused the automated review's `no-unsafe-*` warnings.** `tsconfig.json` declared\n  `lib: [\"DOM\", \"ES5\", \"ES6\", \"ES7\"]` — ES2016 — while the code uses ES2017+ APIs\n  (`padStart`, `Object.entries`, `Object.values`, `flatMap`). Where `@types/node` doesn't\n  resolve, those calls take TypeScript's *error* type and every expression touching them\n  cascades into `no-unsafe-call`/`-assignment`/`-member-access`/`-return`/`-argument`. The\n  gap was invisible locally because `@types/node` transitively references newer `lib.es*`\n  declarations. Now `lib: [\"DOM\", \"ES2019\"]`, matching the esbuild target. Roughly 150\n  review warnings dropped to 7.\n- Bumped `eslint-plugin-obsidianmd` 0.3.0 → 0.4.1; the pinned older copy was why local\n  linting reported clean while the review did not. Applied its `prefer-create-el` fixes\n  (`createEl('span', …)` → `createSpan(…)`).\n- Regression check for the above: `npx tsc --noEmit --skipLibCheck --typeRoots <empty-dir>`\n  must report zero errors. A TS2550 there means the declared `lib` is short again."
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2026-07-14T18:04:16Z",
+   "prerelease": false,
+   "notes": "Calculation-correctness pass from a full code review. Focus: the time/balance math must be\nright under every workday/week configuration.\n\n> **Heads-up:** several balance-semantics fixes below (avspasering no longer double-charging,\n> lunch deducted once per day, alternating weeks honored, averages derived from your actual\n> work-days setting) will **legitimately change your historical flextime numbers**. This is\n> the numbers becoming correct, not data loss — no action needed.\n\n### Fixed\n- **Data corruption:** timestamps ending at exactly midnight are no longer rewritten to\n  08:00 on load (only legacy full-day entries with both start AND end at 00:00 are);\n  expanded (non-collapsed) Timekeep groups no longer drop their sub-entries' hours;\n  imports now store local-format timestamps (was UTC `Z`, which double-counted entries on\n  re-import and shifted displayed clock times); Timekeep imports with numeric epoch\n  timestamps no longer produce invalid `NaN` dates; the \"Log work\" calendar modal also\n  stored UTC — fixed.\n- **Balance/goal engine:** work + avspasering on the same day no longer double-charges the\n  balance (withdrawn hours now cover the goal gap); alternating weeks are now respected by\n  the daily goal (previously only calendar coloring honored them) and the week-parity no\n  longer breaks after 53-ISO-week years; lunch break is deducted once per **day** (was per\n  entry — split days lost 30 min per extra segment); a running timer now only defers\n  *today* from the balance (a forgotten timer no longer hides that whole past day's hours\n  and withdrawals); per-entry flextime on mixed work+studie/kurs days now sums to the same\n  delta as the balance; date-only strings are parsed as local dates (west-of-UTC timezones\n  previously had every date shifted one day — Mondays treated as Sunday); half-day markers\n  on no-hours-required types (e.g. `helligdag:half`) now yield a half-day goal; the\n  `annet:HH:MM-HH:MM:` planned-day format now parses correctly.\n- **Displays:** week-compliance dots and bar-chart targets now use the schedule-history-\n  and holiday-aware daily goal (historical weeks were graded against *current* settings);\n  the hero \"added today\" badge and the day drawer now use the same per-entry flextime sum\n  as history (avspasering/sick days no longer show misleading day balances); day drawer\n  time ranges are parsed, not sliced from raw strings; overtime-payout offers are based on\n  lunch-adjusted work hours (no more paying out overtime you never earned); a stale\n  running timer from another day no longer inflates \"today\"/\"this week\"; planned days\n  that are *today* show in the Upcoming list; dashboard refreshes no longer leak update\n  intervals (CPU grew with every timer start/stop).\n- **Migrations:** run independently (an earlier `||` chain ran at most one per restart);\n  the sick-day migration is now run-once and no longer reverts user-customized behaviors\n  on every load; import duplicate detection compares instants, not raw strings.\n- **Settings & export:** numeric settings accept a decimal comma (`37,5` is no longer\n  read as `37`); \"reset to default\" buttons work again (settings defaults were being\n  mutated by reference on load); editing your current schedule no longer overwrites a\n  schedule period you'd set up for a future date; two schedule periods can't share the\n  same start date; average-workload stats now derive expected work days from your actual\n  work-days setting instead of a fixed 5-day week (this can shift monthly/yearly averages\n  for non–5-day schedules); CSV export groups months by local date (entries near a month\n  boundary no longer land in the wrong month) and the in-view export's type breakdown now\n  lists custom absence types too; a running timer now refreshes every open dashboard, not\n  just the last one opened; stopping a work timer reports the lunch-adjusted duration."
+  },
+  {
+   "tag": "2.0.6",
+   "name": "2.0.6",
+   "publishedAt": "2026-07-01T07:44:50Z",
+   "prerelease": false,
+   "notes": "Two small fixes to the calendar day drawer, plus a few text-label fixes.\n\n### Fixed\n\n- **Add work time to a day you forgot to clock into** — opening a past day with no\n  entries only offered \"Add absence\", so a day you forgot to track could only be\n  fixed by hand-editing the data file. \"Edit time\" now shows an inline add-work form\n  (start/end time + Save, same as editing an existing entry).\n- **\"Done\" button is readable in edit mode** — the edit toggle's active state showed\n  accent-colored text on a near-background fill, so \"Done\" was nearly invisible on\n  some themes. The active button now fills with the accent color like other active\n  controls.\n- **Absence comment hints match the type again** — the example shown in the comment\n  box was stuck on the vacation one (\"e.g. Vacation in Spain\") for every absence\n  type; sick leave, welfare leave, courses, etc. now show their own example again.\n- **A couple of labels showed their internal name instead of text** — the \"Duration\"\n  label in the \"Other\" absence form and the \"leave empty for full day\" hint on sick\n  time rendered a raw key (e.g. `modals.duration`) instead of the translated label.\n  Both now display correctly in Norwegian and English."
+  },
+  {
+   "tag": "2.0.5",
+   "name": "2.0.5",
+   "publishedAt": "2026-06-19T15:56:50Z",
+   "prerelease": false,
+   "notes": "A small fix to the weekly progress bar's label.\n\n### Fixed\n\n- **Weekly progress bar now shows your weekly goal** — the week bar filled toward\n  your weekly goal but was labelled with the weekly *compliance limit* (which\n  defaults to 40h for Norwegian labour law and is editable under Settings →\n  Compliance → \"Weekly hours limit\"). So a 26h15m weekly goal showed \"40h\" on the\n  bar, not matching its fill. The week bar now shows your goal, like the day bar\n  already did; the compliance limit still colors the bar orange/red when you cross\n  it. Reported by [@erkannt](https://github.com/erkannt) — Timeflow's first\n  community bug report. Thanks!"
+  },
+  {
+   "tag": "2.0.4",
+   "name": "2.0.4",
+   "publishedAt": "2026-06-17T14:53:12Z",
+   "prerelease": false,
+   "notes": "A small follow-up to 2.0.3.\n\n### Fixed\n\n- **Hero progress bars update through the day** — the Today/Week bars (and the\n  compliance badge) include the running timer's accumulating hours, but only\n  refreshed when a timer started or stopped, so the \"day bar\" looked frozen\n  until a reload. They now refresh on the periodic tick.\n- **Calendar dates vertically centered** — day cells (both the wide grid and the\n  sidebar/phone view) pinned the date to the top; the day number now sits\n  centered in the cell with its colored bar anchored at the bottom."
+  },
+  {
+   "tag": "2.0.3",
+   "name": "2.0.3",
+   "publishedAt": "2026-06-17T08:04:46Z",
+   "prerelease": false,
+   "notes": "A small follow-up: CSS-compatibility and README image fixes.\n\n### Fixed\n\n- **Taller calendar days in the sidebar / on phone** — narrow-layout day cells\n  had no minimum height, so on a phone (where the columns are wide) they read as\n  flat, too-wide boxes. They now get the same ≥44px height as the wide layout.\n- **Heatmap CSS compatibility** — replaced the heatmap grid's `column-gap` with\n  the `gap` shorthand so it no longer trips the Obsidian CSS review's\n  \"multicolumn only partially supported\" warning (it was only grid spacing).\n- **README logos load on the Obsidian plugin page** — the header wordmark and\n  footer lockup used repo-relative paths that only resolve on GitHub; switched\n  to absolute image URLs (like the screenshots), so they render everywhere\n  instead of showing alt text.\n\n### Docs\n\n- Heatmap screenshot updated to the redesigned, combined light/dark view."
+  },
+  {
+   "tag": "2.0.2",
+   "name": "2.0.2",
+   "publishedAt": "2026-06-16T19:52:18Z",
+   "prerelease": false,
+   "notes": "UI polish and localization fixes from a design review, plus refreshed\nscreenshots. No change to the minimum Obsidian version (1.7.2).\n\n### Changed\n\n- **Heatmap redesigned** — the work-history heatmap is now a GitHub-style\n  contribution grid: weeks run as columns, weekdays (Mon–Sun) as rows, with\n  **month labels** across the top, **weekday anchors** down the left, and a\n  **color legend** that maps each color to its meaning, so it's readable without\n  hovering. It scales with the window width like the rest of the dashboard.\n- **Weekly-hours chart** — value labels are pinned on a single line above a\n  fixed-height bar track, instead of floating at each bar's top and grazing the\n  bars at inconsistent heights.\n- **Wide history \"Comment\" column** is hidden when nothing in the visible range\n  has a comment (it stays in inline-edit mode), instead of showing a full column\n  of \"-\".\n- **Even spacing between wide stats sections** — each section had more space below\n  it than above (a stacked margin + gap); top and bottom are now balanced.\n\n### Added\n\n- **Compliance-dot key** — a clickable \"?\" above the calendar's week-number\n  column opens a popover explaining the green / orange / red week-status dots\n  (on target / under / over); the same key is also in the status-bar info panel.\n- **Goal vs limit tooltips** — the daily \"goal\" and weekly \"limit\" stats now\n  carry a one-line tooltip clarifying daily target vs weekly ceiling.\n\n### Fixed\n\n- **English uses \"h\" for hours.** The hour unit now follows the interface\n  language (English → \"h\", Norwegian → \"t\") until you set it explicitly, so an\n  English dashboard no longer shows the Norwegian \"t\". Existing English setups\n  are corrected automatically on load, and a few spots that hard-coded \"t\" were\n  fixed to respect the setting.\n- **Pluralization.** A count of one no longer reads as plural — \"1 active timer\"\n  (not \"1 active timers\"), \"1 day\" (not \"1 days\"), in both languages, via a\n  shared `plural()` helper with per-language forms.\n\n### Docs\n\n- README screenshots refreshed: new combined light/dark home shots for the wide\n  and sidebar layouts, plus updated history and heatmap images.\n\n### Internal\n\n- The release workflow now pulls this changelog's matching `## [version]` section\n  into the GitHub release notes automatically, so releases and the changelog stay\n  in sync."
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2026-06-16T13:13:05Z",
+   "prerelease": false,
+   "notes": "Maintenance release — clears the outstanding Obsidian community-plugin review\nrecommendations and a Dependabot security advisory. No user-facing changes; the\ndashboard, settings, and minimum Obsidian version (1.7.2) are unchanged.\n\n### Security\n\n- **esbuild upgraded to 0.28.1** (from 0.25.x) to resolve Dependabot advisory\n  GHSA-67mh-4wv8-2f99 (esbuild dev server). esbuild is a build-time dependency\n  only and was never shipped inside the plugin, but this clears the alert.\n\n### Internal\n\n- Replaced the deprecated `ButtonComponent.setWarning()` calls with a\n  version-safe equivalent (identical warning styling) — clears the deprecation\n  without raising the minimum Obsidian version.\n- Removed an unused import and cleaned up two unnecessary type assertions flagged\n  by the Obsidian community-plugin review."
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2026-06-16T09:48:45Z",
+   "prerelease": false,
+   "notes": "A ground-up redesign of the dashboard. The old day / week / month / stats **card\ngrid** is gone; in its place is a single, calmer dashboard built around one\nquestion — *where's my flextime balance?* The same layout now adapts from a wide\ntwo-column view down to a narrow sidebar **without dropping any features**, and\nstructural colors come straight from Obsidian's own theme variables, so it looks\nat home in any light or dark theme.\n\n> **⚠️ Requires Obsidian 1.7.2 or newer.** The minimum supported version was\n> raised from `0.15.0` to `1.7.2`. If you're on an older Obsidian, update the app\n> before installing 2.0.0.\n\n### The redesigned dashboard\n\n- **Flextime balance hero** — your balance is now the centerpiece: a large,\n  color-coded number with a live clock, today's contribution, and Start/Stop\n  timer controls in one place (replaces the old summary cards and badge row).\n- **Weekly progress strip** — at-a-glance bars showing this week's hours against\n  your goal, colored by compliance status.\n- **Interactive bar calendar** — a month grid where each day carries a thin,\n  type-colored bar; **today** is outlined rather than filled, future days are\n  dimmed (planned absences stay visible), and week numbers + per-week compliance\n  dots are optional. Each compliance dot has a hover tooltip.\n- **Inline day drawer** — click any calendar day to open an in-place drawer to\n  view the day, add or edit work time, register an absence, or create a note —\n  no separate context-menu dialog.\n- **Statistics grid** — switch between month / year / total for hours logged,\n  daily and weekly averages, workload %, work days, and comp-time used.\n- **Trends** — \"vs last week / vs last month\" deltas with direction arrows.\n- **Weekly chart** — recent weeks at a glance.\n- **Upcoming planned days** — consecutive same-type days now collapse into clean\n  date-range rows (e.g. `6.–16. July · 8 days · Vacation`) instead of one row per\n  day.\n- **Leave tracking panel** — per-type usage against each yearly quota (days for\n  leave types, hours for comp time); quota-less types show the value with no bar.\n\n### Added\n\n- **Two-lane color system** — color now does one job at a time: your theme\n  **accent** drives chrome (Start button, today's outline) while a separate\n  **status palette** (green / amber / red) signals work-hour compliance, so a\n  normal state never looks like an alarm.\n- **Accessibility floor on bars** — progress/leave bars are at least 8px and\n  calendar bars at least 4px, and status is carried by fill *color*, not bar\n  height.\n- **Optional background override** — set a custom dashboard background per light\n  and dark theme (off by default; the only sanctioned theme override — everything\n  else defers to your theme).\n- **Sidebar / mobile parity** — the narrow layout keeps the full feature stack\n  (balance, calendar, leave tracking, history); nothing is dropped on mobile.\n- **\"See all / Show less\"** — long history and leave sections expand and collapse\n  in place instead of rebuilding the whole dashboard. Expanded history is now\n  grouped by month.\n- **Brand assets** — added a full set of Timeflow icon / wordmark / lockup logos\n  (SVG + PNG, in light/dark/black/white) under `brand/`.\n\n### Changed\n\n- **Minimum Obsidian version raised to 1.7.2** (was 0.15.0).\n- **Responsive layout reworked** — one layout that switches between wide\n  (two-column, with the stats grid, weekly chart, and bulk history editing) and\n  narrow/sidebar at 600px, instead of two divergent experiences.\n- **Calendar, history, leave, and stats moved onto theme variables** — structural\n  colors follow Obsidian's own light/dark variables, so any theme works with zero\n  setup; per-type colors stay fully customizable.\n- **Trend \"down\" is no longer alarm-red** — fewer hours isn't an error, so the\n  down-arrow uses a muted color; red is reserved for real threshold breaches.\n- **Zero values are muted** — empty comp-time and leave counts read as quiet\n  rather than using a behavior accent color.\n- **Documentation refreshed** — the README was rewritten around the new dashboard\n  (balance hero, progress strip, bar calendar, inline drawer, trends, upcoming\n  ranges, leave tracking) with new light/dark screenshots, and the color-coding\n  and requirements sections were corrected.\n\n### Fixed\n\n- **History dates** now format per locale everywhere; entries use type chips\n  tinted from the day type's color, with signed and color-coded flextime.\n- **Calendar compliance dots** are gated to finished workweeks only (no premature\n  \"incomplete week\" warnings).\n- **Filter chips, \"See all\" buttons, and other controls** were reworked to flat,\n  non-accent styling that matches the rest of the UI (they previously inherited\n  Obsidian's default button box and accent text).\n- **Quota-less leave rows** render value-only instead of an empty bar that read as\n  \"failed to load.\"\n- Addressed items from the Obsidian community-plugin review (unused imports,\n  redundant type assertions, and release-packaging fixes).\n\n### Removed\n\n- **The legacy v1.x \"cards\" UI** — the old day/week/month/stats card renderers,\n  badge row, and status bar were removed along with their hardcoded green/blue\n  gradient legend (replaced wholesale by the new dashboard).\n- **Decorative emoji in chrome** that shipped with the old card layer (your own\n  per-type icons are unaffected — those are your data).\n\n### Internal\n\n- Removed a large orphaned render layer left over from the redesign (~1,100 lines\n  of dead code), shrinking the bundle.\n- Release workflow now triggers on a plain `x.y.z` tag (no `v` prefix), so the\n  release tag matches `manifest.json` exactly as Obsidian requires.\n- i18n expanded with new strings and a date \"range\" format for the collapsed\n  upcoming rows. (Known gap: the settings tab is still largely English.)\n\n[2.0.0]: https://github.com/gaut3/timeflow/releases/tag/2.0.0"
+  },
+  {
+   "tag": "1.3.13",
+   "name": "1.3.13",
+   "publishedAt": "2026-04-10T12:32:15Z",
+   "prerelease": false,
+   "notes": "### Fixes\n- Fixed comment popup showing time over threshold instead of time over daily goal when stopping a timer\n- Fixed sentence case for UI text (`Id` → `ID`, `m` → `min`)\n- Removed unnecessary type assertions in history table display code\n- Fixed half-day + avspasering on same date in holidays.md triggering a false duplicate warning and losing the half-day flag\n\n### Maintenance\n- Removed unused `@typescript-eslint/eslint-plugin` and `@typescript-eslint/parser` devDependencies, eliminating 133 transitive packages and 4 Dependabot vulnerability alerts (flatted, minimatch, picomatch)"
+  },
+  {
+   "tag": "1.3.12",
+   "name": "1.3.12",
+   "publishedAt": "2026-01-23T12:38:39Z",
+   "prerelease": false,
+   "notes": "Fixes for the Obsidian review guidelines."
+  },
+  {
+   "tag": "1.3.11",
+   "name": "1.3.11",
+   "publishedAt": "2026-01-05T13:29:51Z",
+   "prerelease": false,
+   "notes": "New Features\nOvertime Payout: Added ability to mark overtime hours for payout instead of counting toward flextime balance\nCheckbox and hours:minutes input in the edit work entries modal (last entry of the day)\nPayout amount auto-fills with calculated overtime, can be reduced but not exceed overtime\nDisplayed in history table (both narrow and wide views), calendar info panel, and CSV export\nSubtracts from flextime balance and shown as net flextime in history\nBug Fixes\nColon auto-fill in log work modal: Time inputs now auto-insert : after typing 2 digits, matching the edit modal behavior\nHalf day calculation with work percent: Half day hours now correctly account for work percentage\nPreviously: 50% of base workday (e.g., 4h for 8h base)\nNow: 50% of adjusted workday (e.g., 3.2h for 8h base at 80% position)\nFixed in daily goal calculation, week/month breakdowns, and compliance displays"
+  },
+  {
+   "tag": "1.3.10",
+   "name": "1.3.10",
+   "publishedAt": "2025-12-30T11:24:33Z",
+   "prerelease": false,
+   "notes": "Bug Fixes\nFixed week compliance badge not accounting for half-day hours - The calendar's week compliance indicator now correctly calculates expected hours when a day is marked as a \"half day\" (4-hour day). Previously, half-days were counted as full work days, causing the badge to show incorrect compliance status (e.g., showing 15 hours expected instead of 11.5 hours for a week with one full day and one half day)."
+  },
+  {
+   "tag": "1.3.9",
+   "name": "1.3.9",
+   "publishedAt": "2025-12-29T13:26:45Z",
+   "prerelease": false,
+   "notes": "Bug Fixes\nWeek compliance badge - Now correctly accounts for ferie/avspasering entries from both holidays.md and timer entries in data.md\nHoliday parsing - Fixed regex to allow empty descriptions in holidays.md (e.g., - 2025-12-23: ferie: now works)\nHoliday conversion - Past planned absences (ferie, avspasering, etc.) now correctly convert to timer entries\nTimezone issues - Fixed date comparison logic to avoid timezone-related bugs when converting holidays\nImprovements\ni18n strings - Added new translation strings for system status warnings (errors, warnings, data parse errors, holiday parse errors, etc.)\nSystem status - Hardcoded Norwegian strings replaced with translatable i18n keys\nTechnical\nMore robust holiday type detection with explicit list of convertible types\nImproved date string comparison to avoid new Date() timezone edge cases"
+  },
+  {
+   "tag": "1.3.8",
+   "name": "1.3.8",
+   "publishedAt": "2025-12-22T10:03:23Z",
+   "prerelease": false,
+   "notes": "Bug Fixes\nFixed flextime calculation for partial avspasering days - When combining work and avspasering on the same day, flextime was incorrectly calculated. Work hours were treated as bonus instead of being compared against the daily goal. Now:\nFull-day avspasering: Goal is 0, only withdrawal from balance\nPartial avspasering + work: Work is compared against normal goal (7.5h), avspasering withdraws separately\nWeek compliance badge now accounts for sick leave (egenmelding) - Weekly goal is properly reduced when sick days are present\nBar chart target markers - Target line now shows per-bar adjusted goals instead of a single horizontal line, reflecting goal reductions from special days\nCode Quality\nRemoved inline styles to comply with Obsidian plugin guidelines (using CSS classes and setCssProps() instead)\nRemoved unused variable in dataManager.ts"
+  },
+  {
+   "tag": "1.3.7",
+   "name": "1.3.7",
+   "publishedAt": "2025-12-17T19:13:52Z",
+   "prerelease": false,
+   "notes": "Enhanced System Status Warnings\nAdded new warnings to help identify potential data issues early:\nData file parse error - Critical warning when data.md contains invalid JSON. Shows a notice and prevents overwriting corrupted data\nHoliday file parse issues - Warning when lines in holidays.md couldn't be parsed\nInvalid holiday time range - Warning when a holiday entry has end time before start time (e.g., 14:00-13:00)\nDuplicate holiday dates - Warning when multiple entries exist for the same date\nUnknown entry types - Info message when timer entries have types not defined in settings\nBalance start date after first entry - Info message when balance start date is after your first work entry\nInternationalization Improvements\nReplaced hardcoded Norwegian strings in System Status with proper i18n translations\nAll new warnings available in both Norwegian and English\nBug Fixes\nFixed promise handling in comment modal event listeners (Obsidian review compliance)\nFixed system status not updating after adding/editing/deleting entries via calendar context menu\nFixed holiday file parser incorrectly counting documentation bullet points as parse errors\nData Fixes\nCombined 2027-05-17 duplicate entries (Grunnlovsdag and Andre pinsedag fall on same date)"
+  },
+  {
+   "tag": "1.3.6",
+   "name": "1.3.6",
+   "publishedAt": "2025-12-15T07:21:14Z",
+   "prerelease": false,
+   "notes": "New Features\nComment System for Timer Entries\nAdded optional comment field to timer entries\nComment modal appears when stopping a timer\nComments are displayed in the history table (new column after \"Type\")\nComments visible in calendar day context menu (truncated with full text on hover)\nComments included in CSV exports\nOvertime Comment Requirement\nNew toggle: \"Require comment on overtime\" (enabled by default)\nWhen enabled, comment is mandatory if daily work exceeds goal + threshold\nConfigurable threshold (default: 0.5 hours over daily goal)\nConfigurable effective date (older entries not affected)\nSkip button disabled when comment is required\nSettings moved under \"Work time limits\" section\nCSV Export Improvements\nAdded export button to history section header\nMonth selection modal with dropdown\n\"All months\" option to export everything\nIncludes monthly statistics and type breakdown\nComments included in export\nUTF-8 BOM for Excel compatibility\nSettings export now uses the same modal\nUI Improvements\nHistory view now responsive with ResizeObserver (auto-switches between narrow/wide layouts)\nComment column in history table (editable in edit mode)\nComment display in narrow view as subtitle row\nSettings Changes\nOvertime comment settings moved from separate subsection to \"Work time limits\"\nAdded enable/disable toggle for overtime comments feature\nThreshold and date settings only visible when feature is enabled"
+  },
+  {
+   "tag": "1.3.5",
+   "name": "1.3.5",
+   "publishedAt": "2025-12-12T07:35:56Z",
+   "prerelease": false,
+   "notes": "Bug Fixes\nActive timer flextime calculation: Fixed incorrect flextime display for active timers when multiple work sessions exist on the same day\nBalance stability while working: Flextime balance no longer drops when starting a timer - balance stays stable until the timer is stopped\nMissing days now affect balance: Workdays with no logged entries now subtract the daily goal from your balance, serving as a warning for missing data\nMobile stats layout: Fixed bar chart positioning in stats section with proper spacing from stat boxes\nCode Quality\nUpgraded esbuild from 0.19.9 to 0.25.0 to fix security vulnerability\nRemoved unused variable flagged by review bot\nFixed sentence case violations in UI text"
+  },
+  {
+   "tag": "1.3.4",
+   "name": "1.3.4",
+   "publishedAt": "2025-12-11T13:43:21Z",
+   "prerelease": false,
+   "notes": "Bug Fixes\nActive timer flextime calculation: Fixed incorrect flextime display for active timers when multiple work sessions exist on the same day. The active timer now correctly shows remaining flex based on all work done today, not just its own duration.\nBalance includes active timers: Flextime balance badge and stats now include hours from running timers in real-time, instead of only counting completed entries.\nMobile stats layout: Fixed bar chart positioning in stats section - chart now stays at the bottom with proper spacing from stat boxes above.\nObsidian Review Fixes\nFixed sentence case violations in UI text (placeholders, dropdown options, notice messages)\nChanged format placeholders to lowercase (hh:mm, yyyy-mm-dd)\nFixed unhandled promises in modal callbacks\nUsed type predicates to avoid unnecessary type assertions"
+  },
+  {
+   "tag": "1.3.3",
+   "name": "1.3.3",
+   "publishedAt": "2025-12-10T19:31:22Z",
+   "prerelease": false,
+   "notes": "CSS/Styling\nMigrated ~300+ inline styles from JavaScript to styles.css\nCreated semantic CSS classes with CSS custom properties (--tf-bg, --tf-color, --tf-rotate, --tf-max-height, --tf-opacity, --tf-left, --tf-right, --tf-width)\nFixed calendar cell text colors not respecting user settings\nMigrated remaining dynamic inline styles to CSS custom properties via setCssProps()\nFixed collapsible section headers not vertically centering when collapsed\nCode Quality\nReplaced all confirm() browser dialogs with Obsidian-compatible ConfirmModal (6 instances)\nFixed hasOwnProperty access to use Object.prototype.hasOwnProperty.call()\nReplaced deprecated substr() with substring()\nReplaced innerHTML usage with Obsidian DOM APIs\nFixed as TFile casts to use instanceof TFile checks\nRemoved unnecessary type assertions (10 instances)\nReplaced any types with proper types or unknown with type guards (9 instances)\nRemoved unused variables across multiple files (9 instances)\nFixed operand type error in duration display logic\nUsed type predicates in filter() to avoid non-null assertions\nAsync/Promise Handling\nAdded void operator for intentionally unhandled promises (11 instances)\nRemoved unnecessary async from functions without await\nRemoved await from non-Promise values (5 instances)\nFixed onClose() to properly return Promise<void>\nUpdated modal callback types to accept void | Promise<void>\nCommands & UI Text\nRemoved plugin name from command IDs (open-timeflow → open-dashboard)\nFixed sentence case in UI text throughout the plugin (60+ instances)\nRenamed \"Advanced settings\" info box to \"Advanced configuration\"\nMigrated section headings to use new Setting().setHeading() API (19 instances)\nChanged date/time format placeholders to lowercase (YYYY-MM-DD → yyyy-mm-dd, HH:MM → hh:mm)\nSimplified button text to lowercase after symbols (\"+ Add period\" → \"+ add period\")\nSimplified settings descriptions (removed redundant technical references)\nSimplified language selector labels for consistency\nCleanup\nRemoved unused messageGenerator.ts file\nRemoved unused variables (getLocale, gridPosition, totalHours, workDaysSetting)\nRemoved unused files (nul, planned-updates/)\nRemoved unnecessary ESLint directive from i18n"
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2",
+   "publishedAt": "2025-12-10T11:59:58Z",
+   "prerelease": false,
+   "notes": "Bug Fixes:\nFixed unknown entry types (e.g., \"Block 1\" from Timekeep imports) being calculated incorrectly as \"accumulate\" types instead of regular work\nFixed past planned days with reduce_goal types (egenmelding, sykemelding, velferdspermisjon) not being converted to history entries when added retroactively\nImprovements:\nMulti-day planned absences now automatically skip weekends (unless weekends are configured as work days in settings)"
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2025-12-08T09:35:08Z",
+   "prerelease": false,
+   "notes": "New Features\nEdit planned days from calendar: Added \"Edit [type]\" option in the calendar context menu when clicking on a day with a planned absence\nView planned day details (type, date, times if applicable)\nEdit the description/comment\nDelete the entry with confirmation\nBug Fixes\nFixed active timer display in history: The active timer section now properly updates the running duration at the same interval as the day card\nFixed modal input fields: Added additional event handlers to prevent Obsidian from intercepting keyboard input in all modal dialogs (log work, edit work, register absence, etc.)\nFixed calendar not updating after deleting planned days: The calendar, stats, week, and day cards now properly refresh after editing or deleting a planned day\nFixed holidays cache not clearing on reload: loadHolidays() now clears the holidays cache before reloading, ensuring deleted entries are properly removed from the UI\nImprovements\nNorwegian translations for \"Other\" templates: Default annet templates (Doctor, Dentist, Funeral) now display correctly in Norwegian (Lege, Tannlege, Begravelse)\nActive timer updates in history: The active timer display in the history section now updates at the same frequency as the day card"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2025-12-07T19:43:02Z",
+   "prerelease": false,
+   "notes": "### Features\n- **Add absence type button restored** - Re-added the \"Add absence type\" button in settings with explanatory text distinguishing full absence types from \"Other templates\"\n- **Multi-day support for absence types** - When adding vacation, sick leave, etc., you can now check \"Multiple days\" to add a date range at once (creates separate entries for each day)\n- **Other (Annet) templates** - New lightweight template system for one-off absences like doctor appointments, dentist, funeral, etc.\n- **Hide Empty Statistics Setting**\n- New setting `hideEmptyStats` to hide statistics with 0 hours/days\n- Reduces visual clutter on the dashboard\n- **Hours Bar Chart**\n- Added weekly hours visualization bar chart in stats card\n- Shows target line and weekly/monthly hour comparisons\n### Bug Fixes\n- **Annet entries now appear in history** - Fixed bug where \"Other\" (annet) entries from holidays.md were not being converted to history entries. Both full-day and partial-day annet entries now appear correctly.\n- **Calendar infobox shows entry type** - Fixed the calendar popup to show the type name along with description (e.g., \"🌴 Vacation: Summer trip\" instead of just \"🌴 Summer trip\"). For annet entries with templates, shows the template name (e.g., \"🏥 Doctor: Annual checkup\").\n- **English language fixes** - Fixed hardcoded Norwegian text in settings for \"Other templates\" feature. Default templates now use English names (doctor, dentist, funeral) when in English mode.\n- **Planned days display** - Improved display of \"Other\" entries in the planned days list to show template icon/label, time range, and description.\n- **Custom entry UI** - Name and icon fields now show immediately when selecting \"Custom\" in the Other entry modal, not just when clicking \"Save as template\".\n- **Flextime Calculation**\n- Fixed `getBalanceUpToDate()` not handling accumulate-type entries (studie, kurs) correctly - they were subtracting from balance when hours were below goal, instead of contributing 0\n- Fixed `noHoursRequired` days with logged hours being ignored instead of counting as bonus flextime (like working on weekends)\n- **Settings & Defaults**\n- Fixed form default for `noHoursRequired` - was `true`, now `false` (prevented accidental misconfiguration when editing behaviors)\n- Added migration to convert interval settings from milliseconds to seconds (fixes users with old settings where updateInterval was 30000 instead of 30)\n- **Update Intervals**\n- Fixed `updateAll()` not refreshing data from timerManager before updating cards\n- Added `updateMonthCard()` to periodic updates (was missing)\n- Added history edit toggle visibility check to periodic updates (edit button now appears correctly in wide mode without needing to switch views)\n### UI Improvements\n- Planned days section now shows 15 entries when `hideEmptyStats` is OFF (more stats visible = taller card) and 10 when ON\n- Added \"Mål\"/\"Target\" label on left side of bar chart target line\n### Settings\n- Changed `hideEmptyStats` default from `true` to `false`\n- Added `showInTimerDropdown` property to special day behaviors\n- Added toggle in special day edit modal for \"Show in timer dropdown\"\n- Made jobb, studie, kurs default to showing in timer dropdown\n### i18n\n- Added translation keys for multi-day UI (`multipleDays`, `startDate`, `endDate`)\n- Added translation keys for absence types section in settings\n- Added unit translations (`day`, `days`, `hours`)\n- Added `invalidDateRange` validation message\n- Added `stats.weekPrefix` translation key - uses \"W\" for English, \"U\" for Norwegian in bar chart week labels\n- Added `stats.target` translation key for \"Mål\"/\"Target\" label on bar chart target line"
+  },
+  {
+   "tag": "1.2.5",
+   "name": "1.2.5",
+   "publishedAt": "2025-12-05T10:18:45Z",
+   "prerelease": false,
+   "notes": "- Update interval now displays seconds instead of milliseconds. \n- Changed the flextime balance stat to display 7h 30min instead of 7.5h.\n### Internationalization (i18n) Fixes\n- Fixed system status message \"Loaded X planned days\" showing in English when Norwegian language is selected\n- Added proper translations for all timer notifications (started, stopped, deleted)\n- Fixed 16 hardcoded Norwegian strings in work time logging and editing modals\n- Fixed hardcoded English strings in import functionality\n- Fixed error messages for note creation now using proper translations\n### Files affected\n- All user-facing notifications now respect the selected language setting\n- Timer, validation, and notification messages are now fully localized"
+  },
+  {
+   "tag": "1.2.4",
+   "name": "1.2.4",
+   "publishedAt": "2025-12-04T20:57:22Z",
+   "prerelease": false,
+   "notes": "- ### Obsidian Developer Guidelines Compliance\n\t- **Security**\n\t\t- Removed `innerHTML` usage - replaced with safe DOM methods (`textContent`, `createSpan`)\n\t- **Code Quality**\n\t\t- Removed non-error console logging (5 instances across main.ts, dataManager.ts, timerManager.ts)\n\t\t- Added `normalizePath()` for all user-defined file paths (cross-platform compatibility)\n\t- **UI Text (Sentence Case)**\n\t\t- Fixed command names: \"Open timeflow dashboard\", \"Start timer\", \"Stop all timers\", \"Import timekeep data\"\n\t\t- Fixed settings section headers: \"Absence types\", \"Display & interface\", \"File paths & templates\", \"Data management\", \"Advanced settings\"\n\t\t- Fixed collapsible subsections: \"Work schedule history\", \"Work time limits\", \"Balance calculation\", \"Balance color thresholds\", \"Data validation thresholds\", \"Custom colors\"\n\t\t- Fixed modal titles and UI labels throughout settings"
+  },
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2025-12-04T18:09:40Z",
+   "prerelease": false,
+   "notes": "**Division by Zero Protection**\n- Added guard to prevent division by zero in flextime proportion calculation when `totalWorkHours` is 0\n**Egenmelding/Sick Day Stats Not Counting**\n- Fixed `getSpecialDayStats()` to count full-day sick leave entries (0 duration) from data.md\n- Previously, reduce_goal types were only counted from holidays.md, missing entries stored in data.md\n**Sykemelding Stats Missing**\n- Added missing `stats.sykemelding.count` assignment in `getStatistics()`\n**Weekend/Workday Detection**\n- Moved weekend detection outside the entry loop to prevent same day being added to both weekend and workday sets\n- Fixed date parsing by adding `T12:00:00` to avoid timezone issues\n**Work Intensity Percentage Incorrect for Part-Time**\n- Fixed work intensity stat to account for `workPercent` setting\n- Previously compared average weekly hours against full-time `baseWorkweek` (e.g., 37.5h)\n- Now compares against `baseWorkweek * workPercent` (e.g., 18.75h for 50% role)\n- A 50% worker doing their expected hours now correctly shows ~100% instead of ~50%\n**Egenmelding Stats Showing Wrong Count for Month View**\n- Fixed egenmelding display to respect the selected timeframe filter\n- Previously always used `getSpecialDayStats()` which counts by year/rolling-365 period\n- Now uses `stats.egenmelding.count` for month view (correctly filtered by `getStatistics()`)\n- Year view still uses `getSpecialDayStats()` for rolling period and max days display\n**Code Improvements**\n**Behavior-Based Filtering (Future-Proofing)**\n- Replaced hard-coded type name lists with behavior property checks throughout:\n    \n    - `getCurrentWeekHours()` - now uses `flextimeEffect` checks instead of `[\"avspasering\", \"egenmelding\", \"velferdspermisjon\", \"ferie\"]`\n    - `getTodayHours()` - filters by `isWorkType` and `flextimeEffect === 'accumulate'`\n    - `getWeekTotals()` - same behavior-based filtering\n    - `getStatistics()` - uses behavior properties for categorization\n- This ensures custom user-created absence types work correctly based on their configured behavior, not just built-in type names\n- **Additional Behavior-Based Filtering**\n\n- `validateData()` - now uses behavior checks instead of hard-coded `[\"ferie\", \"egenmelding\", \"sykemelding\", \"velferdspermisjon\"]`\n- `timerManager.ts` avspasering check - now uses `behavior?.flextimeEffect === 'withdraw'` instead of `name === \"avspasering\"`"
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2025-12-04T10:16:45Z",
+   "prerelease": false,
+   "notes": "- Flextime calculation - When a `reduce_goal` entry (egenmelding, sykemelding, velferdspermisjon) has 0 duration, it now reduces the goal by the full daily amount instead of 0.\n- Context menu info display - The filter now includes `reduce_goal` entries with 0 duration, and displays them with \"(Hel dag)\" / \"(Full day)\" text."
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2025-12-04T08:16:36Z",
+   "prerelease": false,
+   "notes": "- When a day has both work and special entries, shows a 4px stripe at the bottom\n\t- **Dominant type** = main cell background\n\t- **Secondary type** = stripe color\n\t- Priority: Full-day types (`noHoursRequired`/`countsAsWorkday`) always dominant, otherwise duration wins\n\t- Uses colors from `specialDayBehaviors` first, falls back to legacy `specialDayColors`\n- Fixed the context menu click, so it behave like the compliance badges.\n- Fixed the negative flextime color. It wasn't displaying when the entry was below the goal.\n- Changed terminology from \"Special days\" to \"Absence\". Shows more clearly what it is.\n- Changed the order of the stat views. Now the default view is month instead of total.\n- Example comments for the absence types are now relevant to the absence.\n- Made weekend work, when not chosen as workdays, use the 2 entry stripe if the work is lower than workday/2\n- Fixed the color swatches in the information section to use the color set in settings for the absence types."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2025-12-03T13:51:20Z",
+   "prerelease": false,
+   "notes": "New Features\nSick Day Goal Reduction\nWhen you leave work early due to sickness, egenmelding/sykemelding hours now reduce your daily goal instead of counting against your flextime\nExample: If you work 6 hours and register 1.5 hours of egenmelding, your effective daily goal becomes 6 hours (7.5 - 1.5), resulting in 0 flextime impact instead of -1.5 hours\nPartial sick days do NOT count towards your egenmelding/sykemelding day limit - only full sick days count\nSmart Sick Day Registration\nNew clock-based time inputs for registering partial sick days (From/To fields instead of duration)\nAuto-fills remaining time: If you worked until 13:58, the sick time automatically fills in 13:58 as the start time and calculates the end time based on remaining hours needed to reach your daily goal\n\"Full day\" checkbox for quick full-day sick leave registration (unchecked by default when work entries exist)\nWork Schedule History\nTrack changes to your work schedule over time (work percent, base workday, work days)\nHistorical flextime calculations now use the schedule that was active on each date\nSupports future-dated schedule changes that automatically take effect on their start date\nAutomatic migration creates an initial period from your current settings\nNew Flextime Effect: reduce_goal\nAdded new flextime behavior option for special day types\nApplied to egenmelding, sykemelding, and velferdspermisjon by default\nConfigurable per special day type in settings\nImprovements\nAutomatic migration updates existing egenmelding/sykemelding/velferdspermisjon settings to use the new reduce_goal behavior\nDuration display shows calculated hours in the sick day modal\nAdded translations for \"Full day\" checkbox (Norwegian and English)\nTechnical Changes\nAdded getScheduleForDate() in dataManager.ts to retrieve historical work schedules\nModified getDailyGoal() to use schedule-specific settings for each date\nModified calculateFlextime() to handle reduce_goal entries\nModified getBalanceUpToDate() to calculate effective goal after sick day reductions\nModified getSpecialDayStats() to only count full days for reduce_goal types\nUpdated showSpecialDayModal with new time-based input UI\nAdded reduce_goal option to SpecialDayBehaviorModal dropdown\nAdded workScheduleHistory setting with automatic migration from current settings"
+  },
+  {
+   "tag": "1.1.11",
+   "name": "1.1.11",
+   "publishedAt": "2025-12-03T09:52:56Z",
+   "prerelease": false,
+   "notes": "- ensure that entries with `noHoursRequired` or `countsAsWorkday` behaviors (like egenmelding, ferie, helligdag) will no longer have their hours added to `dayWorked`\n- changed the clock/time picker is a text field instead of a menu where you pick the entry. Feels more usable to write than to scroll."
+  },
+  {
+   "tag": "1.1.10",
+   "name": "1.1.10",
+   "publishedAt": "2025-12-03T08:07:46Z",
+   "prerelease": false,
+   "notes": "- Fixed the position of the week number badge inside the week card.\n- Fixed the color gradient for flextime work days, now it should be less \"white\" at goal time.\n- how unknown entry types (like \"Block 1\", \"Block 2\") are treated:\n\t- Before:\n\t\t- `noHoursRequired: true` → full hours counted as bonus flextime\n\t\t- `flextimeEffect: 'none'` → no goal reduction\n\t- After:\n\t\t- `noHoursRequired: false` → hours count toward daily goal\n\t\t- `flextimeEffect: 'accumulate'` → works like regular \"jobb\" entries"
+  },
+  {
+   "tag": "1.1.9",
+   "name": "1.1.9",
+   "publishedAt": "2025-12-02T17:20:22Z",
+   "prerelease": false,
+   "notes": "The `getSpecialDayBehavior` function now does a case-insensitive comparison, so \"Jobb\", \"jobb\", and \"JOBB\" will all match correctly.\nFixed special day entries from data.md not recognized - Ferie, egenmelding, and other special day entries that exist only in data.md (not holidays.md) now:\nDisplay correct colors in the calendar\nHave 0 work goal (no negative flextime impact)\nShow properly in context menu instead of \"no registration\"\nThis fixes issues with legacy data and imported Timekeep data\nFixed midnight timestamp timezone issues - Changed special day entries from using T00:00:00 to T08:00:00 to prevent JavaScript date parsing from shifting dates due to timezone interpretation\nAdded automatic migration for midnight timestamps - Existing entries with T00:00:00 timestamps are automatically converted to T08:00:00 on load\nAdded backward compatibility for countsAsWorkday property - Legacy special day behaviors using countsAsWorkday: true (instead of noHoursRequired: true) are now properly recognized"
+  },
+  {
+   "tag": "1.1.8",
+   "name": "1.1.8",
+   "publishedAt": "2025-12-02T14:17:24Z",
+   "prerelease": false,
+   "notes": "The save function relied on Obsidian's vault cache (`getAbstractFileByPath`) which can be out of sync with the actual file system. This could happen when:\n1. The file exists on disk but isn't indexed by Obsidian yet\n2. A sync service (like Obsidian Sync) created the file between the check and the create call\n3. Multiple save operations running concurrently\nThe fix:\n4. Uses `adapter.exists()` to check the actual file system instead of the vault cache\n5. Falls back to `adapter.write()` if the file exists on disk but isn't in the vault cache\n6. Catches the \"File already exists\" error and retries with `adapter.write()` to handle race conditions\nissue with vacation days (ferie) being counted as \"weekdays worked\" when calculating the average workload, even though they contributed 0 hours.\nExample:\n- **Before**: 8 weekdays counted (including 5 ferie days), ~24 hours total → 40% workload\n- **After**: Only 3 actual work days counted, ~24 hours total → ~100% workload (since 3 days × 7.5h = 22.5h expected, and ~24h worked)\nThe fix now:\n1. Only counts days that have actual work entries (entries where `isWorkType: true` and `duration > 0`)\n2. Only sums hours from work type entries (not vacation, sick leave, etc.)"
+  },
+  {
+   "tag": "1.1.7",
+   "name": "1.1.7",
+   "publishedAt": "2025-12-02T13:33:37Z",
+   "prerelease": false,
+   "notes": "Fixed timer controls disappearing: In simple tracking mode (no goal tracking), the timer start/stop button and clock badge were hidden - now only goal-related badges are hidden\nFixed calendar showing wrong colors: Work entries ('jobb') were being matched as special entries, causing green cells instead of the configured simple color. Now excludes work types from special entry matching\nInternationalization (i18n)\nFixed Norwegian text in English mode:\n\"Legg til\" buttons → now uses t('buttons.add')\n\"Type dag:\" → now uses t('modals.dayType')\n\"Kommentar (valgfritt):\" → now uses t('modals.commentOptional')\n\"+ Legg til ny oppføring\" → added t('ui.addNewEntry')\nModal title → now uses t('modals.addEntryTitle')\nStop button \"Stopp\" → now uses t('buttons.stop')\nMenu tip \"Velg et alternativ...\" → now uses t('menu.selectOption')\nComment placeholder \"Ferie i Spania\" → now uses t('modals.commentPlaceholder')\nSimple Tracking Mode (No Goal Tracking)\nAdded customizable work day color: New simpleColor and simpleTextColor properties for work types, configurable in the work type modal\nHidden goal-related UI elements: Work days color gradient info, flextime balance zones, and week compliance status are now hidden when goal tracking is disabled\nUpdated calendar and heatmap: Both now use the configured simpleColor (default light blue #90caf9) instead of flextime gradient colors\nUI Improvements\nActive timer indicator: Changed from green (#4caf50) to white with dark border for visibility on any background color\nWeek badge on mobile: Made smaller on narrow screens (under 400px) to prevent overlap with \"denne uken\"/\"this week\" text"
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6",
+   "publishedAt": "2025-12-01T19:46:39Z",
+   "prerelease": false,
+   "notes": "Compliance info box positioning on mobile - Added bounds checking so the panel stays within the viewport. It measures the panel size after rendering, then adjusts `top` and `right` values to keep it on screen.\n- History sorting - newest first - Added `.sort().reverse()` to both years and months so they appear in descending order (December before November, 2025 before 2024).\n- Month name headers - Added visible month name headers (e.g., \"Desember\", \"November\") above each month's table in both wide and narrow list views.\n- Removed fixed height - The history container no longer has a 500px max-height limit\n- Collapsible years - Each year is now a `<details>` element that can be expanded/collapsed\n- Current year expanded by default - The current year (2025) will be open, older years will be collapsed\n- Visual indicator - Arrow (▼/▶) shows the expand/collapse state\n- Now when there are multiple entries with the same name (like two \"jobb\" entries), each processed entry will be matched to a different raw entry, so they'll show their correct individual start/end times.\n- ISO String format consistency + data migration\n    - Changed new entry creation in modal to use `Utils.toLocalISOString()` instead of `.toISOString()`\n    - Added `normalizeEntryTimestamps()` function in timerManager.ts that automatically migrates existing entries with UTC 'Z' format to local ISO format on load\n- Fix timezone context in inline edits\n    - Already using `Utils.toLocalISOString()` for inline edits\n- Add time input validation\n    - Added `parseTimeInput()` helper that validates hours (0-23) and minutes (0-59)\n    - Applied to all time inputs: start time edits, end time edits, and add entry modal\n    - Shows error notice and rejects invalid input\n- Show notice for date boundary auto-fix\n    - Added `endTimeNextDay` translation for when end time is automatically set to next day\n    - Shows notice to inform user when this happens\n- Use work type from settings for Start button\n    - Start button now uses first `isWorkType` from settings instead of hardcoded 'jobb'\n- Add save error handling\n    - Added `saveWithErrorHandling()` wrapper method\n    - Shows notice on save failure\n    - Applied to all 14 save calls in uiBuilder.ts\n- Improve entry matching logic\n    - Entry matching now first tries to match by name + startTime for better accuracy\n    - Removed fallback to index-based matching which could edit wrong entries\n- Validate subEntries structure\n    - Added `Array.isArray()` checks before iterating over subEntries in 3 locations\n- Now `softRefreshHistory()` should properly find and refresh the history section when you delete entries."
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2025-12-01T15:25:13Z",
+   "prerelease": false,
+   "notes": "- Flextime tracking disabled when no goal tracking is on. \n- hovering over the heatmap cells caused the whole section to shift. \n- Added a setting for displaying the special day color in the heatmap.\n- Workload stat didn't account for vacation or other special days, so if vacation was registered, the \"workload\" would drop dramatically.\n- Added `isModalOpen` property [uiBuilder.ts:21] - A boolean flag to track when any modal is open\n- Guarded `updateAll()` [uiBuilder.ts:5431-5432] - Now returns early if a modal is open, preventing background refresh from interfering with modal inputs\n- Updated all modal methods to set and clear the flag:\n    - `showWorkTimeModal` - Set on open, cleared on cancel/success\n    - `showEditEntriesModal` - Set on open, cleared on close/save/delete\n    - `showSpecialDayModal` - Set on open, cleared on cancel/save\n    - `showAddEntryModal` - Set on open, cleared on cancel/save\n- Case inconsistency: Changed `startTimer()` default from `'Jobb'` to `'jobb'` to match the rest of the codebase\n- Added keyboard event `stopPropagation()` to all modals\n- Edit modal changes:\n\t- Added date picker alongside time picker for both start and end times\n\t- For multi-day entries, the display now shows full date+time: `⏰ 2025-11-27 22:00 → 2025-11-28 06:30`\n\t- Removed the overnight shift confirmation dialog since users can now explicitly set different dates\n\t- Added validation that end datetime must be after start datetime \n- Inline Edit Mode (Wide View) Changes:\n\t- Multi-day entries now show date + time in display mode (e.g., `2025-11-28 06:30`)\n\t- When editing, a date picker appears above the time picker for multi-day entries\n\t- Single-day entries continue to show just time as before\n- Now entries with invalid/corrupted `endTime` values (like `\"NaN-NaN-NaNTNaN:NaN:NaN\"`) will be treated as having no end time, and you'll see an empty time input where you can enter the correct end time.\n- To fix your corrupted entry:\n\t1. Go to history, enable edit mode\n\t2. The entry should show an empty time input in the end time column (instead of NaN-NaN-NaN)\n\t3. Enter the end time (example 15:15)\n\t4. Press Done\n\t- The entry will be saved with the start date + your entered end time. If the end time is before the start time, it will automatically add a day.\n- Overlap detection in history: Added 🔴 indicator with tooltip for overlapping entries. There will be an error shown in the system status field if there is overlapping entries, now you can also see which in history as well."
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2025-12-01T12:29:25Z",
+   "prerelease": false,
+   "notes": "- Special days with noHoursRequired: true were still counted in the weekly goal for the compliance badge. Compliance badge should now show the correct weekly goal.\n- small visual and logic bugs with the compliance badge.\n- Small version number in the system status field at the bottom."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2025-12-01T10:07:14Z",
+   "prerelease": false,
+   "notes": "1.1.2 introduced a double counting bug:\n\n- Fixed double-counting of hours - Active timers were being counted twice in the day card and week card calculations. Now getTodayHours() and getCurrentWeekHours() properly exclude active entries since getOngoing() already calculates their duration.\n\n- Fixed flextime balance calculation - The flextime balance now only counts completed work sessions. Days with only active (in-progress) timers are excluded from the balance until the timer is stopped."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2025-12-01T09:40:29Z",
+   "prerelease": false,
+   "notes": "- File Watcher Race Condition\n\t- Added `isSaving` and `lastSaveTime` flags to [timerManager.ts]\n\t- Added `shouldReloadFromFile()` method to prevent reloads during/after save\n\t- Updated `save()` method with proper flag management in `try/finally` block\n\t- Updated file watcher in [main.ts] to check before reloading\n\t- Added missing `await` to 3 save() calls in uiBuilder.ts\n- Orphaned Types Fallback\n\t- Updated `getSpecialDayBehavior()` in [dataManager.ts]) to return a neutral fallback for unknown types\n\t- Fallback uses `❓` icon, gray color, and neutral flextime effect\n- Week Number Consistency\n\t- Fixed [utils.ts] to use ISO 8601 `Utils.getWeekNumber()` for alternating weeks\n\t- Fixed [dataManager.ts] to use consistent week numbering in `groupByMonths()`\n- Settings Cross-Validation\n\t- Added to [main.ts]:\n    - `halfDayHours` cannot exceed `baseWorkday`\n    - Threshold ordering enforcement (criticalLow < warningLow < warningHigh < criticalHigh)\n- Overlap Checking\n\t- Added `checkProhibitedOverlap()` helper in [uiBuilder.ts]\n\t- Blocks same-type overlaps AND overlaps between accumulate-type entries\n\t- Applied to both add and edit entry modals\n- Overnight Shift Detection\n\t- Added `showOvernightShiftConfirmation()` method in [uiBuilder.ts]\n\t- When end time < start time, prompts user to confirm overnight shift\n\t- Automatically adds a day to end date if confirmed\n- I18n Keys\n\t- Added `validation.overlappingEntry` (nb/en)\n\t- Added `confirm.overnightShiftTitle` and `confirm.overnightShift` (nb/en)\n\t- Updated TypeScript types in [i18n/index.ts]\n- Date Validation Warning\n\t- Updated `parseDate()` in [importParsers.ts] to detect date rollover\n\t- Warns when invalid dates like `2025-02-30` are auto-corrected\n- Small adjustment on flextime color gradient. \n- Show week number setting was the only setting with both norwegian and english. Now its only in english, like every other setting.\n- \"Jobb\" removed from Special Day Modal\n\t- **File**: [src/uiBuilder.ts:4124-4129]\n\t- Added `.filter(behavior => !behavior.isWorkType)` to exclude work types like \"jobb\" from the special day dropdown\n- Warning sign only on work entries\n\t- **File**: [src/uiBuilder.ts:4572-4580] (narrow view)\n\t- **File**: [src/uiBuilder.ts:4721-4729] (wide view)\n\t- Changed logic to only show ⚠️ warnings on actual work entries (jobb, kurs, studie) when they're logged on special days (ferie, egenmelding, sykemelding, etc.)\n- Active timers at top of history\n\t- **File**: [src/uiBuilder.ts:4398-4444] - Modified `refreshHistoryView()` to extract active entries\n\t- **File**: [src/uiBuilder.ts:4474-4512] - Modified `renderListView()` to accept active entries\n\t- **File**: [src/uiBuilder.ts:4551-4619] - Added new `renderActiveEntriesSection()` method that displays active timers in a highlighted section at the top of the history list"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2025-11-30T21:47:51Z",
+   "prerelease": false,
+   "notes": "Text color in the future planned day section didn't use the color specified in the special day configuration.\n- Replaced innerHTML with DOM API in key areas\n- Removing console.log\n- Fixed: Work on planned days with `noHoursRequired: true` (ferie, egenmelding, sykemelding) now counts all hours as flextime bonus, just like weekends\n- Fixed: `-0.5` hours now displays as `-0t 30m` instead of `-0t -30m`\n- Also handles edge case where rounding produces 60 minutes\n- New timestamps now use local ISO format without Z suffix\n- Migration function converts existing UTC timestamps to local time\n- Uses `hasTimestampMigration` flag to run once per user\n- All numeric settings are clamped to sensible bounds on save\n- Prevents division by zero from impossible values like `workdaysPerWeek: 0`\n- Subentries from TimeKeep weren't editable. You should now be able to edit those."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2025-11-30T13:23:57Z",
+   "prerelease": false,
+   "notes": "- English added as language\n- Changes to language and consistencies in the language use.\n- Removed the contextual message feature."
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2025-11-30T10:45:04Z",
+   "prerelease": false,
+   "notes": "- Removed themes. It should now follow the system theme.\n- Added configurable \"work\"-day colors, name, icon\n- Added ability to change between sidebar and \"main window\".\n\t- Default changable in settings.\n\t- Button to quickly change below System status\n- Added filtering in historikk\n- Added bulk editing in historikk when in \"wide mode\"\n- Made informasjon two column in wide mode.\n- Added explanation of the compliance badge/colors\n- The planned days weren't added to historikk, so when they would have passed, they would be \"gone\" from statistikk etc. \n\t1. **On dashboard load**, holidays are loaded from holidays.md\n\t2. **Past planned days** (before today) with `noHoursRequired: true` are converted to timer entries\n\t3. **Skip condition**: Only skips if an entry of the **same type** exists for that date\n\t4. **Flextime is correct**:\n\t    - ferie/egenmelding etc. get 0-duration entries (just markers)\n\t    - avspasering gets actual duration for flextime withdrawal\n\t    - jobb logged on ferie day correctly counts as bonus flextime (dayGoal=0)\n- When registering an \"avspasering\" day, you get the option to fill in the hours when you will leave, if you choose to leave early instead of taking the whole day off."
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2025-11-29T11:13:16Z",
+   "prerelease": true,
+   "notes": "Fixed scaling of start/stop button and compliance badge\n- Fixed scaling of the day/week cards and stat section. Stays in 2 column mode longer.\n- Added week number. Toggle in settings to turn off.\n- Dialog box when deleting entries to confirm deletion.\n- Support for csv and json data import, not just TimeKeep.\n- Show compliance for past weeks if you have the compliance warning setting turned on."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2025-11-28T18:11:07Z",
+   "prerelease": true,
+   "notes": "- Reorganized settings\n- Added search in settings\n- \"Reset to defaults\" button in settings\n- Key color customization\n- Toggle to enable/disable contextual messages.\n- \"Wide\" mode happens earlier when widening the sidebar.\n- Click the System status field when it shows an error to read the error.\n- Work time limits (based on norwegian laws), but with customizable limits.\n- Change if special days should show the count for the last 365 days or calendar year\n- Added \"compliance\" badge, if you are close to/over the limit, it will show what is outside the normal/limit:\n\t- **Green 🟩** - Both daily and weekly hours are within limits\n\t- **Orange 🟨** - Approaching either the daily (7.5h) or weekly (37.5h) limit\n\t- **Red 🟥** - Exceeded either the daily (9h) or weekly (40h) limit"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2025-11-28T13:21:19Z",
+   "prerelease": true,
+   "notes": "- Adding full customization of the special days.\n- Added a toggle for goal tracking. This does:\n\t- Pure hour tracking without goals\n\t- No flextime balance badge\n\t- Day/Week cards show only \"X timer arbeidet\" (hours worked)\n\t- Calendar uses neutral gray colors\n\t- Stats show only total hours, averages, and special day counts\n\t- Goal-related settings automatically hidden\n- Terminology update. More explanation for norwegian labor terms.\n- Calendar and stats should now be placed beside each other when the size of the sidebar is large enough.\n- When stats and calendar are beside eachother, there will be a list of future planned days under the calendar.\n- Scaling based on sidebar size and not the size of the obsidian window."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2025-11-28T09:22:56Z",
+   "prerelease": true,
+   "notes": "- Added configurable \"half\" day hours. Default is 4\n- Added configurable thresholds for the flex warning.\n- Added configurable thresholds for long running timers and weekly hours.\n- Added a toggle for removing daily/weekly goals. Users without fixed weekly schedules can now disable weekly goals for a cleaner, non-goal-oriented view while still tracking their hours.\n- Added ability to choose which days are work days. If you have alternating weeks, another row appears.\n- Statistikk and Informasjon had a set height, so in thin sidebar and mobile view the lower information was not shown.\n- Navigation buttons in the calendar should scale smoothly now.."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2025-11-27T12:31:07Z",
+   "prerelease": true,
+   "notes": "The buttons in the calendar was still too large on mobile.\n- Heatmap still too small on mobile.\n- When the plugin was updated, it stopped the current running timer. Hopefully that is fixed now.\n- After adding a special day, the calendar should now automatically show the added day."
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2025-11-27T08:22:58Z",
+   "prerelease": true,
+   "notes": "- Automatic refresh of the plugin when the data file changes. So if you start a timer on your phone, if you have the plugin on desktop, it should autmatically refresh when the data file is synced.\n- Statistikk is now collapsible, but starts open.\n- Changes to styling etc. to fit Obsidian style guide, and plugin guidelines.\n- The stat view buttons weren't indicating which view was selected.\n- The calendar buttons were too big on mobile. Changed the scaling.\n- Using the same arrow as the dropdown menu on the start button in the calendar navigation.\n- Month name was centered on the calendar, now its left aligned.\n- Heatmap view now has bigger day indicators.\n- The start/stop button and clock are now on one row in mobile view."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2025-11-26T19:53:18Z",
+   "prerelease": true,
+   "notes": "- Entries with another name than \"jobb\" couldn't be edited. This should work now.\n- When editing entries and saving an edit, all entries were added again in the total count for hours until the plugin was reloaded. Now all entries are reprocessed from scratch with the updated data.\n- Added a dropdown menu in the start timer button to start a \"jobb\", \"kurs\" and \"studie\" timer.\n- Added indicator(⚠️) for \"jobb\" entries that happen on days with \"ferie\", \"egenmelding\", \"sykemelding\", \"helligdag\" and \"velferdspermisjon\".\n- Detecting overlapping and missing entries. Indicator in the system status field at the bottom of the plugin display.\n\n- Still alot of small adjustments needed for the different themes."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2025-11-26T14:14:04Z",
+   "prerelease": true,
+   "notes": "### 1.0.1\n- Hopefully proper padding for the day, week and calendar cards in the mobile view\n- Hopefully proper handling of the context menu on mobile.\n- Historikk is now collapsible like the informasjon section.\n- Statistikk can now filter based on year in the \"år\"-view, and year and month in \"måned\"-view.\n- Configurable path for the data.md document in settings.\n\n- Still alot of small adjustments needed for the different themes."
+  },
+  {
+   "tag": "timeflow",
+   "name": "1.0",
+   "publishedAt": "2025-11-26T10:09:09Z",
+   "prerelease": true,
+   "notes": "First release"
+  }
+ ]
+}

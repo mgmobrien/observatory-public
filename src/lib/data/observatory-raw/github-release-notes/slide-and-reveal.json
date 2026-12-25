@@ -1,0 +1,169 @@
+{
+ "repo": "grub-basket/SnR",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1791475463000,
+ "releases": [
+  {
+   "tag": "0.5.20",
+   "name": "0.5.20",
+   "publishedAt": "2026-10-08T16:04:23Z",
+   "prerelease": false,
+   "notes": "## 0.5.20 — 2026-10-08\n\n### Small rectangle covers are no longer dropped\n\n- A rectangle cover used to be thrown away, with no message, if it came out under 1% of the image in width or height. That limit was measured against the image, not the screen. On large or tall images 1% can be 20 or more pixels on screen, so a cover for a single line of label text vanished on the second click. On a tall diagram shown 2337px high, for example, any cover shorter than about 23px was dropped.\n- Rectangles are now kept if they are at least 3 pixels on screen in each direction (`MIN_SHAPE_PX` in `src/types.ts`, checked in `commitRectDraft`). A second click on the same spot as the first still cancels the rectangle, as before.\n- The resize handle uses the same 3-pixel minimum, so an existing cover can be shrunk down to label size. Before, it stopped at 1% of the image.\n- Polygons never had the 1% check, so the Polygon tool could already draw small covers. Their bounding box no longer gets padded out to 1% of the image either. The old 0.01 floor in `commitPolyDraft`, `normalizePolygon` and `normalizeTargetRegion` is now a tiny divide-by-zero guard (`MIN_SHAPE_FRAC`).\n- Existing covers and saved files are unchanged. No migration runs.\n\n### Release metadata\n\n- Version 0.5.20 in `manifest.json`, `package.json` and `package-lock.json`, a `versions.json` entry (minAppVersion 1.7.2), and a CHANGELOG entry.\n\n---\n\nAI assistance: Claude (model: Claude Opus 5.5)"
+  },
+  {
+   "tag": "0.5.19",
+   "name": "0.5.19",
+   "publishedAt": "2026-10-03T06:54:30Z",
+   "prerelease": false,
+   "notes": "## 0.5.19 — 2026-10-02\n\nUI glitch fixes from a sweep of every screen. The sweep covered edit and study mode, light and dark themes, panes from 280 to 900px wide, and phone layout. It included the quiz dialogs and the settings tab.\n\n### Layout in narrow panes and on phones\n\n- The header's tool buttons now wrap onto extra lines. Before, the group couldn't wrap, so at about 360px wide the \"Reveal 1\", \"Reveal all\" and \"Hide all\" buttons were pushed past the pane edge and clipped.\n- The thumbnail sidebar can now shrink, to at most 40% of the pane. It used to stay at its saved width (200px by default), which squeezed the image column to 21px in a 280px pane. The image area now takes the space left after the sidebar, so the saved sidebar width is still respected in normal-width panes.\n\n### Floating cover toolbar\n\n- The toolbar wraps to fit the screen. Its 15 controls were 557px wide in phone layout, which pushed Target and Delete off a phone screen.\n- The toolbar sits on Obsidian's popover layer, so dialogs and the command palette now appear on top of it. Before, its z-index of 9999 floated it above them.\n- Switching to another tab deselects the cover, so the toolbar no longer floats over the other tab.\n\n### Smaller fixes\n\n- The reveal-rail thumb returns to full brightness on hover and while dragging. The faded opacity, set inline, used to override the hover rule.\n- Header buttons are rebuilt only when the focused image changes, not on every scroll frame. A click made during momentum scrolling could be lost before.\n- With edits locked in Study mode, target regions are click-through. They no longer block the double-click that reveals a cover underneath.\n- The \"saving is paused\" warning has error styling (a red border and red text). It had no styles before.\n- Thumbnail tooltips decide whether to flip left using the width of their own window. In a narrower popout window they were cut off before.\n\n### Quiz\n\n- In \"Show whole image\" mode, the image stays hidden until its covers are in place. Before, the labels (the answers) flashed for a moment.\n- Image setup runs only once even for cached images. Before, it could stack a second set of covers.\n- An image that fails to load now shows \"Could not load image: <path>\" instead of a blank space under the question.\n- The quiz window is wide enough for its images, up to 800px or the window width. Before, 640–720px images overflowed sideways in the default 560px dialog. Phones keep the full-screen dialog.\n\n### Release metadata\n\n- Version 0.5.19 in `manifest.json` and `package.json`, a `versions.json` entry (minAppVersion 1.7.2), and a CHANGELOG entry.\n\n---\n\nAI assistance: Claude (model: Claude Opus 5.5)"
+  },
+  {
+   "tag": "0.5.18",
+   "name": "0.5.18",
+   "publishedAt": "2026-10-03T06:53:24Z",
+   "prerelease": false,
+   "notes": "## 0.5.18 — 2026-10-02\n\nMouse and keyboard improvements for drawing covers and moving around the image list, requested by a user.\n\n### Drawing covers\n\n- **Draw over existing covers.** While Rectangle or Polygon mode is on, existing covers (and their handles, vertices and overlays) are click-through, so a new cover can start or finish on top of an old one. Previously the finishing click landed on the old cover and was ignored. To select or move an existing cover, leave draw mode first.\n- **Enter finishes the shape being drawn.** For a rectangle it commits at the current mouse position, as an alternative to the second click. For a polygon it works like Finalize or double-click.\n- **Right-click cancels the shape being drawn.** It discards the rectangle's first corner or the polygon points placed so far, and suppresses the context menu. Draw mode stays on. With nothing being drawn, right-click behaves as before.\n- **Esc cancels the shape being drawn.** Esc was already blocked from switching tabs inside the view, but it did nothing else. It now cancels the draft, and still never switches tabs. Both Esc paths (the keymap scope and a document capture listener) share one handler, deduplicated per key press.\n- Polygon points and rectangle corners respond to the left mouse button only, and not to macOS Ctrl+click, which is a right-click. Right- or middle-button presses no longer add stray polygon points or start a rectangle.\n- The notice shown when drawing a target region no longer says Esc is disabled. It now reads \"then Finalize or press Enter. Right-click or Esc cancels.\"\n- Cancelling a polygon keeps the image's blue drafting outline (and click-through covers) while the image is still in a draw mode.\n\n### Navigation\n\n- **Hold the middle mouse button and drag to pan** the image list in any direction, like the hand tool in a PDF viewer. Handy when zoomed past 100%, where the mouse wheel over an image steps the reveal instead of scrolling. A grabbing cursor shows during the drag. The middle press never moves or resizes the cover under the cursor, and the drag ends cleanly even if the button is released outside the window. On Windows and Linux the autoscroll widget is suppressed.\n\n### Docs\n\n- The README's Drawing section now describes rectangle drawing correctly (click a corner, move, click the opposite corner). It also covers Enter, right-click and Esc, and the click-through behaviour. The keyboard table gains Enter and an updated Esc row, plus a note on mouse controls.\n- The Rectangle and Polygon button tooltips mention Enter to finish and right-click or Esc to cancel.\n- Release metadata: version 0.5.18 in `manifest.json` and `package.json`, a `versions.json` entry (minAppVersion unchanged at 1.7.2), and a CHANGELOG entry.\n- Internal developer notes were updated to match the new Esc behaviour and mouse controls. They are not part of this repository.\n\n---\n\nAI assistance: Claude (model: Claude Opus 5.5)"
+  },
+  {
+   "tag": "0.5.17",
+   "name": "0.5.17",
+   "publishedAt": "2026-09-10T14:29:05Z",
+   "prerelease": false,
+   "notes": "## 0.5.17 — 2026-09-09\n\n- Allow edits in Study mode by default, with a setting to lock annotation edits while preserving reveal controls and saved progress.\n- Keep reveal rails, covers and pair-number labels synchronized after pair changes and Reveal/Hide actions.\n- Pause unsafe annotation saves after load failures or conflicting changes; validate annotation data and colors.\n- Keep folder paths current after renames, archive annotations with backups, and avoid unrelated image refreshes.\n- Repair polygon controls and draft cleanup, and clean up selection listeners.\n- Conceal labels in cropped quiz questions and skip malformed quiz entries.\n\nAI assistance: Codex (model: GPT-6)."
+  },
+  {
+   "tag": "0.5.16",
+   "name": "0.5.16",
+   "publishedAt": "2026-09-09T15:23:46Z",
+   "prerelease": false,
+   "notes": "## 0.5.16\n\nStore-review compliance.\n\n- **Raised `minAppVersion` to 1.7.2.** The plugin awaits `Workspace.revealLeaf`,\n  whose Promise-returning form was introduced in Obsidian 1.7.2; declaring 1.7.0\n  tripped the `obsidianmd/no-unsupported-api` check. 1.7.2 is still well below\n  current stable and mobile Obsidian, so this changes nothing for users.\n\nNo functional changes to the plugin since 0.5.15."
+  },
+  {
+   "tag": "0.5.15",
+   "name": "0.5.15",
+   "publishedAt": "2026-09-09T15:06:17Z",
+   "prerelease": false,
+   "notes": "## 0.5.15\n\nPackaging fix for the community-store build check.\n\n- **Regenerated `package-lock.json`** — the committed lockfile had drifted\n  badly out of date (it still named the plugin `image-annotator` at `0.2.0`\n  with the original dependency set), so `npm ci` refused to install. The\n  lockfile now matches `package.json`, and a clean `npm ci && npm run build`\n  passes.\n\nNo functional changes to the plugin since 0.5.14."
+  },
+  {
+   "tag": "0.5.14",
+   "name": "0.5.14",
+   "publishedAt": "2026-09-08T15:28:32Z",
+   "prerelease": false,
+   "notes": "## 0.5.14\n\nMobile compatibility.\n\n- **Fix: plugin could fail to load on some mobile devices.** The bundle is now\n  compiled to `es2018` (down from `es2020`, matching Obsidian's own sample\n  plugin). Older mobile webviews could fail to *parse* newer syntax, which\n  surfaced as \"this plugin failed to load\" on the device while working fine on\n  desktop.\n- **Fix (mobile): zoom +/- buttons rendered as invisible 0px-wide icons.**\n  Obsidian's mobile stylesheet pads every button; the icon buttons' geometry is\n  now restated under `.is-mobile` so the +/- controls show correctly."
+  },
+  {
+   "tag": "0.5.13",
+   "name": "0.5.13",
+   "publishedAt": "2026-07-13T04:04:58Z",
+   "prerelease": false,
+   "notes": "## Changes since 0.5.12\n\n- 0.5.13: click-to-focus a slide (short lists can now target any image)"
+  },
+  {
+   "tag": "0.5.12",
+   "name": "0.5.12",
+   "publishedAt": "2026-07-11T20:23:47Z",
+   "prerelease": false,
+   "notes": "## Changes since 0.5.11\n\n- 0.5.12: fix content pane snapping left on every render"
+  },
+  {
+   "tag": "0.5.11",
+   "name": "0.5.11",
+   "publishedAt": "2026-07-11T04:12:51Z",
+   "prerelease": false,
+   "notes": "## Changes since 0.5.10\n\n- 0.5.11: fix mode-toggle consistency (cross-view sync + rect-draft cleanup)"
+  },
+  {
+   "tag": "0.5.10",
+   "name": "0.5.10",
+   "publishedAt": "2026-07-10T10:24:28Z",
+   "prerelease": false,
+   "notes": "## Changes since 0.5.9\n\n- 0.5.10: fix no-static-styles-assignment on rect ghost initial size"
+  },
+  {
+   "tag": "0.5.9",
+   "name": "0.5.9",
+   "publishedAt": "2026-07-10T10:20:11Z",
+   "prerelease": false,
+   "notes": "## Changes since 0.5.8\n\n- 0.5.9: study-mode view-only + toggle command + click-move-click rectangles"
+  },
+  {
+   "tag": "0.5.8",
+   "name": "0.5.8",
+   "publishedAt": "2026-07-10T09:46:27Z",
+   "prerelease": false,
+   "notes": "## Changes since 0.5.7\n\n- 0.5.8: study mode is view-only (no drag/resize/select/delete/draw/rename)"
+  },
+  {
+   "tag": "0.5.7",
+   "name": "0.5.7",
+   "publishedAt": "2026-07-10T08:16:00Z",
+   "prerelease": false,
+   "notes": "## Changes since 0.5.6\n\n- 0.5.7: pin obsidian dev-dep to ~1.7.0 for API/version consistency"
+  },
+  {
+   "tag": "0.5.6",
+   "name": "0.5.6",
+   "publishedAt": "2026-07-10T08:03:51Z",
+   "prerelease": false,
+   "notes": "## Changes since 0.5.5\n\n- 0.5.6: minAppVersion back to 1.7.0 so stable-Obsidian users can install\n- Anonymize hardcoded home path in build config"
+  },
+  {
+   "tag": "0.5.5",
+   "name": "0.5.5",
+   "publishedAt": "2026-06-16T08:01:34Z",
+   "prerelease": false,
+   "notes": "## Changes since 0.5.4\n\n- 0.5.5: minAppVersion 1.13.0; drop plugin name from headings"
+  },
+  {
+   "tag": "0.5.4",
+   "name": "0.5.4",
+   "publishedAt": "2026-06-16T07:43:16Z",
+   "prerelease": false,
+   "notes": "## Changes since 0.5.3\n\n- 0.5.4: sync src/ to current; clears all blocking lint errors"
+  },
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2026-06-16T07:23:55Z",
+   "prerelease": false,
+   "notes": "## Changes since 0.5.2\n\n- 0.5.3: store-review compliance — name fix, errors cleared, popout-safe DOM"
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-06-16T06:55:25Z",
+   "prerelease": false,
+   "notes": "## Changes since 0.5.1\n\n- 0.5.2: display name → 'Slide and Reveal' for store compliance"
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-06-16T06:33:22Z",
+   "prerelease": false,
+   "notes": "## Changes since 0.5.0\n\n- 0.5.1: cache-race fix, polygon DoS cap, MIT license, expanded README"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-05-29T07:09:33Z",
+   "prerelease": false,
+   "notes": "# 0.5.0 — Insert Pair, Ctrl+wheel zoom, sidebar sync, study-mode keys\n\n## New\n- **Insert Pair.** Inserts a new pair number, shifting every shape with a\n  `>= target` pair number up by 1 so a fresh group slot opens at the chosen\n  position. The current shape is excluded from the shift so the active\n  selection isn't accidentally moved.\n- **Ctrl+wheel zooms toward the cursor** when scrolling inside the content\n  frame, so the area under the pointer stays under the pointer as you\n  zoom — much faster than zoom-from-center for picking out small labels.\n- **Sidebar thumb syncs to the main scroll position** (one-way,\n  PowerPoint-style). As you scroll the content pane the sidebar tracks\n  along so the focused image's thumbnail stays visible. Anchored to \"top\"\n  rather than `nearest` so the highlighted thumbnail consistently sits at\n  the start of the visible sidebar window.\n- **±1-step Reveal / Hide buttons in the header** for explicit single-step\n  control without scrolling or keyboard.\n\n## Behavior changes\n- **Arrow up/down always step Reveal/Hide in study mode**, regardless of\n  the zoom setting or whether arrow-key zoom is enabled. Outside study\n  mode, the existing zoom/reveal arrow bindings still apply.\n- **Hidden covers no longer fade with progress.** They're supposed to\n  conceal, so the progress-driven opacity decay was working against the\n  feature. The rail itself still fades subtly to signal progress.\n\n## Infrastructure\n- Migrated from npm to pnpm.\n- `_archive/` is now gitignored."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-05-14T08:23:45Z",
+   "prerelease": false,
+   "notes": "Quiz mode added."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-05-11T07:55:43Z",
+   "prerelease": false,
+   "notes": "Public Preview"
+  }
+ ]
+}

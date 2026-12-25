@@ -606,7 +606,7 @@
 			was never found.
 		</li>
 		<li>
-			Cpoll <a href="https://news.ycombinator.com/item?id=47210163">used the Git plugin</a> until it would
+			Cpoll <a href="https://news.ycombinator.com/item?id=47210163">used a Git sync plugin</a> until it would
 			not work on their phone, and then paid for Obsidian Sync.
 		</li>
 		<li>
@@ -688,7 +688,8 @@
 				<a href="https://github.com/Vinzent03/obsidian-git/blob/master/docs/Getting%20Started.md"
 					>getting started page</a
 				>
-				to connect your vault and copy it to other computers. Its README calls the
+				to connect your vault and copy it to other computers, or use the steps in our
+				<a href="/guides/git">guide to Git</a>. The plugin’s README calls the
 				<a href="https://github.com/Vinzent03/obsidian-git">mobile version very unstable</a> and
 				suggests other services, one being the
 				<a href="https://github.com/ViscousPot/GitSync">GitSync</a> app.
@@ -749,9 +750,6 @@
 <style lang="postcss">
 	.scroller {
 		overflow-x: auto;
-		padding: clamp(10px, 2.5vw, 28px);
-		border-radius: 14px;
-		background: hsl(var(--muted));
 	}
 	.grid-table {
 		width: 100%;

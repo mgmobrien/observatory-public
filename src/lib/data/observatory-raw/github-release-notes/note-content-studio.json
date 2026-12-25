@@ -1,0 +1,113 @@
+{
+ "repo": "runnerback/content-studio",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1794385499000,
+ "releases": [
+  {
+   "tag": "3.12.3",
+   "name": "3.12.3 - License service moved to api.runfast.ren",
+   "publishedAt": "2026-11-11T08:24:59Z",
+   "prerelease": false,
+   "notes": "- **License service domain.** The metered Xiaohongshu / X publishing uses the author's license service, which moved from `api.runfast.xyz/license` to `api.runfast.ren/license` (the server was relocated on 2026-11-04 and the old domain stops working when the old server is shut down). Without this update the plan list on the \"Xiaohongshu / X (browser extension)\" settings page fails to load and redeeming an Afdian order number returns a network error.\n- **Update the Crosspost extension to 3.1.7 too.** Quota metering is requested by the browser extension; older versions still point at the old domain and refuse to publish with \"cannot reach the license service\".\n- License keys and the daily count live on the server and are unchanged. No settings migration. WeChat articles, image cards, Feishu sync and AI layout never contact this service and are not affected.\n- README network-use disclosure and the quota guide now name the new domain."
+  },
+  {
+   "tag": "3.12.2",
+   "name": "3.12.2 - Fix the community directory source review (dependency install)",
+   "publishedAt": "2026-10-08T06:06:37Z",
+   "prerelease": false,
+   "notes": "- **Directory review fix.** 3.12.1 failed the community directory's automated source review with \"Source review dependency installation failed\": the repository could only be installed with `npm install --legacy-peer-deps` because the unused `eslint-plugin-obsidian` (an unrelated react-obsidian lint plugin that pins ESLint 8) conflicted with ESLint 9. The package is removed, `@types/node` follows Vite's supported range, and `npm install` / `npm ci` now resolve without flags. CI and the release workflow were updated accordingly.\n- No functional changes to the plugin."
+  },
+  {
+   "tag": "3.12.1",
+   "name": "3.12.1 - Result push-back from the Crosspost extension, extension self-check in settings",
+   "publishedAt": "2026-09-28T10:22:45Z",
+   "prerelease": false,
+   "notes": "- **Result push-back.** With Crosspost 3.1.0+ (bridge protocol v1.1) the extension reports each platform's outcome over the bridge as it finishes. A note delivered to the extension is still recorded as `publish_status: pending` first; when the result arrives its frontmatter moves to confirmed (`platform_<name>: 1`) or to `publish_failed`, and the publishing dashboard shows the failure. Results that arrive after Obsidian was restarted are only shown as a notice and do not touch the document. Older extensions keep the 3.12.0 behaviour (pending until you check the draft box yourself).\n- **Extension self-check in settings.** \"Test connection\" now shows, per platform, the extension's probe result (signed in, creator tab open, X draft endpoint in sync with x.com) and the last publish outcome, from the bridge's `health.adapters`. Older extensions simply show nothing extra.\n- **Protocol version check.** The extension reports `capabilities.protocolVersion` on handshake; a different major version is rejected and \"Test connection\" asks you to update the extension or the plugin.\n- Internal: `services/bridge-sync-tasks.js` maps `syncId` → note; `normalizeAdapterHealthSnapshot` in `services/wechatsync-settings.js`; new dictionary keys under `multiPlatform.health*`."
+  },
+  {
+   "tag": "3.12.0",
+   "name": "3.12.0 - Desktop-only, 1.3 MB bundle, English UI for settings, publishing dashboard",
+   "publishedAt": "2026-09-28T09:20:25Z",
+   "prerelease": false,
+   "notes": "- **Bundle size 3.8 MB → 1.3 MB.** Math now renders with Obsidian's built-in MathJax (CHTML) instead of a bundled SVG engine; formulas are rasterized to PNG only when copying to WeChat or saving a draft through the API. The built-in Xiaohongshu card backgrounds were re-encoded to WebP.\n- **Desktop only** (`isDesktopOnly: true`). The local WebSocket bridge and Feishu image handling need desktop APIs; the mobile app previously crashed on those paths.\n- **Honest status for the companion extension.** Until the Crosspost browser extension is released, the settings page and the publish modal say so instead of listing build-and-sideload steps. Cards delivered to the extension are recorded as `publish_status: pending` / `publish_pending` and the notice says \"awaiting confirmation\", because the extension only acknowledges receipt.\n- **Settings consolidated.** Phone frame and image watermark moved into the preview panel's advanced options and apply immediately; dead settings (Feishu smart update / double-link / debug logging, legacy single-account fields) removed; the extension page is named \"Xiaohongshu / X (browser extension)\".\n- **Settings, commands and the Xiaohongshu card settings follow Obsidian's language**: Chinese (Simplified or Traditional) → Simplified Chinese, anything else → English. Dictionaries live in `services/locales/`.\n- **Publishing dashboard** (`Open publishing dashboard` command, toolbar button): targets from frontmatter `platform` (arrays allowed for multi-platform posts), published / awaiting / not-yet columns, filters by platform, status and keyword.\n- **AI layout cost visibility**: token usage per run and a per-device total in settings, optional price per million tokens for a cost estimate; cached layouts generated by an older skill version are flagged as outdated.\n- Code structure: the entry file and the AI layout service were split into focused modules; docs (CLAUDE.md, CONTRIBUTING, RELEASING, guides) refreshed and a user-facing CHANGELOG added."
+  },
+  {
+   "tag": "3.11.17",
+   "name": "3.11.17 - Auto-switch toggle moved to the top level of 样式设置",
+   "publishedAt": "2026-09-24T10:50:21Z",
+   "prerelease": false,
+   "notes": "- The \"按文档属性自动切换预览平台\" toggle introduced in 3.11.16 applies to every platform, so it now sits directly under 样式设置 next to the 公众号排版 / 小红书图卡 entries instead of inside the 公众号排版 page. Behaviour is unchanged."
+  },
+  {
+   "tag": "3.11.16",
+   "name": "3.11.16 - Preview platform follows the note's platform property",
+   "publishedAt": "2026-09-24T10:35:29Z",
+   "prerelease": false,
+   "notes": "- Switching notes now switches the preview platform automatically: the panel reads the note's frontmatter `platform` (`wechat` / `rednote` / `x`, also the toolbar labels 公众号 / 小红书 / X and common aliases such as `xiaohongshu` / `twitter`) and selects the matching mode. Notes without the property, or with an unrecognised value, keep the current mode, and the toolbar dropdown still works as before. Editing the property while the note is open applies immediately.\n- New toggle in 样式设置 → 公众号排版 → 预览模式: \"按文档属性自动切换预览平台\" (on by default). Its description documents the convention so other users can adopt it in their own notes.\n- Tests: `tests/platform_property.test.js`, `tests/preview_mode_auto_switch.test.js`."
+  },
+  {
+   "tag": "3.11.15",
+   "name": "3.11.15 - Zero warnings on the directory scanner's own environment",
+   "publishedAt": "2026-09-24T05:11:38Z",
+   "prerelease": false,
+   "notes": "- The community directory scans the repository without `@types/node` and without the gitignored build outputs. The remaining 227 warnings it still reported on 3.11.14 all came from that difference: `Buffer` / `require` (Node globals) and ES2019+ methods (`trimStart`, `flatMap`, `Object.fromEntries`, `Array.prototype.at`) resolved locally only because `@types/node` happened to bring them along.\n- `tsconfig.json` now declares `lib: ES2022 + DOM` explicitly; `types/node-globals.d.ts` adds mergeable declarations for the Node globals the desktop-only code paths use; `tsconfig.scan.json` (`types: []`) makes the local scan and the release guard see exactly what the directory sees. Result on that environment: 0 problems.\n- Transitive dependency `@xmldom/xmldom` (via mathjax → speech-rule-engine) pinned to 0.9.12 to clear the advisory shown on the directory.\n- No functional changes."
+  },
+  {
+   "tag": "3.11.14",
+   "name": "3.11.14 - Directory scan cleared to zero (typed, no suppressions)",
+   "publishedAt": "2026-09-24T03:12:23Z",
+   "prerelease": false,
+   "notes": "- The local reproduction of the Obsidian community directory scan (`npm run scan:directory`, obsidianmd recommended + typescript-eslint type-checked rules, now run with `--no-inline-config`) reports **0 problems**, down from 1936 once the findings hidden behind `eslint-disable` comments are counted. Every `eslint-disable` comment and every `any` was removed from the plugin source; nothing is suppressed.\n- Types at the source: the view mixins' method surface is merged into the `AppleStyleView` class (`types/view-augment.d.ts`), plugin members are declared in the `AppleStylePlugin` constructor, and the AI-layout / WeChat / Feishu / wechatsync payload helpers return real JSDoc types instead of `any`. The mixin type generator no longer picks up a previous method's `@returns`.\n- Async hygiene: event handlers no longer pass async callbacks (`() => { void … }`), floating promises are awaited or explicitly ignored, and `async` functions without `await` became plain functions returning a Promise.\n- 小红书图卡 settings UI is a plain render class (`RedSettingsPanel`) hosted by the main settings page instead of a deprecated `PluginSettingTab.display()` subclass.\n- UI copy rewritten in Chinese where the scanner's sentence-case rule would otherwise lowercase product terms (e.g. \"开发者 ID 与密钥\", \"提示词\", \"AI 服务商\", \"应用 ID / 应用密钥\").\n- `npm run review:guard` (run by the release workflow) now includes the directory scan, so a release cannot be tagged with new findings. The gitignored `services/ai-layout-runtime/generated-skills.js` gets a committed `.d.ts`, so the scan resolves the same types in CI and on the directory (where the generated file does not exist) as it does locally. Supersedes the 3.11.13 tag, whose release workflow stopped at this check.\n- No functional changes."
+  },
+  {
+   "tag": "3.11.12",
+   "name": "3.11.12 - Code quality pass against the directory scanner",
+   "publishedAt": "2026-09-23T09:28:22Z",
+   "prerelease": false,
+   "notes": "- Reproduced the Obsidian community directory scan locally (`npm run scan:directory`, obsidianmd recommended + type-aware rules) and worked through it: total findings 4987 → 1498, `no-unsafe-call` 1179 → 185.\n- Rednote (小红书) module: Obsidian DOM helpers instead of `document.createElement`, `window.*` timers, `setIcon` instead of `innerHTML` SVGs, no Node `events` dependency, typed theme style sections (was `any`).\n- Plugin views: `this` inside the view mixins is now typed (`types/view-mixins.d.ts`, generated by `npm run generate:view-types` and verified in `pretest`); view members declared in the constructor; the Obsidian module is typed instead of `any`.\n- Removed lifecycle `console.log`s; bridge diagnostics moved to `console.debug`.\n- No functional changes."
+  },
+  {
+   "tag": "3.11.11",
+   "name": "3.11.11 - Release workflow publishes only after assets are attached",
+   "publishedAt": "2026-09-23T08:44:36Z",
+   "prerelease": false,
+   "notes": "- No plugin code changes since 3.11.10.\n- The release workflow now creates the GitHub Release as a draft, verifies `main.js` / `manifest.json` / `styles.css` are attached, and only then publishes it. The Obsidian community directory reads release assets the moment a release is published; 3.11.10 was reviewed during the upload window and wrongly reported as missing `main.js` and `manifest.json`."
+  },
+  {
+   "tag": "3.11.10",
+   "name": "3.11.10 - Inline images in rednote / X cards",
+   "publishedAt": "2026-09-23T08:04:20Z",
+   "prerelease": false,
+   "notes": "- Images under a `##` heading now render inside the same card as the text (title → image → body). Width fills the card content area, height follows the image's aspect ratio; portrait images are capped at half the content height.\n- Fit check after every render: a card that cannot hold both image and text has its image split into a standalone card (same title). Cards that still overflow get a ⚠️ badge in the preview, the page indicator marks them, and export / publish shows a notice listing them.\n- X publishing refuses more than 4 cards up front instead of failing at the platform."
+  },
+  {
+   "tag": "3.11.9",
+   "name": "3.11.9 - ZIP folder named after the note",
+   "publishedAt": "2026-09-17T05:35:41Z",
+   "prerelease": false,
+   "notes": "- 「导出全部页」: the top-level folder inside the ZIP is now named after the note (same as the ZIP file) instead of a fixed `export-to-rednote/`, so several extracted exports can be told apart by folder name."
+  },
+  {
+   "tag": "3.11.7",
+   "name": "3.11.7 - Automated review fixes",
+   "publishedAt": "2026-09-15T09:43:56Z",
+   "prerelease": false,
+   "notes": "- Rednote theme editor and settings: collapsible sections and the sample-template dropdown now toggle CSS classes instead of writing inline `display`; section headings use `Setting.setHeading()`.\n- Production build is minified (same as the official sample plugin): `main.js` drops from 5.0 MB to about 3.8 MB, under the Obsidian Sync Standard 5 MB limit.\n- `LICENSE` is now the plain MIT text so GitHub and the directory recognise it; upstream copyright notices moved to `THIRD_PARTY_NOTICES.md`."
+  },
+  {
+   "tag": "3.11.6",
+   "name": "3.11.6 - License tips under the key field",
+   "publishedAt": "2026-09-15T09:29:11Z",
+   "prerelease": false,
+   "notes": "- Under 「许可密钥」: current plan with today's usage, reset time and expiry date, plus a tier table (Free / Pro / Max daily limits read from the license service) and the purchase / renew link."
+  },
+  {
+   "tag": "3.11.2",
+   "name": "3.11.2 - Community release preparation",
+   "publishedAt": "2026-09-15T02:44:39Z",
+   "prerelease": false,
+   "notes": "Prepared for submission to the Obsidian community plugin directory.\n\n- Plugin id renamed to `note-content-studio` (the former id was already taken in the directory); display name is now **Note Content Studio**. Re-enable the plugin once after updating.\n- Toolbar buttons switch visibility via CSS class instead of inline styles (initial state and mode switch share `applyToolbarMode`); removed the last `!important` rules.\n- Neutral default rednote header/footer texts; upstream author defaults and machine paths removed.\n- LICENSE now retains the copyright notices of obsidian-wechat-converter and note-to-red; README gains network/privacy disclosure and acknowledgements.\n- The command to open the panel is now `打开预览面板` (command names no longer include the plugin name).\n- Fix: rednote toolbar buttons (style settings / download) disappeared in 小红书 mode after 3.11.0; initial state and mode switch now share `applyToolbarMode` (regression test added).\n- Build: `check:build-artifacts` no longer reports untracked artifacts generated for the first time as drift, so the release workflow can pass on a fresh checkout.\n- Rednote header/footer defaults are now generic placeholders (你的昵称 / @yourid / 记录生活 · 分享思考 / 欢迎关注 · 点赞收藏). Saved settings still holding the upstream author's texts are migrated once on load."
+  }
+ ]
+}

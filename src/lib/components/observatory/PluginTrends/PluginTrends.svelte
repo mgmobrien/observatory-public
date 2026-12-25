@@ -230,7 +230,6 @@
 				bind:hidden
 			/>
 			<ChartFrame
-				glow={lines[0]?.color.glow}
 				label="Line chart of {running ? 'the running total of downloads' : 'downloads'} {PERIODS[range]}{showBefore ? ` and the ${length} before` : ''} for {drawn
 					.map(({ name }) => name)
 					.join(', ')}. The list beside it gives each plugin's number."

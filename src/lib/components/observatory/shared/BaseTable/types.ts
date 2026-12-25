@@ -13,6 +13,8 @@ export interface Plugin {
 	id: string;
 	name: string;
 	author: string;
+	/** GitHub login in lowercase, when the maker has a page */
+	maker?: string;
 	description: string;
 	downloads?: number;
 	week?: number | null;

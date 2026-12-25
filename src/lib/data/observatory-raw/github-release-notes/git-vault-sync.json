@@ -1,0 +1,344 @@
+{
+ "repo": "heeeyman/ObsSync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1792059371000,
+ "releases": [
+  {
+   "tag": "0.2.27-issue33.6",
+   "name": "0.2.27-issue33.6",
+   "publishedAt": "2026-11-08T16:41:44Z",
+   "prerelease": true,
+   "notes": "Lazy API conflict UI follow-up for #33. Install through BRAT using `heeeyMan/ObsSync`, specific/frozen **0.2.27-issue33.6**. Requires Obsidian **1.12.3+**. Pre-release, not Latest.\n\n### Changes\n\n- Render and classify only the current conflict card, retaining choices and edits across navigation.\n- Detect binary content with bounded UTF-8 decoding; do not turn binary attachments into full text strings or create hidden text editors for them.\n- Generate previews only when expanded. Long text previews are shortened with a label; selected file contents remain complete, with no file-size exclusion.\n- Require visiting each conflict or an explicit bulk local/remote choice before submitting; unseen defaults are not silently applied.\n- Capture modal lifecycle timestamps at occurrence, before queued journal writes. Record Escape/outside-pointer observations without claiming they caused closure.\n- Retain .5's incomplete-sync status when a dialog closes without a resolution.\n\n### Test\n\nUse only the existing isolated Windows copy and issue33-windows-test branch. Keep the preserved original and working Android setup unchanged. The .5 report lists Obsidian 1.9.12, below the required minimum: check the application version in About and update if necessary before this test. Report the version used.\n\nKeep auto/startup sync off, explicitly select GitHub API, update BRAT to .6 and reload. Diagnostics remain opt-in; confirm activity.diagnosticsEnabled=true and environment.plugin=.6. Run ordinary Sync once from the command palette. Report any freeze and whether the dialog remains visible. If visible, move forward/back through a few conflicts, then deliberately close without resolving. No bulk choice or submission is needed for this test. Expect sync-conflicts-pending.\n\nIf it closes by itself, save the report immediately and describe the visible UI and any interaction. If stuck, collect diagnostics after 2–3 minutes with no activity before restarting. Do not share data.json, .git, the vault, or diagnostics/transfer.\n\n### Validation and remaining limits\n\nBuild, full regression suite and localization checks passed. Actual modal code with a DOM boundary stub was tested with 55 conflicts and a 64,931,472-byte binary fixture, checking one-card rendering, no binary text editor, bounded binary detection, full binary identity on submission, edit retention, UTF-8 boundaries, cancellation and delayed diagnostic I/O timestamps. Native Windows validation remains pending.\n\nThe .5 timestamps were assigned after queued writes began, so its apparent 52-second opening delay / 2ms closing interval cannot reliably locate the freeze. Unexpected closure and the original UnmergedPathsError remain unproven. All conflict byte buffers are still loaded before the dialog, and a single large text conflict still uses a full editor. No Git repair/reset is performed."
+  },
+  {
+   "tag": "0.2.27-issue33.5",
+   "name": "0.2.27-issue33.5",
+   "publishedAt": "2026-11-02T13:14:16Z",
+   "prerelease": true,
+   "notes": "API conflict-dialog follow-up for #33. BRAT repository: `heeeyMan/ObsSync`; specific/frozen version: **0.2.27-issue33.5**. Requires Obsidian 1.12.3+. Pre-release, not Latest.\n\n### Changes\n\n- API Sync no longer updates the last-success time or reports overall success before conflicts are resolved.\n- A dialog closed without a decision leaves persisted pending-conflict state, an incomplete-sync notice and conflict status. Silent retries are paused while pending; manual Sync recomputes conflicts from current state.\n- Background Sync defers conflicts for manual review instead of opening a dialog automatically.\n- API conflict UI closes the settings pane and waits for teardown before opening, matching the Git-dialog sequencing.\n- Diagnostic events distinguish modal open, rendering completion, submission, and closure with/without a resolution. Rendering completion does not prove that the window was visible to the user.\n\nDiagnostics remain opt-in. Engine provenance and engine-switch guards from .4 are retained. No Git reset/index repair is performed.\n\n### Test on the existing isolated Windows copy\n\nKeep the preserved original vault and working Android vault unchanged. Use the previously created test copy and `issue33-windows-test` branch, GitHub API engine, with automatic/startup sync disabled.\n\nUpdate BRAT to .5 and reload. Confirm diagnostics are enabled in Show sync diagnostics (`activity.diagnosticsEnabled: true`) before running ordinary Sync once. Please report whether the conflict window appears. If it appears, dismiss it deliberately without choosing a resolution for this first test. Sync should now clearly say it is incomplete; the report should end in `sync-conflicts-pending`.\n\nIf no dialog is visible, collect diagnostics while waiting before restarting, and again after it returns if applicable. Include whether Sync was launched from settings, the command palette, or another button. A redacted screenshot of the visible UI helps. No need to resolve all 55 files for this test.\n\nDo not share the vault, .git, data.json or diagnostics/transfer. Keep the test branch isolated because ordinary Sync can apply non-conflicting changes before reaching the conflict dialog.\n\n### Validation and limits\n\nBuild and full regression suite passed. Tests cover cancellation without advancing last success, pending state, manual retry, silent deferral, no-conflict completion, and settings teardown ordering before modal opening. The release assets were built from the versioned source snapshot.\n\nThe reporter's .4 log confirms API ran and encountered 55 conflicts, then returned after an unresolved dialog closure; the reporter saw no dialog. The cause of that unseen window is not yet confirmed on Windows. This release fixes misleading completion reporting and adds lifecycle evidence; it is not a claim that the original UnmergedPathsError or all UI causes are fixed. Conflict content still uses whole-file buffers."
+  },
+  {
+   "tag": "0.2.27-issue33.4",
+   "name": "0.2.27-issue33.4",
+   "publishedAt": "2026-11-02T10:24:01Z",
+   "prerelease": true,
+   "notes": "Windows engine-context test for #33. Install through BRAT using `heeeyMan/ObsSync`, specific/frozen version **0.2.27-issue33.4**. Requires Obsidian 1.12.3+. Pre-release, not Latest.\n\n### Changes\n\n- Prevent engine changes while Sync or conflict/review UI is active.\n- Capture the effective engine at the start of a run, before asynchronous diagnostic work.\n- Include the effective engine, selected engine, and plugin version in recorded error details and clipboard output. Explain that the last error can predate a later successful sync.\n- Include engine context in the diagnostic activity snapshot and start/failure events.\n- Diagnostics are **optional again**, unlike .3. Enable them explicitly and confirm `activity.diagnosticsEnabled: true` before the test.\n\nChunked downloading and verified file replacement remain enabled. Stable 0.2.27 and the draft stable-preparation PR are not released by this tag.\n\n### What this establishes\n\nAn isolated harness running the real orchestration from stable 0.2.27 and .3 reproduces two existing ambiguities: opening a parked Git conflict after selecting API, and retaining a previous Git error after successful API Sync. This does not reproduce the reporter's actual UnmergedPathsError or prove how the old Windows vault acquired unresolved index entries. No automatic Git repair/reset is performed.\n\n### Windows test\n\n1. Preserve the original Windows vault. With Obsidian closed, make a separate copy including `.git` and the plugin settings. Open only the copy for testing; keep auto-sync/startup sync disabled.\n2. Ordinary Sync can write to GitHub. For isolation, create a temporary GitHub branch from the currently configured remote branch, then select that temporary branch in the copy's plugin settings before running Sync. Do not use the normal branch for this diagnostic test.\n3. Update the copy's BRAT entry to this exact version and reload the plugin. Explicitly select GitHub API.\n4. Enable sync diagnostics and check Show sync diagnostics: the environment version should be .4, `activity.selectedEngine` should be `api`, and `activity.diagnosticsEnabled` should be `true`. `runEngine` is null until the first run.\n5. Run ordinary Sync once. If a conflict dialog appears, cancel it and collect diagnostics rather than guessing a resolution. Do not reset Git or delete transfer files.\n6. Save the full diagnostics after the attempt, or while pending if no activity occurs for 2–3 minutes. If an error occurs, use Show last sync error → Copy details as well. The report should identify the run engine as `api`.\n\nShare only reviewed reports; do not share the vault, `.git`, data.json, or diagnostics/transfer. The original Windows vault remains untouched. The working Android installation can remain on .3.\n\n### Validation\n\nBuilt and regression-tested from this release's committed source. Tests cover chunked download/repeat/recovery, conflict errors, diagnostic opt-in, engine-change guards, captured engine across awaited I/O, and historical failure provenance. Native Windows reproduction on the preserved vault is still pending. Large uploads/conflict content retain whole-file paths, and requestUrl cannot cancel an underlying native request."
+  },
+  {
+   "tag": "0.2.27-issue33.3",
+   "name": "0.2.27-issue33.3",
+   "publishedAt": "2026-10-28T15:48:44Z",
+   "prerelease": true,
+   "notes": "Diagnostic follow-up for #33. Install using BRAT repository `heeeyMan/ObsSync`, specific/frozen version **0.2.27-issue33.3**. Requires Obsidian 1.12.3+. This is a Pre-release, not Latest.\n\n### Changes from .2\n\n- Ordinary Sync diagnostics are automatically enabled for this exact test version, even when the saved setting is off.\n- Conflict diagnostics identify loading each side, waiting for a choice, local writes, fetching remote state, uploading resolutions, creating the commit, updating the branch, and saving the baseline. No conflict paths or content are added to the diagnostic events.\n- The mobile progress notice and conflict progress notice update every five seconds with elapsed time and time since the last recorded event. Timer changes alone do not mean files are being transferred. Timer ticks do not overwrite the diagnostic journal.\n- Show sync diagnostics includes a snapshot of whether Sync is running and its current stage. Reopen the viewer to refresh the snapshot.\n- Conflict loading/commit errors reach the outer Sync failure handler instead of returning as though the operation succeeded.\n\n### Test\n\nPreserve the current vault and plugin settings; back up local-only notes before retrying. Keep auto-sync and startup sync disabled. Update the existing BRAT entry to this exact version, reload the plugin, confirm the version, and run ordinary Sync using the GitHub API engine (Auto on Android). No diagnostic toggle is needed.\n\nReview each conflict choice explicitly before Resolve & sync. If the same stage remains for 2–3 minutes without new activity, open Show sync diagnostics and save the whole report while Sync is pending, before restarting or starting another Sync. If it completes or fails, collect the report immediately. After a crash, collect the report after reopening and before another Sync. Attach the report to #33, plus the progress/error wording; review screenshots for private note content.\n\nDo not share data.json or diagnostics/transfer. Do not delete transfer files or downgrade if a replacement/recovery error is shown.\n\n### Validation\n\nBuild, EN/RU checks, full regression suite, 64,931,472-byte integrated download/repeat tests, and new conflict orchestration tests passed. Tests cover a pending upload, rejected branch update, error propagation, automatic diagnostics on an existing installation, timer cleanup, and ensuring timer ticks preserve journal evidence.\n\nAndroid validation is pending. This diagnoses the reported apparent stall; it does not claim its cause is fixed. Chunked download behavior is retained from .2; large uploads and conflict content still use their previous whole-file paths. Stable 0.2.27 and the default branch are unchanged."
+  },
+  {
+   "tag": "0.2.27-issue33.2",
+   "name": "0.2.27-issue33.2",
+   "publishedAt": "2026-10-28T08:07:37Z",
+   "prerelease": true,
+   "notes": "Android test candidate for #33. Install through BRAT using repository `heeeyMan/ObsSync` and the **specific/frozen version `0.2.27-issue33.2`**, not Latest. Requires **Obsidian 1.12.3 or newer**.\n\n### Changes from .1\n\nOrdinary **GitHub API Sync** now downloads remote files larger than 1 MiB in sequential 1 MiB ranges. This chooses a transport; it is not a file-size limit or an exclusion rule. Small files retain the existing download/write path.\n\nDownloads go to an excluded temporary file. Both received data and saved bytes are checked against the remote Git hash before installation. Existing local content is checked again before replacement and retained during the swap. A persisted transaction restores an interrupted replacement before scanning; ambiguous cases stop and preserve both copies.\n\nLarge local files are hashed through a streamed local resource response, avoiding a full `readBinary` call on the next Sync. If that local stream is unavailable, synchronization stops without a whole-file fallback.\n\n### Android test sequence\n\n1. Keep automatic sync and sync on startup disabled. In BRAT edit this repository's tracked version to `0.2.27-issue33.2`, update, then reload Git Vault Sync. Keep existing settings and `data.json`.\n2. Use the **GitHub API** engine (Auto selects it on mobile). Run **Enable / disable sync diagnostics** and confirm the enabled notice.\n3. Run ordinary **Sync** in the foreground. Save the output of **Show sync diagnostics** after success or failure. If the app crashes, reopen it and collect the report before retrying.\n4. After a successful first pull, verify several notes and the large attachment, then run a second unchanged Sync and collect its report separately.\n5. Share only the diagnostic viewer report (or `journal-0.json`, `journal-1.json`, `interrupted.json`) in #33. Do not share `data.json` or the `diagnostics/transfer/` directory: they contain credentials or vault data.\n\nIf a replacement-recovery error occurs, preserve both copies and report it before downgrading or retrying. The first test should focus on initial download and an unchanged repeat; avoid editing during it.\n\n### Validation and remaining limits\n\nLocal integration tests cover initial download of 64,931,472 bytes, repeat Sync without another transfer/full-file read, network and integrity failures, disk-full and corrupted writes, concurrent edits, failed replacement, and restart recovery. Build, localization checks, and project regression tests passed.\n\nThe reporter verified `.1`'s standalone range download on a Lenovo Y700 and private GitHub repository. **This integrated candidate has not yet been tested on Android.** Local streaming, native replacement and file-watcher/editor refresh still need device validation. Uploads and conflict resolution retain their previous whole-file paths; this is not a claim that all synchronization operations are memory-bounded.\n\nThis is a **Pre-release**, not Latest. Stable `0.2.27` and the default branch remain unchanged. The isomorphic-git engine does not use the new downloader."
+  },
+  {
+   "tag": "0.2.27-issue33.1",
+   "name": "0.2.27-issue33.1",
+   "publishedAt": "2026-10-27T15:11:58Z",
+   "prerelease": true,
+   "notes": "Experimental Android diagnostic build for #33. Install with BRAT using the **specific/frozen version `0.2.27-issue33.1`**, not Latest.\n\nRepository: `heeeyMan/ObsSync`. If already tracked in BRAT, edit its tracked version to this exact tag and install/update it, then reload Git Vault Sync. Keep existing settings. Disable automatic sync and sync on startup before testing.\n\nRun **Git Vault Sync: Test chunked download of largest remote file**, then **Git Vault Sync: Show sync diagnostics**. The test uses sequential 1 MiB ranges, verifies the incoming blob hash and stored size, and deletes its temporary copy. It does not change notes, push commits, or update the sync baseline. Ordinary Sync still uses the existing downloader.\n\nIf Obsidian crashes, reopen it and collect the diagnostic report before repeating the test. Share the report in #33; never share `data.json` because it contains your GitHub token.\n\nValidated locally with 64,931,472 bytes and failure/restart tests. Android device behavior and private-repository access remain unverified; this is not a confirmed fix. No plugin file-size cap is introduced.\n\nThis is a prerelease, not Latest. The stable release and default-branch manifest remain unchanged. After testing, switch BRAT's tracked version back to stable `0.2.27`."
+  },
+  {
+   "tag": "0.2.27",
+   "name": "0.2.27",
+   "publishedAt": "2026-10-15T10:16:11Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.26...0.2.27"
+  },
+  {
+   "tag": "0.2.26",
+   "name": "0.2.26",
+   "publishedAt": "2026-10-15T09:41:29Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.25...0.2.26"
+  },
+  {
+   "tag": "0.2.25",
+   "name": "0.2.25",
+   "publishedAt": "2026-10-11T14:59:56Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.24...0.2.25"
+  },
+  {
+   "tag": "0.2.24",
+   "name": "0.2.24",
+   "publishedAt": "2026-09-30T12:20:06Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.23...0.2.24"
+  },
+  {
+   "tag": "0.2.23",
+   "name": "0.2.23",
+   "publishedAt": "2026-09-29T03:31:09Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.22...0.2.23"
+  },
+  {
+   "tag": "0.2.22",
+   "name": "0.2.22",
+   "publishedAt": "2026-08-30T09:32:18Z",
+   "prerelease": false,
+   "notes": "Further mobile memory reduction for the Android WebView crash (#33).\n\n0.2.20 cut the pull path, but the crash persisted on 0.2.21, so this release targets the two remaining per-file memory spikes in the mobile (API) engine:\n\n- **Vault scan.** Computing each file's hash no longer builds a full second copy of the file — large files are hashed in a stream, so peak memory during the whole-vault scan (which runs every sync) drops from ~2× to ~1× the file size.\n- **Push/upload.** Base64-encoding an uploaded file no longer holds a full intermediate binary string, cutting the peak on the push path.\n- **GC breathing room.** The scan, pull, and push loops now yield to the event loop periodically so the WebView can reclaim memory between files instead of accumulating pressure over several seconds.\n\nIf sync still crashes on Android after this, it points at a single very large attachment hitting the WebView's fixed heap cap during transfer (a mobile transport limit) — an `adb logcat` around the crash, plus the largest single file size and whether it's a first-time pull, would confirm.\n\nInstall/update via BRAT (heeeyMan/ObsSync) or the release assets.\n\n**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.21...0.2.22"
+  },
+  {
+   "tag": "0.2.21",
+   "name": "0.2.21",
+   "publishedAt": "2026-08-29T18:36:19Z",
+   "prerelease": false,
+   "notes": "Windows line-ending fix.\n\n- **No more phantom \"modified\" files from CRLF/LF (#32).** On Windows with `core.autocrlf=true`, text files committed as LF are checked out as CRLF, which made the plugin report hundreds of changes on an otherwise-clean tree. Change detection now treats a file that differs from its committed version *only* by CRLF↔LF line endings as unchanged — it won't report, stage, or commit a pure line-ending flip, so the plugin agrees with the Git CLI. Safe on macOS/Linux (no-op) and never rewrites your files.\n\nInstall/update via BRAT (heeeyMan/ObsSync) or the release assets.\n\n**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.20...0.2.21"
+  },
+  {
+   "tag": "0.2.20",
+   "name": "0.2.20",
+   "publishedAt": "2026-08-29T18:19:56Z",
+   "prerelease": false,
+   "notes": "Mobile memory fix.\n\n- **Lower peak memory when pulling on mobile.** The API engine now transfers each blob as raw bytes (`application/vnd.github.raw`) instead of base64 JSON, cutting peak memory per pulled file from ~5× to ~1× its size. This should stop the Android WebView from running out of memory and crashing Obsidian mid-sync on some devices (#33).\n\nInstall/update via BRAT (heeeyMan/ObsSync) or the release assets.\n\n**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.19...0.2.20"
+  },
+  {
+   "tag": "0.2.19",
+   "name": "0.2.19",
+   "publishedAt": "2026-08-29T14:39:14Z",
+   "prerelease": false,
+   "notes": "Sync error visibility + reliable large pushes.\n\n- **See the actual sync error.** A new \"Show last sync error\" command and a status-bar menu item open a copyable dialog with the real cause (message, time, full error chain + stack) — instead of a fleeting, generic Notice.\n- **Large pushes no longer fail on desktop.** A big changeset (e.g. many/large attachments) is now split into size-bounded commits so each push body stays small, on desktop as well as mobile. Small syncs are unchanged.\n\nInstall/update via BRAT (heeeyMan/ObsSync) or the release assets.\n\n**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.18...0.2.19"
+  },
+  {
+   "tag": "0.2.18",
+   "name": "0.2.18",
+   "publishedAt": "2026-08-28T05:56:23Z",
+   "prerelease": false,
+   "notes": "Two data-integrity / UX fixes for conflicts (issue #31 follow-ups).\n\n- **Unrelated conflicts no longer corrupt binary files (0.2.17).** A text-only merge conflict was silently mangling every binary attachment via isomorphic-git's conflict-path UTF-8 write-back. The merged working tree is now repaired so binaries stay byte-for-byte intact; one-sided edits are preserved and deletions aren't resurrected.\n- **Conflict modal no longer black-screens after \"Review changes & sync\" (0.2.18).** The resolution dialog was opening while the review modal was still closing, stranding a backdrop over the workspace. The conflict dialog now opens on a clean frame (and is parked in the status bar until it does).\n\nInstall/update via BRAT (heeeyMan/ObsSync) or from the release assets.\n\n**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.16...0.2.18"
+  },
+  {
+   "tag": "0.2.16",
+   "name": "0.2.16",
+   "publishedAt": "2026-08-06T10:06:32Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.15...0.2.16\n\n**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.15...0.2.16"
+  },
+  {
+   "tag": "0.2.15",
+   "name": "0.2.15",
+   "publishedAt": "2026-08-05T22:09:14Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.14...0.2.15"
+  },
+  {
+   "tag": "0.2.14",
+   "name": "0.2.14",
+   "publishedAt": "2026-06-28T07:11:21Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.13...0.2.14"
+  },
+  {
+   "tag": "0.2.13",
+   "name": "0.2.13",
+   "publishedAt": "2026-06-28T07:06:28Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.12...0.2.13"
+  },
+  {
+   "tag": "0.2.12",
+   "name": "0.2.12",
+   "publishedAt": "2026-06-23T12:07:17Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.11...0.2.12"
+  },
+  {
+   "tag": "0.2.11",
+   "name": "0.2.11",
+   "publishedAt": "2026-06-23T09:45:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.10...0.2.11"
+  },
+  {
+   "tag": "0.2.10",
+   "name": "0.2.10",
+   "publishedAt": "2026-06-23T09:21:32Z",
+   "prerelease": false,
+   "notes": "## Mobile conflict resolution, reworked\n\n- **Step-by-step conflict wizard** — conflicts are now resolved one file per screen with a progress indicator and Back/Next navigation, instead of one long scrolling list. Much easier when several files clash.\n- **Keyboard-aware on mobile** — the resolution dialog now stays above the on-screen keyboard (detected via Capacitor keyboard events and visualViewport), and the editor scrolls into view on focus, so the text field and the Resolve button are no longer hidden behind the keyboard. Respects the device status bar.\n- Applies to both the Git and GitHub API sync engines.\n\nAlso: tightened the Personal Access Token guidance (fine-grained scope + expiration) in the README and settings.\n\n**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.5...0.2.10"
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2026-06-10T11:43:54Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix 0.2.5 — remove Review ribbon icon under the API engine (mobile) by @heeeyMan in https://github.com/heeeyMan/ObsSync/pull/28\n\n\n**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.4...0.2.5"
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-06-10T11:29:47Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* ci: opt the release workflow into Node.js 24 by @heeeyMan in https://github.com/heeeyMan/ObsSync/pull/25\n* docs: add LISTING.md and fix README install instructions by @heeeyMan in https://github.com/heeeyMan/ObsSync/pull/26\n* Release 0.2.4 — create new branches remotely, mobile UI fixes by @heeeyMan in https://github.com/heeeyMan/ObsSync/pull/27\n\n\n**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.3...0.2.4"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-06-10T10:08:57Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Release 0.2.3 — data-safety fix, exclude consistency, release tooling, branding by @heeeyMan in https://github.com/heeeyMan/ObsSync/pull/24\n\n\n**Full Changelog**: https://github.com/heeeyMan/ObsSync/compare/0.2.2...0.2.3"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-06-09T21:06:42Z",
+   "prerelease": false,
+   "notes": "GitSync 0.2.2. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-06-09T20:38:05Z",
+   "prerelease": false,
+   "notes": "GitSync 0.2.1. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-06-09T18:38:22Z",
+   "prerelease": false,
+   "notes": "GitSync 0.2.0. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.18",
+   "name": "0.1.18",
+   "publishedAt": "2026-06-09T17:44:41Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.18. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.17",
+   "name": "0.1.17",
+   "publishedAt": "2026-06-09T17:12:52Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.17. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.16",
+   "name": "0.1.16",
+   "publishedAt": "2026-06-09T16:26:10Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.16. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.15",
+   "name": "0.1.15",
+   "publishedAt": "2026-06-09T15:35:25Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.15. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.14",
+   "name": "0.1.14",
+   "publishedAt": "2026-06-09T15:17:25Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.14. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.13",
+   "name": "0.1.13",
+   "publishedAt": "2026-06-09T14:43:42Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.13. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.12",
+   "name": "0.1.12",
+   "publishedAt": "2026-06-09T14:09:50Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.12. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.11",
+   "name": "0.1.11",
+   "publishedAt": "2026-06-09T13:31:04Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.11. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.10",
+   "name": "0.1.10",
+   "publishedAt": "2026-06-09T13:01:31Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.10. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2026-06-09T12:54:19Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.9. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2026-06-09T12:37:28Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.8. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-06-09T12:06:50Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.7. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-06-09T11:07:48Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.6. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-06-09T10:50:32Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.5. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-06-09T10:38:42Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.4. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-06-09T10:31:32Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.3. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-06-09T10:22:46Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.2. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-06-09T10:02:37Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.1. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-06-09T09:39:08Z",
+   "prerelease": false,
+   "notes": "GitSync 0.1.0. Install via BRAT (paste this repo URL) or download the three assets into .obsidian/plugins/gitsync/. See README for setup."
+  }
+ ]
+}

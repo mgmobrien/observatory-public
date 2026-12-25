@@ -1,0 +1,92 @@
+{
+ "repo": "maximilianwte/Obsidian_CoNote_Git",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1784730696000,
+ "releases": [
+  {
+   "tag": "0.1.11",
+   "name": "0.1.11",
+   "publishedAt": "2026-07-22T14:31:36Z",
+   "prerelease": false,
+   "notes": "## Security fix + multi-folder collision warning\n\n### ⚠️ Security: \"entire vault\" sync could leak your GitHub token\nWhen syncing the entire vault, the plugin's own git data lives inside the same folder being tracked (`.obsidian/plugins/conote-git/repos/<id>/`). Pushes staged everything with no exclusions, so `.obsidian/` — including every plugin's `data.json`, and critically **this plugin's own stored GitHub token** — could get committed and pushed into the synced repo.\n\n**Fix:** the plugin now auto-maintains a `.gitignore` excluding the vault's config directory for whole-vault syncs (appending to your own `.gitignore` if you have one, never overwriting it). Applied on connect and on every push, so already-connected \"entire vault\" mappings self-heal automatically — no action needed beyond updating.\n\nThis also explains reports of \"entire vault\" sync degrading and eventually failing as folder count grew: the self-referential git data snowballed in size on every commit.\n\n**If you've used \"entire vault\" sync before this release:** treat your GitHub token as potentially exposed. Sign out and back in under CoNote Git settings to get a fresh token, revoke the old one at github.com/settings/applications, and check your repo's commit history for a leaked `data.json` — if found, it needs to be purged from git history, not just deleted in a new commit.\n\n### Multi-folder-to-one-repo collisions now blocked\nMapping two different local folders to the same GitHub repo silently collided their content at the repo root (each mapping treats its folder as the entire repo — there's no per-mapping subfolder namespacing). Settings now warns and blocks picking a repo that's already in use by another mapping."
+  },
+  {
+   "tag": "0.1.10",
+   "name": "0.1.10",
+   "publishedAt": "2026-07-22T09:40:59Z",
+   "prerelease": false,
+   "notes": "## Bug fix: git repo corruption from concurrent sync operations\n\nFixes a bug that could corrupt a synced folder's local git data, surfacing as errors like:\n\n- `Could not find .obsidian/plugins/conote-git/repos/<id>/objects/xx/xxxxxxx...`\n- `The function requires a \"remote OR url\" parameter but none was provided.`\n\n**Cause:** isomorphic-git has no internal locking. A debounced push (fired after editing a note) could run at the same time as a poll-triggered pull for the same folder — two operations writing to the same local git data simultaneously. This can corrupt the object store (missing commit/blob objects) or the repo config. Reported on Windows, where concurrent writes to the same files are less forgiving than macOS/Linux, but the underlying race was cross-platform.\n\n**Fix:** all push/pull/conflict-resolve/init operations for a given synced folder are now strictly serialized through a per-folder queue — never run concurrently, no matter what triggered them.\n\n### If you're already seeing this error\nThis fix prevents new corruption but can't repair a folder that's already broken. To recover:\n1. Close Obsidian.\n2. Delete the folder `.obsidian/plugins/conote-git/repos/<the-mapping-id-from-your-error>/` — this only removes local git bookkeeping, **not** your actual notes.\n3. Reopen Obsidian → plugin settings → re-select the same local folder and repo for that mapping (or remove and re-add it) to trigger a fresh clone.\n4. If you made edits after the errors started that you're not sure made it to GitHub, back up that folder before step 2, just in case."
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2026-07-09T13:48:22Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n### Smarter auto-pull\nThe plugin no longer pulls from GitHub on every poll tick regardless of what you're doing. It now only auto-pulls when the note you currently have open lives inside one of your synced folders (or the entire vault, if that's what you sync). No more background GitHub traffic for folders you're not even looking at.\n\nAs a bonus, pulling now also happens immediately the moment you open a note inside a synced folder, instead of waiting for the next scheduled poll — so switching into a synced folder gets you fresh content right away.\n\n\"Sync now\" and the one-time pull on startup are unchanged — both still cover every synced folder, since those are explicit, deliberate actions rather than the background poll.\n\nNo changes to push behavior — edits still auto-commit and push after inactivity as before."
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2026-07-07T15:39:38Z",
+   "prerelease": false,
+   "notes": "## What's new\n\nFixes the 73 `no-unsafe-*` ESLint warnings from Obsidian's automated review (previously showing under `src/core/gitBackend.ts`, `sync.ts`, `syncState.ts`, and `main.ts`).\n\n**Root cause:** the reviewer's type-checking environment doesn't resolve ambient Node.js types, so raw `fs`/`path`/`crypto` calls type as `any` and cascade into every downstream usage — even though `isomorphic-git`'s own types resolve fine there. (An earlier attempt in 0.1.7 to fix this via `package.json` dependency placement turned out to be a no-op; this release addresses the actual cause.)\n\n**Fix:** added `src/core/nodeApi.ts`, a small facade with explicit hand-written interfaces for exactly the Node functions this plugin uses, cast through `unknown` so the `any`-ness can't propagate regardless of what ambient types are available wherever the code is checked. `isomorphic-git` calls get their own typed view (`gitFs`) since they need the full fs surface.\n\nNo functional changes — this is purely a type-safety / review-compliance release."
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-07-07T12:53:50Z",
+   "prerelease": false,
+   "notes": "## What's new\n\nAddresses feedback from the Obsidian plugin review:\n\n- Moved `@types/node` to `dependencies` — fixes a cascade of `no-unsafe-*` lint warnings caused by `fs`, `path`, and `crypto` (Node built-ins) resolving as untyped in the review's build environment. Type-only change, no runtime effect.\n- Switched `document` to `activeDocument` in the folder-badge cleanup code, for popout-window compatibility.\n- Release workflow now attaches build provenance attestations (Sigstore/OIDC) to `main.js`, `manifest.json`, and `styles.css`, so anyone can cryptographically verify these assets were built from this repository:\n  ```\n  gh attestation verify main.js --repo Maximilianwte/Obsidian_CoNote_Git\n  ```\n\nNo functional changes to sync behavior — this release is purely about code-quality and supply-chain review feedback."
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-07-06T13:17:27Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n### Fixed: collaborators' pushes could silently get stuck\nPreviously, if your push was rejected because someone else pushed first, the plugin would pull and merge — but never actually retry the push. Your commit stayed local until you happened to edit the file again. Now it automatically retries the push right after merging, so your changes reach GitHub without any extra action.\n\n### Fixed: deleted/renamed notes weren't syncing\nDeleting or renaming a file in a synced folder wasn't being staged for commit, so deletions never propagated to collaborators. Deletions are now staged correctly.\n\n### Smarter handling of protected branches\nIf a repo has branch protection (\"require a pull request before merging\"), direct pushes are rejected by GitHub. The plugin now recognizes this specific case and shows one clear, non-spammy notice explaining the problem — your notes are never lost, they stay committed locally and sync automatically the moment the protection is lifted or write access is fixed.\n\n### Simplified settings\n- Removed the \"Label\" field — folder names are used automatically.\n- Removed the manual \"Clone / init\" button — syncing now starts automatically as soon as you pick a folder and a repo.\n- Clearer copy throughout (\"sign in with GitHub\", explains that collaborators are invited via GitHub's own Collaborators settings).\n\n### Other fixes\n- Vault-root sync mappings are now stored and matched consistently, fixing a bug where edits in a whole-vault sync weren't detected.\n- Faster default sync timing: push after 5s of inactivity (was 10s), pull every 15s (was 30s).\n\n## Upgrade notes\nAll collaborators should update to 0.1.6 — the retry-after-pull fix requires the new version on the machine that's pushing."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-06-18T06:16:03Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n### Sync your entire vault\nThe folder picker now shows your vault name at the top of the list, letting you back up or share the whole vault as a single GitHub repo — not just subfolders.\n\n### Globe badge repositioned\nThe 🌐 badge on synced folders has moved from the left of the folder name to the right side of the title bar, vertically centered — matching the style used by plugins like Relay for folder indicators.\n\n## Full changelog\n- Vault root selectable in folder picker modal (`\"\"` path, displayed as `VaultName (entire vault)`)\n- Badge now appended to `.nav-folder-title` flex row with `margin-left: auto` for right-aligned, vertically centered positioning\n- Vault root folder correctly decorated with globe badge in the file explorer"
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-06-17T18:51:25Z",
+   "prerelease": false,
+   "notes": "## CoNote Git 0.1.4\n\nSync individual Obsidian vault subfolders with collaborators via GitHub — automatically, with no manual commits.\n\n### What's new\n- 🌐 Synced folders now show a globe icon in the file explorer (grayscale, unobtrusive)\n- Globe badge updates live when mappings are added or removed in settings\n- Badge is cleaned up cleanly when the plugin is disabled\n\n### Full feature set\n- **One-click GitHub sign-in** via OAuth device flow — no personal access token needed\n- **Per-subfolder sync** — each shared folder maps to its own independent GitHub repo; the rest of your vault is untouched\n- **Automatic push/pull** — commits and pushes after 10s inactivity, pulls every 30s\n- **Side-by-side conflict resolution** — no raw conflict markers ever appear in your notes\n- **Folder & repo pickers** — browse vault folders and GitHub repos directly from settings\n- **No git binary required** — uses isomorphic-git, runs entirely inside Obsidian\n\n### Privacy & ownership\nYour notes go directly from your vault to a GitHub repo you control. No servers, no subscriptions, no third-party accounts beyond GitHub."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-06-17T18:22:53Z",
+   "prerelease": false,
+   "notes": "## CoNote Git 0.1.3\n\nSync individual Obsidian vault subfolders with collaborators via GitHub — automatically, with no manual commits.\n\n### What's new in this release\n- GitHub OAuth sign-in via device flow (no personal access token needed)\n- Vault folder browser and GitHub repo picker in settings\n- Side-by-side conflict resolution modal\n- Auto-push after 10s inactivity, auto-pull every 30s\n\n### Changes since 0.1.2\n- Fix ArrayBuffer conversion without type assertion\n- Address Obsidian plugin review feedback (API usage, CSS, async handlers)\n- Use vault.configDir instead of hardcoded .obsidian path\n- Replace builtin-modules dependency with Node built-ins"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-06-17T17:41:03Z",
+   "prerelease": false,
+   "notes": "Fix Obsidian plugin review issues: use vault.configDir, remove !important from CSS, fix async event handlers, replace builtin-modules with Node builtins, fix ArrayBuffer conversion."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "Initial release",
+   "publishedAt": "2026-06-17T17:30:05Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-06-17T17:26:22Z",
+   "prerelease": false,
+   "notes": "Initial release"
+  }
+ ]
+}

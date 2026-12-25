@@ -13,7 +13,7 @@
 </script>
 
 <thead>
-	<tr class="border-b bg-muted/50 transition-colors hover:bg-muted">
+	<tr class="border-b">
 		{#each columns as column}
 			<th
 				class="h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 {column.class ?? ''}"

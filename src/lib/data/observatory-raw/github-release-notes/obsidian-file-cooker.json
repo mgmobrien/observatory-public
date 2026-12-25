@@ -1,0 +1,281 @@
+{
+ "repo": "ivaneye/obsidian-files-cooker",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1792409684000,
+ "releases": [
+  {
+   "tag": "3.2.1",
+   "name": "3.2.1 — 修复英文界面下仍显示中文（i18n 语言检测）",
+   "publishedAt": "2026-10-19T11:34:44Z",
+   "prerelease": false,
+   "notes": "## 3.2.1 — 修复英文界面下仍显示中文\n\n修复 #20：Obsidian 界面设置为英文时，File Cooker 的设置页、确认弹窗、右键菜单、通知仍然是中文。\n\n### 根因\n\n3.1.0 引入的 `auto` 语言模式只读 `localStorage` 的 `language` 键来判断 Obsidian 界面语言。部分 Obsidian 版本（用户报告 1.14.4）不再写入该键，检测失败后按\"中文\"回退，于是英文用户拿到整套中文文案。设置页里连 `t()` 已覆盖的条目（如 \"界面语言\" / \"备份与撤销\"）也显示中文，正是回退分支的表现。\n\n### 修复\n\n- 语言检测改为**优先调用官方 `getLanguage()`**（Obsidian 1.8.7+ 提供，本插件 `minAppVersion` 已是 1.12.3）；`localStorage` 的 `language` 仅作旧版本后备；两者都拿不到时才回退源语言中文\n- 补齐此前未接入 `t()` 的文案：命令面板命令名、右键菜单标题、`Notice` 提示、设置项标签（`flomo API 地址` / `API 密钥`）、Bases 与各 reader 的错误提示、AI 进度与提案摘要\n- 切换界面语言后提示\"命令面板中的命令名需重新加载 Obsidian 后生效\"\n- 命令面板/右键菜单的英文文案保持与旧版本一致，老用户的肌肉记忆与文档引用不受影响\n\n### 测试\n\n- 新增 **i18n 结构性守卫**：命令名、菜单标题、`Notice` 文案必须经 `t()` 渲染，防止后续再漏接\n- 新增语言检测回归用例：`getLanguage()` 优先于 `localStorage`、`zh-TW` 等变体识别、后备链路、全面失败回退\n- `npm test` 249 通过 / `npm run build` 通过\n\n**完整差异**: https://github.com/ivaneye/obsidian-files-cooker/compare/3.2.0...3.2.1"
+  },
+  {
+   "tag": "3.2.0",
+   "name": "3.2.0 — 文件夹右键批量属性操作（新增 / 重命名属性键）",
+   "publishedAt": "2026-09-29T15:23:06Z",
+   "prerelease": false,
+   "notes": "## 3.2.0 — 文件夹右键批量属性操作\n\n实现 #15：把批量属性操作的目标扩展到**文件夹**，在文件管理器右键文件夹即可对文件夹内全部笔记（含子文件夹）操作。\n\n### 新增\n\n- ** 右键菜单组**：\n  - **Edit properties in folder ...**：对文件夹内全部笔记批量新增 / 修改 / 删除属性（复用既有属性编辑弹窗，支持多值与 Override）\n  - **Rename property in folder ...**：批量重命名属性键——旧键的值移动到新键、旧键删除，属性值保持不变；新键已存在时默认跳过，开启 Override 才覆盖\n- **备份与撤销**：属性重命名走既有备份通道，应用前逐文件快照，可在备份历史中整批撤销或逐文件回滚\n- **FolderReader**：新的文件夹读取器，递归收集 Markdown 笔记（含根目录 = 全库）\n\n### 说明\n\n- 文件夹级属性重命名会跳过没有旧键的文件；危险写操作均可从备份历史恢复\n- #14（Dataview 任务发送到 Canvas）经核实早在 v2.x 已支持：选中 `TASK FROM ...` 查询后运行 **Add dataview task to canvas ...** 命令，任务将作为画布卡片加入（可按行拆分）\n\n**完整差异**: https://github.com/ivaneye/obsidian-files-cooker/compare/3.1.1...3.2.0"
+  },
+  {
+   "tag": "3.1.1",
+   "name": "3.1.1 — 属性编辑修复：布尔值 / 标签去重 / 空数组项",
+   "publishedAt": "2026-09-29T15:08:21Z",
+   "prerelease": false,
+   "notes": "## 3.1.1 — 属性编辑修复\n\n本版本集中修复「编辑属性」批量操作中的三个缺陷（#18 #16 #17）。\n\n### 修复\n\n- **布尔属性不再被写成字符串**（#18）：输入 `true` / `false`（忽略大小写）现在写入真正的布尔值，YAML 输出 `Done: true`（无引号），Obsidian Checkbox 属性不再被破坏。其他输入保持原样，不做猜测。\n- **删除标签不再残留空数组项**（#17）：删除标签改用 splice 移除（原先 `delete` 在数组中留洞，序列化成 `-` 空项）。标签全部删除后，整个属性会被移除，不再残留空条目。\n- **不再添加重复标签**（#16）：对已含某标签的文件再次添加同一标签时自动跳过。`tags` 去重忽略大小写（与 Obsidian 标签语义一致）；`aliases` / `cssclasses` 保持大小写敏感。\n\n### 其他\n\n- AI 属性补全弹窗中手动编辑提案值也走相同的布尔值解析，行为一致。\n- 新增 `tests/modal/edit-properties-modal.test.ts` 覆盖上述场景，防止回归。\n\n**完整差异**: https://github.com/ivaneye/obsidian-files-cooker/compare/3.1.0...3.1.1"
+  },
+  {
+   "tag": "3.1.0",
+   "name": "3.1.0 — 界面多语言（i18n）",
+   "publishedAt": "2026-09-29T14:36:36Z",
+   "prerelease": false,
+   "notes": "## 3.1.0 — 界面多语言（i18n）\n\n### 背景\n修复 #19：2.0.2 起弹窗 / 通知文案全面中文化，非中文用户面对批量操作（移动 / 删除等）确认弹窗难以理解确认内容，且与英文命令名混杂。\n\n### 新增\n- **界面多语言**：弹窗、通知、设置页、查询校验提示、AI 错误消息等全部用户可见文案，默认**跟随 Obsidian 界面语言**——中文界面显示中文，其他语言显示英文。\n- **设置新增「界面语言」**：`自动`（跟随 Obsidian，默认）/ `中文` / `English`，可强制指定。\n- 英文词典缺失时自动回退中文，界面永远有完整文案。\n\n### 工程\n- 新增轻量 i18n 层（`src/i18n`）：中文为源语言键 + 英文词典，支持 `{name}` 占位符插值，零运行时依赖。\n- 新增词典覆盖测试：源码中任何 `t()` 键缺少英文翻译时测试直接失败，防止回归。\n\n**完整差异**: https://github.com/ivaneye/obsidian-files-cooker/compare/3.0.1...3.1.0"
+  },
+  {
+   "tag": "3.0.1",
+   "name": "3.0.1",
+   "publishedAt": "2026-09-28T01:20:47Z",
+   "prerelease": false,
+   "notes": "## 3.0.1 — 修复审核依赖安装\n\n### 修复\n- `package-lock.json` 中 200 个包的下载地址误指向 npmmirror 镜像源（本机 npm 配置导致），Obsidian 官方审核沙箱无法访问该镜像 → \"Source review dependency installation failed\"。已全部重写回 `registry.npmjs.org`（tarball 内容与 integrity 哈希完全一致），并新增项目级 `.npmrc` 锁定官方源防止复发。\n\n> 功能与 3.0.0 完全一致，无需重新安装升级。\n\n**完整差异**: https://github.com/ivaneye/obsidian-files-cooker/compare/3.0.0...3.0.1"
+  },
+  {
+   "tag": "3.0.0",
+   "name": "3.0.0",
+   "publishedAt": "2026-09-25T05:43:59Z",
+   "prerelease": false,
+   "notes": "## 3.0.0 — AI 模块\n\n### 新增\n- **AI 自然语言选择器**：一句话描述 → AI 编译为 DQL / 搜索语法 / Bases 查询 → 审核 → 执行 → 分发到既有批量操作\n- **AI 属性补全**：按笔记文件名与正文上下文推断 tags / aliases / 自定义属性，提案可勾选、可编辑，经备份通道写入（可撤销）\n- **统一工作台**（命令 + ribbon）：查询（AI 生成 / 手写 DQL·搜索·Bases / 搜索面板·剪贴板·当前文件）→ 确认 → 执行三步向导\n- **语法检查**：DQL 经 Dataview 只读试跑；搜索/Bases 结构检查，错误阻断、警告放行\n- **从笔记导入脚本**：提取 ```dataview / ```query 代码块填入工作台草稿\n\n### 设置\n- AI 设置：OpenAI 兼容服务地址 / 模型 / API Key（优先 SecretStorage 存储）\n\n### 修复\n- 备份 manifest 原子写兼容 Obsidian adapter.rename 语义，写入失败兜底\n- AI 弹窗异常兜底渲染错误态，不再静默卡住\n- 测试稳定性修复（mock 补齐 createSpan）\n\n**完整差异**: https://github.com/ivaneye/obsidian-files-cooker/compare/2.0.2...3.0.0"
+  },
+  {
+   "tag": "2.0.2",
+   "name": "v2.0.2",
+   "publishedAt": "2026-09-17T11:43:15Z",
+   "prerelease": false,
+   "notes": "## ✨ 新增：批量操作备份与撤销（Undo）\n\n- **自动备份**：所有批量写操作（属性编辑 / 移动 / 重命名 / 删除 / 合并 / 创建）执行前自动快照，可随时回滚\n- **撤销历史**：新增「撤销历史」命令，按操作记录查看，支持**按文件选择**回滚（可勾选部分文件）\n- **漂移检测**：回滚前检测文件是否已被手动修改；存在冲突时**不会静默覆盖**，需明确确认\n- **保留策略**：默认保留最近 20 条记录（可在设置中调整），备份存放在 vault 内隐藏文件夹 `.file-cooker/backups`\n\n## 🧹 优化\n\n- 弹窗文案全面中文化\n- 备份与撤销遵循既有 ConfirmModal 确认范式，安全性不变\n\n## 🔧 其他\n\n- 新增 /opsx-update 命令及 pi agent 配置镜像\n- 附 AI 模块设计稿（docs/ai-module-design.md），为 v2.1.0 做准备"
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2026-09-04T13:17:22Z",
+   "prerelease": false,
+   "notes": "## 🐛 修复\n- 修复官方 review 安全报错：移除 innerHTML 不安全赋值，改为安全的 DOM 渲染预览列表\n\n## 📄 文档\n- 优化 README（中/英），对齐 OnePage 发布规范，补充完整功能说明、使用指南与更新日志\n- 更新演示图 demo.png\n\n## 变更文件\n- README.md / README_zh.md / demo.png / src/modal/copy-to-clipboard-confirm-modal.ts"
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2026-04-06T01:23:08Z",
+   "prerelease": false,
+   "notes": "- 优化弹窗样式（Optimize the popup style）\n- 增加对Bases的支持（Add support for Bases）"
+  },
+  {
+   "tag": "1.9.0",
+   "name": "1.9.0",
+   "publishedAt": "2024-05-13T11:29:24Z",
+   "prerelease": false,
+   "notes": "- Add Command 「Start Presentation」 and 「Stop Presentation」\n- 新增「演示」和「取消演示」功能，类似钉钉文档、印象笔记中的「演示」功能"
+  },
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2023-09-02T01:31:23Z",
+   "prerelease": false,
+   "notes": "- Add/Delete values to tags、alias、cssclasses（delete values when values start with - ,multi values split by ,）---New in 1.8.1\n- 支持多值属性的编辑（属性值前缀为-则删除）---**v1.8.1新增**"
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2023-09-01T14:58:40Z",
+   "prerelease": false,
+   "notes": "- Add/Edit/Remove（propValue:-） Multi-File's Props without MetaEdit plugin。\n- 无需MetaEdit插件，直接新增、编辑、删除（属性值设置为-时，表示删除对应属性）文件属性"
+  },
+  {
+   "tag": "1.7.8",
+   "name": "1.7.8",
+   "publishedAt": "2023-08-17T11:52:16Z",
+   "prerelease": false,
+   "notes": "Add Search-Results-Command,can deal with search results directly\n添加针对搜索结果的命令，可直接针对搜索结果进行操作"
+  },
+  {
+   "tag": "1.7.7",
+   "name": "1.7.7",
+   "publishedAt": "2023-08-04T12:35:32Z",
+   "prerelease": false,
+   "notes": "- support to add dataview task to target canvas\n- 支持添加dataview任务到canvas中"
+  },
+  {
+   "tag": "1.7.6",
+   "name": "1.7.6",
+   "publishedAt": "2023-08-03T13:17:04Z",
+   "prerelease": false,
+   "notes": "- support to add text to target canvas\n- 支持拷贝或选中的文字添加到canvas中"
+  },
+  {
+   "tag": "1.7.5",
+   "name": "1.7.5",
+   "publishedAt": "2023-01-28T14:51:16Z",
+   "prerelease": false,
+   "notes": "- support to add the resolved links in chosen files to target canvas\n- 支持将目标文件中的引用文件一起添加到canvas中"
+  },
+  {
+   "tag": "1.7.4",
+   "name": "1.7.4",
+   "publishedAt": "2023-01-26T04:06:04Z",
+   "prerelease": false,
+   "notes": "- optimize 「add to canvas」"
+  },
+  {
+   "tag": "1.7.3",
+   "name": "1.7.3",
+   "publishedAt": "2023-01-22T03:24:56Z",
+   "prerelease": false,
+   "notes": "- fix some bugs"
+  },
+  {
+   "tag": "1.7.2",
+   "name": "1.7.2",
+   "publishedAt": "2023-01-19T01:42:51Z",
+   "prerelease": false,
+   "notes": "- optimize Dataview command to support DataviewJS"
+  },
+  {
+   "tag": "1.7.1",
+   "name": "1.7.1",
+   "publishedAt": "2023-01-18T14:24:01Z",
+   "prerelease": false,
+   "notes": "- The Dataview command now support DataviewJs pages queries"
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2023-01-18T05:32:33Z",
+   "prerelease": false,
+   "notes": "- Add Multi-File to target Canvas\n- 批量添加目标文档到指定Canvas"
+  },
+  {
+   "tag": "1.6.5",
+   "name": "1.6.5",
+   "publishedAt": "2022-10-18T11:20:31Z",
+   "prerelease": false,
+   "notes": "- when copy dataview results to clipboard , can choose copy file path or file name"
+  },
+  {
+   "tag": "1.6.4",
+   "name": "1.6.4",
+   "publishedAt": "2022-09-20T14:31:59Z",
+   "prerelease": false,
+   "notes": "- optimize merge"
+  },
+  {
+   "tag": "1.6.3",
+   "name": "1.6.3",
+   "publishedAt": "2022-09-09T14:40:30Z",
+   "prerelease": false,
+   "notes": "- Add limit config\n- Fix Rename bug\n- Refactor code"
+  },
+  {
+   "tag": "1.6.2",
+   "name": "1.6.2",
+   "publishedAt": "2022-08-29T13:53:39Z",
+   "prerelease": false,
+   "notes": "- ignore YAML when merge multi notes\n- refactor code"
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2022-08-17T02:06:07Z",
+   "prerelease": false,
+   "notes": "- sync current file content to flomo\n- fix some bugs"
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2022-08-16T05:01:28Z",
+   "prerelease": false,
+   "notes": "- Merge Multi-File to target file\n- Create files from unresolved links\n- Sync Multi-File to flomo"
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2022-08-15T13:32:29Z",
+   "prerelease": false,
+   "notes": "- fix some bugs"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2022-08-15T10:52:49Z",
+   "prerelease": false,
+   "notes": "New Command to Rename files!"
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2022-08-12T07:11:44Z",
+   "prerelease": false,
+   "notes": "Override prop value when prop value is empty!"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2022-08-11T11:20:13Z",
+   "prerelease": false,
+   "notes": "- Support Copy multi-file to target folder\n- Support to choose override or ignore prop when the prop exists!"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2022-08-09T11:57:28Z",
+   "prerelease": false,
+   "notes": "Batch Edit Front Matter and dataview inline fields!\nNeed to install MetaEdit first!\n# Usage\n- choose target files(from clipboard, links in current file, dataview query result)\n- add Prop Key and Value\n- if target file contains the key then update the value, else add Key:Value to Front Matter"
+  },
+  {
+   "tag": "1.3.3",
+   "name": "1.3.3",
+   "publishedAt": "2022-07-22T15:44:07Z",
+   "prerelease": false,
+   "notes": "- Add new Command 「Copy dataview result links!」\n- fix some bugs"
+  },
+  {
+   "tag": "1.3.2",
+   "name": "1.3.2",
+   "publishedAt": "2022-07-11T11:05:20Z",
+   "prerelease": false,
+   "notes": "# obsidian-file-cooker\n\nThis plugin for Obsidian deals batch notes from search results、current file、Dataview query string...\n    \n## Features\n\n- Move Multi-Files\n    - Move search results to target folder\n    - Move all links in current file to target folder\n    - Move dataview results to target folder\n- Delete Multi-Files\n    - Delete search results\n    - Delete all links in current file\n    - Delete dataview results\n\n![obsidian-file-cooker Demo Image](demo.png)\n\n## Usage\n\n### Move Multi-Files\n#### Move search results to target folder\n`from v1.0.0`\n- Query files from Search Plugin\n- Copy Search Result\n- Run Command 「Move files to ...」\n- Select target folder\n- Confirm\n\n#### Move all links in current file to target folder\n`from v1.1.0`\n- Run Command 「Move links in current file to ...」\n- Select target folder\n- Confirm\n\n#### Move dataview results to target folder\n`from v1.3.0`\n- select dataview query string\n- Run Command 「Move dataview query results to ...」\n- Select target folder\n- Confirm\n\n### Delete Multi-Files\n#### Delete search results\n`from v1.2.0`\n- Query files from Search Plugin\n- Copy Search Result\n- Run Command 「Delete files in clipboard ...」\n- Confirm\n\n#### Delete all links in current file\n`from v1.2.0`\n- Run Command 「Delete link-files in current file ...」\n- Confirm\n\n#### Delete dataview results\n`from v1.3.0`\n- select dataview query string\n- Run Command 「Delete dataview query results!」\n- Confirm\n\n## Manual installation\n\n- Download the [latest release](https://github.com/ivaneye/obsidian-files-cooker/releases/latest)\n- Extract the obsidian-file-cooker folder from the zip to your vault's plugins folder: `<vault>/.obsidian/plugins/`  \nNote: On some machines the `.obsidian` folder may be hidden. On MacOS you should be able to press `Command+Shift+Dot` to show the folder in Finder.\n- Reload Obsidian\n- If prompted about Safe Mode, you can disable safe mode and enable the plugin."
+  },
+  {
+   "tag": "1.3.1",
+   "name": "1.3.1",
+   "publishedAt": "2022-07-09T16:13:22Z",
+   "prerelease": false,
+   "notes": "The Dataview's function query() is case sensitive。\nTo upper case the command before invoking function query()。\n\n## Move Multi-Files\n### Move dataview results to target folder\n`from v1.3.0`\n- select dataview query string\n- Run Command 「Move dataview query results to ...」\n- Select target folder\n- Confirm\n\n## Delete Multi-Files\n### Delete dataview results\n`from v1.3.0`\n- select dataview query string\n- Run Command 「Delete dataview query results!」\n- Confirm"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2022-07-08T16:46:23Z",
+   "prerelease": false,
+   "notes": "## Move Multi-Files\n### Move dataview results to target folder\n`from v1.3.0`\n- select dataview query string\n- Run Command 「Move dataview query results to ...」\n- Select target folder\n- Confirm\n\n## Delete Multi-Files\n### Delete dataview results\n`from v1.3.0`\n- select dataview query string\n- Run Command 「Delete dataview query results!」\n- Confirm"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2022-06-25T02:47:15Z",
+   "prerelease": false,
+   "notes": "# Obsidian Files Cooker\n\nThis is an obsidian plugin deal with batch files。\n\n# Userage\n\n## Move Multi-Files\n### Move search results to target folder\n`from v1.0.0`\n- Query files from Search Plugin\n- Copy Search Result\n- Run Command 「Move files to ...」\n- Select target folder\n- Confirm\n\n### Move all links in current file to target folder\n`from v1.1.0`\n- Run Command 「Move links in current file to ...」\n- Select target folder\n- Confirm\n\n## Delete Multi-Files\n### Delete search results\n`from v1.2.0`\n- Query files from Search Plugin\n- Copy Search Result\n- Run Command 「Delete files in clipboard ...」\n- Confirm\n\n### Delete all links in current file\n`from v1.2.0`\n- Run Command 「Delete link-files in current file ...」\n- Confirm"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2022-06-23T12:01:24Z",
+   "prerelease": false,
+   "notes": "# Obsidian Files Cooker\n\nThis is an obsidian plugin for search result。\n\n# Userage\n\n## Move search result to target folder\n`from v1.0.0`\n- Query files from Search Plugin\n- Copy Search Result\n- Run Command 「Move files to ...」\n- Select target folder\n- Confirm\n\n## Move all links in current file to target folder\n`from v1.1.0`\n- Run Command 「Move links in current file to ...」\n- Select target folder\n- Confirm"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2022-06-23T03:53:05Z",
+   "prerelease": false,
+   "notes": "# Obsidian Files Cooker\n\nThis is an obsidian plugin for search result。\n\n# Userage\n\n## Move search result to target folder\n\n- Query files from Search Plugin\n- Copy Search Result\n- Run Command 「Move files to ...」\n- Select target folder\n- Comfirm"
+  }
+ ]
+}

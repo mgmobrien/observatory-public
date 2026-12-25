@@ -14,6 +14,7 @@
  *   static/observatory/page-data/leaders.json             LeadersPageData, the most downloaded of all plugins
  *   static/observatory/page-data/periods/{chart}.json     LongerPeriods, fetched when someone picks a longer period
  *   static/observatory/page-data/periods/category-lines.json  CategoryLines, fetched the same way
+ *   static/observatory/page-data/periods/category-growth.json  GrowthWeeks (src/lib/category-growth.ts), fetched the same way
  *   static/observatory/page-data/replay/{id}.json         Replay (src/lib/downloads/replay.ts) of a category or of "all", read by the browser
  *   static/observatory/page-data/sky.json                 SkyData (src/lib/downloads/sky.ts)
  *   static/observatory/page-data/sky-plugins.json         SkyPlugins, read by the browser
@@ -22,6 +23,9 @@
  *   static/observatory/page-data/this-week.json           ThisWeekPageData
  *   static/observatory/page-data/new.json                 NewPageData
  *   static/observatory/page-data/boom.json                BoomPageData (src/lib/plugin-boom.ts)
+ *   static/observatory/page-data/themes.json              ThemesData (src/lib/themes.ts), the themes in the chart
+ *   static/observatory/page-data/all-themes.json          ThemesData, every theme, also read by the browser
+ *   static/observatory/page-data/themes/{id}.json         ThemePageData, for the page of one theme
  *   static/observatory/page-data/updates.json             UpdatesPageData
  *   static/observatory/page-data/following.json           PackedFollowingData (src/lib/following.ts), every plugin
  *   static/observatory/page-data/following-example.json   FollowingData, a few popular plugins
@@ -29,10 +33,15 @@
  *   static/observatory/page-data/makers.json              MakersIndex (src/lib/makers.ts)
  *   static/observatory/page-data/makers/{login}.json      MakerPageData, login in lowercase
  *   static/observatory/page-data/maker-names.json         name in an address to login
+ *   static/observatory/page-data/maker-of.json            plugin id to the login of its maker, for makers with a page
+ *   static/observatory/page-data/answer-numbers.json      NumbersFile (src/lib/answer-numbers.ts), what the Observatory agent answers from
  *   static/observatory/page-data/plugin-names.json        name in an address to plugin id
  *
  * Imports here are relative because the build script runs outside Vite.
  */
+import type { VisitorLine } from './visitor-lines';
+import type { PluginAward } from './awards';
+import type { CategoryGrowth } from './category-growth';
 import type { CategoryPlugin } from './components/observatory/CategoryPluginsTable/types';
 import type { MaintenanceRecord } from './components/observatory/PluginMaintenance/utils/maintenanceSignal';
 import type { StatCard } from './components/observatory/shared/BaseStats/types';
@@ -120,8 +129,14 @@ export interface PluginPageData {
 	};
 	/** The address of its maker's page under /makers, for makers of several plugins */
 	maker?: string;
+	/** Monthly awards it won, newest first */
+	awards?: PluginAward[];
 	/** Our own words about it, for plugins that have been written up */
 	writeUp?: WriteUp;
+	/** What visitors told us about using it, or why they stopped */
+	said?: VisitorLine[];
+	/** It does a job that Relay does too, which we say because we make Relay */
+	besideRelay?: boolean;
 	/** Other plugins to go to from this one. Missing for a plugin without a page. */
 	next?: NextPlugins;
 	/** Its downloads over other time ranges, which compared.json hands out. Missing without counts. */
@@ -154,6 +169,8 @@ export type LeadersPageData = Pick<CategoryPageData, 'trends' | 'replay'>;
 
 export interface CategoriesPageData {
 	typical: TypicalChange | null;
+	/** Each category's part of all downloads over time, with every plugin counted once */
+	growth: CategoryGrowth;
 	/** Most downloaded this week first */
 	categories: Array<{
 		id: string;
@@ -179,6 +196,10 @@ export interface DirectoryPlugin {
 	id: string;
 	name: string;
 	author: string;
+	/** The author in Obsidian's list, often a GitHub handle. Only when it differs from `author`. */
+	listedAuthor?: string;
+	/** GitHub login in lowercase, when the maker has a page */
+	maker?: string;
 	description: string;
 	downloads: number;
 	dailyDownloads: number;
@@ -218,6 +239,8 @@ export interface NewPlugin {
 	id: string;
 	name: string;
 	author: string;
+	/** GitHub login in lowercase, when the maker has a page */
+	maker?: string;
 	description: string;
 	category?: { id: string; name: string };
 	/** Day of its first download count */

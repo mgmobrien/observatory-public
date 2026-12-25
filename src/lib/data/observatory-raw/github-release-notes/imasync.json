@@ -1,0 +1,78 @@
+{
+ "repo": "hifengzy/ima-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1788015948000,
+ "releases": [
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-08-29T15:05:48Z",
+   "prerelease": false,
+   "notes": "## 0.3.1\n\n### 修复\n- 使用 Obsidian DOM 助手（`createFragment`/`createEl`）替代原生 DOM 方法，符合社区插件审查规范（`obsidianmd/prefer-create-el`）\n\n### 安全\n- Release 资产（main.js / manifest.json / styles.css）现已附带 GitHub 签名的构建溯源 attestation，可使用以下命令验证资产确实由本仓库源码构建：\n\n  ```\n  gh release download 0.3.1 --pattern main.js\n  gh attestation verify main.js --repo hifengzy/ima-sync\n  ```"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-08-29T14:08:14Z",
+   "prerelease": false,
+   "notes": "## 0.3.0\n\n### 新功能\n- 设置页支持中/英界面语言切换（新增「语言」设置项，默认中文），切换后即时生效，重启后保持\n- Client ID 描述中的 ima 开放平台地址渲染为可点击链接，点击直接在浏览器打开\n\n### 修复\n- 修复手动同步期间重复触发会提前关闭 ribbon 旋转动画的问题，且保证同步状态在任何异常路径下都能正确复位\n- 防御非法语言设置值导致的设置页崩溃（自动回退中文）\n- 验证连接、立即同步等按钮的提示信息随界面语言切换（此前始终为中文）\n- 修复异步操作进行中切换语言后，完成提示仍显示旧语言的问题\n\n### 说明\n- 本次仅翻译设置页界面，同步过程通知等其他文案将在后续迭代翻译"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-07-28T08:44:17Z",
+   "prerelease": false,
+   "notes": "## 0.2.2\n\n### 修复\n- 修复自动同步定时器关闭后仍继续运行的 bug（`applySchedule()` 缺少清理逻辑）\n- 修复反复开关/频次变更导致多个定时器累积的问题\n- API 配额超限时自动关闭定时同步，避免反复弹窗困扰用户\n\n### 优化\n- 设置页面板块标题文案优化：笔记同步→同步笔记、同步根目录→仓库存放路径、附件存放→附件存放路径\n- 自动同步提示增加 ima API 每日限额说明"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-07-28T06:27:21Z",
+   "prerelease": false,
+   "notes": "## 0.2.1\n\n### 修复\n- 移除 SettingTab.ts 中不必要的类型断言 `as ImaSyncSettings[\"attachmentMode\"]`（修复 Obsidian 社区审查 Warning）"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-07-28T05:57:04Z",
+   "prerelease": false,
+   "notes": "## 迁移至 declarative settings API + 修复设置页卡死\n\n### 新特性\n- 设置页迁移到 Obsidian 1.13.0 声明式设置 API（`getSettingDefinitions`），设置项现可在 Obsidian 全局设置搜索中命中\n- `minAppVersion` 升至 1.13.0\n\n### Bug 修复\n- **修复设置页打开即卡死**：render 回调里 `setting.setDesc` 在 declarative 上下文触发框架 full rebuild 循环，改为 `setting.descEl.setText`（直接 DOM）\n- `setControlValue` 移除多余的 `refreshDomState` 调用（框架在 Promise resolve 后自动刷新 visible/disabled）\n\n### 工程改进\n- `package.json` verify 脚本改用 `--alias:obsidian=./test/mock-obsidian.ts`（修复之前 `--external:obsidian` 导致测试无法运行）\n- 新增 `normalizeControlValue` 单元测试（95 用例）+ SettingTab 专用 mock\n- 移除 `test/verify-unit.mjs` 打包产物跟踪\n\n**Full Changelog**: https://github.com/hifengzy/ima-sync/compare/0.1.4...0.2.0"
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-07-27T15:05:23Z",
+   "prerelease": false,
+   "notes": "## 修复 Obsidian 社区第四轮审查 Warning（constants.ts 断言多余）\n\n### Warning 修复\n- `src/constants.ts`: `MediaType` 从 TypeScript `enum` 改为 `as const` 对象，移除 `isFolder`/`isNoteType` 中的 `as MediaType` 断言\n\n### 根因说明\n本轮审查的 `no-unnecessary-type-assertion` 与上轮的 `no-unsafe-enum-comparison` 构成规则两难（断言加也错、不加也错）。改用 `as const` 对象消除 enum 类型本身，让比较变为 `number === number`，同时满足两条规则。\n\n### 测试\n- 新增 `test/verify-constants.ts` 单元测试，30 用例全过（覆盖 `isFolder`/`isNoteType` 边界）\n- 集成测试：`verify-frontmatter`/`verify-image-naming`/`verify-quota` 全通过，`tsc` 零错误，无回归\n\n**Full Changelog**: https://github.com/hifengzy/ima-sync/compare/0.1.3...0.1.4"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-07-27T12:09:19Z",
+   "prerelease": false,
+   "notes": "## 修复 Obsidian 社区第三轮审查反馈（2 Error + 5 Warning）\n\n### Error\n- **E1** `imaClient.ts`: 删除无描述且已失效的 `eslint-disable` 指令\n- **E2** `SettingTab.ts`: 移除 `setDestructive()` 与 `getSettingDefinitions()` 覆写（均为 `@since 1.13.0` API），保持 `minAppVersion 1.7.0` 兼容\n\n### Warning\n- **W1** `imaClient.ts`: 删除多余的 `as unknown as` 断言\n- **W2** `constants.ts`: `isFolder`/`isNoteType` 加 `as MediaType` 断言，避免 `number` 与 enum 直接比较\n- **W3** `SettingTab.ts`: `KbPickerModal` 回调包入 `void IIFE`，符合 `(kb) => void` 签名\n- **W4** 5 处 `replace` 回调捕获组参数补 `string` 标注（`htmlToMarkdown`/`imageDownloader`/`webArticle`）\n\n**Full Changelog**: https://github.com/hifengzy/ima-sync/compare/0.1.2...0.1.3"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-07-27T08:39:16Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-07-26T08:46:29Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-07-26T03:06:58Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

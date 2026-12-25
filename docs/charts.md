@@ -86,6 +86,36 @@ A plugin page should make people want to go on to other plugins, with charts and
 
 `src/lib/data/plugin-pairs.json` holds GitHub's estimates of how many public vaults list two plugins. `collect_plugin_pairs.py` makes it, keeps totals only, and continues where it stopped. A pair is shown when at least 30 vaults have both, and when the other plugin is at least 1.3 times as common there as in all public vaults. Without that second rule every page would list the same popular plugins. People who publish a vault are not typical, many of these vaults are old, and new plugins are undercounted.
 
+## Categories over time
+
+`src/lib/category-growth.ts` prepares the chart on `/categories`, and `CategoryGrowth.svelte` draws it.
+
+- **Each plugin counts once here, in its main category,** and the page says so. Everywhere else it counts in every category that lists it, but shares of a whole only add up when nothing is counted twice.
+- **Plugins that have left Obsidian's list are included** for the time they were in it. They had about an eighth of all downloads in 2022, so earlier years would look smaller without them. Some left before they were sorted, or before the category they belong in existed. `departed.json`, beside `placements.json`, sorts those by hand.
+- **Today's categories are used for all years.** A plugin that changed what it does stands in its present category from the start.
+- **The gain and the fall in the sentence above** compare the first four weeks of the period with the last four.
+- **Longer periods use longer steps,** and ranks the longest, because categories trade places by chance in single weeks.
+- Weeks with fewer than four counted days are unknown, and the chart joins the weeks on both sides.
+
+## Arranging the sky
+
+The sky on `/plugins` shows the same dots in five arrangements, and they glide from one to the next so that people can follow a plugin. `src/lib/downloads/sky-arrange.ts` holds the places and the labels, and `PluginSky.svelte` draws them.
+
+| Arrangement | What it shows that the others don't |
+| --- | --- |
+| Arrival | The boom since May 2026 |
+| Category | How large each category is, and which plugins lead it. The distance from the middle of a cluster is the rank by downloads. Each plugin stands only in its main category, and the page says so |
+| Latest version | Popular plugins that have been quiet for years |
+| GitHub stars | Plugins with many downloads for their stars, and the reverse |
+| Number of versions | Plugins with hundreds of versions and few downloads |
+
+- **Tried and left out:** arrival against the latest version, where most dots lie on one line, and the hour and weekday of releases, which mostly shows the time zones of makers. Open issues, forks and contributors mostly repeat downloads or are nearly always 0 or 1.
+- **Stars are not known for every plugin yet.** The nightly update asks GitHub about more each night. Until then the page says how many it knows, and leaves the others out of that arrangement.
+- **A plugin that moved to another repository** has the stars and versions of the new one only.
+- **Zooming** works by a click on a label, a box drawn with the mouse, and a pinch. A plain scroll always moves the page.
+- **While dots move,** the small ones are set as single pixels, because 12,000 circles for each frame are too much for a phone.
+- `page-data/sky-more.json` (66 KB compressed) is fetched with the names, never with the page.
+
 ## The plugin boom
 
 `collect_plugin_boom.py` saves one total for each finished month in `src/lib/data/plugin-boom.json`, and `src/lib/plugin-boom.ts` prepares them for `/boom`. It keeps no project, commit or person.

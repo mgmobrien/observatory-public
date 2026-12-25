@@ -1,0 +1,225 @@
+{
+ "repo": "neomei/agentwiki-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1792211145000,
+ "releases": [
+  {
+   "tag": "0.5.12",
+   "name": "0.5.12",
+   "publishedAt": "2026-10-17T04:25:45Z",
+   "prerelease": false,
+   "notes": "# AgentWiki Sync 0.5.12\n\n本版本改善附件超限与推送恢复失败时的说明和诊断。\n\n- 附件超限会区分附件大小、数量、分块、图片边长、解码像素和总传输量，并显示实际数值、上限及可确认的路径，提供压缩、缩图或减量建议。服务端只提供错误码时会明确说明缺少具体对象与数值。\n- 推送恢复失败会显示经过校验的事务、会话、已知远端状态和本地阶段。远端已发布但本地未完成、远端状态未确认分别说明；损坏的日志不会作为可信证据显示。\n- 同步中心提供“重试恢复”“导出诊断”和“关闭”。诊断文件仅导出白名单标识与状态，不包含凭据、页面正文、附件、请求内容或原始事务日志。\n- 普通加载错误与 Pull 阶段失败不再借用旧 Push 事务说明；首次 Push 日志读取或完整性校验失败也会显示保留记录和安全恢复指引。\n\n保留现有协议、附件硬上限、身份与哈希校验、同步预览和确认规则；没有新增清除事务或自动重新推送动作。恢复问题仍应保留 Vault 与完整 `.agentwiki` 控制目录的备份，再由管理员核对服务器会话和发布记录。\n\n本版本已完成隔离回归与 macOS 临时 Vault 的诊断界面验收；原反馈 Windows Vault 的附件超限和恢复失败场景仍待原环境重放，不能据此认定业务同步已完成。\n\n\n**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.5.11...0.5.12"
+  },
+  {
+   "tag": "0.5.11",
+   "name": "0.5.11",
+   "publishedAt": "2026-10-16T06:54:47Z",
+   "prerelease": false,
+   "notes": "# AgentWiki Sync 0.5.11\n\n本版本修复空间映射移除和重建期间的本地状态问题。\n\n- 移除映射后，旧基线和同步控制数据完整归档，重新添加同一空间到其他目录时不再误用旧目录基线。本地 Markdown 保留。\n- 差异刷新、移除映射和断开连接互斥；已排队的重命名记录写完后再清理同步运行时，避免后台写入重新创建旧控制目录。\n- 设置并发保存保留映射状态；中断的移除可根据持久设置恢复，未完成的同步事务继续阻止移除。\n- 基线目录、空间身份和清单哈希不匹配分别显示原因，未放宽完整性校验。\n\n包含 0.5.10 的全部目录归档和旧任务恢复修复。同步预览与确认规则不变。\n\nWindows 复测中服务端 `head` 返回 410 的问题由 AgentWiki 服务端修复，本插件不会通过删除或重写基线绕过该错误。\n\n\n**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.5.10...0.5.11"
+  },
+  {
+   "tag": "0.5.10",
+   "name": "0.5.10",
+   "publishedAt": "2026-10-16T05:19:09Z",
+   "prerelease": false,
+   "notes": "# AgentWiki Sync 0.5.10\n\n修复 Sync v2 目录归档导致的数据校验失败，以及旧同步任务卡在“待恢复”的问题。\n\n- 归档父目录时，由服务器递归处理后代，避免重复提交子目录、子页面的归档操作。\n- 待恢复界面显示已确认任务的真实操作数量，包含目录和页面归档。\n- 新增“取消此任务并重新预览”。仅在能确认未发布时退出旧任务；已发布结果继续正常收尾，状态不明确时保留任务。\n- 被明确拒绝的请求不再反复提交；过期的归档任务不再自动重建并发布。\n- 无法确认原有身份的新增或移动内容，与目录归档需分步同步，防止丢失页面身份与历史。\n\n如果本地 Wiki 已被清空而服务器内容仍完整，可先取消旧任务，再选择“使用服务器内容”，检查恢复预览后确认。\n\n本次修复通过 1469 项自动化测试及独立代码审查。在原生 Obsidian 中完成旧任务取消、1 个目录和 10 个页面恢复、逐页哈希校验及零差异同步验收；云端版本与另一映射的 94 个已有文件均保持不变。最低 Obsidian 版本仍为 1.11.5。\n\n\n**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.5.9...0.5.10"
+  },
+  {
+   "tag": "0.5.9",
+   "name": "0.5.9",
+   "publishedAt": "2026-10-15T18:11:16Z",
+   "prerelease": false,
+   "notes": "# AgentWiki Sync 0.5.9\n\n修复多空间同步与附件引用解析问题：\n\n- 某个映射的本地目录缺失时，同步中心仍显示空间选择，可切换到其他空间继续首次拉取。\n- 同步目标状态避开 Obsidian 1.14.4 的宿主字段覆盖，打开窗口后能正确选择并同步目标空间。\n- 文档代码示例中的 HTML 注释标记不再误吞正文图片引用，避免远端拉取报 `ATTACHMENT_REFERENCES_INVALID`。真实注释、行内代码和嵌套代码块中的示例图片仍按上下文排除。\n\n保留显式预览与确认流程、原有映射和正文。最低 Obsidian 版本仍为 1.11.5；安装文件为 `main.js`、`manifest.json`、`styles.css`。本补丁无需更新 AgentWiki 服务端。\n\n修复已通过独立代码复审，以及 macOS Obsidian 1.14.4 原仓库的首次拉取与再次同步检查。\n\n\n**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.5.8...0.5.9"
+  },
+  {
+   "tag": "0.5.8",
+   "name": "0.5.8",
+   "publishedAt": "2026-10-08T19:27:33Z",
+   "prerelease": false,
+   "notes": "# AgentWiki Sync 0.5.8\n\n修复 Sync v2 / v3 目录冲突手动改路径后，预览摘要仍显示旧目录的问题。选择并应用新路径后，摘要显示目录及其后代的新位置，与确认执行的计划保持一致。\n\nSync v2 现在会在确认前校验冲突选择。目录仍有后代等无效方案会显示错误并保持确认禁用；改选有效方案后可以继续同步。\n\n保留既有的显式预览、冲突处理和确认流程。最低 Obsidian 版本仍为 1.11.5，正式安装文件为 `main.js`、`manifest.json`、`styles.css`。\n\n\n**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.5.7...0.5.8"
+  },
+  {
+   "tag": "0.5.7",
+   "name": "0.5.7",
+   "publishedAt": "2026-10-08T14:16:20Z",
+   "prerelease": false,
+   "notes": "# AgentWiki Sync 0.5.7\n\n本次补丁修复本地删除父目录、远端同时新增后代时的目录合并边界。\n\n- 同步预览保留远端父目录信息，并展示可处理的目录冲突。\n- 选择保留目录时，会补建本地缺失目录；填写新路径可移动目录及其后代。\n- 目录仍有后代时阻止直接删除，提供中英文处理指引，继续保留显式预览与确认。\n\n验证范围：\n\n- 发布候选运行完整格式、lint、类型、自动化测试、生产构建、bundle 安全与版本一致性检查。\n- 本轮 macOS 隔离 Vault 已验证 Sync v2 首次同步及自动创建三级映射目录；原生验收对应功能候选 `e5b8a3a`，后续仅补充中英文错误提示和发布元数据。\n- 原测试者的 `UNKNOWN_PARENT` 现场、Windows 原生环境与本轮 Sync v3 原生场景仍待验；本次发布不代表这些环境已全部闭环。\n\n最低 Obsidian 版本仍为 1.11.5。正式安装文件为 `main.js`、`manifest.json`、`styles.css`。\n\n\n**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.5.6...0.5.7"
+  },
+  {
+   "tag": "0.5.6",
+   "name": "0.5.6",
+   "publishedAt": "2026-09-25T10:51:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.5.5...0.5.6"
+  },
+  {
+   "tag": "0.5.5",
+   "name": "0.5.5",
+   "publishedAt": "2026-09-25T09:40:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.5.4...0.5.5"
+  },
+  {
+   "tag": "0.5.4",
+   "name": "0.5.4",
+   "publishedAt": "2026-09-24T15:34:24Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.5.3...0.5.4"
+  },
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2026-09-24T14:55:09Z",
+   "prerelease": false,
+   "notes": "# AgentWiki Sync 0.5.3\n\n- Recovers confirmed page pushes after the server-side session expires or is no longer found by rebuilding the session from durable local staging data.\n- Accepts the recoverable Sync v2 `finalizing` state and resumes the publish operation without re-uploading received batches.\n- Corrects the Sync Center recovery copy so page pushes are shown as page synchronization rather than image upgrades.\n\nValidated with the full plugin check suite and the real NeoMei-Docs Vault recovery flow.\n\n\n**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.5.2...0.5.3"
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-09-23T11:44:15Z",
+   "prerelease": false,
+   "notes": "# AgentWiki Sync 0.5.2\n\n- Repairs stale Space mappings after reconnecting a device with a new credential.\n- Explains the recovery path when the current credential cannot access a mapped Space.\n\nValidated with the full plugin check suite and a real Obsidian reconnect flow.\n\n\n**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.5.1...0.5.2"
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-09-14T11:24:41Z",
+   "prerelease": false,
+   "notes": "# AgentWiki Sync 0.5.1\n\n- Protects server restore previews from later local edits and newly created descendants.\n- Preserves unmanaged files inside local directories and keeps control payload validation strict.\n- Improves v3 verification diagnostics and recovery journal compatibility.\n\nThis release was tested with the isolated Q3 regression suite.\n\n\n**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.5.0...0.5.1"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-09-09T17:20:25Z",
+   "prerelease": false,
+   "notes": "AgentWiki Sync 0.5.0 简化首次接入：默认打开浏览器授权，插件清楚显示连接进度，并保留手动连接码作为后备方式。\n\n授权和连接状态可以恢复；插件重载、过期授权、响应丢失及配置冲突均提供可继续处理的提示。完成连接后再选择空间与本地目录、预览并确认同步。\n\n本版本配套 AgentWiki 0.11.0。已通过完整检查，以及专用 Obsidian Vault 中的浏览器授权、拉取、正文读回和插件重载恢复验收。"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-09-08T14:41:20Z",
+   "prerelease": false,
+   "notes": "## 0.4.0 — Markdown 引用图片同步\n\n### 验收状态与使用提醒\n\n最终候选已完成真实 macOS 桌面与 Android 验收，并通过公网六项恢复测试，包括 create/finalize 成功响应丢失后的恢复。测试范围为获授权的合成测试 Space 和映射，不将其表述为所有设备、格式及用户数据组合的穷尽测试。\n\n建议先备份 Vault，在独立测试映射中验证后再用于重要笔记。遇到无法确定归属的异常移动回滚，插件会保留文件与基线并停止同步，需要人工处理，不会自动覆盖或删除可能包含新编辑的内容。\n\n### 本次变化\n\n- 通过 Sync v3 同步 Markdown 实际引用的 PNG、JPEG、WebP、GIF；不批量扫描上传未引用附件。\n- 支持首次本地图片升级、远端图片下载、短链接规范化、稳定附件身份及明确的冲突预览。\n- 改进中断恢复与本地修正事务，保留固定版本、确认边界及异常证据。\n- 修复 inline-code 边界与重复反引号扫描性能，保留转义和精确引用范围语义。\n- 配套 AgentWiki 服务端解析器修正已经备份、部署并通过部署产物检查与公网健康检查。\n\n### 已完成的验证\n\n- 插件完整检查：66 个测试文件、1,313 项测试通过；构建、类型与产物检查通过；17 条既有 lint warning，0 error。\n- npm 依赖审计：0 漏洞。\n- 配套服务端完整测试：148 组、2,570 项通过；1 项 Windows 专用测试在 macOS 上跳过。\n- 独立代码审查及修正复审通过；跨解析器样例与稳定引用 ID 检查通过。\n\n- 同一最终包在桌面与 Android 分别完成全新 Legacy Space 首张引用图片升级；真实预览确认、固定版本下载、基线终结和重复同步零写入均通过。\n- 双端同版本缺失图片恢复、中文/空格/子目录重命名及稳定附件身份通过；桌面取消引用保留图片文件，再引用复用原附件 ID。\n- 双端完整 Obsidian 进程离线重启通过：离线仍可显示本地图片，同步明确报网络错误且不改写数据，恢复网络后同步无变更。\n- 公网原版六项恢复测试 6/6 通过；未引用图片不读取、不上传，既有其他映射保持不变。\n\n详见仓库中的 `docs/verification/2026-09-08-final-native-release-gates.md` 及其关联报告。GitHub Release 与实际发布资产安装校验是发布阶段的独立检查；GitHub Release 不等于 Obsidian 社区目录已完成审核。\n\n### 安装\n\n下载本 Release 的 `main.js`、`manifest.json`、`styles.css`，放入 Vault 的 `.obsidian/plugins/agentwiki-sync/`，保留既有 `data.json` 和其他配置，然后重新加载插件。最低 Obsidian 版本为 1.11.5。\n\n\n**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.3.0...0.4.0"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-08-30T04:17:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.2.12...0.3.0"
+  },
+  {
+   "tag": "0.2.12",
+   "name": "0.2.12",
+   "publishedAt": "2026-08-27T04:45:19Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.2.11...0.2.12"
+  },
+  {
+   "tag": "0.2.11",
+   "name": "0.2.11",
+   "publishedAt": "2026-08-27T01:56:14Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.2.9...0.2.11"
+  },
+  {
+   "tag": "0.2.9",
+   "name": "0.2.9",
+   "publishedAt": "2026-08-24T12:42:26Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.2.8...0.2.9"
+  },
+  {
+   "tag": "0.2.8",
+   "name": "AgentWiki Sync 0.2.8",
+   "publishedAt": "2026-08-20T15:36:04Z",
+   "prerelease": false,
+   "notes": "## What's New\n\n### Readable Sync Paths\n- Files now sync as readable titles (文章标题.md) instead of opaque IDs (p-xxxxx.md)\n- Collisions auto-resolve with (2), (3) suffixes\n- Remote title changes rename local files automatically\n- Original body content and H1 headings preserved\n\n### Durable Vault Mappings\n- Space-to-folder mappings persist across restarts, disable/enable cycles\n- Missing local roots block sync without deleting mappings\n- Sensitive identity data stays out of data.json\n\n### Upstream Integration\n- Verified against AgentWiki server merge 2cde6fb (35 migrations, 186 pages migrated)\n- Protocol conformance confirmed with @neomei/agentwiki-sync-protocol@0.1.0\n\n### Fixes\n- Preserve baseline titles during path allocation\n- Retain mappings when local roots are temporarily missing\n- Type lifecycle harness safety improvements\n\nFull Changelog: https://github.com/NeoMei/agentwiki-sync/compare/0.2.7...0.2.8"
+  },
+  {
+   "tag": "0.2.7",
+   "name": "0.2.7",
+   "publishedAt": "2026-08-19T13:52:49Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Release AgentWiki Sync 0.2.7 by @NeoMei in https://github.com/NeoMei/agentwiki-sync/pull/1\n\n## New Contributors\n* @NeoMei made their first contribution in https://github.com/NeoMei/agentwiki-sync/pull/1\n\n**Full Changelog**: https://github.com/NeoMei/agentwiki-sync/compare/0.2.6...0.2.7"
+  },
+  {
+   "tag": "0.2.6",
+   "name": "0.2.6",
+   "publishedAt": "2026-08-17T06:35:36Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- **Storage leak fixed**: every sync wrote a complete new baseline generation (full copy of all page bodies) and old generations were never deleted, so the .agentwiki state directory grew unboundedly. Committed baselines now prune generations that no pointer candidate, fallback, or in-flight journal references.\n- **Settings page mobile CSS restored**: the responsive hook for the settings tab was accidentally missing from the 0.2.4 build, leaving the settings page unoptimized on phones while the rules existed unused. Modals were unaffected.\n- **Honest space-list failures**: loading the space list no longer reports a network error as \"no accessible spaces\"; it now shows the actual error with a retry button.\n- **Friendly confirm errors**: a failed sync confirmation now shows the mapped Chinese message instead of a raw error code.\n\n133 tests pass; full gates green."
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2026-08-17T05:33:09Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- **Archive conflict + Manual no longer loses data**: choosing Manual for an archive-vs-local-edit conflict previously trashed the local file and silently discarded the manual content. It now keeps the file and writes the manual content, and the page identity is restored on the next push.\n- **Server URL normalization no longer bricks the plugin**: connecting with a URL that differs from its normalized form (mixed-case host, default port) stored two different URLs, causing every sync to fail with a connection identity mismatch and preventing plugin load after restart. The normalized URL is now stored at connect time, and load self-heals from the connected state.\n- **Internal temp renames no longer pollute move hints**: pull-transaction sidecar renames are excluded from move-hint recording, eliminating wasted I/O and inert hint entries.\n\nAll 131 tests pass; full gates green."
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-08-17T05:06:04Z",
+   "prerelease": false,
+   "notes": "## Mobile Layout Fixes\n\n- Controls wrap onto the next line instead of being clipped on narrow screens; text inputs, dropdowns and textareas fill the row width.\n- The three sync strategy buttons stack vertically at full width on phones.\n- Long file paths and hashes now wrap correctly in diff logs and previews.\n- Desktop layout is unchanged."
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-08-17T04:31:41Z",
+   "prerelease": false,
+   "notes": "## What's Fixed\n\n- **Default server URL prefilled** — new installs now show the official server address automatically, so mobile users no longer need to type the full URL.\n- **No more permanent connection dead-ends** — a stale pending-connection journal (from a failed attempt with a different server URL, vault, or plugin version) is now discarded automatically and the connection restarts fresh instead of failing forever with a mismatch error.\n- **Honest connection feedback** — a failed connect no longer incorrectly reports \"连接成功\" after the error notice."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-08-16T16:36:46Z",
+   "prerelease": false,
+   "notes": "## AgentWiki Sync v0.2.2\n\n### Fixes\n- Fixed a double-prefix bug in hash file names that made legacy baselines fail with 基础哈希不匹配\n- verify() now falls back to legacy flat hash paths, so unmigrated baselines read correctly\n- The startup migration now correctly finds and renames legacy hash files to readable paths\n\n### Upgrade note\nIf you saw 基线损坏: 基础哈希不匹配, restart Obsidian once after updating; the migration repairs the layout automatically."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-08-16T16:13:38Z",
+   "prerelease": false,
+   "notes": "## AgentWiki Sync v0.2.1\n\n### Fixes\n- Corrected manifest description to comply with community directory requirements\n- Rebuilt from repository source ensuring all review fixes are included\n\n### New in 0.2.0: Sync Center\n- Shows per-file diffs between vault and server before syncing\n- Three strategies: auto merge, use local, use server"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-08-16T16:10:42Z",
+   "prerelease": false,
+   "notes": "## AgentWiki Sync v0.2.0\n\n### New: Sync Center\n\nClick the sync button to open the new sync center, which shows per-file differences between your vault and the server before any action.\n\n### Three sync strategies\n\n- **Auto merge (recommended)** — three-way merge keeps non-conflicting edits from both sides; conflicts are resolved item by item in the preview\n- **Use local content** — rebase with local-wins resolutions, then push local changes\n- **Use server content** — overwrite conflicts with server content\n\n### Other changes\n\n- Status bar is now clickable and opens the sync center\n- New command: Open sync center\n- Removed the legacy Status/Pull/Push command flow\n- Remote change listing uses the sync API delta endpoint with graceful fallback\n\n### Installation\n\nDownload main.js, manifest.json, and styles.css into your vault's .obsidian/plugins/agentwiki-sync/ folder."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-08-16T08:49:21Z",
+   "prerelease": false,
+   "notes": "## AgentWiki Sync v0.1.3\n\n### Changes\n- Added comprehensive installation and usage instructions to README"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-08-16T08:45:36Z",
+   "prerelease": false,
+   "notes": "## AgentWiki Sync v0.1.2\n\n### Changes\n- Use Setting API headings instead of raw HTML heading elements\n- Add type guards in migration code to eliminate unsafe member access\n\n### Installation\nDownload main.js, manifest.json, and styles.css into your vault's .obsidian/plugins/agentwiki-sync/ folder."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-08-16T08:43:04Z",
+   "prerelease": false,
+   "notes": "## AgentWiki Sync v0.1.1\n\n### Changes\n- Fixed manifest description to comply with Obsidian Community directory requirements\n- Pinned exact dependency versions\n- Added .gitignore\n\n### Installation\nDownload main.js, manifest.json, and styles.css into your vault's .obsidian/plugins/agentwiki-sync/ folder."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-08-16T08:08:29Z",
+   "prerelease": false,
+   "notes": "## AgentWiki Sync v0.1.0\n\nFirst stable release of the AgentWiki Obsidian plugin.\n\n### Features\n- Sync Obsidian vaults with AgentWiki spaces\n- Real-time bidirectional synchronization\n- Human-readable file paths (no hash filenames)\n- Chinese UI with intuitive space/folder mapping\n- Status bar showing sync state\n- Comprehensive error handling with user-friendly messages\n\n### Installation\n1. Download `main.js`, `manifest.json`, and `styles.css` from this release\n2. Create a folder `agentwiki-sync` in your vault's `.obsidian/plugins/` directory\n3. Place the three files inside\n4. Enable the plugin in Obsidian Community Plugins settings\n\n### Requirements\n- Obsidian 1.11.5 or later\n- AgentWiki account with API access\n\n### Verification\n- 123 passing tests\n- Full typecheck, lint, and build validation\n- Tested with AgentWiki sync protocol v1"
+  }
+ ]
+}

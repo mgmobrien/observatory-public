@@ -1,0 +1,106 @@
+{
+ "repo": "bigbay957-sudo/workbuddy-for-obsidian",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1793099594000,
+ "releases": [
+  {
+   "tag": "0.10.2",
+   "name": "0.10.2",
+   "publishedAt": "2026-10-27T11:13:14Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/bigbay957-sudo/workbuddy-for-obsidian/compare/0.10.1...0.10.2"
+  },
+  {
+   "tag": "0.10.1",
+   "name": "0.10.1",
+   "publishedAt": "2026-09-15T07:42:01Z",
+   "prerelease": false,
+   "notes": "# WorkBuddy for Obsidian 0.10.1\n\n本版本是一次**面向 Obsidian 社区目录审核的合规修复**：把审核报告里列出的问题逐条清零，并补上发布资产的构建来源证明。功能行为不变。\n\n## 本次更新\n\n### 发布合规（审核报告的「发布」区块）\n\n- **移除 Release 里的多余文件**：发布流程原来会额外打包一个 `workbuddy-for-obsidian-x.y.z.zip` 并上传。Obsidian 只认 `main.js` / `manifest.json` / `styles.css` 三个资产，多余文件会让资产校验不通过。打包步骤已从工作流中删除。\n- **补上 GitHub 构建来源证明**：Release 现在会为 `main.js` 与 `styles.css` 签发 artifact attestation，任何用户都可以加密验证这两个文件确实由本仓库的源码构建得出。\n\n### 代码规范（审核报告的「源代码」区块）\n\n- **修复唯一一条硬错误** `no-static-styles-assignment`：不再直接赋值 `element.style.*`。\n  - 模型下拉框的实测宽度改由 CSS 自定义属性 `--wb-model-select-width` 传递（`setCssProps`），\n    `styles.css` 里用 `width: var(--wb-model-select-width, auto)` 消费。\n  - 离屏测宽探针的排版样式移入 CSS 类 `.workbuddy-measure-probe`。\n- **正则不再含控制字符**：文件名清洗从 `/[\\\\/:*?\"<>|#\\[\\]^\\x00-\\x1f]/g` 改为按码位逐字符判断，\n  同时消除了「意外的控制字符」与「不必要的转义字符」两条告警。该实现现由 `src/core/local-upload.ts`\n  统一导出，`chat-view.ts` 里重复的一份已删除。\n- **去掉多余的类型断言**：`workbuddy-client.ts` 的 `_meta`、`chat-view.ts` 的 `containerEl` 与\n  `replaceRange` 的 `to` 参数都不需要断言。\n- **修掉 Promise 误用**：5 处 `addEventListener(..., async () => {})` 改为 `() => void fn()`，\n  不再把 Promise 丢给期望 `void` 的回调。\n- **弹出窗口兼容**：`requestAnimationFrame` → `window.requestAnimationFrame`；\n  `instanceof Element` → `instanceOf(Element)`（跨窗口安全）。\n- **改用 Obsidian DOM 辅助函数**：`document.createDocumentFragment()` → `createFragment()`，\n  `document.createElement(\"a\")` → `createEl(\"a\")`，`document.createElement(\"span\")` → `createSpan()`。\n- **移除 `require(\"electron\")`**：改为读取 Electron 注入在 `window` 上的 `require`，行为一致。\n- **不再用 `String(unknown)`**：`workbuddy-client.ts` 的工具名与 `event-normalizer.ts` 的兜底\n  字符串化都改为显式收敛，避免产出无信息量的 `[object Object]`。\n\n### 设置面板改为声明式 API\n\n- 迁移到 Obsidian 1.13.0 起的 `getSettingDefinitions()`：**所有设置项现在都能被 Obsidian 的\n  设置搜索搜到**，`display()` 与已弃用的 `setWarning()` 一并移除。\n- 「检测 CLI 路径」由原来紧贴输入框的按钮改为独立一行操作项；「自定义快捷指令」通过 `render`\n  逃生舱保留原有的多行编辑布局（增删后会调用 `update()` 重建）。\n- 数值型设置（字号、上下文字符上限）在写回前收敛回 `number`，不会在 `data.json` 里存成字符串。\n\n### 需要留意的变更\n\n- **最低 Obsidian 版本从 1.7.2 提升到 1.13.0**。声明式设置 API 与 `ButtonComponent.setDestructive`\n  都要求 1.13.0+；当前这台机器的 Obsidian 已是 1.13.x，桌面端默认自动更新，正常无需手动处理。\n- 旧版 `styles.css` 中的 `ui-monospace` / `system-ui` 兜底已换成普通等宽/无衬线字体栈\n  （审核 CSS LINT 报告 Obsidian 1.6.5 不支持 `extended-system-fonts`）。前者仅为兜底项，\n  插件启动后始终会写入 `--wb-body-font`，实际观感不变。\n\n## 安装\n\n在 Obsidian「设置 → 第三方插件 → 浏览」中搜索 **WorkBuddy AI** 安装并启用。\n\n手动安装：下载 Release 中的 `main.js`、`manifest.json`、`styles.css`，放进\n`<你的知识库>/.obsidian/plugins/workbuddy-ai/`，重启后在第三方插件里启用。已安装旧版本的用户覆盖这三个文件即可，`data.json` 无需改动。\n\n> 注意：插件目录名是插件 ID `workbuddy-ai`（不是仓库名）。从 0.10.0 或更早版本升级时若目录名不同，\n> 请以 Obsidian 实际创建/识别的目录为准。\n\n## 前置条件\n\n需要 Obsidian 桌面版 **1.13.0+**，以及已经安装并登录的 WorkBuddy CLI：\n\n```bash\nnpm install -g @tencent-ai/codebuddy-code\ncodebuddy\n```\n\n## 校验\n\n- `eslint-plugin-obsidianmd` 复核：**0 error**（仅剩 13 条与品牌大小写有关的 `ui/sentence-case`\n  提示，原审核报告未列出，保持 \"WorkBuddy\" 品牌写法）。\n- TypeScript 类型检查通过。\n- 自动化测试通过（15 个文件 / 55 个用例）。\n- 生产构建通过；构建产物与发布版本逐字节一致。\n\n\n**Full Changelog**: https://github.com/bigbay957-sudo/workbuddy-for-obsidian/compare/0.10.0...0.10.1"
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0 — 移除自更新（社区目录合规）",
+   "publishedAt": "2026-09-15T04:40:06Z",
+   "prerelease": false,
+   "notes": "## 0.10.0 — 移除插件自更新功能（Obsidian 社区目录合规）\n\n### 为什么移除\nObsidian 开发者政策明确禁止社区插件「Install or update themselves or their dependencies」。\n插件原有的「检查更新 → 下载 main.js / manifest.json / styles.css → 覆盖插件自身」整条链路\n已彻底删除，以避免在社区目录审核中被判定违规。\n\n### 移除内容\n- 删除模块：`src/core/plugin-updater.ts`、`src/core/version.ts`、`src/ui/update-modal.ts`、\n  `tests/version.test.ts`\n- 清理引用：主程序（更新检查命令、启动时定时检查、`checkForUpdates`、`readPluginError`）、\n  设置面板（「插件更新」区块：GitHub 更新仓库 / 启动时检查更新）、类型定义、样式\n- 移除后**插件自身不再发起任何网络请求**，也不再读写 vault 之外的文件\n\n### 新增合规披露\nREADME 中英文双节新增「合规披露 / Disclosures」，明确说明：\n需要 WorkBuddy 账号、网络访问由本机 CLI 发起（插件自身不联网）、\n访问 vault 之外文件的原因与边界、无遥测与广告、不自更新。`PRIVACY.md` 同步更新。\n\n### 影响\n- 插件更新改由 **Obsidian 自带的社区插件更新机制**负责（上架后）。\n- 命令 ID 保持 0.9.9 的规范化结果：`workbuddy-ai:open` / `:new-chat`。\n- 遗留设置键（`updateRepository` / `autoCheckUpdates`）会被静默忽略，无需清理 `data.json`。\n\n### 安装\n从本 Release 下载 `main.js`、`manifest.json`、`styles.css`，放入 vault 的\n`.obsidian/plugins/workbuddy-ai/`，重启 Obsidian 后在社区插件中启用。\n\n> 桌面端插件，需本机已安装并登录 WorkBuddy / codebuddy CLI。\n\n**Full Changelog**: https://github.com/bigbay957-sudo/workbuddy-for-obsidian/compare/0.9.9...0.10.0"
+  },
+  {
+   "tag": "0.9.9",
+   "name": "0.9.9 — 社区目录提交准备",
+   "publishedAt": "2026-09-15T04:35:56Z",
+   "prerelease": false,
+   "notes": "## 0.9.9 — 社区目录提交准备\n\n### 本版\n- **命令 ID 去掉冗余前缀**：Obsidian 会自动为命令 ID 加插件 ID 前缀，官方要求命令 ID 中\n  不要再包含插件 ID。`open-workbuddy` / `new-workbuddy-chat` / `check-workbuddy-updates`\n  改为 `open` / `new-chat` / `check-updates`（注册后为 `workbuddy-ai:open` 等）。\n  ⚠️ 曾给这些命令绑过快捷键的话，需要在「设置 → 快捷键」重新绑定。\n- **合并远程并行的 0.8.x 开发线**（社区商店改名合规、CSS lint 修复、README 标题、\n  `showToolCalls` 开关等 20 个提交）—— 逐项核对确认其改动已全部包含在 0.9.x 中，\n  故以本地 0.9.x 为准合并，远程提交与 0.8.7/0.8.8/0.8.9 标签保留在历史中。\n- 提交前合规复核：`innerHTML` 0 处、`vault.modify` 0 处、示例代码无残留、\n  `isDesktopOnly: true`、description 146 字符且句号结尾、无 `fundingUrl`。\n\n### 0.9.1 – 0.9.8 累积变化\n- **0.9.8** 思考过程流式输出时自动滚到最新文字（pre 内部 + 外层两层跟随）。\n- **0.9.7** 思考过程默认展开；修正向 CLI 上报的插件版本号。\n- **0.9.6** 思考过程改用简体中文推理（可关闭）。\n- **0.9.5** 模型下拉宽度按当前选中项自适应，长模型名不再被裁。\n- **0.9.4** 回答正文改为更小更纤细的排版（13px + 无衬线栈，可在设置里调）。\n- **0.9.3** 移除「收藏回答」；**0.9.2** 移除冗余的「复制选中」；**0.9.1** 修复正文无法拖选复制。\n\n### 安装\n从本 Release 下载 `main.js`、`manifest.json`、`styles.css`，放入 vault 的\n`.obsidian/plugins/workbuddy-ai/`，重启 Obsidian 后在社区插件中启用。\n\n> 桌面端插件，需本机已安装 WorkBuddy / codebuddy CLI。\n\n**Full Changelog**: https://github.com/bigbay957-sudo/workbuddy-for-obsidian/compare/0.9.8...0.9.9"
+  },
+  {
+   "tag": "0.9.8",
+   "name": "0.9.8 — 思考过程流式输出时自动跟随滚动",
+   "publishedAt": "2026-09-15T04:34:07Z",
+   "prerelease": false,
+   "notes": "## 0.9.8 — 思考过程流式输出时自动滚到最新文字\n\n### 本版\n- **思考过程自动跟随**：追加文字后先滚 `pre` 自身、再滚外层容器。`.workbuddy-thought pre` 有\n  `max-height: 180px`，内容超过后外层容器停止长高、新文字落入 pre 内部滚动区 ——\n  只滚外层仍有 414px 看不见，两层都滚则为 0（无头 Chromium 实测）。\n- **滚动请求每帧合并**：思考 delta 一帧可能来多个，逐个触发平滑滚动会互相打断、位置反而落后。\n- 折叠态跳过滚动；用户拖选时跳过（不抢选区）。\n\n### 0.9.1 – 0.9.7 累积变化\n- **0.9.7** 思考过程默认展开（可在设置里改回折叠）；修正向 CLI 上报的插件版本号。\n- **0.9.6** 思考过程改用简体中文推理（可关闭，提示词侧约束）。\n- **0.9.5** 模型下拉宽度按当前选中项自适应，长模型名不再被裁切。\n- **0.9.4** 回答正文改为更小 / 更纤细的排版（13px + 无衬线栈 + antialiased，字号字体可在设置里调）。\n- **0.9.3** 移除「收藏回答」功能。\n- **0.9.2** 移除冗余的「复制选中」按钮。\n- **0.9.1** 修复回答正文无法拖选复制的问题。\n\n### 安装\n下载 `main.js`、`manifest.json`、`styles.css` 放入 vault 的\n`.obsidian/plugins/workbuddy-ai/`，重启 Obsidian 后在社区插件里启用。\n\n> 本插件需要本机已安装 WorkBuddy / codebuddy CLI。"
+  },
+  {
+   "tag": "0.8.9",
+   "name": "0.8.9",
+   "publishedAt": "2026-08-27T01:58:06Z",
+   "prerelease": false,
+   "notes": "v0.8.9 — tag points to latest commit with all lint fixes + showToolCalls toggle\n\n**Full Changelog**: https://github.com/bigbay957-sudo/workbuddy-for-obsidian/compare/0.8.8...0.8.9"
+  },
+  {
+   "tag": "0.8.8",
+   "name": "0.8.8",
+   "publishedAt": "2026-08-26T08:22:21Z",
+   "prerelease": false,
+   "notes": "v0.8.8 — 修复社区商店自动审核问题（描述去掉 Obsidian、settings 用 Setting API、CSS 去掉 !important）\n\n**Full Changelog**: https://github.com/bigbay957-sudo/workbuddy-for-obsidian/compare/0.8.7...0.8.8"
+  },
+  {
+   "tag": "0.8.7",
+   "name": "0.8.7",
+   "publishedAt": "2026-08-26T06:36:22Z",
+   "prerelease": false,
+   "notes": "v0.8.7 — rename plugin name to 'WorkBuddy AI' (community store rejects names containing 'Obsidian')\n\n**Full Changelog**: https://github.com/bigbay957-sudo/workbuddy-for-obsidian/compare/0.8.6...0.8.7"
+  },
+  {
+   "tag": "0.8.6",
+   "name": "0.8.6",
+   "publishedAt": "2026-08-26T03:20:37Z",
+   "prerelease": false,
+   "notes": "v0.8.6 — rename plugin ID to workbuddy-ai\n\n**Full Changelog**: https://github.com/bigbay957-sudo/workbuddy-for-obsidian/compare/0.8.5...0.8.6"
+  },
+  {
+   "tag": "0.8.5",
+   "name": "0.8.5",
+   "publishedAt": "2026-08-26T02:39:11Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/bigbay957-sudo/workbuddy-for-obsidian/compare/0.8.4...0.8.5"
+  },
+  {
+   "tag": "0.8.4",
+   "name": "0.8.4",
+   "publishedAt": "2026-08-22T01:32:48Z",
+   "prerelease": false,
+   "notes": "# WorkBuddy for Obsidian 0.8.4\n\n本版本聚焦于模型选择器的细节打磨：让 Auto 默认行为更顺手、显示更稳定；并同步刷新了 README 截图，体现当前真实界面状态。\n\n## 本次更新\n\n### 模型选择器常显与默认 Auto\n\n- 打开任务页即可在左下角看到模型下拉，未取得列表前显示 `Auto`、`连接中…`、`连接失败` 等占位，悬浮提示说明当前状态。\n- 取得列表后默认仍选中 **Auto**，与 WorkBuddy 的 auto 模式对齐；用户手动选过的模型会被记住。\n- 首次拉取到列表后，若 CLI 当前值不是 auto，会静默调用 `session/setConfigOption` 切到 auto；`setConfigOption` 新增 `silent` 参数，CLI 不接受 auto 时不打扰会话。\n\n### 视觉与交互修复\n\n- 模型下拉固定宽度（112px），不再随选项文字自适应变化而从窄变宽跳动。\n- 按 `lowercase value` 去重，合并 CLI 偶尔返回的 `hy3` 与 `Hy3` 等仅大小写不同的重复条目。\n- 移除模型选择器左侧多余的图标，按钮高度与相邻的 `@ 资料`、`关联资料` 按钮自然对齐。\n- 选项文案 `Auto（自动选择）` 简化为 `Auto`。\n\n### 文档\n\n- 替换 `README.md` 截图，反映最新的 0.8.x 界面状态。\n- 同步更新功能亮点与“多任务与聊天记录”段，删除已废弃的资料包/撤销修改描述，新增模型与人设段。\n\n## 安装\n\n下载 `workbuddy-for-obsidian-0.8.4.zip`，解压到 `<你的知识库>/.obsidian/plugins/workbuddy-for-obsidian/`，然后在 Obsidian 的第三方插件设置中启用。已安装旧版本的用户覆盖 `main.js`、`manifest.json`、`styles.css` 三个文件即可，`data.json` 配置无需改动。\n\n## 前置条件\n\n需要 Obsidian 桌面版 1.7.2+，以及已经安装并登录的 WorkBuddy CLI：\n\n```bash\nnpm install -g @tencent-ai/codebuddy-code\ncodebuddy\n```\n\n## 校验\n\n- TypeScript 类型检查通过。\n- 自动化测试通过（35 个用例）。\n- 生产构建通过。\n\n\n**Full Changelog**: https://github.com/bigbay957-sudo/workbuddy-for-obsidian/compare/0.8.3...0.8.4"
+  },
+  {
+   "tag": "0.8.3",
+   "name": "0.8.3",
+   "publishedAt": "2026-08-21T14:01:41Z",
+   "prerelease": false,
+   "notes": "# WorkBuddy for Obsidian 0.8.3\n\n本版本是一次功能密集更新（覆盖 0.8.0 – 0.8.3）：重点增强了多媒体输入、模型选择、快捷指令和界面精简，让侧边栏轻量会话更接近 WorkBuddy 本体的体验。\n\n## 本次更新\n\n### 0.8.3\n\n- 模型选择器打开页面即在左下角显示，不再需要先发送一条消息。\n- 未拿到模型列表前显示占位状态（默认模型 / 连接中… / 连接失败），悬浮提示说明当前状态。\n- 打开任务页自动预热连接 WorkBuddy，尽早拉取可用模型列表；失败静默，发送消息时自动重试。\n\n### 0.8.2\n\n- 人设（常驻指令）入口移至右上角设置按钮的二级菜单，移除输入区人设按钮；`#` 快捷编辑保留。\n- 模型选择器顶部新增“Auto（自动选择）”选项，与 WorkBuddy 的 auto 模式对齐。\n- 移除“资料包”功能，界面更精简。\n- 移除“撤销修改”功能。\n\n### 0.8.1\n\n- 输入区右下角新增“快捷”按钮，弹出深色垂直指令面板。\n- 内置 5 个通用指令：正式润色、口语润色、一键翻译、代码审查、笔记整理。\n- 支持在设置页自定义指令，增删改立即生效并标“自定义”角标。\n- 点击指令自动拼接当前编辑器选区发送；无选区时只发指令。\n\n### 0.8.0\n\n- 发送键在工作时变为红色停止按钮，停止后在回答处标记“已停止”。\n- 回答正文中出现的 Vault 文件名自动转为可点击链接，直接打开对应文件。\n- 新增主题色设置，立即生效并保留。\n- 过滤 CLI 启动期间的 banner 文本，不再误显示为 AI 回复。\n- 支持在输入框粘贴或拖入图片，直接随消息发送给模型分析。\n- 新增常驻指令（人设）：输入 `#` 编辑，每次发送自动拼接。\n- 回答支持选取部分内容复制，新增“复制选中”操作。\n- 左下角新增模型选择器：自动读取可用模型列表，可手动切换，切换不重启 CLI。\n\n## 安装\n\n下载 `workbuddy-for-obsidian-0.8.3.zip`，解压到 `<你的知识库>/.obsidian/plugins/workbuddy-for-obsidian/`，然后在 Obsidian 的第三方插件设置中启用。已安装旧版本的用户覆盖 `main.js`、`manifest.json`、`styles.css` 三个文件即可，`data.json` 配置无需改动。\n\n## 前置条件\n\n需要 Obsidian 桌面版 1.7.2+，以及已经安装并登录的 WorkBuddy CLI：\n\n```bash\nnpm install -g @tencent-ai/codebuddy-code\ncodebuddy\n```\n\n## 校验\n\n- TypeScript 类型检查通过。\n- 自动化测试通过（35 个用例）。\n- 生产构建通过。\n\n\n**Full Changelog**: https://github.com/bigbay957-sudo/workbuddy-for-obsidian/compare/0.7.3...0.8.3"
+  },
+  {
+   "tag": "0.7.3",
+   "name": "0.7.3",
+   "publishedAt": "2026-08-19T16:33:42Z",
+   "prerelease": false,
+   "notes": "# WorkBuddy for Obsidian 0.7.3\n\n此版本将插件内置工作模板调整为通用模板，适用于不同职业、团队和项目场景。\n\n## 本次更新\n\n- 默认工作模板调整为会议纪要、内容润色、汇报提纲、案例总结和执行方案。\n- 模板提示词不再预设特定行业，保留事实边界、结构化输出和可执行性要求。\n- 项目资料包的示例名称改为通用项目表达。\n- README、发布说明和测试样例同步采用通用场景。\n\n## 安装\n\n下载 `workbuddy-for-obsidian-0.7.3.zip`，解压到 `<你的知识库>/.obsidian/plugins/workbuddy-for-obsidian/`，然后在 Obsidian 的第三方插件设置中启用。\n\n## 前置条件\n\n需要 Obsidian 桌面版 1.7.2+，以及已经安装并登录的 WorkBuddy CLI：\n\n```bash\nnpm install -g @tencent-ai/codebuddy-code\ncodebuddy\n```\n\n## 校验\n\n- TypeScript 类型检查通过。\n- 自动化测试通过。\n- 生产构建通过。\n\n\n**Full Changelog**: https://github.com/bigbay957-sudo/workbuddy-for-obsidian/compare/0.7.2...0.7.3"
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2026-08-19T16:22:21Z",
+   "prerelease": false,
+   "notes": "# WorkBuddy for Obsidian 0.7.2\n\n这是首个 GitHub 公开发布版本，包含从 0.1.0 到 0.7.2 的完整功能。\n\n## 本次更新\n\n- “@ 添加资料”列表首项新增“上传本地文件”。\n- 支持一次选择多个电脑文件。\n- 文件复制到 Vault 的 `WorkBuddy/Uploads/` 后自动引用，不移动或修改原文件。\n- 同名文件自动增加序号，单个文件上限 200MB。\n\n## 核心能力\n\n- 最多 5 个独立任务页与自动恢复。\n- 选区引用、Diff 替换和安全撤销。\n- 笔记/文件夹/标签/标题/PDF/图片强引用与来源追溯。\n- 项目资料包、关联笔记推荐、历史搜索、回答收藏与完整导出。\n- 通用工作模板和选区快捷处理。\n\n## 安装\n\n下载 `workbuddy-for-obsidian-0.7.2.zip`，解压到 `<你的知识库>/.obsidian/plugins/workbuddy-for-obsidian/`，然后在 Obsidian 的第三方插件设置中启用。\n\n## 前置条件\n\n需要 Obsidian 桌面版 1.7.2+，以及已经安装并登录的 WorkBuddy CLI：\n\n```bash\nnpm install -g @tencent-ai/codebuddy-code\ncodebuddy\n```\n\n## 校验\n\n- TypeScript 类型检查通过。\n- 35/35 自动化测试通过。\n- 生产构建通过。\n- 真实 WorkBuddy ACP 会话探针成功。"
+  }
+ ]
+}

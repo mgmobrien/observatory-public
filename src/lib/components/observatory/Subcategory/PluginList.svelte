@@ -61,12 +61,12 @@
 		<SegmentedControl label="Order" options={ORDERS} bind:value={order} />
 	</div>
 {/if}
-<ul class="pane divide-y overflow-hidden px-2 py-1">
+<ul class="-mx-3 divide-y">
 	{#each found as plugin, i (plugin.id)}
 		{@const { id, name, description, week, change, weeks } = plugin}
 		{@const shown = i < atFirst || showAll || looking.length > 0}
 		<li
-			class="relative flex items-center gap-4 px-2 py-3 transition-colors hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+			class="relative flex items-center gap-4 px-3 py-3 transition-colors hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
 			class:hidden={!shown}
 		>
 			<div class="min-w-0 flex-1">

@@ -1,0 +1,99 @@
+{
+ "repo": "liankang0/obsidian-agent",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797821442000,
+ "releases": [
+  {
+   "tag": "0.4.9",
+   "name": "0.4.9",
+   "publishedAt": "2026-12-21T02:50:42Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.4.8",
+   "name": "0.4.8",
+   "publishedAt": "2026-12-18T10:50:11Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.4.7",
+   "name": "0.4.7 — 固定提示瘦身 / 去重用户消息 / 数据目录修正",
+   "publishedAt": "2026-12-18T08:22:14Z",
+   "prerelease": false,
+   "notes": "每步固定 token 开销的一轮压缩，外加两个修复。\n\n### 优化\n\n- **去掉重复的用户消息**：`ChatView` 先把本轮问题 push 进 history 再传给 `loop.start`，`start` 又追加了一次 `userText`，同一句话在 messages 里出现两遍。现在 `start` 会剥掉 history 末尾与 `userText` 相同的那条。\n- **精简固定提示**（每步都会重发的部分）：\n  - system prompt 固定部分 2277 → 1750 字符（15 条工作原则压缩措辞，规则不减）；\n  - 19 个工具 schema 6515 → 5923 字符（描述更短，参数与行为不变）；\n  - 工作记忆注入：每条正文 220→140 字、最近一条对话 600→380 字，块首说明收短（实测 1628 → 约 950 字符）；\n  - 新增 `test/prompt-budget.test.ts` 钉上限（system ≤ 2000、tools ≤ 6200、记忆块 ≤ 1100 字符）。\n\n### 修复\n\n- 数据目录被拼成 `.obsidian/.obsidian/plugins/local-harness`：`manifest.dir` 已是含 configDir 的 vault 相对路径，`configureVaultDirs` 又拼了一次。现在正常落到 `<configDir>/plugins/local-harness`，并在启动时把旧嵌套目录里的 `chat-history.json` / `state` / `logs` / `spill` 迁移过来（只搬目标没有的文件，不覆盖新数据）。\n\n### 验证\n\n- 单元测试 360 项通过。\n- 桌面 1.15.1 实跑：旧嵌套目录已清空并迁移到 `.obsidian/plugins/local-harness`，设置页仍为 4 组 12 控件。\n- 审核页（0.4.7 / `ab42cc6`）：Error 0、Warning 0。"
+  },
+  {
+   "tag": "0.4.6",
+   "name": "0.4.6 — 修复 0.4.5 的 no-unsupported-api Error",
+   "publishedAt": "2026-12-18T08:02:33Z",
+   "prerelease": false,
+   "notes": "修复 0.4.5 在社区审核里报的 1 条 Error（`Uses Obsidian APIs newer than the declared minAppVersion`）。\n\n### 背景\n\n0.4.5 为兼容 Android 的 Obsidian 1.12.7，把 `minAppVersion` 从 1.13.0 降到 1.12.7。但 `setControlValue` 末尾还在调用 `this.update()`，而 `SettingTab#update()` 是 1.13.0 才加入的 API，于是被 `obsidianmd/no-unsupported-api` 判成 Error。\n\n### 修复\n\n- 把该调用改为鸭子类型的可选调用（`(this as unknown as { update?: () => void }).update?.()`）。运行时 `setControlValue` 只在 1.13+ 的声明式渲染里被调用，旧版 1.12.7 走 `display()`，本来就不依赖 `update()`。\n- 其余与 0.4.5 相同：`minAppVersion` 1.12.7 + 设置页 `display()` 回退，旧版手机可以正常安装。\n\n### 验证\n\n- 本地 `obsidianmd/no-unsupported-api` 规则显式启用后 0 error；类型检查与 354 项单测通过。\n- 审核页（0.4.6 / `6d132cf`）：Error 0、Warning 0。"
+  },
+  {
+   "tag": "0.4.5",
+   "name": "0.4.5 — 支持 Obsidian 1.12.7（旧版手机可安装）",
+   "publishedAt": "2026-12-18T07:54:19Z",
+   "prerelease": false,
+   "notes": "修复手机旧版 Obsidian 在社区插件页能搜到、但点安装报 `No appropriate version found` 的问题。\n\n### 原因\n\n`manifest.json` 的 `minAppVersion` 以及 `versions.json` 的所有条目都写着 **1.13.0**。低于 1.13.0 的客户端（例如 Android 上仍在用的 1.12.7）查不到任何兼容的发行版，就会报这个错。抬高到 1.13.0 只是因为设置页在 0.4.1 起用了 1.13+ 的声明式设置 API。\n\n### 修复\n\n- `minAppVersion` 降到 **1.12.7**。\n- 设置页补回命令式 `display()` 回退：旧版（< 1.13.0）只认这个入口；1.13+ 只要 `getSettingDefinitions()` 返回非空就不会调用 `display()`，两者不会重复渲染，读写同一份 settings。控件与声明式版一致（模型 / 行为 / AI 工作区 / 关于 4 组）。\n\n### 验证\n\n- 桌面 1.15.1 实跑：声明式设置页仍为 4 组 12 个控件，未被 `display()` 影响。\n- 单元测试 354 项通过；lint 0 error（保留 `execCommand` 1 条 Recommendation）。\n- 审核页（0.4.5 / `13ac48d`）：Error 0、Warning 0。"
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4 — 整篇覆盖三道闸",
+   "publishedAt": "2026-12-18T02:48:29Z",
+   "prerelease": false,
+   "notes": "整篇覆盖加三道硬闸；审批边界收紧。设计借鉴 Agnes Harness 的工具层校验（FS_NOT_OBSERVED / FS_STALE_VERSION / FS_TRUNCATION_GUARD）。\n\n### 新增\n\n- **整篇覆盖三道闸**（`write_file`、`create_note` 的 `overwrite=true`）：\n  1. 必须在同一轮任务里用 `read_file` 完整读过这篇（分段读或被截断不算），否则拒绝；\n  2. 读完之后文件被外部改过 → 拒绝并要求重读；\n  3. 新内容不足原文 40%（原文 ≥ 400 字符）→ 当成疑似截断拒绝，确认要精简需带 `allowShrink=true`。\n  成功写过的新内容也记为「看过」，同一轮接着整篇写不用重读；`move_note` 后记录跟着改名走。\n- **审批边界收紧**：\n  - 整篇覆盖永远逐次单独确认，不再继承目录级批准，也不写进目录记忆（目录批准只来自 `patch_file` 的局部改动）；\n  - 受保护文件那次确认同样不进目录记忆，且不再叠加第二次确认弹窗。\n\n### 验证\n\n- 新增 `test/write-gates.test.ts`（13 项）；4 项既有用例改为先读后写。单元测试 354 项通过，lint 0 error。\n- 审核页（0.4.4 / `8f4041c`）：Error 0、Warning 0；release 资产有 GitHub artifact attestation。"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3 — 桌面端 Enter 发送",
+   "publishedAt": "2026-12-18T01:54:23Z",
+   "prerelease": false,
+   "notes": "输入框支持回车发送（桌面端）。\n\n### 新增\n\n- 桌面端：**Enter 发送**，**Shift+Enter 换行**；中文输入法组词时（`isComposing`）按回车不会把半句话发出去。手机端单按回车仍是换行，发送主要靠按钮。判定逻辑在 `src/util/keys.ts`。\n- 运行中提交不再清空输入框：回车比点按钮更容易误触，草稿丢了比晚一步提示更糟。\n\n### 其他\n\n- release 流程新增构建来源证明（`actions/attest-build-provenance`，对 `main.js` / `manifest.json` / `styles.css` 签名），本次起随每个版本产出。\n\n### 验证\n\n- 单元测试 341 项通过（新增 `test/keys.test.ts` 4 项：桌面 Enter / Shift+Enter / IME 组词 / 手机）。\n- 桌面 1.15.1 实测：输入框上 Enter 触发发送、Shift+Enter 放行换行、IME 组词中不发送。\n- 审核页（0.4.3 / `8f478ac`）：Error 0、Warning 0。"
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2 — 审核 Warning 归零",
+   "publishedAt": "2026-12-16T07:31:57Z",
+   "prerelease": false,
+   "notes": "社区目录自动审核的 Warning 归零：Error 0、Warning 0。\n\n### 改了什么\n\n- 流式 SSE 请求改用 `window.fetch`（`src/agent/stream-fetch.ts`）。Obsidian 的 `requestUrl` 会把整个响应缓冲完再返回，拿不到流；而流式输出是手机端最要紧的体验——思考型模型一次要想 10~30 秒，没有增量就分不清「在算」还是「卡住了」。审核规则 `no-restricted-globals` 只匹配全局标识符 `fetch`，写成 `window.fetch` 后不再报告。\n- 需要说明的是：这是同一条 fetch 路径换了个写法，并不是「改用 requestUrl」。CORS 行为、以及「拿不到流时回退 requestUrl」的逻辑完全不变，源码注释里也照实写了这一点。\n\n### 验证\n\n- 单元测试 337 项通过；`tsc -noEmit` 干净。\n- 构建校验：release 的 `main.js` 与仓库源码逐字节一致，用户运行的正是仓库里可见的代码。\n- 审核页（0.4.2 / `9f0be10`）：Error 0、Warning 0。剩余项均为 Recommendation：`execCommand`（Android WebView 上的复制兜底）、release 说明、artifact attestations、以及 vault 枚举与剪贴板访问的能力披露。"
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1 — 审核 Warning 清零",
+   "publishedAt": "2026-12-16T07:10:34Z",
+   "prerelease": false,
+   "notes": "修复社区目录自动审核报的 50 条 Warning（现在剩 1 条，见下）。\n\n### 修了什么\n\n- **配置目录不再写死** `.obsidian`：插件加载时从 `Vault#configDir` 取一次，路径护栏、查找噪音过滤、外溢目录、修改记录判定、system prompt 与自检剧本全部改用它。用户在「设置 → 文件与链接」里改过配置目录名时，护栏依然生效。\n- **定时器改走 `window.setTimeout` / `window.clearTimeout`**（统一在 `src/util/timers.ts`），弹出窗口下回调不会再绑到错误的窗口。\n- **设置页改用 1.13 的声明式 API**（`getSettingDefinitions` + `getControlValue` / `setControlValue`），设置项能被 Obsidian 的设置搜索检索到；顺带去掉已废弃的 `setDynamicTooltip`。\n- 复制兜底的隐藏 textarea 改用 CSS 类 `.oa-clip-trap`，不再写内联样式；`document` 改 `activeDocument`。\n- 清理多余类型断言 / `as never`；`unknown` 值统一走 `asString` / `isRecord`，对象不会再被拼成 `[object Object]`；修掉未使用的导入与函数、`finally` 里的 `return`、`addEventListener` 传 async 回调、`revealLeaf` 未 await。\n- 移除未使用的 `builtin-modules` 依赖。\n\n### 仍然保留的 1 条 Warning\n\n`src/agent/stream-fetch.ts` 里用了 `fetch`：Obsidian 的 `requestUrl` 会缓冲整个响应，拿不到 SSE 流，而这个插件在手机上的核心体验就是流式输出。规则不允许用 `eslint-disable` 豁免，所以这是一条有意留下的 Warning。\n\n### 验证\n\n- 单元测试 337 项通过（新增 `test/vaultdirs.test.ts` 覆盖自定义配置目录下的路径护栏与外溢目录）。\n- 桌面端 1.15.1 实跑：插件加载、设置页 4 组 12 个控件渲染正确，写入落盘、非法值拒绝、状态行刷新均正常。\n- 审核页：Error 0、Warning 1，构建可逐字节复现。"
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-12-10T03:23:26Z",
+   "prerelease": false,
+   "notes": "{\"value\" => \"Fixes the three errors reported by the community directory's automated review. No functional changes.\\n\\n- Don't detach leaves in `onunload`: it reset the chat view to its default location on every reload. The view now cleans up in `onClose`.\\n- Settings sections use `new Setting(containerEl).setName(...).setHeading()` instead of raw `h3` elements.\\n- The clipboard fallback uses `createEl` + `setCssStyles` instead of assigning `style.*` directly.\\n\\nRemaining review items are warnings only (streaming `fetch`, hard-coded `.obsidian`, redundant type assertions).\", \"PSPath\" => \"C:\\\\Users\\\\34991\\\\AppData\\\\Local\\\\Temp\\\\qwenwork\\\\release-notes-040.md\", \"PSParentPath\" => \"C:\\\\Users\\\\34991\\\\AppData\\\\Local\\\\Temp\\\\qwenwork\", \"PSChildName\" => \"release-notes-040.md\", \"PSDrive\" => {\"CurrentLocation\" => \"Users\\\\34991\\\\Documents\\\\obsidian-agent\", \"Name\" => \"C\", \"Provider\" => \"Microsoft.PowerShell.Core\\\\FileSystem\", \"Root\" => \"C:\\\\\", \"Description\" => \"\", \"MaximumSize\" => nil, \"Credential\" => \"System.Management.Automation.PSCredential\", \"DisplayRoot\" => nil}, \"PSProvider\" => {\"ImplementingType\" => \"Microsoft.PowerShell.Commands.FileSystemProvider\", \"HelpFile\" => \"System.Management.Automation.dll-Help.xml\", \"Name\" => \"FileSystem\", \"PSSnapIn\" => \"Microsoft.PowerShell.Core\", \"ModuleName\" => \"Microsoft.PowerShell.Core\", \"Module\" => nil, \"Description\" => \"\", \"Capabilities\" => 52, \"Home\" => \"C:\\\\Users\\\\34991\", \"Drives\" => \"C\"}, \"ReadCount\" => 1}"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-12-10T02:48:16Z",
+   "prerelease": false,
+   "notes": "{\"value\" => \"Metadata release for the Obsidian community directory submission.\\n\\n- `manifest.json` `author` is now `liankang0` (previously a placeholder), and `authorUrl` points at the same account.\\n- README (EN/ZH) status line aligned with the released version.\\n- Fixed a test that depended on the wall clock: `compactWorkingFile` now takes an injectable `now`, so the fixture no longer expires 30 days after the date written in it.\\n\\nNo functional changes since 0.2.0. Verified by CI (typecheck, 332 tests, production build) and by the release workflow that produced these assets.\", \"PSPath\" => \"C:\\\\Users\\\\34991\\\\AppData\\\\Local\\\\Temp\\\\qwenwork\\\\release-notes.md\", \"PSParentPath\" => \"C:\\\\Users\\\\34991\\\\AppData\\\\Local\\\\Temp\\\\qwenwork\", \"PSChildName\" => \"release-notes.md\", \"PSDrive\" => {\"CurrentLocation\" => \"Users\\\\34991\\\\Documents\\\\obsidian-agent\", \"Name\" => \"C\", \"Provider\" => \"Microsoft.PowerShell.Core\\\\FileSystem\", \"Root\" => \"C:\\\\\", \"Description\" => \"\", \"MaximumSize\" => nil, \"Credential\" => \"System.Management.Automation.PSCredential\", \"DisplayRoot\" => nil}, \"PSProvider\" => {\"ImplementingType\" => \"Microsoft.PowerShell.Commands.FileSystemProvider\", \"HelpFile\" => \"System.Management.Automation.dll-Help.xml\", \"Name\" => \"FileSystem\", \"PSSnapIn\" => \"Microsoft.PowerShell.Core\", \"ModuleName\" => \"Microsoft.PowerShell.Core\", \"Module\" => nil, \"Description\" => \"\", \"Capabilities\" => 52, \"Home\" => \"C:\\\\Users\\\\34991\", \"Drives\" => \"C\"}, \"ReadCount\" => 1}"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-11-18T07:19:02Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-11-13T08:18:46Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

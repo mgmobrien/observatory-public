@@ -423,7 +423,9 @@ export function prepareNextPlugins(
 	listed: Candidate[],
 	pairs: PluginPairs,
 	dataDate: string,
-	places = weeklyPlaces(listed)
+	places = weeklyPlaces(listed),
+	/** The subjects to return. The others only count as plugins that these can lead to or be named by. */
+	wanted = subjects
 ): Map<string, NextPlugins> {
 	const byId = new Map(listed.map((plugin) => [plugin.id, plugin]));
 	const byName = new Map(
@@ -475,7 +477,7 @@ export function prepareNextPlugins(
 	);
 
 	const similar = findSimilar(
-		subjects.map(described),
+		wanted.map(described),
 		listed.map(described),
 		SIMILAR_COUNT,
 		(id, other) =>
@@ -487,7 +489,7 @@ export function prepareNextPlugins(
 	);
 
 	return new Map(
-		subjects.map((plugin): [string, NextPlugins] => {
+		wanted.map((plugin): [string, NextPlugins] => {
 			const { id, category = '' } = plugin;
 			const neighbors = (inCategory.get(category) ?? []).filter(
 				(other) => (other.week ?? 0) > 0 && other.version

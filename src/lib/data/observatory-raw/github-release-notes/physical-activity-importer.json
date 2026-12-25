@@ -1,0 +1,43 @@
+{
+ "repo": "benruns/physical-activity-importer",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1797811264000,
+ "releases": [
+  {
+   "tag": "2.2.1",
+   "name": "2.2.1",
+   "publishedAt": "2026-12-21T00:01:04Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- **Only the sync folder is checked for existing notes.** When deciding which activities are already imported, the plugin now looks only in your sync folder, not your whole vault. If you move an activity's note out of the sync folder, that activity is imported again.\n\n## Installing\n\nDownload `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/physical-activity-importer/`, then turn the plugin on under Community plugins.\n\nCheck the files were built from this repository with:\n\n```sh\ngh attestation verify main.js --repo BenRuns/physical-activity-importer\n```"
+  },
+  {
+   "tag": "2.2.0",
+   "name": "2.2.0",
+   "publishedAt": "2026-12-20T21:51:46Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- **Import your whole Garmin history.** Garmin imports used to stop after 500 activities. Now every activity since the last import (or the date you pick) is imported, oldest first, with progress saved every 50 activities.\n- **Handles Garmin's rate limits.** When Garmin limits requests, the import waits and retries. If Garmin keeps limiting, it stops, keeps everything imported so far, and tells you how far it got. Run it again later and it carries on from there.\n- **Faster re-runs.** Activities that already have a note are skipped before downloading.\n- **No more duplicate notes.** An activity that already has a note is never imported again, wherever the note is filed and whichever source it came from.\n- **Notes are dated where the activity was recorded.** Folder and file dates use the time zone of the activity (from the FIT file for Garmin and FIT imports, or from Strava), not your computer's current time zone. Importing while travelling no longer files runs under the wrong day. Strava CSV exports have no time zone, so they still use your computer's.\n\n## Installing\n\nDownload `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/physical-activity-importer/`, then turn the plugin on under Community plugins.\n\nCheck the files were built from this repository with:\n\n```sh\ngh attestation verify main.js --repo BenRuns/physical-activity-importer\n```"
+  },
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1",
+   "publishedAt": "2026-11-14T15:00:52Z",
+   "prerelease": false,
+   "notes": "No changes to how the plugin works. This release is for Obsidian's release review.\n\n## Changes\n\n- **Verifiable release files**: `main.js`, `manifest.json` and `styles.css` now come with [GitHub artifact attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds), so you can check they were built from this repository:\n\n  ```sh\n  gh attestation verify main.js --repo BenRuns/physical-activity-importer\n  ```\n- Removed an unnecessary type assertion.\n\nSee [2.1.0](https://github.com/BenRuns/physical-activity-importer/releases/tag/2.1.0) for laps, workout steps and distance units.\n\n## Installing\n\nDownload `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/physical-activity-importer/`, then turn the plugin on under Community plugins."
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2026-11-14T14:40:13Z",
+   "prerelease": false,
+   "notes": "Laps and workout intervals in your activity notes, from Garmin, Strava and FIT files.\n\n## New\n\n- **Laps**: activities with more than one lap get a laps table with each lap's time, distance, pace, average heart rate and power. Laps come from the FIT file for Garmin and FIT imports, and from Strava's activity details for Strava (no extra API calls). In multisport files, each leg gets its own laps.\n- **Workout steps**: for structured workouts, each lap shows the step it was run in, with the step's notes, e.g. \"Warm up (1.5 mi E)\", \"Threshold (3 mi @ T pace)\", \"Cool down (1 mi E)\". The workout's name is shown above the table and available as `workout_name`. Ordinary runs with auto laps get the table without the Type column.\n- **Distance units**: a new setting under **Activity** for kilometres or miles, for distances and paces in notes (min/mi, /100yd, mph).\n- **Template helpers**: `{{duration}}`, `{{dist}}`, `{{km}}` and `{{pace}}`, and a `laps` list for your own templates. See [Laps and intervals](https://github.com/BenRuns/physical-activity-importer#laps-and-intervals).\n\nIf you haven't changed the content template, it's updated to the new one automatically. Custom templates are left alone. Notes you've already imported don't change: delete them and re-import from a date to get laps.\n\n## Installing\n\nDownload `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/physical-activity-importer/`, then turn the plugin on under Community plugins."
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2026-11-09T05:39:59Z",
+   "prerelease": false,
+   "notes": "The first release as **Physical Activity Importer** (formerly Strava Sync). Import your workouts as notes from Garmin Connect, Strava or FIT files.\n\n> [!IMPORTANT]\n> The plugin has a new id, `physical-activity-importer` (was `strava-sync`), and now needs **Obsidian 1.4.0** or later. Hence 2.0.0.\n\n## New\n\n- **Garmin Connect sync** with Garmin's free Personal API: choose Strava or Garmin as the source for \"Import new activities\". Activities are imported from their original FIT files, with your Garmin name, description and link.\n- **FIT file import** from Garmin, COROS, Wahoo, Polar, Suunto and other devices, including `.zip` exports and multisport files (one note per leg).\n- **Calorie estimates** for Garmin and FIT imports, from second-by-second power (rides with a power meter) or heart rate ([Keytel et al. 2005](https://doi.org/10.1080/02640410470001730089)) and your details. Set sex, birth year, weight and optionally VO2 max under **Calories** in settings. New properties:\n  - `estimated_calories`: everything burned during the activity\n  - `active_calories`: the part above resting burn, the number to eat back\n  - `calories_method`: `heart_rate` or `power`\n  \n  The device's figure stays in `calories`. [Cal Track](https://github.com/BenRuns/Obsidian-cal-track) 0.2.0 shows these in your daily food log.\n- **Secrets** (Strava client secret and tokens, Garmin key) are kept in Obsidian's secret storage on 1.11.4+.\n- **Re-import activities** from a date you choose, to fill in deleted notes.\n\n## Installing\n\nDownload `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/physical-activity-importer/`, then turn the plugin on under Community plugins."
+  }
+ ]
+}

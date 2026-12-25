@@ -1,0 +1,162 @@
+{
+ "repo": "gibsonchan-5/PaperCraft",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1790480638000,
+ "releases": [
+  {
+   "tag": "1.1.13",
+   "name": "PaperCraft v1.1.13",
+   "publishedAt": "2026-09-27T03:43:58Z",
+   "prerelease": false,
+   "notes": "修复移动端「保存为新模板」命名弹窗键盘无法唤起的问题。\n\n## 修复\n\n- **模板命名弹窗键盘不弹出（移动端）**：弹窗打开时会对输入框做程序化聚焦，在 Android WebView 上只产生光标、不唤起软键盘；且输入框已处于聚焦状态时，再点击也不会触发系统唤起键盘。现改为仅桌面端自动聚焦，移动端由用户点击输入框唤起键盘，符合平台输入习惯。"
+  },
+  {
+   "tag": "1.1.12",
+   "name": "PaperCraft v1.1.12",
+   "publishedAt": "2026-09-27T02:44:43Z",
+   "prerelease": false,
+   "notes": "修复 v1.1.11 移动端适配在平板上不生效的问题。\n\n## 修复\n\n- **适配判定由视口改为容器**：v1.1.11 的窄屏适配基于视口宽度（`@media max-width: 600px`），在平板等宽视口设备上，Obsidian 的设置面板是宽度远小于视口的桌面式弹窗，导致适配规则整段不生效、面板依旧溢出。现改用容器查询（container query），以设置面板自身宽度判定，手机全屏 / 平板弹窗 / 桌面窄窗口全覆盖；原视口断点保留为不支持容器查询的旧 WebView 兜底。\n- 收紧标签条内边距，5 个标签在 ~500px 面板下可完整放下，无需滑动即可直达「模板管理」。"
+  },
+  {
+   "tag": "1.1.11",
+   "name": "PaperCraft v1.1.11",
+   "publishedAt": "2026-09-26T12:31:53Z",
+   "prerelease": false,
+   "notes": "修复自定义模板重启丢失的问题，并完成移动端设置界面适配。\n\n## 修复\n\n- **自定义模板丢失**：自定义模板此前从未持久化——模板管理器启动时直接清空列表、新增模板只写入内存，App 重启或移动端后台被回收后全部丢失。现新增 `userTemplates` 设置字段，增删模板即时写入 `data.json`，启动时自动读回。\n- **保存后列表不刷新**：设置面板保存新模板后，「模板管理」标签页需手动切换标签才能看到新条目，现保存后即时刷新。\n\n## 新增（移动端适配）\n\n- 标签导航条在窄屏（≤600px）下支持横向滑动，5 个标签不再溢出裁切，「模板管理」标签可达。\n- 模板列表项在窄屏下改为信息 / 操作按钮两行布局，两段式删除确认的长按钮不再被挤压出界。\n- 加大移动端按钮触控目标（应用 / 删除 / 主操作按钮）。\n- 侧边栏模板网格窄屏下由 3 列调整为 2 列。\n- 以上均为独立媒体查询实现，桌面端布局零影响."
+  },
+  {
+   "tag": "1.1.10",
+   "name": "PaperCraft v1.1.10",
+   "publishedAt": "2026-09-16T09:33:20Z",
+   "prerelease": false,
+   "notes": "修复系统字体选择器无法读取本机字体、以及字体列表被截断的问题。\n\n## 修复\n\n- **本机字体读不出来**：字体枚举此前调用的是 `navigator.fonts.query()`，属于 Local Font Access API 的早期草案写法，Chrome 正式发布时已改名为 `window.queryLocalFonts()`，因此该路径从未生效。现改为以官方入口为主、草案写法作为二级探测，可直接读取系统全部字族。\n- **字体列表被截断**：`SuggestModal` 自带 `limit` 字段（默认值 100），会在渲染前对建议列表再执行一次截断，导致插件返回完整列表、界面上却只出现字母序前 100 条，排在后面的字体全部不可见。现于构造函数中显式放宽该上限。\n- **降级路径丢项**：本机字体接口不可用时，此前只把检测命中的候选项放进列表。现返回完整候选清单，检测结果仅用于排序与「未检测到」标注。\n- **检测漏判**：字体存在性检测由单一等宽基线改为等宽 / 无衬线 / 衬线三条基线，消除 `Courier New`、`Monaco` 一类等宽字体的漏判。\n- **设置回滚**：「应用到笔记」此前整包覆盖设置，会连带回滚面板打开期间写入的最近使用字体与已应用模板；现改为仅回写本面板负责的四个板块。\n\n## 新增\n\n- **清单外名称兜底**：输入的名称不在内置候选清单内时，列表底部提供直接使用该项，自装字体不再无法选择。\n- **当前字体回显**：字体下拉框动态补充当前字体名条目，不再回落显示「自定义」。\n- 内置候选清单扩充：京华老宋体系列、国内公文字体、华文体系列等。\n\n## 其他\n\n- 作者信息更新为 gibsonchan-5，补充 `authorUrl`\n- 新增 `versions.json`，符合社区插件发布规范"
+  },
+  {
+   "tag": "1.1.9",
+   "name": "PaperCraft v1.1.9",
+   "publishedAt": "2026-09-06T04:09:38Z",
+   "prerelease": false,
+   "notes": "# PaperCraft v1.1.9\n\n新增字体选择器与装订线，重构启用语义，预览区改为 1:1 真实尺寸。\n\n## 新增\n\n- **系统字体选择器**：字体排版页新增「浏览字体…」按钮，弹出本机字体搜索选择面板（优先 Chromium Local Font Access 枚举真实字体库，授权被拒时自动降级为内置清单 Canvas 比对检测），每项以该字体实时渲染预览，支持最近使用置顶\n- **装订线**：条纹图案页新增装订线开关（默认关闭），支持位置、粗细、颜色调节；切换模板未声明装订线时显式重置，不再残留\n\n## 修复\n\n- **不覆盖原主题**：启用语义重构——插件默认启用，但在未套用模板且无自定义样式时不注入任何 CSS，原主题字体与配色完整保留；套用模板或修改样式后才生效，侧边栏「清除格式」可一键恢复系统默认\n- **设置预览失真**：预览区改为 1:1 真实尺寸渲染（此前字号 ×0.7、边距 ×0.5、线条不缩放三套比例混用导致与实际笔记差异大），预览框可滚动\n- **模板列表不同步**：删除/新增自定义模板后右侧栏即时刷新；删除当前激活模板时同步清空 activeTemplate"
+  },
+  {
+   "tag": "1.1.8",
+   "name": "1.1.8",
+   "publishedAt": "2026-09-05T03:01:40Z",
+   "prerelease": false,
+   "notes": "# PaperCraft v1.1.8\n\n社区审核二次修复：彻底迁移至 Obsidian 1.13.0+ 声明式设置 API。\n\n## 修复\n\n- **`obsidianmd/settings-tab/no-deprecated-display`**：移除对 `display()` 的覆写（该规则不允许被 `eslint-disable` 屏蔽），设置面板改用 `getSettingDefinitions()` 声明式 API——通过单个 `render` 类型定义承载整块 UI，render 回调将框架生成的 Setting 行改造为全宽宿主容器，实时预览、标签页切换、模板管理等功能保持不变\n- **undescribed directive comment**：删除全部 eslint-disable 注释，该报错随之消除\n\n## 变更\n\n- `SettingsTab`：`display()` → `getSettingDefinitions()` + `render` 钩子\n- `renderUI(containerEl)` 参数化，导入 CSS / 重置预览的重渲染指向宿主容器 `this.uiHost`\n- `styles.css`：新增 `.papercraft-custom-setting` / `.papercraft-custom-host` 宿主样式"
+  },
+  {
+   "tag": "1.1.7",
+   "name": "1.1.7",
+   "publishedAt": "2026-09-05T02:46:44Z",
+   "prerelease": false,
+   "notes": "## v1.1.7 (2026-09-05)\n\n### 修复（社区审核响应）\n\n- **`obsidian.md/ui/heading` Error**：字体排版页「页面边距」区块由 `createEl('h3')` 改为 `new Setting().setHeading()`，与官方 UI 风格保持一致\n- **`obsidianmd/prefer-create-el` Warning**：模板列表项元素改用 `createDiv()` 替代 `createEl('div')`\n- **`obsidianmd/prefer-modal-confirm` Warning**：删除模板确认对话框由 `window.confirm()` 改为两段式 armed 按钮（首次点击进入 armed 态，5 秒内再次点击才真正删除；超时自动解除，配套 pulse 动效）\n\n### 其他\n\n- `display()` deprecation 警告：因本面板含实时预览与模板保存等复杂自定义组件，无法用 1.13+ 声明式 API 表达，已在文件内主动 disable 该规则，并附详细注释说明"
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6",
+   "publishedAt": "2026-09-03T13:26:44Z",
+   "prerelease": false,
+   "notes": "## v1.1.6 (2026-09-03)\n\n### 新增\n\n- **页面边距客制化**：设置面板「字体排版」标签页新增「页面边距」区块，支持独立调整上 / 下 / 左 / 右边距（0–600px）\n  - 数值输入即时反馈到设置页实时预览区\n  - 点击「应用到笔记」后对编辑 / 阅读视图生效\n  - 与内置模板的默认边距完全兼容，可在模板基础上微调"
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2026-08-16T03:25:41Z",
+   "prerelease": false,
+   "notes": "Fix: background-size for line/grid/dot patterns, reduce dot opacity"
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2026-08-16T03:06:00Z",
+   "prerelease": false,
+   "notes": "Fix: horizontal line templates rendering broken by 100% background-size"
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-08-16T01:42:15Z",
+   "prerelease": false,
+   "notes": "UI refinement: template redesign, sidebar polish, button style cleanup\n\n**Full Changelog**: https://github.com/gibsonchan-5/PaperCraft/compare/1.1.2...1.1.3"
+  },
+  {
+   "tag": "1.1.2",
+   "name": "v1.1.2",
+   "publishedAt": "2026-08-13T03:07:34Z",
+   "prerelease": false,
+   "notes": "调整内置模板字体大小：13个模板统一为20px，旧卷星砂/暖黄流光/古风遗韵为21px"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-08-12T10:01:04Z",
+   "prerelease": false,
+   "notes": "## PaperCraft v1.1.1\n\n### 🐛 Bug 修复\n\n**问题**：CSS 变量重构后，背景色只覆盖了内部 .cm-content（文字区域），而外层 .cm-scroller（整块编辑区）是透明的，导致背景没铺满整个窗口。\n\n**修复**：\n- 背景色、背景图、纹理等应用到 `.cm-scroller`（整块编辑区）\n- `.cm-content` 设置透明，让 `.cm-scroller` 的背景透过来\n- 同步修复 @media print 选择器\n\n现在笔记背景会铺满整个编辑窗口，包括两侧。"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-08-12T07:28:13Z",
+   "prerelease": false,
+   "notes": "## PaperCraft v1.1.0\n\n### ✨ 新功能\n\n1. **模板管理标签页**\n   - 在设置面板新增「模板管理」标签\n   - 列出所有自定义模板，支持「应用」和「删除」操作\n   - 删除操作有确认对话框，避免误删\n   - 空状态有友好提示\n\n2. **预览专属提示**\n   - 设置面板顶部加醒目橙色提示\n   - 强调所有参数调整仅影响实时预览\n   - 明确「应用到笔记」按钮是生效开关\n\n### 🔧 改进\n\n3. **放大内置模板字号**\n   - 薄荷碎影: 15 → 17px\n   - 旧卷星砂: 16 → 18px\n   - 晴空碎玉: 16 → 18px\n   - 素笺白露: 15 → 17px\n   - 墨蓝横线: 16 → 18px\n   - 炭灰星点: 15 → 17px\n   - 暖黄流光: 16 → 18px\n   - 古风遗韵: 17 → 18px\n   - 现代极简: 16 → 18px"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-08-12T06:24:54Z",
+   "prerelease": false,
+   "notes": "## PaperCraft v1.0.7\n\n### 🐛 修复\n- 提升 minAppVersion 1.4.0 → 1.13.0（匹配 revealLeaf、display、getSettingDefinitions 等 API 的最低版本要求）\n- ThemeApplier: 使用 containerEl.style.setProperty() 设置 CSS 变量\n- SettingsTab: 引入 SettingDefinitionItem 类型，getSettingDefinitions 返回正确类型\n- SettingsTab line 34: 用 createDiv 替代 createEl('div')\n- activateSidebar: 用 .catch() 链替代 await，兼容不同 Obsidian 版本的 API 签名"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-08-12T06:02:37Z",
+   "prerelease": false,
+   "notes": "## PaperCraft v1.0.6\n\n### 🐛 修复\n- 移除 document.createElement('style')：重构 ThemeApplier 使用 CSS 变量\n- 重构 CSSGenerator：生成 CSS 变量字典而非完整 CSS 字符串\n- styles.css：使用 CSS 变量驱动 .papercraft-active 主题样式\n- 移除 SettingsTab.getSettingDefinitions 中的 eslint-disable 注释\n- 修复 display() deprecation：用私有 renderUI() 替代\n- 修复 main.ts：revealLeaf 用 void 包裹（兼容 minAppVersion 1.4.0）\n- README：在顶部添加完整的 English Description 部分\n\n### 🔧 架构改进\n- 不再动态创建 style 元素（Obsidian 审核 Error 修复）\n- 所有样式通过 styles.css + CSS 变量管理\n- 类型系统保持干净"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-08-12T04:50:50Z",
+   "prerelease": false,
+   "notes": "## PaperCraft v1.0.5\n\n### 🐛 修复\n- 修复 src/ 文件中 PaperCraftPlugin 的导入路径（从 ../main 改为 ../../main）\n- 修复 StyleHost 接口与 Obsidian 实际 API 的匹配\n- 重构 ThemeApplier 使用 document.createElement('style') + 完整的生命周期管理\n- 修复 main.ts 类型守卫（避免 WorkspaceSplit 类型缩窄问题）\n- 修复 DrawingCanvas DrawingElement.points 类型（从 [number, number][] 改为 {x, y}[]）\n- 修复 SettingsTab nullable previewPage\n- 修复 getSettingDefinitions 返回类型\n- 修复 TemplateManager 类型安全问题（is 谓词 + 类型守卫）\n- 修复 PaperCraftView 类型安全问题\n- 更新 manifest 版本到 1.0.5\n\n### 🔧 类型系统\n- 所有 TypeScript 错误已修复（除 Obsidian 模块自身问题）\n- 所有 unsafe assignment/call/member access 已修复\n- 所有 any 类型已移除"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-08-12T03:55:23Z",
+   "prerelease": false,
+   "notes": "## PaperCraft v1.0.4\n\n### 🐛 修复\n- 重构入口文件从 src/main.ts 到根目录 main.ts（之前修复错文件了！）\n- 移除所有 console.log 调试输出\n- 移除 onunload 中的 detachLeavesOfType（Obsidian 审核要求）\n- 移除所有 (x as any) 类型断言，改用类型安全的接口\n- 添加 PaperCraftView.refresh() 公共方法\n- ThemeApplier 解耦：使用 StyleHost 接口替代具体 plugin 类型\n- SettingsTab: 添加类型安全的 cloneSettings() 辅助函数\n- 修复 addCommand ID 不应包含 plugin ID 前缀\n- README: 顶部添加醒目的英文描述\n\n### 🔧 重构\n- 删除未使用的 src/main.ts\n- 修复 saveSettings、revealLeaf 等 Promise 的 await 处理\n- 优化 (parent as any).collapsed 改用类型守卫\n\n### 📦 安装方法\n下载 main.js、manifest.json、styles.css 三个文件到 .obsidian/plugins/papercraft/ 目录"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-08-12T03:31:09Z",
+   "prerelease": false,
+   "notes": "## PaperCraft v1.0.3\n\n### 🐛 修复\n- 移除所有 \\`as any\\` 类型断言，改用类型安全的辅助函数\n- 修复所有 Promise 未 await 的问题\n- 修复 inline async 事件处理器（addEventListener 中的 async 回调）\n- 使用 \\`void\\` 包裹 fire-and-forget 的 saveSettings()\n- 替换 \\`(this.app as any)\\` 为类型安全的方式\n- 添加 SettingsTab 的 \\`getSettingDefinitions()\\` 方法\n- 修复 \\`createEl('input')\\` 属性设置（改用 attr 选项）\n- 移除不必要的 \\`as SVGSVGElement\\` 类型断言\n- 修复 ThemeApplier 中 addStyle 返回值类型处理\n- 优化代码质量和可维护性，通过 Obsidian Community 审查\n\n### 📦 安装方法\n下载以下三个文件，放入你的 Obsidian vault 的 \\`.obsidian/plugins/papercraft/\\` 目录：\n- main.js\n- manifest.json\n- styles.css"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-08-12T02:50:56Z",
+   "prerelease": false,
+   "notes": "## PaperCraft v1.0.2\n\n### 🐛 修复\n- 修复类型安全问题，移除所有 any 类型\n- 修复 instanceof HTMLElement 检查\n- 修复 SVG 元素创建方式\n- 优化代码质量和可维护性\n\n### 📦 安装方法\n下载以下三个文件，放入你的 Obsidian vault 的 .obsidian/plugins/papercraft/ 目录：\n- main.js\n- manifest.json\n- styles.css"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-08-12T01:57:27Z",
+   "prerelease": false,
+   "notes": "## PaperCraft v1.0.1\n\n### 🐛 修复\n- 修复 Obsidian Community 审核反馈的所有问题\n- 移除动态创建 style 元素，改用 plugin.addStyle()\n- 移除 console.log/console.warn 调试语句\n- 移除 innerHTML 使用，改用 setText()\n- 修复直接设置 style 属性，改用 setCssStyles()\n- 移除废弃的 setDynamicTooltip() API\n- 修复类型不匹配和未使用的导入\n- 优化 CSS 选择器，移除不必要的 !important\n- 修复 manifest.json：minAppVersion 提升到 1.4.0，添加英文描述\n\n### 📦 安装方法\n下载以下三个文件，放入你的 Obsidian vault 的 .obsidian/plugins/papercraft/ 目录：\n- main.js\n- manifest.json\n- styles.css"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "PaperCraft v1.0.0",
+   "publishedAt": "2026-08-11T14:55:54Z",
+   "prerelease": false,
+   "notes": "## 🎉 PaperCraft v1.0.0 - 首发版本\n\n### ✨ 核心特性\n\n**🎨 16 套内置模板**\n- 晴空横线、纯白方格、淡雅条纹、淡紫方格等经典款式\n- 每个模板都有诗意的中文命名，体现东方美学\n\n**🖋️ 35+ 中文字体预设**\n- 宋体、楷体、仿宋、黑体、微软雅黑等系统字体\n- 思源宋体、思源黑体等现代字体\n- 字间距、行高、四向边距精细调节\n\n**👁️ 实时预览面板**\n- 参数调整即时生效，无需应用到笔记\n- 标签化参数导航（纸张/线条/配色/字体）\n- 预览与应用解耦，放心调试\n\n**📄 BackgroundLayer 系统**\n- 纹理与线条分层管理，避免 CSS 冲突\n- 支持横线、竖线、点阵三种模式\n- 干净的渐变渲染，无模糊重影\n\n**🎯 可视化设置**\n- 区别于传统 CSS Snippets 的手动编辑\n- 零代码门槛，所见即所得\n- 支持导入外部 CSS 文件解析为可视化参数\n\n**💾 模板管理**\n- 保存自定义模板，带缩略图预览\n- 一键应用到当前笔记\n- 快速重置为默认样式\n\n### 📦 安装方法\n\n1. 下载本 Release 的三个文件：`main.js`、`manifest.json`、`styles.css`\n2. 在你的 vault 中创建文件夹：`.obsidian/plugins/papercraft/`\n3. 将三个文件放入该文件夹\n4. 在 Obsidian 设置 → 第三方插件 → 启用 PaperCraft\n\n### 🔧 技术栈\n\n- TypeScript + Obsidian API\n- esbuild 构建\n- BackgroundLayer CSS 渐变系统\n- i18n 国际化支持（中文/英文/日文）\n\n### 📝 适用场景\n\n- 📚 文学创作：古诗、散文、小说，传统信笺质感\n- 🎓 学术笔记：论文、文献、课堂笔记，整洁规范\n- 📔 手账日记：日记、计划、随笔，个性美观\n- ✍️ 练字书法：临摹、创作，提升书写体验\n\n---\n\n感谢使用 PaperCraft！如有问题或建议，欢迎在 GitHub 提交 Issue。"
+  }
+ ]
+}

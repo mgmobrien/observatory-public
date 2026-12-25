@@ -1,0 +1,43 @@
+{
+ "repo": "nickolaij94/obsidian-mainframe-code",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1796746969000,
+ "releases": [
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-12-08T16:22:49Z",
+   "prerelease": false,
+   "notes": "## Typing aids for COBOL and JCL, and a preview fix\n\n### Fixed\n- **Obsidian no longer freezes while you type in a ` ```cobol preview ` block.** Typing the `0` of `01` made the layout preview loop forever. Level numbers outside 01–49, 66, 77 and 88 are now skipped with a warning.\n\n### New\n- **WORKING-STORAGE header.** In a new block, press Enter after ` ```cobol preview ` and `WORKING-STORAGE SECTION.` appears in column 8, with the cursor in column 8 of the next line, ready for your `01` levels. Existing blocks are left alone, and one undo removes it.\n- **Column tab stops.** In ` ```cobol ` and ` ```jcl ` blocks, Tab moves to the next column stop (padding with spaces) and Shift+Tab moves back. Space and Backspace still move one column.\n  - COBOL stops: columns 7, 8, 12, then every 4 columns to 72, and 73.\n  - JCL stops: columns 3, 11, 17, 72 and 73.\n  - Past the last stop Tab does nothing, so no tab character ends up in your code. Everywhere else in the note, Tab works as usual.\n\nBoth are on by default. Turn them off in the plugin's settings: **Add WORKING-STORAGE header to new preview blocks** (Preview) and **Tab moves to column stops** (Column guides). See the README's **Tab stops** and **Layout preview** sections."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-12-07T17:11:25Z",
+   "prerelease": false,
+   "notes": "## SORT preview for JCL\n\nAdd `preview` to a JCL block's fence (` ```jcl preview `) and a panel under the block shows how each DFSORT step reads your records and what it writes. You don't need to submit the job.\n\n- Put the input records in a ` ```sortin ` block. In-stream `//SORTIN DD *` data and datasets passed between steps (`&&TEMP`) work too.\n- The input records show every field the control statements read in colour, with a legend. A table gives each field's value as DFSORT sees it (`0012}` in a ZD field is −120) and whether INCLUDE or OMIT keeps the record.\n- The panel shows SORTOUT and every OUTFIL file, plus the records after INREC when there is one.\n- Runs SORT, MERGE, COPY, INCLUDE/OMIT, INREC/OUTREC, SUM and OUTFIL in DFSORT's order. It sorts in EBCDIC order, applies the card rules (labels in column 1, nothing past column 71) and adds carriage control to report OUTFILs.\n- When DFSORT would stop with an error, or the preview can't run a statement, the panel shows the message and no output.\n- A block with no `//` statements is read as bare control statements, for trying out a single statement.\n\nSee the README's **SORT preview** section for details and screenshots."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-12-02T14:23:54Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Clean pasting into COBOL and JCL blocks.** Code copied from an editor, IDE or terminal no longer pastes double-spaced: inside a `cobol` or `jcl` block the plain text is used, so there are no blank lines between lines and no non-breaking spaces that would break the columns. Pastes elsewhere in a note are unchanged. (Blocks inside callouts, blockquotes and lists still use Obsidian's own paste; use *Paste as plain text* there.)\n- **Stylesheet:** the preview panel now joins its code block without the `:has()` selector, which Obsidian's plugin review flags for performance. No visible change."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-11-29T16:33:00Z",
+   "prerelease": false,
+   "notes": "## Layout preview for COBOL\n\nAdd `preview` to a COBOL block's fence (` ```cobol preview `) and a panel under the block shows the printed report lines, built from the program's data definitions — no compiler needed.\n\n- Each record shows its name, length in bytes, a column ruler and its lines; edited numbers get sample values that show zero suppression and signs.\n- A ` ```cobol-sample ` block right after it gives your own test values, one row per printed line.\n- Choose records with ` ```cobol preview=HEADING-1,DETAIL-LINE `.\n- Follows IBM Enterprise COBOL editing rules, and warns instead of guessing.\n- Works in Reading view, Live Preview and Source mode, including blocks inside callouts and blockquotes, and updates as you type.\n\nSee the README's **Layout preview** section for details.\n\n## Other changes\n\n- Optional ISPF-style column ruler above COBOL and JCL blocks.\n- The preview limits its own work, so even a very large or unusual block can't slow Obsidian down.\n- Now requires Obsidian 1.13.1 or later."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-11-28T15:43:30Z",
+   "prerelease": false,
+   "notes": "First release of **Mainframe Code Blocks**: syntax highlighting and column guides for COBOL and JCL code blocks, the same in Reading view, Live Preview and Source mode.\n\n## Features\n\n- **Column guides** at the fixed-format columns: COBOL after 6, 7, 11 and 72; JCL after 2, 10, 16, 71 and 72.\n- **COBOL highlighting:** keywords, numbers and strings; dimmed sequence numbers (1–6) and identification area (73–80); `*` and `/` comment lines; `-` continuation and `D` debugging lines; continued literals end at column 72.\n- **JCL highlighting:** names, `JOB` / `EXEC` / `DD` and other statements, `IF`/`THEN`/`ELSE`/`ENDIF`, parameters, `&SYMBOLS.` and `&&TEMP` datasets, comments, in-stream data after `DD *` and `DD DATA` (with `DLM=`), continuations and JES2 statements.\n- **Columns stay put:** fixed-format lines never wrap. In narrow windows the font shrinks so all 80 columns fit.\n- **Free-format COBOL** with ` ```cobol-free ` (colours, no columns).\n- **Fence names:** `cobol`, `cbl`, `cob`, `cpy`, `cobol-free`, `jcl`, plus your own in settings.\n- **Settings:** guides per language, guide strength and colour, shrink to fit and smallest font size.\n- Uses your theme's code colours, in light and dark mode.\n\n## Requirements\n\nObsidian 1.13 or later. No network access; desktop and mobile.\n\n## Known issues\n\n- Not yet tested on a phone or tablet. Please open an issue if something looks wrong there.\n- Very large JCL blocks (thousands of lines) may make typing slower.\n- In Source mode, code blocks inside callouts are not highlighted.\n\n## Installation\n\nUntil the plugin is in the Community plugins directory, download `main.js`, `manifest.json` and `styles.css` below into `<your vault>/.obsidian/plugins/mainframe-code-blocks/`, then enable **Mainframe Code Blocks** in **Settings → Community plugins**."
+  }
+ ]
+}

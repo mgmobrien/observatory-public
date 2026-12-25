@@ -1,0 +1,36 @@
+{
+ "repo": "vypeoux-glitch/noteshield",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:35:44Z",
+ "obsidianUpdated": 1788360346000,
+ "releases": [
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-09-02T14:45:46Z",
+   "prerelease": false,
+   "notes": "**Correctness fix in the GDPR wording.** The finding for PESEL said it is a *special category of personal data under GDPR*. That is wrong: special categories (art. 9) are racial or ethnic origin, political opinions, religious beliefs, genetic, biometric and health data, and sexual orientation. PESEL is a national identification number under art. 87. The sentence goes into the audit report you attach to your own record of processing activities, so it now reads: *PESEL is a national identification number (GDPR art. 87) and directly identifies a person.*\n\n**A clean note no longer clears the vault scan result.** Opening a note with no findings used to blank the status bar, so the number you had just asked for disappeared. Clean notes now leave the status bar alone.\n\n**Maintenance.** The `obsidian` dev dependency is pinned to 1.13.1 in both `package.json` and the lockfile, so builds stay reproducible.\n\nNothing about detection rules, storage or network behaviour changed: NoteShield still runs fully offline and never sends your notes anywhere."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-08-27T13:08:37Z",
+   "prerelease": false,
+   "notes": "Fixes two bugs reported against 0.1.1: the \"Scan on save\" toggle now takes effect immediately instead of requiring a plugin restart, and saving a second report within the same minute no longer fails silently — reports get a numbered suffix and any failure is now reported instead of swallowed. Save-time scanning is debounced (500 ms) and respects the file size limit, so bulk changes from Sync or `git pull` no longer stall the interface; note that notes larger than the configured limit (512 kB by default) are skipped on save, as they already were on a full vault scan. Still fully offline: no network calls, no telemetry."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-08-19T14:11:55Z",
+   "prerelease": false,
+   "notes": "Fixes from the community directory's automated review.\n\n- `revealLeaf` is awaited — it became asynchronous in Obsidian 1.7.2, so `minAppVersion` moves to 1.7.2 accordingly.\n- `onunload` no longer returns a promise, matching the `Plugin` type.\n- Stored settings are narrowed to `Partial<NoteShieldSettings>` instead of being merged from an `any`.\n- `createDiv()` instead of `createEl('div')`.\n- Dropped the `builtin-modules` dependency in favour of `node:module`.\n\nNo change to detection behaviour; 44 tests still pass."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-08-19T13:45:51Z",
+   "prerelease": false,
+   "notes": "First release.\n\nScans an Obsidian vault for sensitive data, entirely offline:\n\n- **Verified by arithmetic, not just regex** — PESEL, NIP, REGON (9/14), Polish ID card, IBAN (mod-97), Polish 26-digit account, payment cards (Luhn). An order number is not reported as a national id.\n- **Credentials** — private key blocks, AWS/Google/Stripe/GitHub/Slack/AI-provider keys, JWTs, and secrets written next to their own name.\n- **Redacted output** — findings and the exported report never carry the original value, so a report is safe to attach to a ticket.\n- **Suppression** — per line, per rule, per file, plus ignored paths.\n- No network calls, no telemetry, no dependencies at runtime.\n\nInstall manually: copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/noteshield/`."
+  }
+ ]
+}

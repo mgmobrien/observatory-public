@@ -1,0 +1,148 @@
+{
+ "repo": "prashantyella/mindmap-obsidian",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1793240530000,
+ "releases": [
+  {
+   "tag": "0.3.15",
+   "name": "0.3.15",
+   "publishedAt": "2026-10-29T02:22:10Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Release 0.3.15: real-time summaries toggle and configurable connections by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/37\n\n\n**Full Changelog**: https://github.com/prashantyella/mindmap-obsidian/compare/0.3.14...0.3.15"
+  },
+  {
+   "tag": "0.3.14",
+   "name": "0.3.14",
+   "publishedAt": "2026-10-26T04:28:00Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n- Resume bulk note enqueue after plugin shutdown without duplicating queued notes.\n- Cancel queued work that has not reached a write when its bulk job fails or is cancelled, including stranded work recovered at startup. Preserve committed note writes so indexing can finish safely.\n- Show the work currently running when an unrelated bulk batch is waiting.\n\nIncludes regression coverage for shutdown/restart, atomic cancellation, preservation of committed work and operator pause, and activity reporting.\n\nDesktop only; requires Obsidian 1.7.2 or newer. Queue schema and saved settings remain compatible. No embedding-model migration is required."
+  },
+  {
+   "tag": "0.3.13",
+   "name": "0.3.13",
+   "publishedAt": "2026-10-21T13:59:42Z",
+   "prerelease": false,
+   "notes": "## Mindmap AI 0.3.13\n\nFixes unnecessary note reprocessing after index rebuilds.\n\n- Preserve connection freshness metadata through rebuilds, verification, repeated compaction, and restart recovery.\n- Prevent matching queued or active refreshes from appearing as new pending work.\n- Strengthen regression coverage for unchanged notes: rebuilding must leave zero unnecessary pending notes and queue zero processing jobs.\n- Run unit and integration suites by default; enforce non-empty, non-skipped integration release gates.\n\n**Already affected indexes:** this release prevents future metadata loss but cannot safely reconstruct markers already lost by older builds. Those indexes need validated backup restoration or processing. It does not automatically repair existing metadata or cancel queued jobs.\n\nNo font/layout changes or embedding-model migration. Desktop only; minimum Obsidian version remains 1.7.2.\n\nValidation: 2,365 automated tests passed; four optional unit benchmarks skipped, no integration skips. A copied 944-note pre-rebuild index retained all freshness markers, produced zero unnecessary pending notes, and survived repeated compaction. The previously recorded Obsidian Force Reload limitation also reproduced without community plugins; cold reopen worked. No foreground/background performance parity claim is made.\n\n\n## What's Changed\n* Release 0.3.13: preserve index freshness and strengthen regression gates by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/35\n\n\n**Full Changelog**: https://github.com/prashantyella/mindmap-obsidian/compare/0.3.12...0.3.13"
+  },
+  {
+   "tag": "0.3.12",
+   "name": "0.3.12",
+   "publishedAt": "2026-10-21T03:04:49Z",
+   "prerelease": false,
+   "notes": "## Mindmap AI 0.3.12\n\nA focused reliability update for index rebuilding and background retries.\n\n- Fix rebuilds stuck in “preparing” when Apple Books and file-path records refer to the same note.\n- Retry queued work automatically, including after restart, while respecting pause and editing protection.\n- Keep index lookups and rebuilds consistent and preserve newer updates during interrupted cleanup.\n- Show meaningful rebuild phases and retry details in the existing status interface.\n- Require on-disk lifecycle regression tests before packaging and publishing.\n\nNo font, layout, model-selection, or note-writing policy changes. No full re-embedding is required. Desktop only; minimum Obsidian version remains 1.7.2.\n\nValidation: 2,287 automated tests passed, with four optional benchmarks skipped. Clean-install index initialization and cold reopen passed in an isolated Obsidian vault. Native Force Reload produced a blank window in this test environment even with all community plugins disabled; closing and reopening the vault worked. Foreground/background throughput parity is not claimed."
+  },
+  {
+   "tag": "0.3.11",
+   "name": "Mindmap AI 0.3.11",
+   "publishedAt": "2026-10-21T00:02:25Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Use background-safe cooperative processing yields for indexing and ranking.\n- Speed up index scans with bounded parallel reads, preserving exact results, corruption checks, and cancellation.\n- Reduce queue-file size with compact JSON while retaining all job history and atomic-write protections.\n- Default new installations to `embeddinggemma-2:270m`; existing saved model selections are preserved.\n- Safely stage and verify a replacement index when the embedding model or dimension changes, retaining the previous generation if migration fails.\n- Replace jobs configured for an old embedding model and reject mismatched embedding spaces.\n- Leave missing sidebar summaries blank instead of displaying match placeholders.\n\n## Compatibility\n\nDesktop-only; Obsidian 1.7.2 or later. Ollama is required for local AI processing. New installations should install `embeddinggemma-2:270m` or select an available embedding model. Changing models requires re-embedding. Fonts and layout are unchanged.\n\n## Validation\n\nAutomated CI, 2,272 tests, release validation, and the isolated real-Ollama migration smoke test passed. The smoke test covers interrupted resume, failure recovery, overlay retirement, model mismatch rejection, and switching back to the previous model.\n\nFull live startup/reload acceptance and a controlled foreground/background performance comparison remain pending. An earlier local optimization trial encountered a blank vault during severe system memory pressure and was rolled back; the cause was not conclusively isolated. This release was authorized with those checks still outstanding."
+  },
+  {
+   "tag": "0.3.10",
+   "name": "Mindmap AI 0.3.10",
+   "publishedAt": "2026-10-15T04:43:58Z",
+   "prerelease": false,
+   "notes": "## Improvements\n- Independent Apple Books import and Internet research on/off controls, with existing consent and Manual/Automatic research modes.\n- Full-width graph resizing without stretched markers, safer pop-out-window cleanup, and narrow-panel tooltip positioning.\n- Cleaner status menu: completed migration/internal engine details stay hidden; relevant progress and recovery controls remain.\n- Safer serialized research-mode changes, rollback, and prerequisite-failure feedback.\n- Opt-in performance and local synthetic connection-quality evaluation tools.\n\nExisting notes, settings, font choices, embedding models, and ranking defaults are unchanged. Requires Obsidian Desktop 1.7.2 or newer.\n\nValidation: 2,238 automated tests passed, 4 skipped; CI, official Obsidian lint, typecheck, build, release validation, and asset attestations passed. Test-vault smoke checks passed for typing, switching, reload/pins, consent cancellation, bulk disclosure, and cleaned-menu controls. Live multi-width dragging and real Apple Books import were not exercised; deterministic resize/import tests cover those paths.\n\nFull change: https://github.com/prashantyella/mindmap-obsidian/pull/32"
+  },
+  {
+   "tag": "0.3.9",
+   "name": "Mindmap AI 0.3.9",
+   "publishedAt": "2026-10-12T16:29:20Z",
+   "prerelease": false,
+   "notes": "## Sidebar improvements\n- The graph is always visible when connections exist, with no heading or collapse control.\n- Related-note summaries are expanded by default and can be collapsed independently.\n- Alt/Option-click a collapse button to expand or collapse all visible summaries.\n- Disclosure choices survive refreshes and note switches; selection remains independent.\n- Pin, score, and collapse controls stay separate, with accessible keyboard focus.\n\nThe updated, concise README is included in this release. Existing notes, settings, and fonts are unchanged.\n\nDesktop only; requires Obsidian 1.7.2 or newer. Validation: 2,216 tests passed, 3 skipped; CI, official Obsidian lint, typecheck, release validation, and asset attestations passed.\n\nFull change: https://github.com/prashantyella/mindmap-obsidian/pull/31"
+  },
+  {
+   "tag": "0.3.8",
+   "name": "Mindmap AI 0.3.8",
+   "publishedAt": "2026-10-12T13:42:46Z",
+   "prerelease": false,
+   "notes": "## Highlights\n- More responsive large indexes and steadier sidebar connections during typing and background processing.\n- Automatic stale-note refresh and priority processing for saved active notes after editing settles.\n- Simplified settings, clearer startup readiness checks, and safer configuration changes.\n- Fixed focused-editor processing stalls, graph sizing, loading overlap, and refresh-failure handling.\n\nDesktop only; requires Obsidian 1.7.2 or newer. Existing settings and metadata are preserved. Note-property visibility remains an Obsidian vault preference.\n\nValidation: 2,210 tests passed, 3 skipped; CI, official Obsidian lint, release validation, and release asset attestations passed.\n\nFull change: https://github.com/prashantyella/mindmap-obsidian/pull/30"
+  },
+  {
+   "tag": "0.3.7",
+   "name": "0.3.7",
+   "publishedAt": "2026-09-15T20:16:32Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: enforce structured metadata responses by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/28\n* release: 0.3.7 by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/29\n\n\n**Full Changelog**: https://github.com/prashantyella/mindmap-obsidian/compare/0.3.6...0.3.7"
+  },
+  {
+   "tag": "0.3.6",
+   "name": "0.3.6",
+   "publishedAt": "2026-09-15T18:32:29Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: remove generated Mindmap footer by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/25\n* feat: add bounded hierarchical metadata pipeline by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/26\n* release: 0.3.6 by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/27\n\n\n**Full Changelog**: https://github.com/prashantyella/mindmap-obsidian/compare/0.3.5...0.3.6"
+  },
+  {
+   "tag": "0.3.5",
+   "name": "0.3.5",
+   "publishedAt": "2026-09-15T00:10:27Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: raise overlay metadata cap to 4096 and add terminal OVERLAY_METADATA_TOO_LARGE by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/22\n* release: 0.3.4 by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/23\n* fix: bound Ollama metadata generation by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/24\n\n\n**Full Changelog**: https://github.com/prashantyella/mindmap-obsidian/compare/v0.3.3...0.3.5"
+  },
+  {
+   "tag": "v0.3.3",
+   "name": "v0.3.3",
+   "publishedAt": "2026-09-14T16:52:10Z",
+   "prerelease": false,
+   "notes": "## v0.3.3 — Batch Progress Recovery & Index Snapshot Alignment\n\n### Fixed\n- Show \"preparing\" in status bar during enqueue phase instead of misleading \"0/N\" count\n- Replace dynamic EngineError import with static import in scope job tests\n\n### Changed\n- Skip already-indexed notes via ScopeCatalogSnapshotSeam single catalog snapshot\n- Add scope drift detection with discoveryFingerprint-based supersession\n- Add preparing boolean and (D-E)+terminal progress formula to batch activity\n\nSee CHANGELOG.md for full details.\n\n## What's Changed\n* release: 0.3.3 by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/21\n\n\n**Full Changelog**: https://github.com/prashantyella/mindmap-obsidian/compare/v0.3.2...v0.3.3"
+  },
+  {
+   "tag": "v0.3.2",
+   "name": "v0.3.2",
+   "publishedAt": "2026-09-14T16:31:58Z",
+   "prerelease": false,
+   "notes": "## v0.3.2 — Batch Progress Recovery & Index Snapshot Alignment\n\n- fix: batch progress shows \"preparing\" during enqueue instead of misleading \"0/N\"\n- feat: skip already-indexed notes via ScopeCatalogSnapshotSeam\n- feat: scope drift detection with discoveryFingerprint-based supersession\n- fix: replace dynamic EngineError import with static import in tests\n- test: end-to-end scope lifecycle regression tests (CP6)\n\nSee CHANGELOG.md for full details.\n\n## What's Changed\n* fix: improve typing responsiveness with targeted pending refresh and deferred bulk writes by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/14\n* fix: stabilize sourceHash against whitespace and wire related selection by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/15\n* perf: defer heavy startup work to onLayoutReady by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/16\n* fix: wire Apple Books import seam and add relatedVersion backfill by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/17\n* chore: remove stale checkpoint-wiring comments by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/18\n* fix: skip already-indexed notes during scope-refresh enqueue by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/19\n* fix: batch progress recovery and index snapshot alignment by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/20\n\n\n**Full Changelog**: https://github.com/prashantyella/mindmap-obsidian/compare/0.3.1...v0.3.2"
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-08-27T18:27:24Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix engine activity status and bulk progress by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/12\n* Add durable Mindmap pause and resume by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/13\n\n\n**Full Changelog**: https://github.com/prashantyella/mindmap-obsidian/compare/0.3.0...0.3.1"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-08-24T13:11:21Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* TypeScript rewrite 1/4: UI and engine foundations by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/7\n* TypeScript rewrite 2/4: index, providers, jobs, and scheduler by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/8\n* TypeScript rewrite 3/4: migration and production cutover by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/9\n* TypeScript rewrite 4/4: remove Python and release 0.3.0 by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/6\n* Fix Mindmap sidebar SVG class rendering by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/10\n* Retire legacy Python LaunchAgents on upgrade by @prashantyella in https://github.com/prashantyella/mindmap-obsidian/pull/11\n\n\n**Full Changelog**: https://github.com/prashantyella/mindmap-obsidian/compare/0.2.0...0.3.0"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-08-22T13:42:51Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-03-25T17:54:52Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-03-25T17:00:18Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-03-25T15:50:18Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-03-25T06:04:23Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

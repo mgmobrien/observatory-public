@@ -1,0 +1,99 @@
+{
+ "repo": "stef4678/cognitree",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1790569810000,
+ "releases": [
+  {
+   "tag": "1.2.1",
+   "name": "CogniTree 1.2.1",
+   "publishedAt": "2026-09-28T04:30:10Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n**The duplicate-panel cleanup no longer reads a deprecated API.** The command that closes redundant CogniTree tabs identified the panel you are looking at through `Workspace.activeLeaf`, which Obsidian discourages and which can only be read after a null check. It now asks for the focused view directly with `Workspace.getActiveViewOfType` — the replacement the deprecation notice names — and keeps its own fallback to the first panel when nothing CogniTree-related is focused. Behaviour is unchanged; the lookup is just API-clean and still finds the panel wherever it happens to be docked.\n\n**A redundant assertion in the response parser was dropped.** `extractJSON` asserted non-null on its truncated-payload branch, but the assertion could not change the type: `takeTail` is a `const` alias for an expression containing `!!tail`, so TypeScript already narrows `tail` to `string` inside the branch. No behaviour change, and the truncation-recovery fix from 1.2.0 is untouched.\n\n## Verification\n\nRelease assets are built and attested by GitHub Actions. The suite runs 810 assertions across the smoke and store suites — the panel-cleanup case included, whose fixture now models `getActiveViewOfType` the way Obsidian resolves it (`view instanceof type`) — and the production build type-checks and bundles clean."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "CogniTree 1.2.0",
+   "publishedAt": "2026-09-28T03:24:48Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n**Exported diagrams and outlines are now correct.**\n\n- **Layered SVG connectors no longer sit 24px left of their nodes.** Boxes were drawn at `x + shiftX` while the curves were drawn at the raw `x`, so *every* layered export had its connectors offset by the left padding. Confirmed against a real export, where the root box centre was exactly 24 past its own outgoing path.\n- **Outline export escapes concept names.** A name carrying `[`, `]`, `|`, `#` or `^` — from the model, or a hand-edited `concept:` — closed its own `[[…]]` link early and corrupted the outline. Those characters are now neutralised in both the link target and the heading.\n\n**A truncated model response is recovered instead of silently discarded.** When a reply was cut off mid-object, the real payload was unterminated, so it never qualified as a balanced object and a schema the model echoed first won instead — \"Connections\" then reported *none* rather than a parse failure. The truncated tail is now repaired and preferred when it looks like a payload, while a stray brace in prose still cannot win.\n\n**Batch expand can no longer create the same concept twice.** `addChildren` took its duplicate-name snapshot on entry, so with three workers running, two of them could both pass the check for a shared child name — one note was shadowed in the model and the other orphaned in the vault (`X (2).md`, or a swallowed `File already exists`). Name allocation and the note writes now share one critical section. Batch concurrency is unchanged.\n\n**Merging a subtree no longer gives a concept two parents.** A concept that was *skipped* — its note stayed behind in the source folder — was also listed under the target, contradicting the concept's own `parent` frontmatter and the source note's `children` list.\n\n**Deleting a subtree removes its review cards.** The notes were trashed but the cards stayed in the tree's review store, so the Review session kept serving questions for concepts that no longer existed. Undo still restores them, since the cards survive the deletion itself.\n\n**A doubled panel no longer survives every restart.** The \"two identical icons in the sidebar\" is a saved workspace holding two `cognitree-view` leaves: an older race added a second tab, Obsidian restored it on every start, and closing it by hand never stuck. Since every panel loads the same tree, a duplicate is always redundant — duplicates are now closed once the layout has finished restoring, keeping the panel you are looking at rather than the first in the tab order.\n\n**Notes are written with `Vault.process` instead of `Vault.modify`.** This is what the API recommends for background writes: it takes the current contents as its input, so a save you make while the plugin is writing is no longer clobbered. Both the vault write paths and the export modal are covered.\n\n**Command renamed.** \"Close extra CogniTree panels\" is now \"Close extra panels\" — Obsidian already shows the plugin name beside a command in the palette.\n\n## Verification\n\nRelease assets are built and attested by GitHub Actions. Every fix above carries a regression test built from the failing case, and the suite runs 810 assertions across the smoke and store suites. The production build type-checks and bundles clean."
+  },
+  {
+   "tag": "1.1.9",
+   "name": "CogniTree 1.1.9",
+   "publishedAt": "2026-09-10T20:22:21Z",
+   "prerelease": false,
+   "notes": "## New\n\n- **SVG sunburst (radial) export** — \"Export → SVG sunburst (radial)\", for wide trees where the layered graph sprawls. Depth is the radius, arc width is branch size, names wrap onto up to three lines and switch to reading outward when a wedge is narrow.\n\n## Fixes\n\n- **Sunburst labels stay inside their cells.** Three renderer faults made names run out of their own wedge — up to 49 of 104 labels, the worst 145px outside its arc:\n  - a radial label on the left half was anchored at the ring's outer edge but kept `text-anchor: end`, so the whole name was pushed outwards off the circle;\n  - \"tangential\" labels were never turned along the arc, so a label budgeted against the arc's length was drawn across the ring instead;\n  - a text block sat on its baselines rather than its glyph box, so even a fitting label poked out of a narrow arc.\n- **Names are shown whole.** Label height is measured with the real word wrapper rather than a character count, and rings widen (up to 2.5×) while any name still has to be cut. A name whose arc cannot hold text at all is listed under the drawing instead of disappearing.\n- **Text is measured per character**, calibrated against Inter and Segoe UI at label size. A single average hid the difference between `i` and `W`, so wide-capital names overflowed.\n- **Layered graph boxes no longer overlap.** Columns were spaced by leaf count while boxes were sized by character count capped at 240px, so a wide box landed on its neighbour — 65 overlapping pairs on a 105-node tree.\n- **Long labels wrap instead of being shortened** in the layered graph, which also makes the diagram narrower.\n- Opening the CogniTree panel twice no longer leaves two identical tabs.\n\n## Verification\n\nRelease assets are built and attested by GitHub Actions. The label layout is covered by tests for containment against the rendered geometry, box overlap, label fit and the measured width model (786 assertions)."
+  },
+  {
+   "tag": "1.1.8",
+   "name": "CogniTree 1.1.8",
+   "publishedAt": "2026-09-10T18:29:27Z",
+   "prerelease": false,
+   "notes": "Maintenance release: one real bug fix plus the code-quality warnings from the plugin review. No feature changes — 1.1.7 plus these fixes.\n\n## Fixed\n- **String-valued `tags:` produced garbage tags.** Frontmatter tags are legitimate YAML as a list, a single string or a number, and the code spread them blindly — so `tags: research` became `#r`, `#e`, `#s`, … This affected the semantic-index note text (tags are part of the embedded text, so it degraded connection matching) and the vault graph used by *Grow a tree from your vault* (tag picker and tag clustering). Tags are now normalised in one shared, type-narrowed helper.\n- **The same `any`-typed spread also hid a type-safety warning** (`no-unsafe-assignment`) at both call sites; narrowing to `unknown` before inspecting fixes the warning and the bug together.\n- **A vault-tree source-picker callback returned a value where a `void` callback was expected** (Obsidian's `addOption` returns the component). Behaviour was already correct; the callback is block-bodied now.\n- **An unnecessary regex escape** (`\\[` inside a character class) is gone.\n\nAssets are built and attested by GitHub Actions from tag `1.1.8` (SLSA build provenance). Requires Obsidian 1.13.0 or newer."
+  },
+  {
+   "tag": "1.1.7",
+   "name": "CogniTree 1.1.7",
+   "publishedAt": "2026-09-10T18:20:25Z",
+   "prerelease": false,
+   "notes": "Four new capabilities, plus eight bugs found and fixed in their first review pass. Assets are built and attested by GitHub Actions from tag `1.1.7` (SLSA build provenance).\n\n## New — fill the notes in\n- **Deep dive** — right-click a node → *Write deep dive* (or the row's 💡) writes a 350–600 word structured section into the note: mechanism, examples, precise contrasts, open questions, next concepts. *Deep dive subtree…* does it branch-wide on a budget. Hand edits inside the section survive every rewrite.\n- A 💡 badge marks notes that have one (read from frontmatter, so it costs nothing on large trees).\n\n## New — smarter connections\n- **Semantic index** — optional `/embeddings` pass over your vault (Settings → Semantic index, or the *Build semantic index* command). Incremental by mtime, batched, budgeted and resumable, cached next to the plugin.\n- **Find connections** merges semantic hits with the lexical index, and **Ask** gains a \"related notes elsewhere in your vault\" block in its grounding context.\n\n## New — remember what you generate\n- **Review cards** — right-click → *Create review cards* (or for a whole subtree), then study with **🧠 Review** or the *Review due cards* command: Space reveals, 1–4 grade *again / hard / good / easy*. SM-2-lite scheduling lives in a hidden per-tree store, with a **cards due** chip.\n\n## New — start from what you already have\n- **Grow a tree from your vault…** — pick the note you are reading or one of your tags. CogniTree reads names, tags and links from the metadata cache, arranges them into a tree, and writes **reference nodes** (🔗) that link to your notes instead of copying them. Source notes are never modified or deleted.\n\n## Fixed\n- A deep dive containing an `## H2` heading was silently dropped on the next write — regions now end only at the plugin's own sections, and stray H2s are demoted.\n- *Refresh deep dive* replayed the cached answer for up to 24h, so it looked like nothing happened; refreshes now ask the model.\n- Reference-node links used the model's spelling instead of the real note name.\n- Growing a tree into an existing name mixed two trees — now refused, and the name you type is the one used.\n- A string-valued `tags:` in frontmatter was split into one tag per character in the vault graph.\n- The semantic index rewrote its whole store after every 32 notes (slow on large vaults).\n- Ask could start two parallel requests from a double Enter.\n- A stale *cards due* chip when switching trees, a stale 💡 flag after deleting a section by hand, and `deepened` / `source` missing from the JSON export."
+  },
+  {
+   "tag": "1.1.6",
+   "name": "CogniTree 1.1.6",
+   "publishedAt": "2026-09-10T17:35:35Z",
+   "prerelease": false,
+   "notes": "Bug-fix release. `npm test` now runs the suite (pure logic + a store/generator suite driven through an in-memory Obsidian stub).\n\n**Tree & storage**\n- Undo after *Delete node + descendants* re-attaches the restored branch to its parent, so the notes come back into the tree (they used to be restored to disk but stay invisible).\n- Deleting a subtree also clears its descendants from the in-memory model, so the node count no longer over-reports.\n- Merging duplicates can no longer strand a note behind a deleted parent: a filename collision is written under a unique name, and a descendant whose concept already exists in the target stays put and is reported.\n- Two notes claiming one concept load deterministically (canonical `<name>.md` wins) with a warning instead of silently dropping one.\n\n**Generation**\n- Batch expand: `depth` now means the number of generated levels (depth 1 was a silent no-op) and the node budget is enforced before every expansion, not only between levels.\n- Tolerant JSON parsing: braces in trailing prose, or a schema skeleton echoed before the real payload, no longer break Discovery/Expansion (balanced-brace extraction, arrays rejected).\n- Generate works on keyless local providers (Ollama, LM Studio).\n- Generate / Batch / Connections can no longer be started twice concurrently.\n\n**Ask, indexing, UI**\n- *Suggested children* survives a blank line after the heading.\n- The grounding digest character budget now covers its header lines and clips huge descriptions.\n- The vault index subscribes to metadataCache once and detaches on unload (no per-keystroke listener fan-out).\n- Tree stats report real depth instead of the domain-slugged path length; every tree walk is cycle-safe.\n- Smaller fixes: Unicode-safe slugs, explicit `estimated_depth: 0`, dead endpoint branch removed, non-string `message.content` guarded.\n\nAssets are built and attested by GitHub Actions from tag `1.1.6` (SLSA build provenance)."
+  },
+  {
+   "tag": "1.1.5",
+   "name": "CogniTree 1.1.5",
+   "publishedAt": "2026-09-08T18:54:27Z",
+   "prerelease": false,
+   "notes": "Follow-up to the Obsidian community-plugin source review:\n\n- Chat-answer rendering now uses Obsidian's createEl / createSpan helpers exclusively — no document.* DOM creation APIs remain in the source\n\nInstall: copy main.js, manifest.json and styles.css into your vault at\n<vault>/.obsidian/plugins/cognitree/ and enable the plugin."
+  },
+  {
+   "tag": "1.1.4",
+   "name": "CogniTree 1.1.4",
+   "publishedAt": "2026-09-08T18:45:40Z",
+   "prerelease": false,
+   "notes": "Clears the remaining Obsidian community-plugin source review findings:\n\n- Chat answers render on iOS 16.4+ — the inline Markdown regex no longer uses lookbehinds\n- Chat answer DOM is built with Obsidian's createEl helpers instead of document.createElement\n\nInstall: copy main.js, manifest.json and styles.css into your vault at\n<vault>/.obsidian/plugins/cognitree/ and enable the plugin."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "CogniTree 1.1.3",
+   "publishedAt": "2026-09-08T18:17:03Z",
+   "prerelease": false,
+   "notes": "Clears the Obsidian community-plugin source review:\n\n- Chat answers are now rendered as DOM nodes via textContent — no innerHTML anywhere in the source\n\nInstall: copy main.js, manifest.json and styles.css into your vault at\n<vault>/.obsidian/plugins/cognitree/ and enable the plugin."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "CogniTree 1.1.2",
+   "publishedAt": "2026-09-08T17:53:13Z",
+   "prerelease": false,
+   "notes": "Adds a grounded \"Ask about a concept\" follow-up chat:\n\n- Ask about a concept from any row, the right-click menu or the command palette\n- Streamed answers grounded in a digest of the node's branch and its linked notes\n- Presets: Explain, Quiz me, Gaps & contradictions, Next expansion\n- Suggested children from an answer can be adopted straight into the tree as new notes\n- Ask questions run on a larger first token budget with a live seconds counter; reasoning-budget retries are announced instead of running silently\n- New settings: Ask context nodes / Ask context characters\n\nInstall: copy main.js, manifest.json and styles.css into your vault at\n<vault>/.obsidian/plugins/cognitree/ and enable the plugin."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "CogniTree 1.1.1",
+   "publishedAt": "2026-08-19T13:17:43Z",
+   "prerelease": false,
+   "notes": "Follow-up fixes for the Obsidian plugin review:\n\n- Settings headings no longer use the word 'settings' or the plugin name\n- minAppVersion bumped to 1.6.6 (fileManager.trashFile is since 1.6.6)\n\nInstall: copy main.js, manifest.json and styles.css into your vault at\n<vault>/.obsidian/plugins/cognitree/ and enable the plugin."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "CogniTree 1.1.0",
+   "publishedAt": "2026-08-19T13:07:31Z",
+   "prerelease": false,
+   "notes": "Fixes from the Obsidian plugin review:\n\n- registerView returns the view directly (no memory leak)\n- removed leaf detaching in onunload\n- replaced revealLeaf with setActiveLeaf (works on the declared minAppVersion)\n- command ids/names no longer embed the plugin id/name (Open panel, Refresh from vault)\n- settings: native Setting headings, class-based visibility, dropped deprecated setDynamicTooltip\n- tree view: class-based display toggles, window.requestAnimationFrame, Obsidian createFragment, removed deprecated execCommand fallback\n- API: requestUrl for model listing; typed JSON parsing\n- store: trashFile (respects user deletion preference) instead of vault.delete; instanceof checks\n- parser/cache/prompts cleanups (typed parses, unicode control-char regex, unused import)\n- replaced builtin-modules npm dependency with node:module builtinModules\n- CSS: no !important; specificity-based reduced-motion + visibility utilities\n\nInstall: copy main.js, manifest.json and styles.css into your vault at\n<vault>/.obsidian/plugins/cognitree/ and enable the plugin."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "CogniTree 1.0.0",
+   "publishedAt": "2026-08-19T12:46:08Z",
+   "prerelease": false,
+   "notes": "AI-powered branching knowledge trees for Obsidian - type one concept and grow it into a deep, interconnected network of notes.\n\n**Features**\n- Four-prompt generation system: Discovery, Expansion, Connections, Batch\n- Background vault-note index powering connection suggestions\n- Response caching and virtualized rendering (scales to tens of thousands of nodes)\n- Hover preview tooltips; preview follows keyboard selection\n- Keyboard navigation: up/down/left/right/Enter\n- Filter that keeps hierarchy, highlights matches, and jumps to the first hit\n- Copy [[wikilink]] / note path from the context menu\n- Safe delete with Undo\n- Export tree: Markdown outline, JSON snapshot, SVG graph\n- Batch Find connections across a subtree (auto-links high-priority hits)\n- Tree stats & health (depth distribution, complexity, orphan/dangling checks)\n- Duplicate detection across trees with Link and Merge actions\n- Batch expansion without collapsing the tree; Expand all / Collapse; manual reindex\n\n**Install**\nCopy main.js, manifest.json and styles.css into your vault at\n<vault>/.obsidian/plugins/cognitree/ and enable the plugin."
+  }
+ ]
+}

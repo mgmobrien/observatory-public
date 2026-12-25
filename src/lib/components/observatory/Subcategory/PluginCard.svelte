@@ -11,7 +11,7 @@
 	$: ({ id, name, description, week, change, weeks, version } = plugin);
 </script>
 
-<article class="link-card flex h-full flex-col p-4">
+<article class="link-card flex h-full flex-col">
 	<h3 class="font-semibold">
 		<a class="text-link cover-link break-words" href="/plugins/{id}">{name}</a>
 	</h3>

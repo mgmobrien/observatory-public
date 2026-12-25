@@ -1,0 +1,162 @@
+{
+ "repo": "gibsonchan-5/fleurdict",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1796553707000,
+ "releases": [
+  {
+   "tag": "1.5.12",
+   "name": "1.5.12",
+   "publishedAt": "2026-12-06T10:41:47Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- 「手动同步」模式下向生词本添加单词时，不再自动推送到欧路；只有「自动同步」模式才推送，手动模式会明确提示「未推送到欧路」\n- 欧路生词本拉取改为完整分页：此前只读取第一页，超出单页上限的词条会被漏掉；某页失败只停止该页，不再中断整体同步\n- 欧路同步完成后生词本视图自动刷新，无需手动重开\n- AI 详解与 AI 侧栏在长回复下的滚动与高度计算\n\n## 安全\n\n- AI 回复先做 HTML 转义再套用 Markdown 标签，并改用 Obsidian 官方 `sanitizeHTMLToDom()` 净化，修复可执行 HTML 注入（`<img onerror=…>`、`<svg/onload=…>`、`<script>` 等不再被当作标签执行）\n- AI 输出中的链接仅放行 `http(s)`，统一附加 `rel=\"noopener noreferrer\"`，`javascript:` 与 `data:` 链接降级为纯文本\n- 网络请求失败时只记录操作名与 HTTP 状态码，不再输出可能包含查词内容的 URL\n- 自定义 AI Base URL 增加协议与主机校验：仅接受 `http(s)`，指向非本机 HTTP 地址时提示「密钥与选中文本将以明文传输」，非法地址在流式请求中走错误回调\n- 系统钥匙串写入失败而回退到 `data.json` 明文保存时，弹出一次性提示，避免用户在不知情的情况下把密钥写进 vault\n\n## 变更\n\n- AI 默认模型调整为 `deepseek-flash`，并在 DeepSeek 端点关闭思考模式，减少首字延迟\n- 移除「界面语言」设置项，界面文案跟随 Obsidian 语言\n- 新增宿主插件查词桥接 API `lookupWordAt(word, x, y, opts?)`，供 fleur-epub 等插件在 iframe 选区场景复用查词管线\n- README 新增「数据流向与网络请求」说明：列出有道、Free Dictionary、欧路、AI 服务商的出站数据与触发方式，并声明无遥测\n\n## 安装\n\n下载 `main.js`、`manifest.json`、`styles.css` 三个文件，放入 `vault/.obsidian/plugins/fleurdict/` 后重启 Obsidian。已有的设置与生词本会保留。\n\n**完整变更**：`1f23d0b...e3a5c72`"
+  },
+  {
+   "tag": "1.5.11",
+   "name": "1.5.11",
+   "publishedAt": "2026-09-17T04:26:16Z",
+   "prerelease": false,
+   "notes": "## 1.5.11\n\n### 新增\n\n- ✅ **PDF 右键菜单独立开关**：设置 → 外观与快捷键 中新增「PDF 右键菜单」（默认开启），与「PDF 双击查词」彻底解耦\n- 此前两者共用一个开关 —— 关闭双击查词会连带失去 PDF 右键菜单，想在 PDF 里保留右键查词的用户找不到设置入口\n\n### 变更\n\n- 📝 「PDF 双击查词」的描述补充说明：只控制双击，不影响右键菜单\n- 🧹 关闭「PDF 右键菜单」后，插件不再接管 PDF 右键事件，完全交还原生菜单，也不再与其它插件争抢该事件\n- 🔁 升级兜底：旧配置若已关闭「PDF 双击查词」且新开关尚未落盘，升级后新开关同步为关闭，避免行为突变\n\n### 升级说明\n\n- 新开关默认开启，老用户升级零感知，已有配置不会被覆盖\n- 升级后请重载插件或重启 Obsidian\n\n---\n\n## English\n\n### Added\n\n- ✅ **Standalone toggle for the PDF context menu**: a new \"PDF context menu\" switch in Settings → Appearance & Hotkeys (on by default), fully decoupled from \"PDF double-click lookup\"\n- The two previously shared a single switch — turning off double-click lookup also removed the PDF context menu, leaving users who want to keep right-click lookup in PDFs with no way to configure it\n\n### Changed\n\n- 📝 The \"PDF double-click lookup\" description now states that it only controls double-click and does not affect the context menu\n- 🧹 When \"PDF context menu\" is off, the plugin no longer intercepts right-click events in PDFs, handing the native menu back completely and no longer competing for the event with other plugins\n- 🔁 Upgrade fallback: if an older config had \"PDF double-click lookup\" disabled and the new key was never written, the new key syncs to disabled so behavior does not change silently\n\n### Upgrade notes\n\n- The new switch is on by default, so existing users see no change and existing configuration is never overwritten\n- Please reload the plugin or restart Obsidian after upgrading."
+  },
+  {
+   "tag": "1.5.10",
+   "name": "1.5.10",
+   "publishedAt": "2026-09-16T13:30:00Z",
+   "prerelease": false,
+   "notes": "## 修复\n\n- **修复「加入生词本」偶发报错** `TypeError: getMode is not a function`\n  遍历标签页时不再用 `getViewType() === 'markdown'` 判断，改为实例判断 + 方法存在性双保险。\n  Obsidian 会为后台标签、未激活的标签组创建**延迟占位视图**（DeferredView），\n  它的 `getViewType()` 同样返回 `markdown`，却没有 `getMode()` —— 只要工作区存在未显示的 Markdown 标签页就可能触发。\n- **修复两个连带问题**\n  - 报错点在欧路同步之前，异常中断导致词只进了本地生词本、没有同步到欧路，提示却显示「加入生词本失败」\n  - 遍历在报错处中断，排在后面的标签页生词高亮一次都不会刷新\n- **闪卡复习刷新生词本侧边栏**改为遍历全部同类视图 + `typeof` 能力检测，避免命中未显示的占位视图\n\n## 变更\n\n- 高亮刷新失败改为独立兜底（仅输出 `console.warn`），不再打断「加入生词本」主流程与欧路同步\n\n## 说明\n\n本次为纯修复版本，无新增功能、无设置项变化、不涉及数据迁移。升级后建议重启或重载 Obsidian。"
+  },
+  {
+   "tag": "1.5.9",
+   "name": "1.5.9",
+   "publishedAt": "2026-09-12T11:40:10Z",
+   "prerelease": false,
+   "notes": "## 1.5.9\n\n### 新功能\n\n- 🔑 **密钥存储位置可切换**：设置面板新增「密钥存储」一节，可在 **系统钥匙串（推荐）** 与 **data.json（可随 vault 同步）** 之间切换\n- 🔁 切换时密钥自动搬迁，任意时刻只保存一份：切到 data.json 会先落盘再清除钥匙串条目；切回钥匙串会写入并回读校验通过后才抹掉明文\n- ⚠️ 选择 data.json 模式时设置页显示明文警告：密钥将以明文保存并随 vault 同步上传云端\n\n### 多设备使用说明\n\n- 🔒 **钥匙串模式下，密钥不随 Obsidian Sync / iCloud 等同步工具走**（密钥存于系统钥匙串与应用数据目录，均在 vault 之外）——换设备后需在设置中重新粘贴一次\n- 🔄 需要多设备共用密钥的用户，可在设置中切换为 data.json 模式，密钥将随 vault 同步（接受明文代价）\n- 补充说明：1.5.8 的 Release notes 未提及多设备行为，特此补全\n\n### 升级说明\n\n- 从旧版本升级**无需重新粘贴密钥**：data.json 中的明文密钥会在插件加载时自动迁入钥匙串；1.5.8 用户的钥匙串密钥原样保留\n- 升级后请重载插件或重启 Obsidian\n\n---\n\n## English\n\n### New\n\n- 🔑 **Switchable secret storage**: a new \"Secret storage\" section in settings lets you choose between the **system keychain (recommended)** and **data.json (syncs with the vault)**\n- 🔁 The key migrates automatically on switch and only one copy exists at any time: switching to data.json writes the file first and then clears the keychain entry; switching back writes to the keychain, verifies by read-back, and only then blanks the plain-text field\n- ⚠️ data.json mode shows a warning in settings: the key is stored in plain text and will be uploaded to your sync cloud with the vault\n\n### Multi-device notes\n\n- 🔒 **In keychain mode the key does not travel with Obsidian Sync / iCloud** (it lives in the system keychain and the app data directory, outside the vault) — paste it once on each new device\n- 🔄 Users who need the key on multiple devices can switch to data.json mode so it syncs with the vault (accepting the plain-text tradeoff)\n- Note: the 1.5.8 release notes did not mention multi-device behavior; this fills that gap\n\n### Upgrade notes\n\n- Upgrading from older versions requires **no re-pasting of keys**: plain-text keys in data.json migrate to the keychain automatically on plugin load; keys already in the keychain from 1.5.8 are kept as-is\n- Please reload the plugin or restart Obsidian after upgrading"
+  },
+  {
+   "tag": "1.5.8",
+   "name": "1.5.8",
+   "publishedAt": "2026-09-12T10:59:50Z",
+   "prerelease": false,
+   "notes": "## 1.5.8\n\n### 安全与隐私\n\n- 🔒 **API Key 与欧路 Token 改存系统钥匙串**（macOS 钥匙串 / Windows 凭据管理器），`data.json` 中不再保存明文密钥\n- 🔒 自动清理旧版本遗留在 `data.json` 顶层的明文副本\n- 🔒 密钥输入框改为密码型显示，并关闭浏览器自动填充与拼写检查\n- 🔇 **调试日志默认完全关闭**，不再向控制台输出查词词条、生词本条目或选中文本\n- 降级安全：系统钥匙串不可用时保留明文，**绝不丢失密钥**\n\n### 修复\n\n- 🐛 修复生词高亮开关字段缺失导致**全新安装的用户笔记内高亮默认全部关闭**的问题（该问题自 1.4.3 起存在）\n- 🐛 补回设置面板的「生词高亮控制」开关，切换后即时刷新编辑视图与阅读视图\n\n### 说明\n\n- 升级后请重载插件或重启 Obsidian，密钥迁移到钥匙串只会在插件加载时执行一次\n- 若设置中的 API Key 显示为圆点即表示密钥完好；若为空，请重新粘贴一次\n\n---\n\n## English\n\n### Security & Privacy\n\n- 🔒 **API keys and the Eudic token moved into the system keychain** (macOS Keychain / Windows Credential Manager); `data.json` no longer stores them in plain text\n- 🔒 Legacy plain-text copies left at the top level of `data.json` are cleaned up automatically\n- 🔒 Key fields are now masked inputs with autofill and spellcheck disabled\n- 🔇 **Debug logging is off by default**; looked-up words, notebook entries and selected text are no longer printed to the console\n- Graceful degradation: if the keychain is unavailable the plain-text value is kept, so **a key is never lost**\n\n### Fixed\n\n- 🐛 Fixed missing highlight setting causing **in-note vocabulary highlighting to be off by default for fresh installs** (present since 1.4.3)\n- 🐛 Restored the \"Vocabulary highlighting\" toggle in settings; it refreshes editor and reading views immediately\n\n### Notes\n\n- Reload the plugin or restart Obsidian after upgrading — key migration runs once at plugin load\n- If the API key field shows dots, the key is intact; if empty, paste it once again"
+  },
+  {
+   "tag": "1.5.7",
+   "name": "1.5.7",
+   "publishedAt": "2026-09-12T09:30:05Z",
+   "prerelease": false,
+   "notes": "## 1.5.7\n\n本次更新为 PDF 阅读场景补齐了与笔记完全一致的查词体验。\n\n### 新增：PDF 支持\n\n- **PDF 双击查词**：在 Obsidian 内置 PDF 阅读器中双击单词即可查询\n- **PDF 右键菜单**：选中文本后右键即可「查词 / 加入生词本 / AI 翻译 / AI 详解」\n- **PDF 生词高亮**：生词按熟练度分级着色，翻页、滚动、缩放均能驻留\n- **连字还原**：自动处理 PDF 软连字符与跨行断词（`exam-` + `ple` → `example`）\n- **独立配色**：PDF 采用独立高亮配色，不会影响笔记内高亮观感\n\n### 新增：设置项\n\n- **AI 详解自定义 Prompt**：可覆盖默认提示词，支持 `{word}` 占位符，并可一键恢复默认\n- **PDF 双击查词 / PDF 生词高亮**：两个独立开关，可分别关闭\n\n### 修复\n\n- 修复 PDF 查词后选区高亮瞬间消失的问题\n- 修复 PDF 中右键菜单被 pdf.js 原生菜单抢占、AI 功能不可用的问题\n- 修复点击查词弹窗内发音图标时弹窗意外关闭的问题\n- 修复设置变更时查词弹窗被级联重建、产生孤儿弹窗的问题\n\n### 说明\n\n- 安装方式：从本页下方 Assets 下载 `main.js`、`manifest.json`、`styles.css` 三个文件放入 `.obsidian/plugins/fleurdict/` 即可\n- 社区插件商店版本将在审核通过后更新"
+  },
+  {
+   "tag": "1.5.6",
+   "name": "v1.5.6",
+   "publishedAt": "2026-08-30T08:55:06Z",
+   "prerelease": false,
+   "notes": "## 更新内容\n\n- 查词弹窗支持宽度可调（右下角拖拽，双向调整宽高）\n- 查词弹窗移除 max-width 限制，内容自适应\n- 修复查词弹窗拖拽 handler 堆积问题，每次拖拽都能正常响应\n- AI 详解按钮点击后自动关闭查词窗口\n- AI 详解和 AI 翻译窗口支持文本选取复制\n- 去除 AI 详解和 AI 翻译窗口右侧多余滚动条\n- 修复 outsideClickHandler 未声明导致插件加载失败的问题"
+  },
+  {
+   "tag": "1.5.5",
+   "name": "1.5.5",
+   "publishedAt": "2026-08-27T14:38:58Z",
+   "prerelease": false,
+   "notes": "## 1.5.5\n\n- 修复插件卸载后右键菜单 handler 残留问题\n- onunload 中增加 readingModeHandler.unregister() 调用\n- 确保禁用插件或关闭设置时右键菜单 handler 被正确移除"
+  },
+  {
+   "tag": "1.5.4",
+   "name": "1.5.4",
+   "publishedAt": "2026-08-27T14:30:33Z",
+   "prerelease": false,
+   "notes": "## 1.5.4\n\n- 修复查词弹窗需要点击两次才能关闭的问题\n- 改用 document 级别 capture phase 的 mousedown 监听\n- 确保在 Obsidian 的 bubble-phase 处理器之前触发关闭\n- 添加 stopImmediatePropagation 阻止 Obsidian 处理该点击\n- 优化 close 方法，清理 outsideClickHandler 防止重复关闭"
+  },
+  {
+   "tag": "1.5.3",
+   "name": "1.5.3",
+   "publishedAt": "2026-08-27T08:25:43Z",
+   "prerelease": false,
+   "notes": "## 1.5.3\n\n- 新增「阅读模式右键菜单」设置开关，默认关闭\n  - 开启后：阅读模式下右键点击单词显示 FleurDict 专属菜单（查词、加入生词本、AI 翻译、AI 详解）\n  - 关闭后：恢复系统默认右键菜单行为\n- 移除冗余的「侧边栏显示范围」设置项（已在侧边栏内通过按钮切换）\n- 移除释义截断和展开功能，所有释义完整显示（避免侧边栏滚动跳动）\n- 修复闪卡音标显示不跟随用户美式/英式偏好的问题\n- 存储时同时保存英式和美式音标"
+  },
+  {
+   "tag": "1.5.2",
+   "name": "1.5.2",
+   "publishedAt": "2026-08-27T06:12:03Z",
+   "prerelease": false,
+   "notes": "## 1.5.2\n\n- 移除释义截断和展开功能，所有释义完整显示（避免侧边栏滚动跳动问题）\n- 修复闪卡音标显示不跟随用户美式/英式偏好的问题\n- 存储时同时保存英式和美式音标"
+  },
+  {
+   "tag": "1.5.1",
+   "name": "1.5.1",
+   "publishedAt": "2026-08-27T02:31:05Z",
+   "prerelease": false,
+   "notes": "fix: add expand/collapse toggle for truncated wordbook meanings; fix POS rendering on async refresh"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2026-08-26T15:04:25Z",
+   "prerelease": false,
+   "notes": "## 1.5.0\n\n- bump version for community re-review\n- 修复流式渲染重复累积\n- 修复闪卡播放按钮图标\n- 侧边栏释义恢复词性标签高亮\n- 移除编辑弹窗中未实现的分类字段\n- 修复社区审核零影响项（类型断言、依赖声明、void 前缀、正则转义、window.clearTimeout）\n- 回滚高风险改动（createEl 替换、getSettingDefinitions、display→update）"
+  },
+  {
+   "tag": "1.4.9",
+   "name": "1.4.9",
+   "publishedAt": "2026-08-26T14:50:15Z",
+   "prerelease": false,
+   "notes": "## 修复内容\n\n- type: 去掉多余的 ! 类型断言\n- deps: package.json 添加 @codemirror/view 和 @codemirror/state 依赖声明\n- async: async 回调加 void 前缀处理返回值\n- regex: [\\-\\*] 改为 [-*]（正则匹配行为不变）\n- globals: clearTimeout() 改为 window.clearTimeout()"
+  },
+  {
+   "tag": "1.4.6",
+   "name": "1.4.6",
+   "publishedAt": "2026-08-26T13:22:31Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- fix: dict-popup drag 改用 CSS class 替代内联样式，修复 no-static-styles-assignment 审核错误\n- fix: AI翻译/详解流式渲染重复累积\n- fix: 闪卡播放按钮图标缺失\n- fix: 侧边栏释义恢复词性标签高亮\n- fix: 编辑弹窗移除未实现的分类下拉框\n- feat: word-highlighter 支持 selectionHandler"
+  },
+  {
+   "tag": "1.4.5",
+   "name": "1.4.5",
+   "publishedAt": "2026-08-26T12:43:09Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- fix: AI翻译/详解流式渲染重复累积 (empty() before appendSafeHTML)\n- fix: 闪卡播放按钮图标缺失 (setIcon 导入)\n- fix: 侧边栏释义恢复词性标签高亮 (noun/verb/adj. 渲染为 POS tag)\n- fix: 编辑弹窗移除未实现的分类下拉框\n- feat: word-highlighter 支持 selectionHandler"
+  },
+  {
+   "tag": "1.4.3",
+   "name": "1.4.3 - Bug fixes",
+   "publishedAt": "2026-08-26T10:16:33Z",
+   "prerelease": false,
+   "notes": "## Changes\\n\\n- 修复闪卡复习界面中 context 与单词重复显示的问题\\n- 优化阅读模式下生词高亮的初始化逻辑\\n- 之前版本的所有 bug 修复合并发布\\n\\n## Files changed\\n\\n- 22 files modified\\n- 413 insertions, 777 deletions"
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2 - Fix innerHTML Errors",
+   "publishedAt": "2026-08-26T02:24:13Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Fix `Unsafe assignment to innerHTML` errors (2 Error items)\n- Replaced all `.innerHTML = ...` assignments with DOM API (`createSvg()`, `createEl()`, `createDiv()`)\n- New `setSafeHTML()` utility using `DOMParser` for dynamic HTML rendering (AI modal streaming, sidebar messages)\n- All SVG icons in buttons now built via Obsidian's `createSvg()` API\n- Zero functional changes — only the DOM construction method was altered\n\n## Files changed\n- `src/ui/ai-modal.ts` — resize handle SVG + AI render content\n- `src/ui/ai-sidebar.ts` — welcome message + streaming message render\n- `src/ui/dict-popup.ts` — close button, speaker icons, AI/detail/add buttons, no-result message\n- `src/ui/flashcard-modal.ts` — play button SVG\n- `src/ui/wordbook-view.ts` — edit/delete/review button SVGs\n- `src/utils/helpers.ts` — added `setSafeHTML()` helper"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1 - Fix Community Review Errors",
+   "publishedAt": "2026-08-25T16:20:54Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n- Fix `no-static-styles-assignment` errors: replaced all static `.style.xxx = '...'` assignments with CSS classes and `setProperty()`\n  - `ai-modal.ts`: cursor/userSelect → CSS class `.fleurdict-dragging`\n  - `ai-sidebar.ts`: stopBtn display → CSS class control\n  - `dict-popup.ts`: document.body drag state → CSS class\n  - `styles.css`: added `.fleurdict-dragging`, `.is-hidden`, `.fleurdict-stop-btn` state classes\n- Add `data.json` to `.gitignore` to prevent sensitive data leakage\n- `innerHTML` for dynamic content wrapped with `sanitizeHTML()`"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0 - Community Review Error Fixes",
+   "publishedAt": "2026-08-25T14:23:17Z",
+   "prerelease": false,
+   "notes": "## 修复内容\n\n### Error 级别修复\n- ✅ Error 1: Release asset 上传（main.js、manifest.json、styles.css）\n- ✅ Error 2: minAppVersion 升级至 1.13.0（使用了较新的 API）\n- ✅ Error 3: 设置页 HTML 标题元素改用 Setting API 的 setHeading() 方法（9 处）\n- ✅ Error 4: 静态 inline style 提取为 CSS 类（90+ 处）\n  - ai-modal.ts: modal 布局、标题栏、内容区、resize handle、loading、buttons、markdown 渲染\n  - ai-sidebar.ts: stopBtn 显示控制\n  - dict-popup.ts: header cursor\n  - 动态样式（拖拽/resize/定位）保留为 inline\n- ✅ Error 5: 动态内容使用 sanitizeHTML() 包装，防止 XSS 攻击\n  - AI 翻译响应渲染\n  - AI 对话响应渲染\n  - 新增 sanitizeHTML 工具函数\n\n### 未修改\n- Warning 级别问题：按用户要求不改（不影响审核通过）\n- 静态 innerHTML（SVG 图标、硬编码文本）：保留（无安全风险）\n- 动态 inline style（拖拽/resize/position）：必须保留（功能需要）"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-08-25T12:07:54Z",
+   "prerelease": false,
+   "notes": "## 变更内容\n\n### 修复\n- 修复视图关闭时报错问题\n- 修复 workspace.json 孤儿 leaf 污染\n- 修复查词窗口多余颜色条\n\n### 优化\n- 统一 AI 弹窗按钮样式，增加悬停浮凸效果\n- 简化高亮控制逻辑，移除单页 frontmatter 控制\n- 阅读模式高亮统一受全局开关控制\n\n### 安全\n- 清理所有调试日志（40+ 处 [FleurDict-DIAG]）\n- 移除所有 console.log（避免泄露用户查词、生词本等隐私数据）\n- 保留必要的 console.error（仅记录系统级错误）\n- 移除所有硬编码密钥和敏感信息\n\n### 其他\n- 删除 get navigation() 覆盖，解决视图创建失败问题\n- 优化 onClose() 方法，跳过 super.onClose() 调用"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-08-24T09:17:31Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n- ✨ 新增数据来源与免责声明区块（设置界面底部）\n- 🔄 缓存策略 UI 整合优化\n- 📋 README 新增免责声明章节\n- 🔧 复习按钮简化为三个（忘了/记得/跳过）\n- 🎨 Toggle 改为点亮风格\n- 🐛 修复部分生词不显示的问题\n- 🐛 修复插件禁用时报错\n- 🐛 修复欧路词典同步失败问题"
+  }
+ ]
+}

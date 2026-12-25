@@ -1,0 +1,134 @@
+{
+ "repo": "andy8647/pi-ide-context",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1795855711000,
+ "releases": [
+  {
+   "tag": "v0.7.0",
+   "name": "v0.7.0",
+   "publishedAt": "2026-11-28T08:48:31Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **A selection is sent for as long as it is selected.** The 60-second window is\n  gone: while an editor is connected, anything you have selected in it goes with\n  the next message, however long ago you made it. Picking a `/skill:` command and\n  typing a question used to run past the window and drop the selection\n  ([#13](https://github.com/Andy8647/pi-ide-context/issues/13)). Clear the\n  selection in the editor to send only the file and cursor. The `/ide` list still\n  shows when each editor was last active.\n- **Neovim decides when a selection is over.** After `<Esc>` the selection still\n  counts while the cursor stays put, so select-then-switch-to-pi works; moving the\n  cursor, editing the text, or switching buffers drops it. Update the Neovim plugin\n  together with the pi extension: an older plugin keeps reporting its last\n  selection, which the extension would now send every time.\n\n### Fixed\n\n- **Neovim no longer reports text a visual delete just replaced.** After `Vjd`\n  the old marks pointed at the lines that moved up, and their new text was\n  reported as the selection.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.7.0/CHANGELOG.md"
+  },
+  {
+   "tag": "v0.6.4",
+   "name": "v0.6.4",
+   "publishedAt": "2026-11-12T02:13:37Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **The editor's top rule says what the next message will carry.** With Starline\n  0.13 or newer, a fresh selection puts `6 lines selected in main.ts` on the right\n  end of the editor border, and the hint clears the moment it goes stale, so what\n  is on screen is exactly what the prompt carries. It rides Starline's new editor\n  hint API; without Starline nothing is published and the status glyph is the only\n  signal.\n\n### Changed\n\n- **The status line spells the selection out when nothing else can.** With\n  Starline installed the sentence `6 lines selected in patient.ts` goes on the\n  editor's top rule and the status only appends the count (`17L`); without\n  Starline the status line is the only channel with room, so it says the whole\n  thing, file name included. Before this, a fresh selection left both channels\n  silent.\n\n### Fixed\n\n- **Neovim: deleting a visual line selection no longer errors.** `GVkd`, or any\n  visual line delete whose lines the selection was anchored on, raised `attempt to\n  get length of local 'last'`, and because the error escaped the `ModeChanged`\n  callback the state file kept the selection that had just been deleted. Marks past\n  the end of the buffer are now clamped, and a range that no longer exists is\n  reported as no selection.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.6.4/CHANGELOG.md"
+  },
+  {
+   "tag": "v0.6.3",
+   "name": "v0.6.3",
+   "publishedAt": "2026-11-04T00:25:01Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **JetBrains: the plugin now verifies on the IDE versions it claims to\n  support.** The declared floor was 2025.2, but the table view reads\n  `DataGridContainer`, which only exists from 2025.3. Marketplace's verifier\n  rejected the 0.6.1 and 0.6.2 uploads on IDEA 2025.2 for referencing a class\n  that is not there, so the floor is 2025.3 (build 253). 2025.3 through the\n  2026.3 release candidate verify clean.\n- **JetBrains: the custom extension point is declared where 2026.3 expects it.**\n  `<extensionPoint>` sat directly under `<idea-plugin>`; the 2026.3 parser only\n  accepts it inside `<extensionPoints>` and logged `Unknown element:\n  extensionPoint` at startup, which left the database context unregistered.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.6.3/CHANGELOG.md"
+  },
+  {
+   "tag": "v0.6.2",
+   "name": "v0.6.2",
+   "publishedAt": "2026-11-04T00:05:33Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **Neovim: the first selection in a buffer now reaches pi.** Entering visual\n  mode (`v`, `V`, block `Ctrl-V`) in a buffer that had never had a selection\n  reported none, so the selection was missing from both the injected context and\n  the user message's quote line until you left visual mode and selected again.\n  The client no longer waits for Vim's `'<` mark, which Vim writes only when\n  visual mode is left.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.6.2/CHANGELOG.md"
+  },
+  {
+   "tag": "v0.6.1",
+   "name": "v0.6.1",
+   "publishedAt": "2026-10-28T05:52:51Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Gitignore-style exclusions for automatic IDE context, without disconnecting the\n  editor. Global rules live in `~/.pi/agent/ide-context.ignore`; project rules in\n  `.pi/ide-context.local.ignore` extend them and support `!` exceptions.\n  Excluded files contribute no context block, selection quote or selection entry.\n  Rule edits take effect on the next prompt. The Starline bubble indicates when\n  automatic context is excluded.\n- TeX-family status icons for `tex`, `latex`, `plaintex` and `bibtex`, with filename\n  fallbacks for `.tex`, `.ltx`, `.bib`, `.sty`, `.cls` and `.bst`.\n\n### Fixed\n\n- Selection quotes and session metadata now use the selection actually injected,\n  rather than re-reading a potentially different file after the prompt starts.\n- JetBrains database context uses the current column-type API, fixing plugin\n  compilation against recent IDE versions.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.6.1/CHANGELOG.md"
+  },
+  {
+   "tag": "v0.6.0",
+   "name": "v0.6.0",
+   "publishedAt": "2026-10-26T05:24:38Z",
+   "prerelease": false,
+   "notes": "JetBrains IDEs, and a picker that can tell WebStorm from DataGrip.\n\n### Added\n\n- **A JetBrains client.** `editors/jetbrains/` is a Kotlin plugin for the IntelliJ\n  Platform: WebStorm, PyCharm, IDEA, DataGrip, GoLand, PhpStorm, RubyMine, CLion,\n  Rider and Android Studio all load the same artifact, because it depends on\n  `com.intellij.modules.platform` and nothing else. Install it from the release\n  zip (Settings → Plugins → ⚙ → Install Plugin from Disk) — it is not on the\n  JetBrains Marketplace yet.\n- **`product` in the protocol.** Every JetBrains IDE reports `app: \"jetbrains\"`, so\n  the picker showed four identical rows. The client now sends the product name too,\n  and the status glyph and row label resolve through it: eleven product marks, none\n  of which falls back to a box.\n- **DataGrip table context.** With the Database plugin present (DataGrip, IDEA\n  Ultimate), a table view sends a `database` block — table, data source, schema,\n  primary key, columns, foreign keys with their delete rules, the active filter and\n  the selected cell's value. pi renders it as a compact summary instead of DDL:\n  40 columns, 10 foreign keys, a 200-character cell, binary values as `<N bytes>`.\n  Nothing here is a database round trip; it comes from what the IDE already knows.\n- **`PI_IDE_DEBUG=1`** logs the click path's timings to `/tmp/pi-ide/debug.log`,\n  which is how the delay below was found rather than guessed.\n\n### Changed\n\n- **The bubble lists every live editor** (up to 12) instead of the first five, and\n  past the cap it says how many it hid and opens the picker.\n- **`/ide` connects without a picker when exactly one editor is live.**\n- **The picker and the bubble open instantly.** Both used to wait on a status-file\n  read; in a long session that read measured ~900 ms, which was the whole \"slight\n  delay\" before a bubble appeared. The click path now paints from the last polled\n  snapshot, reads the files behind it, and uses sync `fs` for them — the\n  `fs/promises` callbacks were queuing behind the event loop for that long.\n- **The bubble redraws only when something changed**, instead of forcing a full\n  re-render of the transcript every second while it is open.\n- **Bubble rows are column-aligned**, with the filename clipped from the left\n  rather than the directory column being dropped outright.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.6.0/CHANGELOG.md"
+  },
+  {
+   "tag": "v0.5.1",
+   "name": "v0.5.1",
+   "publishedAt": "2026-10-25T10:01:58Z",
+   "prerelease": false,
+   "notes": "The npm card now looks like the project. No behaviour changed.\n\n### Added\n\n- **A cover.** `assets/cover.svg` is the same 16:9 layout pi-tidy uses — name,\n  pitch, four claims, install line, and one panel showing the picked lines\n  turning into the block the next prompt carries. The PNG next to it is the same\n  file rendered at 2x, and `pi.image` points at it, so the pi package listing and\n  the README both start with the same picture.\n\n### Changed\n\n- **The npm listing describes the whole extension.** The description names\n  Obsidian, the keywords cover the three editors and the feature, and `homepage`\n  is no longer empty.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.5.1/CHANGELOG.md"
+  },
+  {
+   "tag": "v0.5.0",
+   "name": "v0.5.0",
+   "publishedAt": "2026-10-25T09:52:46Z",
+   "prerelease": false,
+   "notes": "The status line becomes a pill you can click. It shows the connected editor and the\nfile's language as two glyphs instead of a filename, stays visible while nothing is\nconnected, and opens a picker with the other live editors and a disconnect row.\n\n### Changed\n\n- **The status text is two Nerd Font glyphs, not a filename.** It used to read\n  `in deep-q-learning.md` (or `5 lines selected in main.ts`), which spends permanent\n  footer width on a name that changes every time you switch buffers. It is now the\n  editor's own mark — Neovim, VS Code, Obsidian — followed by the current file's\n  language glyph. The bubble carries the name, the cursor and the selection. The\n  protocol is unchanged: the glyphs are chosen pi-side from `app` and\n  `active_buffer.language`.\n\n- **The editor marks need a current Nerd Fonts patch.** VS Code uses\n  `cod-vscode` (U+EC29) and Obsidian `custom-obsidian` (U+E6BB). Maple Mono 7.9\n  ships an older Nerd Fonts set without either, where a missing glyph renders as\n  junk rather than a box; Maple Mono 8.0 (beta) has both. On an older font, set\n  `icons.mode: \"ascii\"` in Starline or expect those two marks to look wrong.\n\n- **The status is always published.** A generic editor mark stands in while nothing\n  is connected, so the pill is a permanent target rather than appearing and\n  disappearing. Disconnecting returns to that mark instead of clearing the status.\n\n### Added\n\n- **Clicking the pill opens a picker** (with pi-starline 0.4+). It lists the\n  connected editor with its file, cursor and selection, every other live editor with\n  its own mark — click one to switch — and a `Disconnect` row. Add\n  `extensionStatus:pi-ide` to `pill.segments`; do not also set\n  `extensionStatuses.icons[\"pi-ide\"]`, since the extension now publishes its own\n  glyphs and the static one would be a second icon in front.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.5.0/CHANGELOG.md"
+  },
+  {
+   "tag": "v0.4.2",
+   "name": "v0.4.2",
+   "publishedAt": "2026-09-22T03:00:50Z",
+   "prerelease": false,
+   "notes": "Obsidian files are now injected with their real path, so the model can actually\nopen the note you are looking at.\n\n### Fixed\n\n- **The injected `File` path is always absolute.** Obsidian writes\n  `active_buffer.file` as a vault-relative path (protocol v0.2), and it was\n  injected verbatim. The model has no way to know the vault root, so it resolved\n  the path against pi's cwd — for an Obsidian vault on iCloud\n  (`iCloud~md~obsidian`) and a project in `com~apple~CloudDocs` that lands on a\n  path that does not exist, and `read` failed with `ENOENT` on a file sitting\n  right there on disk. `write`/`edit` on such a path created a shadow\n  `Career/review/…` tree inside the project directory instead. The pi side now\n  resolves a relative `file` against `cwd` (the vault root) before injecting;\n  nvim and VS Code already wrote absolute paths and are unaffected. Protocol\n  unchanged — this is a reader-side fix.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.4.2/CHANGELOG.md"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-09-22T01:39:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Andy8647/pi-ide-context/compare/v0.4.1...0.1.3"
+  },
+  {
+   "tag": "v0.4.1",
+   "name": "v0.4.1",
+   "publishedAt": "2026-09-22T00:55:13Z",
+   "prerelease": false,
+   "notes": "Sent messages now show what was selected in the editor when you asked.\n\n### Added\n\n- **Selection quote on your own messages.** When you send a prompt while an\n  editor selection is fresh (≤ 60 s — the same freshness rule as context\n  injection), the sent message renders a gray quote line inside its own box:\n  `│ ↳ main.ts:40-45 · const foo = bar() …`. It rides pi's markdown\n  transformer API, so it sits flush inside the message instead of a line below\n  it, truncates to the current width, and never touches what the model\n  receives. The selection data is persisted as a custom session entry, so the\n  quote survives session resume.\n- **Compatibility note:** with pi-starline's user-message styling you need\n  pi-starline ≥ 0.3.6 — earlier versions bypass pi's markdown transformer\n  pipeline entirely and the quote line silently doesn't render.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.4.1/CHANGELOG.md"
+  },
+  {
+   "tag": "v0.4.0",
+   "name": "v0.4.0",
+   "publishedAt": "2026-09-20T01:23:41Z",
+   "prerelease": false,
+   "notes": "Connecting is now fully manual, and `/ide` no longer decides which editors\n\"belong\" to your project.\n\n### Changed\n\n- **BREAKING: No auto-connect.** Sessions never attach to an editor on their\nown anymore — run `/ide` and pick one. Context injection only happens after an\nexplicit choice, so nothing gets stuffed into your prompts unless you asked for\nit.\n- **BREAKING: No project matching.** `/ide` lists every live editor (nvim / VS\nCode / Obsidian) regardless of where it was started or which file it has open.\nThe tier-0/tier-1 cwd/file/argv evidence scoring is gone; the list shows each\neditor's directory and launch args so you can tell instances apart yourself.\n- **A dead editor no longer triggers reconnect logic.** When the connected\neditor exits, the session disconnects with a notice; run `/ide` again to pick a\nnew one.\n\n### Removed\n\n- The project-matching code (`matchTier` and friends), the \"No running editor\nfound in this project\" warning, and all auto-discovery in the poller.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.4.0/CHANGELOG.md"
+  },
+  {
+   "tag": "v0.3.1",
+   "name": "v0.3.1",
+   "publishedAt": "2026-09-18T01:47:06Z",
+   "prerelease": false,
+   "notes": "`/ide` no longer says \"no running editor found\" when the editor is obviously in\nthe same project but was started from the directory above it.\n\n### Fixed\n\n- **Match an editor by project, not by exact `cwd`.** `cd ~/Projects && nvim\n  my-project/` leaves nvim's `getcwd()` in `~/Projects`, while pi started in\n  `my-project` had nothing to match — `/ide` reported \"No running editor found in\n  this project\". The pi side now scores live editors and keeps the best\n  non-empty tier: `cwd` equal to pi's (tier 0), or the editor's `cwd`, its active\n  file, or a launch-argument directory being inside pi's cwd (tier 1, absolute\n  paths only — Obsidian reports a vault-relative file). Tiers never mix, and a\n  bare ancestor `cwd` is still not evidence, so `nvim ~/Projects` on a file from\n  another project does not claim `~/Projects/x`.\n- **The \"not found\" warning now says where the editors are.** Instead of a dead\n  end, it lists live editors in other directories (`nvim (PID 45223,\n  /Users/andy/Projects/UNSW)`), which names the mismatch in one line.\n- **Neovim client: write state on `DirChanged`.** `:cd` / `:tcd` previously\n  depended on a follow-up `CursorMoved` (and its 200 ms debounce) to refresh\n  `cwd`; now the file is correct the moment the directory change completes.\n\n### Added\n\n- `npm run test` — `node --test` regression tests for the match rule, wired into\n  `npm run verify` (which the publish workflow runs before npm).\n\n### Hardened before release\n\n- **A state file with a missing `active_buffer.file` no longer kills pi.** The\n  Neovim client writes `file` as Lua `nil` for an unnamed buffer, so the key is\n  *absent* from the JSON — not `null`. The first cut of the match rule tested\n  `file !== null`, called `path.isAbsolute(undefined)`, and the throw surfaced as\n  an unhandled rejection from the 1 s poll timer, which Node treats as fatal\n  (`pi exiting due to uncaughtException`). Fixed twice over: every field the\n  match rule reads is now type-checked, and the poll tick is wrapped so a future\n  malformed payload cannot take the process down.\n- **Neovim client writes explicit JSON `null`** for `active_buffer.file` /\n  `language` / `selection` (`vim.NIL`), matching what the protocol documents and\n  what the VS Code and Obsidian clients already did.\n- `test/fixtures/nvim-unnamed-buffer.json` is a real capture of that payload\n  (key absent), excluded from Biome formatting so it stays byte-faithful.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.3.1/CHANGELOG.md"
+  },
+  {
+   "tag": "v0.3.0",
+   "name": "v0.3.0",
+   "publishedAt": "2026-09-09T07:10:29Z",
+   "prerelease": false,
+   "notes": "The editor status moved into Starline's editor row, `/ide` gained a way out, and\nthe VS Code and Obsidian clients landed.\n\n### Added\n\n- **VS Code client** (`editors/vscode/`) — writes the same protocol v0.2 JSON\n  (`app: \"vscode\"`, `process.pid`, workspace root as `cwd`, `workspace.name` as\n  the `argv` fingerprint). Selection `selected_at` is stamped when the selection\n  becomes non-empty; a restored-from-session selection reports `selected_at:\n  null` (treated stale, per protocol).\n- **Obsidian client** (`editors/obsidian/`) — same JSON (`app: \"obsidian\"`,\n  vault root as `cwd`, vault name as `argv`, vault-relative `file`, CM6\n  line/character offsets). Uses `EditorView.updateListener` to stamp\n  `selected_at` on non-empty selections (Obsidian's `editor-change` only fires\n  on content edits). Cleanup on quit goes through `Workspace.on(\"quit\")` —\n  `onunload` is not reliably called on OS quit.\n- **Shared client module** (`editors/shared/protocol.ts`) — the editor-agnostic\n  schema types + state-file I/O (state dir 0700, atomic tmp-then-rename write,\n  removal), now that two editor clients exist. Keeps the two from drifting.\n- **Disconnecting is discoverable.** When connected, `/ide` lists a\n  `✕ Disconnect` row at the end of the picker, and `/ide ` + Tab completes\n  `off`. `/ide off` still works exactly as before — this is only about finding\n  it. Disconnecting suppresses auto-connect for the session; new sessions\n  reconnect on their own.\n\n### Changed\n\n- **The status line is now an extension status, not a widget.**\n  `in main.ts` / `5 lines selected in main.ts` is published through\n  `ctx.ui.setStatus(\"pi-ide\", …)` instead of a widget below the editor. Two\n  reasons: widgets can only render above or below the editor, and pi-starline\n  can place an extension status on the editor's bottom-right metadata row\n  (`\"extensionStatuses\": { \"placements\": { \"pi-ide\": \"editor\" } }`).\n  Without Starline the text shows up in Pi's built-in footer status line\n  instead of taking a row of its own. No config or protocol change.\n- Root `npm run verify` now also typechecks both editor clients; CI builds them.\n\n### Fixed\n\n- **`nvim .` no longer shows up as a bare `.`** in the `/ide` picker. Launch\n  arguments that are paths are normalized against the editor's cwd for display:\n  `.` and `./` become the directory name, `./src` becomes `src`, and an absolute\n  path inside the cwd becomes relative. Flags and plain file names are\n  untouched. Display-only — the injected context and the protocol are\n  unchanged.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.3.0/CHANGELOG.md"
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-09-06T06:00:23Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Andy8647/pi-ide-context/compare/0.1.1...0.1.2"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-09-06T05:58:36Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Andy8647/pi-ide-context/compare/0.1.0...0.1.1"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-09-04T10:31:51Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Andy8647/pi-ide-context/compare/v0.2.0...0.1.0"
+  },
+  {
+   "tag": "v0.2.0",
+   "name": "v0.2.0",
+   "publishedAt": "2026-09-04T06:16:57Z",
+   "prerelease": false,
+   "notes": "Claude Code-style editor context with a real freshness model.\n\n- **Auto-connect** to the single live Neovim instance for the cwd — no manual\n  `/ide` needed. `/ide` still lists/picks when there are several, and shows each\n  instance's launch args (e.g. `nvim pi/` vs `nvim pi-ide-context/`) so\n  same-cwd instances are distinguishable.\n- **Injection freshness**: lightweight file/cursor/buffer context is injected on\n  every message; selection text only while fresh (within 60s of making it).\n  Old selections no longer leak into unrelated prompts.\n- **Pure-ASCII widget** — `5 lines selected in main.ts` / `in main.ts`, no Nerd\n  Font glyphs. `/ide` picker rows are column-aligned.\n- **`/ide off` truly disconnects** (no 1s resurrection). New sessions auto-connect.\n- **Protocol v0.2** (`docs/protocol.md`): `app`, `argv`, `selection.selected_at`,\n  1-based columns. State dir is created 0700.\n\n**Breaking**\n\n- Protocol schema changed (v0.1 → v0.2): adds fields and normalizes columns to\n  1-based. Editor clients must write the new fields; the pi side reads whatever\n  is present.\n- Only the Neovim client is implemented. VS Code / Obsidian share the protocol\n  but have no client yet.\n\n**Full changelog**: https://github.com/Andy8647/pi-ide-context/blob/v0.2.0/CHANGELOG.md"
+  }
+ ]
+}

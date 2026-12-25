@@ -37,16 +37,8 @@ Known anomalies:
        - Our handling: This gap in our data accurately reflects the source
 
     2. Download Count Reductions (verified in Obsidian's raw data):
-       System3 Relay showed two significant drops that match Obsidian's numbers exactly:
-       - Sept 20-21, 2024: Obsidian's data shows drop from 2016 to 1909 (-107)
-         * Version 0.2.16: -16
-         * Version 0.3.0: -124
-         * Version 0.3.1: -6
-         * Partially offset by increases in older versions
-       - Nov 19-20, 2024: Obsidian's data shows drop from 3891 to 3834 (-57)
-         * Version 0.4.0: -68
-         * Version 0.3.5: +11 (partial offset)
-       - Verification: Numbers match exactly with Obsidian's community-plugin-stats.json
+       A plugin's total sometimes falls from one day to the next, because versions leave the
+       counts. The falls we looked into match Obsidian's community-plugin-stats.json exactly.
 
     3. Major Plugin Removals (documented in Obsidian's commit history):
        - obsidian-advanced-slides temporary delisting:

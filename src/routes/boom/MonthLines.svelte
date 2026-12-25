@@ -70,7 +70,6 @@
 	/>
 {/if}
 <ChartFrame
-	glow={lines[0].color.glow}
 	{label}
 	{unit}
 	{max}

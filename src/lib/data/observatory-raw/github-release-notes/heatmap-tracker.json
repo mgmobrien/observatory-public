@@ -1,0 +1,974 @@
+{
+ "repo": "mokkiebear/heatmap-tracker",
+ "status": "ok",
+ "checkedAt": "2026-12-24T02:57:25Z",
+ "obsidianUpdated": 1793463771000,
+ "releases": [
+  {
+   "tag": "2.16.0",
+   "name": "2.16.0",
+   "publishedAt": "2026-10-31T16:22:51Z",
+   "prerelease": false,
+   "notes": "### Added\n- Drop-in compatibility with the unmaintained [heatmap-calendar](https://github.com/Richardsl/heatmap-calendar-obsidian) plugin: `renderHeatmapCalendar()` is now provided by Heatmap Tracker, so existing `dataviewjs` blocks render as-is once the old plugin is disabled — no note edits needed. Its named palettes are read from its plugin data so `colors: \"blue\"` keeps resolving. Per-entry `color` is ignored; those days use the main palette. Left alone if the old plugin is still enabled, so running both side by side doesn't race over which one wins the global.\n- `countAs` entry field: count a day toward several summary categories, fractionally if needed — e.g. `{ \"Workday\": 0.5, \"Annual Leave\": 0.5 }` for a half day of leave that still shows the hours worked.\n- Configurable date-range presets in the export tab: show, hide, reorder and rename them, and add your own from a unit (day to year) and a start and end that are each N periods ago or a fixed date. New quarter presets.\n- HTML exports render notes like reading view: code, callouts, tables, task lists and math (KaTeX; needs an internet connection for its stylesheet).\n\n### Changed\n- The export tab, its dialogs and exported reports follow the plugin language.\n- Default presets are Logged, Last week, WTD, Last month and MTD; Last year and YTD are now hidden by default, alongside the new quarter presets.\n- Exported file names separate the dates with \" – \" instead of \" to \".\n- A more compact export tab: the date fields and preset buttons share one line.\n\n### Fixed\n- A change to the export options made just before leaving the tab is no longer lost.\n- Several translations, e.g. \"Legend\" in Portuguese and Hindi, and the \"Logged\" and \"Last month\" presets.\n- In the legend editor, the gear icon now dims with the rest of a gradient row that is hidden or hidden from summaries.\n- Clicking a row's drag handle without dragging no longer leaves that row draggable from anywhere, in the legend editor and the date-range presets dialog.\n\n### Security\n- Saved HTML reports no longer carry executable markup from a note: `<script>`, `<iframe>`, `<object>`, `<embed>` and `on*` handlers are stripped when the note body is rendered. The in-app preview was already sandboxed; the saved file is opened directly in a browser."
+  },
+  {
+   "tag": "2.15.0",
+   "name": "2.15.0",
+   "publishedAt": "2026-09-25T14:35:26Z",
+   "prerelease": false,
+   "notes": "### Added\n- All eight non-English locales are now complete: 540 missing strings translated across German, Spanish, French, Hindi, Polish, Portuguese, Russian and Chinese. The export/report panel, the in-app documentation view and every validation error message previously rendered in English regardless of the selected language, because `i18n.t` silently falls back to English for a missing key — a locale drifting behind `en.json` was only visible to someone who reads that language. A test now fails when any locale lacks a key English has.\n- The `ui` object is documented in the README's configuration reference. `ui.hideTabs`, `hideYear`, `hideTitle`, `hideSubtitle`, `showWeekNums` and `defaultView` all worked but appeared nowhere outside the schema, so they were undiscoverable unless you read the source or the create dialog."
+  },
+  {
+   "tag": "2.14.2",
+   "name": "2.14.2",
+   "publishedAt": "2026-09-24T15:40:44Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- The first two month labels no longer overlap on a range that starts mid-month ([#118](https://github.com/mokkiebear/heatmap-tracker/issues/118)). `daysToShow: 365` starts partway through a month, leaving a stub of a few days whose label was drawn one column before the next month's — \"Sep\" and \"Oct\" printed on top of each other in the top-left corner. A label is wider than the box column it sits in, so the stub is now dropped and the first full month owns the space."
+  },
+  {
+   "tag": "2.14.1",
+   "name": "2.14.1",
+   "publishedAt": "2026-09-24T10:28:41Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- The heatmap editor hides the `Year` field while a date range is set ([#118](https://github.com/mokkiebear/heatmap-tracker/issues/118)). The field's own description said it was ignored when a range was set, but it stayed visible and editable, so the dialog showed both \"Last N days: 365\" and \"Year: 2026\" and invited you to change a value that did nothing."
+  },
+  {
+   "tag": "2.14.0",
+   "name": "2.14.0",
+   "publishedAt": "2026-09-24T10:21:26Z",
+   "prerelease": false,
+   "notes": "### Added\n- `intensityConfig.aggregation: \"sum\" | \"average\"` ([#117](https://github.com/mokkiebear/heatmap-tracker/issues/117)). A day whose value comes from several numbers — several tracked properties, or several entries on the same date — was always scored on their sum, which penalises a day with a missing reading: tracking a rating twice a day, a day you only logged once scored half of what it should. With `aggregation: average` the day is scored on the values it actually has — only the values present count towards the divisor. The default stays `\"sum\"`, which is what cumulative trackers (minutes, pages, steps) want.\n\n### Fixed\n- The default week-column layout honours a date range ([#118](https://github.com/mokkiebear/heatmap-tracker/issues/118)). `daysToShow`, `startDate`/`endDate` and `monthsToShow` only affected `layout: \"monthly\"` and the calendar layouts; the GitHub-style grid ignored them and always drew January–December of the selected year, including future days. It now starts on the range's first day and ends on its last, so `daysToShow: 365` gives a rolling year ending on the current week. The month labels above the grid are derived from the days actually shown instead of being a fixed Jan…Dec strip, so they stay over the weeks they name and read correctly for a range that starts mid-month or crosses a year boundary.\n- Intensity scaling for a date range no longer ignores entries outside the current calendar year, so colours stay stable when a range crosses a year boundary."
+  },
+  {
+   "tag": "2.13.2",
+   "name": "2.13.2",
+   "publishedAt": "2026-09-22T09:24:51Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- The monthly layout is usable in a narrow pane again (phone, sidebar, split view). Its 31 columns had no minimum width, so below ~400px the cells shrank to a few pixels — a row of dots — and the two-digit day numbers above them wrapped one digit per line. Columns now have a floor and the grid scrolls sideways instead, with the month label staying pinned to the left. Nothing changes at desktop width, where the cells still stretch to fill the pane."
+  },
+  {
+   "tag": "2.13.1",
+   "name": "2.13.1",
+   "publishedAt": "2026-09-22T08:24:41Z",
+   "prerelease": false,
+   "notes": "### Changed\n- Internal only, no behavior change: the three largest files were split along what they actually do. `ExportView` (792 lines) is now a view plus `useExportOptions`/`useReportPreview`/`exportRange`/`exportLegendDefaults`/`ExportOptionsForm`; `HeatmapModal` (978) keeps only the modal shell, with each form section in `src/modals/heatmapModal/`; `LegendModal` (620) keeps the shell, with row rendering, drag-reordering and list logic in `src/modals/legendModal/`. Export options live in a single `ExportOptions` object, so a new option can no longer be persisted without also being watched for saving.\n\n### Fixed\n- The test/harness Obsidian mock implements `Element.appendText`, so the legend modal's footnote renders in the render harness instead of throwing."
+  },
+  {
+   "tag": "2.13.0",
+   "name": "2.13.0",
+   "publishedAt": "2026-09-22T08:00:52Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- A filter (`filters:`) no longer matches a frontmatter value that Dataview hands back as a plain object. Such a value used to be stringified to `[object Object]`, so `contains: \"object\"` matched every note that had the key at all.\n- Merging two entries for the same day no longer concatenates an `HTMLElement` `content` into the string `\"[object HTMLDivElement]\"`; the first element wins and only two strings are joined.\n- Async button handlers in the settings tab, the edit-codeblock pencil and the Export view now report failures with a Notice instead of a silent unhandled rejection — a failed save used to look like a button that did nothing.\n- Timers use `window.setTimeout`/`window.clearTimeout`, so waiting for Dataview works in a popout window.\n\n### Changed\n- `minAppVersion` is now `1.4.0`, which is the truth: the plugin calls `Vault.process`, `Vault.createFolder`, `CachedMetadata.frontmatterPosition` and `ButtonComponent.setDisabled`, all newer than the `1.0.0` the manifest claimed. On an older Obsidian these failed at runtime rather than being caught at install time.\n- The command and ribbon entry are named \"Insert heatmap\" rather than \"Insert Heatmap Tracker\" — Obsidian already shows the plugin name next to a command. The command *id* is unchanged, so existing hotkeys keep working.\n- Release assets carry GitHub build-provenance attestations, verifiable with `gh attestation verify main.js -R mokkiebear/heatmap-tracker`.\n\n### Internal\n- `npm run lint:obsidian` runs `eslint-plugin-obsidianmd`, the rule set behind the community directory's automated review, and it runs in CI so a release can't regress on it."
+  },
+  {
+   "tag": "2.12.1",
+   "name": "2.12.1",
+   "publishedAt": "2026-09-22T07:22:29Z",
+   "prerelease": false,
+   "notes": "### Changed\n- Clicking a square now opens the note in the active tab, with `Cmd`/`Ctrl` + click for a new one ([#113](https://github.com/mokkiebear/heatmap-tracker/issues/113)). It always forced a new tab before, which broke back/forward navigation. Squares that carry a `filePath` or `customHref` already behaved this way — Obsidian handles those links itself.\n\n### Added\n- A fourth website guide, [Custom statistics for your Obsidian heatmap](https://mokkiebear.github.io/heatmap-tracker/guides/obsidian-heatmap-insights.html): twelve copy-paste `insights` (longest streak, days at goal, most active weekday, weekend vs weekday, year coverage, longest gap, trend, intensity distribution), the `{ yearEntries }` API, and the rules for writing your own. Linked from the landing page, the other guides, `sitemap.xml` and `llms.txt`."
+  },
+  {
+   "tag": "2.12.0",
+   "name": "2.12.0",
+   "publishedAt": "2026-09-20T19:44:42Z",
+   "prerelease": false,
+   "notes": "### Added\n- Two single-period layouts, `layout: \"month\"` and `layout: \"week\"` ([#73](https://github.com/mokkiebear/heatmap-tracker/issues/73)). `\"month\"` draws one calendar month with weekdays as columns and weeks as rows; `\"week\"` draws a single row of seven days. Both open on the current period and the header arrows page through it, the way they page through years in the default layout. They honour the `weekStartDay` setting, and setting an explicit date range (`startDate`/`endDate`, `daysToShow`, `monthsToShow`) pins them to that range instead. Available in the insert/edit modal's Layout dropdown too."
+  },
+  {
+   "tag": "2.11.0",
+   "name": "2.11.0",
+   "publishedAt": "2026-09-20T19:17:27Z",
+   "prerelease": false,
+   "notes": "### Changed\n- The Export tab's start/end date fields are now native `<input type=\"date\">` controls instead of a hand-written three-level picker. Deletes ~750 lines (picker, grid builder, stylesheet, calendar icon, 9 translation keys); the create modal already used the native control for the same job.\n- Views are imported statically again. `React.lazy` + `Suspense` + a loading skeleton could never do anything here: an Obsidian plugin ships as a single `main.js` and the bundle has no code splitting, so the skeleton never had a chance to render.\n- `npm run dev` now writes straight into `EXAMPLE_VAULT/.obsidian/plugins/heatmap-tracker`. The previous watch-and-copy pipeline used Windows-style backslash paths, so on macOS and Linux it created a file literally named `EXAMPLE_VAULT\\.obsidian\\plugins\\heatmap-tracker` and the vault never received the build.\n- Dropped eight unused dev dependencies (`cpx`, `concurrently`, `rimraf`, `builtin-modules`, `tslib`, `typedoc`, `@types/react-window`, `@testing-library/dom`) — `node:module` and `fs.rmSync` cover the two that were doing real work. The zod JSON-Schema strip plugin lost its regex export-scraper for an explicit list, halving its size.\n- CI drops the duplicate `Test (UTC)` step: GitHub's runners are already UTC, so it re-ran the previous step verbatim. `test:usa` still covers a non-UTC zone.\n- Removed dead CSS (`heatmap-breaking-changes.scss`, `heatmap-skeleton.scss`, `.heatmap-tracker-legend`, `.heatmap-statistics__header/__title`) and the orphaned `statistics.title` translation key.\n\n### Removed\n- The heatmap footer. Its only job was an \"Actions Required\" banner telling users to migrate the `colors` parameter, which was replaced by `colorScheme` in 1.9.0 — two years and eleven minor versions ago. Codeblocks still carrying `colors` keep rendering exactly as before; they just no longer get the nag."
+  },
+  {
+   "tag": "2.10.0",
+   "name": "2.10.0",
+   "publishedAt": "2026-09-20T13:04:16Z",
+   "prerelease": false,
+   "notes": "### Added\n- An **Edit heatmap** button on every rendered heatmap (hover, or focus it with the keyboard). It reopens the create modal pre-filled from that codeblock and writes the changes back to the note — a heatmap created through the modal no longer has to be maintained by hand-editing YAML.\n- A ribbon icon that opens the insert modal, so the modal is reachable in one click instead of only through the command palette.\n- The modal's preview now reports how many notes the current property/path/tag combination matches, and says so explicitly when nothing matches — an empty preview and a misspelled property name used to look identical.\n\n### Changed\n- **The Insert Heatmap Tracker modal is now the recommended way to use the plugin.** README, the website, the in-plugin Documentation tab and the example vault all lead with it; the codeblock reference is now documented as what the modal writes, for people who prefer typing YAML.\n- The create/edit modal now shows only the essentials up front (properties to track, folder path, title); tags and conditions, layout and date range, appearance, intensity scale, and visible elements each moved into their own collapsed section.\n- The modal is restyled against Obsidian's own CSS variables: chevron-headed collapsible cards, a framed preview column, tag-styled chips, and a full-width primary action. It follows the active theme (light/dark) and any theme that overrides those variables, instead of carrying its own hardcoded spacing and colours.\n- The render harness can now mount the modal (`npm run harness` → \"Open create modal\"), so its layout is reviewable without opening Obsidian. The `obsidian` mock gained working `Setting`/`Modal`/component stubs and the DOM helpers Obsidian patches onto `HTMLElement`.\n\n### Security\n- Replaced the two regular expressions used to normalise user-supplied paths and titles (`/^\\/+|\\/+$/` and `/<[^>]*>/`) with linear scans in `src/utils/path.ts`. Both were polynomial on adversarial input — stripping markup from a title of 100k `<` took over four seconds — and a heatmap's `title` and `basePath` come from the user's note. Tag stripping now counts nesting depth, so `<scr<b>ipt>` can no longer reassemble into `<script>` after one pass. Clears five CodeQL alerts.\n- Both GitHub Actions workflows now declare an explicit `permissions` block (`contents: read` for CI, `contents: write` for the release) instead of inheriting the repository default. Clears two CodeQL alerts."
+  },
+  {
+   "tag": "2.9.2",
+   "name": "2.9.2",
+   "publishedAt": "2026-09-20T09:07:08Z",
+   "prerelease": false,
+   "notes": "### Changed\n- The bundle drops from 333 KB to 254 KB (-24%). Three changes: `i18next` and `react-i18next` are replaced by a ~1 KB in-repo translation layer using only the features this plugin needs (dot-path lookup, `{{name}}` interpolation, English fallback, re-render on language change); zod's unused JSON-Schema emitter is stubbed out at build time; and esbuild now emits UTF-8 instead of escaping every Cyrillic, Devanagari and Chinese character in the bundled translations as `\\uXXXX`. Translations, validation messages and rendering are unchanged.\n\n### Fixed\n- The support section in the plugin settings showed raw translation keys (`support.header`, `support.text1`, ...) instead of text, in every language. Introduced by the translation-layer change above and caught before release."
+  },
+  {
+   "tag": "2.9.1",
+   "name": "2.9.1",
+   "publishedAt": "2026-09-20T08:31:59Z",
+   "prerelease": false,
+   "notes": "### Changed\n- Zod is now imported as `import * as z`, which lets esbuild tree-shake it properly. Combined with the zod bump this takes the bundle from 429 KB to 333 KB (gzipped 126 KB to 100 KB) — smaller than before the bump.\n- Dependency updates: i18next, preact and zod to their latest minor/patch releases.\n\n### Security\n- Cleared the four high-severity advisories in the dev toolchain (js-yaml, browserslist, brace-expansion, baseline-browser-mapping) via transitive patch bumps. None of these shipped in the plugin."
+  },
+  {
+   "tag": "2.9.0",
+   "name": "2.9.0",
+   "publishedAt": "2026-09-20T08:08:53Z",
+   "prerelease": false,
+   "notes": "### Added\n- An `emoji` field on entries: a glyph drawn inside the day's box while it keeps its palette color, so yes/no habits read at a glance instead of as a color gradient ([#49](https://github.com/mokkiebear/heatmap-tracker/issues/49)). Works in both the default and monthly layouts. Unlike a glyph placed in `content`, it stays out of the exported report and the accessible label, leaving those for the day's actual note text.\n- An `emoji` page in the example vault's parameter documentation."
+  },
+  {
+   "tag": "2.8.1",
+   "name": "2.8.1",
+   "publishedAt": "2026-09-19T22:12:39Z",
+   "prerelease": false,
+   "notes": "### Added\n- Three guide pages on the website — building a habit tracker, `dataviewjs` heatmaps, and a GitHub-style contribution graph — each with its own structured data and linked from the landing page.\n- A README section listing exactly which `date` formats are accepted, and a FAQ entry for heatmaps that look different on phone and desktop.\n\n### Changed\n- Website screenshots are now WebP at 1600px with a purpose-built 1200x630 social card, taking the page from 2.9 MB of images to 320 KB.\n- ROADMAP.md removed — it listed things that were never being worked on, and the issue tracker already says what's planned.\n\n### Fixed\n- Entry dates are parsed by the plugin instead of the JavaScript engine, so a note renders identically on desktop and mobile. Formats like `01-31-2025` and `Jan 5, 2024` were accepted by desktop Obsidian (V8) but rejected on iOS (JavaScriptCore), which silently produced an empty heatmap on the phone ([#29](https://github.com/mokkiebear/heatmap-tracker/issues/29))."
+  },
+  {
+   "tag": "2.8.0",
+   "name": "2.8.0",
+   "publishedAt": "2026-09-19T21:18:54Z",
+   "prerelease": false,
+   "notes": "### Added\n- A `heatmap-tracker` codeblock that cannot render now explains why in the note itself — Dataview not installed, no `property` set, invalid YAML, or an unexpected failure — instead of writing to the developer console and leaving an empty space.\n- A hint under heatmaps whose query matched no notes, naming the property and path it looked for.\n\n### Fixed\n- A codeblock rendered while Dataview is still starting up now waits for its index instead of reporting Dataview as missing.\n- The plugin language is now applied on load, so codeblock messages and modals are translated before any heatmap renders."
+  },
+  {
+   "tag": "2.7.12",
+   "name": "2.7.12",
+   "publishedAt": "2026-08-31T12:05:06Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **Six promises were started and then dropped on the floor**, so anything that went wrong inside them vanished as an unhandled rejection. Each is now handled at the point where something can actually be done about it. The one with a user-visible consequence is the export preview: `readNoteBodies` had a `.then` that set the loaded bodies and cleared `isLoading`, and no rejection path — a single unreadable note in the selected range left the preview spinning forever with no explanation. It now logs the failure and clears the loading state either way. The rest are quieter: `i18n.changeLanguage` in `ReactApp` and `i18n.init` in `src/localization/i18n.ts` log a failure instead of discarding it, the add-colour handler in the palette settings now `await`s `saveSettings()` like the three handlers beside it already did, and the box click keeps its fire-and-forget shape — `handleBoxClick` catches and notifies internally, so that one is an explicit `void` rather than a new handler.\n- **Three test mocks returned `undefined` from `changeLanguage`**, which the real i18next types as `Promise<TFunction>`. Nothing depended on the difference until the caller started handling the rejection, at which point seven `ReactApp` tests failed on `Cannot read properties of undefined (reading 'catch')`. The mocks now resolve a promise, so they model the API they stand in for.\n\n### Changed\n- **Settings headings and containers now go through the Obsidian APIs meant for them**, matching what the plugin guidelines expect and what the rest of the settings tab already looked like. The two section headings — \"tabs visibility\" and the support card's title — were raw `h3` and `h5` elements; they are now `new Setting(...).setName(...).setHeading()`, and the support one keeps its separator styling through `setClass()` rather than a `cls` on the element. Seven `createEl(\"div\", ...)` calls in `src/settings.ts` and `src/settings/palette.settings.ts` became `createDiv(...)`. One visual consequence worth naming: the support card is `text-align: center`, but a `.setting-item` lays its name out with flex, so that title now reads left-aligned rather than centred. Its stylesheet rule gained `border-top: none`, since `.setting-item` draws a top border of its own that would otherwise double up against the existing `border-bottom`."
+  },
+  {
+   "tag": "2.7.11",
+   "name": "2.7.11",
+   "publishedAt": "2026-08-30T14:17:39Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **The two support buttons in settings are built from DOM calls instead of an HTML string.** The Buy Me a Coffee and Ko-fi links were assigned to `innerHTML` as raw markup, which a static scanner flags as an unsafe sink even though both strings are literals with nothing interpolated into them. They are now created with `createEl(\"a\")` / `createEl(\"img\")` and their attributes passed through `attr`, so no HTML is parsed at runtime. The rendered markup is unchanged apart from two additions: the inline `style` attributes moved into `.heatmap-tracker-settings-support-section__buymeacoffee-image` and `__kofi-image` in the settings stylesheet (dropping the `!important` the inline sizing needed), and both external links gained `rel=\"noopener noreferrer\"`."
+  },
+  {
+   "tag": "2.7.10",
+   "name": "2.7.10",
+   "publishedAt": "2026-08-23T18:54:02Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **The heatmap grid is now laid out by one algorithm instead of two.** `getBoxes` (the live year grid) and `placeDays` (the exported HTML) each carried their own copy of the same day-placement rule — same start offset, same whole-week jump before each month — and the code said so in a comment rather than sharing the code. A month-boundary fix in one would have left the export silently disagreeing with what the user sees on screen. Both now call `placeDays` from a new `src/utils/grid.ts`; `getBoxes` just materialises the slots it returns into boxes, and `countWeeksInRange` is a thin wrapper over `countWeeks`. Net 53 lines lighter, with a test asserting that every dated box in the live grid sits at exactly the slot the exporter would place it in, across five year / week-start / separate-months combinations. Verified by mutation: breaking the gap fill or the month-split width fails that test."
+  },
+  {
+   "tag": "2.7.9",
+   "name": "2.7.9",
+   "publishedAt": "2026-08-23T18:30:10Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- **On iOS Safari before 15.4, day boxes had no hover or focus styling at all.** The three rules that style the boxes each listed `:hover`, `:focus-visible` and `:focus-within` together, and a CSS selector list is all-or-nothing — one selector the browser doesn't recognise invalidates the entire rule. `:focus-visible` arrived in Safari 15.4, so on anything older the hover magnification, the focus ring and the reduced-motion opt-out were all silently dropped along with it. `:focus-visible` now sits in its own rule, so it can fail on its own without taking the others with it. Desktop and modern mobile render exactly as before.\n- **The monthly layout collapsed to a row of thin lines where `aspect-ratio` is unsupported** (iOS Safari before 15). Those cells take their width from the grid column and their height from `aspect-ratio` alone, so without it they had no height. They now fall back to a `min-height` of one box size behind `@supports not (aspect-ratio: 1)` — not square, but legible. The year grid never had this problem: its rows are a fixed height, so the grid sizes those boxes itself.\n\n### Changed\n- **The plugin now styles itself from Obsidian's own design tokens** instead of hardcoded values, so it follows the user's theme — including custom themes — rather than approximating the default one. Distinct Obsidian variables in use went from 22 to 34.\n  - The empty-day colour was a hardcoded `#ebedf0` with a `.theme-dark` rule swapping it to `#333`. It is now `--color-base-30`, which is `#e4e4e4` in the default light theme and `#333333` in dark — the dark value is identical to what was there before, and light shifts imperceptibly while losing its fixed blue tint. The current-day ring was `rgb(61, 61, 61)` with a `.theme-dark` override to `white`; it is now `--text-normal`, which inverts on its own. **Both `.theme-dark` override rules are deleted** — the theme no longer needs special-casing.\n  - Palette swatches were outlined in pure `#000`, a colour no Obsidian theme uses; they now use `--background-modifier-border`.\n  - The breaking-changes hazard stripe used two fixed RGB values; it now uses `--color-green` and `--color-yellow`.\n  - Radii, spacing, border widths and font weights map onto `--radius-*`, `--size-*`, `--border-width` and `--font-semibold`. Sixty of these are exact same-pixel swaps with no visual change; the only measurable shifts are one swatch radius (3px to 4px, matching the swatch beside it) and four legend-modal text sizes moving from `em` values onto `--font-ui-small`/`--font-ui-smaller`, which is what the surrounding Obsidian UI uses.\n  - Two things were deliberately left alone: the 2px radius on day boxes (`--radius-s` is 4px, too round for a 12px cell — a design decision, not an oversight), and the heatmap's `em`-based type scale, which is proportional on purpose so the whole grid scales together.\n\nBoth were found while checking whether `lightningcss` would help this project. It would not — it saves 249 bytes (1.2%, 49 gzipped) over the existing esbuild minifier and adds no vendor prefixes at all for this stylesheet, even targeting iOS Safari 14. These two issues are feature-support gaps, which no prefixer or transpiler can fix."
+  },
+  {
+   "tag": "2.7.8",
+   "name": "2.7.8",
+   "publishedAt": "2026-08-23T18:03:25Z",
+   "prerelease": false,
+   "notes": "### Changed\nCleanup pass over `src/styles/`. No functional change — verified by compiling the stylesheet before and after and comparing the normalised rule sets: 221 rules, same selectors, same declarations on both sides. The only two differences are the `grid-gap` modernisations noted below.\n\n- Deleted code that produced no CSS at all: five empty rulesets (`.heatmap-statistics`, `.heatmap-tracker-boxes .today`, and three in the palette settings) and 17 lines of commented-out rules at the bottom of `styles.scss`.\n- The `53`/`64` week-column counts were hardcoded in both `heatmap-tracker-boxes.scss` and `heatmap-tracker-week-nums.scss`. These two grids sit on top of each other and have to agree or the week numbers stop lining up with the weeks they label; they now share `$week-columns` / `$week-columns-separated` from a new `_shared.scss`.\n- `date-picker.scss` repeated the same three-property `!important` button reset in five places. Extracted as an `unstyled-button` mixin, with the explanation of why `!important` is needed attached to the mixin rather than to one arbitrary use of it. Its `.is-today` and `.is-current` rules were identical and are now one selector.\n- `heatmap-export.scss` repeated a six-selector list verbatim for `.is-excluded` and `.is-hidden`, which differ only in opacity. Extracted as a `dim-row-controls($opacity)` mixin.\n- `heatmap-settings.scss` had the same five-declaration card panel written out for the palette containers and the support section, and the same magnify-on-hover color chip written out at two sizes. Both are now mixins.\n- `grid-gap` (a deprecated alias for `gap`) replaced with `gap` in the months grid. In the week-numbers grid, `grid-gap: 0` immediately followed by a `column-gap` override collapsed into a single `gap: 0 var(--heatmap-tracker-box-gap)`.\n- Dropped a comment describing a declaration that had already been removed, and reworded a few others to say why rather than what.\n- Every file now uses `&__element` nesting rather than repeating the block name on each rule, and the responsive rules live inside the block they modify instead of in a separate `@media` slab at the bottom of the file. `heatmap-tracker-header.scss` and `heatmap-settings.scss` gain the most: their breakpoint overrides used to sit dozens of lines away from the rules they override. The breakpoints themselves are named (`$narrow-screen`, `$narrow-modal`) instead of being repeated as literals.\n- The narrow-screen override for `.heatmap-tracker-header__subtitle` re-declared `font-size: 0.7em` and `text-align: center`, both identical to the base rule. Removed; only `grid-column` actually changes at that breakpoint."
+  },
+  {
+   "tag": "2.7.7",
+   "name": "2.7.7",
+   "publishedAt": "2026-08-23T17:42:25Z",
+   "prerelease": false,
+   "notes": "### Fixed\nStabilization pass over `src/utils/`. Each item was reproduced with a failing test first; the suite grew from 328 to 548 tests and runs clean in UTC, `America/New_York` and `Asia/Tokyo`.\n\n- **Streaks broke on any day logged more than once.** `calculateStreaks` receives the raw, unaggregated entry list, so a day with two entries produced a zero-day gap that reset the run. Streaks are now computed over distinct days.\n- **Streaks broke twice a year on the DST boundary.** Entry dates were parsed with `new Date(...)`, which reads a date-only string as *local* midnight, so consecutive days were 23 or 25 hours apart across a clock change and the whole-day comparison failed. Parsing now goes through `parseUTCDate` like everything else.\n- **One unparseable date silently broke every streak after it.** The NaN comparison it produced reset the run; bad dates are now skipped, and a set of entries with no usable date at all reports no streak instead of a phantom streak of 1.\n- **Invalid dates corrupted the heatmap.** `fillEntriesWithIntensity` carried its own copy of the date-parsing rules, which had drifted from `parseUTCDate`. An unparseable date became an entry filed under a literal `NaN` key, and its intensity still fed the min/max that build the colour scale for every other day of the year. It now shares the one parser and skips what it can't read, matching `fillEntriesWithIntensityByDate`.\n- **Out-of-range dates landed on the wrong box.** `Date.UTC` rolls overflowing components forward, so a typo'd `2024-02-30` became March 1 and `isValidDate` called it valid. Components must now survive the round-trip.\n- **Non-ISO date-only strings were off by one day** east of Greenwich. Formats without a recognisable `YYYY-MM-DD` part (`12/31/2021`, `Jan 5, 2024`) were parsed as local midnight and then read back through the UTC getters, shifting them to the previous day. The written calendar date is now preserved.\n- **A single `NaN` or `Infinity` intensity blanked out the whole year.** It poisoned `Math.min`/`Math.max`, making every intensity range NaN so nothing matched a colour. `parseIntensity` no longer emits non-finite numbers and the scale filters them out regardless of origin.\n- **Deleting the `default` palette crashed the heatmap.** `getColors` returned `undefined`, which threw on the first `colorsList.length`. It now falls back to any surviving palette and finally to a built-in ramp, and skips palettes that exist but are empty.\n- **`mapRange` returned NaN for a zero-width input range** (every entry sharing one value) — `clamp` passed it straight through. It now returns the output range's start.\n- **Padding boxes were all the same object.** `Array(n).fill(obj)` put one shared reference in every slot; they are now built individually.\n- **Daily-note formats that describe folders never matched.** For a Periodic Notes setup like `YYYY/MM-MMMM/YYYY-MM-DD`, Dataview's `file.name` is only the last segment, so the full format could never match it and the fix shipped in 2.7.6 didn't reach these vaults. `normalizeDailyNoteFileName` now retries against the filename part of the format — but only when that part identifies a whole date on its own, so a format like `YYYY/MM/DD` is left alone rather than guessing the current year.\n- **A failed note creation left the click doing nothing.** `vault.create` rejects when the parent folder is missing or the path was taken; from a click handler that surfaced as an invisible rejected promise. `handleBoxClick` now reports failures via a notice, and rejects an unparseable box date instead of creating a file literally named `Invalid date.md`.\n- **One bad user insight took down the Statistics view.** `Insight.calculate` is user-written dataviewjs; an exception in one metric killed every other metric on the page. Each is now isolated.\n- Invalid `weekStartDay` values (`NaN`, non-integers) were silently accepted by `getShiftedWeekdays`, producing an unshifted header row while the grid below it used the real setting. Non-finite `daysToShow`/`monthsToShow` produced a range containing an `Invalid Date`, which read downstream as \"no day is in range\". Both are now rejected.\n\n### Added\n- Test coverage for `getBoxes` (grid size, leap years, month separation, colour mapping), which had none, and for the click-handling failure paths above.\n\n### Changed\nSimplification pass over the same folder, no behaviour change:\n\n- The two `fillEntriesWithIntensity*` functions were near-identical — same aggregation, same bucket mapping, differing only in how a day is keyed. They now share one implementation parameterised by the key function, which also removes a redundant second pass over the min/max intensities on every call.\n- The rule for a day's colour (`customColor`, else the palette entry for its intensity) was written out four times, in `getBoxes`, `buildReportModel`, `buildHeatmapGridHtml` and `MonthlyHeatmapView`. Extracted as `getEntryColor`.\n- `getColors` was four sequential fallback branches; it is now one ordered list of candidates with a single \"first non-empty wins\" rule.\n- Removed logic that could not run: the null check in `formatDateToISO8601` (the `instanceof Date` check below it already covered null and undefined), the `isValidDate` pre-filter in `getEntriesForYear` (an unparseable date yields NaN, which matches no year), and the argument validation in the private `getPrefilledBoxes`, whose only caller passes an already-validated value.\n- `parseUTCDate` now handles a missing date itself instead of relying on each caller to pre-check, which is what the removed `getEntriesForYear` guard had been doing for it.\n- The `weekStartDay` bounds check existed twice with two slightly different messages; it is now one helper. `getNumberOfEmptyDaysBeforeYearStarts` also bounds the year to 1-9999 — `Number.isFinite` let a year like `1e21` through, which produced an Invalid Date and NaN padding.\n- `isEmpty` moved from `core.ts` to `colors.ts`, its only consumer, which also avoids an import cycle between the two.\n- `parseIntensity` takes `unknown` rather than `any`; it narrows identically.\n- Trimmed comments that narrated what the code used to do (that history lives here in the changelog) down to what a reader needs to know about the code as it stands."
+  },
+  {
+   "tag": "2.7.6",
+   "name": "2.7.6",
+   "publishedAt": "2026-08-23T17:11:27Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- Daily notes named in a non-ISO format (e.g. `DD-MM-YYYY`) showed no data on the heatmap. Frontmatter-based entries used Dataview's `page.file.name` verbatim as the entry date, assuming it was already `YYYY-MM-DD`. `normalizeDailyNoteFileName()` now reads the vault's configured Daily Notes / Periodic Notes date format and converts the filename to canonical `YYYY-MM-DD` first. Filenames that don't match the configured format are left untouched, and any failure falls back to the original filename. Covers the `heatmap-tracker` codeblock path; the Advanced Usage dataviewjs example in the README builds entries by hand and still needs the same normalization applied manually."
+  },
+  {
+   "tag": "2.7.5",
+   "name": "2.7.5",
+   "publishedAt": "2026-08-04T08:32:11Z",
+   "prerelease": false,
+   "notes": "### Added\n- Add SupporterCard."
+  },
+  {
+   "tag": "2.7.4",
+   "name": "2.7.4",
+   "publishedAt": "2026-08-04T06:18:45Z",
+   "prerelease": false,
+   "notes": "### Changed\n- **Plugin bundle shrank from 724 KB to 355 KB (-51%)**, which is loaded in full every time Obsidian starts. Three separate causes, none of them affecting behaviour:\n  - zod's `locales` barrel re-exports error messages for ~20 languages and is consumed as a namespace object, so it could not be tree-shaken — 197 KB, over a quarter of the plugin, for strings that were never used (only the default English errors are). An esbuild plugin now stubs the barrel down to `en`; validation messages were verified byte-identical before and after.\n  - `moment` was imported from the package (59 KB) rather than from `obsidian`, which re-exports the copy Obsidian already ships. `obsidian-daily-notes-interface` was already using the global one.\n  - `obsidian-dataview` was bundled whole (112 KB) for `getAPI`, a four-line property lookup on an already-loaded plugin. Replaced by a local `getDataviewApi` with the same behaviour; the `DataviewApi` type is still imported from the package, but type-only imports are erased at build.\n- Six `Insight` metrics in `statistics.ts` (most active weekday, total/average value, most frequent intensity, highest-value day, intensity distribution) were fully written but referenced nowhere — superseded by the user-defined `insights` API that does the same thing. Moved to the example vault as ready-to-copy recipes and removed from the source. The highest-value-day version there also gains an empty-input guard the original was missing, where `reduce` would have thrown before its `|| \"No data\"` fallback could apply.\n- `react`/`react-dom` moved to devDependencies: the build aliases them to `preact/compat`, so neither ever shipped.\n\n### Added\n- Dependabot for npm and GitHub Actions, with dev and patch/minor updates grouped so majors still get their own reviewable PR.\n- Pull request template listing the checks CI runs."
+  },
+  {
+   "tag": "2.7.3",
+   "name": "2.7.3",
+   "publishedAt": "2026-08-03T22:54:18Z",
+   "prerelease": false,
+   "notes": "### Added\n- CI workflow running type-check, lint, format check, the test suite (in three timezones) and a build on every pull request and push to `main`. Previously nothing ran automatically until a release tag was pushed.\n- Prettier, `.editorconfig` and a `format`/`format:check` script pair, so code style stops being a review topic. `.git-blame-ignore-revs` keeps the one-time reformat out of `git blame`.\n- Test coverage for `MonthlyHeatmapView` (previously 0%) and for the export path helpers.\n\n### Changed\n- Test coverage now includes `.tsx` files. It previously matched `src/**/*.ts` only, so every component, view and the whole context data pipeline were silently absent from the report — the real number was 69.68%, not the 74.41% being reported. Coverage is no longer collected on every local run; use `npm run test:coverage`.\n- Replaced the seven whole-app snapshots in `ReactApp.test.tsx` (23,618 lines of `.snap`) with targeted assertions. A one-line DOM change used to rewrite thousands of snapshot lines, which made real regressions indistinguishable from formatting noise in review.\n- ESLint no longer ignores `.ts` test files (it already linted `.tsx` ones), and now ignores nested git worktrees under `.claude/` that were producing most of its output. Fixed the 15 errors this surfaced: tests used `require()` for modules that `jest.mock` hoisting already makes importable.\n- Moved the export filename/path helpers out of the 675-line `ExportView` into `src/utils/report/exportPath.ts`, alongside the rest of the report logic, and made `nextAvailablePath` take a predicate instead of the Obsidian `App` so it is pure.\n- Release workflow uses Node 20 (18 is end-of-life) and `npm ci` instead of `npm install`."
+  },
+  {
+   "tag": "2.7.2",
+   "name": "2.7.2",
+   "publishedAt": "2026-08-03T22:29:03Z",
+   "prerelease": false,
+   "notes": "### Added\n- Heatmap boxes can now be activated from the keyboard with `Enter` or `Space`, and show a visible focus ring when focused.\n- Screen readers now announce the tracked value alongside the date (e.g. \"2024-01-01, value: 42\", or \"no data\" for days without an entry) instead of the bare date.\n- Lazily-loaded views (statistics, legend, export, documentation) now render a placeholder while loading, so switching tabs no longer collapses the heatmap container and shifts the surrounding note content.\n\n### Changed\n- Year navigation arrows now use the same Lucide chevron icons as the date picker instead of the `◀`/`▶` text glyphs, which rendered inconsistently across platforms and ignored the icon sizing of the rest of the UI. Their size now scales with the Obsidian font size.\n- The heatmap box hover border uses the theme's border color instead of a hardcoded dark gray, so it stays visible on dark themes.\n\n### Fixed\n- Box magnification and the loading placeholder animation now respect the `prefers-reduced-motion` system setting.\n- The month spacers and the padding cells before January are no longer exposed as focusable buttons — they carry no date and did nothing when activated, but added ~80 dead stops to the keyboard tab order.\n- Boxes that link to a note no longer nest an interactive element inside another one, which made screen readers announce the same day twice.\n- `npm run build` no longer fails with `sh: node_modules/.bin/cpx: Permission denied` on macOS/Linux. The `cpx` package ships its bin without the executable bit and npm no longer sets it on install, so the copy steps now invoke it through `node` directly."
+  },
+  {
+   "tag": "2.7.1",
+   "name": "2.7.1",
+   "publishedAt": "2026-08-03T22:04:49Z",
+   "prerelease": false,
+   "notes": "### Changed\n- Export tab: redesigned the legend editor. Intensity colors can now be combined into a single gradient row, with a gear icon for setting each color’s day-count weight and fixed value. Category visibility now uses a three-state toggle: shown everywhere, hidden from summaries, or fully hidden. Drag-to-reorder interactions are smoother and provide clearer visual feedback. Refresh and reset functions are redesigned and they now behave more intuitively.\n- Export tab: redesigned the DatePicker.\n\n### Fixed\n- Export tab: month labels in the weeks-as-rows layout would no longer overlap the week start dates."
+  },
+  {
+   "tag": "2.7.0",
+   "name": "2.7.0",
+   "publishedAt": "2026-07-23T15:47:36Z",
+   "prerelease": false,
+   "notes": "### Added\n- Export tab: turn tracked data and daily notes into a single shareable Markdown or HTML report — a customizable heatmap-matching grid (weeks-as-columns or weeks-as-rows, month-splitting, week start day, weekend skipping, etc) with automatic band-wrapping for long ranges, followed by each day's own note content aggregated underneath it (grouped by week, frontmatter stripped). This comes with a legend editor to define meaning of colors with drag-to-reorder and per-category summary inclusion, a customizable summary line, quick date-range presets, and a configurable export folder. Preferences persist across sessions.\n\n### Fixed\n- `getToday()` now depends on locale."
+  },
+  {
+   "tag": "2.6.2",
+   "name": "2.6.2",
+   "publishedAt": "2026-07-04T08:12:52Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- Heatmap boxes now clip and contain their content (`overflow: hidden`, `contain: layout paint`) so icons/buttons injected by other community plugins (e.g. Meta Data Menu decorating internal links) can no longer blow up box size and break the whole grid layout ([#41](https://github.com/mokkiebear/heatmap-tracker/issues/41))."
+  },
+  {
+   "tag": "2.6.1",
+   "name": "2.6.1",
+   "publishedAt": "2026-07-04T07:55:06Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- Heatmap box grid spacing (`row-gap`/`column-gap`) could be collapsed to `0` by community CSS snippets that reset spacing globally, making adjacent day-boxes touch and look like a single box rendered with two colors ([#83](https://github.com/mokkiebear/heatmap-tracker/issues/83))."
+  },
+  {
+   "tag": "2.6.0",
+   "name": "2.6.0",
+   "publishedAt": "2026-07-03T14:35:56Z",
+   "prerelease": false,
+   "notes": "### Added\n- HeatmapModal & codeblock: `tags` — only include notes with at least one of the given tags. Exposed in the modal as an add/remove chip list, with suggestions drawn from tags already used in the vault.\n- HeatmapModal & codeblock: `filters` — additional frontmatter conditions (`property` + `equals`/`contains`/`notEmpty` + `value`) a note must satisfy, all of which must match. Exposed in the modal as a dynamic list of condition rows with a property autocomplete.\n\n### Changed\n- HeatmapModal: extracted the \"pick from vault suggestions, or type your own, shown as removable chips\" UI (previously duplicated for properties) into a shared internal `ChipList` control, now reused for both properties and tags."
+  },
+  {
+   "tag": "2.5.0",
+   "name": "2.5.0",
+   "publishedAt": "2026-07-03T14:07:32Z",
+   "prerelease": false,
+   "notes": "### Added\n- HeatmapModal: track multiple properties via add/remove chips instead of a single dropdown, matching the existing `property: [a, b]` aggregation behavior.\n- HeatmapModal: `layout` (`default`/`monthly`) picker and a date-range picker (full year / last N days / last N months / custom start-end) covering `monthsToShow`, `daysToShow`, `startDate`/`endDate`.\n- HeatmapModal: custom colors editor (`colorScheme.customColors`) as an alternative to picking a palette.\n- HeatmapModal: full `intensityConfig` controls — `scaleStart`, `scaleEnd`, `defaultIntensity`, `showOutOfRange` (previously only `excludeFalsy` was exposed).\n- HeatmapModal: inline validation banner that disables \"Insert Heatmap\" until required fields (property, date range, custom colors, etc.) are valid.\n- HeatmapModal: the preview now queries Dataview using the selected property/path and renders real matching entries instead of an empty grid.\n\n### Changed\n- HeatmapModal: widened and reorganized into sections (Basic, Data source, Layout & date range, Appearance, Intensity scale, Behavior, UI settings) with a dedicated preview/submit column that stays visible while scrolling through the other options.\n- Extracted the Dataview query + intensity-summing logic shared by the codeblock processor and the modal preview into `src/utils/dataviewEntries.ts`.\n\n### Fixed\n- Codeblock processor no longer searches for a literal folder named `\"undefined\"` when no `path` is set — it now searches the whole vault, as intended.\n- `renderApp` now hands its React root back via a callback so callers (the modal preview) can unmount it between re-renders instead of leaking a root on every keystroke.\n- HeatmapModal: validation error banner text was unreadable (red text on a red background).\n- HeatmapModal: preview/fields columns could collapse to near-zero width on mobile due to a flexbox `align-items` cross-axis bug when the layout switches to a single column."
+  },
+  {
+   "tag": "2.4.0",
+   "name": "2.4.0",
+   "publishedAt": "2026-07-03T13:29:00Z",
+   "prerelease": false,
+   "notes": "### Removed\n- Deprecated `defaultEntryIntensity`, `intensityScaleStart`, and `intensityScaleEnd` `trackerData` parameters. Use `intensityConfig` instead — old codeblocks/dataviewjs scripts using the deprecated fields keep working (they're migrated automatically).\n\n### Changed\n- Rewrote the \"Insert Heatmap Tracker\" modal (`HeatmapModal`) around a single form-state object instead of ~15 separate variables, cutting the file from 543 to 359 lines and removing a lot of duplicated preview-update code.\n- README's \"Tracker Settings Documentation\" is now the single source of truth for `trackerData` parameters (added missing `heatmapTitle`, `heatmapSubtitle`, `disableFileCreation`, and `intensityConfig` sections); EXAMPLE_VAULT's parameter doc pages now link back to it instead of duplicating definitions.\n- Documented the date-range precedence (`monthsToShow` > `daysToShow` > `startDate`/`endDate`) in one place, `resolveDateRange` in `src/utils/date.ts`, and added test coverage for it.\n\n### Fixed\n- `intensityConfig.scaleStart`/`scaleEnd` set directly by a user could be silently overwritten with `undefined` when the deprecated intensity fields weren't also set.\n- Fixed a missing comma in the `intensityConfig` example in EXAMPLE_VAULT that would throw if copy-pasted into a `dataviewjs` block.\n- `npm test` could fail non-deterministically due to Jest's haste module map crawling nested git worktrees under `.claude/worktrees/`.\n\n### Added\n- `ARCHITECTURE.md`: a one-page map of how data flows from a codeblock/dataviewjs script through validation, context, and views, for new contributors.\n- README's language list corrected from \"English, German, and Russian\" to all 9 currently supported languages."
+  },
+  {
+   "tag": "2.3.0",
+   "name": "2.3.0",
+   "publishedAt": "2026-07-03T12:43:01Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- Entries with weekday-suffixed filenames (e.g. `YYYY-MM-DD-dddd`) not showing in heatmap."
+  },
+  {
+   "tag": "2.2.0",
+   "name": "2.2.0",
+   "publishedAt": "2026-03-31T20:36:52Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: add monthly layout mode with date range support by @slambert in https://github.com/mokkiebear/heatmap-tracker/pull/88\n\n## New Contributors\n* @slambert made their first contribution in https://github.com/mokkiebear/heatmap-tracker/pull/88\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/2.1.7...2.2.0"
+  },
+  {
+   "tag": "2.1.7",
+   "name": "2.1.7",
+   "publishedAt": "2026-03-10T11:46:10Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/2.1.6...2.1.7"
+  },
+  {
+   "tag": "2.1.6",
+   "name": "2.1.6",
+   "publishedAt": "2026-03-06T12:24:09Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: implement ConfirmModal for user confirmation prompts by @mokkiebear in https://github.com/mokkiebear/heatmap-tracker/pull/69\n\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/2.1.5...2.1.6"
+  },
+  {
+   "tag": "2.1.5",
+   "name": "2.1.5",
+   "publishedAt": "2026-02-28T20:06:40Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/2.1.4...2.1.5"
+  },
+  {
+   "tag": "2.1.4",
+   "name": "2.1.4",
+   "publishedAt": "2026-02-28T19:56:31Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/2.1.3...2.1.4"
+  },
+  {
+   "tag": "2.1.3",
+   "name": "2.1.3",
+   "publishedAt": "2026-02-28T19:56:10Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/2.1.2...2.1.3"
+  },
+  {
+   "tag": "2.1.2",
+   "name": "2.1.2",
+   "publishedAt": "2026-02-28T19:47:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/2.1.1...2.1.2"
+  },
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1",
+   "publishedAt": "2026-02-28T19:38:28Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* docs: update docs with intensityExcludeFalsy info by @salfum in https://github.com/mokkiebear/heatmap-tracker/pull/77\n\n## New Contributors\n* @salfum made their first contribution in https://github.com/mokkiebear/heatmap-tracker/pull/77\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/2.1.0...2.1.1"
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2026-01-02T20:36:48Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Feat/add option exclude empty values by @LuigiCerone in https://github.com/mokkiebear/heatmap-tracker/pull/68\n\n## New Contributors\n* @LuigiCerone made their first contribution in https://github.com/mokkiebear/heatmap-tracker/pull/68\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/2.0.1...2.1.0"
+  },
+  {
+   "tag": "2.0.1",
+   "name": "2.0.1",
+   "publishedAt": "2025-12-26T12:11:17Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/2.0.0...2.0.1"
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2025-12-10T16:07:39Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.20.0...2.0.0"
+  },
+  {
+   "tag": "1.20.0",
+   "name": "1.20.0",
+   "publishedAt": "2025-12-10T07:48:30Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: add week numbers display and related settings by @mokkiebear in https://github.com/mokkiebear/heatmap-tracker/pull/65\n\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.19.3...1.20.0"
+  },
+  {
+   "tag": "1.19.3",
+   "name": "1.19.3",
+   "publishedAt": "2025-12-09T08:03:34Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: resolve color display issue for zero intensity values by @mokkiebear in https://github.com/mokkiebear/heatmap-tracker/pull/66\n\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.19.2...1.19.3"
+  },
+  {
+   "tag": "1.19.2",
+   "name": "1.19.2",
+   "publishedAt": "2025-12-08T20:43:17Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: add ability to disable header elements and configure UI options… by @mokkiebear in https://github.com/mokkiebear/heatmap-tracker/pull/63\n\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.19.1...1.19.2"
+  },
+  {
+   "tag": "1.19.1",
+   "name": "1.19.1",
+   "publishedAt": "2025-12-08T20:20:13Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.19.0...1.19.1"
+  },
+  {
+   "tag": "1.19.0",
+   "name": "1.19.0",
+   "publishedAt": "2025-12-07T20:32:42Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Feat/add zod by @mokkiebear in https://github.com/mokkiebear/heatmap-tracker/pull/59\n\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.18.2...1.19.0"
+  },
+  {
+   "tag": "1.18.2",
+   "name": "1.18.2",
+   "publishedAt": "2025-11-02T13:23:33Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Fix Chinese translations by @aristorechina in https://github.com/mokkiebear/heatmap-tracker/pull/57\n\n## New Contributors\n* @aristorechina made their first contribution in https://github.com/mokkiebear/heatmap-tracker/pull/57\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.18.1...1.18.2"
+  },
+  {
+   "tag": "1.18.1",
+   "name": "1.18.1",
+   "publishedAt": "2025-10-12T18:35:36Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.18.0...1.18.1"
+  },
+  {
+   "tag": "1.18.0",
+   "name": "1.18.0",
+   "publishedAt": "2025-08-30T19:45:19Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.17.0...1.18.0"
+  },
+  {
+   "tag": "1.17.0",
+   "name": "1.17.0",
+   "publishedAt": "2025-08-03T09:52:07Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Adding codeblock preprocessor `heatmap-tracker` by @dsynkd in https://github.com/mokkiebear/heatmap-tracker/pull/43\n\n## New Contributors\n* @dsynkd made their first contribution in https://github.com/mokkiebear/heatmap-tracker/pull/43\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.16.0...1.17.0"
+  },
+  {
+   "tag": "1.16.0",
+   "name": "1.16.0",
+   "publishedAt": "2025-07-30T13:11:44Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Add Polish translation by @qoqosz in https://github.com/mokkiebear/heatmap-tracker/pull/47\n\n## New Contributors\n* @qoqosz made their first contribution in https://github.com/mokkiebear/heatmap-tracker/pull/47\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.15.7...1.16.0"
+  },
+  {
+   "tag": "1.15.7",
+   "name": "1.15.7",
+   "publishedAt": "2025-07-28T19:23:49Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Update de.json by @LucEast in https://github.com/mokkiebear/heatmap-tracker/pull/46\n\n## New Contributors\n* @LucEast made their first contribution in https://github.com/mokkiebear/heatmap-tracker/pull/46\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.15.6...1.15.7"
+  },
+  {
+   "tag": "1.15.6",
+   "name": "1.15.6",
+   "publishedAt": "2025-04-27T19:23:16Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.15.5...1.15.6"
+  },
+  {
+   "tag": "1.15.5",
+   "name": "1.15.5",
+   "publishedAt": "2025-04-27T10:35:17Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.15.4...1.15.5"
+  },
+  {
+   "tag": "1.15.4",
+   "name": "1.15.4",
+   "publishedAt": "2025-04-27T10:01:10Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.15.3...1.15.4"
+  },
+  {
+   "tag": "1.15.3",
+   "name": "1.15.3",
+   "publishedAt": "2025-04-26T17:47:26Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.15.2...1.15.3"
+  },
+  {
+   "tag": "1.15.2",
+   "name": "1.15.2",
+   "publishedAt": "2025-04-26T17:46:45Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.15.1...1.15.2"
+  },
+  {
+   "tag": "1.15.1",
+   "name": "1.15.1",
+   "publishedAt": "2025-03-30T09:05:48Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.15.0...1.15.1"
+  },
+  {
+   "tag": "1.15.0",
+   "name": "1.15.0",
+   "publishedAt": "2025-02-08T12:58:51Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.14.4...1.15.0"
+  },
+  {
+   "tag": "1.14.4",
+   "name": "1.14.4",
+   "publishedAt": "2025-02-02T10:09:26Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.14.3...1.14.4"
+  },
+  {
+   "tag": "1.14.3",
+   "name": "1.14.3",
+   "publishedAt": "2025-01-26T17:48:18Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.14.2...1.14.3"
+  },
+  {
+   "tag": "1.14.2",
+   "name": "1.14.2",
+   "publishedAt": "2025-01-26T17:38:26Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.14.1...1.14.2"
+  },
+  {
+   "tag": "1.14.1",
+   "name": "1.14.1",
+   "publishedAt": "2025-01-26T17:24:12Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.14.0...1.14.1"
+  },
+  {
+   "tag": "1.14.0",
+   "name": "1.14.0",
+   "publishedAt": "2025-01-25T11:24:07Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Feature/user insights by @mokkiebear in https://github.com/mokkiebear/heatmap-tracker/pull/27\n\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.13.12...1.14.0"
+  },
+  {
+   "tag": "1.13.12",
+   "name": "1.13.12",
+   "publishedAt": "2025-01-25T11:16:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.13.11...1.13.12"
+  },
+  {
+   "tag": "1.13.11",
+   "name": "1.13.11",
+   "publishedAt": "2025-01-21T17:11:46Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.13.10...1.13.11"
+  },
+  {
+   "tag": "1.13.10",
+   "name": "1.13.10",
+   "publishedAt": "2025-01-18T11:49:17Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.13.9...1.13.10"
+  },
+  {
+   "tag": "1.13.9",
+   "name": "1.13.9",
+   "publishedAt": "2025-01-17T17:52:31Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.13.8...1.13.9"
+  },
+  {
+   "tag": "1.13.8",
+   "name": "1.13.8",
+   "publishedAt": "2025-01-17T16:14:21Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.13.7...1.13.8"
+  },
+  {
+   "tag": "1.13.7",
+   "name": "1.13.7",
+   "publishedAt": "2025-01-15T18:28:55Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.13.6...1.13.7"
+  },
+  {
+   "tag": "1.13.6",
+   "name": "1.13.6",
+   "publishedAt": "2025-01-15T18:26:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.13.5...1.13.6"
+  },
+  {
+   "tag": "1.13.5",
+   "name": "1.13.5",
+   "publishedAt": "2025-01-15T17:35:16Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.13.4...1.13.5"
+  },
+  {
+   "tag": "1.13.4",
+   "name": "1.13.4",
+   "publishedAt": "2025-01-15T17:31:08Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.13.3...1.13.4"
+  },
+  {
+   "tag": "1.13.3",
+   "name": "1.13.3",
+   "publishedAt": "2025-01-15T17:23:07Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.13.2...1.13.3"
+  },
+  {
+   "tag": "1.13.2",
+   "name": "1.13.2",
+   "publishedAt": "2025-01-14T22:28:53Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.13.1...1.13.2"
+  },
+  {
+   "tag": "1.13.1",
+   "name": "1.13.1",
+   "publishedAt": "2025-01-14T21:09:35Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.13.0...1.13.1"
+  },
+  {
+   "tag": "1.13.0",
+   "name": "1.13.0",
+   "publishedAt": "2025-01-14T20:09:27Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: enhance streak calculation with start and end dates by @mokkiebear in https://github.com/mokkiebear/heatmap-tracker/pull/12\n\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.12.7...1.13.0"
+  },
+  {
+   "tag": "1.12.7",
+   "name": "1.12.7",
+   "publishedAt": "2025-01-14T16:53:46Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.12.6...1.12.7"
+  },
+  {
+   "tag": "1.12.6",
+   "name": "1.12.6",
+   "publishedAt": "2025-01-14T16:18:48Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.12.5...1.12.6"
+  },
+  {
+   "tag": "1.12.5",
+   "name": "1.12.5",
+   "publishedAt": "2025-01-14T14:15:23Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.12.4...1.12.5"
+  },
+  {
+   "tag": "1.12.4",
+   "name": "1.12.4",
+   "publishedAt": "2025-01-12T11:10:04Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.12.3...1.12.4"
+  },
+  {
+   "tag": "1.12.3",
+   "name": "1.12.3",
+   "publishedAt": "2025-01-11T20:21:31Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.12.2...1.12.3"
+  },
+  {
+   "tag": "1.12.2",
+   "name": "1.12.2",
+   "publishedAt": "2025-01-06T13:15:28Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.12.1...1.12.2"
+  },
+  {
+   "tag": "1.12.1",
+   "name": "1.12.1",
+   "publishedAt": "2025-01-06T13:10:08Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.12.0...1.12.1"
+  },
+  {
+   "tag": "1.12.0",
+   "name": "1.12.0",
+   "publishedAt": "2025-01-06T13:02:21Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: add heatmap legend view and refactor intensity configuration by @mokkiebear in https://github.com/mokkiebear/heatmap-tracker/pull/16\n\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.11.1...1.12.0"
+  },
+  {
+   "tag": "1.11.1",
+   "name": "1.11.1",
+   "publishedAt": "2024-12-31T23:33:41Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.11.0...1.11.1"
+  },
+  {
+   "tag": "1.11.0",
+   "name": "1.11.0",
+   "publishedAt": "2024-12-28T22:55:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.10.6...1.11.0"
+  },
+  {
+   "tag": "1.10.6",
+   "name": "1.10.6",
+   "publishedAt": "2024-12-22T09:37:21Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.10.5...1.10.6"
+  },
+  {
+   "tag": "1.10.5",
+   "name": "1.10.5",
+   "publishedAt": "2024-12-22T09:32:21Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.10.4...1.10.5"
+  },
+  {
+   "tag": "1.10.4",
+   "name": "1.10.4",
+   "publishedAt": "2024-12-20T18:04:44Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.10.3...1.10.4"
+  },
+  {
+   "tag": "1.10.3",
+   "name": "1.10.3",
+   "publishedAt": "2024-12-20T18:02:44Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.10.2...1.10.3"
+  },
+  {
+   "tag": "1.10.2",
+   "name": "1.10.2",
+   "publishedAt": "2024-12-20T16:41:39Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.10.0...1.10.2"
+  },
+  {
+   "tag": "1.10.1",
+   "name": "1.10.1",
+   "publishedAt": "2024-12-20T16:41:24Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.10.0...1.10.1"
+  },
+  {
+   "tag": "1.10.0",
+   "name": "1.10.0",
+   "publishedAt": "2024-12-19T21:59:15Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.9.6...1.10.0"
+  },
+  {
+   "tag": "1.9.6",
+   "name": "1.9.6",
+   "publishedAt": "2024-12-17T22:02:20Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.9.5...1.9.6"
+  },
+  {
+   "tag": "1.9.5",
+   "name": "1.9.5",
+   "publishedAt": "2024-12-17T21:47:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.9.4...1.9.5"
+  },
+  {
+   "tag": "1.9.4",
+   "name": "1.9.4",
+   "publishedAt": "2024-12-17T21:44:06Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.9.3...1.9.4"
+  },
+  {
+   "tag": "1.9.3",
+   "name": "1.9.3",
+   "publishedAt": "2024-12-17T21:37:05Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.9.2...1.9.3"
+  },
+  {
+   "tag": "1.9.2",
+   "name": "1.9.2",
+   "publishedAt": "2024-12-17T21:18:16Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.9.1...1.9.2"
+  },
+  {
+   "tag": "1.9.1",
+   "name": "1.9.1",
+   "publishedAt": "2024-12-17T21:14:07Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.9.0...1.9.1"
+  },
+  {
+   "tag": "1.9.0",
+   "name": "1.9.0",
+   "publishedAt": "2024-12-13T21:27:12Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Breaking changes. Change color interface by @mokkiebear in https://github.com/mokkiebear/heatmap-tracker/pull/8\n\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.8.1...1.9.0"
+  },
+  {
+   "tag": "1.8.1",
+   "name": "1.8.1",
+   "publishedAt": "2024-12-13T21:01:09Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* feat: add Breaking Changes view and update trackerData structure by @mokkiebear in https://github.com/mokkiebear/heatmap-tracker/pull/13\n\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.7.5...1.8.1"
+  },
+  {
+   "tag": "1.8.0",
+   "name": "1.8.0",
+   "publishedAt": "2024-12-13T20:53:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.7.5...1.8.0"
+  },
+  {
+   "tag": "1.7.5",
+   "name": "1.7.5",
+   "publishedAt": "2024-12-11T20:36:22Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Add Tracking Example by @mokkiebear in https://github.com/mokkiebear/heatmap-tracker/pull/11\n\n## New Contributors\n* @mokkiebear made their first contribution in https://github.com/mokkiebear/heatmap-tracker/pull/11\n\n**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.7.4...1.7.5"
+  },
+  {
+   "tag": "1.7.4",
+   "name": "1.7.4",
+   "publishedAt": "2024-12-11T14:50:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.7.3...1.7.4"
+  },
+  {
+   "tag": "1.7.3",
+   "name": "1.7.3",
+   "publishedAt": "2024-12-11T00:35:54Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.7.2...1.7.3"
+  },
+  {
+   "tag": "1.7.2",
+   "name": "1.7.2",
+   "publishedAt": "2024-12-10T11:31:49Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.7.1...1.7.2"
+  },
+  {
+   "tag": "1.7.1",
+   "name": "1.7.1",
+   "publishedAt": "2024-12-10T11:20:21Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.7.0...1.7.1"
+  },
+  {
+   "tag": "1.7.0",
+   "name": "1.7.0",
+   "publishedAt": "2024-12-10T11:08:09Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.6.4...1.7.0"
+  },
+  {
+   "tag": "1.6.4",
+   "name": "1.6.4",
+   "publishedAt": "2024-12-09T16:10:30Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.6.3...1.6.4"
+  },
+  {
+   "tag": "1.6.3",
+   "name": "1.6.3",
+   "publishedAt": "2024-12-09T16:08:32Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.6.2...1.6.3"
+  },
+  {
+   "tag": "1.6.2",
+   "name": "1.6.2",
+   "publishedAt": "2024-12-09T10:12:59Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.6.1...1.6.2"
+  },
+  {
+   "tag": "1.6.1",
+   "name": "1.6.1",
+   "publishedAt": "2024-12-08T21:03:06Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.6.0...1.6.1"
+  },
+  {
+   "tag": "1.6.0",
+   "name": "1.6.0",
+   "publishedAt": "2024-12-08T20:53:39Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.5.0...1.6.0"
+  },
+  {
+   "tag": "1.5.0",
+   "name": "1.5.0",
+   "publishedAt": "2024-12-08T20:11:51Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.4.4...1.5.0"
+  },
+  {
+   "tag": "1.4.4",
+   "name": "1.4.4",
+   "publishedAt": "2024-12-08T19:26:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.4.3...1.4.4"
+  },
+  {
+   "tag": "1.4.3",
+   "name": "1.4.3",
+   "publishedAt": "2024-12-08T15:53:20Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.4.2...1.4.3"
+  },
+  {
+   "tag": "1.4.2",
+   "name": "1.4.2",
+   "publishedAt": "2024-12-07T22:09:20Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.4.1...1.4.2"
+  },
+  {
+   "tag": "1.4.1",
+   "name": "1.4.1",
+   "publishedAt": "2024-12-07T21:34:22Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.4.0...1.4.1"
+  },
+  {
+   "tag": "1.4.0",
+   "name": "1.4.0",
+   "publishedAt": "2024-12-07T20:05:44Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.3.0...1.4.0"
+  },
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2024-12-05T20:41:21Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.2.1...1.3.0"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2024-12-02T19:30:42Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.1.8...1.2.1"
+  },
+  {
+   "tag": "1.1.8",
+   "name": "1.1.8",
+   "publishedAt": "2024-12-01T09:33:43Z",
+   "prerelease": false,
+   "notes": ""
+  },
+  {
+   "tag": "1.1.7",
+   "name": "1.1.7",
+   "publishedAt": "2024-12-01T09:28:51Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.1.6...1.1.7"
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6",
+   "publishedAt": "2024-11-30T12:47:25Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.1.5...1.1.6"
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2024-11-30T11:45:37Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.1.4...1.1.5"
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2024-11-30T09:59:36Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.1.3...1.1.4"
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2024-11-30T09:55:06Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.1.2...1.1.3"
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2024-11-30T09:44:23Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.1.1...1.1.2"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2024-11-30T00:29:10Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.1.0...1.1.1"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2024-11-30T00:02:11Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/mokkiebear/heatmap-tracker/compare/1.0.0...1.1.0"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2024-11-27T23:33:54Z",
+   "prerelease": false,
+   "notes": ""
+  }
+ ]
+}

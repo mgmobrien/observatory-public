@@ -1,0 +1,99 @@
+{
+ "repo": "kovalevtech/obsidian-rock-sync",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1794690847000,
+ "releases": [
+  {
+   "tag": "1.3.0",
+   "name": "1.3.0",
+   "publishedAt": "2026-11-14T21:14:07Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n* improve connection status and added Sync now buttonsync/pull/7\n* add a new admin page to view vault changes history\n\n**Full Changelog**: https://github.com/kovalevtech/obsidian-rock-sync/compare/1.2.0...1.3.0"
+  },
+  {
+   "tag": "1.2.1-beta.1",
+   "name": "1.2.1-beta.1",
+   "publishedAt": "2026-11-14T19:00:38Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/kovalevtech/obsidian-rock-sync/compare/1.2.0...1.2.1-beta.1"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-11-08T21:37:17Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n\n### Security\n\n- **Plugin: paths from the server are checked before anything is written.** A malicious server, or anyone between the plugin and an `http://` server, could name a path like `a\\..\\..\\x` in the manifest and have the plugin write outside the vault, up to replacing its own `main.js`. Such paths are now dropped with a console warning. Update the plugin on every device.\n- Plugin: the settings warn when the server URL is plain `http://`, except for localhost and Tailscale addresses.\n- Server: the sync and MCP processes no longer serve the admin panel's static files without a token.\n- Admin panel: a strict Content-Security-Policy, with no inline scripts or styles left. The login lockout now stops doubling at one hour.\n- MCP: a request body is refused (`413`) before it's read once it's over twice `MCP_MAX_WRITE` plus 64 KB.\n- Docs: the compose examples run the container with `read_only`, `cap_drop: [ALL]` and `no-new-privileges`.\n\n### MCP\n\n- `write_file` writes binary files, such as images or PDFs: pass the bytes as base64 with `encoding: base64`.\n- `read_file` returns images (PNG, JPEG, GIF, WebP, up to 7.5 MB) as images Claude can see.\n- `MCP_MAX_WRITE` now limits writes only, and its default goes from 1 MB to 20 MB. Text that `read_file` returns stays capped at 1 MB.\n\n### Other\n\n- CI pins its actions by commit and runs the tests on every pull request. Dependabot proposes dependency updates as pull requests."
+  },
+  {
+   "tag": "1.1.1-beta.4",
+   "name": "1.1.1-beta.4",
+   "publishedAt": "2026-11-08T20:53:32Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/kovalevtech/obsidian-rock-sync/compare/1.1.0...1.1.1-beta.4"
+  },
+  {
+   "tag": "1.1.1-beta.3",
+   "name": "1.1.1-beta.3",
+   "publishedAt": "2026-11-08T20:41:36Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/kovalevtech/obsidian-rock-sync/compare/1.1.0...1.1.1-beta.3"
+  },
+  {
+   "tag": "1.1.1-beta.2",
+   "name": "1.1.1-beta.2",
+   "publishedAt": "2026-11-08T20:22:20Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/kovalevtech/obsidian-rock-sync/compare/1.1.0...1.1.1-beta.2"
+  },
+  {
+   "tag": "1.1.1-beta.1",
+   "name": "1.1.1-beta.1",
+   "publishedAt": "2026-11-08T19:48:21Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/kovalevtech/obsidian-rock-sync/compare/1.1.0...1.1.1-beta.1"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-11-06T23:08:43Z",
+   "prerelease": false,
+   "notes": "The purpose of this release was to severely enhance security for publicly exposed backends.\n\n### Breaking: `ENABLED_APPS` decides what a server process serves\n- `sync` (the sync API), `mcp`, `admin`, comma-separated; unset: `sync`.\n- `MCP_ENABLED` is gone: a server with it set refuses to start. Use `ENABLED_APPS=sync,mcp`.\n- The admin panel turns on only with `admin` in `ENABLED_APPS`.\n- Recommended: run the admin panel in a second container on the same `/vaults` and `/db`, reachable only\n  from your private network ([Processes](docs/deployment.md#processes)).\n\n### New\n- `ALLOWED_VAULTS`: a container's sync API serves only the vaults you list. Other vaults' tokens get `401`,\n  their connection codes are refused and used up. Meant for the container behind a proxy\n  ([Exposing](docs/exposing.md)).\n- The plugin sends `X-Rock-Sync-Vault: <vault>` with every request except `POST /pair`, so a proxy can let\n  only some vaults through. The server refuses it when it doesn't match the credentials.\n- [Exposing the server](docs/exposing.md): a guide to putting it behind a proxy (allowlist, Cloudflare, checks).\n\n### Security\n- Non-canonical request paths (`//`, `..`, encoded `/` `\\` `.`, control characters) get `400` before routing.\n- One rule for vault paths: hidden segments (except `.keep`), `..`, `\\`, a leading `~` and the like get `400`\n  on every route and an error from MCP. Git no longer reads the vault's files: a `.gitignore`, `.gitattributes`\n  or nested `.git` inside a vault changes nothing. Check the log after updating: vaults already holding such\n  paths are named at startup ([Storage](docs/storage.md#cleaning-up-refused-paths)).\n- Long polls are capped: 2 per token, 12 per process, then `429` with `Retry-After: 5`.\n- Form bodies (`application/x-www-form-urlencoded`, `multipart/*`) get `415`. Scripts using curl's `-d` need\n  `-H 'Content-Type: application/octet-stream'`.\n- `X-Rock-Sync-Vault` is checked on `GET /vaults` and `DELETE /token` too.\n- Verbose logs leave out credential-like headers and answer bodies.\n- rack 3.2.8, sqlite3 2.10.2.\n\n### Plugin\n- Only the `X-Rock-Sync-Vault` header is new. Nothing changes for devices on a VPN or without a proxy."
+  },
+  {
+   "tag": "1.0.2-beta.4",
+   "name": "1.0.2-beta.4",
+   "publishedAt": "2026-11-06T22:58:06Z",
+   "prerelease": true,
+   "notes": "## What's Changed\n* security improvements by @kovalevtech in https://github.com/kovalevtech/obsidian-rock-sync/pull/1\n\n## New Contributors\n* @kovalevtech made their first contribution in https://github.com/kovalevtech/obsidian-rock-sync/pull/1\n\n**Full Changelog**: https://github.com/kovalevtech/obsidian-rock-sync/compare/1.0.1...1.0.2-beta.4"
+  },
+  {
+   "tag": "1.0.2-beta.3",
+   "name": "1.0.2-beta.3",
+   "publishedAt": "2026-11-06T22:37:43Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/kovalevtech/obsidian-rock-sync/compare/1.0.1...1.0.2-beta.3"
+  },
+  {
+   "tag": "1.0.2-beta.2",
+   "name": "1.0.2-beta.2",
+   "publishedAt": "2026-11-06T22:31:51Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/kovalevtech/obsidian-rock-sync/compare/1.0.1...1.0.2-beta.2"
+  },
+  {
+   "tag": "1.0.2-beta.1",
+   "name": "1.0.2-beta.1",
+   "publishedAt": "2026-11-06T20:02:17Z",
+   "prerelease": true,
+   "notes": "**Full Changelog**: https://github.com/kovalevtech/obsidian-rock-sync/compare/1.0.1...1.0.2-beta.1"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-11-05T23:58:33Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/kovalevtech/obsidian-rock-sync/commits/1.0.1"
+  }
+ ]
+}

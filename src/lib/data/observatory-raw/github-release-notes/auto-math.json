@@ -1,0 +1,190 @@
+{
+ "repo": "loglux/auto-math-for-obsidian",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1797953043000,
+ "releases": [
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-12-22T15:24:03Z",
+   "prerelease": false,
+   "notes": "# Release 0.3.1\n\nA follow-up to 0.3.0 after using the new typing aids for real. The main change: a formula is now opened with an **explicit gesture, `$` and a space**, instead of guessing from the first character after `$`. The aids are also easier to find, and they now keep out of code.\n\n## Changed\n- **Start a formula with `$` and a space.** This replaces the 0.3.0 shortcut where `$x` became `$x$`. That shortcut could not tell a formula from a price or a variable (`$5`, `$HOME`), and it did not work at all for a formula that begins with a digit. A `$` in front of a space can open nothing in Obsidian, so the new gesture has no other meaning and works for any content:\n\n| You type | You get |\n|---|---|\n| `$` and a space, then `x+y` | `$x+y$` |\n| `$` and a space, then `32.3` | `$32.3$` (numbers work) |\n| `$` at the end of the formula | the cursor steps over the closing `$` |\n| `$$` and a space on an empty line | a display block, as before |\n| `$5`, `$x`, `$HOME` | left exactly as you typed them |\n\n  If you switched Auto-close dollars on in 0.3.0, note that `$x` no longer closes by itself: type `$`, a space, then the formula.\n\n## New\n- **The three typing aids are on in a new install**, so they can be found: Auto-close dollars, Tab through gaps, Slash makes a fraction. If you update from an older version they stay as they were (off unless you switched them on), so nothing changes under your hands. They now sit together under **Formula typing aids** in Settings.\n- The README has a new section, *Using the typing aids and the formula check*, with steps and examples for each aid.\n\n## Fixes\n- **Code is left alone.** Nothing is turned into a formula inside fenced code blocks and code spans, so shell prompts such as `$ npm install` and variables such as `$HOME` in your snippets stay as they are. The same goes for `//` in code.\n- **Obsidian before 1.13:** the settings page did not list Expand on space or any of the new aids, so they could not be switched on there. Fixed.\n\n## Good to know\n- Selecting text and typing `$` wraps it in a formula, but that is Obsidian's own behaviour (with the plugin switched off it does the same), so the plugin does not add anything of its own for it.\n- The formula check command and the Android keyboard fix from 0.3.0 are unchanged.\n- Tested on Windows desktop and on an Android tablet (Android 8.1) including its on-screen Samsung keyboard (the new gesture, a number formula, `$5`/`$x` left alone, templates, `//`, Backspace). Not tested: iPhone and iPad, and other Android keyboards.\n\nExisting `rules.json` files and settings keep working unchanged."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-12-22T14:43:59Z",
+   "prerelease": false,
+   "notes": "# Release 0.3.0\n\nThis release makes typing formulas faster and adds a way to find the formulas that are broken. It brings four optional aids and fixes a problem that hit Android users whose keyboard suggests words.\n\n**Nothing changes until you switch it on.** The four new aids are off by default (Settings, Auto Math). The two fixes below apply to everyone.\n\n## Highlights\n\n| Setting | You type | You get |\n|---|---|---|\n| **Auto-close dollars** | `$x` | `$x$`, cursor before the closing `$` |\n| | `$` at the end of the formula | steps over the closing `$` instead of adding one |\n| | `$$` and a space on an empty line | a display block (`$$`, empty line, `$$`), cursor inside |\n| **Tab through gaps** | Tab in `\\frac{}{}` | next empty `{}`, then out of the bracket, then out of an inline `$...$` |\n| | Tab in a `pmatrix` or `align` block | next cell (after `&` or `\\\\`) |\n| **Slash makes a fraction** | `(a+b)//` | `\\frac{a+b}{}`, cursor in the denominator |\n| | `x+12//` | `x+\\frac{12}{}` |\n| *(command)* **Check formulas in note** | | a list of the formulas that do not typeset, with fixes |\n\n### Auto-close dollars\nOne `$` is enough to start a formula. The closing `$` is added after the first character, so a price such as `$5` is never touched. A `\\$`, a `$` glued to a word, a `$` inside a `$$` block, and a `$` before another formula on the same line are left as typed. Triggers still expand inside the new formula: `$\\frac` gives `$\\frac{}{}$`.\n\n### Tab through gaps\nTemplates leave empty `{}` and `[]` gaps. Tab now walks through them in order, and inside an environment it walks the cells. When nothing is left in an inline formula, one more Tab takes the cursor out of it (in a `$$` block Tab keeps its usual job). Outside formulas, with text selected, with Shift, or while a suggestion list is open, Tab works as before. (On-screen keyboards have no Tab key; this is for a physical keyboard.)\n\n### Slash makes a fraction\nInside a formula, `//` turns what stands before it into the numerator: a number, a word, a command (`\\alpha`), a bracket group (its outer brackets are dropped), with its powers. With nothing before the slashes you get an empty fraction with the cursor in the numerator. It works while you are still typing, before the closing `$`. URLs (`https://`), a third slash, and text inside `\\text{}` are left alone.\n\n### Check formulas in note\nA new command in the command palette. It reads the open note and lists every formula that does not typeset, with the line, what is wrong in plain words, and a button for a fix where the fix is clear:\n\n- an unclosed `{`: add the missing `}`; a stray `}`: remove it\n- `\\begin{...}` never ended: add `\\end{...}`; or `\\begin{aligned}` ended by `\\end{align}`: make them match; or `\\\\end{...}` with a backslash too many\n- a `\\left` without `\\right`: close it with `\\right.`\n- a misspelt command such as `\\farc`: change it to `\\frac`\n- other errors (a misplaced `&`, a double exponent, a missing argument) are explained without a button\n\nA fix is offered only if the formula typesets with it, so a button never leads to another error. *Go to* selects the formula in the note. Obsidian's own MathJax decides what is wrong, so there are no new dependencies and no guesses. Code blocks and code spans are skipped.\n\n## Fixes\n- **Soft keyboards that suggest words (Android).** After a trigger turned into a template, the keyboard put the word back with the next letter: `\\frac` and then `x` gave `\\frac{fracx}{}`, and `\\text` and then `a` gave `\\text{texta}`. The input field now starts the keyboard over after the plugin changes the text, and you get `\\frac{x}{}` and `\\text{a}`. This affected earlier versions too.\n- Triggers are no longer expanded inside the words of `\\text{...}` (also `\\textbf{...}`, `\\textit{...}` and the like). Before, `__` or `\\max` typed in a text part was turned into mathematics.\n\n## Good to know\n- The aids look for formulas the way Obsidian does: `$` followed by a space or a digit does not start one.\n- Tested on Windows desktop and on an Android tablet (Android 8.1), including the on-screen Samsung keyboard. Not tested: iPhone and iPad, and other Android keyboards.\n- Development: `make qa` now drives the new features with real key presses (43 checks), reloads the plugin reliably between runs and closes its dialogs.\n\n## Upgrading\nExisting `rules.json` files and settings keep working unchanged. The new settings are stored with their defaults (off). Going back to an older version is safe."
+  },
+  {
+   "tag": "0.2.13",
+   "name": "0.2.13",
+   "publishedAt": "2026-10-19T19:29:47Z",
+   "prerelease": false,
+   "notes": "# Release 0.2.13\n\n## Fixes\n- Live reload of `rules.json` now works. The file lives in the hidden `.obsidian` folder, where Obsidian reports changes only through a low-level event the plugin was not listening to, so edits to the file were not picked up until a manual reload.\n- Deleting a character (Backspace) or pasting text that leaves a trigger at the cursor no longer expands it. Expansion now happens only while typing.\n- `\\polylongdiv{x^{2}+1}{x-1}` and other arguments with nested braces are now recognised, and the expansion no longer overwrites text typed while the division module loads.\n- Expansion replaces only the trigger instead of rewriting the whole line, so other cursors and the undo history are left alone, and a multiline expansion is a single undo step.\n\n## New\n- **Expand on space** (Settings, off by default): a trigger ending in a letter expands when you press space after it, so you can type `\\textbf` without `\\text` expanding first. The space is consumed. Triggers ending in a symbol, such as `\\lim_`, still expand immediately.\n\n## Other\n- The two start-up notices (\"external rules found\" and \"N active rules\") are shown only when Debug logs is on.\n- Triggers are normalised once when rules load rather than on every keystroke.\n- Development: added a Makefile (`make check`, `make install`, `make qa`) and `scripts/qa-desktop.mjs`, which runs the automated part of the QA checklist in a running Obsidian.\n\nExisting `rules.json` files keep working unchanged."
+  },
+  {
+   "tag": "0.2.12",
+   "name": "Release 0.2.12",
+   "publishedAt": "2026-09-06T21:54:05Z",
+   "prerelease": false,
+   "notes": "## What's new\n- Experimental \"Copy as Maxima\" converter - with the new \"Maxima converter (beta)\" setting enabled, right-click a selection in math mode to convert it to Maxima syntax and preview it before copying. Covers fractions, roots, exponents/subscripts, integrals, sums, products, limits, trig/log functions, absolute value, common constants, and matrices. Off by default; complex or unusual LaTeX may not convert cleanly."
+  },
+  {
+   "tag": "0.2.11",
+   "name": "Release 0.2.11",
+   "publishedAt": "2026-08-31T18:27:49Z",
+   "prerelease": false,
+   "notes": "## What's new\n- Settings are now indexed by Obsidian's built-in settings search (Obsidian 1.13.0+) - every toggle, field, and the custom rules editor can be found by typing in the search box."
+  },
+  {
+   "tag": "0.2.10",
+   "name": "Release 0.2.10",
+   "publishedAt": "2026-08-22T22:49:56Z",
+   "prerelease": false,
+   "notes": "## Release 0.2.10\n\n**Simplified the Custom Rules Editor: dropped the \"Disable\" toggle**\n\n0.2.9 added a way to fully disable a built-in trigger without overriding it, plus a whole \"Built-in commands\" browsing section for that. In practice, overriding a built-in (giving a new rule the same trigger, which already worked) covers the same need with far less UI - so the disable/tombstone mechanism and the separate built-ins list are removed again.\n\n\"Your rules\" - override, add, and delete your own rules - plus **Reset to default math pack** and **Copy your rules as JSON** stay as they are.\n\nThe underlying fix from 0.2.9 (external `rules.json` and the fallback settings layer both merging live on top of the built-in pack, instead of `rules.json` fully replacing it) is unaffected."
+  },
+  {
+   "tag": "0.2.9",
+   "name": "Release 0.2.9",
+   "publishedAt": "2026-08-22T22:15:16Z",
+   "prerelease": false,
+   "notes": "## Release 0.2.9\n\n**External `rules.json` is now an overlay too, not a full replacement**\n\nPreviously, creating an external `rules.json` fully replaced the built-in pack — any new built-in trigger added in a future release would never reach you once you had that file. Now the external file works exactly like the fallback settings layer: it only needs to contain what you've added or changed, and it's always merged on top of the live built-in pack.\n\n**Migration note:** if you deliberately left a built-in trigger out of your `rules.json` to suppress it (relying on the old \"full replace\" behavior), it will reappear after this update. Use the new \"Disable\" toggle (below) to suppress it explicitly going forward.\n\n**New in the Custom Rules Editor:**\n- Built-in commands are now browsable with a one-click **Disable** toggle — turn off a single default trigger without maintaining a full custom file\n- Your rules are labeled **Custom** or **Modified built-in**, so it's clear what's yours vs. what's stock\n- **Reset to default math pack** — clears all customisations and disabled built-ins in one click, back to a clean install\n- **Copy your rules as JSON** — grab just your overlay (not the whole pack) to back it up or move it to another vault"
+  },
+  {
+   "tag": "0.2.8",
+   "name": "Release 0.2.8",
+   "publishedAt": "2026-08-22T21:43:03Z",
+   "prerelease": false,
+   "notes": "## Release 0.2.8\n\n**Fix: built-in rules now stay in sync automatically**\n\nPreviously, the plugin saved a full snapshot of the default rule pack into each user's settings on first run. That snapshot never updated afterward, so every new built-in trigger added in a release (like the 9 shipped in 0.2.7) was invisible to existing installs unless the user manually re-added them.\n\nSettings now store only the user's own additions/overrides, layered on top of the built-in pack, which is always read live from the plugin code. New built-in triggers show up automatically after updating — no manual steps, no reset button needed.\n\nExisting custom rules are migrated automatically and nothing is lost."
+  },
+  {
+   "tag": "0.2.7",
+   "name": "Release 0.2.7",
+   "publishedAt": "2026-08-22T21:21:42Z",
+   "prerelease": false,
+   "notes": "## Release 0.2.7\n\n**New triggers (9):**\n- `\\paren` → `\\left({}\\right)` — auto-sized round brackets\n- `\\brack` → `\\left[{}\\right]` — auto-sized square brackets\n- `\\brace` → `\\left\\{{}\\right\\}` — auto-sized curly brackets\n- `\\substack` → `\\substack{}` — multi-line subscript (e.g. under `\\sum`)\n- `\\vmatrix` → `\\begin{vmatrix}...\\end{vmatrix}` — determinant matrix (`| |`)\n- `\\Vmatrix` → `\\begin{Vmatrix}...\\end{Vmatrix}` — double-bar matrix (`‖ ‖`)\n- `\\smallmatrix` → `\\begin{smallmatrix}...\\end{smallmatrix}` — compact matrix for inline math\n- `\\multline` → `\\begin{multline}...\\end{multline}` — long equation split across lines (first line left-aligned, last line right-aligned)\n- `\\alignat` → `\\begin{alignat}{}...\\end{alignat}` — aligned equations with an explicit column count\n\nThe built-in rule pack grows from 38 to **47 triggers**.\n\n**Docs:** README and the [Default Rules List](https://github.com/loglux/auto-math-for-obsidian/wiki/Default-Rules-List) wiki page updated with the new rules and usage examples."
+  },
+  {
+   "tag": "0.2.6",
+   "name": "Release 0.2.6",
+   "publishedAt": "2026-02-15T22:21:14Z",
+   "prerelease": false,
+   "notes": "## Changes\n\n### PR Review Fixes\n- Updated LICENSE year to 2026\n- Use `manifest.dir` instead of hardcoded plugin path\n- Added comparison with other LaTeX plugins in README\n- Added link to wiki documentation\n\n### Code Reorganization\n- Reorganized codebase into `src/` directory for better maintainability\n- Split main.ts into separate modules: plugin, settings, modals, rules, types, constants, utils"
+  },
+  {
+   "tag": "0.2.5",
+   "name": "Release 0.2.5",
+   "publishedAt": "2026-01-15T13:30:45Z",
+   "prerelease": false,
+   "notes": "## Main changes\n- Improved rules editor with filter, sorting, and unsaved changes indicator.\n- Added conflict resolution when multiple rules share the same trigger.\n- Updated documentation and version metadata."
+  },
+  {
+   "tag": "0.2.4",
+   "name": "",
+   "publishedAt": "2025-12-04T15:35:39Z",
+   "prerelease": false,
+   "notes": "removed new Setting(containerEl).setName(\"Custom rules\").setHeading();"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "Release 0.2.3",
+   "publishedAt": "2025-12-01T17:48:28Z",
+   "prerelease": false,
+   "notes": "# Changelog\n\n## [0.2.3] - 2025-01-XX\n\n### Changed\n- **Breaking:** Changed `\\inf` → `\\inf_` to prevent conflicts with `\\infty`\n  - This follows the same pattern as `\\lim_` from v0.2.1\n  - Allows typing `\\infty` without triggering `\\inf` expansion\n- **Smart Limits now disabled by default** (can be enabled in settings)\n- **Smart Limits now applies only to `\\int`** (removed `\\sum` as it works correctly without explicit `\\limits`)\n\n### Technical\n- Commented out `\\sum` from `SMART_LIMIT_OPERATORS` (kept code for future reference)\n- Changed default `smartLimits: false` in settings\n\n### Migration\nIf you have custom rules using `\\inf`, update your `.obsidian/plugins/auto-math/rules.json`:\n\n```json\n// Before (v0.2.2):\n{ \"trigger\": \"\\\\inf\", \"expand\": \"\\\\inf_{}\" }\n\n// After (v0.2.3):\n{ \"trigger\": \"\\\\inf_\", \"expand\": \"\\\\inf_{}\" }\n```\n\n## ✅ All Obsidian Review Issues Fixed\n\nUpdated `main.ts` with all required fixes:\n\n### Major Changes:\n1. ✅ **Vault path:** Now uses `app.vault.configDir` instead of hardcoded `.obsidian`\n2. ✅ **Console:** All `console.log` → `console.debug`, default debug OFF\n3. ✅ **Commands:** Removed plugin name/ID from commands\n4. ✅ **Types:** Replaced all `any` with proper types\n5. ✅ **UI:** Using `.setHeading()` for headings\n6. ✅ **Promises:** Added `void` operator where needed\n\nFix all ESLint errors"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "",
+   "publishedAt": "2025-12-01T11:48:49Z",
+   "prerelease": false,
+   "notes": "Fixed\n   - Removed misleading ENOENT error on first run when external rules file doesn't exist\n   - Changed console.warn to console.log for missing external rules (it's expected behaviour, not a warning)\n   - Cleaner console output, especially for new users"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "Release 0.2.1",
+   "publishedAt": "2025-11-30T21:21:37Z",
+   "prerelease": false,
+   "notes": "## 🎯 What's New\n\n### Expanded Command Set\n\nAdded essential commands for advanced mathematics:\n\n**Fraction Variants:**\n\n- `\\dfrac`, `\\tfrac`, `\\cfrac` — display, text, and continued fractions\n\n**Binomial Coefficients:**\n\n- `\\binom`, `\\dbinom`, `\\tbinom` — binomial coefficient variants\n\n**Limits & Bounds:**\n\n- `\\limsup`, `\\liminf` — limit superior/inferior\n- `\\max`, `\\min` — maximum/minimum with subscript\n- `\\inf`, `\\sup` — infimum/supremum with subscript\n\n### Breaking Changes\n\n**`\\lim` → `\\lim_`**\n\nThe limit trigger has been changed from `\\lim` to `\\lim_` to prevent conflicts.\n\n**Before (v0.2.0):**\n\n```\n\\lim [space] → \\lim_{}\n```\n\n**Now (v0.2.1):**\n\n```\n\\lim_ [space] → \\lim_{}\n```\n\n**Why?** This allows you to type `\\lim` directly without triggering expansion when needed.\n\n### Total Commands\n\n- **38 essential commands** now available by default\n- Focus on commands that add structure (`{}`, `_{}^{}`, multiline templates)\n- Removed simple commands that don't add value (trig functions, etc.)"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "Release 0.2.0",
+   "publishedAt": "2025-11-23T19:19:43Z",
+   "prerelease": false,
+   "notes": "## v0.2.0 - TypeScript Migration\n\n### 🔧 Technical Changes\n- **Migrated to TypeScript** — full type safety for better development experience\n- **Build system** — added esbuild for fast compilation\n- **Developer setup** — requires Node.js and npm for building\n\n### 📦 For Users\n- **No functional changes** — all features work exactly as before\n- **Same compatibility** — Obsidian 1.5.0+\n\n### 🛠️ For Developers\nTo build from source:\n```bash\nnpm install\nnpm run build\n```\n\n### 📥 Installation\nDownload `main.js` and `manifest.json` from this release and place them in `.obsidian/plugins/auto-math/`"
+  },
+  {
+   "tag": "0.1.9",
+   "name": "",
+   "publishedAt": "2025-11-17T16:21:26Z",
+   "prerelease": false,
+   "notes": "## v0.1.9 - LaTeX Environments\n\n### ✨ New Features\n- **LaTeX environment snippets**: Added 9 common environments\n- **Multiline templates**: Snippets can now span multiple lines\n- Environments: `\\align`, `\\aligned`, `\\gather`, `\\cases`, `\\array`, `\\matrix`, `\\pmatrix`, `\\bmatrix`, `\\split`\n\n### 📝 Example\nType `\\align` inside `$$` and it expands to:\n```latex\n\\begin{align}\n| ← cursor here\n\\end{align}\n```"
+  },
+  {
+   "tag": "0.1.8",
+   "name": "",
+   "publishedAt": "2025-11-17T15:28:52Z",
+   "prerelease": false,
+   "notes": "## v0.1.8 - Settings Cleanup\n\n### 🔧 Changes\n- Removed \"Multiline maths mode\" toggle from settings UI\n- Multiline mode is now always enabled (no need to toggle)\n- Simplified settings interface\n\n### 📝 Technical\n- `maxScanLines` remains configurable in `.obsidian/plugins/auto-math/data.json` (default: 50)"
+  },
+  {
+   "tag": "0.1.7",
+   "name": "Release 0.1.7",
+   "publishedAt": "2025-11-17T11:18:43Z",
+   "prerelease": false,
+   "notes": "## v0.1.7 - Multiline Maths Mode\n\n### ✨ New Features\n- **Multiline maths mode**: Smart Limits now works inside multiline `$$...$$` blocks\n\n### 🔧 Changes\n- Smart Limits now scans neighbouring lines to detect display maths context\n- New setting: \"Multiline maths mode\" (enabled by default)\n- Maximum scan depth: 50 lines (configurable)\n\n### 🐛 Fixes\n- Fixed Smart Limits not working in multiline display maths blocks\n\n### 📝 Example\n```markdown\n$$\n\\int x dx  ← now expands to \\int\\limits_{}^{}\n$$\n```"
+  },
+  {
+   "tag": "0.1.6",
+   "name": "Release 0.1.6",
+   "publishedAt": "2025-11-17T10:43:02Z",
+   "prerelease": false,
+   "notes": "- **Performance optimisations**: Added early exit checks for faster processing"
+  },
+  {
+   "tag": "0.1.5",
+   "name": "Release 0.1.5",
+   "publishedAt": "2025-11-17T01:04:50Z",
+   "prerelease": false,
+   "notes": "Smart Limits update: the former Smart Integrals option is now renamed and expanded.\nIt now applies to both ∫ and ∑, switching automatically between inline and display forms.\nREADME and settings updated accordingly."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "Release 0.1.4",
+   "publishedAt": "2025-11-16T23:03:03Z",
+   "prerelease": false,
+   "notes": "This update introduces Smart Integrals, a new quality-of-life feature that makes writing mathematical expressions in Obsidian even smoother.\n\n✨ What’s New\n🧠 Smart Integrals\n\nAuto Math now automatically chooses the correct integral form when you type \\int:\n\nInside inline math ($…$) → expands to \\int_{}^{}\n\nInside display math ($$…$$) → expands to \\int\\limits_{}^{}\n\nThis behaviour can be toggled in:\nSettings → Auto Math → Smart integrals (display vs inline).\n\nvarious common math operators\nimproved ordering and sanitation\n\n📝 Documentation updates\nREADME has been updated to reflect the new Smart Integrals feature and revised rule structure.\n🔧 Other improvements\nCleaner code structure\nMore consistent expansion behaviour\nBetter rule loading from rules.json\nImproved developer console logging when debug mode is enabled"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "Release 0.1.3",
+   "publishedAt": "2025-10-17T17:44:46Z",
+   "prerelease": false,
+   "notes": "A small but handy update that expands the default rule pack.\n\n🆕 What’s new\n\nAdded subscript expansion\nNew rule:\n\n__  →  _{}\n\n\nWorks as the natural counterpart to ^^ → ^{} for superscripts.\nPerfect for quick typing of indices like x__1 → x_{1}.\n\nImproved consistency\nDefault rule pack now includes both superscript and subscript shortcut"
+  },
+  {
+   "tag": "v0.1.2",
+   "name": "Auto Math for Obsidian — v0.1.2",
+   "publishedAt": "2025-10-17T09:52:45Z",
+   "prerelease": false,
+   "notes": "This update refines the plugin’s structure and improves rule management.\n\n🆕 What’s new\n\nUser rules file relocated\nCustom rule definitions are now stored in\n.obsidian/plugins/auto-math/auto-math.rules.json\ninstead of _auto-math.rules.json in the vault root.\n(Existing files in the old location will still be used if found.)\n\nCleaner code & minor fixes\n\nRemoved unused parameters from event handlers.\n\nMinor internal refactoring and stability improvements.\n\n💡 Notes\n\nDefault (built-in) math pack remains unchanged."
+  },
+  {
+   "tag": "v0.1.1",
+   "name": "v0.1.1 - Bug fix & docs update",
+   "publishedAt": "2025-10-16T20:48:39Z",
+   "prerelease": false,
+   "notes": "🐛 Bug fixes and documentation update\n\n**Fixed:**\n- Fixed \"Add New Rule\" button not working in Custom Rules Editor\n\n**Updated:**\n- Updated README.md with complete default rule pack (24 rules)\n- Added missing rules to documentation: `\\log`, `\\ln`, `\\sin`, `\\cos`, `\\tan`, `\\cot`, `\\sec`, `\\csc`, `^^`\n\n**What's included:**\n- Default math rule pack (24 LaTeX snippets)\n- Custom Rules Editor\n- Live rule reload\n- Rule file `_auto-math.rules.json`"
+  },
+  {
+   "tag": "v0.1.0",
+   "name": "Initial Public Release",
+   "publishedAt": "2025-10-16T14:06:43Z",
+   "prerelease": false,
+   "notes": "✨ First public release of Auto Math for Obsidian.\nIncludes:\n- Default math rule pack (15+ LaTeX snippets)\n- Custom Rules Editor\n- Live rule reload\n- Rule file `_auto-math.rules.json`"
+  }
+ ]
+}

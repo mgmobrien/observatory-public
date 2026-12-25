@@ -1,0 +1,71 @@
+{
+ "repo": "soulaymane01/Rowbase",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1790542855000,
+ "releases": [
+  {
+   "tag": "0.1.5",
+   "name": "Rowbase 0.1.5",
+   "publishedAt": "2026-09-27T21:00:55Z",
+   "prerelease": false,
+   "notes": "# Release 0.1.5\n\nFollow-up patch for 0.1.4: matrix drag-and-drop, clickable links in Gallery,\nfilter-aware row creation, and fixes for rollups, relative relation paths,\nlazy `IF`, and the default-template migration.\n\n## Fixes\n\n- **Rollup / relation resolution across folders** — relative relation targets\n  containing `..` (e.g. `../Tasks.rbase`) were resolved to an unnormalized\n  vault path, so the resolver never found the target file and rollup columns\n  stayed empty. Targets are now normalized before lookup, so rollups and\n  cross-relation formula aggregates work for same-folder, `../`, and\n  vault-root (`/file.rbase`) targets alike.\n- **Rollups with an empty relation** — an empty relation cell made the\n  resolver return *every* row of the target database, so `count`/`sum` rollups\n  aggregated the whole table. An empty relation now aggregates nothing.\n- **`IF` evaluates only the taken branch** — both branches used to be\n  evaluated, so the documented pattern\n  `IF(Done, DAYS(Scheduled, Done), \"\")` failed on rows without an end date\n  with `#ERROR: DAYS needs valid dates`. The untaken branch is now skipped.\n- **Default Title column for existing vaults** — settings saved before 0.1.4\n  kept the old text-first template, so \"new database\" still started with a\n  text column. Untouched legacy templates are migrated to the Title-first\n  default on load (custom templates are left alone).\n- **Gallery cards: links are clickable, covers are real images** — URL and\n  Link values on gallery cards now open the browser / the note, while\n  clicking anywhere else on the card still opens the row editor. Cover\n  detection no longer turns any URL column into an empty cover area: a cover\n  is only used when it can render (a column named Cover/Image/Photo/…, an\n  Image-type column, or a URL column whose values really are images). Link\n  galleries get compact cards and clickable text.\n\n## New\n\n- **Matrix drag-and-drop** — drag cards between the four Eisenhower quadrants\n  (with a drag ghost and drop-target highlight, like the kanban board).\n  Dropping writes the importance and urgency columns: checkbox columns get\n  `true`/`false`, select columns get the configured \"high\" value (or the\n  option that reads as high) and a non-high option; date urgency columns are\n  left unchanged when they can't express the quadrant.\n- **Filter-aware \"+ New\"** — creating a row from a filtered view now\n  pre-fills the values the active filters imply, so the row no longer\n  disappears the moment it is created (the \"I clicked + New and nothing\n  happened\" kanban papercut). `equals` writes the exact value,\n  `contains`/`starts-with` writes the search text, multiselect filters write\n  all selected values; rules with no unambiguous value (`is not`,\n  `does not contain`, ranges, `is not empty`) are left alone. Works from the\n  kanban \"+ New\", the table's \"+ New row\", and Cmd/Ctrl+Enter; a kanban\n  column's group value still wins over a conflicting filter value.\n\n## Verified\n\n- **`DAYS(start, end)`** is covered by an end-to-end test through\n  `serializeCSV` → `parseCSV` → `runQuery` (7-day gap, reversed dates, same\n  day, missing date → error)."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "Rowbase 0.1.4",
+   "publishedAt": "2026-09-27T17:20:37Z",
+   "prerelease": false,
+   "notes": "# Release 0.1.4\n\nRowbase 0.1.4 is a bug-fix and usability release: formulas can divide again,\nlink/URL and image cells became first-class, the kanban board edits fields\ninline, and a new Eisenhower matrix view landed alongside the beta feedback\nfixes.\n\n## Fixes\n\n- **Division (`/`) in formulas** — the tokenizer treated `/` as an identifier\n  character, so `10 / 4` failed with \"bad identifier\" and `6 / 2` with\n  \"trailing tokens\". `/` is now a proper operator: `a / b`, `10 / 4`,\n  `1 + 2 / 2`, and `(a / b) * 3` all work. Column names can no longer contain\n  `/` (use spaces instead).\n- **Link & URL cells** — both rendered as plain text. URL cells now show a\n  clickable link that opens the browser (bare domains get `https://`), and\n  Link cells open the note in the vault. Both support \"Wrap content\", and\n  the edit action is always available next to the value.\n- **Toolbar icons on tablet** — Obsidian's tablet rule\n  `body.is-tablet button:not(.clickable-icon)` injected `4px 20px` padding\n  into every button, shrinking the toolbar/icon-only buttons' SVG to zero\n  width. The plugin's button padding is now re-asserted on tablet, so\n  Filter/Sort/Fields/Pick random/View options are visible again.\n\n## New\n\n- **Eisenhower matrix view** — a four-quadrant board (Do first / Schedule /\n  Delegate / Eliminate) driven by existing columns. Pick an importance\n  column (select or checkbox) and an urgency column (select, checkbox, or\n  date — overdue or due within 7 days counts as urgent), and optionally\n  which select value counts as high. Rows click through to the detail modal.\n- **Inline kanban editing** — edit card fields directly on the board: text,\n  number, date, select, multiselect, checkbox, and progress values can be\n  changed without opening the row.\n- **Wikilinks in text cells** — `[[Note]]`, `[[Note|alias]]`, and\n  `[[Note#heading]]` render as clickable links in table, list, gallery, and\n  kanban text fields; clicking opens the note.\n- **Image column type** — pick from vault images (with thumbnails and search)\n  or paste a URL; cells show a thumbnail, and the gallery uses image columns\n  as covers. `![[image.png]]` embeds are normalized too.\n- **`DAYS(start, end)` formula** — date difference in days between two date\n  columns (shipped in `6bf7c70`, released here).\n\n## UX (beta feedback)\n\n- **New databases start with a Title column** — the built-in template's\n  first column is now a real `title` column instead of text.\n- **Title column behavior** — a single \"Title behavior\" selector replaces\n  the two conflicting toggles: note only, folder only, note + folder, or no\n  linking. The cell shows only the button(s) for the chosen mode.\n- **Note columns** — per-column default folder for new notes (falls back to\n  the Title column's folder), plus an \"Allow multiple notes\" option with\n  pill-based multi-selection in the cell.\n- **Rollup target column** — \"Target column\" is now a dropdown fed from the\n  related database's columns (loaded through the selected relation), instead\n  of a free-text field."
+  },
+  {
+   "tag": "0.1.3",
+   "name": "Rowbase 0.1.3",
+   "publishedAt": "2026-09-10T20:06:59Z",
+   "prerelease": false,
+   "notes": "# Release 0.1.3\n\nRowbase 0.1.3 is a major polish release: every view was reworked, a new\ncolumn type and computation features were added, and the timeline, charts,\nstats, and dashboard were rebuilt to be genuinely usable.\n\n## New column type & data\n\n- **Progress columns** — store 0–100 and render as a bar or ring everywhere\n  (table, kanban, list, gallery, row details, chart, stats, timeline fill).\n  Values behave as numbers for sorting, filtering, and aggregation.\n- **Calculation footer row** in the table — per-column aggregations (Sum,\n  Average, Median, Min, Max, Range, counts, percentages, Earliest/Latest,\n  checkbox totals), persisted per column.\n\n## Views\n\n- **Timeline — rebuilt.** A movable time window: drag anywhere to pan, drag\n  the edges to resize, wheel to scroll, Ctrl/Cmd+wheel or +/− to zoom,\n  Today/Fit controls. Start/End/Color-by/Label fields and the group-by\n  column are configurable per view. Bars can be dragged to move a task and\n  resized at their edges, writing the new dates back to the table as a\n  single undo step.\n- **Charts — rebuilt.** Responsive SVG with proper axes, gridlines, legends,\n  tooltips, and value labels; grouped or stacked bars; a donut pie with a\n  center total; negatives supported. Aggregations now include Min/Max/\n  Median and categories can be sorted (natural or by value).\n- **Stats — rebuilt.** Distributions for select *and* multiselect (with\n  unused options and \"No value\"), checkbox stats, field-coverage, numeric\n  cards with Sum/Range, per-column monthly date bars, and summary cards for\n  rows/columns/filled-cells/date-range.\n- **Dashboard — rebuilt.** Smarter habit detection, correct today-row\n  resolution, last-7 strips and recent-rate on habit cards, and an activity\n  heatmap that fills the view width with a legend, totals, and a today\n  outline.\n- **Kanban** — drag column headers to reorder (persisted), hide columns per\n  view with a restore bar, and title-style column headers.\n- **List** — fills the full view, row selection, row numbers, better\n  property rendering, group color dots, and a proper empty state.\n- **Gallery** — bigger cards and covers, robust cover resolution\n  (wikilinks/embeds/vault files/URLs), gradient placeholders, selection,\n  and better rendering.\n\n## Table & interaction\n\n- **Row selection** with a shared selection bar (Delete / Clear) across\n  table, list, and gallery.\n- **Per-column search** (text-based) that filters every view.\n- **Quick sort** controls in column headers (asc/desc/clear, multi-sort\n  order).\n- **Double-click a view tab to rename** it; a \"+\" button adds views and the\n  view menu can duplicate views.\n- **Cell dropdowns flip above** when there's no room below; long dropdowns\n  no longer get cut off.\n- **Show row numbers** setting (table + list).\n\n## Settings\n\n- Settings are grouped (General / New database template / Linking defaults /\n  Display) with a validated template-columns editor (live validation, column\n  preview, Format and Reset to default).\n- The sidebar ribbon icon was removed — create databases from the command\n  palette or by right-clicking a folder.\n\n## Docs & tooling\n\n- **SKILL.md** — a self-contained guide for AI agents to create and edit\n  `.rbase` files through direct file manipulation.\n- Test suites for stats, dashboard, timeline, and relations were wired into\n  `check:baseline`; new tests cover the aggregation engine and all query\n  modules.\n\n---\n\n## Install\n\nRowbase is in the Obsidian community plugins store: open **Settings → Community plugins**, search **Rowbase** — or go to [obsidian.md/plugins?id=rowbase](https://obsidian.md/plugins?id=rowbase) and press Install. Prefer the beta channel? Use [BRAT](https://github.com/TfTHacker/obsidian42-brat) with the repo `Soulaymane01/Rowbase`.\n\n## Feedback\n\nFound a bug or have an idea? Open an issue on [GitHub](https://github.com/Soulaymane01/Rowbase/issues). Full changelog: [CHANGELOG.md](https://github.com/Soulaymane01/Rowbase/blob/master/CHANGELOG.md)."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-09-07T00:28:32Z",
+   "prerelease": false,
+   "notes": "Bug fixes and improvements"
+  },
+  {
+   "tag": "v0.1.2",
+   "name": "v0.1.2",
+   "publishedAt": "2026-09-06T16:37:51Z",
+   "prerelease": false,
+   "notes": "Release v0.1.2 — Preact swap to eliminate createElement('script') warnings.\n\nChanges:\n- Swapped React 19 + ReactDOM for Preact 10 (via preact/compat drop-in)\n- Eliminated all 3 createElement('script') occurrences (React SSR hydration dead code)\n- Bundle size reduced from 357KB to 179KB (50% smaller)\n- All 47 tests passing, offline baseline clean"
+  },
+  {
+   "tag": "v0.1.1",
+   "name": "v0.1.1",
+   "publishedAt": "2026-09-06T16:18:16Z",
+   "prerelease": false,
+   "notes": "Release v0.1.1 — Preact swap to eliminate createElement('script') warnings.\n\nChanges:\n- Swapped React 19 + ReactDOM for Preact 10 (via preact/compat drop-in)\n- Eliminated all 3 createElement('script') occurrences (React SSR hydration dead code)\n- Bundle size reduced from 357KB to 179KB (50% smaller)\n- All 47 tests passing, offline baseline clean"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-09-04T23:17:36Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/Soulaymane01/Rowbase/compare/0.1.0...0.1.1"
+  },
+  {
+   "tag": "v0.1.0",
+   "name": "v0.1.0",
+   "publishedAt": "2026-09-04T21:33:55Z",
+   "prerelease": false,
+   "notes": "Rowbase v0.1.0\n\nRequirements: Obsidian 1.6.6+\n\nAll lint errors resolved."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-09-04T14:04:32Z",
+   "prerelease": false,
+   "notes": "Initial release"
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 	import { createEventDispatcher } from 'svelte';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import { categoryIcons } from '$lib/config/observatory/categoryIcons';
-	import { ChevronDown } from 'lucide-svelte';
+	import ChevronDown from 'lucide-svelte/icons/chevron-down';
 
 	export let categories: Array<{ id: string; name: string }>;
 	export let value = '';
@@ -23,7 +23,7 @@
 
 <DropdownMenu.Root bind:open={isOpen}>
 	<DropdownMenu.Trigger
-		class="inline-flex items-center gap-2 rounded-md bg-secondary px-4 py-2 text-sm font-medium transition-colors hover:bg-secondary/80"
+		class="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary"
 	>
 		<span>
 			{value ? sortedCategories.find((c) => c.id === value)?.name : 'Filter by category'}

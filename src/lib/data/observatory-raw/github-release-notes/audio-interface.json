@@ -1,0 +1,162 @@
+{
+ "repo": "johannes-kaindl/audio-interface",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797914605000,
+ "releases": [
+  {
+   "tag": "0.15.1",
+   "name": "0.15.1",
+   "publishedAt": "2026-12-22T04:43:25Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- On phones and tablets the downloadable voice and the WAV export are now hidden behind a note that they are desktop only; reading aloud with system voices is unchanged."
+  },
+  {
+   "tag": "0.15.0",
+   "name": "0.15.0",
+   "publishedAt": "2026-12-13T22:03:25Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- New CLI action `audio-interface:voices`.\n\n### Fixed\n\n- Files are sent to the transcription service one after another, so a short file behind a long one no longer times out; WAVs made through the plugin API carry the local date."
+  },
+  {
+   "tag": "0.14.0",
+   "name": "0.14.0",
+   "publishedAt": "2026-12-11T14:38:11Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- The help row in the settings has a new button *Request a feature*.\n\n### Fixed\n\n- Transcription via the local service now times out (health check 15 s; transcription 2 min plus 2 s per second of audio), so a hanging service no longer keeps the file locked."
+  },
+  {
+   "tag": "0.13.0",
+   "name": "0.13.0",
+   "publishedAt": "2026-12-10T22:44:35Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- CLI action `remove-voice delete`.\n\n### Changed\n\n- \"Stop reading / cancel export or download\" says what it does; settings search tells the two Shortcut rows apart.\n\n### Fixed\n\n- The plugin API `transcribe` now respects \"Turn audio files into text\" (off: `backend-unavailable`) and returns errors instead of throwing; the same file can no longer be transcribed twice at once.\n- In reading view, read aloud and WAV export (note and selection) use the text shown, and the WAV link is no longer silently lost (you get a notice).\n- The workbench shows an export result only on its own note and keeps keyboard focus while saving; the transcription setting describes the Apple Shortcut backend correctly."
+  },
+  {
+   "tag": "0.12.0",
+   "name": "0.12.0",
+   "publishedAt": "2026-12-08T15:40:08Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- The settings page is laid out in areas with subpages, in the same overview as the other plugins of this family. Folders and the file name template are on the subpage *Storage* (*Target folder* is now *Export folder*, *File name pattern* is now *Filename template*). The two Apple Shortcut time limits are entered in seconds (stored as before), and the file name pattern for exports shows a preview. Nothing to migrate.\n- Shared libraries updated (obsidian-kit 0.136.0, code-kit 0.115.0).\n\n### Fixed\n\n- An empty file name pattern falls back to `{note}` in the preview as it already did when exporting."
+  },
+  {
+   "tag": "0.11.0",
+   "name": "0.11.0",
+   "publishedAt": "2026-12-06T15:53:21Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **The ribbon icon now opens the audio workbench** instead of reading the note aloud at once; *Read note aloud* is one click inside it and remains a command.\n- The plugin's code now lives in the shared library (obsidian-kit, app `audio-interface`); this repository keeps the entry point, the engine manifest, the build and the docs. Settings, commands, the provider API and the command-line actions are unchanged.\n- The speech worker is rebuilt from the new place (same pipeline); the runtime files are published with each release as before.\n- Shared libraries updated (obsidian-kit 0.131.0, code-kit 0.109.0): the spinner of the voice row no longer restarts on every progress step; error answers on the command line always follow the command-line contract.\n\n### Added\n\n- **Audio workbench in the sidebar:** playback with voice and rate, WAV export with progress and cancel, and a list of the audio files embedded in the current note with a *Transcribe* button each. New command *Open audio workbench*.\n- **Commands for Obsidian's command line:** `audio-interface:status`, `audio-interface:stop`, `audio-interface:toggle-pause` (both with `dry-run`) and `audio-interface:transcribe-text`, which returns the transcript of an audio file from the local service without writing a note. It needs *Turn audio files into text* switched on and the local service as backend, and fails after 240 seconds. See the README, section *Command line*.\n\n### Fixed\n\n- *Insert link into note* no longer writes the link into another note when you switched notes in the same tab while the export was running; a notice says that the link was not inserted."
+  },
+  {
+   "tag": "0.10.0",
+   "name": "0.10.0",
+   "publishedAt": "2026-12-02T20:01:06Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **Obsidian 1.15.1 or newer is now required.**\n- The voice row in the settings shows its state with a symbol and a word (**Not downloaded**, **Downloading**, **Ready**, **Failed**) and a progress bar; a partly downloaded voice offers **Resume** and **Remove**. If only the runtime shared with another voice is present, the voice counts as not downloaded and the button names the remaining size. The help row uses the shared texts.\n- Download progress is shown with units and, in German, a decimal comma (settings row and status bar).\n- Cancelling a voice download now also takes effect right after the file in transit arrives.\n- Shared libraries updated (obsidian-kit 0.116.0, code-kit 0.97.0)."
+  },
+  {
+   "tag": "0.9.1",
+   "name": "0.9.1",
+   "publishedAt": "2026-12-01T14:44:54Z",
+   "prerelease": false,
+   "notes": "### Fixed\n- Two transcript notes or two WAV exports created at the same moment under the same name no longer silently overwrite each other: the path is now reserved while it is being written (obsidian-kit 0.115.0)."
+  },
+  {
+   "tag": "0.9.0",
+   "name": "0.9.0",
+   "publishedAt": "2026-11-25T18:41:47Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- The provider API now honours cancellation (Kit contract 0.93.0): `transcribe` and `speak` return `aborted` right away when the caller's signal is already aborted, without calling a backend, and also when it is aborted during the call. Piper stops before writing, so nothing lands in the vault; a Shortcuts call cannot be stopped, its late result is discarded.\n- Kit pins raised to obsidian-kit 0.111.0 and code-kit 0.91.1.\n- A transcript note and an exported WAV whose name is taken now get ` 2`, ` 3` … like the other plugins of the family (was `-2`, `-3`); the transcript note is created through the shared building block, so an installed Filename Sanitizer applies its rules to the name.\n- The export folder is created level by level through the shared `ensureDir`, which accepts a folder that appeared meanwhile."
+  },
+  {
+   "tag": "0.8.1",
+   "name": "0.8.1",
+   "publishedAt": "2026-11-14T15:57:52Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- Internal: the release gate is reproducible again. The voice files are now fetched from a pinned revision of rhasspy/piper-voices (and cached per revision) instead of `main`; after the upstream retrained the German voice on 2026-11-09, a fresh build produced a different manifest than a build from an old cache, and the CI gate failed for 0.8.0. The pinned revision is the one the 0.7.4 manifest was built from: the voices, their sizes and checksums do not change, and nobody has to download anything again."
+  },
+  {
+   "tag": "0.7.4",
+   "name": "0.7.4",
+   "publishedAt": "2026-10-25T13:23:47Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **The voice-download row and the README now say where the files live and who shares them.** The files are stored once per Obsidian profile (in the browser cache of the app, outside your vault) and are shared by all vaults of that profile. Same change in the German texts.\n- The README size table now shows the sizes the settings row shows (2.8 MB, 13.5 MB, 63.2 MB German, 63.5 MB English) instead of rounded figures in other units.\n- The status-bar screenshot in the README is cropped to the status-bar pill instead of showing two thirds of empty space."
+  },
+  {
+   "tag": "0.7.3",
+   "name": "0.7.3",
+   "publishedAt": "2026-10-14T18:08:24Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- **File sizes are counted in units of 1000, and the progress figures agree with them.** The voice row said \"60,3 MB\" where the documentation says \"63,2 MB\" for the same 63 201 294 bytes, and the download progress counted in units of 1024 next to it. Row, progress in the settings and progress in the status bar now all use 1000 (`formatBytes` from code-kit 0.27.0).\n- **The export file name's `{{date}}` is the date of your local day.** Shortly after midnight it used to name the day before (UTC).\n- Vendored `obsidian-kit` 0.60.1 (was 0.57.0) and `code-kit` 0.27.1 (was 0.24.0). The other releases in between change nothing you see in this plugin.\n\n### Fixed\n\n- `README.de.md` is brought in line with the English README: it claimed the plugin is desktop-only (it is not), and it lacked transcription, the Apple Shortcut route for mobile and the roadmap."
+  },
+  {
+   "tag": "0.7.2",
+   "name": "0.7.2",
+   "publishedAt": "2026-10-12T13:13:51Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- A voice download from a server that compresses its response no longer aborts with \"incomplete\", and the progress bar can no longer run past 100 %. The download code now ignores the size header when the response is encoded, and checks the size against the voice manifest instead. The release files on GitHub and Forgejo are not compressed, so you are unlikely to have seen this; it matters for a custom asset address.\n\n### Changed\n\n- Internal: the shared building blocks the plugin copies from the kit are updated (obsidian-kit 0.57.0, code-kit 0.24.0); six of them (text strings, time limit, run state, settings check, number parsing, cache download) now come from code-kit. Everything else in those releases (the settings tab refresh helper, the longer test double) is not used by this plugin and changes nothing you can see."
+  },
+  {
+   "tag": "0.7.1",
+   "name": "0.7.1",
+   "publishedAt": "2026-10-03T22:28:52Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Internal design notes moved out of the repository; the user documentation is unchanged."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "0.7.0",
+   "publishedAt": "2026-09-30T20:48:12Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- The plugin now works on mobile (iOS/iPadOS): a second backend for transcription and a new \"spoken-word file\" feature both run through an Apple Shortcut instead of the desktop-only local service and downloaded voice. See [Set up the Apple Shortcut](docs/apple-shortcuts.md).\n- New commands **Save note as spoken-word file (Shortcut)** and **Save selection as spoken-word file (Shortcut)**, with their own settings group.\n- New setting **Backend** for transcription: the existing local service, or an Apple Shortcut.\n- A plugin API (`app.plugins.plugins[\"audio-interface\"].api`, version 1) for other plugins to transcribe an audio file or generate a spoken-word file, without knowing which backend is used.\n\n### Changed\n\n- `isDesktopOnly` is now `false`."
+  },
+  {
+   "tag": "0.6.0",
+   "name": "0.6.0",
+   "publishedAt": "2026-09-26T22:24:15Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- The GitHub release now also carries a ready-to-unpack `audio-interface.zip` (the plugin folder with `main.js`, `manifest.json` and `styles.css`) and a `checksums.sha256` file. For a manual install, download the zip and unpack it into `.obsidian/plugins/` instead of creating the folder and saving three files by hand."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-09-26T19:09:17Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Help row at the top of the settings with links to the documentation and the issue tracker."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-09-24T12:58:37Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Turn audio files into text.** Right-click any audio file in your vault and choose *Transcribe\n  audio*: the transcript is saved as a note next to the recording, with the audio embedded above it\n  so you can listen back. Off by default. It needs a transcription program running on your own\n  computer — the plugin never starts it, and only local addresses (`127.0.0.1`, `localhost`,\n  `[::1]`) are accepted, so a typo cannot send recordings to a stranger's server.\n  - Formats: everything Obsidian treats as audio, **including `webm` and `m4a`** — the ones its own\n    audio recorder produces. Those are decoded inside Obsidian and sent as 16 kHz mono WAV, because\n    the receiving program reads audio through libsndfile and does not understand them.\n\n### Fixed\n\n- **The downloadable voices could not be downloaded any more.** Runtime and voice models were\n  fetched from a GitHub account that has been flagged; anonymous requests returned 404, so WAV\n  export, the second voice and *read aloud with the downloaded voice* silently stopped working for\n  anyone who had not already cached them. They now come from the Forgejo release instead.\n- **Install instructions pointed nowhere:** the README offered the Community Store (\"once listed\")\n  and BRAT via the unavailable GitHub mirror. It now leads with AnySource Sideloader and the\n  Forgejo release.\n\n### Changed\n\n- Shared logic (run state, cached downloads, settings validation, vault paths) now comes from\n  `obsidian-kit` 0.27.0 instead of local copies. Three behaviours change, all of them fixes that no\n  test covered before:\n  - **Export folder**: backslashes and repeated slashes in the folder field are now normalised\n    (`Audio\\Sub` and `Audio//Sub` both become `Audio/Sub`). The field is free text, so this is\n    visible — previously such a path was passed through unchanged.\n  - **Downloads**: a response without a usable `content-length` header no longer counts as size 0,\n    so a complete download is no longer reported as *incomplete*.\n  - **Status messages**: once an export has finished or been cancelled, a later error no longer\n    overwrites that outcome — you keep seeing what actually happened."
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2026-08-16T15:17:43Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **A second downloadable voice: English** (Piper *LJSpeech*, en_US, medium, dataset public domain)\n  next to the German *Thorsten*. A new setting **Voice for export** switches between them; it also\n  applies to reading aloud with the downloaded voice.\n- On first start the voice follows Obsidian's display language (English UI → English voice). A\n  choice you have made is never overwritten.\n\n### Changed\n\n- Worker and ONNX runtime are now **shared between voices**: a second voice downloads only its\n  model (≈ 60 MB instead of ≈ 75 MB), the voice list shows what each one still costs, and\n  **Remove** keeps the shared runtime as long as another voice needs it.\n- The synthesis worker carries both eSpeak-NG dictionaries (English and German), ≈ 2.8 MB instead\n  of ≈ 2.2 MB; only the one the selected voice needs is loaded at runtime."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-08-16T11:18:43Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- Factory tempo of the Piper voice is now 0.85× (`length_scale`) for export and for reading aloud\n  with the downloaded voice — chosen by listening test; the *Rate* setting still scales relative to it."
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-08-16T10:19:47Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- The voice download from the GitHub release failed inside Obsidian (`Failed to fetch`): the\n  renderer's `fetch` is blocked by CORS on GitHub's redirect. Downloads now go through Obsidian's\n  `requestUrl` (per-file timeout 15 min). Progress advances per file rather than per byte, and\n  cancelling takes effect between files.\n- Cache keys of the downloaded assets no longer depend on the download URL (version + file name),\n  so a different source (mirror, local server) never hides an existing download.\n\n### Changed\n\n- Settings: the engine row says “Ready · v0.1.0” instead of repeating the size; the decimal\n  separator of sizes follows the UI language."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-08-16T10:06:24Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- Read notes or the current selection aloud with the system voices (`speechSynthesis`):\n  start, pause/resume, stop, voice and rate settings, status bar item, ribbon icon.\n- WAV export as an **opt-in**: enable it in the settings, then press *Download* to fetch the\n  German Piper voice (`de_DE-thorsten-medium`) plus its runtime (ONNX Runtime WASM, eSpeak-NG\n  phonemizer) from this repository's GitHub release — nothing is downloaded before that click.\n  Assets are verified against SHA-256 checksums embedded in `main.js`, kept in the browser\n  cache outside the vault, and can be removed again from the settings.\n- Output profiles: *phone system* (8 kHz mono 16 bit, e.g. for 3CX mailboxes) or the voice's\n  native 22.05 kHz; target folder, file-name pattern (`{{note}}`, `{{date}}`), optional link\n  insertion; files are never overwritten (`-2`, `-3` suffixes).\n- Optionally read aloud with the downloaded voice instead of the system voice.\n- Markdown is turned into speech text before synthesis: frontmatter, code blocks, embeds and\n  comments are dropped; links speak their display text; headings, lists, tables and callouts\n  become chunks with natural pauses."
+  }
+ ]
+}

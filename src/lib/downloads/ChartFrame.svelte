@@ -35,14 +35,6 @@
 	/** The id of the line pointed at. The caller draws it stronger than the others. */
 	export let pointed: string | null = null;
 
-	/** The chart's main color, which lights the pane behind it */
-	export let glow: string | undefined = undefined;
-	/**
-	 * The classes of that pane. Pass '' when the chart already stands on one, or
-	 * 'max-lg:pane max-lg:chart-pane' when it does so on wide screens only.
-	 */
-	export let pane = 'pane chart-pane';
-
 	interface Spot {
 		value: number;
 		fill: string;
@@ -115,7 +107,7 @@
 	}
 </script>
 
-<div class={pane} style:--glow={glow}>
+<div>
 <p class="mb-3 text-xs text-muted-foreground">{unit}</p>
 <div class="relative pl-10 sm:pl-12">
 <slot name="above" />
@@ -162,10 +154,11 @@
 	>
 		<slot />
 	</svg>
+	<slot name="over" />
 	{#if shown !== null}
 		{#each here as { value, fill, id }}
 			<span
-				class="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card {fill} {tagged
+				class="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-ground {fill} {tagged
 					? id === pointed
 						? 'z-[1]'
 						: 'opacity-30'

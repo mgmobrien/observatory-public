@@ -1,0 +1,407 @@
+{
+ "repo": "davidvkimball/obsidian-seo",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1789681140000,
+ "releases": [
+  {
+   "tag": "0.5.7",
+   "name": "0.5.7",
+   "publishedAt": "2026-09-17T21:39:00Z",
+   "prerelease": false,
+   "notes": "Count hyphenated compounds toward keyword density; bump to 0.5.7\n\nContent was split on whitespace alone, so a hyphenated compound stayed a\nsingle token. The keyword \"ai native company\" could therefore never match\n\"AI-native company\", which is two tokens against three words, and a post\nusing the hyphenated form throughout measured near zero.\n\nSplit on hyphens and dashes as well, for both the content and the keyword,\nso either form matches the other. On a real 8.9k word post this moved the\nmeasured density from 0.21 to 0.37 percent by picking up 15 matches that\nwere previously invisible.\n\nHyphenated compounds now count as two words, so the denominator grows\nslightly too. That keeps the numerator and denominator consistent with\neach other.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-seo/compare/0.5.6...0.5.7"
+  },
+  {
+   "tag": "0.5.6",
+   "name": "0.5.6",
+   "publishedAt": "2026-08-10T21:35:07Z",
+   "prerelease": false,
+   "notes": "Declare the TypeScript lib the code actually uses; bump to 0.5.6\n\nThe tsconfig declared lib: [\"DOM\", \"ES5\", \"ES6\", \"ES7\"], which stops at\nES2016, but the code uses Object.values and Object.entries (ES2017),\nArray.flat (ES2019) and String.trimEnd (ES2019). It only type checked\nbecause @types/node carries a /// <reference lib=\"es2020\" /> that pulls\nthe newer lib in as a side effect.\n\nAnything type checking this repo without that incidental injection sees\nthose methods as untyped, so every call degrades to any and cascades.\nThat is the source of the 113 no-unsafe-* findings on the community\nscorecard: compiling with types: [] and the old lib reproduces errors on\nexactly the lines the scorecard flagged (seo-checker.ts:122,\ncsv-export.ts:49 and :136, results-display.ts:228, error-handler.ts:146).\n\nDeclaring lib: [\"DOM\", \"ES2020\"] matches what was already in effect, so\nthis is a type-only change. esbuild sets its own target of es2018, so\nmain.js is byte identical and the release stays reproducible.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-seo/compare/0.5.5...0.5.6"
+  },
+  {
+   "tag": "0.5.5",
+   "name": "0.5.5",
+   "publishedAt": "2026-08-10T21:21:06Z",
+   "prerelease": false,
+   "notes": "Fix scorecard lint findings; bump to 0.5.5\n\nUpgrade eslint-plugin-obsidianmd to the version the community scorecard\nruns (0.4.1) and fix what it surfaces.\n\nThe scorecard reported 82 prefer-create-el findings that the pinned 0.3.0\ndid not report locally. These are now fixed by the rule's own autofix:\ncreateEl('div', ...) becomes createDiv(...) throughout the UI code.\n\nFix the ESLint config so it works on 0.4.1. It previously forced\nfiles: [\"**/*.ts\"] onto every recommended config object, including the\none that only registers the plugin. On 0.4.1 that left obsidianmd rules\napplied to file types where the plugin was no longer registered, which\nmade ESLint fail to start.\n\nAlso enable the no-unsafe-* rules locally. The scorecard reports them for\nthis repo, but they do not reproduce here with type information resolved,\nso keeping them on guards against a genuine any leak in future, and scope\nthe plugin-only rules away from the Node build scripts.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-seo/compare/0.5.4...0.5.5"
+  },
+  {
+   "tag": "0.5.4",
+   "name": "0.5.4",
+   "publishedAt": "2026-07-22T20:51:11Z",
+   "prerelease": false,
+   "notes": "Pin pnpm back to 10.20.0 for the release\n\npnpm 11 treats ignored dependency build scripts (esbuild,\nobsidian-dev-skills) as a hard error, failing the release install step.\n0.5.3 shipped on 10.20.0, which only warns, so pin back to it. The\noverrides relocation to pnpm-workspace.yaml stays and works on 10.20.0.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-seo/compare/0.5.3...0.5.4"
+  },
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2026-07-17T05:48:25Z",
+   "prerelease": false,
+   "notes": "Remove release attestation until the directory verifier is fixed; bump to 0.5.3\n\nAttestations signed by GitHub since July fail the Obsidian directory's attestation verifier (signature invalid) even though GitHub's own gh attestation verify passes them: 0.5.0 (signed in May) passed review, while 0.5.1 (old action versions) and 0.5.2 (current action versions) both failed identically. Drop the attest step so the directory relies on its byte-for-byte build reproduction check, which this repo passes. Also remove a now-unnecessary non-null assertion in results-display and refresh the styles.css header so both release assets get new digests, detaching them from the rejected attestations.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-seo/compare/0.5.2...0.5.3"
+  },
+  {
+   "tag": "0.5.2",
+   "name": "0.5.2",
+   "publishedAt": "2026-07-17T04:39:40Z",
+   "prerelease": false,
+   "notes": "Update release workflow actions for valid attestations; bump to 0.5.2\n\nGitHub's Node 20 runner deprecation force-migrated the pinned attest-build-provenance@v2 internals to Node 24, producing release attestations the Obsidian directory checker rejected even though 'gh attestation verify' passed them. Update checkout, setup-node, pnpm/action-setup, and attest-build-provenance to their current majors (native Node 24) and build on Node 22. Also replace matchAll with a typed exec loop in the naked-link check to satisfy the directory checker's stricter lint environment.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-seo/compare/0.5.1...0.5.2"
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-07-16T22:11:42Z",
+   "prerelease": false,
+   "notes": "Fix link-check line attribution: ignore code blocks via position-preserving blanking\n\nNaked-link and external-link checks previously removed code blocks before matching, which shifted positions; the line lookup then searched the original content and could attribute a finding to a code-block occurrence of the same URL (a confusing false positive). Non-content regions (fenced code, inline code, HTML, frontmatter) are now blanked with spaces so match indices map directly onto the original content, giving exact line numbers and inherently ignoring code blocks. Bump to 0.5.1.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-seo/compare/0.5.0...0.5.1"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-05-30T04:05:56Z",
+   "prerelease": false,
+   "notes": "Fixed lock file."
+  },
+  {
+   "tag": "0.4.10",
+   "name": "0.4.10",
+   "publishedAt": "2026-05-29T04:11:11Z",
+   "prerelease": false,
+   "notes": "New search settings API included.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-seo/compare/0.4.9...0.4.10"
+  },
+  {
+   "tag": "0.4.9",
+   "name": "0.4.9",
+   "publishedAt": "2026-05-27T16:39:44Z",
+   "prerelease": false,
+   "notes": "Match README title to manifest plugin name (Obsidian directory naming policy); bump to 0.4.9\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-seo/compare/0.4.8...0.4.9"
+  },
+  {
+   "tag": "0.4.8",
+   "name": "0.4.8",
+   "publishedAt": "2026-05-27T15:48:51Z",
+   "prerelease": false,
+   "notes": "Rename plugin to 'Search Engine Optimization' per Obsidian directory naming policy; bump to 0.4.8\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-seo/compare/0.4.7...0.4.8"
+  },
+  {
+   "tag": "0.4.7",
+   "name": "0.4.7",
+   "publishedAt": "2026-05-17T04:35:57Z",
+   "prerelease": false,
+   "notes": "Drop the inline sourcemap from production builds for reproducibility\n\nAn inline sourcemap base64-embeds the build machine's absolute file\npaths into main.js, so a CI build and the Obsidian scorecard's\nreproducer produce byte-different output and the \"build verification\"\ncheck fails even from identical source.\n\nGate the sourcemap on build mode: production (pnpm build) now ships\n`sourcemap: false`, while the dev/watch build keeps `sourcemap:\n\"inline\"` for local debugging. Production main.js is now deterministic\ngiven the locked dependency tree, so the reproducer matches. Bonus:\nsmaller shipped main.js, no leaked build paths.\n\nBump to 0.4.7.\n\n---\n\n**Full Changelog**: https://github.com/davidvkimball/obsidian-seo/compare/0.4.6...0.4.7"
+  },
+  {
+   "tag": "0.4.6",
+   "name": "0.4.6",
+   "publishedAt": "2026-05-14T04:33:26Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/davidvkimball/obsidian-seo/compare/0.4.5...0.4.6"
+  },
+  {
+   "tag": "0.4.5",
+   "name": "0.4.5",
+   "publishedAt": "2026-05-14T03:51:27Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/davidvkimball/obsidian-seo/compare/0.4.4...0.4.5"
+  },
+  {
+   "tag": "0.4.4",
+   "name": "0.4.4",
+   "publishedAt": "2026-05-13T22:19:33Z",
+   "prerelease": false,
+   "notes": "Bump to 0.4.4 with scorecard improvements.\n\nHygiene and scaffolding:\n- Add CONTRIBUTING.md\n- Add release workflow with build provenance attestation\n- Remove broken preinstall script reference\n\nDependency hygiene:\n- Add pnpm.overrides for vulnerable transitive dev dependencies\n  (minimatch, picomatch, brace-expansion, ajv, flatted, fast-uri,\n  yaml)\n- Update eslint-plugin-obsidianmd to 0.3.0 and typescript-eslint\n  to 8.50.1+ to pull in patched transitives\n- Update obsidian-dev-skills to 1.2.0\n\nESLint config:\n- Scope obsidianmd recommended rules to TypeScript files only\n- Configure obsidianmd/ui/sentence-case with project-specific\n  acronyms (SEO, MDX, H1-H6, URL, CSV) and ignoreRegex for\n  quoted button names\n\nCode fixes:\n- Remove all 32 eslint-disable-next-line obsidianmd/ui/sentence-case\n  comments (the rule is not allowed to be disabled). Rewrite the\n  underlying strings to satisfy sentence case directly, or rely on\n  the new acronym/ignoreRegex config\n- Replace createEl('div'/'span'/'a') with createDiv()/createSpan()/\n  createEl('a', {...}) across UI components\n- Use activeWindow/activeDocument for popout window compatibility\n- Prefix unused parameters with underscore, drop unused catch\n  bindings\n- Mark fire-and-forget promises with void\n- Fix Markdown capitalization in user-facing strings\n- Rephrase A-to-Z sort labels to a-to-z to satisfy sentence case\n- Fix Promise/queue contravariance and Timer type assignments\n  that surfaced after the activeWindow conversions"
+  },
+  {
+   "tag": "0.4.3",
+   "name": "0.4.3",
+   "publishedAt": "2026-04-01T17:57:06Z",
+   "prerelease": false,
+   "notes": "Fixed some logic and styling."
+  },
+  {
+   "tag": "0.4.2",
+   "name": "0.4.2",
+   "publishedAt": "2026-03-17T05:58:52Z",
+   "prerelease": false,
+   "notes": "- Added ability to copy current note audit info and export both current note and full vault audit results. \n- Fixed some keyword rendering, fixed false positives with thinking embedded tweets/X posts and YouTube videos were images with random file names, improved side panel rendering."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "0.4.1",
+   "publishedAt": "2026-03-03T07:24:51Z",
+   "prerelease": false,
+   "notes": "Update minimum version to 1.11.0 and remove backwards compatibility for SettingGroup."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-02-05T23:00:43Z",
+   "prerelease": false,
+   "notes": "Refactor core infrastructure and implement weighted SEO scoring\n\n- Replaced issue-counting with a 0-100 weighted quality scoring system\n- Implemented persistent result caching with automatic invalidation\n- Migrated note utilities to dedicated src/checks/utils/note-utils.ts\n- Added network rate limiting and caching for external link validation\n- Modernized error handling with structured severity and async wrappers"
+  },
+  {
+   "tag": "0.3.9",
+   "name": "0.3.9",
+   "publishedAt": "2026-01-22T17:31:04Z",
+   "prerelease": false,
+   "notes": "Check all 404s button added to vault-wide audit. \nAll commands now open the panel and make it active."
+  },
+  {
+   "tag": "0.3.8",
+   "name": "0.3.8",
+   "publishedAt": "2026-01-08T00:16:14Z",
+   "prerelease": false,
+   "notes": "Handles 403 errors, not just 404s."
+  },
+  {
+   "tag": "0.3.7",
+   "name": "0.3.7",
+   "publishedAt": "2026-01-07T06:37:33Z",
+   "prerelease": false,
+   "notes": "Fixed minor issue with keyword detection in audits."
+  },
+  {
+   "tag": "0.3.6",
+   "name": "0.3.6",
+   "publishedAt": "2026-01-03T23:38:28Z",
+   "prerelease": false,
+   "notes": "Scoped settings container to avoid affecting other plugins."
+  },
+  {
+   "tag": "0.3.5",
+   "name": "",
+   "publishedAt": "2025-12-23T06:41:11Z",
+   "prerelease": false,
+   "notes": "Migrate to ESLint 9, refactor settings with SettingGroup, fix panel opening\n\n- ESLint 9 flat config migration with setup scripts\n- Settings tab refactored to use SettingGroup (backward-compatible)\n- Fix panel opening commands to await async operations\n- Add linting fixes and update project documentation"
+  },
+  {
+   "tag": "0.3.4",
+   "name": "0.3.4",
+   "publishedAt": "2025-11-21T18:59:39Z",
+   "prerelease": false,
+   "notes": "Allowed ability to remove ribbon icon in settings."
+  },
+  {
+   "tag": "0.3.3",
+   "name": "0.3.3",
+   "publishedAt": "2025-11-13T00:46:34Z",
+   "prerelease": false,
+   "notes": "Fixed remainder of optional issues."
+  },
+  {
+   "tag": "0.3.2",
+   "name": "0.3.2",
+   "publishedAt": "2025-11-12T22:35:37Z",
+   "prerelease": false,
+   "notes": "Fixed all optional issues."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2025-11-12T18:47:45Z",
+   "prerelease": false,
+   "notes": "### Fix all required linting issues from Obsidian bot review\n\nReplace all 'any' types with 'unknown' for type safety\n- duplicate-detection.ts: Record<string, unknown>\n- error-handler.ts: T extends unknown[] and Record<string, unknown>\n- performance.ts: T extends unknown[] in all generic functions\n\nRemove unnecessary async keywords from functions without await\n- commands/index.ts: callback function\n- main.ts: ribbon icon callback\n\nFix promise handling with void operator (11 instances)\n- seo-checker.ts: cacheResult call\n- panel-actions.ts: openFile call\n- panel-manager.ts: revealLeaf and leaf.open calls\n- side-panel.ts: setViewState and saveSettings calls (5 instances)\n- performance.ts: processIfNeeded calls (2 instances)\n\nFix promise return types in function arguments (2 instances)\n- commands/index.ts: setTimeout callback wrapped with void async IIFE\n- main.ts: setTimeout callback wrapped with void async IIFE\n\nRemove unnecessary type assertions in panel-manager.ts\n- Removed redundant 'as SEOSidePanel' casts after instanceof checks\n\nFix settings heading comment\n- Changed \"Directory settings\" to \"Directory configuration\"\n\nFix TypeScript errors with proper type guards\n- duplicate-detection.ts: Added type checks for frontmatter values\n- panel-manager.ts: Fixed forceIconRefresh access pattern"
+  },
+  {
+   "tag": "0.3.0",
+   "name": "0.3.0",
+   "publishedAt": "2025-11-12T17:21:02Z",
+   "prerelease": false,
+   "notes": "### Code quality improvements and bug fixes\n- Remove unnecessary async keywords from functions without await\n- Replace any types with proper type definitions (App, TFile, PanelActions)\n- Replace fetch API with Obsidian's requestUrl for network requests\n- Fix promise handling in event listeners with void operator\n- Convert UI text to sentence case and use Setting API for headings\n- Replace deprecated app.workspace.activeLeaf usage\n- Fix collapse/expand icon state preservation on refresh\n- Fix initial collapse button state to match expanded items\n- Remove plugin ID prefix from command IDs\n- Fix regex escape characters and console.log statements"
+  },
+  {
+   "tag": "0.2.9",
+   "name": "0.2.9",
+   "publishedAt": "2025-11-05T17:34:50Z",
+   "prerelease": false,
+   "notes": "Fixed Issues from Plugin Review Feedback\n\n### innerHTML/outerHTML Security Issues (2 instances)\nsrc/ui/side-panel.ts:\n    - Replaced `iconEl.innerHTML = ''` with DOM API: `while (iconEl.firstChild) { iconEl.removeChild(iconEl.firstChild); }`\n\nsrc/ui/results-display.ts:\n  - Replaced `suggestionEl.innerHTML = result.suggestion` with DOMParser:\n     const parser = new DOMParser();\n     const doc = parser.parseFromString(result.suggestion, 'text/html');\n     // Move nodes safely using appendChild\n\n### JavaScript Style Assignments → CSS Classes (17 instances)\nsrc/ui/side-panel.ts:\n   - Removed: headerEl.style.display = 'none/block'\n   - Added CSS classes: .seo-header-hidden, .seo-header-visible\n   - Removed: noResultsEl.style.* (6 properties)\n   - Added CSS class: .seo-no-results-message\n\nsrc/ui/progress-indicator.ts:\n   - Removed: container.style.display = 'block/none'\n   - Added CSS classes: .seo-progress-container-visible, .seo-progress-container-hidden\n   - Changed: progressBar.style.width = 'X%'\n   - To: progressBar.style.setProperty('--seo-progress-width', 'X%')\n   - Added CSS: .seo-progress-bar { width: var(--seo-progress-width, 0%); }\n\nsrc/settings-tab.ts:\n   - Removed: warningEl.style.color/fontWeight/marginTop (2 instances)\n   - Added CSS class: .seo-warning-message\n\n### TypeScript `any` Type Improvements (8 instances)\nsrc/settings.ts:\n   - Changed: cachedGlobalResults: any[] → SEOResults[]\n   - Added import: import { SEOResults } from \"./types\"\n\nsrc/ui/side-panel.ts:\n   - Changed: activeLeafChangeTimeout: any → ReturnType<typeof setTimeout> | null\n\nsrc/ui/panel-actions.ts:\n   - Changed: plugin: any → plugin: SEOPlugin\n   - Changed: settings?: any → settings?: SEOSettings (3 methods)\n   - Added imports: SEOPlugin, SEOSettings\n\nsrc/ui/results-display.ts:\n   - Changed: settings?: any → settings?: SEOSettings (2 methods)\n   - Added import: SEOSettings\n   - Added eslint-disable comments for legitimate Obsidian internal API `any` types\n\n### Regex Lookbehinds (iOS Compatibility)\nVerified: No regex lookbehinds found in codebase (already fixed)\n\nfiles Modified:\n- src/ui/side-panel.ts\n- src/ui/results-display.ts\n- src/ui/progress-indicator.ts\n- src/settings-tab.ts\n- src/settings.ts\n- src/ui/panel-actions.ts\n- styles.css\n\n### Result\n- All required issues fixed\n- No linter errors\n- Improved type safety\n- Better security (no innerHTML)\n- Theme-friendly styling (CSS classes instead of inline styles)\n\nAlso fixed some internal link detection issues."
+  },
+  {
+   "tag": "0.2.8",
+   "name": "0.2.8",
+   "publishedAt": "2025-11-04T06:11:35Z",
+   "prerelease": false,
+   "notes": "Fix link parsing and improve performance\n\n- Replace regex with manual parsing for nested brackets in linked images\n- Fix code block filtering for potentially broken links check\n- Update alt text descriptors to include all media types (images, videos, embeds)\n- Remove real-time audit triggers on file modification for better performance\n- Ensure linked images are properly detected as external links\n- Added icons for seo commands on mobile."
+  },
+  {
+   "tag": "0.2.7",
+   "name": "0.2.7",
+   "publishedAt": "2025-10-09T04:28:23Z",
+   "prerelease": false,
+   "notes": "Improved UI, sorting, and new features\n\n- Add \"Files that pass\" collapsible section\n- Fix file display format and sorting with parent folder support\n- Add notifications for missing/renamed files\n- New meta title/H1 uniqueness and keyword in H1 checks\n- Improve keyword density calculation and message clarity\n- Better external link checking with abort support\n- Fix quote handling in meta descriptions\n- Improve collapse/expand state management\n- Better error handling throughout"
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2025-10-07T22:29:21Z",
+   "prerelease": false,
+   "notes": "Add title prefix/suffix support and remove real-time checker\n\n- Add titlePrefixSuffix setting for character count calculations\n- Remove real-time-checker.ts and related functionality (no longer used)"
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2025-10-07T21:41:23Z",
+   "prerelease": false,
+   "notes": "Fix notice counting and improve type safety\n\n- Fix notice count to match visible entries (exclude hidden Potentially Broken Link notices)\n- Add missing check keys to SEOResults.checks for type safety\n- Implement notice-based sorting (notices-asc/desc)\n- Make Potentially Broken Link emit notices only in publish mode, else none\n- Update Potentially Broken Link notice text to be more descriptive"
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2025-10-06T23:23:36Z",
+   "prerelease": false,
+   "notes": "Improve SEO checks with better parsing, link detection, and UI\n\n- Fix keyword parsing to use line-by-line approach instead of regex\n- Add missing \"Keyword In Description\" check with automatic detection\n- Improve duplicate content detection to ignore code blocks and HTML\n- Fix external link validation to filter malformed URLs and HTML fragments\n- Fix heading order check to ignore headings within code blocks\n- Improve internal link validation with proper wikilink parsing and Obsidian API\n- Fix image links being flagged as broken links\n- Reorder SEO checks: Naked Links → Broken Internal Links → Potentially Broken Links → External Links → Reading Level\n- Hide \"Potentially Broken Links\" section when only notices (no actual issues)\n- Remove duplicate completion notices on refresh"
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2025-10-06T22:26:40Z",
+   "prerelease": false,
+   "notes": "Improve content filtering for duplicate detection and external links\n\n- Duplicate content detection ignores HTML blocks, code blocks, and structural elements\n- External link checker has URL validation to filter HTML entities and malformed URLs\n- Added smart content filtering to focus on actual text content vs structural markup"
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2025-10-06T22:15:10Z",
+   "prerelease": false,
+   "notes": "Improve SEO scoring and keyword handling\n\n- Restored keyword in slug check with smart penalty logic\n- Adjust scoring weights: keywords (8x), title length (2x), reading level (1x)\n- Make keyword checks non-penalizing when no keyword defined\n- Restored check / audit icons"
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2025-10-06T21:59:31Z",
+   "prerelease": false,
+   "notes": "Add comprehensive duplicate detection system\n\n- Add vault-wide duplicate title, description, and content detection\n- Implement Jaccard similarity algorithm for content comparison\n- Add clickable file links in duplicate results with smart navigation\n- Consolidate duplicate detection under single checkDuplicateContent setting\n- Fix title length check to only appear when title is configured\n- Fix current note panel update issues\n- Add performance optimizations with caching and vault data collection\n- Update UI to show duplicate results with severity levels (Error/Warning/Info)\n- Respect useNoteTitles setting for display names in duplicate results"
+  },
+  {
+   "tag": "0.1.9",
+   "name": "0.1.9",
+   "publishedAt": "2025-10-06T07:05:36Z",
+   "prerelease": false,
+   "notes": "Resolve refresh button issues and improve external link checking\n\n- Fix refresh button requiring multiple clicks by preventing unwanted re-renders\n- Implement hybrid external link checking (HEAD + GET fallback) for better reliability  \n- Fix results stacking by using proper container targeting\n- Ensure vault panel updates after current note audits"
+  },
+  {
+   "tag": "0.1.8",
+   "name": "0.1.8",
+   "publishedAt": "2025-10-06T04:56:24Z",
+   "prerelease": false,
+   "notes": "Restructure commands and improve external link detection\n\n- Add four distinct commands: Open/Run for current note and vault audits\n- Fix iOS compatibility in external link checks by removing lookbehind assertions\n- Improve naked URL detection to avoid false positives with markdown links\n- Improved panel management and audit execution logic"
+  },
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2025-10-05T05:59:18Z",
+   "prerelease": false,
+   "notes": "Fix title display logic:\n\n- Restore getDisplayName function to properly extract titles from properties, when \"Use note titles instead of file names\" setting is enabled. Fixes issue where [index].md files in folders were showing \"index\" instead of their property titles."
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2025-10-05T05:54:08Z",
+   "prerelease": false,
+   "notes": "Major code refactoring. \n\n- Split massive 1,684-line checks/index.ts into focused modules\n- Enable TypeScript strict mode with comprehensive error handling\n- Add JSDoc documentation for all public methods and interfaces\n- Implement intelligent caching system with LRU eviction and TTL\n- Add performance utilities (debouncing, throttling, memory monitoring)\n- Create modular check system (alt-text, content, external-links, etc.)\n- Fix \"Broken Links\" display name to \"Broken Internal Links\"\n- Restore sophisticated external link checking with CORS handling\n- Add comprehensive error boundaries and validation"
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2025-10-05T05:23:07Z",
+   "prerelease": false,
+   "notes": "Add external link checking with on-demand 404 detection\n\n- Add external link 404 checking with network requests and timeout handling\n- Implement notice-based external links list with optional detailed checking\n- Add \"Check external links for 404s\" button with loading states\n- Rename \"Potentially Broken Links\" to \"Relative Links\" \n- Rename \"Potentially Broken Embeds\" to \"Embedded Media\"\n- Add settings for external link checking with real-time UI updates\n- Implement mutual exclusivity between notice-based and issue-based external link checks\n- Fix UI refresh issues with proper side panel reference management\n- Update success messages and error handling for external links"
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2025-10-04T22:13:46Z",
+   "prerelease": false,
+   "notes": "Added \"Notices\" severity level and improved vault audit panel\n\n- Added \"notice\" severity that doesn't affect SEO scores\n- Converted \"Potentially Broken Links/Embeds\" from warnings to notices  \n- Improved vault stat sophistication: overall score first, then issues/warnings/notices counts\n- Smart conditional display: notices only show when both potentially broken checks are enabled\n- Updated score label to \"Average Score\", moved file count to \"Vault folders: posts; 77 files analyzed\"\n- Changed \"Files with issues\" to \"Files with results\", added notices sorting options\n- Fixed notices disappearing when sorting, corrected sort menu checkmarks\n- Added proper edge case handling for invalid sort states\n- Updated all display logic to conditionally show/hide notices based on settings"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2025-10-04T06:55:04Z",
+   "prerelease": false,
+   "notes": "Fix title extraction, keyword-in-slug logic, naked link detection, and terminology\n\n- Fix title extraction for special characters and Windows line endings\n- Improve keyword-in-slug detection with kebab-case conversion\n- Fix naked link detection to avoid matching URLs within other URLs\n- Enhance image file name detection for hash patterns (MD5, etc.)\n- Standardize \"filename\" to \"file name\" throughout plugin\n- Update section header from \"Image Naming\" to \"Image File Names\""
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2025-10-04T06:21:59Z",
+   "prerelease": false,
+   "notes": "Reorganize settings UI and improve check behavior\n\n- Reorder settings to match audit sequence (title length, heading order, content length, etc.)\n- Add missing check toggles for title length, heading order, alt text, broken links, naked links\n- Rename \"Check image naming\" to \"Check image file names\"\n- Rename \"Scope\" heading to \"Global\"\n- Move \"Use note titles\" to Global section after \"Scan directories\"\n- Remove all \"disabled\" messages - checks now silently return empty arrays when disabled\n- Fix slug checks to skip when no slug property defined (like keyword checks)\n- Add quote stripping to keyword extraction (matching title extraction behavior)\n- Update audit order: move potentially broken links/embeds to end\n- Group \"Check potentially broken content\" and \"Flexible relative link check\" at settings end"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2025-10-04T05:34:01Z",
+   "prerelease": false,
+   "notes": "Improve UI, file navigation, and display options.\n\n- Fix stats grid spacing issue at wider window sizes\n- Update image naming warning text and improve screenshot detection logic\n- Add parent folder slug option for index files (e.g., use folder name when filename is \"index\")\n- Rename \"Publish mode\" to \"Flexible relative link check\" and reorganize settings\n- Add \"Use note titles instead of file names\" option with quote stripping\n- Improve anchor link handling in publish mode (move to potentially broken links)\n- Fix file click navigation in issues list with better plugin compatibility\n- Update settings UI text and remove unnecessary \"Publishing\" category"
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2025-10-04T04:51:30Z",
+   "prerelease": false,
+   "notes": "Fixed sorting logic and confined dropdown behavior to just the icon for the \"Files with issues\" section intead of the whole header."
+  },
+  {
+   "tag": "0.0.9",
+   "name": "0.0.9",
+   "publishedAt": "2025-10-04T04:36:03Z",
+   "prerelease": false,
+   "notes": "- Publish Mode: added setting for static site generators with flexible validation for relative paths\n- Duplicate Content: Changed to disabled by default with performance warning\n- Fixed naked links in Obsidian callout-style code blocks (`::link{url=\"...\"}`)\n- Added CSS to prevent long strings from breaking container layouts\n- Reorganized settings: moved duplicate content to end with red warning\n- Added new \"Publishing\" section for publish mode\n- Relative paths in publish mode show as warnings instead of errors\n- Enhanced code block detection for Obsidian callout syntax\n- Added comprehensive text overflow handling"
+  },
+  {
+   "tag": "0.0.8",
+   "name": "0.0.8",
+   "publishedAt": "2025-10-03T22:57:42Z",
+   "prerelease": false,
+   "notes": "- Added collapsible section for current note panel with chevron toggle button\n- Implemented \"Use file name as title\" and \"Use file name as slug\" settings options\n- Added \"Keyword In Slug\" and \"Slug Format\" SEO checks\n- Removed \"Frontmatter\" from property labels in settings\n- Enhanced sorting logic with secondary sorting by issues/warnings and filename fallback\n- Fixed keyword checks to skip when no keyword property is configured\n- Updated title logic to use file name when \"Use file name as title\" is enabled\n- Improved vault audit panel with better file opening and audit triggering\n- Added loading states with Lucide icons and proper error handling"
+  },
+  {
+   "tag": "0.0.7",
+   "name": "0.0.7",
+   "publishedAt": "2025-10-03T21:51:25Z",
+   "prerelease": false,
+   "notes": "Improved waiting message for auditing large vaults.\nImproved command logic."
+  },
+  {
+   "tag": "0.0.6",
+   "name": "0.0.6",
+   "publishedAt": "2025-10-03T20:04:30Z",
+   "prerelease": false,
+   "notes": "Fixed vault command and current note button issues:\n- Fixed vault command to run fresh audit on every execution (not just first run)\n- Fixed current note button flickering by using opacity change instead of text change\n- Simplified panel opening mechanism for better reliability\n- Both commands now work consistently on first and subsequent runs"
+  },
+  {
+   "tag": "0.0.5",
+   "name": "0.0.5",
+   "publishedAt": "2025-10-03T06:24:00Z",
+   "prerelease": false,
+   "notes": "Using the note audit shortcut from the vault audit list will not open the note and bring it in to focus if it's not currently yet open."
+  },
+  {
+   "tag": "0.0.4",
+   "name": "0.0.4",
+   "publishedAt": "2025-10-03T05:52:36Z",
+   "prerelease": false,
+   "notes": "Added keyword in title check.\nListing items referenced in the notice section.\nChanged order of current note audit."
+  },
+  {
+   "tag": "0.0.3",
+   "name": "0.0.3",
+   "publishedAt": "2025-10-03T05:26:39Z",
+   "prerelease": false,
+   "notes": "Changed every reference from \"check\" to \"audit.\""
+  },
+  {
+   "tag": "0.0.2",
+   "name": "0.0.2",
+   "publishedAt": "2025-10-03T05:13:27Z",
+   "prerelease": false,
+   "notes": "Fix cache invalidation and improve UI/UX\n\n- Fix cache not refreshing when settings change by including settings hash in cache key\n- Make \"Check current note\" and \"Refresh\" buttons clear cache before running checks\n- Change panel titles from \"SEO check\" to \"SEO audit\" \n- Update score color scheme: red (<40) → yellow (40-59) → lime (60-79) → green (80+)\n- Make score labels dynamic: \"Poor/Fair/Good/Excellent\" based on score ranges\n- Change \"Overall score:\" to \"Score:\" for current note display\n- Add color coding to current note score percentage\n- Simplify meta description and title length suggestion text\n- Update version to 0.0.2"
+  },
+  {
+   "tag": "0.0.1",
+   "name": "0.0.1",
+   "publishedAt": "2025-10-03T04:48:31Z",
+   "prerelease": false,
+   "notes": "# SEO Plugin for Obsidian \n\nA comprehensive SEO analysis tool for Obsidian that helps you optimize your notes for better discoverability and search engine ranking.\n\n## Features\n\n### **SEO Auditing**\n- **Current Note Check** - Analyze the currently open note\n- **Vault-wide Scan** - Check all notes in specified directories\n\n### **Comprehensive SEO Checks**\n\n#### **Content Quality**\n- **Content Length** - Ensures minimum word count (default: 300 words)\n- **Reading Level** - Analyzes readability and complexity\n- **Keyword Density** - Optimal keyword usage (1-2% range)\n- **Duplicate Content** - Detects similar content across notes\n\n#### **Technical SEO**\n- **Title Optimization** - Proper title length and structure\n- **Meta Description** - Frontmatter description validation\n- **Heading Structure** - Proper H1-H6 hierarchy\n- **Image Alt Text** - Missing alt text detection\n- **Image Naming** - SEO-friendly image filename patterns\n\n#### **Link Management**\n- **Broken Links** - Detects non-existent internal links\n- **Naked Links** - Identifies unformatted URLs\n- **Link Validation** - Checks link accessibility\n\n### **User Experience**\n- **Ribbon Icon** - Quick access to vault-wide analysis\n- **Side Panels** - Dedicated current note and global analysis views\n- **Flexible Sorting** - Sort by issues, warnings, or filename\n- **One-click Navigation** - Jump directly to problematic files\n\n## Commands\n\n| Command | Description |\n|---------|-------------|\n| **Open current note check** | Audit the currently open note |\n| **Open vault check** | Audit all notes in configured directories |\n\n## SEO Score System\n\nThe plugin uses a weighted scoring system that prioritizes critical SEO factors:\n\n- **Critical Issues** (10x weight): Broken links, missing titles\n- **Important Issues** (5x weight): Missing alt text, meta descriptions  \n- **Moderate Issues** (3x weight): Content length, readability\n- **Minor Issues** (1x weight): Warnings and suggestions\n\n**Score Range**: 40-100 (40 = needs work, 100 = excellent)\n\n## Usage Examples\n\n### **Quick Current Note Check**\n1. Open any markdown file\n2. Use command \"Open current note check\" or click ribbon icon\n3. Click \"Check current note\" button\n4. Review issues and warnings\n\n### **Vault-wide Analysis**\n1. Configure scan directories in settings\n2. Use command \"Open vault check\"\n3. Click \"Check all notes\" for comprehensive analysis\n4. Sort results by issues, warnings, or filename\n5. Click any file to open and fix issues\n\n### **Performance Optimization**\n- First scan builds cache (slower)\n- Subsequent scans use cache (much faster)\n- Cache automatically expires after 24 hours\n- Use \"Clear SEO cache\" for fresh analysis"
+  }
+ ]
+}

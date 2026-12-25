@@ -1,0 +1,78 @@
+{
+ "repo": "thiter/obsidian-github-sync-multi-platform",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:00:29Z",
+ "obsidianUpdated": 1794308284000,
+ "releases": [
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-11-10T10:58:04Z",
+   "prerelease": false,
+   "notes": "### 🛠️ 同步稳定性：消除 401 / 422 报错\n- **令牌清洗**：`GitHubClient` 构造器与设置页统一 `trim()`，消除复制粘贴带入首尾空格/换行导致的假 `401 Bad credentials`（剪贴板导入、旧 `data.json` 同样覆盖）。\n- **远端写入串行化**：新增 `WriteQueue`，`putFile` / `deleteFile` / `commitBatch` 统一 FIFO 串行，一处覆盖全部写入点。此前 Contents API（单文件 watcher、`updateStats()` 后台上传、单文件删除）与 Git Data API（原子批量提交）并发推进同一分支，在 `getRef()` 与 `PATCH ref` 之间被改写 HEAD 即触发 `422 Update is not a fast forward`；内部 helper 留在队列外避免自死锁，前一个任务失败不阻塞队列。\n- **始终读取最新 HEAD**：`GET /git/ref/heads/*` 响应带 60 秒缓存，全量同步后的 `updateStats()` 会推进 HEAD，下一次同步若命中缓存便以旧 HEAD 作 parent，三次重试全落在同一缓存窗口。`getRef()` 现每次带唯一 `?ts=` 并发送 `Cache-Control` / `Pragma: no-cache`，保证每轮重试都基于当轮最新 HEAD。\n- **精确区分 ref 错误**：`updateRef()` 只在 **404**（空仓库首次提交）时 `POST /git/refs` 创建分支；422 不再触发注定失败的创建请求，创建失败单独抛出可读错误。\n- **并发冲突自动收敛**：`commitBatch()` 对 `422 Update is not a fast forward` 最多重试 3 次，200/400/800 ms 退避 + 抖动，每轮重新 `getRef()` 重建 tree/commit；401 / 403 / 404 / 其它 422 立即抛出，不误重试。\n- **红线保持**：绝不 `force: true`；保留 `explicitBaseTreeSha` 的覆盖远端 upsert 语义；不引入合并或冲突副本。跨设备竞争仍由 3 次退避重试兜底。\n\n### ✨ 可读错误提示与文档\n- **多语言友好提示**：新增 `src/lib/errors.ts`，把 GitHub 原始 JSON 映射为两行以内、可操作的中/英提示（401 令牌失效 / 422 冲突 / 403 限流 / 403 权限 / 404 找不到仓库或分支），跟随界面语言自动切换；需用户操作的提示延长至 9 秒，冲突提示 7 秒，原始错误只留在 `console.error`。\n- **统一错误出口**：`src/lib/fs.ts` 的 7 处同步失败出口（单文件同步、文件夹删/改、单文件改名、覆盖远端、覆盖本地、全量同步）不再弹出原始报错文本，统一走可读提示。\n- **文案与文档**：`en` / `zh-cn` / `zh-tw` 各新增 5 条提示文案（422 明确写出「已自动重试 3 次仍未成功，改动未丢失」）；`docs/FAQ.md` 三语新增 Q4「同步报错怎么看」状态码速查表，含令牌不跨设备同步的说明。内部状态码规范同步修订（按项目约定保留在本地，不随仓库分发）。\n\n### 🧪 验证\n- `npm run typecheck` 0 错误；`npm test` **28/28** 通过；`npm run build` 成功。\n- 回归用例覆盖 422 自愈与退避上限、404 建分支、401/403 不重试、令牌清洗、写入队列串行性、cache-buster 与 upsert 语义、三语文案。测试套件按项目约定保留在本地，不随仓库分发。\n\n### 📌 关于 404 的排查提示\n- 实测确认：GitHub 对「仓库名有误」或「令牌无权访问该私有仓库」统一返回 **404**（而非 401），且令牌不跨设备同步。遇到「找不到仓库或分支（404）」时，请逐台核对 Owner / Repo / Branch 与该设备自己的 PAT 授权范围。\n- 本版本只改善 404 的可读提示；`isEmptyRepositoryResponse()` 仍会把 404 视作空仓库，该判定下的错误可能延迟到上传阶段才显示，本次未改动。\n\n**Full Changelog**: https://github.com/thiter/obsidian-github-sync-multi-platform/compare/1.0.9...1.1.0"
+  },
+  {
+   "tag": "1.0.9",
+   "name": "1.0.9",
+   "publishedAt": "2026-10-30T13:23:28Z",
+   "prerelease": false,
+   "notes": "### 🛡️ 重大防灾与安全加固 (Critical Safety & Disaster Prevention)\n- **“覆盖远端”核心语义重构（由 Mirror 切换为 Upsert 模式）**:\n  - 彻底移除 `base_tree: null` 空基底树提交，改为基于远端父 Commit 的 `tree.sha` 进行补丁覆写。\n  - **杜绝误删远端**：本地变动与新增笔记强制上传并覆盖远端同名文件，**本地没有但远端存在的文件百分之百安全保留**，彻底消灭“新设备/空目录清空远端仓库”的严重漏洞。\n- **全链路零笔记安全守卫 (Zero-Note Guard)**:\n  - 扫描本地有效文件为 0 时，直接阻断覆盖远端操作，绝不向 GitHub 提交空变更。\n- **多端防灾安全熔断引擎 (Circuit Breaker)**:\n  - 在双向同步中引入批量删除安全门限：待删除文件数 $\\ge 5$ 篇或占比 $\\ge 30\\%$ 时，**严禁静默删除**，强制弹出阻塞式告警弹窗。\n  - **默认 Fail-Safe 原则**：用户未明确确认或关闭弹窗时，**默认不删除任何本地或远端文件**，彻底切断“单端清空 $\\to$ 全网多端级联删除雪崩”的惨剧。\n- **本地强制软删除保护 (Trash Protection)**:\n  - 将所有本地删除操作全面升级为 **`vault.trash(file, true)`**，删除的文件强制进入系统废纸篓或 `.trash` 文件夹，确保物理可逆与一键放回。\n- **高危操作二次防误触确认**:\n  - 为命令面板中的 `同步全部笔记(覆盖远端)` 增加红色高危确认弹窗；\n  - 为删除包含 $\\ge 5$ 个子文件的文件夹增加二次确认保护。\n- **覆盖本地防缩水熔断**:\n  - 强制全量覆盖本地（`forcePull`）时，若检测到远端有效文件为 0 或相比本地缩水超过 70%，强制阻断清空本地。\n\n### ⚡ 双向同步全面升级与 API 额度防限流优化 (Performance & Anti-Throttling)\n- **双向同步升级为 Git Tree 原子批量提交引擎**:\n  - 彻底废除以往双向同步中对每个修改/删除文件逐一调用 Contents API（`PUT` / `DELETE`）的旧循环逻辑。\n  - 所有待上传的变动与待删除的文件统一打包为单次 Git Tree，**仅生成 1 个原子 Commit 提交**！\n  - **彻底消灭 HTTP 403 Secondary Rate Limit**（次要高频写入限流）与 **409 Conflict**（HEAD 指针竞争冲突）。\n  - 同步 50 篇笔记的 API 请求次数由以往的 50+ 次**骤降为 2~3 次**，节约 95% 以上的 GitHub 免费额度。\n- **文件夹删除批量提交优化**:\n  - 本地删除大文件夹时，使用 Git Data API 挂载 `sha: null` 单次原子提交删除，杜绝循环并发 API 洪峰。\n\n### 🧪 工程质量与本地安全门禁 (Local Quality Gate)\n- **内置纯本地极速安全测试套件**:\n  - 复用项目已有的 `esbuild` 与 Node.js 22 内置原生测试框架（`node:test`），**0 新增外部 npm 依赖，0 云端 GitHub Actions 资源消耗**。\n  - 新增 `npm run check` 质检命令：TypeScript 静态类型检查 + 7 项核心防灾自动化测试（熔断算法、路径黑白名单、Git Blob SHA 校验等），仅需 **70 毫秒** 极速跑通！\n\n**Full Changelog**: https://github.com/thiter/obsidian-github-sync-multi-platform/compare/1.0.8...1.0.9"
+  },
+  {
+   "tag": "1.0.8",
+   "name": "1.0.8",
+   "publishedAt": "2026-10-26T03:58:14Z",
+   "prerelease": false,
+   "notes": "### 🚀 新功能 (Features)\n- **覆盖本地强制初始化 (`同步全部笔记(覆盖本地/强制初始化)`)**:\n  - 新增单向全量覆盖本地命令，专门解决移动端（iOS / Android）冷启动初始化、换新设备建库以及本地批量改名混乱后的“一键还原”需求。\n  - 引入操作安全二次确认弹窗（[`ConfirmModal`](src/lib/modal.ts)），明确提示警告信息，防止用户误触覆盖未备份的本地笔记。\n- **极速 Zipball 打包下载引擎**:\n  - 引入超轻量纯 JS 解压库 `fflate`（约 8KB，无原生 Node 依赖，跨平台 iOS / Android / 桌面端高兼容）。\n  - 通过 GitHub Zipball API（`GET /repos/{owner}/{repo}/zipball/{branch}`）**仅用 1 次 API 请求** 即可下载整库快照并在内存中完成高速解压与 Vault 覆写。\n  - 相比以往逐个文件调用 `GET /contents` 遍历下载，下载 1000 篇笔记的 API 消耗**降低 99.9%**，极大节省 GitHub API 限制配额（5000 次/小时）。\n  - 下载过程中自动排除 `.obsidian/` 配置目录、`.git/` 及系统隐藏文件，保护用户自定义插件与外观配置。\n\n### ⚡ 架构重构与性能优化 (Performance & Architecture)\n- **全面接入 Git Data API 批量提交引擎**:\n  - [`GitHubClient`](src/lib/github-api.ts) 深度封装底层 Git 数据库接口：`createBlob`、`getRef`、`getCommit`、`createTree`、`createCommit`、`updateRef`，并提供高阶事务管道 `commitBatch`。\n- **文件夹批量重命名/移动 0 内容上传**:\n  - 重构 [`NoteRename`](src/lib/fs.ts) 文件夹分支：重命名或移动文件夹时，笔记内容未变，**直接复用现有 Git Blob SHA，无需重新上传任何文件内容**。\n  - 所有旧路径打上 `sha: null`（删除），新路径挂载原 Blob SHA，数十上百个文件的移动变动合并在 **1 次 POST tree 请求** 中完成。\n  - **彻底根治 409 Conflict 冲突风暴**：单次批量操作仅生成 **1 个原子 Commit**，杜绝以往连续多次修改分支 HEAD 引发的并发竞争与重试恶性循环。\n  - 以移动包含 50 篇笔记的文件夹为例，API 请求数由 **100+ 次直降至 3~4 次**，同步耗时由数十秒缩短至 1~2 秒。\n- **单文件重命名原子化**:\n  - 单文件重命名不再拆分为独立的 `DELETE` 和 `PUT` 两个 Commit，合并为单次原子提交，彻底规避中途异常导致“旧文件已删新文件未建”的数据不一致风险。\n- **全量覆盖远端 (`overrideRemoteAllFilesImpl`) 提交聚合**:\n  - 全量推送到远端切换为单 Tree 单 Commit 批量打包提交，不再对每个文件逐一调用 `putFile`，Git 提交历史极度整洁。\n\n### 🌐 国际化支持 (i18n)\n- 补齐简体中文与英文的多语言翻译（命令名、二次确认弹窗、状态通知等）。\n\n**Full Changelog**: https://github.com/thiter/obsidian-github-sync-multi-platform/compare/1.0.7...1.0.8"
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-10-10T06:42:18Z",
+   "prerelease": false,
+   "notes": "Translation failed: Server Error: You made too many requests to the server.According to google, you are allowed to make 5 requests per secondand up to 200k requests per day. You can wait and try again later oryou can try the translate_batch function\nrelease: v1.0.7 - full sync optimization, 3-way reconciliation, and PR merges\n\nKey Updates:\n- Resolves #3: sync all Vault file types and improve Traditional Chinese support\n  - Support .canvas, .pdf, .docx, images, and other Vault attachments via binary stream\n  - Fix edge-case vulnerability in PR #3 by strictly enforcing MAX_FILE_SIZE (10MB) guard in performSync and NoteRename\n  - Update Traditional Chinese (zh-tw) translations and README documentation\n- Resolves #4: support syncing to brand-new empty GitHub repositories\n  - Handle HTTP 409 'Git Repository is empty' gracefully by returning an empty tree\n- Fix zombie folder resurrection & duplicate folder issues (xxx 1):\n  - NoteDelete: add recursive batch deletion for TFolder on GitHub\n  - NoteRename: add recursive path migration for TFolder on GitHub\n  - ensureFolderExists: recursively create nested parent directories in Vault\n- Upgrade full sync to 3-Way State Reconciliation:\n  - Detect remote deletions from other devices and cleanly remove local files\n  - Detect local deletions and propagate deletes to GitHub instead of pulling back\n  - Content-Addressable skip: skip files with matching Git Blob SHA-1 (0 requests, 0 empty commits)\n  - overrideRemoteAllFilesImpl: skip already identical files based on SHA\n- Performance & security hardening:\n  - Replace character-by-character Base64 loop with 32KB chunked conversion to prevent mobile OOM\n  - Unify local content hash with standard Git Blob SHA-1 (WebCrypto SHA-1)\n  - Prevent race conditions by clearing debounce timers before full sync\n\n**Full Changelog**: https://github.com/thiter/obsidian-github-sync-multi-platform/compare/1.0.6...1.0.7"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-06-08T09:35:04Z",
+   "prerelease": false,
+   "notes": "杂务：将版本升级到 1.0.6\nchore: bump version to 1.0.6\n\n**Full Changelog**: https://github.com/thiter/obsidian-github-sync-multi-platform/compare/1.0.5...1.0.6"
+  },
+  {
+   "tag": "1.0.5",
+   "name": "1.0.5",
+   "publishedAt": "2026-03-17T14:37:55Z",
+   "prerelease": false,
+   "notes": "Error 500 (Server Error)!!1500.That’s an error.There was an error. Please try again later.That’s all we know.\nchore: trigger release 1.0.5 and fix workflow triggers\n\n**Full Changelog**: https://github.com/thiter/obsidian-github-sync-multi-platform/compare/1.0.4...1.0.5"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-03-17T10:10:20Z",
+   "prerelease": false,
+   "notes": "杂务：将版本提升到 1.0.4 并修复黑曜石审查问题（句子大小写、浮动承诺）\nchore: bump version to 1.0.4 and fix obsidian review issues (sentence case, floating promises)\n\n**Full Changelog**: https://github.com/thiter/obsidian-github-sync-multi-platform/compare/1.0.3...1.0.4"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-03-17T06:54:18Z",
+   "prerelease": false,
+   "notes": "杂务：将版本提升到 1.0.3 并更新黑曜石所需的文件\nchore: bump version to 1.0.3 and update obsidian required files\n\n**Full Changelog**: https://github.com/thiter/obsidian-github-sync-multi-platform/compare/1.0.2...1.0.3"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-03-13T13:41:06Z",
+   "prerelease": false,
+   "notes": "杂务：发布 1.0.2 并遵守黑曜石市场指南\nchore: release 1.0.2 & comply with obsidian marketplace guidelines\n\n**Full Changelog**: https://github.com/thiter/obsidian-github-sync-multi-platform/compare/1.0.1...1.0.2"
+  },
+  {
+   "tag": "1.0.1",
+   "name": "1.0.1",
+   "publishedAt": "2026-03-13T11:43:27Z",
+   "prerelease": false,
+   "notes": "杂务：发布 v1.0.1，修复 1MB 并优化 UI\nchore: release v1.0.1 with 1MB fix and UI optimization\n\n**Full Changelog**: https://github.com/thiter/obsidian-github-sync-multi-platform/commits/1.0.1"
+  }
+ ]
+}

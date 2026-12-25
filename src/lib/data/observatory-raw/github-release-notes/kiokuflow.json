@@ -1,0 +1,253 @@
+{
+ "repo": "takeshy/obsidian-kiokuflow",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797635547000,
+ "releases": [
+  {
+   "tag": "0.5.12",
+   "name": "0.5.12",
+   "publishedAt": "2026-12-18T23:12:27Z",
+   "prerelease": false,
+   "notes": "## More reliable Pull for large videos on mobile\n\nPull and its preview can now skip reading an MP4 or other binary attachment larger than 20 MiB when the local path, size and modification time still match the last sync and the Drive path and checksum are unchanged. This prevents an unchanged video from blocking a Pull of unrelated notes with `Cannot stream vault file`.\n\n- **Lower memory use.** Mobile sync processes files larger than 20 MiB one at a time. Pull uses the size reported by Drive to keep downloads in chunks even when older sync records omit the size.\n- **Conflict checks.** If a file changes on Drive, Pull still checks the local contents before replacing it. Push and Full Pull also recheck local contents.\n\nIf a local stream cannot open, the plugin retries with a range request. For files up to 32 MiB, it can then use Obsidian’s binary reader. Larger files still require streaming when their contents need verification.\n\n[Full changelog](https://github.com/takeshy/obsidian-kiokuflow/compare/0.5.11...0.5.12)"
+  },
+  {
+   "tag": "0.5.11",
+   "name": "0.5.11",
+   "publishedAt": "2026-12-14T05:52:00Z",
+   "prerelease": false,
+   "notes": "## Sync large attachments with less memory\n\nPush and Pull now transfer files larger than 20 MiB in 4 MiB chunks. The plugin also computes checksums incrementally, so checking a large PDF or video no longer requires loading the whole file into memory.\n\n- **Pull** saves a temporary copy in the vault’s KiokuFlow folder and verifies its size and Drive checksum before replacing the original. An interrupted download leaves the original in place.\n- **Push** checks the file against the version scanned at the start of sync. If the bytes read during transfer differ from that scan, the plugin stops before committing the upload.\n\nLeave enough free space for the temporary copy. On mobile, the device’s WebView must support streaming local vault files. Files over 20 MiB are skipped during automatic RAG indexing.\n\n[Full changelog](https://github.com/takeshy/obsidian-kiokuflow/compare/0.5.10...0.5.11)"
+  },
+  {
+   "tag": "0.5.10",
+   "name": "0.5.10",
+   "publishedAt": "2026-12-14T00:55:53Z",
+   "prerelease": false,
+   "notes": "## Faster Google Drive checks before Push and Pull\n\nThe Obsidian plugin now reads the sync metadata and lists the files in your Drive folder at the same time. When they agree, you spend less time waiting for the change preview.\n\nIf another device pushes changes while the check is running, the first listing may already be out of date. The plugin checks Drive again before recording unexpected additions or changes. This helps keep older versions and deleted notes from reappearing in your sync preview.\n\n[Full changelog](https://github.com/takeshy/obsidian-kiokuflow/compare/0.5.9...0.5.10)"
+  },
+  {
+   "tag": "0.5.9",
+   "name": "0.5.9",
+   "publishedAt": "2026-12-13T23:49:02Z",
+   "prerelease": false,
+   "notes": "## Merge Markdown and Timeline edits from both devices\n\nIn the Drive conflict dialog, choose **Suggest merge** to see a draft alongside the differences from each original. Edit the draft, then select **Apply merge** to update both your vault and Drive. For example, you can keep a meeting time added locally and a request for slides added on Drive.\n\n**Review first** is the default. When the last synced Drive revision is available, the plugin combines edits to separate lines or Timeline posts locally. Regular sync and manual conflict resolution still work without an AI plugin.\n\n- **Overlapping edits** require a compatible plugin such as [Gemini Helper](https://github.com/takeshy/obsidian-gemini-helper) or [LLM Hub](https://github.com/takeshy/obsidian-llm-hub). Dashboard Hub itself is optional. Only overlapping passages go to the model. Usage charges may apply.\n- **Automatic** starts when you open the conflict dialog. It applies an AI draft only if combining independent insertions reproduces it exactly. Select **Off** to hide the merge button.\n- **Recovery** works through the editor. Press Ctrl+Z (Cmd+Z on Mac) in the tab opened by the plugin before closing it, then push to update Drive. Merges create no separate backup files.\n\n[Preview the merge screen](https://github.com/takeshy/obsidian-kiokuflow/blob/0.5.9/docs/images/merge-en.png) · [Full changelog](https://github.com/takeshy/obsidian-kiokuflow/compare/0.5.8...0.5.9)"
+  },
+  {
+   "tag": "0.5.8",
+   "name": "0.5.8",
+   "publishedAt": "2026-12-13T22:14:37Z",
+   "prerelease": false,
+   "notes": "## Resolve conflicts without waiting for Drive history\n\n**Keep local** saves the Drive copy in your vault before uploading your edits. For text files at the same path, the plugin saves the diff in the background using the same history as Push. It removes the temporary copy only after the history write succeeds, the diff can restore the original text, and the backup is still unchanged.\n\nBinary files and backups from disabled or failed history saves stay in `KiokuFlow/conflict-backups/`. **Keep remote** also keeps the discarded local copy there without uploading it to Drive.\n\n- If the Drive contents have changed since the conflict preview, the plugin stops before overwriting the file. Check the changes again to review the newer version.\n- Push and conflict resolution now queue history updates in order and share one history folder listing per batch.\n\n[Full changelog](https://github.com/takeshy/obsidian-kiokuflow/compare/0.5.7...0.5.8)"
+  },
+  {
+   "tag": "0.5.7",
+   "name": "0.5.7",
+   "publishedAt": "2026-12-12T02:24:29Z",
+   "prerelease": false,
+   "notes": "## Local edits stay visible after Pull\n\nPulling changes to one note could make an unsent edit to another note disappear from the **Push** preview. The plugin now keeps that edit pending and flags a conflict if the same note also changes on Drive.\n\nThe first sync check after upgrading may take longer while the plugin recalculates checksums. This helps it find edits that earlier versions missed.\n\n## Other sync fixes\n\n- If a Drive rename would overwrite a different vault file, the preview now shows a conflict. You can skip that rename and pull the other changes.\n- Pull preserves local files when an excluded file is deleted on Drive or a file moves into an excluded folder.\n- When Drive replaces a file at the same path with a new file ID, Pull now tracks the replacement without deleting the local path.\n- Pull stops if the vault scan fails or a deletion appears after the preview. Review the changes again before retrying.\n\n[Full changelog](https://github.com/takeshy/obsidian-kiokuflow/compare/0.5.6...0.5.7)"
+  },
+  {
+   "tag": "0.5.6",
+   "name": "0.5.6",
+   "publishedAt": "2026-12-09T11:07:42Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/takeshy/obsidian-kiokuflow/compare/0.5.5...0.5.6"
+  },
+  {
+   "tag": "0.5.5",
+   "name": "0.5.5",
+   "publishedAt": "2026-12-09T10:19:55Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/takeshy/obsidian-kiokuflow/compare/0.5.4...0.5.5"
+  },
+  {
+   "tag": "0.5.4",
+   "name": "0.5.4",
+   "publishedAt": "2026-12-09T09:45:47Z",
+   "prerelease": false,
+   "notes": "Updated the setup guide for free external sync tokens on every kiokuflow plan. The English and Japanese guides cover account setup, encryption, and the services contacted during sync. Added the MIT license and updated the directory description."
+  },
+  {
+   "tag": "0.5.3",
+   "name": "0.5.3",
+   "publishedAt": "2026-11-08T07:43:40Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n- Full Pull now compares local MD5 checksums with Drive and skips downloading or rewriting identical files. Sync tracking is rebuilt with the current Drive file IDs, including after migration. The completion notice shows downloaded and unchanged counts.\n- Local sync tracking, RAG state, and conflict backups now use `KiokuFlow/`. Existing `GemiHub/` contents are migrated automatically at startup. When both folders contain the same path, the legacy file overwrites the destination. Both folders remain excluded from sync.\n- Temporary-file lists load metadata first and read file contents only when needed. Mobile background checks reuse watched-file hashes, while explicit sync verifies file contents.\n\n**Full Pull replaces differing local files with Drive versions and moves local files absent from Drive to the trash.**\n\n**Full Changelog**: https://github.com/takeshy/obsidian-kiokuflow/compare/0.5.1...0.5.3"
+  },
+  {
+   "tag": "0.5.1",
+   "name": "0.5.1",
+   "publishedAt": "2026-10-28T13:24:58Z",
+   "prerelease": false,
+   "notes": "- Fixed an issue where resolving sync conflicts could lose track of files awaiting a remote move, causing old local copies to appear as new uploads.\n- Fixed overlapping text in split diff views. Long lines, URLs, and tabs now wrap within each column.\n- Added regression coverage for pending remote moves during conflict resolution"
+  },
+  {
+   "tag": "0.5.0",
+   "name": "0.5.0",
+   "publishedAt": "2026-10-07T00:34:23Z",
+   "prerelease": false,
+   "notes": "### Restore local changes from Drive\n\nThe push preview now includes a **Restore** button for edited, deleted, renamed, and newly added files.\n\n- Restore edited or deleted files from the current Drive version.\n- Undo local renames to match the Drive path.\n- Remove newly added local files that do not exist on Drive.\n\nRestored items disappear from the pending changes list.\n\n### Save your unlock password\n\nThe password prompt now offers **Save password in Secret Storage**, enabled by default. After a successful unlock, your password is saved in Obsidian’s Secret Storage for automatic unlocking on future startups."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "0.4.0",
+   "publishedAt": "2026-09-27T02:45:55Z",
+   "prerelease": false,
+   "notes": "Automatically unlock Google Drive sync on startup using a password saved in Obsidian's Secret Storage.\nSelect or create a password secret in the plugin settings. Only the secret name is stored in the plugin configuration."
+  },
+  {
+   "tag": "0.3.1",
+   "name": "0.3.1",
+   "publishedAt": "2026-09-25T00:52:33Z",
+   "prerelease": false,
+   "notes": "This release moves the plugin's sync engine onto [gemihub-sync-core](https://github.com/takeshy/gemihub-sync-core), the library now shared by this plugin, GemiHub web and the GemiHub Desktop plugin. All three clients apply the same rules to the same Drive folder. Several sync bugs are fixed along the way. No settings change is needed, and existing vaults, sync metadata and encrypted credentials keep working as they are.\n\n### Fixes\n\n- **Push no longer skips a file forever after `_sync-meta.json` drifts.** When a file changed on Drive without its metadata entry being updated (another client wrote it, or a metadata write was lost), Push kept skipping it. Reconciliation now adopts the Drive state, so the change shows up as a normal pull or conflict.\n- **A temporary Drive error can no longer wipe the sync registry.** A failed read of `_sync-meta.json` (network error, 5xx) used to be treated as \"no metadata\", and the next write replaced the registry with a near-empty copy. Read failures are now reported as sync errors, and nothing is overwritten.\n- **Duplicate `_sync-meta.json` files are merged.** Drive allows several files with the same name. The plugin used to read only the first one. It now merges them into the newest copy and removes the extras. A copy that is not valid JSON is dropped instead of blocking sync.\n- **Changes to files without a checksum are detected.** When Drive reports no md5 for a file, a changed modification time now triggers a pull or conflict.\n- **`_encrypted-auth.json` is never treated as a user file** when listing the Drive folder.\n\n### Changes\n\n- **Text or binary detection uses one table shared with GemiHub.** Source files such as `.py`, `.go`, `.rs`, `.java`, `.c`, `.sh`, `.sql` and `.toml`, as well as `.log`, `.jsonl`, `.markdown`, `.kanban`, `.dashboard` and `.audioscore`, are now synced as text; they were binary before. Unknown extensions are still synced as binary to avoid corrupting their content. Files without an extension are still synced as text.\n- **MIME types for new Drive files follow the shared table**, e.g. `.base` / `.workflow` → `text/yaml`, `.js` → `text/javascript`, `.ts` → `text/typescript`.\n- **`.git` and `node_modules` folders are excluded at any depth.** Before, only a top-level `node_modules/` was excluded. Files you already synced from such folders stay tracked but are no longer updated.\n- **Conflict backups restore to their original path from any client.** The backup name format is unchanged for this plugin (`notes%2Fplan_20260925_064700_123.md`). Backups created by GemiHub web or GemiHub Desktop are now recognized too, so restoring suggests the original name.\n- **Drive requests are retried consistently.** Requests are retried on 429, 500 and 503 (Retry-After capped at 10 seconds). Creating or copying a file is retried only on 429, so a timeout on Drive's side cannot create a duplicate file. A repeated delete that finds the file already gone counts as success.\n- **Token refresh sends the root folder ID.** This lets GemiHub resolve the account that owns the synced folder. Refresh errors now show GemiHub's message (for example, a missing plan) instead of a generic HTTP error.\n\n### Internal\n\n- Sync diff, metadata reconciliation and storage, the Drive REST client (still using Obsidian's `requestUrl`), exclusion rules, conflict backup naming, hybrid encryption, Migration Tool token handling and MD5 now come from gemihub-sync-core. The plugin's own code shrank by about 1,000 lines.\n- Tests for the shared rules live in gemihub-sync-core, including a fixture that pins the encrypted file format."
+  },
+  {
+   "tag": "0.2.18",
+   "name": "0.2.18",
+   "publishedAt": "2026-09-04T13:49:23Z",
+   "prerelease": false,
+   "notes": "Preserve GemiHub publish state across pushes from Obsidian\n\nGemiHub records whether a file is published (shared, webViewLink and the signed publicPath) only inside _sync-meta.json; Drive itself does not return those fields. upsertFileInMeta rebuilt each entry from the upload response alone, so every push from Obsidian silently un-published the file in GemiHub's tree. Full Push and rebuildSyncMeta also dropped publicPath when copying entries forward.\n\nupsertFileInMeta now carries shared, webViewLink and publicPath over from the previous entry, and accepts that entry from the caller so Full Push (which starts from an empty meta) can pass the pre-push state. Full Push and rebuildSyncMeta keep publicPath as well.\n\nAlso request `size` from the Drive API and store it in the meta; a stale size from the previous entry is kept only when the checksum did not change."
+  },
+  {
+   "tag": "0.2.17",
+   "name": "0.2.17",
+   "publishedAt": "2026-08-11T09:43:32Z",
+   "prerelease": false,
+   "notes": "Keep pending remote deletions tracked through conflict resolution\n\nWhen a pull surfaced conflicts, it returned before applying remote deletions. Resolving the conflicts then rebuilt the local sync meta from the remote meta, silently dropping the tracking entries of files deleted on remote while they were still on disk. The follow-up pull could no longer see them as remotely deleted, so they were never removed and the next push re-uploaded them to Drive as new files.\ntoLocalSyncMeta now carries preserved ids absent from the remote meta over verbatim, and flushConflictMeta passes the pending remote deletions as preserved ids so the follow-up pull can apply them."
+  },
+  {
+   "tag": "0.2.16",
+   "name": "0.2.16",
+   "publishedAt": "2026-08-11T07:39:29Z",
+   "prerelease": false,
+   "notes": "Speed up conflict resolution"
+  },
+  {
+   "tag": "0.2.15",
+   "name": "0.2.15",
+   "publishedAt": "2026-08-11T06:05:58Z",
+   "prerelease": false,
+   "notes": "Detect mobile custom file changes"
+  },
+  {
+   "tag": "0.2.14",
+   "name": "0.2.14",
+   "publishedAt": "2026-08-11T05:44:02Z",
+   "prerelease": false,
+   "notes": "Resolve duplicate Drive files in sync UI"
+  },
+  {
+   "tag": "0.2.13",
+   "name": "0.2.13",
+   "publishedAt": "2026-08-11T05:26:41Z",
+   "prerelease": false,
+   "notes": "Resolve duplicate Drive files in sync UI"
+  },
+  {
+   "tag": "0.2.12",
+   "name": "0.2.12",
+   "publishedAt": "2026-08-11T03:40:15Z",
+   "prerelease": false,
+   "notes": "This release significantly improves Google Drive sync reliability, safety, and performance.\n\n  ### Highlights\n\n  - Fixed Pull exclusions being lost, which could overwrite intentionally preserved  local changes.\n  - Preserved local metadata for ignored files so remote changes remain pending instead   of being silently overwritten by a later Push.\n  - Added Drive snapshot validation before Push to detect concurrent remote changes.\n  - Added periodic metadata checkpoints and interrupted-Push recovery to prevent   duplicate files.\n  - Reconciled orphaned Drive files missing from _sync-meta.json.\n  - Detected duplicate Drive paths before Pull to prevent concurrent writes to the same   vault path.\n - Prevented sync-count refreshes from racing with Push, Pull, Full Push, or Full    Pull.\n  - Fixed Pull badge counts for remote renames and deletions.\n  - Added a usable Ignore path for blocked remote renames.\n  - Refreshed access tokens during long-running Push and Pull operations.\n  - Limited filesystem scan concurrency for better performance on large vaults and  mobile devices.\n  - Fixed legacy and unsynced temporary-file handling.\n  - Fixed metadata tracking during remote path swaps.\n  - Added proper text handling for .canvas and .base files.\n  - Improved settings migration, edit-history limits, and exact-path file opening."
+  },
+  {
+   "tag": "0.2.11",
+   "name": "0.2.11",
+   "publishedAt": "2026-08-11T02:40:45Z",
+   "prerelease": false,
+   "notes": "- Sync unknown file extensions as binaries for safety\n- Clear tokens, watchers, timers, and state upon sync disablement or authentication reset\n- Prevent syncing via commands when sync is disabled\n- Add a confirmation dialog for Full push / Full pull in the Command Palette\n- Reuse only existing Drive IDs within the sync root during Full push\n- Verify the actual Drive state against metadata prior to a Full pull"
+  },
+  {
+   "tag": "0.2.10",
+   "name": "0.2.10",
+   "publishedAt": "2026-07-12T11:22:43Z",
+   "prerelease": false,
+   "notes": "fix: delete sync"
+  },
+  {
+   "tag": "0.2.8",
+   "name": "0.2.8",
+   "publishedAt": "2026-05-29T23:10:18Z",
+   "prerelease": false,
+   "notes": "### Fixed\n  - Fixed sync errors when Google Sheets, Docs, and other Google Workspace files exist in the Drive folder.\n    - Avoids the `Only files with binary content can be downloaded.` error.\n    - Obsidian Drive sync now ignores `application/vnd.google-apps.*` files.\n    - Workspace files remain in Drive and `_sync-meta.json` so GemiHub can continue managing them through the appropriate Google\n    APIs.\n  - Prevented full push from moving Google Workspace files to trash or removing them from sync metadata."
+  },
+  {
+   "tag": "0.2.7",
+   "name": "0.2.7",
+   "publishedAt": "2026-04-24T08:11:03Z",
+   "prerelease": false,
+   "notes": "## Fixed\n\n - Dotfile folders (.git/, .obsidian-git/, etc.) no longer flood push previews after the 0.2.6 adapter-scan change. The  default excludePatterns now includes .*, so dot-prefixed top-level paths and dot-prefixed basenames are skipped out  of the box.\n\n##  Upgrade note\n\nExisting users keep their saved excludePatterns — if you see unwanted dotfile uploads, add .* manually in Settings →  Drive Sync → Exclude patterns. Remove it anytime to sync dot-prefixed paths intentionally."
+  },
+  {
+   "tag": "0.2.6",
+   "name": "0.2.6",
+   "publishedAt": "2026-04-22T08:25:32Z",
+   "prerelease": false,
+   "notes": "## Bug fixes\n\n  - Fix .html / .css / .js and other non-native files missing from push. The vault scanner used vault.getFiles(), which only returns extensions  Obsidian indexes (md, canvas, pdf, images, audio, video) — every other file type was invisible to it, even with the \"Detect all file extensions\" app setting enabled. So editing an HTML file never showed up in the push preview and never uploaded to Drive. The scanner now  walks the filesystem directly via DataAdapter.list and honors the existing exclude rules, and the upload / conflict-resolution paths read  content via DataAdapter.read so unindexed files actually get pushed instead of silently skipped."
+  },
+  {
+   "tag": "0.2.5",
+   "name": "0.2.5",
+   "publishedAt": "2026-04-21T23:34:24Z",
+   "prerelease": false,
+   "notes": "## Bug fixes\n\n- Fix remote-deleted .txt/.pdf files re-pushed after pull. Obsidian's `fileManager.trashFile()` silently no-ops for certain file types when the user's \"Deleted files\" setting is \"Permanently delete\" — pull wiped the local sync metadata while the file stayed on disk, so the next sync treated it as a new file and re-pushed it to Drive. The trash path now verifies the file is actually gone and falls back to an adapter-level remove if not. Preserve files at excluded paths when trashing on Drive. Paths matched by the \"Exclude patterns\" setting (e.g. a `web/` directory owned by GemiHub that syncs to the same Drive folder) were dropping out of the vault file list, getting flagged as local deletions, and pushed to the Drive trash. Both `push` and `full push` now skip excluded paths before moving them to trash.\n\n## New\n\n- Restore button in the push preview dialog. Deleted entries now offer a Restore action that pulls the Drive copy back into the vault, letting you recover from an accidental local delete before the push commits the deletion on Drive."
+  },
+  {
+   "tag": "0.2.4",
+   "name": "0.2.4",
+   "publishedAt": "2026-04-20T02:55:26Z",
+   "prerelease": false,
+   "notes": "## Bug fixes\n\n  - Fix remote-deleted files reappearing after pull. When Obsidian's file index didn't surface a file (case mismatch on  case-sensitive filesystems, or external file changes the index hadn't caught up to), a remote deletion would silently  fail to remove the local file while still wiping its sync metadata. The next sync then treated the orphaned file as  new and re-pushed it to Drive, undoing the remote deletion. Pull now falls back to a vault-adapter-level trash when  the indexed lookup misses."
+  },
+  {
+   "tag": "0.2.3",
+   "name": "0.2.3",
+   "publishedAt": "2026-04-01T02:06:37Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- Fix moved/encrypted files incorrectly detected as pull targets — When a file was moved and Obsidian auto-updated internal links (changing both path and content), checksum-based rename detection failed. The old path was then flagged as a \"missing\" file needing to be pulled, blocking push and potentially re-downloading the file at the old path. Also fixed silent mishandling of files with empty tracked checksums.\n\n## Features\n\n- Split/unified diff view — Added word-level diff highlighting with a resizable modal, supporting both split and unified view modes."
+  },
+  {
+   "tag": "0.2.2",
+   "name": "0.2.2",
+   "publishedAt": "2026-03-25T23:34:02Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- **Fix \"driveSync.fullPush\" shown as raw key in settings** — Added missing i18n translations (EN/JA) for the Full Push button and its confirmation dialog."
+  },
+  {
+   "tag": "0.2.1",
+   "name": "0.2.1",
+   "publishedAt": "2026-03-25T23:21:46Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- **Fix remote deletions not detected during pull** — Files deleted externally (via GemiHub web or Google Drive UI) were not removed locally when pulling, because `_sync-meta.json` on Drive still listed them. The plugin now cross-references the meta with the actual Drive file listing and removes stale entries before computing diffs. This also fixes the issue where such files incorrectly appeared as push candidates after pulling."
+  },
+  {
+   "tag": "0.2.0",
+   "name": "0.2.0",
+   "publishedAt": "2026-03-25T22:52:31Z",
+   "prerelease": false,
+   "notes": "## New Features\n\n- **Mobile support** — The plugin now works on Obsidian mobile (iOS/Android). Added browser-compatible shims for `process` and `debug`, switched `@google/genai` to its web build, and defined `global` as `globalThis` so the bundle no longer depends on Node.js-only APIs at runtime."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-03-24T10:24:26Z",
+   "prerelease": false,
+   "notes": "##  Bug Fixes\n- Fix pull badge count showing inflated numbers — The ribbon pull icon displayed a much larger count (e.g. 300) than the actual number of files needing to be pulled  (e.g. 17). This was caused by refreshSyncCounts not filtering out remote-only files that already exist locally with matching content, while the diff list dialog  correctly skipped them. Applied the same checksum filter to the badge count calculation."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-03-24T01:30:10Z",
+   "prerelease": false,
+   "notes": "## Bug Fixes\n\n- Fix temp file name collision: Files with the same basename in different directories (e.g., notes/file.md and archived/file.md) were overwriting each other when saved to the temporary folder on Drive\n- Improve rename detection accuracy: Multiple files with identical content being renamed were partially misidentified as new files or deletions\n- Fix case-insensitive path collision detection: Rename collision checks during pull now correctly handle case-insensitive filesystems (NTFS/macOS)\n- Fix conflict modal diff panel: Corrected variable declaration order and removed unnecessary DOM element creation\n\n## Improvements\n\n- Optimize i18n template replacement: Eliminated per-call RegExp compilation for translation variable interpolation"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-03-22T13:09:13Z",
+   "prerelease": false,
+   "notes": "obsidian-gemihub v0.1.3 (initial release)\n\n A Google Drive Sync plugin for Obsidian, split out from obsidian-gemini-helper.\n\n## Features\n\n  - Sync Obsidian vault via Google Drive\n  - Encrypted password authentication\n  - Conflict detection and backup management\n  - Temporary file and trash management\n  - Auto sync / manual Push & Pull\n  - CI/CD workflows for build and release\n  - RAG (FileSearch) store updates synced with Drive — automatically uploads, deletes, and checksums files in Gemini FileSearch stores during sync"
+  }
+ ]
+}

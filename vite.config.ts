@@ -3,7 +3,7 @@ import { defineConfig } from 'vite';
 
 // On Vercel these addresses lead to the keeper (vercel.json). Here, `npm run dev:keeper` answers them.
 const proxy = Object.fromEntries(
-	['answers', 'requests', 'searches', 'release-counts'].map((name) => [
+	['answers', 'pages', 'requests', 'searches', 'release-counts'].map((name) => [
 		`/api/${name}`,
 		process.env.KEEPER_URL || 'http://localhost:5181'
 	])

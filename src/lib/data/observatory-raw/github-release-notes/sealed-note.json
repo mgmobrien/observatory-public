@@ -1,0 +1,92 @@
+{
+ "repo": "njuptlzf/obsidian-sealed-note",
+ "status": "ok",
+ "checkedAt": "2026-12-24T04:18:40Z",
+ "obsidianUpdated": 1796190061000,
+ "releases": [
+  {
+   "tag": "2.5.0",
+   "name": "2.5.0",
+   "publishedAt": "2026-12-02T05:41:01Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/njuptlzf/obsidian-sealed-note/compare/2.4.1...2.5.0"
+  },
+  {
+   "tag": "2.4.1",
+   "name": "2.4.1",
+   "publishedAt": "2026-12-01T09:49:40Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/njuptlzf/obsidian-sealed-note/compare/v2.4.1...2.4.1"
+  },
+  {
+   "tag": "v2.4.0",
+   "name": "v2.4.0 — Shadow files, no boot scan, lazy classification",
+   "publishedAt": "2026-12-01T02:21:44Z",
+   "prerelease": false,
+   "notes": "## v2.4.0 — shadow files, no boot scan, lazy classification\n\n### What changed\n\n- **Shadow files replace `revealed.json`** — while a note is unlocked, an\n  encrypted sibling `<note>.shadow` (same folder as the note) carries the\n  envelope and wrapped key copy. Deleted on re-seal / rename / demote.\n- **No boot scan** — plugin onload reads zero notes. Identity is resolved\n  for the one note you open or right-click. 1M-note vaults start instantly.\n- **Lazy keyring discovery** — key copy found at most once (first note\n  bearing it, newest modification time first).\n- **Fixed file-menu entry** — one item *Private note…* that classifies the\n  clicked note and then unlocks / locks / locks in place.\n- **Crash recovery is cross-device** — shadows live next to notes, so any\n  sync tool carries them to other machines; crash-state re-seal works\n  everywhere.\n- **Credentials propagate to shadows** — password / TOTP / recovery-key\n  rotation rewrites the `keys` field of every sealed-note body **and** every\n  shadow; ciphertext untouched, idempotent.\n\n### Upgrade from 2.3.x\n\n1. Quit Obsidian.\n2. Replace `main.js`, `manifest.json`, `styles.css` in\n   `<vault>/.obsidian/plugins/sealed-note/` with the files attached to this\n   release. Leave `decrypt.html` and `backups/` as they are.\n3. Start Obsidian, enable the plugin. **No migration needed.** The plugin\n   will start creating `<note>.shadow` files automatically the next time you\n   unlock a note; the old `revealed.json` is ignored and can be deleted.\n\n### Files\n\n- `main.js` — plugin bundle\n- `manifest.json` — plugin manifest (version 2.4.0)\n- `styles.css` — UI styles\n- `decrypt.html` — offline emergency decrypt tool (no network)\n\n### Tests\n\n169/169 pass. `npx tsc --noEmit` clean.\n\n**Full Changelog**: https://github.com/njuptlzf/obsidian-sealed-note/compare/2.3.0...v2.4.0"
+  },
+  {
+   "tag": "2.3.0",
+   "name": "2.3.0",
+   "publishedAt": "2026-11-29T03:45:10Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* 2.3.0 — settings-page fix on 1.13+, lost-keyring guard, complete recovery flow by @njuptlzf in https://github.com/njuptlzf/obsidian-sealed-note/pull/3\n\n\n**Full Changelog**: https://github.com/njuptlzf/obsidian-sealed-note/compare/2.2.0...2.3.0"
+  },
+  {
+   "tag": "2.2.0",
+   "name": "2.2.0",
+   "publishedAt": "2026-11-28T06:09:56Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: private-block close policy + ciphertext tamper guard (2.2.0) by @njuptlzf in https://github.com/njuptlzf/obsidian-sealed-note/pull/2\n\n\n**Full Changelog**: https://github.com/njuptlzf/obsidian-sealed-note/compare/2.1.2...2.2.0"
+  },
+  {
+   "tag": "2.1.2",
+   "name": "2.1.2",
+   "publishedAt": "2026-11-27T08:16:48Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/njuptlzf/obsidian-sealed-note/compare/2.1.1...2.1.2"
+  },
+  {
+   "tag": "2.1.1",
+   "name": "2.1.1",
+   "publishedAt": "2026-11-27T03:38:08Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* Clean up README by removing redundant text by @njuptlzf in https://github.com/njuptlzf/obsidian-sealed-note/pull/1\n\n## New Contributors\n* @njuptlzf made their first contribution in https://github.com/njuptlzf/obsidian-sealed-note/pull/1\n\n**Full Changelog**: https://github.com/njuptlzf/obsidian-sealed-note/compare/2.1.0...2.1.1"
+  },
+  {
+   "tag": "2.1.0",
+   "name": "2.1.0",
+   "publishedAt": "2026-11-27T02:52:23Z",
+   "prerelease": false,
+   "notes": "## 2.1.0\n\n### Security fixes\n- **Registry persistence on create** — the sealed-note index is now saved before a new note is handed back. Previously a restart could silently demote your first private note to a normal file and strand the key copies.\n- **Leak re-seal on open** — if a registered note is found sitting in plaintext (crash/close race), opening it immediately demands your credential and re-seals; decline and you get an explicit warning instead of false safety.\n- **Buffer sync after reveal/lock** — plaintext injection no longer depends on Obsidian syncing the editor buffer; the plugin pushes the disk content itself, so autosave can't write a stale envelope back (\"unlock showed no plaintext\" is fixed).\n- **No unlock-failure oracle** — wrong credential messages no longer name *which* factor failed (an attacker could confirm factors one by one). One generic rejection; details go to the console log only.\n\n### New features\n- **Ciphertext cannot be damaged by accident** — while the body holds an envelope, typing / paste / drop / undo are refused at the editor level (content-based, works with any filename), with an unlock banner on top.\n- **File-explorer lock badges** — every private note shows a 🔒 prefix, kept in sync across list re-renders.\n- **Demote to normal note** — right-click → *Turn this private note into a normal note*: restores plaintext, drops the suffix, forgets the registry entry (survives restart).\n\n### i18n\n- All user-facing strings (66 hardcoded literals) moved to the i18n dictionaries; switching the UI language now updates dialogs, error messages and provider tabs everywhere. Regression test forbids literals outside `i18n.ts`.\n\n**Upgrade note:** existing notes are untouched — the envelope format did not change."
+  },
+  {
+   "tag": "2.0.0",
+   "name": "2.0.0",
+   "publishedAt": "2026-11-26T06:02:25Z",
+   "prerelease": false,
+   "notes": "## What's new in 2.0.0\n\nPrivate notes are now **a single self-contained file**. No sidecar payloads, no keyring file, no reference comments — the ciphertext lives in the note's own body and syncs with it.\n\n> **Breaking change:** the v1 sidecar layout is no longer read or migrated. If you still have v1 notes you need to recover, stay on 1.2.0 and export them first.\n\n### Single-file vault\n\n- **One file per note** — the wrapped vault key and the encrypted body are stored together in the `.sealed.md` file. Renaming or moving a note can no longer separate it from its ciphertext; deleting a note deletes its key copy with it.\n- **No migration path** — the old migration command, payload helpers and placeholder plumbing are removed rather than kept half-working. 2.0.0 is a clean break from v1.\n\n### Recovery key safety\n\n- **The reveal modal no longer vanishes** — clicking outside it or pressing Escape does nothing. It closes only via the title-bar close button or the explicit \"I saved it\" acknowledgement, and the setup promise settles exactly once.\n- **Save or reset from Settings** — the recovery key row now says *Set recovery key* when unset and *Reset recovery key* once set. Re-authentication follows your configured mode: TOTP asks for a code, password asks for the master password, two-factor asks for both. The recovery key itself remains an option, since rotating it is exactly what you do when you suspect it leaked.\n- **Never forward it** — the reveal modal, the settings row and the reset confirmation all state that the recovery key can change your unlock method and must never be shared with anyone.\n\n### Switch decryption mode in Settings\n\n- **Direct switching** — pick between master password / TOTP / password + TOTP from a dropdown in Settings. Switching re-authenticates with your current credential first.\n- **No QR re-scan** — when a TOTP seed is already cached on this device, switching between TOTP-bearing modes reuses it. A new authenticator enrolment is only needed on a device with no seed.\n\n### Verification\n\n129/129 tests pass, typecheck clean, production build succeeded.\n\n**Full changelog:** https://github.com/njuptlzf/obsidian-sealed-note/compare/1.2.0...2.0.0"
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-11-25T09:39:39Z",
+   "prerelease": false,
+   "notes": "## What's new in 1.2.0\n\nYou can now type plaintext directly into an `encrypted_txt` fence and let the plugin seal it for you — no more \"unrecognized encrypted block\", no hand-written `sn1.` stubs.\n\n### Features\n\n- **Type plaintext, seal on leave** — An `encrypted_txt` block whose body is non-empty and not yet `sn1.` ciphertext is sealed in place when you leave the note: switch tabs/windows, open settings, switch to reading view, close the tab, or unload. If this session already holds the vault key, sealing is silent; the first seal of a session asks for the password once.\n- **Shared security level** — Inline blocks follow the same `lockPolicy` (blur / close / session) as private notes, reusing one in-memory vault key. Decryption still authenticates every time.\n- **Encrypt button in reading view** — Unsealed blocks now render as a \"not encrypted yet\" card with an *Encrypt this block* button, instead of the misleading \"unrecognized\" error.\n- **Honest cancel** — Cancelling the password prompt leaves your plaintext byte-for-byte untouched, keeps a status-bar warning, and asks again on your next visit. Nothing is silently deleted.\n\n### Fixes\n\n- **Prevented data loss** — A cached DEK on a normal note used to be mistaken for an unlocked private note; autosave could replace the whole file with a placeholder and seal its body into an orphan payload. Now gated by `isSealedPath`.\n- **No repeated prompts** — Sealing and note-locking are serialized in one guard at leave points, so the lock loop no longer drops the cached DEK before the seal runs.\n\n### Verification\n\n126/126 tests pass, typecheck clean, production build succeeded.\n\n**Full changelog:** https://github.com/njuptlzf/obsidian-sealed-note/compare/1.1.0...1.2.0"
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-11-25T06:48:52Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n- **In-place editing**: plaintext is revealed into the note body itself in the native Markdown editor - no working-copy files ever touch the disk.\n- **Payload sidecars**: per-note ciphertext now lives in sealed-data/*.sealedpayload, so notes carry their own encrypted key copies and sync cleanly.\n- **Vault restore flow**: reclaim deleted annotations with the recovery key, pick payloads by title/preview, one-click orphan purge.\n- **Lock policy**: three tiers (blur / close / session) replace the old lock-on-blur toggle.\n- **Strict 2FA**: password+TOTP mode has no password-only channel; one-click migration for old vaults.\n- **Removed** the keep-unlocked-for setting (idle expiry was lazy and superseded by the lock policy).\n- Rate-limited unlock (exponential backoff, reset on success); granular error messages.\n\nRequires Obsidian 1.5.0+. Desktop and mobile (Web Crypto only, no Node API)."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "1.0.0",
+   "publishedAt": "2026-11-22T16:49:25Z",
+   "prerelease": false,
+   "notes": "First release.\n\nEncrypt selected notes and inline blocks with AES-256-GCM. Unlock with master password, TOTP, or recovery key - no keyring file; each note carries its own wrapped key.\n\n- Three unlock modes: password / TOTP / password+TOTP\n- Local QR enrolment for Authy, Google Authenticator, 1Password\n- Notes sync anywhere as .sealed.md\n- Offline decrypt.html included"
+  }
+ ]
+}

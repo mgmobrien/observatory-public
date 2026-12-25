@@ -1,0 +1,64 @@
+{
+ "repo": "laruence/wechatian",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1789038706000,
+ "releases": [
+  {
+   "tag": "0.1.7",
+   "name": "0.1.7",
+   "publishedAt": "2026-09-10T11:11:46Z",
+   "prerelease": false,
+   "notes": "Three fixes in the article-fetch path. **Please read the caveat below before assuming this closes #1.**\n\n**Scripts are stripped before parsing.** A WeChat article page is ~3MB of HTML, of which 95-98% is `<script>` content, while the body we actually read (`#js_content`) is under 4%. The parser was building a DOM for bytes we never touch. Extraction is verified byte-identical on real articles: title, description, account name, image set, body text.\n\n**Article fetches are now bounded.** Per-request idle timeouts never bounded the *total*, so a single link could occupy the (serial) poll loop for minutes — and with it the inbox entry, the receipt reply, and the typing indicator. Each link now gets a deadline, as does the whole fetch phase. Images are best-effort: past the deadline they degrade to remote links, so a slow CDN costs image files but never the note.\n\n**No more bogus `文章抓取失败: unknown`.** Links were counted even with article fetching turned off, so any message with a link produced a spurious failure line in the receipt. With fetching off, the raw URL is simply recorded, as intended."
+  },
+  {
+   "tag": "0.1.6",
+   "name": "0.1.6",
+   "publishedAt": "2026-08-28T13:37:27Z",
+   "prerelease": false,
+   "notes": "**Voice**: inbound WeChat voice messages are transcoded from SILK to WAV (vendored silk-wasm, MIT), so they play directly in the vault — alongside the transcript.\n\n**Receipts**: inbound saves now answer with a single uniform line — `收到(<type>), 记录到了:<path>` — instead of the earlier tables; failures name the reason.\n\n**Performance & stability**\n- O(1) message dedup (Set); large-upload memory halved via in-place AES-ECB encryption\n- state.json is no longer rewritten when nothing changed — kills the iCloud-sync conflict storm\n- remaining pointless disk churn removed\n\n**Typing indicator**: a \"typing\" state shows on the chat while an inbound message is being processed.\n\n**Quality**: audit fixes (10 findings), test suite hardening (79 tests), full iLink protocol reference for future development, SILK decode reworked onto vendored silk-wasm to clear the Obsidian reviewer lint report."
+  },
+  {
+   "tag": "0.1.5",
+   "name": "0.1.5",
+   "publishedAt": "2026-08-24T04:52:20Z",
+   "prerelease": false,
+   "notes": "Fixes the black-screen hang reported in #1 when receiving a WeChat article link.\n\n**Root cause**: article and image downloads ran through Obsidian's `requestUrl`, whose IPC channel has no timeout/cancel. When a host misbehaves (mp.weixin.qq.com slow-drip under some networks), the request can wedge the app. WeChat article pages are also ~3MB of HTML, which ordinary web pages are not.\n\n**Fix**: article/image fetches now run on Node's `http`/`https` via a new `NodeTransport` (`src/core/transport-node.ts`), bypassing the IPC channel entirely. The timeout is an *idle* timeout: slow-but-flowing downloads run to completion, only silent connections are killed. Redirects are followed manually. ilink polling is unchanged.\n\nVerified: 3.25MB article + image fetch, dead-connection kill at the timeout, slow-drip completion, redirect follow."
+  },
+  {
+   "tag": "0.1.4",
+   "name": "0.1.4",
+   "publishedAt": "2026-08-21T02:24:39Z",
+   "prerelease": false,
+   "notes": "Login binding now survives restarts"
+  },
+  {
+   "tag": "0.1.3",
+   "name": "0.1.3",
+   "publishedAt": "2026-08-19T06:17:33Z",
+   "prerelease": false,
+   "notes": "Group WeChat official-account articles into per-account subfolders\n\nArticles fetched from links now land in `articles/<account>/`, with their images in `articles/<account>/assets/`. Controlled by the new \"Group articles by account\" setting (on by default); when off, articles stay flat with images in `articles/assets/`."
+  },
+  {
+   "tag": "0.1.2",
+   "name": "0.1.2",
+   "publishedAt": "2026-08-17T00:51:10Z",
+   "prerelease": false,
+   "notes": "Fix Obsidian preview"
+  },
+  {
+   "tag": "0.1.1",
+   "name": "0.1.1",
+   "publishedAt": "2026-08-16T12:52:13Z",
+   "prerelease": false,
+   "notes": "Fixed obsidian auto review..."
+  },
+  {
+   "tag": "0.1.0",
+   "name": "0.1.0",
+   "publishedAt": "2026-08-16T09:25:34Z",
+   "prerelease": false,
+   "notes": "Wechatian WeChat bridge for Obsidian:\n\n- Receive WeChat messages into daily inbox notes, with images/files/articles attached\n- Send text, images, videos, and documents to your own bound WeChat via the outbox\n- QR-code scan login through the WeChat ilink gateway (desktop only)"
+  }
+ ]
+}

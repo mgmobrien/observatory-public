@@ -1,3 +1,4 @@
+import { monthName } from '$lib/awards';
 import { guides } from '$lib/guides/guides';
 
 /**
@@ -25,7 +26,7 @@ export interface NavGroup {
 
 export const navGroups: NavGroup[] = [
 	{
-		title: 'Find a plugin',
+		title: 'Find a plugin or theme',
 		pages: [
 			{
 				path: '/plugins',
@@ -60,6 +61,11 @@ export const navGroups: NavGroup[] = [
 				path: '/makers',
 				label: 'Plugin makers',
 				about: 'Everything one person has made'
+			},
+			{
+				path: '/themes',
+				label: 'Themes',
+				about: 'By downloads and by color'
 			}
 		]
 	},
@@ -70,6 +76,11 @@ export const navGroups: NavGroup[] = [
 				path: '/this-week',
 				label: 'This week',
 				about: 'Who gained, who leads, what is new'
+			},
+			{
+				path: '/awards',
+				label: 'Awards',
+				about: 'The most downloaded of each month, with badges'
 			},
 			{
 				path: '/new',
@@ -88,6 +99,11 @@ export const navGroups: NavGroup[] = [
 				label: 'Following',
 				about: 'The plugins you pick, on one page',
 				pinned: 'wide'
+			},
+			{
+				path: '/customize',
+				label: 'Make your own',
+				about: 'A page your agent builds for you'
 			},
 			{
 				path: '/boom',
@@ -188,9 +204,25 @@ const childPages: Record<
 		parent: (data) => `/categories/${data.category.id}`,
 		label: (data) => data.subcategory.name
 	},
+	'/awards/[month]': {
+		parent: () => '/awards',
+		label: (data) => monthName(data.month)
+	},
+	'/awards/[month]/[fieldId]': {
+		parent: (data) => `/awards/${data.month}`,
+		label: (data) => data.award.name
+	},
 	'/loadouts/[person]': {
 		parent: () => '/loadouts',
 		label: (data) => data.person.name
+	},
+	'/themes/[theme]': {
+		parent: () => '/themes',
+		label: (data) => data.theme.name
+	},
+	'/themes/[color=color]': {
+		parent: () => '/themes',
+		label: (data) => `${data.family.name} themes`
 	},
 	'/makers/[login]': {
 		parent: () => '/makers',
@@ -204,8 +236,9 @@ function trailTo(path: string, data: PageData): Crumb[] {
 	const page = pages.get(path);
 	if (page)
 		return [...(page.parent ? trailTo(page.parent, data) : [HOME]), { label: page.label, path }];
-	// The only parents outside the menu are a plugin, above its changes, and a category
+	// The only parents outside the menu are a plugin, above its changes, a month of awards and a category
 	if (path.startsWith('/plugins/')) return [...trailTo('/plugins', data), { label: data.name, path }];
+	if (path.startsWith('/awards/')) return [...trailTo('/awards', data), { label: monthName(data.month), path }];
 	return [...trailTo('/categories', data), { label: data.category.name, path }];
 }
 

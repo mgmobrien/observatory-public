@@ -3,7 +3,8 @@
 	// plugin that someone adds. A name in the key above the chart hides or shows its line, and the
 	// arrow beside it opens the plugin's page.
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
-	import { ChevronRight, Plus } from 'lucide-svelte';
+	import ChevronRight from 'lucide-svelte/icons/chevron-right';
+	import Plus from 'lucide-svelte/icons/plus';
 	import { onMount, tick } from 'svelte';
 	import {
 		COMPARE_RANGE_LABELS,
@@ -446,7 +447,7 @@
 	</div>
 	{#if finding}<p class="mt-1 max-w-3xl text-muted-foreground">{finding}</p>{/if}
 
-	<div class="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+	<div class="mt-4 flex flex-wrap gap-x-10 gap-y-2">
 		{#if groupOptions.length > 1}
 			<SegmentedControl
 				label="Compare with"
@@ -468,14 +469,14 @@
 		/>
 	</div>
 
-	<ul class="mt-4 flex flex-wrap gap-1.5 text-sm sm:gap-2" data-testid="compare-key">
+	<ul class="-ml-2 mt-4 flex flex-wrap gap-x-2 text-sm sm:gap-x-3" data-testid="compare-key">
 		{#each key as { id, name, fill, own, values } (id)}
 			{@const value = latest(values)}
 			{@const off = hidden.includes(id)}
-			<li class="flex min-h-9 max-w-full items-stretch rounded-md border">
+			<li class="flex min-h-9 max-w-full items-stretch">
 				<button
 					type="button"
-					class="flex min-w-0 items-center gap-1.5 pl-2 rounded-l-md hover:bg-muted sm:gap-2 {own ? 'pr-2' : 'pr-0.5'}"
+					class="flex min-w-0 items-center gap-1.5 pl-2 rounded-md hover:bg-muted sm:gap-2 {own ? 'pr-2' : 'pr-0.5'}"
 					aria-pressed={!off}
 					title={off ? `Show ${name}` : `Hide ${name}`}
 					on:click={() => toggle(id)}
@@ -492,7 +493,7 @@
 				</button>
 				{#if !own || maker}
 					<a
-						class="flex w-8 shrink-0 items-center justify-center text-emerald-700 hover:bg-muted dark:text-emerald-400"
+						class="flex w-8 shrink-0 items-center justify-center rounded-md text-emerald-700 hover:bg-muted dark:text-emerald-400"
 						href="/plugins/{id}"
 						aria-label="Open {name}"
 						title="Open {name}"><ChevronRight class="h-4 w-4" aria-hidden="true" /></a
@@ -504,7 +505,7 @@
 			<button
 				bind:this={addButton}
 				type="button"
-				class="flex min-h-9 items-center gap-1.5 rounded-md border border-dashed border-foreground/40 px-2.5 font-medium hover:border-foreground"
+				class="flex min-h-9 items-center gap-1.5 rounded-md px-2 font-medium text-emerald-700 hover:bg-muted dark:text-emerald-400"
 				aria-expanded={adding}
 				on:click={() => (adding ? close() : open())}
 				><Plus class="h-3.5 w-3.5" aria-hidden="true" />Add a plugin</button
@@ -576,7 +577,7 @@
 				{#each bands as { id, floor, top, area } (id)}
 					<path
 						d="M{edge(top, drawing.max).join('L')}L{edge(floor, drawing.max).reverse().join('L')}Z"
-						class="{area} stroke-card transition-[fill-opacity,stroke-opacity] {pointed && pointed !== id
+						class="{area} stroke-ground transition-[fill-opacity,stroke-opacity] {pointed && pointed !== id
 							? '[fill-opacity:0.4] [stroke-opacity:0.4]'
 							: ''}"
 						stroke-width="1"

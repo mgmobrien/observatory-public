@@ -1,0 +1,148 @@
+{
+ "repo": "brianstm/obsidian-supabase-jump",
+ "status": "ok",
+ "checkedAt": "2026-12-24T03:10:34Z",
+ "obsidianUpdated": 1797171163000,
+ "releases": [
+  {
+   "tag": "1.2.5",
+   "name": "1.2.5",
+   "publishedAt": "2026-12-13T14:12:43Z",
+   "prerelease": false,
+   "notes": "This release fixes conflict copies that showed up on launch or wake from the device that didn't edit (#18).\n\n### Fixed\n- Opening a note that was already open on another device could make a conflict copy, even if you hadn't edited it there. This happened most after a device was away for a while (app closed for days, killed in the background, Mac asleep). A device that was only behind now just catches up\n- A note open on screen could stay on an old version if no other device had it open. Open notes now get the latest version too\n- An upload could overwrite newer edits on the server with an older version. Uploads now only go through if nobody else saved since, and if both sides really changed, a copy is kept so nothing is lost\n- A device whose text matches an older version in the note history updates instead of making a copy\n- Notes keep their creation and modified time when they sync, so sorting by created time matches across devices. iOS may not let apps set the creation time\n- A note closed a moment ago no longer takes part in live editing\n\n### Tests\n- New tests act like real devices: an app closed for days, killed in the background, a Mac asleep with a note open, and an index carried over from an older version. Several fail on 1.2.4 and pass now\n\nUpdate all your devices to 1.2.5. Any conflict copies you already have are safe to delete once you've checked them."
+  },
+  {
+   "tag": "1.2.4",
+   "name": "1.2.4",
+   "publishedAt": "2026-12-09T00:33:45Z",
+   "prerelease": false,
+   "notes": "This update fixes two live editing problems that could lose or duplicate text, and adds a proper test suite.\n\n### Fixed\n- Live editing could undo the last few words you typed on both devices at once, with no copy kept. This happened when a note was reopened, or a phone came back from the background, while another device still had it open. The newest text is now kept on both devices.\n- A slightly old saved copy of a note can no longer overwrite newer typing from a device that's editing it live.\n- Opening Obsidian could create conflict copies even when nothing really conflicted, including a copy identical to the note itself. If one version already contains the other, the plugin now just keeps the fuller one. Copies are only made when both sides have changes the other doesn't.\n- Changes waiting to upload are sent as soon as Obsidian goes to the background.\n\n### New\n- Devices now tell each other which version they run. If a future update changes how syncing works, a device still on the older version pauses syncing and asks you to update, instead of guessing. Its changes wait and upload after the update.\n- \"Sync paused\" shows in the status bar when that happens.\n- Over 200 automated tests now cover the sync decisions, conflicts, deletes and live editing, plus 150 random two-device editing sessions. They run on every change and before every release."
+  },
+  {
+   "tag": "1.2.3",
+   "name": "1.2.3",
+   "publishedAt": "2026-12-06T13:35:11Z",
+   "prerelease": false,
+   "notes": "This update adds tools to start fresh and makes the settings harder to break by accident.\n\n### New\n- **Reset and clean up** page under Tools:\n  - **Forget this device's sync index** compares everything with the server again as if the device were new. Nothing gets deleted.\n  - **Clear deleted files** removes the records of deleted files from the server. Handy if you have thousands of them.\n  - **Start over from this device** deletes everything stored for the vault on the server and uploads this device's files again. You type the vault ID to confirm.\n- **Forget saved password and token** signs you out and removes what the plugin saved on this device.\n\n### Changed\n- Syncing the `.obsidian` settings folder is now off by default for new setups. If you already use it, nothing changes.\n- The vault ID is locked once you're set up. Changing it or making a new one asks first.\n- Database setup moves into Tools once you're connected and synced.\n- The access token is removed from your device right after setup works. Syncing never needed it.\n- The badges for other devices in a note now show the device name instead of one letter, and don't get cut off on iPhone anymore.\n- If files are removed from the server for good, your other devices just forget them instead of deleting their own copies."
+  },
+  {
+   "tag": "1.2.2",
+   "name": "1.2.2",
+   "publishedAt": "2026-12-05T12:05:02Z",
+   "prerelease": false,
+   "notes": "Please update every device to this version.\n\nThe 1.2.1 release was built from the wrong commit and was really 1.2.0. This one has the 1.2.1 fixes plus:\n\n- Every delete now goes through the mass delete check, including deletes coming from other devices in real time\n- When a sync wants to delete lots of files, a window lists them and asks. Pick \"Keep my files\" to restore them everywhere\n- Each device keeps its own sync index and device ID, so iCloud or another sync tool copying the plugin folder can't confuse it anymore\n- Files this device never synced are kept instead of deleted"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "1.2.1",
+   "publishedAt": "2026-12-02T01:27:49Z",
+   "prerelease": false,
+   "notes": "## Fixes\n\n- **Large vaults with long or non-ASCII file names.** Syncing a big vault (especially with Japanese or other non-ASCII paths) could fail with a \"Request headers too large\" error when fetching note contents in batches. Batches now stay under a safe URL length limit. (#11)\n- **Plugin kept making requests after being disabled.** Turning off SupaBase Jump didn't stop in-flight syncs, retry timers or the Realtime connection until Obsidian was restarted. Disabling the plugin now cancels running syncs, clears all retries and disconnects Realtime right away. (#12)\n- **Extra safety around deletes.** Full sync now double-checks the filesystem before treating a tracked file as deleted, and incremental change checks also go through the mass-delete guard.\n\n## Docs\n\n- Added a note in the README (and the sign-up notice) explaining that Supabase's email confirmation link redirects to `http://localhost:3000` and looks like it failed to load, even though your email is already confirmed. (#13)\n\nNo database setup changes in this release. Full details are in the [changelog](https://github.com/brianstm/obsidian-supabase-jump/blob/main/CHANGELOG.md)."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "1.2.0",
+   "publishedAt": "2026-11-20T13:31:54Z",
+   "prerelease": false,
+   "notes": "## What's new\n\n**Live editing feels like Google Docs now.** When the same note is open on two devices, you'll see each other's cursors and selections in color, plus a small badge showing who else is in the note. Typing shows up on the other device almost instantly.\n\n**Version history.** Every note keeps up to 50 older versions. Right click a note and pick Version history, preview any version, and restore it with one click.\n\n**Restore deleted notes.** Deleted something on your phone by accident? Bring it back from any device.\n\n**Nothing gets overwritten anymore.** If a note changes on two devices before they can sync, both versions are kept and the other one is saved next to it as a conflict copy.\n\n**Better on phones.** When your phone wakes up, the plugin reconnects and catches up right away, including live editing. Background checks pause while the app is hidden to save battery. There's also a new ribbon button with quick actions, since mobile has no status bar.\n\n**Self-hosting guide.** A new step-by-step guide for running Supabase yourself on Linux, macOS, Windows, Raspberry Pi or a NAS, and reaching it securely from your phone.\n\n## Fixes\n\n- Opening the same note on two devices at once could double its text\n- Full sync stopped after the first 1000 files\n- Deletes and renames made while offline were never sent\n- Failed uploads were dropped instead of retried, so offline edits could be lost\n- Deleting or renaming a folder didn't update the files inside it\n- Per-device settings (keep separate on phone and computer) didn't actually do anything\n- The plugin synced its own settings file between devices\n\n## Other changes\n\n- Your password and access token are now kept in Obsidian's secret storage instead of the plugin's data file. Existing values move over by themselves.\n- Files only upload when their content really changed, which makes big syncs a lot faster\n- Renaming an attachment now moves it in storage instead of uploading it again\n- Every setting now shows up in Obsidian's settings search\n- New file size limit, and an option to sync or skip your open tabs and layout (skipped by default)\n- The license is now plain MIT\n\n## ⚠️ Before you update\n\n1. **Obsidian 1.13.2 or newer is required.**\n2. **Run the database setup again** after updating: Settings → SupaBase Jump → Database setup → Run setup. Self-hosting? Press Copy SQL and run it in your SQL editor. Syncing keeps working without it, but version history, private live channels and smarter conflict handling need it.\n3. **Update every device.** Live editing changed, so a device on 1.2.0 can't co-edit with one still on 1.1.x.\n\nFull details are in the [changelog](https://github.com/brianstm/obsidian-supabase-jump/blob/main/CHANGELOG.md)."
+  },
+  {
+   "tag": "1.1.7",
+   "name": "1.1.7",
+   "publishedAt": "2026-07-31T15:20:41Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- ESLint fix and checks"
+  },
+  {
+   "tag": "1.1.6",
+   "name": "1.1.6",
+   "publishedAt": "2026-07-31T15:11:06Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **iOS Realtime recovery** - When Obsidian is backgrounded or the screen dims, iOS kills the Realtime WebSocket. The plugin now reconnects on foreground resume (`visibilitychange` / `focus`), force-resets the socket, and runs a silent catch-up pull so external writes are not missed\n- **Fallback polling while disconnected** - If the Realtime channel stays down, a 15s silent `fetchOnly` loop keeps pulling remote changes until the channel resubscribes\n- Disconnect notices are throttled to once per 60s to avoid spam on iOS"
+  },
+  {
+   "tag": "1.1.5",
+   "name": "1.1.5",
+   "publishedAt": "2026-03-24T18:50:50Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- ESLint fixs"
+  },
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2026-03-24T05:09:53Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- `.DS_Store` and other OS system files (e.g. `Thumbs.db`, `desktop.ini`) are now silently skipped instead of crashing with a Postgres null-byte error\n- Binary extension list expanded to cover cryptographic signatures (`.sig`, `.key`, `.p12`), databases (`.db`, `.sqlite`), and executables so they are stored in Storage rather than the text column\n- Simultaneous edits on two devices no longer get overwritten: `postgres_changes` pulls are now skipped while a Yjs CRDT session is active, letting the CRDT broadcast layer own all merging during co-editing\n- Yjs-merged state is persisted to disk when closing a note so `mtime`-based conflict resolution sees up-to-date content on the next sync\n- `.obsidian/` and other config-dir files were always pulled (local `mtime` was treated as 0); now resolved using `vault.adapter.stat` for accurate comparison\n- Realtime channel reconnects automatically on `CHANNEL_ERROR`, `TIMED_OUT`, or `CLOSED` status\n- Push debounce reduced from 2 s to 1 s for snappier propagation"
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-03-19T03:24:15Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- ESLint fixs"
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-03-18T17:13:48Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- ESLint fixs"
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-03-18T16:24:24Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- Fixed the bug where if DB has newer content than local disk, the local disk will be overwritten with the DB content even if the user has edited the file locally."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-03-18T16:10:09Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Real-time collaborative editing** - Two devices using the same account can now edit the same note simultaneously without conflicts. Yjs CRDTs are used for automatic, conflict-free merging; updates are broadcast ephemerally over a Supabase Realtime channel so the database is not bloated. Syncs instantly as you type with a character-level patches to the editor (no full replace, no duplication).\n- **Platform-specific config paths** - Settings now include a toggle panel listing the most common Obsidian config files (`appearance.json`, `themes/`, `snippets/`, `plugins/`, `community-plugins.json`, `hotkeys.json`, `workspace.json`). Toggle a path to make it sync only to the current platform (mobile or desktop). A free-text \"Custom paths\" field covers anything not in the list.\n- **`platform` column in `vault_files`** - Each row is tagged as `'all'`, `'mobile'`, or `'desktop'`. Pull operations skip rows tagged for a different platform."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "1.0.7",
+   "publishedAt": "2026-03-17T07:07:26Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- UI name capitalization\n- ESLint fixs"
+  },
+  {
+   "tag": "1.0.6",
+   "name": "1.0.6",
+   "publishedAt": "2026-03-17T05:28:38Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **Frontmatter parsing** - Markdown frontmatter properties and tags are now extracted on every push and stored in dedicated `frontmatter` (jsonb) and `tags` (text[]) columns in `vault_files`, enabling rich SQL queries directly from your Supabase dashboard (e.g. filter by tag, author, status, date, etc.)\n- **Config folder sync** - The `.obsidian/` directory is now synced automatically, including themes, appearance settings, snippets, and other plugin config files\n    - A 5-second polling watcher detects changes Obsidian writes directly to disk (bypasses vault events)\n    - Toggle on/off per vault via **Settings → Sync config folder** (default: on)\n    - Works with the full Obsidian config directory regardless of its configured name\n\n### Changed\n\n- Database schema: `vault_files` gains `frontmatter jsonb` and `tags text[]` columns; existing tables are migrated automatically via `ALTER TABLE … ADD COLUMN IF NOT EXISTS`\n- A GIN index on `tags` is created for fast array queries"
+  },
+  {
+   "tag": "1.0.4",
+   "name": "1.0.4",
+   "publishedAt": "2026-03-16T17:05:55Z",
+   "prerelease": false,
+   "notes": "- UI name capitalization\n- ESLint fixs"
+  },
+  {
+   "tag": "1.0.3",
+   "name": "1.0.3",
+   "publishedAt": "2026-03-16T13:56:24Z",
+   "prerelease": false,
+   "notes": "- UI name capitalization"
+  },
+  {
+   "tag": "1.0.2",
+   "name": "1.0.2",
+   "publishedAt": "2026-03-16T08:52:45Z",
+   "prerelease": false,
+   "notes": "Version fix"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "",
+   "publishedAt": "2026-03-16T08:28:22Z",
+   "prerelease": false,
+   "notes": "- **Real-time sync** with Supabase using PostgreSQL Realtime\n- **Binary file support** via Supabase Storage (images, PDFs, etc.)\n- **Text file sync** stored directly in PostgreSQL\n- **One-click setup** via Supabase Management API\n  - Automatic database table creation\n  - Automatic storage bucket creation\n  - Automatic RLS policy setup\n  - Automatic Realtime publication configuration\n- **Authentication** with Supabase Auth (email/password)\n  - Auto sign-up if account doesn't exist\n  - Email confirmation support\n- **Conflict resolution** based on modification time (higher mtime wins)\n- **Selective sync** with excluded folders support\n- **Status bar indicator** showing connection state (🔴/🟢/🔄/⚠️)\n- **Manual sync controls**\n  - \"Sync now\" button (full two-way sync)\n  - \"Fetch now\" button (pull-only sync)\n- **Command palette integration**\n  - \"Force sync now\"\n  - \"Fetch from database\"\n  - \"Show sync status\"\n- **Automatic sync**\n  - Sync on startup (optional)\n  - Periodic sync with configurable interval (0-60 minutes)\n  - Debounced local file change detection (2 seconds)\n- **Vault event listeners**\n  - File create, modify, delete, rename\n  - Echo-loop prevention for remote-triggered writes\n- **Mobile support** (iOS and Android)\n  - Uses Obsidian's `requestUrl` API for CORS-free networking\n  - No Node.js built-ins (pure Web APIs)\n- **Base64url encoding** for storage keys to handle special characters in filenames\n- **Settings UI**\n  - Initial setup section with progress feedback\n  - Credential management\n  - Vault ID auto-generation\n  - Excluded folders configuration\n  - Sync interval slider\n  - Last sync timestamp display\n  - Manual setup guide (fallback)"
+  }
+ ]
+}

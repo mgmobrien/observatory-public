@@ -86,8 +86,8 @@
 </script>
 
 <PageMeta
-	title="{category?.name || 'Category'} plugins | Observatory"
-	description="The most downloaded {category?.name || 'Obsidian'} plugins for Obsidian and how they are growing, among {category?.pluginCount.toLocaleString('en-US')} plugins."
+	title="Obsidian plugins for {category?.name || 'everything'} | Observatory"
+	description="Compare {category?.pluginCount.toLocaleString('en-US')} Obsidian plugins for {category?.name || 'everything'}: which are downloaded most, which are growing, and what each kind does."
 	path="/categories/{category?.id}"
 />
 <svelte:head>
@@ -118,9 +118,9 @@
 
 			{#if subcategories.length}
 				<nav class="mb-8" aria-label="Subcategories of {category.name}">
-					<ul class="grid gap-2 sm:gap-3 sm:grid-cols-2 lg:grid-cols-3">
+					<ul class="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
 						{#each subcategories as { id, name, description, count } (id)}
-							<li class="link-card px-4 py-2 sm:py-3">
+							<li class="link-card py-2 sm:py-3">
 								<div class="flex items-baseline justify-between gap-3">
 									<a
 										href={subcategoryLink({ id, category: category.id })}
