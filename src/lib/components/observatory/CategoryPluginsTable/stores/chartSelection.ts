@@ -53,7 +53,7 @@ export function createChartSelection(categoryId: string, trends: Trends) {
 			picked.set([...shown, added]);
 		} catch (err) {
 			console.error('Error loading plugin history:', err);
-			message.set(`Couldn't load the download history for ${plugin.name}. Try again.`);
+			message.set(`Couldn't load the download history for ${plugin.name}, so please try again.`);
 		}
 	}
 

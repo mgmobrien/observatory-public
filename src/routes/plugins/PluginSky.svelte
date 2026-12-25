@@ -624,15 +624,15 @@
 	/** The number that this arrangement goes by */
 	function extra(at: number): string {
 		if (!more) return '';
-		if (laid === 'category') return ` ${more.categories[more.category[at]].name}.`;
+		if (laid === 'category') return `, in ${more.categories[more.category[at]].name}`;
 		if (laid === 'updated') {
 			const end = Date.parse(picture.dataDate) + 86_400_000;
-			return ` Latest version ${shortDate(new Date(end - more.updated[at] * 3_600_000).toISOString())}.`;
+			return `, with the latest version on ${shortDate(new Date(end - more.updated[at] * 3_600_000).toISOString())}`;
 		}
 		if (laid === 'arrival') return '';
 		const value = laid === 'stars' ? more.stars[at] : more.versions[at];
 		const unit = laid === 'stars' ? 'star' : 'version';
-		return value === null ? '' : ` ${formatCount(value)} ${unit}${value === 1 ? '' : 's'} on GitHub.`;
+		return value === null ? '' : `, with ${formatCount(value)} ${unit}${value === 1 ? '' : 's'} on GitHub`;
 	}
 
 	async function read(next: number | null, byKey: boolean) {
@@ -653,7 +653,7 @@
 			value: details.names[at],
 			note: `${formatCount(details.totals[at])} downloads in total, ${
 				week === null ? 'with no count' : formatCount(week)
-			} this week. Arrived ${shortDate(details.arrived[at])}.${extra(at)}${
+			} this week, on the list since ${shortDate(details.arrived[at])}${extra(at)}.${
 				others ? ` The line leads to ${others === 1 ? 'another plugin' : `${others} more`} by the same maker.` : ''
 			}`,
 			// The dots are too close together for a finger, so there the whole box opens the page
@@ -805,8 +805,8 @@
 		if (spot?.parts[spot.at + by]) openPart(spot.parts, spot.at + by);
 		else goTo(slid(view, by * 0.75 * (view.x1 - view.x0), 0));
 	}
-	/** One plugin is the least that the order of arrival can show */
-	$: least = laid === 'arrival' ? 1 / count : 0.004;
+	/** One plugin is the least that the order of arrival can show, so this is a little more than the step between two */
+	$: least = laid === 'arrival' ? 1.01 / Math.max(1, count - 1) : 0.004;
 	const kept = (next: View) => (laid === 'arrival' ? { ...next, y0: 0, y1: 1 } : next);
 	const zoomIn = (x = 0.5, y = 0.5) => goTo(kept(zoomed(view, 1 / CLOSER, x, y, least)), null, 450);
 	/** From a day to its month, then to its year, and otherwise by the same factor as zooming in */
@@ -1191,9 +1191,9 @@
 							>
 						{/if}
 					{:else if laid === 'arrival'}
-						Each dot is a plugin, in the order they arrived. {category
-							? `The stronger ones are in ${category}, and higher`
-							: 'Higher and larger'} means more downloads.
+						Each dot is a plugin, in the order they arrived, {category
+							? `with those in ${category} stronger and more downloaded ones higher`
+							: 'with more downloaded ones higher and larger'}.
 					{:else if laid === 'category'}
 						Each plugin is in the cluster of its main category, with the most downloaded in the middle.
 						Click a category to look closer.
@@ -1382,17 +1382,15 @@
 			to move<span class="hidden sm:inline">, or hold Shift to draw a box around a part</span>. When you point at a plugin, a line leads to the others by its maker. Downloads include
 			updates{laid === 'stars' || laid === 'versions'
 				? ', and a plugin that moved to another place on GitHub starts from zero there'
-				: ''}.
-			{#if names.some(({ at }) => at === picture.alwaysNamed)}
-				Relay has its name here because <a class="text-link" href="/how-we-make-this">we make it</a>.
-			{/if}
-			<a class="text-link font-medium" href="/leaders">Compare the most downloaded plugins over time</a>
+				: ''}{#if names.some(({ at }) => at === picture.alwaysNamed)}, and Relay has its name here because
+				<a class="text-link" href="/how-we-make-this">we make it</a>{/if}. You can also
+			<a class="text-link font-medium" href="/leaders">compare the most downloaded plugins over time</a>.
 		</p>
 		{#if !category}<ShareButton chart="sky" />{/if}
 	</div>
 	{#if failed}
 		<p role="alert" class="mt-2 text-sm text-destructive">
-			Part of this chart didn't load. Reload the page to try again.
+			Part of this chart didn't load, so please reload the page.
 		</p>
 	{/if}
 </section>

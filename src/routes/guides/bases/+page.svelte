@@ -276,7 +276,7 @@ ${fence}`;
 			<h3 id="average">An average that skips the blanks</h3>
 			<p>
 				Bases can get averages wrong. Three of our six books had a rating, 5, 5 and 4, and the built-in <strong>Average</strong>
-				under the column said 2.33, because it counted the three empty ratings as zeros. This base says 4.7. It
+				under the column said 2.33, because it counted the three empty ratings as zeros. This base says 4.7, and it
 				skips a rating of 0 as well.
 			</p>
 			<CopyBlock name="the base with a fair average" text={average} />
@@ -336,7 +336,7 @@ ${fence}`;
 	<h2 id="limits">What Bases can’t do</h2>
 	<ul>
 		<li>
-			<strong>It doesn’t list the checkboxes inside notes.</strong> Every row is a file. For to-dos inside notes, see our
+			<strong>It doesn’t list the checkboxes inside notes.</strong> Every row is a file, so for to-dos inside notes, see our
 			<a href="/guides/task-management">guide to keeping track of tasks</a>.
 		</li>
 		<li>

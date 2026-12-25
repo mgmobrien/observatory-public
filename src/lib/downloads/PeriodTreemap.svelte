@@ -78,7 +78,7 @@
 	<div class="ml-auto"><ShareButton chart={share} choice={{ period }} /></div>
 </div>
 {#if failed}
-	<p role="alert" class="mb-3 text-sm text-destructive">That period didn't load. Pick it again to retry.</p>
+	<p role="alert" class="mb-3 text-sm text-destructive">That period didn't load, so please pick it again.</p>
 {/if}
 <div class="mb-3"><ChangeScale typical={shown.typical} {period} /></div>
 {#if automated}

@@ -366,7 +366,7 @@ export function changesMarkdown({ id, name, repo, dataDate, summary, versions }:
 	);
 	for (const { version, date, notes, cut } of shown) {
 		parts.push(`### ${version} (${date})`, notes ? notes.map((block) => blockText(block)).join('\n\n') : 'No notes.');
-		if (cut) parts.push('(Cut short. The rest is on GitHub.)');
+		if (cut) parts.push('(Cut short here, with the rest on GitHub.)');
 	}
 	parts.push(`Every version: https://observatory.md/plugins/${id}/changes`, TELL_US);
 	return parts.join('\n\n') + '\n';

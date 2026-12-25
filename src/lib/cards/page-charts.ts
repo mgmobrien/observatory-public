@@ -257,7 +257,7 @@ export function pageTogether(
 				drawing.width - 2 * drawing.edge,
 				height,
 				other,
-				`${formatCount(both)} vaults have both. ${percent(share)} of those with ${name}, ${percent(usual)} of all`
+				`${formatCount(both)} vaults have both, which is ${percent(share)} of those with ${name} and compares with ${percent(usual)} of all`
 			])
 		);
 		const foot = rest.y + all.length * height;
@@ -1058,7 +1058,7 @@ export function pageTwoByTwo(chart: TwoByTwoChart<NamedPlugin>, self?: string): 
 				2 * r,
 				2 * r,
 				name,
-				`${chart.x.name}: ${x} of 10. ${chart.y.name}: ${y} of 10`
+				`${chart.x.name}: ${x} of 10, ${chart.y.name}: ${y} of 10`
 			])
 		);
 		const [cx, cy] = [plot.x + plot.width / 2, plot.y + plot.height / 2];

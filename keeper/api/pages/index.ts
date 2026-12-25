@@ -26,9 +26,9 @@ export async function POST(request: Request) {
 		saved = await savePage(body.html, body.gallery === true);
 	} catch (err) {
 		console.error('Could not save a page:', err instanceof Error ? err.name : 'unknown error');
-		return refuse(503, 'The page could not be saved. Please try again later.');
+		return refuse(503, 'The page could not be saved, so please try again later.');
 	}
-	if (!saved) return refuse(503, 'Too many pages were saved today. Please try again tomorrow.');
+	if (!saved) return refuse(503, 'Too many pages were saved today, so please try again tomorrow.');
 	const link = `${SITE}/p/${saved.id}`;
 	return json(
 		// The site reads the key behind "#key=" (`KEY_PREFIX` in `src/lib/custom-pages/saved.ts`)

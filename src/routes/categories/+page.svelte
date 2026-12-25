@@ -154,7 +154,7 @@
 	</div>
 	{#if linesFailed}
 		<p role="alert" class="mt-2 text-sm text-destructive">
-			That period didn't load. Pick it again to retry.
+			That period didn't load, so please pick it again.
 		</p>
 	{/if}
 	<ul class="mt-4 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">

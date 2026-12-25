@@ -116,7 +116,7 @@
 	const rows = [
 		[
 			'Setting it up',
-			'Nothing to do. It is part of Obsidian',
+			'Nothing to do, because it is part of Obsidian',
 			'Install a plugin and choose a folder',
 			'Install Git and a plugin, and make a private repository'
 		],
@@ -403,10 +403,10 @@
 		</li>
 		<li>
 			Turn on <strong>Backup once on startup</strong> and
-			<strong>Interval backups</strong>. Both are
+			<strong>Interval backups</strong>, which are both
 			<a href="https://github.com/velviagris/obsidian-local-backup/blob/master/src/main.ts"
 				>off at first</a
-			>. Set <strong>Backup frequency (minutes)</strong> to 60.
+			>, and set <strong>Backup frequency (minutes)</strong> to 60.
 		</li>
 		<li>
 			Raise <strong>Backup history length (days)</strong> from 3 to 30 or more. Raise

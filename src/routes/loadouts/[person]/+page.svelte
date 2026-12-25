@@ -60,7 +60,6 @@
 	</ul>
 
 	<p class="mt-10 max-w-2xl border-t pt-5 text-sm">
-		<strong>Is this you?</strong> You can claim this page, correct it or have it removed.
-		<a class="underline underline-offset-4" href="https://system3.md/contact">Tell us</a> to do any of these.
+		<strong>Is this you?</strong> <a class="underline underline-offset-4" href="https://system3.md/contact">Tell us</a> if you want to claim this page, correct it or have it removed.
 	</p>
 </div>

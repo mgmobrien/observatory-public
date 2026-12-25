@@ -16,6 +16,7 @@ Bug fixes, copy and new pages that serve what the site is already for ship once 
 Defined in `.github/workflows/check.yml`. One job builds the site, and the others test that same build side by side. The job called `check` passes only when all of them did, and `main` requires that one.
 
 - The site builds and the tests pass. New `tests/*.spec.ts` and `tests/test_*.py` files are picked up automatically. `scripts/gate/run-tests.mjs` divides the browser tests between four machines.
+- Nothing a visitor reads has very short sentences in a row. `scripts/gate/check-sentences.mjs` lists them with their file and line. The reviewer reads new captions and intros too, because a script can't hear rhythm.
 - There are no more type errors than `KNOWN_ERRORS` in `scripts/gate/check-types.mjs`. Lower that number when you fix some. Never raise it.
 - Existing addresses still load or redirect. `scripts/gate/addresses.txt` lists the pages that existed on December 23, 2026, and those of plugins that had left Obsidian's list by then. If you move a page, add a redirect. A plugin that Obsidian removes keeps its page, which then says when it left.
 - The numbers on the site match Obsidian's counts. `scripts/gate/check-numbers.py` works them out again and shares no code with the site, so a mistake in one doesn't hide in the other. Here it starts from the daily totals in `static/observatory/plugin-history/`. Each night it also starts from Obsidian's own files, before any new number reaches this repository.

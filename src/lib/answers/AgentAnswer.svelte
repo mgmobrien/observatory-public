@@ -25,7 +25,7 @@
 
 	/** The feedback form, with a start that says what was asked */
 	$: started = state.answer
-		? `I asked “${state.question}”. The answer didn't help because `
+		? `I asked “${state.question}” and the answer didn't help, because `
 		: `I couldn't find this: ${state.question}`;
 	$: feedback = `/requests#${PREFILL_KEY}=${encodeURIComponent(started)}`;
 	$: isWorking = state.status === 'thinking' || state.status === 'writing';
@@ -97,14 +97,14 @@
 				{#if state.answer?.hasRelay && !state.answer.links.some(isOurs)}
 					Relay is made {BY_US}.
 				{/if}
-				<a class="text-link" href={feedback}>Not what you needed? Tell us.</a>
+				<a class="text-link" href={feedback}>Tell us if this isn't what you needed</a>
 			</p>
 		{/if}
 	{:else}
 		<p class="mt-3 text-base" role="status">
 			{#if state.status === 'failed'}
-				I can't answer right now.
-				<button type="button" class="text-link" on:click={() => dispatch('retry')}>Try again</button
+				I can't answer right now, but you can
+				<button type="button" class="text-link" on:click={() => dispatch('retry')}>try again</button
 				>.
 			{:else}
 				I don't have anything that really fits that.

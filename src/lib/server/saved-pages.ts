@@ -16,6 +16,6 @@ export async function getPage(id: string): Promise<SavedPage | null> {
 		signal: AbortSignal.timeout(10_000)
 	}).catch(() => null);
 	if (response?.status === 404) return null;
-	if (!response?.ok) throw error(503, 'We could not open this page. Please try again in a moment.');
+	if (!response?.ok) throw error(503, 'We could not open this page, so please try again in a moment.');
 	return response.json();
 }
