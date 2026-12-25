@@ -1,6 +1,6 @@
 /** The charts of link pictures. They show the same numbers as the ones on the pages, with fewer words. */
 import { bridge, outline, placeLabel, stack, type Band, type Layer } from '$lib/bands';
-import { dateTicks, formatCompact, formatCount, formatDate, valueTicks } from '$lib/downloads/axis';
+import { dateTicks, formatCompact, formatCount, formatDate, valueTicks, type DateTick } from '$lib/downloads/axis';
 import { toDate, toDay } from '$lib/downloads/series';
 import type { TilePlace } from '$lib/page-data';
 import { FADED, drawing, fading, isChosen, tint } from './drawing';
@@ -42,13 +42,16 @@ const DATES = 50;
 export interface DateSpan {
 	from: string;
 	to: string;
+	/** For an axis that counts something other than dates: its marks, and what to call a point */
+	ticks?: DateTick[];
+	name?: (date: string) => string;
 }
 
 /** Dates along the bottom, spread so that none touch */
-function dateAxis({ from, to }: DateSpan, plot: Box): string {
+function dateAxis({ from, to, ticks = dateTicks(from, to) }: DateSpan, plot: Box): string {
 	const span = Math.max(1, toDay(to) - toDay(from));
 	let edge = -Infinity;
-	return dateTicks(from, to)
+	return ticks
 		.map(({ date, label }) => {
 			const width = textWidth(label, type(23));
 			const x = plot.x + ((toDay(date) - toDay(from)) / span) * plot.width;
@@ -170,7 +173,7 @@ const fade = (drawn: string, faded: boolean, to = FADED) => (faded && drawn ? `<
 /** Notes where every value stands, for a page that answers when someone points at it */
 function track(
 	plot: Box,
-	{ from, to }: DateSpan,
+	{ from, to, name }: DateSpan,
 	all: Array<{ name: string; color: string; values: Values; format: (value: number) => string }>,
 	share: (value: number) => number
 ) {
@@ -185,6 +188,7 @@ function track(
 		height: n(plot.height),
 		heads: Array.from({ length: count }, (_, i) => {
 			const date = toDate(Math.round(toDay(from) + i * step));
+			if (name) return name(date);
 			return step > 25
 				? formatDate(date, { month: 'long', year: 'numeric' })
 				: `${step > 5 && step < 9 ? 'Week to ' : ''}${formatDate(date, { month: 'short', day: 'numeric', year: 'numeric' })}`;

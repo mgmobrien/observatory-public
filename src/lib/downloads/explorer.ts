@@ -4,11 +4,13 @@
  *
  * Imports here are relative because the build script runs outside Vite.
  */
+import type { DateTick } from './axis';
 import { withKept, type DownloadPoint } from '../utils/plugin-history';
 import { assignColors, MAX_LINES } from './colors';
 import { countNotes, keptNotes } from './notes';
 import {
 	RANGE_DAYS,
+	fullWeeks,
 	isByWeek,
 	lineDays,
 	lineValues,
@@ -53,15 +55,19 @@ export interface DownloadLine extends Line {
 	note?: string;
 }
 export interface GrowingLine extends Line {
-	/** Downloads in a typical week, the median, of the period before and of this one */
+	/**
+	 * Downloads in a typical week, the median, of the period before and of this one. For all time,
+	 * of the plugin's first three months in our records and of the last three.
+	 */
 	before: number;
 	now: number;
-	/** Each week as a multiple of `before` */
+	/** Each week as a multiple of `before`. For all time, four weeks at a time: see `growthDays`. */
 	weeks: Values;
 }
 export interface NewLine extends Line {
-	/** Downloads since the first count */
+	/** Downloads since the first count. For all time, in the plugin's first three months. */
 	value: number;
+	/** On each day of the period. For all time, on each day since the plugin arrived. */
 	running: Values;
 }
 
@@ -69,20 +75,24 @@ export interface ExplorerPeriodData {
 	downloads: DownloadLine[];
 	/** Why these totals are higher than Obsidian's own, for all time */
 	kept?: string;
-	/** Missing for all time, which has no period before it */
-	growing?: {
+	growing: {
 		/** Downloads a week that a plugin needed in the period before */
 		floor: number;
 		lines: GrowingLine[];
-		/** All plugins of the category together, on the same scale */
-		together: Values;
+		/**
+		 * All plugins of the category together, on the same scale. Missing for all time, when they
+		 * mostly grew because there are more of them.
+		 */
+		together?: Values;
 	};
-	new?: { count: number; lines: NewLine[] };
+	new: { count: number; lines: NewLine[] };
 }
 
 /** page-data/explorer/<category>.json, and `all` for every plugin */
 export interface ExplorerData {
 	id: string;
+	/** The first day in our records, of any plugin */
+	began: string;
 	end: string;
 	plugins: Record<string, { name: string; description: string; since: string }>;
 	/** The homepage holds only the period it opens with */
@@ -111,6 +121,35 @@ export function explorerDays(range: ExplorerRange, end: string, length: number):
 	const step = isByWeek(range) ? 7 : 1;
 	return Array.from({ length }, (_, i) => toDate(toDay(end) - step * (length - 1 - i)));
 }
+
+/** Weeks in each point of the growth over all time. Single weeks jump with every new version. */
+const GROWTH_WEEKS = 4;
+
+/** The last day of each point in the lines of "Fastest growing" */
+export function growthDays(range: ExplorerRange, end: string, length: number): string[] {
+	if (range !== 'all') return explorerDays(range, end, length);
+	return Array.from({ length }, (_, i) => toDate(toDay(end) - 7 * GROWTH_WEEKS * (length - 1 - i)));
+}
+
+/** How long a plugin's start is, for comparing the starts of all plugins */
+export const START_DAYS = RANGE_DAYS.quarter;
+/** The largest part of a start that one day may hold */
+const MOST_ON_ONE_DAY = 0.25;
+const START_WEEKS = START_DAYS / 7;
+export const startDay = (day: number) => `${day} ${day === 1 ? 'day' : 'days'} after arriving`;
+/** Days since each plugin arrived, written as dates because the date axes take those */
+export const START_TICKS: DateTick[] = [
+	{ date: toDate(0), label: 'Arrival' },
+	{ date: toDate(30), label: '1 month' },
+	{ date: toDate(61), label: '2 months' },
+	{ date: toDate(START_DAYS), label: '3 months' }
+];
+export const START_SPAN = {
+	from: toDate(0),
+	to: toDate(START_DAYS),
+	ticks: START_TICKS,
+	name: (date: string) => startDay(toDay(date))
+};
 
 const pointCount = (range: ExplorerPeriod) => lineDays(range, '2026-01-01', 0).length;
 
@@ -166,28 +205,84 @@ export function growthOf(
 	};
 }
 
+/**
+ * How much more a plugin is downloaded now than in its first three months in our records, by the
+ * same rule as `growthOf`: the rise has to be there still. Weeks with a one-day jump that looks like
+ * a correction are left out.
+ */
+export function growthSinceStart(series: DownloadSeries): Omit<GrowingLine, keyof Line> | null {
+	const jumps = series.steps.filter(({ change }) => change > 0).map(({ date }) => toDay(date));
+	const end = toDay(series.end);
+	const full = fullWeeks(series);
+	const all = full.map((value, i) => {
+		const day = end - 7 * (full.length - 1 - i);
+		return jumps.some((jump) => jump <= day && jump > day - 7) ? null : value;
+	});
+	const weeks = all.slice(all.findIndex((value) => value !== null));
+	if (weeks.length < 2 * START_WEEKS) return null;
+	const first = weeks.slice(0, START_WEEKS);
+	// Our early records have holes, and a few weeks say too little about a start
+	if (first.filter((value) => value !== null).length * 2 < START_WEEKS) return null;
+	const before = median(first);
+	const now = median(weeks.slice(-START_WEEKS));
+	const newest = weeks.findLast((value) => value !== null);
+	if (!before || !now || !newest || Math.min(now, newest) < before * MIN_GROWTH) return null;
+	const points: Values = [];
+	for (let to = weeks.length; to > 0; to -= GROWTH_WEEKS) {
+		const known = weeks.slice(Math.max(0, to - GROWTH_WEEKS), to).filter((value) => value !== null);
+		points.unshift(
+			known.length ? known.reduce<number>((sum, value) => sum + value!, 0) / known.length / before : null
+		);
+	}
+	return { before: Math.round(before), now: Math.round(now), weeks: round(points, 2) };
+}
+
+function growingSinceStart(plugins: ExplorerPlugin[]): ExplorerPeriodData['growing'] {
+	const { floor, lines } = fastest(
+		plugins.map(({ id, series }) => ({ id, growth: growthSinceStart(series) })),
+		// Obsidian was small when the oldest plugins began, so no more is asked of them here
+		FLOORS
+	);
+	const length = Math.max(0, ...lines.map(({ weeks }) => weeks.length));
+	return {
+		floor,
+		lines: lines.map((line) => ({
+			...line,
+			weeks: [...new Array(length - line.weeks.length).fill(null), ...line.weeks]
+		}))
+	};
+}
+
+/** The largest rises among the plugins that had enough downloads before */
+function fastest(
+	plugins: Array<{ id: string; growth: Omit<GrowingLine, keyof Line> | null }>,
+	floors: number[]
+): { floor: number; lines: GrowingLine[] } {
+	const rises = plugins
+		.flatMap(({ id, growth }) => (growth ? [{ id, color: 0, ...growth }] : []))
+		.sort((a, b) => b.now / b.before - a.now / a.before);
+	const from = (floor: number) => rises.filter(({ before }) => before >= floor);
+	const floor = floors.find((floor) => from(floor).length >= ENOUGH_LINES) ?? floors[floors.length - 1];
+	return { floor, lines: from(floor).slice(0, EXPLORER_LINES) };
+}
+
 function growing(
 	plugins: ExplorerPlugin[],
 	all: Trends['all'],
 	range: ExplorerPeriod,
 	isAll: boolean
-): NonNullable<ExplorerPeriodData['growing']> {
-	const rises = plugins
-		.flatMap(({ id, series }) => {
-			const growth = growthOf(series, range);
-			return growth ? [{ id, color: 0, ...growth }] : [];
-		})
-		.sort((a, b) => b.now / b.before - a.now / a.before);
-	const floors = isAll ? [FLOOR_ALL] : FLOORS;
-	const from = (floor: number) => rises.filter(({ before }) => before >= floor);
-	const floor = floors.find((floor) => from(floor).length >= ENOUGH_LINES) ?? floors[floors.length - 1];
+): ExplorerPeriodData['growing'] {
+	const { floor, lines } = fastest(
+		plugins.map(({ id, series }) => ({ id, growth: growthOf(series, range) })),
+		isAll ? [FLOOR_ALL] : FLOORS
+	);
 
 	const length = pointCount(range);
 	const values = weekValues(all, range, 2 * length);
 	const usual = median(values.slice(0, length));
 	return {
 		floor,
-		lines: from(floor).slice(0, EXPLORER_LINES),
+		lines,
 		together: round(
 			values.slice(length).map((value) => (value === null || !usual ? null : value / usual)),
 			2
@@ -213,6 +308,47 @@ function newest(plugins: ExplorerPlugin[], range: ExplorerPeriod, end: string) {
 				return last ? Math.max(0, withKept(last) - withKept(points[0])) : null;
 			})
 		}))
+	};
+}
+
+/**
+ * Over all time every plugin was new once, and the most downloaded of them are simply the most
+ * downloaded plugins. So this compares how they started: downloads in the first three months, with
+ * each line beginning on the day its plugin arrived. A younger plugin's line is shorter. A start that
+ * comes largely from a single day is left out, because that is a jump in the counts, not a start.
+ */
+export function biggestStarts(plugins: ExplorerPlugin[], began: string, end: string): ExplorerPeriodData['new'] {
+	const started = plugins
+		// Those that were there on the first day had arrived earlier
+		.filter(({ series }) => series.start > began)
+		.map(({ id, points }) => {
+			const first = toDay(points[0].date);
+			const until = Math.min(START_DAYS, toDay(end) - first);
+			const running: Values = [];
+			let busiest = 0;
+			for (let day = 0, p = 0; day <= until; day++) {
+				while (p + 1 < points.length && toDay(points[p + 1].date) <= first + day) {
+					p++;
+					// A count after missing days covers all of them
+					const days = toDay(points[p].date) - toDay(points[p - 1].date);
+					busiest = Math.max(busiest, (withKept(points[p]) - withKept(points[p - 1])) / days);
+				}
+				running.push(Math.max(0, withKept(points[p]) - withKept(points[0])));
+			}
+			return { id, color: 0, value: running[until]!, running, busiest };
+		})
+		.filter(({ value, busiest }) => value > 0 && busiest <= MOST_ON_ONE_DAY * value)
+		.sort((a, b) => b.value - a.value);
+	return {
+		count: plugins.filter(({ series }) => series.start > began).length,
+		lines: started
+			.slice(0, EXPLORER_LINES)
+			.map(({ id, color, value, running }) => ({
+				id,
+				color,
+				value,
+				running: [...running, ...new Array(START_DAYS + 1 - running.length).fill(null)]
+			}))
 	};
 }
 
@@ -252,8 +388,8 @@ function mostDownloaded(plugins: ExplorerPlugin[], range: ExplorerRange, end: st
 /** Every list that is on the chart at once */
 const listsOf = ({ downloads, growing, new: arrived }: ExplorerPeriodData): Line[][] => [
 	downloads,
-	growing?.lines ?? [],
-	arrived?.lines ?? []
+	growing.lines,
+	arrived.lines
 ];
 
 /** A plugin keeps its color between views and periods, unless another one on the same chart has it */
@@ -275,7 +411,8 @@ export function buildExplorer(
 	id: string,
 	plugins: ExplorerPlugin[],
 	all: Trends['all'],
-	end: string
+	end: string,
+	began: string
 ): ExplorerData & { periods: Record<ExplorerRange, ExplorerPeriodData> } {
 	const periodOf = (range: ExplorerPeriod): ExplorerPeriodData => ({
 		downloads: mostDownloaded(plugins, range, end),
@@ -288,7 +425,12 @@ export function buildExplorer(
 		month: periodOf('month'),
 		quarter: periodOf('quarter'),
 		year: periodOf('year'),
-		all: { downloads: ever, kept: keptNotes(totals) ?? undefined }
+		all: {
+			downloads: ever,
+			kept: keptNotes(totals) ?? undefined,
+			growing: growingSinceStart(plugins),
+			new: biggestStarts(plugins, began, end)
+		}
 	};
 	const { month, quarter, year, all: allTime } = periods;
 	// The page opens with three months, so that period gets the clearest colors
@@ -296,6 +438,7 @@ export function buildExplorer(
 	const shown = new Set(Object.values(periods).flatMap(listsOf).flat().map(({ id }) => id));
 	return {
 		id,
+		began,
 		end,
 		plugins: Object.fromEntries(
 			plugins

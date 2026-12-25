@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { ALL, HOME_RANGE, buildExplorer, growthOf, type ExplorerCategory, type ExplorerData } from '../src/lib/downloads/explorer';
+import { ALL, HOME_RANGE, START_DAYS, biggestStarts, buildExplorer, growthOf, growthSinceStart, type ExplorerCategory, type ExplorerData } from '../src/lib/downloads/explorer';
 import { buildSeries, toDate, toDay } from '../src/lib/downloads/series';
 
 const START = '2026-01-01';
@@ -35,8 +35,8 @@ test.describe('What counts as growing', () => {
 		expect(growth.before).toBe(700);
 		expect(growth.now).toBeLessThan(1400);
 		const all = { daily: days(60, 200), weekly: days(9, 1400), uncounted: [], unknown: [], gaps: [], total: 0, kept: 0 };
-		const { growing } = buildExplorer('small', [spike, steady], all, steady.series.end).periods.month;
-		expect(growing!.lines.map(({ id }) => id)).toEqual(['steady', 'spike']);
+		const { growing } = buildExplorer('small', [spike, steady], all, steady.series.end, START).periods.month;
+		expect(growing.lines.map(({ id }) => id)).toEqual(['steady', 'spike']);
 	});
 
 	test('the newest week has to be clearly above the period before', () => {
@@ -49,9 +49,51 @@ test.describe('What counts as growing', () => {
 		const rising = (id: string, perDay: number) => plugin(id, [...days(30, perDay), ...days(30, 2 * perDay)]);
 		const plugins = [rising('a', 100), rising('b', 9), rising('c', 8), rising('tiny', 1)];
 		const all = { daily: days(60, 118), weekly: days(9, 826), uncounted: [], unknown: [], gaps: [], total: 0, kept: 0 };
-		const { growing } = buildExplorer('small', plugins, all, plugins[0].series.end).periods.month;
-		expect(growing!.floor).toBe(50);
-		expect(growing!.lines.map(({ id }) => id).sort()).toEqual(['a', 'b', 'c']);
+		const { growing } = buildExplorer('small', plugins, all, plugins[0].series.end, START).periods.month;
+		expect(growing.floor).toBe(50);
+		expect(growing.lines.map(({ id }) => id).sort()).toEqual(['a', 'b', 'c']);
+	});
+});
+
+test.describe('All time', () => {
+	test('growth compares a plugin now with its own first three months', () => {
+		const grown = growthSinceStart(plugin('a', [...days(91, 100), ...days(91, 500), ...days(91, 1000)]).series)!;
+		expect([grown.before, grown.now]).toEqual([700, 7000]);
+		// Four weeks to a point, the newest one full
+		expect(grown.weeks).toHaveLength(10);
+		expect(grown.weeks.at(-1)).toBe(10);
+		const over = [...days(91, 100), ...days(91, 1000), ...days(91, 100)];
+		expect(growthSinceStart(plugin('b', over).series)).toBeNull();
+		// The two periods would overlap
+		expect(growthSinceStart(plugin('c', [...days(80, 100), ...days(80, 900)]).series)).toBeNull();
+	});
+
+	test('a correction by Obsidian does not show as growth', () => {
+		const perDay = [...days(91, 100), ...days(91, 200), ...days(91, 200)];
+		perDay[130] = 90_000;
+		const { weeks } = growthSinceStart(plugin('a', perDay).series)!;
+		expect(Math.max(...weeks.map((value) => value ?? 0))).toBe(2);
+	});
+
+	test('new plugins are compared by their first three months, not by their totals', () => {
+		const jump = days(120, 10);
+		jump[40] = 20_000;
+		const plugins = [
+			plugin('slow start', [...days(91, 10), ...days(200, 5000)]),
+			plugin('big start', [...days(91, 100), ...days(200, 1)]),
+			plugin('one day', jump),
+			plugin('young', days(30, 200))
+		];
+		const { count, lines } = biggestStarts(plugins, '2025-12-31', toDate(toDay(START) + 291));
+		expect(count).toBe(4);
+		expect(lines.map(({ id, value }) => [id, value])).toEqual([
+			['big start', 9100],
+			['young', 6000],
+			['slow start', 910]
+		]);
+		for (const { running } of lines) expect(running).toHaveLength(START_DAYS + 1);
+		// Whatever was there on the first day of the records had arrived earlier
+		expect(biggestStarts(plugins, START, toDate(toDay(START) + 291)).count).toBe(0);
 	});
 });
 
@@ -61,7 +103,7 @@ test('Each chart has its own colors and says the same as the rest of the site', 
 	for (const { id, pluginCount } of home.categories) {
 		const data: ExplorerData = await load(`explorer/${id}`);
 		for (const [range, { downloads, growing, new: added }] of Object.entries(data.periods)) {
-			for (const lines of [downloads, growing?.lines ?? [], added?.lines ?? []]) {
+			for (const lines of [downloads, growing.lines, added.lines]) {
 				expect(new Set(lines.map(({ color }) => color)).size, `${id} ${range}`).toBe(lines.length);
 				for (const line of lines) expect(data.plugins[line.id], line.id).toBeTruthy();
 			}
@@ -89,7 +131,6 @@ test('Picking a category, a view and a period changes the chart in place, and th
 	await expect(title).toHaveText('Most downloaded plugins');
 	await explorer.getByRole('button', { name: 'Fastest growing' }).click();
 	await expect(title).toHaveText('Fastest growing plugins');
-	await expect(explorer.getByRole('button', { name: 'All time' })).toHaveCount(0);
 	// The page itself holds what it opens with
 	expect(fetched).toEqual([]);
 
@@ -104,6 +145,23 @@ test('Picking a category, a view and a period changes the chart in place, and th
 		'href',
 		'/categories/backup-sync'
 	);
+});
+
+test('Every view has all time, and the address and the share link keep it', async ({ page }) => {
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const explorer = page.locator('section[aria-labelledby=explorer-title]');
+	await explorer.getByRole('button', { name: 'All time' }).click();
+	await explorer.getByRole('button', { name: 'Fastest growing' }).click();
+	await expect(page).toHaveURL(/#view=growing&period=all&category=all$/);
+	await expect(explorer).toContainText('in a typical week of its first three months');
+	await expect(explorer.locator('[role=img] path')).toHaveCount(7);
+	await explorer.getByRole('button', { name: 'New plugins' }).click();
+	await expect(explorer.getByRole('heading')).toHaveText('Plugins with the biggest starts');
+	await expect(explorer.locator('[role=img]').locator('xpath=..')).toContainText('2 months');
+	for (const view of ['growing', 'new']) {
+		const picture = await page.request.get(`/og/chart/explorer.png?view=${view}&period=all`);
+		expect(picture.ok()).toBe(true);
+	}
 });
 
 test('The scale goes back to downloads after a view that counts in multiples', async ({ page }) => {
