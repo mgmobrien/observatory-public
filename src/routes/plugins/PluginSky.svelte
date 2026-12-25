@@ -554,15 +554,15 @@
 	/** The number that this arrangement goes by */
 	function extra(at: number): string {
 		if (!more) return '';
-		if (laid === 'category') return ` ${more.categories[more.category[at]].name}.`;
+		if (laid === 'category') return `, in ${more.categories[more.category[at]].name}`;
 		if (laid === 'updated') {
 			const end = Date.parse(picture.dataDate) + 86_400_000;
-			return ` Latest version ${shortDate(new Date(end - more.updated[at] * 3_600_000).toISOString())}.`;
+			return `, with the latest version on ${shortDate(new Date(end - more.updated[at] * 3_600_000).toISOString())}`;
 		}
 		if (laid === 'arrival') return '';
 		const value = laid === 'stars' ? more.stars[at] : more.versions[at];
 		const unit = laid === 'stars' ? 'star' : 'version';
-		return value === null ? '' : ` ${formatCount(value)} ${unit}${value === 1 ? '' : 's'} on GitHub.`;
+		return value === null ? '' : `, with ${formatCount(value)} ${unit}${value === 1 ? '' : 's'} on GitHub`;
 	}
 
 	async function read(next: number | null, byKey: boolean) {
@@ -583,7 +583,7 @@
 			value: details.names[at],
 			note: `${formatCount(details.totals[at])} downloads in total, ${
 				week === null ? 'with no count' : formatCount(week)
-			} this week, on the list since ${shortDate(details.arrived[at])}.${extra(at)}${
+			} this week, on the list since ${shortDate(details.arrived[at])}${extra(at)}.${
 				others ? ` The line leads to ${others === 1 ? 'another plugin' : `${others} more`} by the same maker.` : ''
 			}`,
 			hint: 'Open its page'

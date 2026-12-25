@@ -25,9 +25,10 @@ const FINE = [
 /** Written for the AI provider that answers questions, and never shown */
 const PROMPTS = ['keeper/lib/answers.ts', 'src/lib/answer-numbers.ts'];
 
+/** @param {string} text */
 const words = (text) => text.split(/\s+/).filter((word) => /[\p{L}\p{N}$]/u.test(word)).length;
 
-/** Runs of two or three sentences that are too short to stand next to each other */
+/** Runs of two or three sentences that are too short to stand next to each other @param {string} text */
 export function choppyRuns(text) {
 	const sentences = text
 		.replace(/\s+/g, ' ')
@@ -43,21 +44,31 @@ export function choppyRuns(text) {
 	);
 }
 
+/** @param {string} text */
 const blank = (text) => text.replace(/[^\n]/g, ' ');
-/** `${…}` counts as one word */
+/** `${…}` counts as one word @param {string} text */
 const filled = (text) => {
-	let [out, depth] = ['', 0];
+	let out = '';
+	let depth = 0;
 	for (let i = 0; i < text.length; i++) {
-		if (!depth && text.startsWith('${', i)) [out, depth, i] = [`${out}$X`, 1, i + 1];
-		else if (depth) depth += text[i] === '{' ? 1 : text[i] === '}' ? -1 : 0;
+		if (!depth && text.startsWith('${', i)) {
+			out += '$X';
+			depth = 1;
+			i++;
+		} else if (depth) depth += text[i] === '{' ? 1 : text[i] === '}' ? -1 : 0;
 		else out += text[i];
 	}
 	return out;
 };
 
-/** The texts in one file, each with the line it starts on */
+/**
+ * The texts in one file, each with the line it starts on
+ * @param {string} file @param {string} source
+ */
 export function textsOf(file, source) {
+	/** @type {Array<[line: number, text: string]>} */
 	const found = [];
+	/** @param {number} index @param {string} text */
 	const add = (index, text) => found.push([source.slice(0, index).split('\n').length, text]);
 	if (file.endsWith('.svelte')) {
 		const markup = source
@@ -79,6 +90,7 @@ export function textsOf(file, source) {
 	return found;
 }
 
+/** @type {(folder: string) => string[]} */
 const files = (folder) =>
 	fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
 		const at = path.join(folder, entry.name);
