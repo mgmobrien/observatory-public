@@ -113,6 +113,7 @@ import {
 import { countTies, MOVE_DAYS, movedSince, placesAround, type Place } from '../src/lib/places';
 import { compareAtSameAge } from '../src/lib/same-age';
 import { blockedPlugins } from '../src/lib/blocked-plugins';
+import { littleKnown } from '../src/lib/little-known';
 import type { AwardMonth, AwardMonthPageData, AwardPageData, PluginAward } from '../src/lib/awards';
 import { buildAnswerNumbers } from '../src/lib/answer-numbers';
 import { buildCategoryGrowth, type GrowthPlugin, type GrowthWeeks } from '../src/lib/category-growth';
@@ -928,6 +929,18 @@ async function main() {
 	write(
 		'sky-more',
 		skyMore(byArrival, dates.at(-1)!, (id) => classifications[id]?.repo, (id) => maintenance[id]?.stars)
+	);
+	write(
+		'little-known',
+		littleKnown(
+			directory.plugins.map(({ id, downloads }) => {
+				const { stars, archived, latestReleaseAt, lastHumanCommitAt } = maintenance[id] ?? {};
+				const updated = Math.max(...[latestReleaseAt, lastHumanCommitAt].map((date) => Date.parse(date ?? '') || 0));
+				return { id, downloads, stars, archived, updated };
+			}),
+			JSON.parse(fs.readFileSync('src/lib/data/little-known-plugins.json', 'utf8')).plugins,
+			Date.parse(dates.at(-1)!)
+		)
 	);
 
 	const sameAge = compareAtSameAge([

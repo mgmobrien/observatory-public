@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/stores';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { keptNote } from '$lib/downloads/notes';
@@ -152,6 +153,12 @@
 				</div>
 			{/if}
 			<PluginOpening plugin={metadata} {opening} hasChart={!!chart}>
+				{#if $page.state.found}
+					<p class="mt-3 text-sm text-muted-foreground" data-testid="found">
+						{$page.state.found.stars} people have starred it on GitHub. Plugins with about as many downloads usually
+						have {$page.state.found.usual} stars.
+					</p>
+				{/if}
 				{#if awards}{#key metadata.id}<div class="mt-3"><PluginAwards {awards} /></div>{/key}{/if}
 			</PluginOpening>
 			{#if media.length}
