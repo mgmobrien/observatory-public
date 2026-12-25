@@ -240,7 +240,13 @@ function categorySheets(sources: NumbersSources): NumbersSheet[] {
 		shareChanges(growthSteps(growthWeeks, growth.end, range)).filter(({ id }) => names.has(id))
 	);
 	const yearOf = new Map(year.map((one) => [one.id, one]));
-	const leadersOf = new Map(growth.categories.map(({ id, leaders }) => [id, leaders]));
+	// As on the category's own page, which also counts plugins that have it as a second category
+	const leadersOf = new Map(
+		explorers.map(({ id, plugins, periods }) => [
+			id,
+			(periods.year?.downloads ?? []).slice(0, 3).map((one) => ({ id: one.id, name: plugins[one.id].name }))
+		])
+	);
 	const all = leaders.trends.all.weekly;
 	const small = subcategories
 		.flatMap((data) => subcategoryShare(data, all).map((share) => ({ ...share, data })))
@@ -259,7 +265,7 @@ function categorySheets(sources: NumbersSources): NumbersSheet[] {
 				'All categories by how their part of all downloads changed in twelve months, from the biggest gain to the biggest loss. A category whose part got smaller can still have more downloads than before, because others grew faster.',
 				...year.map((one, i) => {
 					const led = leadersOf.get(one.id)?.map(plugin).join(', ');
-					return `${i + 1}. ${link(one.id)}: ${shares(one)}${led ? `. Led by ${led}` : ''}.`;
+					return `${i + 1}. ${link(one.id)}: ${shares(one)}${led ? `. Most downloaded in it in ${PERIODS.year}, in order: ${led}` : ''}.`;
 				}),
 				...[
 					{ changes: half, period: 'six months' },

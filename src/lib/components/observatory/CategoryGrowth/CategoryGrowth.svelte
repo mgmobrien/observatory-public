@@ -449,7 +449,7 @@
 			</p>
 			{#if detail.leaders.length}
 				<p class="mt-1 text-sm text-muted-foreground">
-					Its most downloaded plugins now are {#each detail.leaders as { id, name, share }, i (id)}{i
+					Among plugins with this as their main category, the most downloaded now are {#each detail.leaders as { id, name, share }, i (id)}{i
 							? i === detail.leaders.length - 1
 								? ' and '
 								: ', '

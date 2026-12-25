@@ -117,6 +117,17 @@ test.describe('Answers', () => {
 		// A smaller part of all downloads is not fewer downloads, so what fell has a list of its own
 		const compared = numbers.find(({ page }) => page === '/categories')?.lines ?? [];
 		expect(compared.filter((line) => /with fewer downloads in|No category had fewer/.test(line))).toHaveLength(3);
+		// The most downloaded plugin of a category is the same one as on the category's page
+		const category = 'collaboration-teamwork';
+		const { numbers: about = [] } = await ask(['', 'collaboration'], ['categories']);
+		const linesOf = (path: string) => about.find((sheet) => sheet.page === path)?.lines ?? [];
+		const first = linesOf(`/categories/${category}`)
+			.find((line) => line.startsWith('Most downloaded in the last twelve months'))
+			?.match(/1\. (\[.+?\]\(.+?\))/)?.[1];
+		expect(first).toBeTruthy();
+		expect(
+			linesOf('/categories/chart/growth').find((line) => line.includes(`/categories/${category})`))
+		).toContain(`in order: ${first}`);
 		// Every kind of number has something to say
 		const topics: AnswerTopic[] = [
 			'categories',
