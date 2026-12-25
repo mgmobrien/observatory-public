@@ -1625,6 +1625,7 @@ async function main() {
 			explorers: [ALL, ...allCategories.map(({ id }) => id)]
 				.filter((id) => fs.existsSync(join(OUTPUT_DIR, 'explorer', `${id}.json`)))
 				.map((id) => made(`explorer/${id}`)),
+			directory: made<DirectoryPageData>('directory').plugins,
 			thisWeek: made('this-week'),
 			leftThisWeek: readJson<{ left: number }>('this-week.json').left,
 			newcomers: made('new'),
