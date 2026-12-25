@@ -40,9 +40,17 @@ People paste these into pages that we can't edit.
 - `laurel`: a plain wreath with all the words inside it, black for light pages and white for dark ones.
 - `slim`: one small badge, 30 pixels high and just as plain, for the row of badges at the top of a README.
 
-Both have a transparent background. On the award page, makers choose Automatic (black on light pages, white on dark ones), Black or White, or download a transparent PNG for places other than a README. The browser draws that file, so it has no address that we'd have to keep.
+`&color=` with six hex digits draws either in that one color, such as `?look=laurel&color=c2410c`. Anything else there is ignored, so the badge still shows.
+
+Both have a transparent background. The browser draws the PNG that people can save, so it has no address that we'd have to keep.
 
 `stars`, the one without a choice, is the first design. We stopped offering it, but it still works. The code that makers copy centers the laurel, and leaves the small badge in its row. Add new designs as new names for `look`, and keep the old names working. Don't give a category and a subcategory the same id: the script stops if two share one. If an id is ever renamed, old awards keep the old one.
+
+## The page of an award
+
+Most people who open it saw the badge somewhere and want to know whether it is true. So it opens as a celebration, with the wreath large in the middle, and the ranking and the rule follow as the proof. For the maker there is one small button under the wreath, "Share badge". It opens the style, the color, the code and the picture right there, and the wreath is the preview. The page has no other share button.
+
+This is the only place that offers the badge. Other pages may say what a plugin won and link to the award, but they don't ask anyone to put up a badge.
 
 ## The pictures
 
