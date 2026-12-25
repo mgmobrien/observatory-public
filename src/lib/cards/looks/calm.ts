@@ -54,5 +54,29 @@ export function calmFrame(parts: Parts): string {
 	);
 }
 
-/** The colors of the panes on our pages */
-export const PANE: Palette = { page: '#121317', all: { '#090b14': '#121317' } };
+/** The colors of the panes on our pages in dark mode, in the order of LIGHT */
+export const PANE: Palette = {
+	page: '#121317',
+	all: {
+		'#090b14': '#121317',
+		'#4a9ff5': '#338ced',
+		'#f47a3c': '#e76624',
+		'#0fc5a1': '#00a888',
+		'#eaa312': '#d28e05',
+		'#f0669f': '#e24d8b',
+		'#2cc845': '#0aac23',
+		'#a998ff': '#9887ef',
+		'#f47677': '#eb6263',
+		'#5b6072': '#3f3f46',
+		'#71717b': '#a1a1aa',
+		'#71717c': '#d4d4d8',
+		'#71717d': '#71717a',
+		'#2563ec': '#60a5fa',
+		'#7c3aee': '#a78bfa',
+		'#c4b5fe': '#5b21b6',
+		'#fb923d': '#f97316',
+		'#047858': '#34d399',
+		// In light mode the sky keeps its own night around it
+		'#09090c': '#121317'
+	}
+};

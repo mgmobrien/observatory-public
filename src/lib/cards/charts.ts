@@ -13,6 +13,10 @@ const n = (value: number) => +value.toFixed(1);
 export const type = (size: number) => (drawing.calm ? Math.round(size * (drawing.width < 800 ? 0.84 : 0.76)) : size);
 const strongType = () => (drawing.calm ? 'Medium' : 'Bold') as 'Medium' | 'Bold';
 export const GRAY = '#6b7080';
+/** What stands behind the named bands and lines on our pages. The looks turn it into the page's gray. */
+export const OTHERS = '#5b6072';
+/** Lines in the background: 400 of the site's zinc in light mode, 500 in dark */
+const QUIET = '#71717d';
 
 /** Moves a calm chart in from the edges, with room at the left for the numbers of its scale */
 export function inset(box: Box, labels: string[] = []): Box {
@@ -21,7 +25,7 @@ export function inset(box: Box, labels: string[] = []): Box {
 }
 
 /** In a chart with one color, that color goes to what was chosen, or else to what the chart is about */
-function focused<T extends { name: string; id?: string; color: string; main?: boolean }>(all: T[]): T[] {
+export function focused<T extends { name: string; id?: string; color: string; main?: boolean }>(all: T[]): T[] {
 	if (!drawing.focus || all.length < 2) return all;
 	const chosen = all.filter(({ name, id }) => isChosen(name, id));
 	const leads = chosen.length ? chosen : [all.find(({ main }) => main) ?? all[0]];
@@ -32,12 +36,21 @@ function focused<T extends { name: string; id?: string; color: string; main?: bo
 	}));
 }
 
+/** One drawing for link pictures, and the page's own chart for embeds. Known only once it is drawn. */
+export const onPage =
+	(page: (box: Box) => string, picture: (box: Box) => string) =>
+	(box: Box): string =>
+		(drawing.calm ? page : picture)(box);
+
+/** A pixel of a chart on our pages, in the units of a calm drawing */
+export const px = (value: number) => value * (drawing.width < 800 ? 1.5 : 1.4);
+
 let ids = 0;
 /** For gradients, which need a name of their own within a picture */
 const newId = () => `g${(ids = (ids + 1) % 1e6)}`;
 
 /** Room below a chart for its dates */
-const DATES = 50;
+export const DATES = 50;
 
 export interface DateSpan {
 	from: string;
@@ -72,13 +85,13 @@ export function grid(max: number, plot: Box, format: (value: number) => string, 
 }
 
 /** Drawn over the chart, so that no line runs through a number */
-const scaleLines = (ticks: Array<[at: number, label: string]>, max: number, plot: Box): string =>
+export const scaleLines = (ticks: Array<[at: number, label: string]>, max: number, plot: Box): string =>
 	ticks
 		.map(([at, label]) => {
 			const y = plot.y + plot.height * (1 - at / max);
 			if (drawing.calm)
 				return (
-					`<path d="M${n(plot.x)} ${n(y)}H${n(plot.x + plot.width)}" stroke="#fff" stroke-opacity="0.1"/>` +
+					`<path d="M${n(plot.x)} ${n(y)}H${n(plot.x + plot.width)}" stroke="#fff" stroke-opacity="0.1" stroke-width="1.4"/>` +
 					text(plot.x - 14, y + type(22) * 0.35, label, { size: type(22), fill: FAINT, anchor: 'end' })
 				);
 			return (
@@ -88,14 +101,88 @@ const scaleLines = (ticks: Array<[at: number, label: string]>, max: number, plot
 		})
 		.join('');
 
-const baseline = (plot: Box) =>
+export const baseline = (plot: Box) =>
 	drawing.calm
-		? `<path d="M${n(plot.x)} ${n(plot.y + plot.height)}H${n(plot.x + plot.width)}" stroke="#fff" stroke-opacity="0.3"/>`
-		:
-	`<path d="M0 ${n(plot.y + plot.height)}H${drawing.width}" stroke="#fff" stroke-opacity="0.28" stroke-width="2"/>`;
+		? `<path d="M${n(plot.x)} ${n(plot.y + plot.height)}H${n(plot.x + plot.width)}" stroke="#fff" stroke-opacity="0.4" stroke-width="1.4"/>`
+		: `<path d="M0 ${n(plot.y + plot.height)}H${drawing.width}" stroke="#fff" stroke-opacity="0.28" stroke-width="2"/>`;
+
+/** Words below a calm chart, where the outer ones keep to its edges and none touch */
+export function wordsBelow(all: Array<[x: number, label: string]>, plot: Box, down = 34): string {
+	const size = type(22);
+	let edge = -Infinity;
+	return all
+		.map(([x, label]) => {
+			const width = textWidth(label, size);
+			const at = (x - plot.x) / plot.width;
+			const left =
+				at > 0.94 ? Math.min(x - width / 2, plot.x + plot.width - width) : at < 0.04 ? plot.x : x - width / 2;
+			if (left < edge + 14) return '';
+			edge = left + width;
+			return text(left, plot.y + plot.height + (down * size) / 18, label, { size, fill: FAINT });
+		})
+		.join('');
+}
+
+export interface Frame {
+	/** Where the first and the last value stand. Each value has the middle of a column of its own. */
+	middle: Box;
+	/** Lines that go behind the chart */
+	under: string;
+	/** The bottom line and the dates */
+	over: string;
+}
+/** What every chart with dates has on our pages (ChartFrame.svelte): a line at each new year, and dates */
+export function frameOf(
+	plot: Box,
+	count: number,
+	{ from, to }: DateSpan,
+	{
+		split = false,
+		edges = false,
+		labels
+	}: { split?: boolean; edges?: boolean; labels?: Array<[index: number, label: string]> } = {}
+): Frame {
+	const slot = edges ? 0 : plot.width / Math.max(1, count);
+	const middle = { ...plot, x: plot.x + slot / 2, width: plot.width - slot };
+	const span = Math.max(1, toDay(to) - toDay(from));
+	const ticks = labels
+		? labels.map(([index, label]) => ({
+				date: '',
+				label,
+				x: middle.x + (index / Math.max(1, count - 1)) * middle.width
+			}))
+		: dateTicks(from, to).map(({ date, label }) => ({
+				date,
+				label,
+				x: middle.x + ((toDay(date) - toDay(from)) / span) * middle.width
+			}));
+	const center = plot.x + plot.width / 2;
+	const near = plot.width * 0.04;
+	const lines = [
+		...ticks
+			.filter(({ date, x }) => date.endsWith('-01-01') && x > plot.x + near && !(split && Math.abs(x - center) <= near))
+			.map(({ x }) => x),
+		...(split ? [center] : [])
+	];
+	return {
+		middle,
+		under: lines
+			.map(
+				(x) =>
+					`<path d="M${n(x)} ${n(plot.y)}V${n(plot.y + plot.height)}" stroke="#fff" stroke-opacity="0.2" stroke-width="1.4"/>`
+			)
+			.join(''),
+		over:
+			baseline(plot) +
+			wordsBelow(
+				ticks.map(({ x, label }) => [x, label]),
+				plot
+			)
+	};
+}
 
 /** Unbroken stretches of a line, as points */
-function stretches(values: Values, plot: Box, max: number, scale = (value: number) => value) {
+export function stretches(values: Values, plot: Box, max: number, scale = (value: number) => value) {
 	const found: Array<Array<[number, number]>> = [];
 	let open: Array<[number, number]> | null = null;
 	values.forEach((value, i) => {
@@ -109,10 +196,10 @@ function stretches(values: Values, plot: Box, max: number, scale = (value: numbe
 	});
 	return found;
 }
-const join = (points: Array<[number, number]>) => points.map(([x, y]) => `${x} ${y}`).join('L');
+export const join = (points: Array<[number, number]>) => points.map(([x, y]) => `${x} ${y}`).join('L');
 
 /** A line with its glow */
-const stroke = (d: string, color: string, width: number) =>
+export const stroke = (d: string, color: string, width: number) =>
 	(drawing.glow
 		? `<path d="${d}" fill="none" stroke="${color}" stroke-opacity="0.16" stroke-width="${n(width * 3.4)}" stroke-linejoin="round" stroke-linecap="round"/>`
 		: '') +
@@ -163,16 +250,20 @@ export interface NamedLine {
 	main?: boolean;
 	/** After the name, such as "12×" */
 	note?: string;
+	/** Pixels on our pages, where it isn't the usual 2 */
+	width?: number;
 }
 
-const fade = (drawn: string, faded: boolean, to = FADED) => (faded && drawn ? `<g opacity="${to}">${drawn}</g>` : drawn);
+export const fade = (drawn: string, faded: boolean, to = FADED) =>
+	faded && drawn ? `<g opacity="${to}">${drawn}</g>` : drawn;
 
 /** Notes where every value stands, for a page that answers when someone points at it */
-function track(
+export function track(
 	plot: Box,
 	{ from, to }: DateSpan,
 	all: Array<{ name: string; color: string; values: Values; format: (value: number) => string }>,
-	share: (value: number) => number
+	share: (value: number) => number,
+	headOf?: (index: number) => string
 ) {
 	const count = Math.max(0, ...all.map(({ values }) => values.length));
 	if (count < 2) return;
@@ -184,6 +275,7 @@ function track(
 		width: n(plot.width),
 		height: n(plot.height),
 		heads: Array.from({ length: count }, (_, i) => {
+			if (headOf) return headOf(i);
 			const date = toDate(Math.round(toDay(from) + i * step));
 			return step > 25
 				? formatDate(date, { month: 'long', year: 'numeric' })
@@ -210,41 +302,92 @@ export function lines(
 		max: top = undefined as number | undefined,
 		ticks = undefined as Array<[at: number, label: string]> | undefined,
 		/** The value in words, when that is not what stands beside the scale */
-		say = undefined as ((value: number) => string) | undefined
+		say = undefined as ((value: number) => string) | undefined,
+		/** The rest is only for calm charts, which have what the page has */
+		page = {} as {
+			/** Room above the highest value */
+			headroom?: number;
+			/** What stands above the first and the second half */
+			split?: [before: string, now: string];
+			/** Gray lines behind the others, with one name for all of them */
+			quiet?: { name: string; lines: Values[] };
+			/** A value with a dashed line, and a moment from 0 to 1 with one */
+			dashed?: number;
+			marked?: number;
+			/** The first and the last value stand on the edges */
+			edges?: boolean;
+			labels?: Array<[index: number, label: string]>;
+			round?: boolean;
+			/** What stands above the values of one step, in place of its date */
+			heads?: (index: number) => string;
+		}
 	} = {}
 ) {
 	/** Thin lines with a key above them, or with names at their ends where only one line has a color */
 	const calmLines = (shown: NamedLine[], box: Box): string => {
+		const { headroom = 1.05, split, quiet, dashed, marked, edges, labels, round, heads } = page;
 		const faded = fading(shown);
 		const highest = Math.max(
 			step,
 			...shown.flatMap(({ values, cut = [] }) =>
 				values.map((value, i) => (value === null || cut.includes(i) ? 0 : scale(value)))
-			)
+			),
+			...(quiet?.lines ?? []).flatMap((values) => values.map((value) => (value === null ? 0 : scale(value))))
 		);
-		const max = top ?? highest * 1.06;
+		const max = top ?? highest * headroom;
 		const marks = ticks ?? valueTicks(max, step).map((value): [number, string] => [value, format(value)]);
 		const keyed = drawing.focus
 			? []
-			: shown.map(({ id, name, color, note }) => ({ id, name: note ? `${name} ${note}` : name, color }));
+			: [
+					...shown.map(({ id, name, color, note }) => ({ id, name: note ? `${name}${note}` : name, color })),
+					...(quiet ? [{ name: quiet.name, color: QUIET }] : [])
+				];
 		const key = keyed.length > 1 ? keyHeight(keyed) + 6 : 0;
 		const size = type(26);
-		const label = ({ name, note }: NamedLine) => shorten(name, drawing.width * 0.24, size) + (note ? ` ${note}` : '');
-		const names = drawing.focus && shown.length > 1 ? Math.max(...shown.map((line) => textWidth(label(line), size))) + 12 : 0;
-		const inner = inset(box, marks.map(([, words]) => words));
-		const plot = { ...inner, y: box.y + key, width: inner.width - names, height: box.height - DATES - key };
+		const above = split ? size + 14 : 0;
+		const label = ({ name }: NamedLine) => shorten(name, drawing.width * 0.24, size);
+		const names =
+			drawing.focus && shown.length > 1 ? Math.max(...shown.map((line) => textWidth(label(line), size))) + 12 : 0;
+		const inner = inset(
+			box,
+			marks.map(([, words]) => words)
+		);
+		const plot = {
+			...inner,
+			y: box.y + key + above,
+			width: inner.width - names,
+			height: box.height - DATES - key - above
+		};
+		const count = Math.max(1, ...shown.map(({ values }) => values.length));
+		const { middle, under, over } = frameOf(plot, count, dates, { split: !!split, edges, labels });
 		track(
-			plot,
+			middle,
 			dates,
 			shown.map((line) => ({ ...line, format: say ?? (format === formatCompact ? formatCount : format) })),
-			(value) => scale(value) / max
+			(value) => scale(value) / max,
+			heads
 		);
+		const gray = (quiet?.lines ?? [])
+			.flatMap((values) => stretches(values, middle, max, scale))
+			.map((points) => fade(stroke(`M${join(points)}`, QUIET, px(1)), true, 0.6))
+			.join('');
+		const y = (value: number) => n(plot.y + plot.height * (1 - value / max));
+		const guides =
+			(dashed === undefined
+				? ''
+				: `<path d="M${n(plot.x)} ${y(dashed)}H${n(plot.x + plot.width)}" stroke="#fff" stroke-opacity="0.5" stroke-width="1.4" stroke-dasharray="4 6"/>`) +
+			(marked === undefined
+				? ''
+				: `<path d="M${n(middle.x + marked * middle.width)} ${n(plot.y)}V${n(plot.y + plot.height)}" stroke="#fff" stroke-opacity="0.5" stroke-width="1.4" stroke-dasharray="6 6"/>`);
 		const drawn = [...shown]
+			.reverse()
 			.sort((a, b) => Number(!!a.main) - Number(!!b.main))
 			.map((line) =>
 				fade(
-					stretches(line.values, plot, max, scale)
-						.map((points) => stroke(`M${join(points)}`, line.color, line.main && drawing.focus ? 3.6 : drawing.focus ? 1.8 : 2.8))
+					stretches(line.values, middle, max, scale)
+						.map((points) =>
+							stroke(`M${join(points)}`, line.color, drawing.focus ? (line.main ? 3.6 : 1.8) : px(line.width ?? 2))
+						)
 						.join(''),
 					faded(line) && !drawing.focus
 				)
@@ -268,11 +411,21 @@ export function lines(
 						});
 					})
 					.join('');
-		return `${key ? placeKey(keyed, box) : ''}${scaleLines(marks, max, plot)}${baseline(plot)}${drawn}${words}${dateAxis(dates, plot)}`;
+		const halves = (split ?? [])
+			.map((words, i) =>
+				text(plot.x + (i * plot.width) / 2 + (i ? 12 : 0), plot.y - 12, words, {
+					size: type(22),
+					fill: i ? INK : FAINT
+				})
+			)
+			.join('');
+		return `${key ? placeKey(keyed, box, '', round) : ''}${halves}${under}${scaleLines(marks, max, plot)}${guides}${gray}${drawn}${over}${words}`;
 	};
 	return (box: Box): string => {
-		const shown = focused(all.filter(({ values }) => values.some((value) => value !== null)))
-			.map((line, i) => ({ ...line, color: tint(i, line.color, line.name) }));
+		const shown = focused(all.filter(({ values }) => values.some((value) => value !== null))).map((line, i) => ({
+			...line,
+			color: tint(i, line.color, line.name)
+		}));
 		const faded = fading(shown);
 		const strong = (line: NamedLine) => !!line.main || isChosen(line.name, line.id);
 		if (drawing.calm) return calmLines(shown, box);
@@ -342,16 +495,16 @@ export function lines(
 					(x < at - 1
 						? `<path d="M${n(x)} ${n(end)}H${n(at)}" stroke="${line.color}" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>`
 						: '') +
-					`<circle cx="${n(x)}" cy="${n(end)}" r="${line.main ? 9 : 7}" fill="${line.color}" stroke="${NIGHT}" stroke-width="3"/>` +
-					(Math.abs(y - end) > 6
-						? `<path d="M${n(at + 9)} ${n(end)}L${n(at + 24)} ${n(y)}" stroke="${line.color}" stroke-opacity="0.6" stroke-width="2" fill="none"/>`
-						: '') +
-					text(at + 30, y + 9, label(line), {
-						size: 26,
-						weight: 'Bold',
-						fill: line.color,
-						halo: true
-					}),
+						`<circle cx="${n(x)}" cy="${n(end)}" r="${line.main ? 9 : 7}" fill="${line.color}" stroke="${NIGHT}" stroke-width="3"/>` +
+						(Math.abs(y - end) > 6
+							? `<path d="M${n(at + 9)} ${n(end)}L${n(at + 24)} ${n(y)}" stroke="${line.color}" stroke-opacity="0.6" stroke-width="2" fill="none"/>`
+							: '') +
+						text(at + 30, y + 9, label(line), {
+							size: 26,
+							weight: 'Bold',
+							fill: line.color,
+							halo: true
+						}),
 					faded(line),
 					0.45
 				);
@@ -427,7 +580,10 @@ export function bars(
 			});
 		}
 		const ticks = marks
-			.map((at) => `<rect x="${n(plot.x + slot / 2 + at * (plot.width - slot) - 2)}" y="${n(plot.y + plot.height + 3)}" width="4" height="9" rx="2" fill="${ORANGE}"/>`)
+			.map(
+				(at) =>
+					`<rect x="${n(plot.x + slot / 2 + at * (plot.width - slot) - 2)}" y="${n(plot.y + plot.height + 3)}" width="4" height="9" rx="2" fill="${ORANGE}"/>`
+			)
 			.join('');
 		let edgeOfLabel = -Infinity;
 		const words = (labels ?? [])
@@ -532,7 +688,11 @@ function tile({ name, note, change }: CardTile, { x, y, width, height }: Box, re
 		}
 		const small = Math.max(Math.min(20, size), size * 0.66);
 		const high = lines.length * size * 1.08 + small * 1.25 + 20;
-		if (high > height || lines.some((line) => textWidth(line, size, strongType()) > room) || textWidth(note, small) > room)
+		if (
+			high > height ||
+			lines.some((line) => textWidth(line, size, strongType()) > room) ||
+			textWidth(note, small) > room
+		)
 			continue;
 		return (
 			shape +
@@ -576,7 +736,9 @@ export function treemap(
 				inner
 			);
 			return sorted
-				.map((one, i) => fade(tile(one, places[i], reach, tones?.[tiles.indexOf(one) % tones.length]), faded(one), 0.28))
+				.map((one, i) =>
+					fade(tile(one, places[i], reach, tones?.[tiles.indexOf(one) % tones.length]), faded(one), 0.28)
+				)
 				.join('');
 		}
 		// Gains at the left and losses at the right
@@ -602,10 +764,24 @@ export function treemap(
 /** Room for a key with this many rows, and a little air below it */
 const KEY_ROW = 34;
 
-interface KeyItem {
+export interface KeyItem {
 	id?: string;
 	name: string;
 	color: string;
+	/** Drawn like the mark it explains */
+	shape?: 'line' | 'dot' | 'bar' | 'tick' | 'ring';
+	/** The opacity, when it is not full */
+	faint?: number;
+}
+/** A sample of the mark, about 18 wide, around the middle of a row of words */
+function sample({ color, shape, faint }: KeyItem, x: number, y: number): string {
+	const paint = `fill="${color}"${faint ? ` fill-opacity="${faint}"` : ''}`;
+	if (shape === 'dot') return `<circle cx="${n(x + 11)}" cy="${n(y)}" r="7.5" ${paint}/>`;
+	if (shape === 'ring')
+		return `<circle cx="${n(x + 11)}" cy="${n(y)}" r="6.5" fill="${NIGHT}" stroke="${color}" stroke-opacity="0.5" stroke-width="2.8"/>`;
+	if (shape === 'bar') return `<rect x="${n(x + 4)}" y="${n(y - 8)}" width="14" height="16" rx="2" ${paint}/>`;
+	if (shape === 'tick') return `<rect x="${n(x + 9)}" y="${n(y - 9)}" width="4" height="18" rx="2" ${paint}/>`;
+	return `<rect x="${n(x)}" y="${n(y - 2.5)}" width="21" height="5" rx="2.5" ${paint}/>`;
 }
 
 /** Whole names in one row if they fit, and otherwise in two or three, where only the longest are cut */
@@ -650,7 +826,7 @@ export function placeKey(items: KeyItem[], box: Box, question = '', round = fals
 			.map(({ words, color, x, row }, i) => {
 				const y = box.y + row * KEY_ROW;
 				return fade(
-					`${drawing.calm ? (round ? `<circle cx="${n(x + 11)}" cy="${n(y + 14)}" r="6" fill="${color}"/>` : `<rect x="${n(x)}" y="${n(y + 12)}" width="18" height="4" rx="2" fill="${color}"/>`) : `<rect x="${n(x)}" y="${n(y + 3)}" width="20" height="20" rx="${n(5 * drawing.round)}" fill="${color}"/>`}${text(x + 29, y + 21, words, { size, weight: strongType() })}`,
+					`${drawing.calm ? sample({ shape: round ? 'dot' : 'line', ...items[i], color }, x, y + 14) : `<rect x="${n(x)}" y="${n(y + 3)}" width="20" height="20" rx="${n(5 * drawing.round)}" fill="${color}"/>`}${text(x + 29, y + 21, words, { size, weight: strongType() })}`,
 					faded(items[i]),
 					0.5
 				);
@@ -659,6 +835,14 @@ export function placeKey(items: KeyItem[], box: Box, question = '', round = fals
 	);
 }
 
+/** Words on a band in light colors are white only on its two darkest colors, as on the page */
+const inkOn = (color: string) => {
+	if (color === OTHERS) return INK;
+	if (color === COLORS[5] || color === COLORS[6]) return '#08090e';
+	const [red, green, blue] = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
+	return 0.3 * red + 0.59 * green + 0.11 * blue < 105 ? '#fffffe' : '#08090f';
+};
+
 /** The edge of a band from week to week, without rounding off what happened between them */
 const straight = ({ low, high }: Layer) => {
 	const points = (heights: number[]) => heights.map((height, week) => `${week} ${(100 - height).toFixed(2)}`);
@@ -666,10 +850,17 @@ const straight = ({ low, high }: Layer) => {
 };
 
 /** Plugins stacked week by week, each in its color, with the name on the band */
-export function bandChart(all: Array<Band & { color: string; main?: boolean }>, dates: DateSpan, share: boolean, say = formatCount) {
+export function bandChart(
+	all: Array<Band & { color: string; main?: boolean }>,
+	dates: DateSpan,
+	share: boolean,
+	say = formatCount,
+	/** How the page draws them: with names on curved bands, and with a scale and room at both ends */
+	{ curved = true, framed = true } = {}
+) {
 	return (box: Box): string => {
 		const bands = focused(all).map((band, i) => ({ ...band, color: tint(i, band.color, band.name) }));
-		const inside = !drawing.calm || drawing.focus;
+		const inside = !drawing.calm || drawing.focus || curved;
 		const fades = fading(bands);
 		// Gray is already quiet enough
 		const faded = (band: (typeof bands)[number]) => !drawing.focus && fades(band);
@@ -678,14 +869,18 @@ export function bandChart(all: Array<Band & { color: string; main?: boolean }>, 
 		const sums = bands[0]?.weeks.map((_, week) => bands.reduce((sum, { weeks }) => sum + (weeks[week] ?? 0), 0)) ?? [];
 		// With one color, a key would only name the same gray again and again
 		const inKey = drawing.focus ? bands.filter(({ main }) => main) : bands;
-		const keyed = placeKey(inKey, box);
+		const keyed = placeKey(inKey, box, '', curved);
 		const key = keyHeight(inKey) + 8;
 		const full = share ? 100 : Math.max(1, ...sums);
 		const words = (value: number) => (share || say(1).endsWith('%') ? `${value}%` : formatCompact(value));
-		const marks = (share ? [50, 100] : valueTicks(full, 1)).map((value): [number, string] => [value, words(value)]);
-		const across = drawing.calm ? inset(box, marks.map(([, label]) => label)) : box;
-		const plot = { ...across, y: box.y + key, height: box.height - DATES - key };
+		const marks = (share ? (drawing.calm ? [25, 50, 75, 100] : [50, 100]) : valueTicks(full, 1)).map(
+			(value): [number, string] => [value, words(value)]
+		);
+		const across = drawing.calm ? inset(box, framed ? marks.map(([, label]) => label) : []) : box;
+		const whole = { ...across, y: box.y + key, height: box.height - DATES - key };
 		const last = Math.max(1, (layers[0]?.low.length ?? 2) - 1);
+		const frame = drawing.calm ? frameOf(whole, last + 1, dates, { edges: !framed }) : null;
+		const plot = frame?.middle ?? whole;
 		// Placed point by point, because a scaled drawing would have scaled borders
 		const place = (path: string) =>
 			path.replace(
@@ -695,7 +890,7 @@ export function bandChart(all: Array<Band & { color: string; main?: boolean }>, 
 		const shapes = layers
 			.map((layer, i) =>
 				fade(
-					`<path d="${place(drawing.calm ? straight(layer) : outline(layer))}" fill="${bands[i].color}"${drawing.focus && !bands[i].main ? ' fill-opacity="0.55"' : ''} stroke="${NIGHT}" stroke-width="${drawing.calm ? 1.5 : 2.5}"/>`,
+					`<path d="${place(drawing.calm && !curved ? straight(layer) : outline(layer))}" fill="${bands[i].color}"${drawing.focus && !bands[i].main ? ' fill-opacity="0.55"' : ''} stroke="${NIGHT}" stroke-width="${drawing.calm ? 2 : 2.5}"/>`,
 					faded(bands[i]),
 					0.28
 				)
@@ -729,30 +924,36 @@ export function bandChart(all: Array<Band & { color: string; main?: boolean }>, 
 		});
 		const names = layers
 			.map((layer, i) => {
-				const label = placeLabel(layer, {
-					width: plot.width / 1.35,
-					height: plot.height / 1.35
-				});
+				const room = drawing.calm ? px(1) : 1.35;
+				const limits = { width: plot.width / room, height: plot.height / room };
+				const whole = placeLabel(layer, limits);
+				const [first] = layer.name.split(' ');
+				// A band without room for its whole name takes the first word, such as AI
+				const label =
+					whole ?? (drawing.calm && first !== layer.name ? placeLabel({ ...layer, name: first }, limits) : null);
 				// A name on a band that has faded would be louder than the one that stands out
 				if (!inside || !label || faded(bands[i]) || (drawing.focus && bands[i].main)) return '';
-				const size = drawing.calm ? type(26) : Math.max(22, label.size * 1.35);
-				const half = textWidth(layer.name, size, strongType()) / 2 + 28;
+				const isOther = layer.id === 'others';
+				const size = drawing.calm
+					? px(isOther ? Math.min(14, label.size) : label.size)
+					: Math.max(22, label.size * 1.35);
+				const words = whole ? layer.name : first;
+				const half = textWidth(words, size, strongType()) / 2 + (drawing.calm ? 6 : 28);
 				return text(
 					Math.max(plot.x + half, Math.min(plot.x + plot.width - half, plot.x + (label.x / 100) * plot.width)),
 					plot.y + (label.y / 100) * plot.height + size * 0.35,
-					layer.name,
+					words,
 					{
 						size,
 						weight: strongType(),
-						fill: drawing.focus ? INK : '#08090f',
+						fill: drawing.focus ? INK : drawing.calm ? inkOn(bands[i].color) : '#08090f',
 						anchor: 'middle'
 					}
 				);
 			})
 			.join('');
-		// The scale lies over the bands, because they fill the whole height
-		const scales = !drawing.calm ? '' : scaleLines(marks, full, plot);
-		return `${keyed}${shapes}${scales}${names}${drawing.calm ? baseline(plot) : ''}${dateAxis(dates, plot)}`;
+		if (frame) return `${keyed}${framed ? scaleLines(marks, full, whole) : ''}${shapes}${names}${frame.over}`;
+		return `${keyed}${shapes}${names}${dateAxis(dates, plot)}`;
 	};
 }
 
@@ -810,14 +1011,7 @@ export function dots(
 		if (speaking.length)
 			drawing.marks.push({
 				kind: 'spots',
-				spots: speaking.map(({ cx, cy, r, name, says }) => [
-					n(cx - r),
-					n(cy - r),
-					n(2 * r),
-					n(2 * r),
-					name,
-					says ?? ''
-				])
+				spots: speaking.map(({ cx, cy, r, name, says }) => [n(cx - r), n(cy - r), n(2 * r), n(2 * r), name, says ?? ''])
 			});
 		const taken: Array<[number, number, number, number]> = at
 			.filter(({ r, main }) => r >= 5 || main)
@@ -850,7 +1044,12 @@ export function dots(
 		const names = [...at]
 			.sort((a, b) => Number(!!b.main) - Number(!!a.main))
 			.map(({ name, cx, cy, r, main, silent, faded }) => {
-				if (silent || (faded && !main) || (!main && count >= (drawing.calm ? most / 2 : most) * Math.min(1, drawing.width / 1000))) return '';
+				if (
+					silent ||
+					(faded && !main) ||
+					(!main && count >= (drawing.calm ? most / 2 : most) * Math.min(1, drawing.width / 1000))
+				)
+					return '';
 				const big = type(main ? size + (drawing.calm ? 2 : 6) : size);
 				const weight = main ? 'Bold' : strongType();
 				const words = shorten(name, Math.min(330, drawing.width * 0.42), big, weight);
@@ -968,7 +1167,11 @@ export function namedBars(
 				const middle = y + height / 2 + size * 0.32;
 				return fade(
 					`<rect x="${n(start)}" y="${n(y + 4)}" width="${n(long)}" height="${n(height - 9)}" rx="${n((drawing.calm ? 3 : 7) * drawing.round)}" fill="${tint(i, bar.color, bar.name)}"/>` +
-						text(start - 16, middle, shorten(bar.name, start - 32, size, strongType()), { size, weight: strongType(), anchor: 'end' }) +
+						text(start - 16, middle, shorten(bar.name, start - 32, size, strongType()), {
+							size,
+							weight: strongType(),
+							anchor: 'end'
+						}) +
 						text(start + long + 14, middle, bar.note, { size, weight: strongType(), fill: SOFT }),
 					faded(bar),
 					0.3

@@ -324,7 +324,7 @@
 					shape,
 					tone: toneOf(id, colored).fill
 				})),
-				{ id: OTHERS, label: othersName, shape, tone: GRAY.fill }
+				{ id: OTHERS, label: othersName, shape, tone: view === 'share' ? 'bg-zinc-300 dark:bg-zinc-700' : GRAY.fill }
 			]}
 			bind:hidden
 		/>
