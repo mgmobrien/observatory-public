@@ -21,8 +21,7 @@ export function calmFrame(parts: Parts): string {
 			drawn.push(text(margin, y, words, { size, weight: 'Bold', spacing: -size * 0.018 }));
 			y += size * 1.18;
 		}
-		// Some findings already say the large number
-		const finding = readable(card.stat && !card.line.includes(card.stat.value) ? `${card.stat.value} ${card.stat.label}. ${card.line}` : card.line);
+		const finding = readable(card.stat?.told ?? card.line);
 		y += small * 1.35 - size * 1.18 + 4;
 		for (const words of balance(finding, room, small, wrap(finding, room, small, 'Medium', 2), 'Medium')) {
 			drawn.push(text(margin, y, words, { size: small, fill: SOFT }));

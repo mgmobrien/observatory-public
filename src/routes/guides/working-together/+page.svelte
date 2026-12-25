@@ -15,15 +15,15 @@
 		],
 		[
 			'Typing in one note together',
-			'No. Changes appear after a sync and are merged',
+			'No, changes appear after a sync and are merged',
 			'Yes, with live cursors',
 			'Yes, with live cursors',
-			'No. Changes appear after each person syncs'
+			'No, changes appear after each person syncs'
 		],
 		[
 			'Different access for different people',
-			'No. Everyone can see and edit everything',
-			'Yes. Choose who sees each folder and who can only read it, from $6 a month each',
+			'No, everyone can see and edit everything',
+			'Yes, you choose who sees each folder and who can only read it, from $6 a month each',
 			'You share each folder separately, but we found no read-only option',
 			'Yes, for each repository in an organization, including a free one'
 		],
@@ -39,7 +39,7 @@
 			'Who pays',
 			'Everyone, from $4 a month each',
 			'Free for up to 3 people, $5 a month in total for up to 6, then from $6 a month each',
-			'Only the person sharing. Free for 10 notes, then from $5 a month',
+			'Only the person sharing, free for 10 notes and then from $5 a month',
 			'Free, including private vaults'
 		],
 		[

@@ -41,7 +41,7 @@
 		},
 		{
 			title: 'You get your own page',
-			text: 'It has its own link. Bookmark it and open it any day to see the newest numbers. To change something, ask your assistant.'
+			text: 'It has its own link, which you can bookmark and open any day to see the newest numbers. To change something, ask your assistant.'
 		}
 	];
 
@@ -109,8 +109,8 @@
 		const text = page.trim().replace(/^```\w*\n([\s\S]*)\n```$/, '$1');
 		const link = /#page=[\w%-]+/.exec(text);
 		if (link && !text.includes('<')) await goto(link[0]);
-		else if (!text.includes('<')) pasteProblem = "That doesn't look like a page. Paste the whole HTML file.";
-		else if (text.length > MAX_HTML) pasteProblem = `That is too long. A page can have up to ${MAX_HTML.toLocaleString('en-US')} characters.`;
+		else if (!text.includes('<')) pasteProblem = "That doesn't look like a page, so please paste the whole HTML file.";
+		else if (text.length > MAX_HTML) pasteProblem = `That is too long, because a page can have up to ${MAX_HTML.toLocaleString('en-US')} characters.`;
 		else {
 			await goto(await writePage(text));
 			scrollTo({ top: 0 });
@@ -245,7 +245,7 @@
 						on:click={() => copy(
 								askForPage(wish),
 								/\[.+\]/.test(wish)
-									? 'Copied. Fill in the words in [brackets] before you send it'
+									? 'Copied, so you can fill in the words in [brackets] and send it'
 									: 'Copied, now paste it to your assistant'
 							)}
 					>
@@ -255,7 +255,7 @@
 				</div>
 				<p class="mt-4 text-sm text-muted-foreground">
 					This works best with an assistant that can run commands on your computer, because it can open
-					the page for you. Curious what it reads? See
+					the page for you. It reads
 					<a href="/customize.md" class="text-link" data-sveltekit-reload>our instructions for agents</a>.
 				</p>
 			</section>
@@ -305,10 +305,9 @@
 			{#if data.canSave}
 				<p>
 					Your assistant can save the page with us, or you can press "Save it". You get two links: a
-					short one to bookmark and share, and a private one that lets you change or delete the page. We
-					can't give you the private one again. <a href="/privacy#saved-pages" class="text-link"
-						>What we save</a
-					>
+					short one to bookmark and share, and a private one that lets you change or delete the page. Keep the
+					private one, because we can't give it to you again. The privacy page says
+					<a href="/privacy#saved-pages" class="text-link">what we save</a>.
 				</p>
 				<p>
 					If you don't save it, the whole page is inside a long link, and we have no copy.

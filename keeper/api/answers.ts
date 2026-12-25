@@ -59,7 +59,7 @@ async function replyToAgent(question: string, events: AsyncIterable<AnswerEvent>
 	} catch (err) {
 		// The question must not reach the log
 		console.error('Could not answer:', err instanceof Error ? err.name : 'unknown error');
-		return refuse(503, 'No answer right now. Please try again in a minute.');
+		return refuse(503, 'No answer right now, so please try again in a minute.');
 	}
 	if (!answer.isUrgent && !looksPrivate(question)) {
 		const { text } = answer;
@@ -94,7 +94,7 @@ export async function POST(request: Request) {
 		console.error('Could not count an answer:', err instanceof Error ? err.name : 'unknown error');
 		return false;
 	});
-	if (!isAllowed) return refuse(503, 'No more answers today. The files in llms.txt still work.');
+	if (!isAllowed) return refuse(503, 'No more answers today, but the files in llms.txt still work.');
 	return reply(answerQuestion(question));
 }
 

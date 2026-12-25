@@ -215,7 +215,7 @@ for (const [path, chart, text] of [
 
 for (const [story, chart, text] of [
 	['Movers', 'ul[aria-label^="Plugins that gained"] a', /(more|fewer) downloads than the week before/],
-	['Weekly leaders', 'a[href*="#downloads-"]', /1st with [\d,]+ downloads\. Week to/],
+	['Weekly leaders', 'a[href*="#downloads-"]', /1st with [\d,]+ downloads in the week to/],
 	['New plugins', 'ul[aria-label^="New plugins by downloads"] a', /downloads this week, arrived on/]
 ] as const) {
 	test(`This week's ${story} chart answers the pointer`, async ({ page }) => {
@@ -365,7 +365,7 @@ test('Every dot in the sky of plugins names its plugin and opens it', async ({ p
 	const sky = page.getByTestId('sky');
 	await sky.focus();
 	await page.keyboard.press('End');
-	await expect(tip(page)).toContainText(/[\d,]+ downloads in total, .+ this week\. Arrived/);
+	await expect(tip(page)).toContainText(/[\d,]+ downloads in total, .+ this week, on the list since/);
 	const name = (await tip(page).locator('p').first().innerText()).trim();
 
 	// The same plugin answers to the mouse

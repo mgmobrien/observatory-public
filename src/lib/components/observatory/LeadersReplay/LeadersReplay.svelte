@@ -59,7 +59,7 @@
 			})
 			.catch(() => {
 				loading = undefined;
-				problem = "The earlier weeks didn't load. Please try again, or reload the page.";
+				problem = "The earlier weeks didn't load, so please try again or reload the page.";
 				return undefined;
 			});
 		return loading;

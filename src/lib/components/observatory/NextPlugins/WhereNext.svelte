@@ -84,9 +84,9 @@
 		</div>
 		<p class="mt-2 max-w-3xl">{name} {twoByTwo.stands}</p>
 		<p class="mb-5 mt-2 max-w-3xl text-sm text-muted-foreground">
-			These two questions set {twoByTwo.among ?? `the plugins of ${categoryName}`} apart. {name} is circled, and each dot opens
-			its plugin.
-			<a class="text-link" href="/categories/{twoByTwo.category}{twoByTwo.subcategory ? `/${twoByTwo.subcategory}` : ''}#{twoByTwo.anchor}">See how they were scored</a>
+			{name} is circled among {twoByTwo.among ?? `the plugins of ${categoryName}`} here, by the two questions that set them
+			apart. Each dot opens its plugin, and you can
+			<a class="text-link" href="/categories/{twoByTwo.category}{twoByTwo.subcategory ? `/${twoByTwo.subcategory}` : ''}#{twoByTwo.anchor}">see how they were scored</a>.
 		</p>
 		{#key id}
 			<TwoByTwoChart

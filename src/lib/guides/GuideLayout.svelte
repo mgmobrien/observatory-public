@@ -20,7 +20,7 @@
 	<h1>{guide.title}</h1>
 	<p class="lead"><slot name="lead" /></p>
 	<p class="small">
-		Checked {guide.checked}. <a href="#sources">See the sources</a>
+		Checked {guide.checked} against <a href="#sources">the sources</a>
 	</p>
 
 	<slot />

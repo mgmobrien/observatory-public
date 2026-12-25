@@ -71,7 +71,7 @@
 			{:else if searching && !plugins}
 				<p class="mt-3 text-sm text-muted-foreground">Loading the list of plugins…</p>
 			{:else if searching && !matches.length}
-				<p class="mt-3 text-sm">No plugin has that name or author. Try fewer letters.</p>
+				<p class="mt-3 text-sm">No plugin has that name or author, but fewer letters may find it.</p>
 			{/if}
 		</div>
 		{#if searching && matches.length}

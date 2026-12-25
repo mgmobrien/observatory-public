@@ -81,7 +81,7 @@ test.describe('The page of a subcategory', () => {
 		const html = await (await request.get(PATH)).text();
 		expect(html.match(/<h1[\s\S]*?<\/h1>/)![0]).toContain(data.subcategory.name);
 		expect(html).toContain('What do you want to do?');
-		expect(html).toContain(`${formatCount(data.count)} plugins, part of`);
+		expect(html).toContain(`${formatCount(data.count)} plugins in`);
 		expect(html).toContain(`href="/plugins/${data.plugins[0].id}"`);
 		expect(html).toContain(`<link rel="canonical" href="https://observatory.md${PATH}"`);
 

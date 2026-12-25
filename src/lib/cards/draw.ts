@@ -186,7 +186,12 @@ export interface Card {
 	/** One line under the title that says what the chart shows, or the finding */
 	line: string;
 	/** A number worth the most room, at the right */
-	stat?: { value: string; label: string };
+	stat?: {
+		value: string;
+		label: string;
+		/** The number and the finding as one sentence, where there is no room to show the number large */
+		told: string;
+	};
 	/** What a calm chart counts, where that differs from `corner` */
 	unit?: string;
 	/** Beside the name of the site, such as the day the numbers run through */

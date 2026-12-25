@@ -20,7 +20,7 @@ export function fetchFrozen(day: string, today: string): Fetch {
 		// A file that doesn't exist, which each page explains in its own words
 		if (response?.ok || response?.status === 404) return response;
 		if (response?.status === 409) throw error(404, `Nobody froze this chart on ${day}, so its numbers from that day were not kept.`);
-		if (response?.status === 429) throw error(429, 'Too many charts were frozen today. Try again tomorrow.');
-		throw error(503, 'Frozen charts are not available right now. Please try again in a moment.');
+		if (response?.status === 429) throw error(429, 'Too many charts were frozen today, so please try again tomorrow.');
+		throw error(503, 'Frozen charts are not available right now, so please try again in a moment.');
 	});
 }

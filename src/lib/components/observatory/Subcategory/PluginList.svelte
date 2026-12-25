@@ -74,9 +74,9 @@
 				>
 				<p class="line-clamp-2 text-sm text-muted-foreground">{description}</p>
 				<p class="mt-0.5 text-xs text-muted-foreground">
-					{[dated(plugin, order), plugin.mainly ? `Mainly for ${plugin.mainly}` : '']
+					{[dated(plugin, order), plugin.mainly ? `mainly for ${plugin.mainly}` : '']
 						.filter(Boolean)
-						.join('. ')}
+						.join(', ')}
 				</p>
 			</div>
 			{#if shown && weeks.filter((count) => count !== null).length > 1}

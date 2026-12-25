@@ -185,7 +185,7 @@
 
 	{#if failed}
 		<p class="text-sm text-destructive" role="alert">
-			Search isn't working right now. Please try again in a few minutes.
+			Search isn't working right now, so please try again in a few minutes.
 		</p>
 	{/if}
 

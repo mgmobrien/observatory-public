@@ -166,8 +166,8 @@
 		</p>
 		{#if problem}
 			<p class="mt-4 text-sm" role="alert">
-				The rest of the list didn't load.
-				<button class="text-link" on:click={loadAll}>Try again</button>
+				The rest of the list didn't load, but you can
+				<button class="text-link" on:click={loadAll}>try again</button>.
 			</p>
 		{/if}
 		<div class="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

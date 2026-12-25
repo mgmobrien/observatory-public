@@ -43,7 +43,7 @@ function createPluginStore() {
 			console.error('Error loading category plugins:', err);
 			update((state) =>
 				state.categoryId === categoryId
-					? { ...state, isLoading: false, error: "Couldn't load the full list. Try again." }
+					? { ...state, isLoading: false, error: "Couldn't load the full list, so please try again." }
 					: state
 			);
 		}

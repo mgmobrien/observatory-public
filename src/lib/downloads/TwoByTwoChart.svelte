@@ -95,7 +95,7 @@
 						aria-current={id === self ? 'page' : undefined}
 						use:tipFor={{
 							value: name,
-							note: `${says(x, across)}. ${says(y, up)}.`,
+							note: `${says(x, across)}, ${says(y, up)}`,
 							hint: id === self ? undefined : 'Open its page',
 							tap: true
 						}}

@@ -26,7 +26,7 @@
 			<p>{@html paragraph}</p>
 		{/each}
 	</div>
-	<TwoByTwoChart chart={data} label="{title}. Each plugin has two scores from 1 to 10." />
+	<TwoByTwoChart chart={data} label="{title}, with two scores from 1 to 10 for each plugin" />
 	<p class="mt-4 max-w-3xl text-sm text-muted-foreground">
 		{plugins.length} plugins, scored from 1 to 10 on both questions.
 		{#if sharesSpot}Dots side by side have the same two scores.{/if}

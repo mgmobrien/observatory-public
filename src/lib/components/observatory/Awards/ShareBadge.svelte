@@ -184,10 +184,10 @@
 		</p>
 		<p class="sr-only" aria-live="polite">{copied ? 'Copied' : ''}</p>
 		{#if problem === 'copy'}
-			<p class="mt-3 text-sm" role="alert">Your browser didn’t allow copying. Select the code and copy it:</p>
+			<p class="mt-3 text-sm" role="alert">Your browser didn’t allow copying, so select the code and copy it:</p>
 			<pre class="mt-1 whitespace-pre-wrap text-left text-xs [overflow-wrap:anywhere]">{code}</pre>
 		{:else if problem}
-			<p class="mt-3 text-sm" role="alert">The picture couldn’t be made. Please try again.</p>
+			<p class="mt-3 text-sm" role="alert">The picture couldn’t be made, so please try again.</p>
 		{/if}
 	</div>
 </div>

@@ -258,7 +258,7 @@
 			</table>
 		</div>
 		<p class="passwords">
-			<strong>Passwords go in none of these.</strong> Put them in a password manager.
+			<strong>Passwords belong in a password manager,</strong> not in any of these.
 		</p>
 		<figcaption class="small">
 			Each square depends on whether the text is still scrambled when someone gets to it. The squares for containers and Meld Encrypt leave out the plain copies described below,
