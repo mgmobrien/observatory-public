@@ -55,12 +55,16 @@ jobs:
       - run: npm ci
         if: steps.changes.outputs.site == 'true'
 
-      # VERCEL=1 builds as Vercel does. Without it the adapter refuses Node 24.
+      # Builds as Vercel does, and needs no sign-in. The result is what release.yml publishes. Vercel's
+      # program adds the headers and redirects in vercel.json, which npm run build alone leaves out.
       - name: Build
         if: steps.changes.outputs.site == 'true'
+        run: |
+          mkdir -p .vercel
+          echo '{"projectId":"none","orgId":"none","settings":{"framework":"sveltekit","installCommand":"true"}}' > .vercel/project.json
+          npx --yes vercel@69.10.0 build --prod --yes
         env:
-          VERCEL: "1"
-        run: npm run build
+          VERCEL_TELEMETRY_DISABLED: "1"
 
       # A cache and not an artifact, because artifacts count towards the account's storage
       - name: Hand the site to the other jobs
@@ -69,6 +73,24 @@ jobs:
         with:
           path: .svelte-kit
           key: site-${{ github.run_id }}-${{ github.sha }}
+
+      # An artifact, because a release can't read a pull request's cache. Without it the release
+      # still works: Vercel then builds the site once more.
+      - name: Pack the site for the release
+        id: pack
+        if: steps.changes.outputs.site == 'true'
+        continue-on-error: true
+        run: tar -C .vercel -c output | zstd -T0 -o "$RUNNER_TEMP/site.tar.zst"
+      - name: Keep the site for the release
+        if: steps.pack.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: ${{ runner.temp }}/site.tar.zst
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
 
   numbers:
     name: numbers, types and addresses

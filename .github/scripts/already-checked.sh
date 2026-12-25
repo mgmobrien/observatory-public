@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Prints "true" when a pull request's checks already passed on the version being released, so that
-# the release doesn't repeat them. Prints "false" when in any doubt.
+# When a pull request's checks already passed on the version being released, prints the id of that run
+# and the commit it tested, so that the release doesn't repeat them and can publish the site they
+# built. Prints nothing when in any doubt.
 #
 #   .github/scripts/already-checked.sh <commit>
 #
@@ -10,7 +11,6 @@ set -euo pipefail
 commit=$1
 run_checks() {
 	echo "Running the checks: $1" >&2
-	echo false
 	exit 0
 }
 
@@ -20,9 +20,9 @@ read -r _ pull_request more <<< "$parents"
 
 # A pull request's checks run on GitHub's trial merge into main, not on the pull request's own
 # commit. check.yml puts that merge's commit at the end of the run's name.
-tested=$(gh api "repos/$GH_REPO/actions/workflows/check.yml/runs?head_sha=$pull_request&event=pull_request&per_page=100" \
-	--jq '.workflow_runs | sort_by(.run_started_at) | last | select(.conclusion == "success") | .display_title | capture("\\((?<sha>[0-9a-f]{40})\\)$").sha')
-[ -n "$tested" ] || run_checks "the pull request's last check did not pass"
+read -r run tested <<< "$(gh api "repos/$GH_REPO/actions/workflows/check.yml/runs?head_sha=$pull_request&event=pull_request&per_page=100" \
+	--jq '.workflow_runs | sort_by(.run_started_at) | last | select(.conclusion == "success") | "\(.id) \(.display_title | capture("\\((?<sha>[0-9a-f]{40})\\)$").sha)"')"
+[ -n "${tested:-}" ] || run_checks "the pull request's last check did not pass"
 
 # Everything at the top of the repository, with a fingerprint of its contents, except what cannot
 # affect the site or its checks. A change to .github counts, because the checks may be stricter.
@@ -39,4 +39,4 @@ base=$(gh api "repos/$GH_REPO/commits/$tested" --jq '.parents[0].sha')
 [ -n "$after" ] && [ "$before" = "$after" ] || run_checks "the checks passed on different contents"
 
 echo "Already checked as $tested" >&2
-echo true
+echo "$run $tested"
