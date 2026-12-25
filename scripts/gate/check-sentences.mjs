@@ -4,7 +4,7 @@
 //   node scripts/gate/check-sentences.mjs     lists them with file and line, and exits 1 if there are any
 //
 // It reads the text of every component and the strings in the code, so it also covers words that
-// only show in rare cases. It can't hear rhythm, so read your words aloud as well.
+// only show in rare cases, and the write-ups of plugins and categories in src/lib/data. It can't hear rhythm, so read your words aloud as well.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -110,8 +110,30 @@ export function choppyPlaces() {
 	return [...places.values()];
 }
 
+/** Texts that agents wrote, such as the write-ups of plugins. The nightly update doesn't touch any of these. */
+const WRITTEN = ['plugin-profiles', 'subcategory-texts', 'two-by-two', 'jobs.json', 'plugin-media.json'];
+/** Copied from someone else word for word, so it stays as it is: `privacyQuote`, `needs[].quote`, `xWhy` */
+const COPIED = /quote$|Why$/i;
+
+/** The strings in a data file that are our own words, each with the way to it @type {(value: any, at?: string) => Array<[at: string, text: string]>} */
+export const ownWords = (value, at = '') =>
+	typeof value === 'string'
+		? [[at, value]]
+		: Object.entries(value ?? {}).flatMap(([key, inside]) => (COPIED.test(key) ? [] : ownWords(inside, at ? `${at}.${key}` : key)));
+
+/** The same check for WRITTEN */
+export function choppyWriteUps() {
+	const folder = path.join('src', 'lib', 'data');
+	return WRITTEN.flatMap((name) => {
+		const at = path.join(folder, name);
+		return name.endsWith('.json') ? [at] : fs.readdirSync(at).map((file) => path.join(at, file));
+	}).flatMap((file) =>
+		ownWords(JSON.parse(fs.readFileSync(file, 'utf8'))).flatMap(([at, text]) => choppyRuns(text).map((run) => `${file} ${at}: ${run}`))
+	);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-	const places = choppyPlaces();
+	const places = [...choppyPlaces(), ...choppyWriteUps()];
 	console.log(places.join('\n') || 'No very short sentences in a row');
 	if (places.length) {
 		console.error(`\n${places.length} to join into one sentence. See "Do not write in choppy, staccato sentences" in docs/style-guide.md.`);

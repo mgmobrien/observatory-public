@@ -24,7 +24,7 @@ A short sentence is fine when it is a complete thought on its own. A label, a bu
 
 **One sentence under a title.** The line under a chart, card or page title is a single sentence, and says only what the title and the chart don't. Never put one together by joining parts with a period. A chart's large number needs `told` in `src/lib/cards`, which says the number and the finding in one sentence for the looks that don't show the number large.
 
-`node scripts/gate/check-sentences.mjs` finds two sentences with 12 words or fewer between them, or three with 24 or fewer, in every component and string. `tests/choppy-words.spec.ts` runs it, and also reads finished pages whose words don't change every night. If it stops you, join the sentences. Its list of exceptions is only for names, examples of notes and messages to paste to an assistant. It can't hear rhythm, so whoever reviews a change also reads every new caption, subtitle and intro.
+`node scripts/gate/check-sentences.mjs` finds two sentences with 12 words or fewer between them, or three with 24 or fewer, in every component and string, and in our write-ups of plugins and categories, where quotes are left as they are. `tests/choppy-words.spec.ts` runs it, and also reads finished pages whose words don't change every night. If it stops you, join the sentences. Its list of exceptions is only for names, examples of notes and messages to paste to an assistant. It can't hear rhythm, so whoever reviews a change also reads every new caption, subtitle and intro.
 
 To check a page, read its text aloud. If it sounds like an advertisement or a drum beat, join the sentences with the word that connects them, such as "because", "but", "while" or "up from".
 

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import fs from 'node:fs';
-import { choppyPlaces, choppyRuns, textsOf } from '../scripts/gate/check-sentences.mjs';
+import { choppyPlaces, choppyRuns, choppyWriteUps, ownWords, textsOf } from '../scripts/gate/check-sentences.mjs';
 import { typicalText } from '../src/lib/downloads/change';
 import { LOOK_CHOICES } from '../src/lib/embed/looks';
 
@@ -8,6 +8,15 @@ import { LOOK_CHOICES } from '../src/lib/embed/looks';
 
 test('No text in the code has very short sentences in a row', () => {
 	expect(choppyPlaces()).toEqual([]);
+});
+
+test('No write-up of a plugin or a category has very short sentences in a row', () => {
+	expect(choppyWriteUps()).toEqual([]);
+	// Quotes stay as their authors wrote them
+	expect(ownWords({ about: 'Ours', privacyQuote: 'Theirs', needs: [{ what: 'Ours too', quote: 'Theirs' }] })).toEqual([
+		['about', 'Ours'],
+		['needs.0.what', 'Ours too']
+	]);
 });
 
 test('The check finds the forms it is for, and leaves ordinary text alone', () => {
