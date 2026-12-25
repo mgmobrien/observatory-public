@@ -11,7 +11,7 @@
 	import { onDestroy, onMount, tick as afterUpdate } from 'svelte';
 	import { AUTOMATIC_REVIEW_DATE } from '$lib/departed-plugins';
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
-	import { formatCompact, formatCount, formatDate, longDate, shortDate } from '$lib/downloads/axis';
+	import { formatCompact, formatCount, formatDate, shortDate } from '$lib/downloads/axis';
 	import { placeTip, points, pointing, speak, tip, type TipSide } from '$lib/downloads/pointing';
 	import {
 		SKY_FLOOR,
@@ -26,15 +26,23 @@
 	import {
 		across,
 		arrivalLevels,
+		arrivedBetween,
 		around,
+		askedView,
 		between,
 		clusters as clusterUp,
+		daysIn,
+		finding,
 		FULL,
 		isFull,
 		joinYears,
 		levelIn,
+		nameView,
+		partIn,
 		slid,
 		valueSpans,
+		viewOfCluster,
+		worthNaming,
 		zoomed,
 		type Arrangement,
 		type Cluster,
@@ -42,6 +50,7 @@
 		type View
 	} from '$lib/downloads/sky-arrange';
 	import { PAGE_DATA_PATH } from '$lib/page-data';
+	import { askedOf, pickFrom, type ShareChoice } from '$lib/share';
 
 	export let picture: SkyData & {
 		/** Plugins that belong to what is being listed, and how many of them are green */
@@ -311,7 +320,7 @@
 		context.globalAlpha = 1;
 	}
 
-	/** Which plugins get their name, best first. Each arrangement has its own interesting corners. */
+	/** Which plugins get their name, best first */
 	function candidates(to: Dots): SkyStar[] {
 		const inView = (at: number) =>
 			to.light[at] > 0.4 &&
@@ -322,24 +331,10 @@
 		const known = details
 			? order.filter(inView).map((at) => ({ at, name: details!.names[at] }))
 			: picture.stars.filter(({ at }) => inView(at));
-		const best = (score: (at: number) => number) =>
-			[...known].sort((a, b) => score(b.at) - score(a.at)).slice(0, 60);
-		const popular = (at: number) => heights[at];
-		const lists =
-			laid === 'updated'
-				? // Popular ones, and among those the ones that have been quiet for long
-					[best(popular), best((at) => heights[at] - 0.5 * placeX[at])]
-				: laid === 'stars' || laid === 'versions'
-					? // The largest both ways, and the ones furthest from what most plugins do
-						[best(popular), best((at) => placeX[at]), best((at) => placeX[at] - heights[at]), best((at) => heights[at] - placeX[at] - (placeX[at] < 0.2 ? 1 : 0))]
-					: laid === 'arrival'
-						? [best((at) => heights[at] - (at < reviewed ? 0 : 9)), best((at) => heights[at] - (at < reviewed ? 9 : 0))]
-						: [best(popular)];
-		const seen = new Set<number>();
+		const chosen = worthNaming(laid, known.map(({ at }) => at), { x: placeX, heights, reviewed });
+		const nameOf = new Map(known.map(({ at, name }) => [at, name]));
 		const first = known.filter(({ at }) => at === picture.alwaysNamed);
-		const others = Array.from({ length: 60 }, (_, i) => lists.flatMap((list) => list[i] ?? []))
-			.flat();
-		return [...first, ...others].filter(({ at }) => !seen.has(at) && seen.add(at));
+		return [...first, ...chosen.flatMap((at) => (at === picture.alwaysNamed ? [] : [{ at, name: nameOf.get(at)! }]))];
 	}
 
 	/** Names plugins where no other name is in the way */
@@ -732,7 +727,7 @@
 	async function change(wanted: Arrangement, by: 'total' | 'week') {
 		tip.set(null);
 		index = null;
-		if (by === 'week' || wanted !== 'arrival') await Promise.all([load(), loadMore()]);
+		if (by === 'week' || wanted !== 'arrival' || askedPart) await Promise.all([load(), loadMore()]);
 		// Someone can choose again while a file loads
 		if (measure !== by || arrangement !== wanted) return;
 		if (by === 'week' && !details) {
@@ -761,9 +756,65 @@
 		// The title above the picture changes first, because the dots make room for it
 		await afterUpdate();
 		layOut();
+		if (askedPart) {
+			// The parts follow from the places that were just worked out
+			await afterUpdate();
+			findPart(askedPart);
+			askedPart = undefined;
+			await afterUpdate();
+			return show('at once');
+		}
 		refit();
 		show('gliding');
 	}
+
+	/** The part that a link to this chart named, until it is shown */
+	let askedPart: string | undefined;
+	/** Shows that part, as if someone had gone there */
+	function findPart(asked: string) {
+		if (laid === 'category') {
+			const parts = clusterParts();
+			const at = parts.findIndex(({ cluster }) => cluster!.id === asked);
+			if (at >= 0) [spot, view] = [{ parts, at }, viewOf(parts[at])];
+			return;
+		}
+		const wanted = details && askedView(laid, asked, details.arrived);
+		if (!wanted) return;
+		const sets = laid === 'arrival' ? levels : [FULL, wanted].map((view) => withPlugins(valueSpans(laid as 'stars', more!, view), taken));
+		const near = laid === 'arrival' ? 1e-6 : 0.003;
+		for (const set of sets) {
+			const parts = set.filter(({ plain }) => !plain);
+			const at = partIn(parts, wanted, near);
+			if (at < 0) continue;
+			const found = viewOf(parts[at]);
+			if (Math.abs(found.y0 - wanted.y0) > 0.03 || Math.abs(found.y1 - wanted.y1) > 0.03) continue;
+			[spot, view] = [{ parts, at }, found];
+			return;
+		}
+		view = wanted;
+	}
+
+	/** Clusters stand elsewhere in a picture of another shape, so a link names the one in the middle */
+	const nearest = ({ x0, x1, y0, y1 }: View) =>
+		[...clusters.filter(isUsed)].sort(
+			(a, b) =>
+				Math.hypot(a.x - (x0 + x1) / 2, a.y - (y0 + y1) / 2) - Math.hypot(b.x - (x0 + x1) / 2, b.y - (y0 + y1) / 2)
+		)[0]?.id;
+	/** What a link to this chart carries */
+	let choice: ShareChoice = {};
+	$: choice = {
+		view: laid === 'arrival' ? undefined : laid,
+		measure: measure === 'total' ? undefined : measure,
+		at: !closer
+			? undefined
+			: laid === 'category'
+				? (part?.cluster?.id ?? nearest(view))
+				: laid === 'arrival'
+					? details
+						? daysIn(view, details.arrived)
+						: undefined
+					: nameView(view)
+	};
 
 	/** From the lowest to the highest plugin between two places, with some room around them */
 	function fitted(x0: number, x1: number): View {
@@ -805,10 +856,7 @@
 		const now = cluster && clusters.find(({ id }) => id === cluster.id);
 		// The years, months and days share one scale of downloads, so that sliding only goes sideways
 		if (laid === 'arrival') return { x0, x1, y0: 0, y1: 1 };
-		if (!now) return fitted(x0, x1);
-		// The same share of the width and the height keeps it round
-		const half = Math.max(now.r, now.ry) * 1.06;
-		return { x0: now.x - half, x1: now.x + half, y0: now.y - half, y1: now.y + half };
+		return now ? viewOfCluster(now) : fitted(x0, x1);
 	}
 	/** Keeps showing the same part after the downloads or the size of the picture have changed */
 	function refit() {
@@ -827,7 +875,11 @@
 		openPart(parts, parts.findIndex(({ x0 }) => x0 === span.x0));
 	}
 	function openCluster(id: string) {
-		const parts = clusters
+		const parts = clusterParts();
+		openPart(parts, parts.findIndex(({ cluster }) => cluster!.id === id));
+	}
+	const clusterParts = () =>
+		clusters
 			.filter(isUsed)
 			.sort((a, b) => a.name.localeCompare(b.name))
 			.map((cluster): Part => ({
@@ -837,9 +889,6 @@
 				label: cluster.name,
 				cluster
 			}));
-		const at = parts.findIndex(({ cluster }) => cluster!.id === id);
-		openPart(parts, at);
-	}
 
 	// The buttons stay in reach of the keyboard at the end of their way, where `disabled` would drop the focus
 	$: atStart = !spot?.parts[spot.at - 1] && view.x0 <= 1e-6;
@@ -1073,10 +1122,7 @@
 			x0: view.x0,
 			x1: view.x1,
 			label: '',
-			what:
-				from === to
-					? `arrived on ${longDate(from)}`
-					: `arrived from ${from.slice(0, 4) === to.slice(0, 4) ? formatDate(from, { month: 'long', day: 'numeric' }) : longDate(from)} to ${longDate(to)}`
+			what: arrivedBetween(from, to)
 		};
 	}
 	$: here = part ?? (laid === 'arrival' && closer ? stretch(view, details?.arrived) : undefined);
@@ -1112,45 +1158,17 @@
 		`${formatCount(count)} ${count === 1 ? ofThese.slice(0, -1) : ofThese} ${count === 1 ? what.replace(/^have /, 'has ') : what}`;
 
 	const ofThese = category ? `${category} plugins` : 'plugins';
-	/** The finding above each arrangement, worked out from the numbers of the plugins it shows */
-	function finding(laid: Arrangement, order: number[], details: SkyPlugins | null, weekly: boolean): string {
-		if (!more || !order.length) return '';
-		const nameOf = (at: number) => details?.names[at] ?? picture.stars.find((star) => star.at === at)?.name;
-		const ranked = [...order].reverse();
-		if (laid === 'category') {
-			const counts = more.categories.map(({ name }, i) => ({
-				name,
-				size: order.filter((at) => more!.category[at] === i).length
-			}));
-			const [first] = counts.sort((a, b) => b.size - a.size);
-			return `${first.name} is the largest cluster, with ${formatCount(first.size)} of the ${formatCount(order.length)} ${ofThese}`;
-		}
-		if (laid === 'updated') {
-			const first = ranked.slice(0, 100);
-			const quiet = first.filter((at) => more!.updated[at] > 365 * 24).length;
-			return `${quiet} of the ${first.length} ${weekly ? `${ofThese} downloaded most this week` : `most downloaded ${ofThese}`} had no new version in the past year`;
-		}
-		const values = laid === 'stars' ? more.stars : more.versions;
-		const known = order.filter((at) => values[at] !== null);
-		if (!known.length) return '';
-		const most = known.reduce((best, at) => (values[at]! > values[best]! ? at : best));
-		if (laid === 'stars') {
-			const same = nameOf(most) === nameOf(ranked[0]);
-			const named = nameOf(most) ?? 'One plugin';
-			return same
-				? `${named} has both the most stars on GitHub and the most downloads${weekly ? ' this week' : ''}`
-				: `${named} has the most stars on GitHub, but ${nameOf(ranked[0])} has the most downloads${weekly ? ' this week' : ''}`;
-		}
-		const middle = known.map((at) => values[at]!).sort((a, b) => a - b)[Math.floor(known.length / 2)];
-		return `Half of the ${ofThese} have had ${middle} versions or fewer, while ${nameOf(most) ?? 'one'} has had ${formatCount(values[most]!)}`;
-	}
+	const nameOf = (at: number, details: SkyPlugins | null) =>
+		details?.names[at] ?? picture.stars.find((star) => star.at === at)?.name;
 	$: title = opening
 		? `${Math.round((picture.shownReviewed / picture.shown) * 100)}% of the ${
 				category ? `${category} plugins` : 'plugins'
 			} in Obsidian's list arrived since May 2026`
 		: closer
 			? howMany(look.count, here?.what ?? 'in this part of the sky')
-			: finding(laid, order, details, floor === 1);
+			: more
+				? finding(laid, order, more, { nameOf: (at) => nameOf(at, details), weekly: floor === 1, ofThese })
+				: '';
 	/** What the height stands for */
 	$: [downloads, ranked] =
 		floor === 1
@@ -1158,7 +1176,12 @@
 			: ['downloads', 'more downloaded ones'];
 	$: starred = more ? more.stars.filter((value) => value !== null).length : 0;
 
+	const ARRANGEMENTS = ['arrival', 'category', 'updated', 'stars', 'versions'] as const;
 	onMount(() => {
+		const asked = category ? null : askedOf('sky');
+		arrangement = pickFrom(ARRANGEMENTS, asked?.view) ?? arrangement;
+		measure = pickFrom(['total', 'week'], asked?.measure) ?? measure;
+		askedPart = asked?.at;
 		started = true;
 	});
 	$: if (started) change(arrangement, measure);
@@ -1439,7 +1462,7 @@
 				<a class="text-link" href="/how-we-make-this">we make it</a>{/if}. You can also
 			<a class="text-link font-medium" href="/leaders">compare the most downloaded plugins over time</a>.
 		</p>
-		{#if !category}<ShareButton chart="sky" />{/if}
+		{#if !category}<ShareButton chart="sky" {choice} />{/if}
 	</div>
 	{#if failed}
 		<p role="alert" class="mt-2 text-sm text-destructive">

@@ -1,5 +1,7 @@
 <script lang="ts">
 	// What is going on in a category: a short account, the two-by-two, and what each score rests on
+	import { onMount } from 'svelte';
+	import { askedOf, listHidden, readHidden } from '$lib/share';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import TwoByTwoChart from '$lib/downloads/TwoByTwoChart.svelte';
 	import type { TwoByTwo } from '$lib/two-by-two';
@@ -7,6 +9,13 @@
 	export let data: TwoByTwo;
 
 	$: ({ anchor, title, account, why, checked, x, y, plugins } = data);
+	/** The groups that the reader switched off in the key */
+	let hidden = new Set<string>();
+	onMount(() => {
+		const asked = askedOf('apart');
+		if (asked?.view === anchor) hidden = readHidden(asked);
+	});
+
 	$: day = new Date(checked).toLocaleDateString('en-US', {
 		month: 'long',
 		day: 'numeric',
@@ -19,14 +28,14 @@
 <section aria-labelledby="{anchor}-title" id={anchor}>
 	<div class="flex items-start justify-between gap-4">
 		<h2 id="{anchor}-title" class="text-2xl font-semibold tracking-tight">{title}</h2>
-		<ShareButton chart="apart" choice={{ view: anchor }} />
+		<ShareButton chart="apart" choice={{ view: anchor, hide: listHidden(hidden) }} />
 	</div>
 	<div class="mb-6 mt-2 max-w-3xl space-y-3">
 		{#each account as paragraph (paragraph)}
 			<p>{@html paragraph}</p>
 		{/each}
 	</div>
-	<TwoByTwoChart chart={data} label="{title}, with two scores from 1 to 10 for each plugin" />
+	<TwoByTwoChart chart={data} bind:hidden label="{title}, with two scores from 1 to 10 for each plugin" />
 	<p class="mt-4 max-w-3xl text-sm text-muted-foreground">
 		{plugins.length} plugins, scored from 1 to 10 on both questions.
 		{#if sharesSpot}Dots side by side have the same two scores.{/if}

@@ -35,7 +35,7 @@
 
 	const HERE: Placed = { dx: 0, dy: 0, name: null };
 
-	let hidden = new Set<string>();
+	export let hidden = new Set<string>();
 
 	$: ({ key, groups, x, y, corners } = chart);
 	$: shown = chart.plugins

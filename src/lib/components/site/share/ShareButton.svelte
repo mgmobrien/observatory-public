@@ -9,10 +9,11 @@
 	import Link from 'lucide-svelte/icons/link';
 	import Share2 from 'lucide-svelte/icons/share-2';
 	import X from 'lucide-svelte/icons/x';
-	import { onMount, tick, type ComponentType } from 'svelte';
+	import { onDestroy, onMount, tick, type ComponentType } from 'svelte';
 	import { version } from '$app/environment';
+	import { replaceState } from '$app/navigation';
 	import { page } from '$app/stores';
-	import { SITE, askedOf, chartPath, pagePath, picturePath, type ShareChoice } from '$lib/share';
+	import { SITE, askedOf, chartPath, pagePath, picturePath, readChartPath, type ShareChoice } from '$lib/share';
 
 	export let chart: string | undefined = undefined;
 	/** What the reader picked on the chart, so that others see the same */
@@ -53,8 +54,44 @@
 	onMount(() => {
 		canShare = typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches;
 		canCopyPictures = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
-		if (chart && askedOf(chart)) return arrive();
+		if (!chart) return;
+		const around = section();
+		const touch = () => (touched = true);
+		const events = ['pointerdown', 'click', 'keydown', 'input', 'change'] as const;
+		for (const event of events) around?.addEventListener(event, touch, true);
+		const asked = askedOf(chart);
+		// The address says something else than how the page opens, so going back to that is a change too
+		if (asked) kept = null;
+		// A page can have several of these charts, which their view tells apart
+		const leave = asked && (chart !== 'apart' || !asked.view || asked.view === choice.view) ? arrive() : undefined;
+		return () => {
+			for (const event of events) around?.removeEventListener(event, touch, true);
+			leave?.();
+		};
 	});
+
+	/**
+	 * The address of the page follows what the reader changes on a chart, so that it can be shared as
+	 * it is. It names one chart, the one that was changed last. A chart that is as the page opened
+	 * with it needs no address of its own.
+	 */
+	const opened = chart ? chartPath('', chart, choice) : '';
+	let kept: string | null = opened;
+	/** Set once the reader does something here. Until then, a change comes from the link or from loading. */
+	let touched = false;
+	let writing: ReturnType<typeof setTimeout> | undefined;
+	$: if (chart && touched) keep(chartPath('', chart, choice));
+	function keep(now: string) {
+		if (now === kept) return;
+		kept = now;
+		clearTimeout(writing);
+		// Browsers refuse too many in a row, as when someone drags a slider
+		writing = setTimeout(() => {
+			if (now !== opened) return replaceState(chartPath(path, chart!, choice), $page.state);
+			if (readChartPath(location.pathname)?.chart === chart) replaceState(path + (path === $page.url.pathname ? $page.url.search : ''), $page.state);
+		}, 200);
+	}
+	onDestroy(() => clearTimeout(writing));
 
 	/** Brings the chart that the link named into view, again when the page has fully loaded */
 	function arrive() {

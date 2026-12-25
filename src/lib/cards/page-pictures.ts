@@ -1,8 +1,23 @@
 /** The two pictures on our pages that are more than a chart: every plugin as a star, and the themes by color */
 import { AUTOMATIC_REVIEW_DATE } from '$lib/departed-plugins';
 import { formatCompact, formatCount } from '$lib/downloads/axis';
-import { skyHeight, type SkyData } from '$lib/downloads/sky';
-import { arrivalLevels, joinYears } from '$lib/downloads/sky-arrange';
+import { SKY_FLOOR, skyHeight, type SkyData, type SkyMore } from '$lib/downloads/sky';
+import {
+	across,
+	arrivalLevels,
+	clusters as clusterUp,
+	FULL,
+	isFull,
+	joinYears,
+	levelIn,
+	valueSpans,
+	viewOfCluster,
+	worthNaming,
+	type Arrangement,
+	type Cluster,
+	type Span,
+	type View
+} from '$lib/downloads/sky-arrange';
 import { families, placeDots, type Family, type Theme } from '$lib/themes';
 import { px, type } from './charts';
 import { FAINT, INK, readable, text, textWidth, type Box } from './draw';
@@ -13,8 +28,21 @@ const n = (value: number) => +value.toFixed(1);
 /** Pale on the night sky and dark on the light one, as in PluginSky.svelte */
 const [OLD, YOUNG] = ['#c7d2ff', '#34d39a'];
 
+/** What someone changed on the picture of all plugins */
+export interface SkyState {
+	laid: Arrangement;
+	more: SkyMore;
+	/** The days on which the plugins arrived */
+	arrived: string[];
+	/** The part that is shown, unless it is a cluster */
+	view: View;
+	cluster?: string;
+	/** Heights are this week's downloads */
+	weekly: boolean;
+}
+
 /**
- * PluginSky.svelte, as it opens. The page also names Relay and says below that this is because we make
+ * PluginSky.svelte, as it opens or in a changed state. The page also names Relay and says below that this is because we make
  * it. An embed has no room to say so, and names plugins only by their downloads.
  */
 export function pageSky({
@@ -24,23 +52,63 @@ export function pageSky({
 	top,
 	years,
 	names,
-	ids
-}: Pick<SkyData, 'count' | 'reviewed' | 'top' | 'years'> & { heights: number[]; names: string[]; ids: string[] }) {
+	ids,
+	state
+}: Pick<SkyData, 'count' | 'reviewed' | 'top' | 'years'> & {
+	heights: number[];
+	names: string[];
+	ids: string[];
+	state?: SkyState;
+}) {
+	const laid = state?.laid ?? 'arrival';
+	const floorAt = state?.weekly ? 1 : SKY_FLOOR;
 	return (box: Box): string => {
 		const phone = drawing.width < 800;
 		const small = type(22);
 		const [left, width] = [drawing.edge, drawing.width - 2 * drawing.edge];
 		const foot = small * 2.2;
+		// The clusters have their names above them, and no labels below
+		const roof = px(14) + (laid === 'category' ? small * (phone ? 2 : 1) : 0);
 		const plot = {
 			x: left + px(phone ? 10 : 20),
-			y: box.y + px(14),
+			y: box.y + roof,
 			width: width - px(phone ? 20 : 40),
-			height: box.height - foot - px(28)
+			height: box.height - foot - px(14) - roof
 		};
-		const x = (at: number) => plot.x + (at / Math.max(1, count - 1)) * plot.width;
-		const y = (at: number) => plot.y + (1 - heights[at]) * plot.height;
-		const size = (at: number) => px((phone ? 0.5 : 0.7) + (phone ? 3 : 4.6) * heights[at] ** 4);
-		const ranked = heights.map((_, at) => at).sort((a, b) => heights[b] - heights[a]);
+		let placeX = across(laid, count, state?.more ?? null);
+		let placeY: ArrayLike<number> = heights;
+		let groups: Cluster[] = [];
+		let view = state?.view ?? FULL;
+		if (state && laid === 'category') {
+			({ x: placeX, y: placeY, clusters: groups } = clusterUp(state.more, heights, plot.width / plot.height));
+			const own = groups.find(({ id }) => id === state.cluster);
+			view = own ? viewOfCluster(own) : FULL;
+		}
+		const closer = !isFull(view);
+		const toX = (share: number) => plot.x + ((share - view.x0) / (view.x1 - view.x0)) * plot.width;
+		const toY = (share: number) => plot.y + (1 - (share - view.y0) / (view.y1 - view.y0)) * plot.height;
+		const x = (at: number) => toX(placeX[at]);
+		const y = (at: number) => toY(placeY[at]);
+		// Dots grow a little in a closer view, where they have more room
+		const wide = view.x1 - view.x0;
+		const larger = closer ? Math.min(2.4, (1 / Math.max(wide, 0.001)) ** 0.3) : 1;
+		const grown = Math.min(1.6, larger) * (laid === 'category' ? Math.min(1, 0.75 + 0.5 * (1 - wide)) : 1);
+		const size = (at: number) =>
+			px((phone ? 0.5 : 0.7) * larger + (phone ? 3 : 4.6) * grown * Math.max(0, heights[at]) ** 4);
+		const floor = box.y + box.height - foot;
+		const ranked = heights
+			.map((_, at) => at)
+			.filter(
+				(at) =>
+					!state ||
+					(heights[at] >= 0 &&
+						!Number.isNaN(placeX[at]) &&
+						x(at) >= left &&
+						x(at) <= left + width &&
+						y(at) >= box.y &&
+						y(at) <= floor)
+			)
+			.sort((a, b) => heights[b] - heights[a]);
 
 		// Thousands of small stars are drawn as a few long paths, which are a tenth of the size
 		const dust = new Map<string, string[]>();
@@ -75,12 +143,52 @@ export function pageSky({
 		// The most downloaded of both colors take turns
 		const [old, young] = [ranked.filter((at) => at < reviewed), ranked.filter((at) => at >= reviewed)];
 		const chosen = ranked.filter((at) => isChosen(names[at] ?? '', ids[at]));
-		const turns = old.slice(0, 60).flatMap((at, i) => [at, ...young.slice(i, i + 1)]);
+		const turns =
+			laid === 'arrival'
+				? old.slice(0, 60).flatMap((at, i) => [at, ...young.slice(i, i + 1)])
+				: worthNaming(laid, ranked, { x: placeX, heights, reviewed });
 		const bright = ranked.filter((at) => size(at) > px(2.4));
 		const taken: Array<{ from: number; to: number; y: number }> = [];
 		const words: string[] = [];
+		// The name of a category stands above its cluster, on several lines on a phone
+		// Where there is no room for all of them, the largest clusters keep theirs
+		const tiny = small * 0.86;
+		const clusterNames = groups
+			.filter(({ id }) => id !== state?.cluster)
+			.sort((a, b) => b.r - a.r)
+			.flatMap((group) => {
+				const middle = toX(group.x);
+				const lines = phone ? group.name.split(/ (?!(?:and|&) )/) : [group.name];
+				const half = Math.max(...lines.map((line) => textWidth(line, tiny))) / 2;
+				const top = toY(group.y + group.ry) - px(4);
+				if (middle < left + 30 || middle > left + width - 30 || top < box.y || top > floor - 10) return [];
+				const at = Math.min(left + width - half - 2, Math.max(left + half + 2, middle));
+				const all = lines.map((_, i) => ({
+					from: at - half,
+					to: at + half,
+					y: top - (lines.length - 1 - i) * tiny * 1.05
+				}));
+				if (
+					all.some((own) =>
+						taken.some(
+							(other) => Math.abs(other.y - own.y) < tiny && other.to > own.from - 4 && other.from < own.to + 4
+						)
+					)
+				)
+					return [];
+				taken.push(...all);
+				return lines.map((line, i) =>
+					text(at, all[i].y, line, {
+						size: tiny,
+						fill: INK,
+						weight: 'Medium',
+						anchor: 'middle'
+					})
+				);
+			});
 		for (const at of new Set([...chosen, ...turns])) {
-			if (words.length >= (phone ? 8 : 26)) break;
+			// On a phone, the names of the categories leave no room for any plugin's
+			if (words.length >= (phone ? (laid === 'category' && !closer ? 0 : 8) : 26)) break;
 			const name = readable(names[at] ?? '');
 			if (!name) continue;
 			const long = textWidth(name, small);
@@ -112,57 +220,109 @@ export function pageSky({
 				})
 			);
 		}
+		const rank = new Map(
+			heights
+				.map((_, at) => at)
+				.sort((a, b) => heights[b] - heights[a])
+				.map((at, i) => [at, i + 1])
+		);
+		const spotOf = (at: number) =>
+			`Number ${formatCount(rank.get(at)!)} by downloads${state?.weekly ? ' this week' : ''}`;
 		drawing.marks.push({
 			kind: 'spots',
 			spots: ranked.slice(0, 150).map((at) => {
 				const r = Math.max(5, size(at));
-				return [
-					n(x(at) - r),
-					n(y(at) - r),
-					n(2 * r),
-					n(2 * r),
-					readable(names[at] ?? ''),
-					`Number ${formatCount(ranked.indexOf(at) + 1)} by downloads`
-				];
+				return [n(x(at) - r), n(y(at) - r), n(2 * r), n(2 * r), readable(names[at] ?? ''), spotOf(at)];
 			})
 		});
-		const scale = [100, 10_000, 1_000_000]
-			.filter((line) => line < top)
+		const scale = [1, 10, 100, 1000, 10_000, 100_000, 1_000_000, 10_000_000]
+			.filter((line) => {
+				const at = skyHeight(line, top, floorAt);
+				const every = view.y1 - view.y0 > 0.7 ? [100, 10_000, 1_000_000].includes(line) : line > floorAt;
+				return laid !== 'category' && every && line < top && at > view.y0 && at < view.y1;
+			})
 			.map((line) =>
-				text(left + width - 8, plot.y + (1 - skyHeight(line, top)) * plot.height + small * 0.35, formatCompact(line), {
+				text(left + width - 8, toY(skyHeight(line, top, floorAt)) + small * 0.35, formatCompact(line), {
 					size: small,
 					fill: FAINT,
 					anchor: 'end'
 				})
 			);
-		const floor = box.y + box.height - foot;
 		const widthOf = (label: string) => textWidth(label, small) + px(12);
-		const at = (share: number) => plot.x + share * plot.width;
-		const spans = joinYears(
-			arrivalLevels({ count, reviewed, reviewDate: AUTOMATIC_REVIEW_DATE, years, arrived: null })[0],
-			at,
-			widthOf
+		const spans =
+			laid === 'category'
+				? []
+				: laid !== 'arrival'
+					? valueSpans(laid, state!.more, view)
+					: levelIn(
+							arrivalLevels({
+								count,
+								reviewed,
+								reviewDate: AUTOMATIC_REVIEW_DATE,
+								years,
+								arrived: closer ? state!.arrived : null
+							}),
+							view,
+							plot.width / px(46)
+						);
+		const labels = placeSpans(spans, { view, toX, left: plot.x, right: left + width, widthOf }).map(
+			({ span, start }) => {
+				return (
+					`<path d="M${n(start)} ${n(floor)}v${n(foot)}" stroke="${span.green ? YOUNG : INK}" stroke-opacity="${span.green ? 1 : 0.3}" stroke-width="1.4"/>` +
+					text(start + px(6), floor + foot * 0.66, span.label, { size: small, fill: span.green ? YOUNG : FAINT })
+				);
+			}
 		);
-		let edge = Infinity;
-		const labels = [...spans].reverse().map((span) => {
-			const start = Math.min(at(span.x), left + width - widthOf(span.label));
-			if (start + widthOf(span.label) > edge) return '';
-			edge = start;
-			return (
-				`<path d="M${n(start)} ${n(floor)}v${n(foot)}" stroke="${span.green ? YOUNG : INK}" stroke-opacity="${span.green ? 1 : 0.3}" stroke-width="1.4"/>` +
-				text(start + px(6), floor + foot * 0.66, span.label, { size: small, fill: span.green ? YOUNG : FAINT })
-			);
-		});
 		return (
 			paths.join('') +
 			glows.join('') +
 			large.join('') +
 			scale.join('') +
+			clusterNames.join('') +
 			words.join('') +
-			`<path d="M${left} ${n(floor)}h${width}" stroke="${INK}" stroke-opacity="0.25" stroke-width="1.4"/>` +
+			(laid === 'category'
+				? ''
+				: `<path d="M${left} ${n(floor)}h${width}" stroke="${INK}" stroke-opacity="0.25" stroke-width="1.4"/>`) +
 			labels.join('')
 		);
 	};
+}
+
+/** The labels that have room, the largest parts first, as in PluginSky.svelte */
+function placeSpans(
+	spans: Span[],
+	{
+		view,
+		toX,
+		left,
+		right,
+		widthOf
+	}: {
+		view: View;
+		toX: (share: number) => number;
+		left: number;
+		right: number;
+		widthOf: (label: string) => number;
+	}
+): Array<{ span: Span; start: number }> {
+	let inView = spans.filter(({ x0, x1 }) => x1 > view.x0 + 1e-6 && x0 < view.x1 - 1e-6);
+	if (inView.some(({ year }) => year)) inView = joinYears(inView, (x) => Math.max(left, toX(x)), widthOf);
+	const size = view.x1 - view.x0;
+	// The one that began before the picture does stands at its edge, until the next one pushes it out
+	const weight = ({ x, x0, x1, green }: Span) => (green ? 2 : x < view.x0 - 0.01 * size ? -1 : x1 - x0);
+	const chosen: Array<{ span: Span; start: number; end: number }> = [];
+	for (const span of inView.sort((a, b) => weight(b) - weight(a) || a.x - b.x)) {
+		const at = Math.max(left, toX(span.x));
+		for (const label of [span.label, span.short]) {
+			// The green part stays in the picture, however narrow it is
+			const start = span.green ? Math.min(at, right - widthOf(label ?? '')) : at;
+			const end = start + widthOf(label ?? '');
+			if (!label || end > right || chosen.some((other) => start < other.end + 2 && end + 2 > other.start)) continue;
+			chosen.push({ span: { ...span, label }, start, end });
+			break;
+		}
+	}
+	return chosen;
 }
 
 /** ColorChart.svelte: each theme in its main color, along the color circle */

@@ -35,7 +35,7 @@
 		LongTracks
 	} from '$lib/next-plugins';
 	import { ordinal } from '$lib/plugin-opening';
-	import { askedOf, pickFrom } from '$lib/share';
+	import { askedOf, listHidden, pickFrom, readHidden, readPlaces } from '$lib/share';
 	import { createSearchStore } from '$lib/search/store';
 
 	export let id: string;
@@ -124,30 +124,38 @@
 		if (view === 'share' && inside.length < 2) view = 'downloads';
 	}
 
+	const placesOf = (slots: Array<string | null>) => slots.map((id) => id ?? '').join(',').replace(/,+$/, '');
 	/** What a link to this chart carries. Left out as long as it is what the page opens with. */
 	$: shareChoice = {
 		view: view === opening.view ? undefined : view,
 		period: shownRange === 'half' ? undefined : shownRange,
-		with: isOpening(slots, hidden) ? undefined : slots.filter((id) => id && !hidden.includes(id)).join(',')
+		// An empty place keeps the colors of the plugins after it
+		with: placesOf(slots) === opening.ids ? undefined : placesOf(slots),
+		hide: listHidden(hidden)
 	};
-	const opening = { view, ids: groups[group].map((plugin) => plugin.id).join() };
-	const isOpening = (slots: Array<string | null>, hidden: string[]) =>
-		slots.filter((id) => id && !hidden.includes(id)).join() === opening.ids;
+	const opening = { view, ids: placesOf(slots) };
 
 	onMount(async () => {
 		const asked = askedOf('compare');
 		if (!asked) return;
 		range = pickFrom(RANGES, asked.period) ?? range;
 		if (asked.with) {
-			const ids = [...new Set(asked.with.split(','))].filter((other) => other !== id).slice(0, COLORS.length);
-			const found = await Promise.all(ids.map((other) => byId.get(other) ?? loadPlugin(other).catch(() => null)));
+			const places = readPlaces(asked.with, id, COLORS.length);
+			const found = await Promise.all(
+				places.map((other) => (other ? (byId.get(other) ?? loadPlugin(other).catch(() => null)) : null))
+			);
 			const plugins = found.filter((plugin) => plugin !== null);
 			if (plugins.length) {
 				for (const plugin of plugins) byId.set(plugin.id, plugin);
+				// The group that most of them come from is the one that was chosen
+				const from = (one: Group) => groups[one].filter(({ id }) => plugins.some((plugin) => plugin.id === id)).length;
+				const other: Group = group === 'leaders' ? 'similar' : 'leaders';
+				if (from(other) > from(group)) group = shownGroup = other;
 				added = plugins.map((plugin) => plugin.id).filter((other) => !groups[group].some(({ id }) => id === other));
-				slots = fill(plugins.map((plugin) => plugin.id));
+				slots = COLORS.map((_, i) => found[i]?.id ?? null);
 			}
 		}
+		hidden = [...readHidden(asked)];
 		view = pickFrom(views, asked.view) ?? (asked.with && view === 'share' ? 'downloads' : view);
 	});
 

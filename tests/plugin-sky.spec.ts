@@ -377,7 +377,8 @@ test('A closer view follows the mouse, together with its dates, and opens no plu
 	await page.mouse.up();
 	await expect(page.locator('#sky-title')).toHaveText(/arrived from .+, 2023 to .+, 2024$/);
 	expect((await label.boundingBox())!.x - before.x).toBeCloseTo(120, -1);
-	await expect(page).toHaveURL(/\/plugins$/);
+	// The address names the days in view
+	await expect(page).toHaveURL(/\/plugins\/chart\/sky\?at=2023-\d\d-\d\d,2024-\d\d-\d\d$/);
 	// The dates can be pulled too, without opening one
 	const now = (await label.boundingBox())!;
 	await page.mouse.move(now.x + 8, now.y + 10);

@@ -4,7 +4,7 @@
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import Pause from 'lucide-svelte/icons/pause';
 	import Play from 'lucide-svelte/icons/play';
-	import { onDestroy } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { formatCount, shortDate } from '$lib/downloads/axis';
 	import { LINE_COLORS } from '$lib/downloads/colors';
@@ -22,11 +22,13 @@
 		type ReplayMeasure,
 		type ReplayOpening,
 		type ReplayRange,
+		stepAt,
 		stepEnd,
 		stepWeeks
 	} from '$lib/downloads/replay';
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
 	import { toDate, toDay } from '$lib/downloads/series';
+	import { askedOf, pickFrom } from '$lib/share';
 	import { PAGE_DATA_PATH } from '$lib/page-data';
 
 	export let title: string;
@@ -126,6 +128,24 @@
 		return true;
 	}
 
+	/** What a link to this chart carries, with the date once someone has left the newest one */
+	let moment: string | undefined;
+	$: moment = !film || playing ? moment : step < last ? dateOf(step) : undefined;
+	$: choice = {
+		measure: measure === OPENING.measure ? undefined : measure,
+		period: range === OPENING.range ? undefined : range,
+		at: moment
+	};
+	onMount(async () => {
+		const asked = askedOf('replay');
+		if (!asked?.measure && !asked?.period && !asked?.at) return;
+		measure = pickFrom(['running', 'period'], asked.measure) ?? measure;
+		range = pickFrom(REPLAY_RANGES, asked.period) ?? range;
+		[shownRange, shownMeasure] = [range, measure];
+		if (!(await ready())) return ([range, measure] = [shownRange, shownMeasure] = [OPENING.range, OPENING.measure]);
+		if (asked.at) at = stepAt(asked.at, opening.end, measure, range, playback(replay!.plugins, measure, range).frames.length);
+	});
+
 	let shownRange: ReplayRange = range;
 	let shownMeasure: ReplayMeasure = measure;
 	$: if (range !== shownRange || measure !== shownMeasure) change();
@@ -162,7 +182,7 @@
 <section aria-labelledby="replay-title" data-testid="leaders-replay">
 	<div class="flex items-start justify-between gap-4">
 		<h2 id="replay-title" class="text-2xl font-semibold tracking-tight">{title}</h2>
-		<ShareButton chart="replay" />
+		<ShareButton chart="replay" {choice} />
 	</div>
 	{#if finding}<p class="mt-1 max-w-3xl text-muted-foreground">{finding}</p>{/if}
 

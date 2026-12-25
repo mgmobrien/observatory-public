@@ -15,7 +15,7 @@
 	$: lead = !second
 		? ''
 		: times >= 1.95
-			? `, with ${times >= 10 ? Math.round(times) : +times.toFixed(1)} times as many as ${second.name} in second place`
+			? `, with ${times >= 10 ? Math.round(times) : +times.toFixed(1)} times as many downloads as ${second.name} in second place`
 			: `, ahead of ${second.name} with ${formatCount(second.downloads)}`;
 	$: ours = award.places.filter(({ id }) => OUR_PLUGINS.includes(id));
 	$: others = months.filter((one) => one.month !== month);

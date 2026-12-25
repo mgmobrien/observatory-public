@@ -15,8 +15,24 @@
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
+	import { askedOf } from '$lib/share';
+	import { onMount } from 'svelte';
+	import { get } from 'svelte/store';
 
 	export let data;
+
+	// A link can name any plugin in the category, and the page starts with only the largest ones
+	onMount(() => {
+		const asked = askedOf('trends')?.with;
+		if (!asked) return;
+		let rest: Promise<void> | undefined;
+		selection.restore(asked.split(','), async (id) => {
+			const inTop = topPlugins.find((plugin) => plugin.id === id);
+			if (inTop) return inTop.name;
+			await (rest ??= pluginStore.loadRemaining());
+			return get(pluginStore).remainingPlugins?.find((plugin) => plugin.id === id)?.name;
+		});
+	});
 
 	$: ({ category, categoryCards, allCategories, topPlugins, trends, replay, subcategories, twoByTwos } =
 		data);

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { ShareChoice } from '$lib/share';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import PluginAwards from '$lib/components/observatory/Awards/PluginAwards.svelte';
@@ -10,6 +11,8 @@
 	import { makerPath, ownershipPath, type UnlistedRepo } from '$lib/makers';
 
 	export let data;
+
+	let timelineChoice: ShareChoice = {};
 	$: ({ maker, opening, headline, note, place } = data);
 	$: ({ name, login, plugins, departed, otherRepos, people, shared, helpers, helped, groups, unlisted, profile } = maker);
 	$: isGroup = maker.type === 'Organization';
@@ -125,10 +128,10 @@
 				<h2 id="plugins" class="text-2xl font-semibold tracking-tight">
 					{plugins.length === 1 ? 'Their plugin' : 'Their plugins'}, week by week
 				</h2>
-				<ShareButton chart="timeline" />
+				<ShareButton chart="timeline" choice={timelineChoice} />
 			</div>
 			{#key login}
-				<MakerTimeline {name} {plugins} dataDate={maker.dataDate} />
+				<MakerTimeline {name} {plugins} dataDate={maker.dataDate} bind:choice={timelineChoice} />
 			{/key}
 		</section>
 

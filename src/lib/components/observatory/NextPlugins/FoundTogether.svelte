@@ -10,7 +10,7 @@
 	export let together: FoundTogether;
 
 	/** What the reader switched off in the key */
-	let hidden = new Set<string>();
+	export let hidden = new Set<string>();
 
 	const percent = (share: number) => `${Math.round(share * 100)}%`;
 	$: ({ plugins, vaults, of } = together);
