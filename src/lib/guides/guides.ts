@@ -259,6 +259,15 @@ export const guides: Guide[] = [
 		plugins: ['calendar', 'calendar-bases', 'obsidian-day-planner', 'full-calendar-remastered', 'ics', 'tasknotes', 'ical', 'obsidian-full-calendar', 'google-calendar', 'prisma-calendar']
 	},
 	{
+		slug: 'tables',
+		title: 'How do you make good tables in Obsidian?',
+		searchTitle: 'Obsidian tables: totals, colors, merged cells and spreadsheets',
+		answer:
+			'Start with Obsidian’s own tables, which need no plugin. Add gogoga Table for totals, colors and column widths, or Sheet Plus for a real spreadsheet, and use Bases when each row deserves a note.',
+		checked: 'December 25, 2026',
+		plugins: ['gogoga-table', 'sheet-plus', 'table-editor-obsidian', 'sheets', 'table-calc', 'powertables', 'table-checkbox-renderer', 'csv-lite']
+	},
+	{
 		slug: 'first-plugins',
 		title: 'Which Obsidian plugins should you install first?',
 		searchTitle: 'Best Obsidian plugins to install first',
