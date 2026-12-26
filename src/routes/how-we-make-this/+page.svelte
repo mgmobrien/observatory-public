@@ -28,8 +28,7 @@
 			claims they support.
 		</p>
 		<p>
-			We don't test the plugins ourselves. If we ever do, the guide will say what was tested and
-			how. When we could find only a few people who had used something, the guide says that too.
+			We don't test most of the plugins ourselves. Where we tried one, the guide says so. When we could find only a few people who had used something, the guide says that too.
 		</p>
 	</section>
 
