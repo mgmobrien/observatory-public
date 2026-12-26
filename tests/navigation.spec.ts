@@ -47,6 +47,10 @@ const examples: Record<string, { path: string; crumbs: string[] }> = {
 		path: '/loadouts/andrej-karpathy',
 		crumbs: ['Home', 'Loadouts', 'Andrej Karpathy']
 	},
+	'/loadouts/vaults/[vault]': {
+		path: '/loadouts/vaults/research-vault',
+		crumbs: ['Home', 'Loadouts', 'Research Vault']
+	},
 	'/themes/[theme]': {
 		path: '/themes/minimal',
 		crumbs: ['Home', 'Themes', 'Minimal']

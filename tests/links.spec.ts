@@ -20,7 +20,8 @@ for (const path of [
 	'/makers/kepano',
 	'/guides/task-management',
 	'/data',
-	'/loadouts'
+	'/loadouts',
+	'/loadouts/vaults/research-vault'
 ]) {
 	test(`${path}: links show an arrow when they leave the site, and only then`, async ({ page }) => {
 		await page.goto(path);

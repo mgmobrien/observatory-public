@@ -31,6 +31,7 @@
 	import type { CategoryLeaders, NextPlugins } from '$lib/next-plugins';
 	import WhoUsesIt from '$lib/components/observatory/WhoUsesIt/WhoUsesIt.svelte';
 	import type { WhoUsesIt as Who } from '$lib/who-uses-it';
+	import SeenInVaults from '$lib/components/observatory/SharedVaults/SeenInVaults.svelte';
 
 	interface PluginMetadata {
 		name: string;
@@ -65,6 +66,7 @@
 		writeUp?: Omit<WriteUp, 'voices'>;
 		who: Who | null;
 		besideRelay?: boolean;
+		vaults?: PluginPageData['vaults'];
 		/** Pictures and videos of it in use. Empty for most plugins. */
 		media: MediaItem[];
 		metadata: PluginMetadata;
@@ -258,6 +260,11 @@
 					/>
 				{/key}
 			</div>
+			{#if data.vaults}
+				<div class="mt-14">
+					<SeenInVaults name={metadata.name} seen={data.vaults} />
+				</div>
+			{/if}
 			{#if writeUp}
 				<div class="mt-14">
 					<PluginWriteUp name={metadata.name} {writeUp} repo={metadata.repo} />
