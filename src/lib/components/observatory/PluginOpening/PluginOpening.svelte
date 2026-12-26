@@ -1,5 +1,6 @@
 <script lang="ts">
 	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import PointChart from '$lib/downloads/PointChart.svelte';
 	import { describeWeek, formatCount, longDate, shortDate } from '$lib/downloads/axis';
 	import { columns } from '$lib/downloads/pointing';
@@ -54,14 +55,14 @@
 	const FEWEST_MARKS = 3;
 
 	const tile = 'border-t-2 border-foreground pt-3';
-	const big = 'text-3xl font-semibold leading-tight tracking-tight tabular-nums sm:text-4xl';
+	const big = 'text-3xl font-semibold leading-tight tracking-tight tabular-nums';
 	const small = 'mt-1 text-sm text-muted-foreground lg:min-h-[2.5rem]';
 </script>
 
-<header class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+<header class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 pt-2">
 	<div class="min-w-0 max-w-3xl flex-[1_1_24rem]">
-		<h1 class="break-words text-2xl font-semibold tracking-tight">{plugin.name}</h1>
-		<p class="mt-1 text-sm text-muted-foreground">
+		<h1 class="break-words text-4xl font-semibold tracking-tight sm:text-5xl">{plugin.name}</h1>
+		<p class="mt-2 text-sm text-muted-foreground">
 			{#if plugin.author}by <MakerName name={plugin.author} maker={plugin.maker} />{/if}{#if categories.length}{plugin.author ? ', in ' : 'In '}{#each categories as { id, name, subcategories }, i (id)}{i
 						? i === categories.length - 1
 							? ' and '
@@ -70,7 +71,7 @@
 								? ', '
 								: ''}<a href={subcategoryLink(one)} class="text-link">{one.name}</a>{/each}){/if}{/each}{/if}
 		</p>
-		<p class="mt-2 break-words">{plugin.description}</p>
+		<p class="mt-4 break-words text-lg">{plugin.description}</p>
 		<slot />
 	</div>
 	<div class="flex flex-wrap gap-x-6 gap-y-2">
@@ -89,16 +90,6 @@
 		{/if}
 	</div>
 </header>
-
-{#if headline}
-	<p
-		class="mt-8 max-w-4xl text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.08]"
-		data-testid="plugin-headline"
-	>
-		{headline}
-	</p>
-	<p class="mt-3 max-w-2xl text-muted-foreground">{note}</p>
-{/if}
 
 <div class="mt-9 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4" data-testid="plugin-facts">
 	{#if week}
@@ -159,7 +150,7 @@
 
 	{#if lastVersion}
 		<div class={tile}>
-			<p class={big}>{lastVersion.ago}</p>
+			<p class="{big} flex items-center gap-1">{lastVersion.ago}<HelpTip label="What this means" notes={[note]} /></p>
 			<p class={small}>
 				since version {lastVersion.label}{lastVersion.count === 1
 					? ', the only one so far'

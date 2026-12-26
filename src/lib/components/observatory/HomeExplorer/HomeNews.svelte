@@ -16,15 +16,7 @@
 
 <div class="grid gap-x-14 gap-y-12 lg:grid-cols-2">
 	<section aria-labelledby="new-versions" class="min-w-0">
-		<h2 id="new-versions" class="text-xl font-semibold tracking-tight sm:text-2xl">New versions</h2>
-		<p class="mb-3 mt-1 text-muted-foreground">
-			{formatCount(home.updates.count)} plugins were updated this week. The lines show
-			four weeks of downloads{home.updates.plugins.some(({ daily }) =>
-				daily.slice(daily.findIndex((count) => count !== null)).includes(null)
-			)
-				? ', dotted where days are missing from the counts'
-				: ''}.
-		</p>
+		<h2 id="new-versions" class="text-xl font-semibold tracking-tight sm:text-2xl mb-4">New versions</h2>
 		<ul>
 			{#each home.updates.plugins as { id, name, version, date, daily } (id)}
 				<li class={item}>
@@ -42,15 +34,11 @@
 				</li>
 			{/each}
 		</ul>
-		<a class="link-button mt-3" href="/updates">See {formatCount(home.updates.count)} updated plugins</a>
+		<a class="link-button mt-3" href="/updates">All {formatCount(home.updates.count)} updated this week</a>
 	</section>
 
 	<section aria-labelledby="new-plugins" class="min-w-0">
-		<h2 id="new-plugins" class="text-xl font-semibold tracking-tight sm:text-2xl">New plugins</h2>
-		<p class="mb-3 mt-1 text-muted-foreground">
-			<a class="text-link font-medium" href="/new">{formatCount(added)} plugins</a> arrived this week, and these
-			have the most downloads.
-		</p>
+		<h2 id="new-plugins" class="text-xl font-semibold tracking-tight sm:text-2xl mb-4">New plugins</h2>
 		<ul>
 			{#each home.arrivals as { id, name, description, date, downloads } (id)}
 				<li class={item}>
@@ -65,11 +53,11 @@
 				</li>
 			{/each}
 		</ul>
-		<a class="link-button mt-3" href="/new">See {formatCount(added)} new plugins</a>
+		<a class="link-button mt-3" href="/new">All {formatCount(added)} new this week</a>
 	</section>
 </div>
 
-<div class="link-card mt-12">
+<div class="link-card mt-16">
 	<a class="text-link cover-link text-lg font-semibold" href="/this-week">This week in Obsidian plugins</a>
 	<p class="mt-1 text-muted-foreground">
 		See the plugins that gained or lost the most downloads, the weekly leaders and what is climbing.

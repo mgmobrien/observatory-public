@@ -13,7 +13,7 @@
 </script>
 
 <section aria-labelledby="write-up" data-testid="write-up">
-	<h2 id="write-up" class="text-xl font-semibold">What to know about {name}</h2>
+	<h2 id="write-up" class="text-2xl font-semibold tracking-tight">What to know about {name}</h2>
 	<div class="mt-2 divide-y break-words leading-relaxed">
 		{#if about || uses.length}
 			<div class={part}>

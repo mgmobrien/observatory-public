@@ -58,7 +58,7 @@ test('The page of the week keeps its charts and lists, and the homepage leads to
 	}
 
 	await page.goto('/', { waitUntil: 'networkidle' });
-	await page.getByRole('link', { name: 'See what changed this week' }).click();
+	await page.getByRole('link', { name: 'This week in Obsidian plugins' }).click();
 	await expect(page).toHaveURL(/\/this-week$/);
 
 	// A card can be clicked anywhere, not only on its name
@@ -220,11 +220,12 @@ test('A plugin that was off the list is not called climbing, and a returning one
 
 test('The home page leads deeper, with links that look like links', async ({ page }) => {
 	await page.goto('/', { waitUntil: 'networkidle' });
-	await page.getByRole('link', { name: /^See \d+ new plugins$/ }).click();
+	await page.getByRole('link', { name: /^All [\d,]+ new this week$/ }).click();
 	await expect(page).toHaveURL(/\/new$/);
 	await page.goto('/', { waitUntil: 'networkidle' });
 	const colors = await page
-		.locator('main a:not(.link-button-main):not([aria-current]):not([aria-hidden])')
+		// The list of categories is made of rows to pick, which light up under the pointer
+		.locator('main a:not(.link-button-main):not([aria-current]):not([aria-hidden]):not(nav a)')
 		.evaluateAll((links) => {
 			const text = getComputedStyle(document.body).color;
 			return links.filter((link) => getComputedStyle(link).color === text).map((link) => link.textContent);
@@ -236,7 +237,7 @@ test('The number of new plugins leads to a page that lists them', async ({ reque
 	const week: ThisWeek = await (await request.get('/observatory/this-week.json')).json();
 	const added = week.weeks.at(-1)!.added!;
 	const home = await (await request.get('/')).text();
-	expect(home).toMatch(new RegExp(`<a[^>]*href="/new"[^>]*>${added.toLocaleString('en-US')} plugins<`));
+	expect(home).toMatch(new RegExp(`<a[^>]*href="/new"[^>]*>All ${added.toLocaleString('en-US')} new this week<`));
 
 	const html = await (await request.get('/new')).text();
 	const listed = new Set([...html.matchAll(/data-new-plugin href="\/plugins\/([^"]+)"/g)].map(([, id]) => id));

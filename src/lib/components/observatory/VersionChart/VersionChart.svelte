@@ -26,6 +26,8 @@
 	} from '$lib/version-line';
 
 	export let name: string;
+	/** Whether the chart is on the screen, and not behind another view */
+	export let visible = true;
 	export let line: VersionLine;
 	/** Days when the total jumped or fell in a way that downloads don't explain */
 	export let steps: TotalStep[];
@@ -181,7 +183,7 @@
 	}
 	// The newest one is marked, so bring it into view
 	onMount(showNewest);
-	$: showNewest(detail, period, zoomed);
+	$: showNewest(detail, period, zoomed, visible);
 	async function showNewest(..._: unknown[]) {
 		await tick();
 		key?.scrollTo({ left: key.scrollWidth, top: key.scrollHeight });
@@ -220,6 +222,11 @@
 	<HelpTip
 		class="ml-auto"
 		notes={[
+			zoomed
+				? `Each color is one version of ${zoomed.name}, while it was the newest.`
+				: detail === 'each'
+					? 'Each color is one version, while it was the newest.'
+					: 'Each color is a group of versions, while one of them was the newest.',
 			UPDATES_NOTE,
 			measure === 'total' && !since && !zoomed && keptNote,
 			measure === 'total' &&
@@ -232,16 +239,9 @@
 	/>
 </div>
 
-<p class="mt-4 text-sm text-muted-foreground">
-	{zoomed
-		? `Each color is one version of ${zoomed.name}, while it was the newest.`
-		: detail === 'each'
-			? 'Each color is one version, while it was the newest.'
-			: 'Each color is a group of versions, while one of them was the newest.'}
-</p>
 <ul
 	bind:this={key}
-	class="mt-2 flex gap-1.5 overflow-x-auto pb-2 text-sm sm:max-h-[5.5rem] sm:flex-wrap sm:overflow-y-auto"
+	class="mt-4 flex gap-0.5 overflow-x-auto pb-2 text-sm [scrollbar-width:thin]"
 	aria-label="Versions in the chart, oldest first"
 >
 	{#each shown as stretch (stretch.name)}
@@ -251,7 +251,7 @@
 				class="flex items-center gap-1.5 rounded-md border px-2 py-1 tabular-nums transition-colors hover:border-foreground/40 {reading?.name ===
 				stretch.name
 					? 'border-foreground/60'
-					: 'border-transparent bg-muted'}"
+					: 'border-transparent'}"
 				on:pointerenter={(event) => event.pointerType === 'mouse' && read(stretch)}
 				on:pointerleave={() => (hovered = null)}
 				on:focus={() => (picked = stretch)}

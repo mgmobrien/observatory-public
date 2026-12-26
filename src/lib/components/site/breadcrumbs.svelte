@@ -10,6 +10,8 @@
 	const NOT_SHARED = ['/following', '/awards/[month]/[fieldId]'];
 
 	let trail: Trail | null;
+	/** Directly below the homepage, the bar at the top already says where you are */
+	$: shows = !!trail && ($page.error || trail.crumbs.length > 2);
 	$: trail = $page.error
 		? {
 				crumbs: [
@@ -28,8 +30,8 @@
 </svelte:head>
 
 {#if trail}
-	<div data-breadcrumbs class="container -mb-3 flex items-center justify-between gap-4 pt-4 {trail.width}">
-	<nav aria-label="Breadcrumbs" class="min-w-0">
+	<div data-breadcrumbs class:alone={!shows} class="container flex items-center justify-between gap-4 {shows ? '-mb-3 pt-4' : 'relative z-10 h-0'} {trail.width}">
+	<nav aria-label="Breadcrumbs" class={shows ? 'min-w-0' : 'sr-only'}>
 		<ol class="flex items-center gap-1 text-sm">
 			{#each trail.crumbs as { label, path }, i}
 				{@const last = i === trail.crumbs.length - 1}
@@ -40,12 +42,24 @@
 					{#if last}
 						<span class="truncate py-1 text-muted-foreground" aria-current="page">{label}</span>
 					{:else}
-						<a href={path} class="text-link py-1">{label}</a>
+						<a href={path} class="py-1 text-muted-foreground hover:text-foreground hover:underline">{label}</a>
 					{/if}
 				</li>
 			{/each}
 		</ol>
 	</nav>
-	{#if !$page.error && !NOT_SHARED.includes($page.route.id ?? '')}<ShareButton />{/if}
+	{#if !$page.error && !NOT_SHARED.includes($page.route.id ?? '')}<div class={shows ? '' : 'absolute right-4 top-8 sm:right-8'}><ShareButton /></div>{/if}
 	</div>
 {/if}
+
+<style>
+	/* Without the trail, the share button stands beside the page's title, which must not run under it */
+	.alone:global(:has(button) + main h1) {
+		padding-right: 3rem;
+	}
+	@media (max-width: 639px) {
+		.alone:global(:has(button) + main h1 + p) {
+			padding-right: 3rem;
+		}
+	}
+</style>

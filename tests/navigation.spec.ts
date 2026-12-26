@@ -174,6 +174,26 @@ test('the bar behind the navigation appears on scrolling, without moving anythin
 	).toMatch(/^rgb\(/);
 });
 
+for (const [route, width] of [['/loadouts', 375], ['/themes', 320]] as const) {
+	test(`the share button on ${route} stands clear of the title at ${width} pixels`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto(route);
+		const button = await page.locator('[data-breadcrumbs] button').first().boundingBox();
+		// Where the words end, not their box, which can be as wide as the page
+		const words = await page.locator('main h1, main h1 + p').evaluateAll((nodes) =>
+			nodes.flatMap((node) => {
+				const range = document.createRange();
+				range.selectNodeContents(node);
+				return [...range.getClientRects()].map(({ top, bottom, right }) => ({ top, bottom, right }));
+			})
+		);
+		expect(words.length).toBeGreaterThan(0);
+		for (const { top, bottom, right } of words) {
+			if (bottom > button!.y && top < button!.y + button!.height) expect(right).toBeLessThanOrEqual(button!.x);
+		}
+	});
+}
+
 test('a page that does not exist still leads home', async ({ page }) => {
 	expect((await page.goto('/no-such-page'))?.status()).toBe(404);
 	const trail = page.getByRole('navigation', { name: 'Breadcrumbs' });

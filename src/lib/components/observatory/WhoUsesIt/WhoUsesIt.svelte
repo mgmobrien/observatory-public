@@ -42,9 +42,9 @@
 
 <!-- Everything is escaped by Svelte. Never use {@html} here: the words come from strangers' text. -->
 <section id="who-uses-it" aria-labelledby="who-uses-it-title" data-testid="who-uses-it">
-	<h2 id="who-uses-it-title" class="text-xl font-semibold">Who uses {name}</h2>
+	<h2 id="who-uses-it-title" class="text-2xl font-semibold tracking-tight">Who uses {name}</h2>
 	{#if who}
-		<p class="mt-2 max-w-3xl text-balance text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
+		<p class="mt-2 max-w-3xl text-pretty text-lg">
 			{who.headline}
 		</p>
 	{:else if !turnedOn.length}

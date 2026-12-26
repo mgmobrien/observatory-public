@@ -22,18 +22,14 @@
 <svelte:window on:keydown={handleKeydown} />
 
 <Button
-	variant="outline"
-	class="relative h-7 w-9 p-0 text-muted-foreground xl:w-60 xl:justify-start xl:px-3 xl:py-1.5"
+	variant="ghost"
+	title="Search or ask our agent (⌘K)"
+	class="h-9 w-9 gap-2 p-0 font-normal text-muted-foreground lg:w-auto lg:px-3"
 	on:click={() => (open = true)}
 >
-	<SearchIcon class="h-4 w-4 xl:mr-2" aria-hidden="true" />
-	<span class="sr-only xl:not-sr-only">Search or ask our agent</span>
-	<kbd
-		class="pointer-events-none absolute right-1.5 hidden h-5 select-none items-center gap-1 px-1.5 font-mono text-[10px] font-medium opacity-100 xl:flex"
-		aria-hidden="true"
-	>
-		<span class="text-xs">⌘</span>K
-	</kbd>
+	<SearchIcon class="h-5 w-5 lg:h-4 lg:w-4" aria-hidden="true" />
+	<span class="lg:hidden sr-only">Search or ask our agent</span>
+	<span class="hidden lg:inline">Search or ask</span>
 </Button>
 
 {#if browser}

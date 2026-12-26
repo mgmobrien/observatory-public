@@ -52,12 +52,24 @@ When a page, a Markdown file, an error or a prompt to paste speaks to an AI agen
 Black text that only shows itself as a link under the pointer makes a page feel like a printed report. Every page should make it plain where a visitor can go next.
 
 - **A link in text, a list or a table** is green: the `text-link` class.
+- **A row that is plainly a menu** can be gray, so that it stays quieter than what it belongs to: the breadcrumbs, the footer, and the subcategories on a category's card, whose name is the green link.
 - **Something to pick**, such as a plugin or a category, is a row or block that lights up under the pointer and can be clicked anywhere: `link-card` with `cover-link` on its main link.
 - **A link that leaves the site** shows a small arrow after its last word. `globals.css` adds it to every link to another host, with words for screen readers, so never add an icon or “opens GitHub” by hand. Links inside the site never have one, and neither does a chart or a mark in it that is itself a link: give that `data-mark`.
 - **The next step** is a button that says where it goes, such as "See the newest plugins": `link-button`, and `link-button-main` for at most one per section.
 - **When a page names a plugin or category, link it.** Link a maker who has a page as well: print names from our data with `MakerName.svelte`, which leaves the others as plain text. A name inside a button or a search result stays text, because links can't be nested. Don't use the link green for text that can't be clicked, except for numbers and marks in charts.
 
 The classes are in `src/styles/globals.css`.
+
+## One thing leads, and every part has a start
+
+A page is easy to read when someone can tell at a glance what matters most and where each part begins.
+
+- **One thing leads on every page.** Its name is the largest text on it. Below it come one line or a few facts, and then the first chart or list.
+- **`page-part` marks where a large part of a page starts:** wide open space and one long line, without a box. Inside a part, keep the heading, its controls and its chart close together. A page with parts in it uses nothing else to separate them.
+- **Say everything once.** Before adding a number or a list, look for it elsewhere on the page. Cut what repeats, and keep the real content.
+- **Charts that answer different questions about the same thing share one place,** as the Downloads, Versions and Compare views of a plugin do. A link to any of them opens its view.
+- **The bar at the top holds five links at most** (`pinned` in `src/lib/navigation.ts`), with the search and the menu. Everything else is in the menu, with names only.
+- **Controls are quieter than what they control.** The share button is an icon, and its words are for screen readers. A button that shows the rest of a list stands at the end of that list.
 
 ## The sky behind the pages
 

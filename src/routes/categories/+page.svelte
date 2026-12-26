@@ -119,13 +119,9 @@
 
 <div class="container pb-12 pt-10">
 	<h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Plugin categories</h1>
-	<p class="mt-3 max-w-3xl text-muted-foreground">
-		<a class="text-link font-medium" href="/categories/{first.id}">{first.name}</a> had the most
-		downloads in the week to
-		<time datetime={dataDate}>{formatDate(dataDate, { month: 'long', day: 'numeric' })}</time>,
-		among {categories.length} categories with {formatCount(totalPlugins)} plugins.
+	<p class="mb-8 mt-2 text-muted-foreground">
+		{formatCount(totalPlugins)} plugins in {categories.length} categories, sized by downloads
 	</p>
-	<p class="mb-4 mt-6 text-sm text-muted-foreground">Sized by downloads</p>
 	<PeriodTreemap
 		kind="categories"
 		week={{ typical, tiles: categories }}
@@ -142,11 +138,11 @@
 
 	<CategoryGrowth growth={data.metrics.growth} />
 
-	<div class="mt-12 flex flex-wrap items-center justify-between gap-3">
+	<div class="page-part flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-2xl font-semibold tracking-tight">
 			{LINE_TITLES[drawnRange]} in each category
 		</h2>
-		<div class="flex flex-wrap gap-3">
+		<div class="flex flex-wrap gap-x-10 gap-y-3">
 			<RangePicker ranges={LINE_RANGES} bind:value={lineRange} />
 			<SegmentedControl label="Order" options={ORDERS} bind:value={order} />
 		</div>
@@ -157,7 +153,7 @@
 		</p>
 	{/if}
 	<ul class="mt-4 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-		{#each sorted as { id, name, description, pluginCount, value, change, weeks } (id)}
+		{#each sorted as { id, name, pluginCount, value, change, weeks } (id)}
 			{@const line = lineOf(id, weeks, drawnRange, allLines)}
 			<li class="link-card flex flex-col">
 				<h3 class="flex items-center gap-2 text-lg font-semibold">
@@ -170,7 +166,6 @@
 					{/if}
 					<a class="text-link cover-link" href="/categories/{id}">{name}</a>
 				</h3>
-				<p class="mt-1 line-clamp-2 text-sm text-muted-foreground">{description}</p>
 				{#if data.subcategories[id].named.length}
 					<!-- Above the link that covers the card -->
 					<ul
@@ -180,21 +175,21 @@
 						{#each data.subcategories[id].named as one (one.id)}
 							<li>
 								<a
-									class="text-link inline-block py-1"
+									class="inline-block py-1 text-muted-foreground hover:text-foreground hover:underline"
 									href={subcategoryLink(one)}>{one.name}</a
 								>
 							</li>
 						{/each}
 						{#if data.subcategories[id].more}
 							<li>
-								<a class="text-link inline-block py-1" href="/categories/{id}">{data.subcategories[id].more} more</a>
+								<a class="inline-block py-1 text-muted-foreground hover:text-foreground hover:underline" href="/categories/{id}">{data.subcategories[id].more} more</a>
 							</li>
 						{/if}
 					</ul>
 				{/if}
 				<div class="mt-auto flex items-end justify-between gap-4 pt-4">
 					<p class="text-sm text-muted-foreground">
-						<span class="block text-2xl font-semibold tabular-nums text-foreground"
+						<span class="block text-xl font-semibold tabular-nums text-foreground"
 							>{formatCount(value)}</span
 						>
 						downloads this week{change === null ? '' : `, ${percentText(change)}`}

@@ -26,7 +26,7 @@ export interface NavGroup {
 
 export const navGroups: NavGroup[] = [
 	{
-		title: 'Find a plugin or theme',
+		title: 'Find',
 		pages: [
 			{
 				path: '/plugins',
@@ -55,7 +55,8 @@ export const navGroups: NavGroup[] = [
 			{
 				path: '/loadouts',
 				label: 'Loadouts',
-				about: 'Vaults to open, and what people use'
+				about: 'Vaults to open, and what people use',
+				pinned: 'phone'
 			},
 			{
 				path: '/makers',
@@ -76,12 +77,13 @@ export const navGroups: NavGroup[] = [
 		]
 	},
 	{
-		title: 'See what changed',
+		title: 'What changed',
 		pages: [
 			{
 				path: '/this-week',
 				label: 'This week',
-				about: 'Who gained, who leads, what is new'
+				about: 'Who gained, who leads, what is new',
+				pinned: 'wide'
 			},
 			{
 				path: '/awards',
@@ -91,20 +93,17 @@ export const navGroups: NavGroup[] = [
 			{
 				path: '/new',
 				label: 'New plugins',
-				about: 'Added in the last seven days',
-				pinned: 'wide'
+				about: 'Added in the last seven days'
 			},
 			{
 				path: '/updates',
 				label: 'Updates',
-				about: 'Plugins with new versions',
-				pinned: 'wide'
+				about: 'Plugins with new versions'
 			},
 			{
 				path: '/following',
 				label: 'Following',
-				about: 'The plugins you pick, on one page',
-				pinned: 'wide'
+				about: 'The plugins you pick, on one page'
 			},
 			{
 				path: '/customize',
@@ -125,7 +124,7 @@ export const navGroups: NavGroup[] = [
 		]
 	},
 	{
-		title: 'About the site',
+		title: 'About',
 		pages: [
 			{
 				path: '/requests',

@@ -86,8 +86,8 @@ test("The site stores and contacts only what the privacy page covers", async ({
     await collectStorage();
   }
 
-  await page.getByRole("button", { name: "Toggle theme" }).click();
-  await page.getByRole("menuitem", { name: "Dark" }).click();
+  await page.locator("header summary").click();
+  await page.locator("header").getByRole("button", { name: "Dark" }).click();
   await collectStorage();
   expect([...storage], "choosing a theme should be remembered").toContain(
     "mode-watcher-mode",

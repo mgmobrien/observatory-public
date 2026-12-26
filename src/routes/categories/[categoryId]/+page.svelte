@@ -5,7 +5,6 @@
 	import LeadersReplay from '$lib/components/observatory/LeadersReplay/LeadersReplay.svelte';
 	import PluginTrends from '$lib/components/observatory/PluginTrends/PluginTrends.svelte';
 	import WhatSetsThemApart from '$lib/components/observatory/TwoByTwo/WhatSetsThemApart.svelte';
-	import { BaseStats } from '$lib/components/observatory/shared/BaseStats';
 	import CategoryNav from '$lib/components/observatory/shared/CategoryNav/CategoryNav.svelte';
 	import { pluginStore } from '$lib/components/observatory/CategoryPluginsTable/stores/pluginStore';
 	import { createChartSelection } from '$lib/components/observatory/CategoryPluginsTable/stores/chartSelection';
@@ -18,6 +17,8 @@
 	import { askedOf } from '$lib/share';
 	import { onMount } from 'svelte';
 	import { get } from 'svelte/store';
+
+	import type { MetricStatCard } from '$lib/components/observatory/shared/BaseStats/types';
 
 	export let data;
 
@@ -36,6 +37,19 @@
 
 	$: ({ category, categoryCards, allCategories, topPlugins, trends, replay, subcategories, twoByTwos } =
 		data);
+	$: facts = factsOf(categoryCards);
+	function factsOf(cards: typeof categoryCards) {
+		const card = cards.find(({ type }) => type === 'metric') as MetricStatCard;
+		const { mainMetric, supportingMetrics = [] } = card;
+		return [
+			{ value: category.pluginCount.toLocaleString('en-US'), label: 'plugins' },
+			...(mainMetric.change ? [{ value: String(mainMetric.change.value), label: mainMetric.change.label ?? '' }] : []),
+			...supportingMetrics.map(({ value, label = '' }) => ({
+				value: typeof value === 'number' ? value.toLocaleString('en-US') : value,
+				label
+			}))
+		];
+	}
 	$: pluginStore.initialize(category.id, topPlugins);
 
 	// The page is built in advance, so only the browser knows the address
@@ -114,16 +128,12 @@
 <div class="pb-6">
 	<div class="container">
 		<div class="pt-8">
-			<h1 class="text-3xl font-bold tracking-tight">{category?.name || 'Category'}</h1>
-			<div class="mb-6 mt-2 max-w-3xl space-y-1 text-sm text-muted-foreground">
+			<div class="flex flex-wrap items-baseline justify-between gap-x-8">
+				<h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{category?.name || 'Category'}</h1>
+				<div class="-mb-6"><CategoryNav categories={allCategories} /></div>
+			</div>
+			<div class="mb-8 mt-3 max-w-3xl space-y-1 text-muted-foreground">
 				<p>{category.description}</p>
-				{#if category.alsoListedCount}
-					<p>
-						A plugin can be listed in up to three categories, and {category.alsoListedCount} of these
-						{category.pluginCount.toLocaleString('en-US')} have a different main one. Each plugin counts in
-						full in every category that lists it.
-					</p>
-				{/if}
 				{#if category.id === 'collaboration-teamwork'}
 					<p>
 						<a href="https://system3.md" class="underline hover:text-foreground">System 3</a> makes both
@@ -131,32 +141,16 @@
 					</p>
 				{/if}
 			</div>
-			<CategoryNav categories={allCategories} />
+			<dl class="mb-10 grid grid-cols-2 gap-x-8 gap-y-6 sm:flex sm:gap-x-14" data-testid="category-facts">
+				{#each facts as { value, label } (label)}
+					<div>
+						<dd class="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{value}</dd>
+						<dt class="text-sm text-muted-foreground">{label}</dt>
+					</div>
+				{/each}
+			</dl>
 
-			{#if subcategories.length}
-				<nav class="mb-8" aria-label="Subcategories of {category.name}">
-					<ul class="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-						{#each subcategories as { id, name, description, count } (id)}
-							<li class="link-card py-2 sm:py-3">
-								<div class="flex items-baseline justify-between gap-3">
-									<a
-										href={subcategoryLink({ id, category: category.id })}
-										class="text-link cover-link font-medium">{name}</a
-									>
-									<span class="text-sm tabular-nums text-muted-foreground">
-										{count.toLocaleString('en-US')}<span class="sr-only"> plugins</span>
-									</span>
-								</div>
-								<p class="mt-1 hidden text-sm text-muted-foreground sm:block">{description}</p>
-							</li>
-						{/each}
-					</ul>
-				</nav>
-			{/if}
-
-			<BaseStats cards={categoryCards} columns={2} />
-
-			<div class="mt-12 space-y-4">
+			<div>
 				{#key category.id}
 					<PluginTrends
 						title="Most downloaded in {category.name}"
@@ -168,14 +162,37 @@
 					/>
 				{/key}
 
+				<div class="page-part">
+			{#if subcategories.length}
+				<nav aria-label="Subcategories of {category.name}">
+					<h2 class="mb-3 text-2xl font-semibold tracking-tight">Kinds of plugins</h2>
+					<ul class="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+						{#each subcategories as { id, name, count } (id)}
+							<li class="link-card py-2">
+								<div class="flex items-baseline justify-between gap-3">
+									<a
+										href={subcategoryLink({ id, category: category.id })}
+										class="cover-link text-link">{name}</a
+									>
+									<span class="text-sm tabular-nums text-muted-foreground">
+										{count.toLocaleString('en-US')}<span class="sr-only"> plugins</span>
+									</span>
+								</div>
+											</li>
+						{/each}
+					</ul>
+				</nav>
+			{/if}
+
+				</div>
 				{#each twoByTwos as twoByTwo (twoByTwo.title)}
-					<div class="pb-4 pt-12">
+					<div class="page-part">
 						<WhatSetsThemApart data={twoByTwo} />
 					</div>
 				{/each}
 
-				<div id="plugins" class="flex scroll-mt-20 flex-wrap items-center justify-between gap-3 pt-8">
-					<h2 class="text-xl font-semibold">{subcategory?.name ?? `Plugins in ${category.name}`}</h2>
+				<div id="plugins" class="page-part flex scroll-mt-4 flex-wrap items-center justify-between gap-3">
+					<h2 class="text-2xl font-semibold tracking-tight">{subcategory?.name ?? `Plugins in ${category.name}`}</h2>
 					{#if subcategories.length}
 						<SubcategoryFilter
 							{subcategories}
@@ -184,17 +201,23 @@
 						/>
 					{/if}
 				</div>
-				<p class="text-sm text-muted-foreground">
+				<p class="mb-4 mt-1 text-sm text-muted-foreground">
 					{#if subcategory}
 						{subcategory.description}
 						<a class="text-link" href={subcategoryLink({ id: subcategory.id, category: category.id })}
 							>What they do and how to choose</a
 						>.
 					{/if}
-					Use the switch beside a plugin to add it to the chart above or take it off.
 				</p>
 				{#if $message}
 					<p class="text-sm font-medium" role="status">{$message}</p>
+				{/if}
+				{#if category.alsoListedCount && !subcategory}
+					<p class="mb-4 mt-1 text-sm text-muted-foreground">
+						A plugin can be listed in up to three categories, and {category.alsoListedCount} of these
+						{category.pluginCount.toLocaleString('en-US')} have a different main one. Each plugin counts in
+						full in every category that lists it.
+					</p>
 				{/if}
 				<CategoryPluginsTable
 					{plugins}
@@ -208,7 +231,7 @@
 					bind:searching
 				/>
 
-				<div class="pt-8">
+				<div class="page-part">
 					{#key category.id}
 						<LeadersReplay
 							title="The top plugins in {category.name} over time"
@@ -223,8 +246,8 @@
 						List of all {category.name} plugins
 					</a>
 				</p>
-				<section class="max-w-2xl pt-8">
-					<h2 class="mb-3 text-xl font-semibold">Looking for something else?</h2>
+				<section class="page-part">
+					<h2 class="mb-3 text-2xl font-semibold tracking-tight">Looking for something else?</h2>
 					{#key category.id}
 						<SearchOrAsk id="category-search" />
 					{/key}

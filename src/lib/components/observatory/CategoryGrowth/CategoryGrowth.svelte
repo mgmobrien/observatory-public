@@ -280,7 +280,7 @@
 	};
 </script>
 
-<section aria-labelledby="growth-title" class="mt-12">
+<section aria-labelledby="growth-title" class="page-part">
 	<div class="flex items-start justify-between gap-4">
 		<h2 id="growth-title" class="text-2xl font-semibold tracking-tight">
 			How the categories changed over time

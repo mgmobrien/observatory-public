@@ -185,7 +185,7 @@ test.describe('Opening sentence', () => {
 	});
 });
 
-test('Plugin pages open with their name, a sentence and the plugins next to them, without scripts', async ({
+test('Plugin pages open with their name, the main facts and the plugins next to them, without scripts', async ({
 	request
 }) => {
 	for (const id of ['dataview', 'system3-relay', 'copy-with-footnotes']) {
@@ -193,7 +193,7 @@ test('Plugin pages open with their name, a sentence and the plugins next to them
 		const { name } = await (await request.get(`/observatory/plugins/${id}.json`)).json();
 		expect(html.match(/<h1[^>]*>([^<]*)</)![1], id).toBe(name);
 		expect(html.match(/<h1/g), id).toHaveLength(1);
-		expect(html, id).toMatch(/data-testid="plugin-headline">\s*\S/);
+		expect(html, id).toContain('data-testid="plugin-facts"');
 		expect(html, id).toContain('aria-current="true"');
 		expect(html, id).not.toMatch(/NaN|undefined|Infinity/);
 	}

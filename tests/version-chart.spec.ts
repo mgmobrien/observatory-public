@@ -90,7 +90,7 @@ test.describe('which version was the newest', () => {
 
 test.describe('the chart', () => {
 	test('reads a version, zooms into a group and leads to its notes', async ({ page }) => {
-		await page.goto('/plugins/realclaudian');
+		await page.goto('/plugins/realclaudian#versions');
 		const section = page.locator('#versions');
 		const chart = section.getByRole('img');
 		await chart.scrollIntoViewIfNeeded();
@@ -107,7 +107,7 @@ test.describe('the chart', () => {
 	});
 
 	test('says when the total is higher than the one Obsidian gives', async ({ page }) => {
-		await page.goto('/plugins/system3-relay');
+		await page.goto('/plugins/system3-relay#versions');
 		const section = page.locator('#versions');
 		await expect(section).toContainText("so this total is higher than Obsidian's own");
 		await expect(async () => {

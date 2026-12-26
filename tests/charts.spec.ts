@@ -315,8 +315,10 @@ test('The period buttons change a plugin page', async ({ page }) => {
 	await expect(section.locator('h2')).toContainText('downloads in the last 30 days');
 	await section.getByRole('button', { name: 'All time' }).click();
 	await expect(section.locator('h2')).toContainText('downloads in total, counted since');
-	// The chart of versions below draws the total
+	// The chart of versions, one view further, draws the total
 	await expect(section.getByRole('button', { name: 'Running total' })).toHaveCount(0);
+	await page.locator('#charts').getByRole('button', { name: 'Versions' }).click();
+	await expect(section).toBeHidden();
 	await expect(page.locator('#versions').getByRole('button', { name: 'Total', exact: true })).toBeVisible();
 });
 

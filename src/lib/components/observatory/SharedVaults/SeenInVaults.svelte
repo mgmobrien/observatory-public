@@ -10,7 +10,7 @@
 
 <!-- Everything is escaped by Svelte. Never use {@html} here: the words come from strangers' text. -->
 <section id="vaults" aria-labelledby="vaults-title" data-testid="seen-in-vaults">
-	<h2 id="vaults-title" class="text-xl font-semibold">
+	<h2 id="vaults-title" class="text-2xl font-semibold tracking-tight">
 		{seen.count === 1 ? 'A vault that runs' : 'Vaults that run'} {name}
 	</h2>
 	<p class="mt-2 max-w-3xl leading-relaxed">

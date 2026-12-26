@@ -44,6 +44,9 @@
 	/** Leads versions to their release notes on GitHub until `onGitHub` is known */
 	export let repo: string | undefined = undefined;
 
+	/** Brings the chart onto the page where it can be out of sight */
+	export let reveal: () => void = () => {};
+
 	const BAR_WIDTH = 0.8;
 	/** Fewer days than this make a chart of one or two huge blocks */
 	const FEWEST_DAYS = 3;
@@ -170,6 +173,7 @@
 
 	/** Marks a day's bar, or that of its week, and brings the chart into view */
 	async function show(date: string) {
+		reveal();
 		measure = 'downloads';
 		range = ranges.includes('year') && toDay(series.end) - toDay(date) < 364 ? 'year' : 'all';
 		await tick();
@@ -224,10 +228,10 @@
 	<div class="flex items-start justify-between gap-4">
 		<h2 id="downloads-title" class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
 			<span
-				class="text-3xl font-semibold tracking-tight text-emerald-600 dark:text-emerald-500 sm:text-4xl"
+				class="text-2xl font-semibold tracking-tight"
 				>{sum.value === null ? 'Unknown' : formatCount(sum.value)}</span
 			>
-			<span class="text-lg font-medium sm:text-xl">{headline}</span>
+			<span class="text-base text-muted-foreground">{headline}</span>
 		</h2>
 		{#if enough}<div class="flex shrink-0 items-center gap-1">
 				<HelpTip
@@ -391,7 +395,7 @@
 
 	{#if versions.length}
 		<details class="mt-4 text-sm" bind:this={list}>
-			<summary class="cursor-pointer font-medium">
+			<summary class="cursor-pointer text-muted-foreground hover:text-foreground">
 				{versions.length === 1 ? 'The one version' : `All ${formatCount(versions.length)} versions`} we
 				have seen
 			</summary>
