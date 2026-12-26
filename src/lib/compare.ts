@@ -119,7 +119,7 @@ function drawDownloads(plugins: Compared[], length: number, step: Step): Drawing
 			max,
 			lines: valueTicks(max),
 			label: formatCompact,
-			unit: `Downloads a ${step}`
+			unit: `${step === 'day' ? 'Daily' : 'Weekly'} downloads`
 		};
 	}
 	// The lowest week sets the floor, in whole powers of ten
@@ -133,7 +133,7 @@ function drawDownloads(plugins: Compared[], length: number, step: Step): Drawing
 		max,
 		lines: Array.from({ length: Math.floor(max) + 1 }, (_, i) => i),
 		label: (position) => (zero && position === 0 ? '0' : formatCompact(Math.round(10 ** (position + floor - zero)))),
-		unit: `Downloads a ${step}, with each line ten times the one below`
+		unit: `${step === 'day' ? 'Daily' : 'Weekly'} downloads, with each line ten times the one below`
 	};
 }
 
@@ -165,7 +165,7 @@ function drawGrowth(plugins: Compared[], length: number, step: Step): Drawing {
 		lines: pick(GROWTH_LINES, low, high).map(scale),
 		label: (position) => timesText(2 ** Math.round(position + Math.log2(low))),
 		say: (value) => percentText(value - 1),
-		unit: `Downloads a ${step}, compared with the first ${step} shown`,
+		unit: `Growth in ${step === 'day' ? 'daily' : 'weekly'} downloads since the first ${step} shown`,
 		missing,
 		stacked: false
 	};
@@ -190,7 +190,7 @@ function drawRank(plugins: Compared[], length: number, step: Step): Drawing {
 			return place < 1000 ? `#${place}` : `#${place / 1000}K`;
 		},
 		say: ordinal,
-		unit: `Place among all plugins by downloads each ${step}`,
+		unit: `Rank among all plugins by downloads each ${step}`,
 		missing: [],
 		stacked: false
 	};
@@ -223,7 +223,7 @@ function drawShare(
 		lines: valueTicks(max * 100).map((percent) => percent / 100),
 		label: (position) => `${Math.round(position * 100)}%`,
 		say: (value) => (value < 0.0995 ? `${(value * 100).toFixed(1)}%` : `${Math.round(value * 100)}%`),
-		unit: `Share of all downloads in ${category.name}, by ${step}`,
+		unit: `Share of all downloads in ${category.name} each ${step}`,
 		missing: plugins.filter(({ id }) => !values.has(id)).map(({ id }) => id),
 		stacked: true
 	};
