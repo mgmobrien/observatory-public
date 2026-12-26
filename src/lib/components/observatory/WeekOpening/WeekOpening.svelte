@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	// Leads with what brings people back: how a plugin is doing, and what is new
 	import { onMount } from 'svelte';
 	import { askedOf, listHidden, readHidden } from '$lib/share';
@@ -169,7 +170,7 @@
 								share="movers"
 							/>
 						{:else if kind === 'leaders'}
-							<div class="mb-2 flex justify-end"><ShareButton chart="places" choice={{ hide: listHidden(placesHidden) }} /></div>
+							<div class="mb-2 flex items-center justify-end gap-1"><HelpTip notes={['Downloads include updates. A plugin can place too low in a week when Obsidian missed a day of its counts.']} /><ShareButton chart="places" choice={{ hide: listHidden(placesHidden) }} /></div>
 							<LeadersChart places={changes.places} end={week.end} bind:hidden={placesHidden} />
 						{:else}
 							<div class="mb-2 flex justify-end"><ShareButton chart="newest" choice={{ hide: listHidden(newestHidden) }} /></div>

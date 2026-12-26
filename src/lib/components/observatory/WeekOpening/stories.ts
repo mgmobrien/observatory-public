@@ -39,7 +39,7 @@ export function prepareStories({ movers, places, newest }: WeekChanges, week: Th
 				: `lost the most downloads on ${before}`,
 			href: `/plugins/${top.id}`,
 			caption:
-				'The bigger the tile, the more downloads a plugin gained (green) or lost (orange). A stronger color is a bigger percentage. The two periods are compared over the days that Obsidian counted in both.'
+				'The bigger the tile, the more downloads a plugin gained (green) or lost (orange).'
 		});
 
 	const [leader] = places.plugins;
@@ -54,7 +54,7 @@ export function prepareStories({ movers, places, newest }: WeekChanges, week: Th
 				: 'is the new most downloaded plugin of the week',
 		href: `/plugins/${leader.id}`,
 		deeper: { href: '/leaders', text: 'Compare the leaders over any period' },
-		caption: `Places by weekly downloads over ${leader.ranks.length} weeks, including updates. A plugin can place too low in a week when Obsidian missed a day of its counts.`
+		caption: `Places by weekly downloads over ${leader.ranks.length} weeks`
 	});
 
 	const added = week.weeks[week.weeks.length - 1].added ?? 0;
@@ -67,7 +67,7 @@ export function prepareStories({ movers, places, newest }: WeekChanges, week: Th
 			text: `new plugins this week${compareArrivals(week)}`,
 			href: '/new',
 			caption:
-				'Dots further right arrived later, and higher ones had more downloads this week. They show the most downloaded plugins from the last four weeks. Each line is about three times the one below.'
+				'The most downloaded plugins from the last four weeks, with later arrivals further right and more downloads higher'
 		});
 	return stories;
 }

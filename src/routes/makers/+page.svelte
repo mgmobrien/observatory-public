@@ -28,9 +28,7 @@
 		{leader.name}'s plugins were the most downloaded this week
 	</h1>
 	<p class="mt-3 max-w-3xl text-muted-foreground">
-		Each tile is one of the {formatCount(total)} makers of several plugins, sized by the downloads of all their plugins. Green grew and orange fell on the period
-		before, counting only the plugins that Obsidian counted in both, and a stronger color is a bigger change.
-		Gray means that too many of them are newer than that.
+		Each tile is one of the {formatCount(total)} makers of several plugins, sized by the downloads of all their plugins
 	</p>
 	<div class="mt-6">
 		<PeriodTreemap
@@ -39,6 +37,7 @@
 			end={dataDate}
 			label="Most downloaded makers"
 			shape="full"
+			notes={['Gray makers have too many new plugins to compare.']}
 			share="map"
 			{describe}
 		/>

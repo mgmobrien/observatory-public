@@ -578,13 +578,14 @@ test('A longer period that fails after someone went back says nothing', async ({
 	await page.waitForTimeout(200);
 	await expect(page.getByRole('alert')).toHaveCount(0);
 	await expect(week).toHaveAttribute('aria-pressed', 'true');
-	await expect(page.getByTestId('automated-note')).toHaveCount(0);
+	await expect(page.getByTestId('help').first()).not.toContainText('automated requests');
 });
 
 test('Long periods say that automated requests are part of the change', async ({ page }) => {
 	await page.goto('/categories', { waitUntil: 'networkidle' });
 	await page.getByRole('button', { name: 'Year', exact: true }).first().click();
-	await expect(page.getByTestId('automated-note')).toBeVisible();
+	await page.getByRole('button', { name: 'About this chart' }).first().click();
+	await expect(page.getByTestId('help').first()).toContainText('automated requests');
 });
 
 test('The earlier period stands beside a thin line, never in a shaded box', async ({ page }) => {

@@ -74,10 +74,6 @@
 		<div class="flex items-start justify-between gap-4">
 			<div>
 				<h2 id="kinds-title" class="text-2xl font-semibold tracking-tight">What they are for</h2>
-				<p class="mt-1 max-w-3xl text-sm text-muted-foreground">
-					Pick a category to list only its plugins. The larger the tile, the more plugins it has, and a plugin can be
-					in up to three.
-				</p>
 			</div>
 			<ShareButton chart="kinds" />
 		</div>
@@ -91,8 +87,8 @@
 			<div>
 				<h2 id="chart-title" class="text-2xl font-semibold tracking-tight">Stars and latest releases</h2>
 				<p class="mt-1 max-w-3xl text-sm text-muted-foreground">
-					Each dot is a plugin with {CHART_STARS} or more stars on GitHub. It stands higher with more stars, and further
-					right when its latest release is more recent. {formatCount(recent)} of these {formatCount(dots.length)} had a release
+					Each dot is a plugin with {CHART_STARS} or more stars on GitHub, higher with more stars and further right with a
+					more recent release. {formatCount(recent)} of these {formatCount(dots.length)} had a release
 					in the last 12 months.
 				</p>
 			</div>

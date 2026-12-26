@@ -92,11 +92,7 @@
 		{#if loading.state === 'loading' || loading.isLoading}
 			<div class="absolute inset-0 flex items-center justify-center bg-background/50">
 				<div class="text-sm text-muted-foreground">
-					{#if plugins.length === 0}
-						No plugins found
-					{:else}
-						Loading...
-					{/if}
+					Loading...
 				</div>
 			</div>
 		{/if}
@@ -126,7 +122,7 @@
 				<tbody>
 					<tr>
 						<td colspan={columns.length} class="p-4 text-center text-muted-foreground">
-							No plugins found
+							{loading.isLoading ? '' : 'No plugins found'}
 						</td>
 					</tr>
 				</tbody>
