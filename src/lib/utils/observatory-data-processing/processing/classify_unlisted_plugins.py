@@ -16,6 +16,7 @@ from classify_new_plugins import (
     DEFAULT_ANTHROPIC_MODEL,
     DEFAULT_CHUNK_SIZE,
     DEFAULT_MAX_ESTIMATED_COST_USD,
+    MAX_SUBCATEGORIES_PER_PLUGIN,
     MODEL_ENV_VAR,
     create_prompt,
     estimate_cost_usd,
@@ -23,7 +24,6 @@ from classify_new_plugins import (
     load_files,
     output_token_limit,
     parse_classification_response,
-    validate_classification,
 )
 
 MAKERS_FILE = Path('static/observatory/makers.json')
@@ -31,6 +31,8 @@ MAKERS_FILE = Path('static/observatory/makers.json')
 OUTPUT_FILE = CATEGORIES_DIR / 'unlisted.json'
 # A night with more leaves the rest for the next one
 MAX_PER_NIGHT = 600
+# Store plugins always get one. Here many descriptions are missing or left from a template.
+MAY_BE_EMPTY = 'Exception for this list: when name and description do not tell what a plugin does, give an empty subcategories list.'
 
 
 def find_unlisted(makers):
@@ -51,6 +53,20 @@ def find_unlisted(makers):
 def still_there(placements, plugins):
     """Without those that joined the list, went away, or whose maker asked to be removed."""
     return {repo: chosen for repo, chosen in placements.items() if repo in plugins}
+
+
+def read_answer(answer, chunk, subcategories):
+    """Placements that can be used. An answer without one real subcategory leaves only that plugin for another night."""
+    allowed = {subcategory['id'] for subcategory in subcategories}
+    placements = {}
+    for repo in chunk:
+        given = answer[repo].get('subcategories') if isinstance(answer.get(repo), dict) else None
+        if not isinstance(given, list):
+            continue
+        chosen = [id for id in dict.fromkeys(given) if id in allowed]
+        if chosen or not given:
+            placements[repo] = chosen[:MAX_SUBCATEGORIES_PER_PLUGIN]
+    return placements
 
 
 def save(placements):
@@ -78,25 +94,28 @@ def main():
         raise RuntimeError(f'Refusing a job of about ${cost:.2f}')
 
     client = anthropic.Anthropic()
-    failed = 0
+    done = 0
     for chunk in chunks:
         try:
             response = client.messages.create(
                 model=model,
                 max_tokens=output_token_limit(len(chunk)),
-                messages=[{'role': 'user', 'content': create_prompt(chunk, subcategories, tags)}],
+                messages=[
+                    {'role': 'user', 'content': f'{create_prompt(chunk, subcategories, tags)}\n{MAY_BE_EMPTY}'}
+                ],
             )
-            answer = parse_classification_response(response)
-            validate_classification(answer, chunk.keys(), subcategories, tags)
+            sorted_now = read_answer(parse_classification_response(response), chunk, subcategories)
         except Exception as error:
             if is_usage_limit_error(error):
                 raise
             print(f'::warning::{len(chunk)} unlisted plugins not sorted, tried again next night: {error}')
-            failed += len(chunk)
             continue
-        placements.update({repo: answer[repo]['subcategories'] for repo in chunk})
+        if left := sorted(chunk.keys() - sorted_now.keys()):
+            print(f'::warning::Not sorted, tried again next night: {", ".join(left)}')
+        placements.update(sorted_now)
         save(placements)
-    print(f'Sorted {len(new) - failed} of {len(new)}')
+        done += len(sorted_now)
+    print(f'Sorted {done} of {len(new)}')
 
 
 if __name__ == '__main__':
