@@ -41,6 +41,7 @@
  *
  * Imports here are relative because the build script runs outside Vite.
  */
+import type { InUse } from './in-use';
 import type { SeenInVaults } from '$lib/shared-vaults';
 import type { VisitorLine } from './visitor-lines';
 import type { PluginAward } from './awards';
@@ -419,4 +420,5 @@ export interface HomePageData {
 	arrivals: Array<Pick<NewPlugin, 'id' | 'name' | 'description' | 'date' | 'downloads'>>;
 	/** By recorded total */
 	allTime: Array<{ id: string; name: string; downloads: number }>;
+	inUse: InUse;
 }

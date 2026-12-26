@@ -42,6 +42,7 @@ const readKey = (page: Page, chart: string | null): Promise<Key> =>
 
 const CHARTS = [
 	['/', 'explorer'],
+	['/', 'use'],
 	['/leaders', 'trends'],
 	['/categories', 'growth'],
 	['/new', 'newcomers'],
