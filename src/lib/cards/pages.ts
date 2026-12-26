@@ -87,6 +87,7 @@ import type { CategoriesPageData, CategoryPageData, LongerPeriods, PeriodTile, P
 import { PAGE_DATA_PATH } from '$lib/page-data';
 import { boomHeadline, times, yearlyGrowth } from '$lib/plugin-boom';
 import { families, modesText, placeDots, unpack } from '$lib/themes';
+import { USE_RANGE, USE_RANGES, USE_TITLE, describeUse } from '$lib/in-use';
 import { ordinal } from '$lib/plugin-opening';
 import { SPANS } from '$lib/subcategory-page';
 import {
@@ -197,6 +198,7 @@ import {
 	pageTimeline,
 	pageTogether,
 	pageTwoByTwo,
+	pageUse,
 	pageVersions,
 	pageWaves
 } from './page-charts';
@@ -1395,6 +1397,20 @@ const explorer: Maker = async ({ fetch, choice, hide }) => {
 						),
 				lines(draw(left, values), span(values(first).length))
 			)
+	};
+};
+
+const use: Maker = async ({ fetch, choice }) => {
+	const { inUse } = await loadHome(fetch);
+	// A day that was frozen before the chart existed
+	if (!inUse) throw error(404, 'This chart began on December 26, 2026');
+	const range = oneOf(USE_RANGES, choice.period, USE_RANGE);
+	return {
+		title: USE_TITLE,
+		line: describeUse(inUse.plugins, range, false),
+		corner: `${formatCount(inUse.vaults[range])} public vaults${range === 'all' ? '' : `, updated in the last ${range === 'year' ? 'year' : '3 months'}`}`,
+		glow: GREEN,
+		chart: pageUse(inUse, range)
 	};
 };
 
@@ -2800,7 +2816,7 @@ const leftOut: Maker = async (asked) => ({
 
 /** Pages by address, and the charts on them. A page without a match gets its name in the menu. */
 const PAGES: Array<[page: RegExp, own: Maker, charts?: Record<string, Maker>]> = [
-	[/^\/$/, homePage, { explorer }],
+	[/^\/$/, homePage, { explorer, use }],
 	[/^\/this-week$/, movers, { movers, places, newest, trends: thisWeekTrends }],
 	[
 		/^\/leaders$/,

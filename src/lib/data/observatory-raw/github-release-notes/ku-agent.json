@@ -1,9 +1,16 @@
 {
  "repo": "qishangjh/ku-agent",
  "status": "ok",
- "checkedAt": "2026-12-24T04:18:40Z",
- "obsidianUpdated": 1797853542000,
+ "checkedAt": "2026-12-26T08:26:49Z",
+ "obsidianUpdated": 1798115957000,
  "releases": [
+  {
+   "tag": "1.2.0",
+   "name": "ku-agent 1.2.0 - 记忆按类型落库 + 每轮自动关联",
+   "publishedAt": "2026-12-24T12:39:17Z",
+   "prerelease": false,
+   "notes": "## 一句话\n\n聊天里得到的**结论**从此自动落进知识库本体（一类记忆 = 一个文件），并且**每轮提问都会自动带上相关记忆**；问答原文不再入库。\n\n## 记忆改为「按类型自动沉淀」\n\n对话里抽取的结论按类型写入固定文件，与库内 OKF v0.3 契约对齐（`00-System/okf_schema.yaml` 的 `memory_root` 与 `Standards/DATA-DICTIONARY.md` §3/§4）：\n\n| 类型 | 文件 | OKF `type` |\n|---|---|---|\n| 偏好 | `02-Memory/Preferences/自动沉淀.md` | Preference |\n| 事实 | `02-Memory/Long-Term/自动沉淀.md` | Memory |\n| 经验 | `02-Memory/Episodic/自动沉淀.md` | Memory |\n| 目标 | `02-Memory/Long-Term/目标.md` | Memory |\n| 决定 | `03-Wiki/Decisions/自动沉淀.md` | Decision |\n| 流水 | `02-Memory/_索引.md` | 元文件，不导出 |\n\n- **一条结论一行**，行尾 HTML 注释存机器字段（`id · created · reviews · due · strength · confidence · importance · source · tags`）。**改这行文字就是就地修正，删掉这一行就是遗忘**——不用进设置面板。\n- 对话结束后另发一次小请求（temperature 0），最多抽 **3 条**结论；**不再保存问答原文**、临时细节、一次性任务状态。\n- 含密钥/Token 的结论**一律拒收**。语义冲突只标 `review_required` 并保留旧条，不自动删。\n- 去重三级：精确 ID（`supersedes`）→ 包含关系（新句更完整则替换为墓碑，是老句子集则跳过）→ 词面重合（只取 CJK 二元组，分母为新条目）。\n\n## 每轮自动关联记忆\n\n- 系统提示按最近一条提问检索记忆，最多注入 **6 条**「## 相关长期记忆」。\n- **新增语义兜底**：词面命中少于 2 条时改用向量索引再捞一次，只保留落在记忆文件里的命中行，并按行尾 `id=mf_*` 反查补齐。问法与记忆用词不同也不会漏（例：记的是「台账结案即删」，问「处理完的清单还要留着吗」）。\n- 设置项「自动关联记忆时允许语义兜底」可关闭；关闭后只走词面匹配，零额外开销。\n- 记忆文件不再被向量索引排除，`semantic_search` 也能直接命中它们。\n\n## 人机分工（硬约束）\n\n- **机器只写 `status: draft`**；升 `stable` / 写 `verified[]` 只能由人做。\n- 文件一旦被人工确认（`status: stable` 或存在 `verified:`），插件**不覆写**，只在文末「## 待合并更新」追加新行。\n- 旧版单文件 `记忆.md` 只读兼容，不再回写；设置页新增「把旧记忆文件按类型拆分」一次性迁移命令（命令面板同名）。\n\n## 新增设置项与命令\n\n- 设置：`记忆布局`（按类型分文件 / 单文件）、`回合结束后自动沉淀结论`、`自动关联记忆时允许语义兜底`、`记忆目录`（留空即标准目录）、「把旧记忆文件按类型拆分」按钮。\n- 命令面板：`迁移旧记忆`（`migrate-memory`）。\n- 界面为**纯增量**：没有删除或改写任何既有命令、视图与文案。\n\n## 修复\n\n- `memoryFolder` 被填成标准根（`02-Memory`）时记忆会平铺成 `02-Memory/偏好.md` 而非落入登记表目录——现在标准根与旧目录（`KU Agent`）一律归一为「留空 = 按登记表分文件」。\n- 索引流水行此前追加在文件末尾，会把已有表格打断（Obsidian 里表现为多出空行、并生成 `_索引 1.md` 重复文件）——现在插在最后一行表格数据之后。\n- 「人工确认过的文件不得覆写」此前全文匹配 `status: stable`，会命中正文里给人看的说明句而误判——现在只检查 frontmatter 区。\n- 长期约束 `AGENTS.md` 的查找此前只找插件目录，现按 `02-Memory/AGENTS.md → 库根 AGENTS.md` 回退，库契约真正注入系统提示。\n- `foldMemoryFacts` 此前浅拷贝输入，墓碑与时间戳会写回调用方数组，连续折叠互相污染。\n\n## 测试\n\n- `tests/memory-types.test.js` **9/9 通过**（类型映射、v0.3 往返、折叠规则、密钥拒收、待合并追加、摘要预算、抽取解析与提示词）。\n- 既有 `tests/memory.test.js` **6/6 通过**。\n- `node --check src/main.js` 无输出（语法干净）。\n\n## 已知限制\n\n- 结论抽取目前只支持 OpenAI 兼容协议；Anthropic 档位会跳过并写一条 warning 日志。\n- 复习曲线仍按条目时间近似，未按类型分权。\n\n## 升级方式\n\n覆盖 `main.js` / `styles.css` / `manifest.json` 三个文件即可，`data.json` 无需手改：首次加载会把 `memoryFolder` 归一为标准目录并按需建立五类落点文件。旧版 `记忆.md` 仍可读，布局切换后不再回写。"
+  },
   {
    "tag": "1.1.0",
    "name": "1.1.0 — Memory 2.0",

@@ -104,6 +104,7 @@ import { prepareWriteUp } from '../src/lib/plugin-profile';
 import { describe, describeAll, readProfile } from '../src/lib/server/plugin-profiles';
 import { linesByPlugin, readLines } from '../src/lib/visitor-lines';
 import { cardOf, linesOf, prepareLoadouts, readLoadouts, turnedOnBy } from '../src/lib/visitor-loadouts';
+import { prepareInUse, type VaultUse } from '../src/lib/in-use';
 import { prepareVaults, type KnownPlugin } from '../src/lib/shared-vaults';
 import { readEntries, readFound } from './shared-vaults/read';
 import {
@@ -150,6 +151,7 @@ const THEME_PHOTOGRAPHS_FILE = 'src/lib/data/theme-photographs.json';
 const PLACEMENTS_DIR = 'src/lib/data/observatory-derived/categories';
 const AWARDS_DIR = 'src/lib/data/observatory-derived/awards';
 const SUBCATEGORY_TEXTS_DIR = 'src/lib/data/subcategory-texts';
+const USE_FILE = 'src/lib/data/vault-use.json';
 const PAIRS_FILE = 'src/lib/data/plugin-pairs.json';
 const SUBCATEGORIES_FILE = 'src/lib/data/observatory-derived/categories/subcategories.json';
 const UNLISTED_PLACEMENTS_FILE = `${PLACEMENTS_DIR}/unlisted.json`;
@@ -1442,6 +1444,17 @@ async function main() {
 		}
 	} satisfies ThisWeekPageData);
 
+	const knownPlugin = (id: string): KnownPlugin | undefined => {
+		const plugin = classifications[id]?.category ? classifications[id] : uncategorized.plugins[id];
+		if (!plugin) return departed.plugins[id] && { name: departed.plugins[id].name, listed: false };
+		const { name, category } = plugin;
+		return {
+			name,
+			listed: true,
+			category: category ? { id: category, name: categoryNames.get(category) ?? category } : undefined
+		};
+	};
+	const sharedVaults = prepareVaults(readEntries(), readFound().vaults, knownPlugin, blockedPlugins);
 	const everything = explore(
 		ALL,
 		'All categories',
@@ -1467,7 +1480,16 @@ async function main() {
 		allTime: files
 			.map(({ id, name, downloads }) => ({ id, name, downloads: downloads.total ?? 0 }))
 			.sort((a, b) => b.downloads - a.downloads)
-			.slice(0, ALL_TIME_COUNT)
+			.slice(0, ALL_TIME_COUNT),
+		inUse: prepareInUse(
+			JSON.parse(fs.readFileSync(USE_FILE, 'utf-8')) as VaultUse,
+			(id) => {
+				const plugin = trendPlugins.get(id);
+				const downloads = plugin && sumRange(plugin.series, 'year').value;
+				return downloads ? { name: plugin.name, downloads } : null;
+			},
+			sharedVaults.list.vaults.length
+		)
 	} satisfies HomePageData);
 
 	write(
@@ -1570,16 +1592,6 @@ async function main() {
 		),
 		classifications
 	);
-	const knownPlugin = (id: string): KnownPlugin | undefined => {
-		const plugin = classifications[id]?.category ? classifications[id] : uncategorized.plugins[id];
-		if (!plugin) return departed.plugins[id] && { name: departed.plugins[id].name, listed: false };
-		const { name, category } = plugin;
-		return {
-			name,
-			listed: true,
-			category: category ? { id: category, name: categoryNames.get(category) ?? category } : undefined
-		};
-	};
 	const loadouts = prepareLoadouts(
 		visitorLoadouts,
 		(id) => {
@@ -1592,7 +1604,6 @@ async function main() {
 	const turnedOn = turnedOnBy(visitorLoadouts);
 	write('loadouts', loadouts.map(cardOf));
 	for (const loadout of loadouts) write(`loadouts/${loadout.who.toLowerCase()}`, loadout);
-	const sharedVaults = prepareVaults(readEntries(), readFound().vaults, knownPlugin, blockedPlugins);
 	write('shared-vaults', sharedVaults.list);
 	for (const page of sharedVaults.pages) write(`vaults/${page.vault.id}`, page);
 
