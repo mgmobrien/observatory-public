@@ -116,7 +116,7 @@ Every release empties the caches, so most visits are the first one to a page. Th
 
 on Linux. It photographs only what is new, and `--all` takes about ten minutes for all of them. Run it together with the colors above, about once a month. All pictures together are 44 MB, so run `--all` seldom: Git keeps the old ones too.
 
-A theme that leaves Obsidian's list keeps its page, which then says so, as long as it stands in `theme-photographs.json`. Seven listed themes have no style sheet on GitHub, so they have neither colors nor pictures.
+A theme that leaves Obsidian's list keeps its page, which then says so. The nightly update remembers these themes in `src/lib/data/observatory-derived/departed-themes.json` (`process-departed-themes.ts`), also those that were never photographed. Seven listed themes have no style sheet on GitHub, so they have neither colors nor pictures.
 
 ## Nightly data update
 
