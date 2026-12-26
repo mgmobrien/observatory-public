@@ -8,17 +8,21 @@
 export const LINES_REPO = "https://github.com/mgmobrien/observatory-loadouts";
 
 /** As saved in lines.json by the check in that repository */
-interface SavedLine {
+export interface SavedLine {
   plugin: string;
   lane: "use" | "left";
   text: string;
   /** A year or a month */
   since?: string;
+  /** When they stopped, a year or a month */
+  until?: string;
   instead?: string;
   who: string;
   id: number;
   /** They said that they help make the plugin, or they work at System 3 and it is ours */
   maker?: true;
+  /** It comes from a whole loadout, which has a page */
+  loadout?: true;
   date: string;
   issue: number;
 }
@@ -28,12 +32,20 @@ export interface VisitorLine extends Omit<SavedLine, "plugin" | "id"> {
   rival?: string;
 }
 
-const MAX_TEXT = 280;
-const plain = (value: unknown, max: number) =>
+export const MAX_TEXT = 280;
+export const plain = (value: unknown, max: number): value is string =>
   typeof value === "string" &&
   value.length > 0 &&
   [...value].length <= max &&
   !/[\p{Cc}\p{Cf}]|:\/\/|<\/?[a-z!]/iu.test(value);
+/** A year or a month */
+export const isMonth = (value: unknown): value is string =>
+  typeof value === "string" && /^20\d\d(-(0[1-9]|1[0-2]))?$/.test(value);
+export const isDay = (value: unknown): value is string =>
+  typeof value === "string" &&
+  /^20\d\d-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(value);
+export const isLogin = (value: unknown): value is string =>
+  typeof value === "string" && /^[a-z\d][a-z\d-]{0,38}$/i.test(value);
 
 /**
  * The lines that are fit to show. The other repository checks them too. This check is for the day
@@ -45,22 +57,19 @@ export function readLines(file: unknown): SavedLine[] {
   const lines: SavedLine[] = [];
   for (const line of file) {
     if (!line || typeof line !== "object") continue;
-    const { plugin, lane, text, since, instead, who, id, date, issue } = line;
+    const { plugin, lane, text, since, until, instead, who, id, date, issue } = line;
     const fit =
       typeof plugin === "string" &&
       /^[\w.-]{1,100}$/.test(plugin) &&
       (lane === "use" || lane === "left") &&
       plain(text, MAX_TEXT) &&
-      (since === undefined ||
-        (typeof since === "string" &&
-          /^20\d\d(-(0[1-9]|1[0-2]))?$/.test(since))) &&
+      (since === undefined || isMonth(since)) &&
+      (until === undefined || isMonth(until)) &&
       (instead === undefined || plain(instead, 60)) &&
-      typeof who === "string" &&
-      /^[a-z\d][a-z\d-]{0,38}$/i.test(who) &&
+      isLogin(who) &&
       Number.isInteger(id) &&
       Number.isInteger(issue) &&
-      typeof date === "string" &&
-      /^20\d\d-(0[1-9]|1[0-2])-([0-2]\d|3[01])$/.test(date);
+      isDay(date);
     // One line for each person and plugin
     const key = `${plugin} ${id}`;
     if (!fit || seen.has(key)) continue;
@@ -71,10 +80,12 @@ export function readLines(file: unknown): SavedLine[] {
       lane,
       text,
       ...(since && { since }),
+      ...(until && { until }),
       ...(instead && { instead }),
       who,
       id,
       ...(line.maker === true && { maker: true as const }),
+      ...(line.loadout === true && { loadout: true as const }),
       date,
       issue,
     });

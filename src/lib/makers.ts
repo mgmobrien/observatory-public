@@ -197,6 +197,8 @@ export interface MakerPageData {
 	/** The day GitHub was asked */
 	checkedAt?: string;
 	profile?: MakerProfile;
+	/** They sent us what they use, which has a page */
+	loadout?: true;
 	/** Missing when fewer than two of the plugins have weeks to compare */
 	compare?: MakerComparison;
 }

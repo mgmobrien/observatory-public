@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { blockedPlugins } from '../src/lib/blocked-plugins';
+import visitorLoadouts from '../src/lib/data/observatory-derived/visitor-loadouts.json';
+import { loadoutPath, readLoadouts } from '../src/lib/visitor-loadouts';
 import { people } from '../src/lib/loadouts/people';
 import { isGone, vaultPath } from '../src/lib/shared-vaults';
 import { families } from '../src/lib/themes';
@@ -78,6 +80,7 @@ function getDynamicRoutes(): string[] {
 	const { vaults } = readFound();
 	const routes: string[] = [
 		...people.map((person) => `/loadouts/${person.id}`),
+		...readLoadouts(visitorLoadouts).map(({ who }) => loadoutPath(who)),
 		...Object.keys(vaults)
 			.filter((id) => id in vaultEntries && !isGone(vaults[id]) && vaults[id].plugins.some((plugin) => !blockedPlugins.has(plugin)))
 			.map(vaultPath),
