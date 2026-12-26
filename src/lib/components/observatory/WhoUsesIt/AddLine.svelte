@@ -1,20 +1,10 @@
 <script lang="ts">
-	import { FOR_AGENTS, formFor } from '$lib/visitor-lines';
+	import CopyMessage from '$lib/components/site/CopyMessage.svelte';
+	import { formFor } from '$lib/visitor-lines';
+	import { ASK_AGENT } from '$lib/visitor-loadouts';
 
 	export let id: string;
 	export let name: string;
-
-	$: message = `Read ${FOR_AGENTS}, then add what I use in Obsidian: each plugin, what I use it for and why, and what I stopped using.`;
-	let copied = false;
-
-	const copy = async () => {
-		try {
-			await navigator.clipboard.writeText(message);
-			copied = true;
-		} catch {
-			// The message can still be selected and copied by hand
-		}
-	};
 </script>
 
 <div class="mt-6" data-testid="add-line">
@@ -31,9 +21,11 @@
 	<details class="mt-3">
 		<summary class="cursor-pointer py-2 font-medium">Have your agent add everything you use</summary>
 		<div class="mt-1 max-w-3xl">
-			<p>Give your AI agent this message:</p>
-			<p class="mt-2 select-all rounded-lg bg-muted p-3 text-sm">{message}</p>
-			<button type="button" class="link-button mt-1" on:click={copy}>{copied ? 'Copied' : 'Copy the message'}</button>
+			<p>
+				Give your AI agent this message. You get a page with all your plugins, and your reasons appear on each plugin’s
+				page.
+			</p>
+			<CopyMessage message={ASK_AGENT} />
 		</div>
 	</details>
 	<details>

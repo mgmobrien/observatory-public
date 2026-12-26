@@ -6,7 +6,8 @@ import { hasEveryWord, normalize, searchWords } from '$lib/search/words';
 import { findJobs } from './jobs';
 import { readPlugin } from './numbers';
 import { USES, vaultPath } from '$lib/shared-vaults';
-import { loadDeparted, loadDirectory, loadNumbers, loadVaults } from './page-data';
+import { loadDeparted, loadDirectory, loadLoadouts, loadNumbers, loadVaults } from './page-data';
+import { loadoutPath } from '$lib/visitor-loadouts';
 import { searchPlugins } from './search';
 
 const PLUGINS_PER_SEARCH = 8;
@@ -131,6 +132,18 @@ const peopleNumbers = (): AnswerNumbers => ({
 	})
 });
 
+const MAX_LOADOUTS = 40;
+/** Loadouts that visitors sent. Their own words stay out, because a stranger could address the agent in them. */
+async function loadoutNumbers(fetch: typeof globalThis.fetch): Promise<AnswerNumbers> {
+	return {
+		page: '/loadouts',
+		name: 'Loadouts that visitors sent',
+		lines: (await loadLoadouts(fetch))
+			.slice(0, MAX_LOADOUTS)
+			.map(({ who, plugins, reasons }) => `[${who}](page:${loadoutPath(who)}): Plugins turned on: ${plugins}. With a reason: ${reasons}.`)
+	};
+}
+
 const MAX_VAULTS = 70;
 /** The vaults that people put on GitHub for others, those with the most stars first */
 async function vaultNumbers(fetch: typeof globalThis.fetch): Promise<AnswerNumbers> {
@@ -161,7 +174,7 @@ async function findNumbers(
 		...sheets.filter(({ topic, about }) =>
 			about ? kinds.includes(about) : topics.includes(topic)
 		),
-		...(topics.includes('people') ? [peopleNumbers(), await vaultNumbers(fetch)] : [])
+		...(topics.includes('people') ? [peopleNumbers(), await loadoutNumbers(fetch), await vaultNumbers(fetch)].filter(({ lines }) => lines.length) : [])
 	].map(({ page, name, lines }) => ({ page, name, lines }));
 }
 

@@ -1,5 +1,10 @@
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { loadoutPath, readLoadouts } from '../src/lib/visitor-loadouts';
+
+const [loadout] = readLoadouts(
+	JSON.parse(fs.readFileSync('src/lib/data/observatory-derived/visitor-loadouts.json', 'utf-8'))
+);
 
 /** Every page on the site, as an address or, for pages made from data, a route with [brackets] */
 const routes = fs
@@ -7,7 +12,9 @@ const routes = fs
 	.filter((file) => file.endsWith('+page.svelte'))
 	.map((file) => `/${file.replace(/\/?\+page\.svelte$/, '')}`)
 	// A page someone saved fills the window, and its own bar leads back (tests/saved-pages.spec.ts)
-	.filter((route) => route !== '/p/[id]');
+	.filter((route) => route !== '/p/[id]')
+	// These pages come from visitors, so there may be none
+	.filter((route) => route !== '/loadouts/from/[login]' || loadout);
 
 /** One real page for each route with brackets. Add one here when you add such a route. */
 const examples: Record<string, { path: string; crumbs: string[] }> = {
@@ -64,6 +71,9 @@ const examples: Record<string, { path: string; crumbs: string[] }> = {
 		crumbs: ['Home', 'Plugin makers', 'Michael Brenan']
 	}
 };
+
+if (loadout)
+	examples['/loadouts/from/[login]'] = { path: loadoutPath(loadout.who), crumbs: ['Home', 'Loadouts', loadout.who] };
 
 for (const route of routes.filter((route) => route !== '/')) {
 	test(`${route} has breadcrumbs that lead back`, async ({ page, request }) => {
