@@ -466,6 +466,32 @@ test('The replay plays, stops, follows the slider and changes the period', async
 	await expect(date).toContainText('2020');
 });
 
+test('Plugins that change places in the replay slide past each other', async ({ page }) => {
+	await page.goto('/leaders', { waitUntil: 'networkidle' });
+	const replay = page.getByTestId('leaders-replay');
+	const list = replay.getByRole('list');
+	// A browser drops the movement of a row that is taken out and put in elsewhere, so the row jumps
+	await list.evaluate((element) => {
+		new MutationObserver((changes) => {
+			const moved = changes.filter(({ removedNodes }) => removedNodes.length).length;
+			element.dataset.moved = String(Number(element.dataset.moved ?? 0) + moved);
+		}).observe(element, { childList: true });
+	});
+	await replay.getByRole('button', { name: 'Play' }).click();
+	await expect(list.locator('[data-lifted]').first()).toBeAttached({ timeout: 15_000 });
+	await page.waitForTimeout(3000);
+	expect(Number((await list.getAttribute('data-moved')) ?? 0)).toBe(0);
+
+	// At rest, the rows are read from first to last
+	await replay.getByRole('button', { name: 'Pause' }).click();
+	await expect
+		.poll(async () => {
+			const tops = await list.getByRole('listitem').evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().top));
+			return tops.length === 8 && tops.every((top, i) => !i || top > tops[i - 1]);
+		})
+		.toBe(true);
+});
+
 test('The replay says when the earlier weeks do not load, and tries again', async ({ page }) => {
 	await page.route('**/replay/*.json*', (route) => route.abort());
 	await page.goto('/categories/ai-assistance', { waitUntil: 'networkidle' });
