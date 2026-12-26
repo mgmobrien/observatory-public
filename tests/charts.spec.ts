@@ -492,6 +492,36 @@ test('Plugins that change places in the replay slide past each other', async ({ 
 		.toBe(true);
 });
 
+test('The replay starts, and changes its view, with every row in place', async ({ page }) => {
+	const begin = async (press: string) => {
+		await page.goto('/leaders', { waitUntil: 'networkidle' });
+		const replay = page.getByTestId('leaders-replay');
+		await replay.getByRole('list').evaluate((list) => {
+			const seen = { lifted: 0, between: 0, frames: 0 };
+			Object.assign(window, { seen });
+			const top = () => list.getBoundingClientRect().top;
+			const look = () => {
+				const rows = [...list.children].filter((row) => getComputedStyle(row).visibility === 'visible');
+				seen.lifted += rows.filter((row) => row.hasAttribute('data-lifted')).length;
+				seen.between += rows.filter((row) => (row.getBoundingClientRect().top - top()) % 44 > 0.5).length;
+				seen.frames++;
+				if (seen.frames < 12) requestAnimationFrame(look);
+			};
+			// Counted from the moment the rows of the earlier weeks are there
+			new MutationObserver((_, observer) => {
+				observer.disconnect();
+				requestAnimationFrame(look);
+			}).observe(list, { childList: true });
+		});
+		await replay.getByRole('button', { name: press }).click();
+		await expect.poll(() => page.evaluate(() => (window as any).seen.frames)).toBe(12);
+		expect(await page.evaluate(() => (window as any).seen)).toEqual({ lifted: 0, between: 0, frames: 12 });
+	};
+	await begin('Play');
+	await begin('Year');
+	await begin('Per three months');
+});
+
 test('The replay says when the earlier weeks do not load, and tries again', async ({ page }) => {
 	await page.route('**/replay/*.json*', (route) => route.abort());
 	await page.goto('/categories/ai-assistance', { waitUntil: 'networkidle' });

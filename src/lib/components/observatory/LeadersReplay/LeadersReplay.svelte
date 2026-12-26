@@ -42,6 +42,8 @@
 	const SLIDE = 600;
 	/** Milliseconds for which a row that moved up keeps its arrow */
 	const MARKED = 1500;
+	/** Milliseconds for which the first rows stand still, so that people see who starts in front */
+	const HOLD = 500;
 	/** How fast the weeks go by while one plugin passes another, so that there is time to see it */
 	const PASSING_SPEED = 0.4;
 	/** Seconds from the first step to the last, without the slower moments */
@@ -64,6 +66,8 @@
 				// The page can be older than the data after the nightly update
 				if (loaded.end !== opening.end) throw new Error('The data is newer than the page');
 				problem = '';
+				// Together with the weeks, so that the bars never show the first step in between
+				at = playback(loaded.plugins, measure, range).frames.length - 1;
 				return (replay = loaded);
 			})
 			.catch(() => {
@@ -109,22 +113,34 @@
 	const timers = new Map<string, number>();
 	/** A row that drops out keeps its last value while it slides away */
 	let shown = new Map(opening.bars.map(({ id, value }) => [id, value]));
-	/** After a jump to another time or view, nobody has passed anybody */
+	/** After a jump to another time or view, nobody has passed anybody, and the rows are in place at once */
 	let jumped = false;
+	let placing = false;
+	let followed: Playback | undefined;
 	$: if (replay) order = [...order, ...replay.plugins.flatMap(({ id }) => (order.includes(id) ? [] : [id]))];
-	$: follow(bars);
+	$: follow(bars, film);
 
-	function follow(bars: Bar[]) {
-		const quiet = jumped;
+	function follow(bars: Bar[], film: Playback | undefined) {
+		const quiet = jumped || film !== followed;
 		jumped = false;
+		followed = film;
 		for (const { id, value } of bars) shown.set(id, value);
 		shown = shown;
 		const now = new Map(bars.map(({ id }, i) => [id, i]));
 		const moved = now.size !== places.size || [...now].some(([id, i]) => places.get(id) !== i);
 		if (!moved) return;
-		if (!quiet) for (const [id, i] of now) if (i < (places.get(id) ?? REPLAY_BARS)) lift(id);
+		if (quiet) place();
+		else for (const [id, i] of now) if (i < (places.get(id) ?? REPLAY_BARS)) lift(id);
 		places = now;
 		later('order', SLIDE + 100, settle);
+	}
+
+	function place() {
+		placing = true;
+		lifted = new Set();
+		risen = new Set();
+		// Rows slide again once the browser has drawn them in their places
+		requestAnimationFrame(() => requestAnimationFrame(() => (placing = false)));
 	}
 
 	function lift(id: string) {
@@ -165,7 +181,8 @@
 		if (!(await ready())) return (playing = false);
 		// Someone may have pressed pause while it loaded
 		if (!playing) return;
-		if (at >= last) [at, jumped] = [0, true];
+		let hold = 0;
+		if (at >= last) [at, jumped, hold] = [0, true, HOLD];
 		const perStep = (SECONDS[range] * 1000) / Math.max(1, last);
 		const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 		let before: number | undefined;
@@ -175,6 +192,11 @@
 			// A tab that was in the background goes on where it was
 			const passed = Math.min(100, now - (before ?? now));
 			before = now;
+			if (hold > 0) {
+				hold -= passed;
+				timer = requestAnimationFrame(advance);
+				return;
+			}
 			const goal = smooth && lifted.size ? PASSING_SPEED : 1;
 			speed += (goal - speed) * Math.min(1, passed / 100);
 			reached += (passed * speed) / perStep;
@@ -189,10 +211,7 @@
 	/** Loads the weeks and puts the slider at the newest one the first time */
 	async function ready(): Promise<boolean> {
 		if (replay) return true;
-		const loaded = await load();
-		if (!loaded) return false;
-		at = playback(loaded.plugins, measure, range).frames.length - 1;
-		return true;
+		return Boolean(await load());
 	}
 
 	/** What a link to this chart carries, with the date once someone has left the newest one */
@@ -307,14 +326,15 @@
 		<ol class="relative isolate" style="height: {REPLAY_BARS * ROW}px; clip-path: inset(-0.5rem -0.75rem 0)">
 			{#each order as id (id)}
 				{@const plugin = known.get(id)}
-				{@const place = places.get(id)}
+				{@const spot = places.get(id)}
 				{@const value = shown.get(id) ?? 0}
 				{#if plugin}
 					<li
 						class="absolute inset-x-0 top-0 ease-in-out [transition-property:transform,opacity,visibility] motion-reduce:transition-none"
-						class:invisible={place === undefined}
-						class:opacity-0={place === undefined}
-						style="transform: translateY({(place ?? REPLAY_BARS) * ROW}px); height: {ROW}px; transition-duration: {SLIDE}ms; z-index: {(lifted.has(id) ? 2 : 1) * REPLAY_BARS - (place ?? REPLAY_BARS)}"
+						class:!transition-none={placing}
+						class:invisible={spot === undefined}
+						class:opacity-0={spot === undefined}
+						style="transform: translateY({(spot ?? REPLAY_BARS) * ROW}px); height: {ROW}px; transition-duration: {SLIDE}ms; z-index: {(lifted.has(id) ? 2 : 1) * REPLAY_BARS - (spot ?? REPLAY_BARS)}"
 						data-lifted={lifted.has(id) || undefined}
 					>
 						<span
