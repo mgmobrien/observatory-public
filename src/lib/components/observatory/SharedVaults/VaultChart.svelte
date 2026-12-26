@@ -11,7 +11,7 @@
 	export let picked: number[];
 	export let use: VaultUse | '';
 	export let toggle: (plugin: number) => void;
-	/** More columns than this would be too thin to see, so the vaults with the most stars go in */
+	/** More columns than this would be too thin to see, so the ones with the most stars go in, and a few for every use */
 	export let most: number;
 
 	const ROWS = 24;
@@ -29,13 +29,17 @@
 		learn: 'Learn'
 	};
 
-	$: shown =
-		vaults.length > most
-			? [...vaults]
-					.sort((a, b) => b.stars - a.stars)
-					.slice(0, most)
-					.sort((a, b) => vaults.indexOf(a) - vaults.indexOf(b))
-			: vaults;
+	function pick(from: typeof vaults) {
+		if (from.length <= most) return from;
+		const byStars = [...from].sort((a, b) => b.stars - a.stars);
+		// Enough of each that its name fits above it
+		const few = Math.floor(most / 15);
+		const sure = Object.keys(USES).flatMap((id) => byStars.filter((vault) => vault.use === id).slice(0, few));
+		const chosen = new Set([...new Set([...sure, ...byStars])].slice(0, most));
+		return from.filter((vault) => chosen.has(vault));
+	}
+	$: ofUse = use ? vaults.filter((vault) => vault.use === use) : vaults;
+	$: shown = pick(ofUse);
 	$: rows = plugins.slice(0, ROWS);
 	/** A column is one wide, and so is the gap between two groups */
 	$: groups = shown.reduce<Array<{ use: VaultUse; at: number }>>((list, vault, i) => {
@@ -47,7 +51,7 @@
 		vault,
 		x: i + groups.findIndex((group) => group.use === vault.use) + 0.5,
 		runs: new Set(vault.runs),
-		fits: (!use || vault.use === use) && picked.every((plugin) => vault.runs.includes(plugin))
+		fits: picked.every((plugin) => vault.runs.includes(plugin))
 	}));
 
 	/** Lines without length and with round ends, which stay round however the chart is stretched */
@@ -87,9 +91,9 @@
 <p class="mb-3 flex items-baseline gap-2 text-sm text-muted-foreground">
 	<span class="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true"></span>
 	<span>
-		The plugin is turned on in that vault, and each column is one {shown.length < vaults.length
-			? `of the ${shown.length} vaults with the most stars on GitHub, while the numbers count all ${vaults.length}`
-			: 'vault'}. Pick plugins to find the vaults that run them all.
+		The plugin is turned on in that vault, and each column is one {shown.length < ofUse.length
+			? `of ${shown.length} vaults with many stars on GitHub`
+			: 'vault'}{shown.length < vaults.length ? `, while the numbers count all ${vaults.length}` : ''}. Pick plugins to find the vaults that run them all.
 	</span>
 </p>
 <div class="grid grid-cols-[6.75rem_minmax(0,1fr)_1.5rem] gap-x-2 sm:grid-cols-[12rem_minmax(0,1fr)_2rem] sm:gap-x-3" data-testid="vault-chart">

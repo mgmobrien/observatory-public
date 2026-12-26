@@ -4,7 +4,7 @@
 
 ## Which vaults belong here
 
-Only vaults whose maker clearly means them for others: a template, a starter, an example, a course, or notes published to be read. Thousands of other vaults are public on GitHub, often without much thought, and we never name those. When in doubt, leave it out. Also leave out vaults with private details about people, and copies of a vault that is already here.
+Only vaults whose maker clearly means them for others: a template, a starter, an example, a course, or notes published to be read. Thousands of other vaults are public on GitHub, often without much thought, and we never name those. When in doubt, leave it out. Also leave out vaults with private details about people, and copies of someone else's vault, which the names on the commits and the links in the README often give away.
 
 ## How a vault gets here
 
