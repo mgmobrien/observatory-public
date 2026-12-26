@@ -17,7 +17,7 @@ const CHARTS: Array<[page: RegExp, charts: string[]]> = [
 	[/^\/plugins$/, ['sky']],
 	[/^\/categories$/, ['map', 'growth']],
 	[/^\/makers$/, ['map']],
-	[/^\/unlisted$/, ['stars']],
+	[/^\/unlisted$/, ['kinds', 'stars']],
 	[/^\/new$/, ['newcomers', 'spread', 'kinds', 'weeks']],
 	[/^\/updates$/, ['waves']],
 	[/^\/departed$/, ['months']],

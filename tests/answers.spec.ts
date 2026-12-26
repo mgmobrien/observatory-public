@@ -128,6 +128,11 @@ test.describe('Answers', () => {
 		expect(
 			linesOf('/categories/chart/growth').find((line) => line.includes(`/categories/${category})`))
 		).toContain(`in order: ${first}`);
+		// The total of all time is the one on the plugin's page, which Obsidian gives
+		const total = await (await request.get('/plugins/system3-relay.md')).text();
+		expect(
+			linesOf(`/categories/${category}`).find((line) => line.startsWith('Most downloaded in all time'))
+		).toContain(`(system3-relay) ${total.match(/- Total: ([\d,]+)/)![1]};`);
 		// Every kind of number has something to say
 		const topics: AnswerTopic[] = [
 			'categories',

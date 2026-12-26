@@ -27,6 +27,7 @@ import type {
 import type { MakersIndex } from './makers';
 import type {
 	CategoriesPageData,
+	DirectoryPlugin,
 	LeadersPageData,
 	LongerPeriods,
 	NewPageData,
@@ -59,6 +60,8 @@ export interface NumbersSources {
 	subcategories: SubcategoryPageData[];
 	/** By category id, and `all` */
 	explorers: ExplorerData[];
+	/** Every plugin in Obsidian's list, with the total that its page and its rank use */
+	directory: DirectoryPlugin[];
 	thisWeek: ThisWeekPageData;
 	/** Plugins that left the list in the last seven days */
 	leftThisWeek: number;
@@ -148,12 +151,21 @@ function fallenLine(categories: ExplorerCategory[], range: ExplorerPeriod) {
 }
 
 /** The leaders, risers and new plugins of one category, or of all of them */
-function explorerLines({ plugins, periods }: ExplorerData): string[] {
+function explorerLines({ id: about, plugins, periods }: ExplorerData, directory: DirectoryPlugin[]): string[] {
 	const named = (id: string) => plugin({ id, name: plugins[id].name });
 	const lines = (Object.keys(PERIODS) as ExplorerRange[]).flatMap((range) => {
 		const { downloads = [] } = periods[range] ?? {};
 		if (!downloads.length) return [];
-		const list = downloads.map(({ id, value }, i) => `${i + 1}. ${named(id)} ${count(value)}`);
+		// The chart's own totals also count versions that Obsidian no longer does, which only the note
+		// beside the chart explains. An answer has to give the total that the plugin's page gives.
+		const list =
+			range === 'all'
+				? directory
+						.filter(({ category, alsoIn = [] }) => about === 'all' || [category, ...alsoIn].includes(about))
+						.sort((a, b) => b.downloads - a.downloads)
+						.slice(0, downloads.length)
+						.map((one, i) => `${i + 1}. ${plugin(one)} ${count(one.downloads)}`)
+				: downloads.map(({ id, value }, i) => `${i + 1}. ${named(id)} ${count(value)}`);
 		return `Most downloaded in ${PERIODS[range]}, in order: ${list.join('; ')}.`;
 	});
 	for (const range of Object.keys(PERIODS) as ExplorerRange[]) {
@@ -232,7 +244,7 @@ function subcategoryLines(data: SubcategoryPageData, share?: ShareChange): strin
 }
 
 function categorySheets(sources: NumbersSources): NumbersSheet[] {
-	const { categories, growthWeeks, categoryPeriods, subcategories, leaders, explorers } = sources;
+	const { categories, growthWeeks, categoryPeriods, subcategories, leaders, explorers, directory } = sources;
 	const { growth } = categories as { growth: CategoryGrowth };
 	const names = new Map(categories.categories.map(({ id, name }) => [id, name]));
 	const link = (id: string) => page(names.get(id)!, `/categories/${id}`);
@@ -331,7 +343,7 @@ function categorySheets(sources: NumbersSources): NumbersSheet[] {
 									`Its part of the downloads of all plugins: ${shares(share)}. That is place ${year.indexOf(share) + 1} of ${year.length} by growth.`
 								]
 							: []),
-						...explorerLines(data)
+						...explorerLines(data, directory)
 					]
 				};
 			}),
@@ -347,7 +359,7 @@ function categorySheets(sources: NumbersSources): NumbersSheet[] {
 	];
 }
 
-function pluginSheets({ explorers, movers, thisWeek }: NumbersSources): NumbersSheet[] {
+function pluginSheets({ explorers, directory, movers, thisWeek }: NumbersSources): NumbersSheet[] {
 	const all = explorers.find(({ id }) => id === 'all')!;
 	const { climbing, leaders, places } = thisWeek.changes;
 	const lost = COMPARED.flatMap((range) => {
@@ -368,7 +380,7 @@ function pluginSheets({ explorers, movers, thisWeek }: NumbersSources): NumbersS
 				`Most downloaded this week, in order: ${leaders
 					.map((one) => `${plugin(one)} ${count(one.week)}${change(one.change)}`)
 					.join('; ')}. ${plugin(places.plugins[0])} has been first for ${places.streak} weeks.`,
-				...explorerLines(all),
+				...explorerLines(all, directory),
 				...lost
 			]
 		},
