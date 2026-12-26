@@ -9,9 +9,10 @@
 	const table = [row(['Item', 'Cost', 'Paid by']), '| --- | --- | --- |', ...costs.map(row)];
 	const saved = {
 		own: table.join('\n'),
-		gogoga: [...table, '| Total | 375 |  |', '<!-- gogoga-table: {"calc":', '[null,"sum"],"bg":{"A3":"yellow"}} -->'].join('\n'),
+		// The plugin reads its comment only when all of it is on one line, so the page wraps it instead
+		gogoga: [...table, '| Total | 375 |  |', '<!-- gogoga-table: {"calc":[null,"sum"],"bg":{"A3":"yellow"}} -->'].join('\n'),
 		sheet: '{"id":"0kXqZK","name":"Budget",\n"sheets":{"cellData":{"0":{"0":\n{"v":"Item","t":1},"1":{"v":\n"Cost","t":1}},"1":{"0":{"v":\n"Train","t":1},"1":{"v":84 …',
-		notes: 'Hotel.md\n\n---\ntype: cost\ncost: 260\npaid by: Ben\n---'
+		notes: '---\ntype: cost\ncost: 260\npaid by: Ben\n---'
 	};
 </script>
 
@@ -19,8 +20,9 @@
 	<div class="four">
 		<div>
 			<h2 class="want">A plain table</h2>
-			<div class="drawing" aria-hidden="true">
+			<div class="drawing">
 				<table>
+					<caption class="sr-only">Three costs in a plain table</caption>
 					<thead><tr><th>Item</th><th>Cost</th><th>Paid by</th></tr></thead>
 					<tbody>{#each costs as cells}<tr>{#each cells as cell}<td>{cell}</td>{/each}</tr>{/each}</tbody>
 				</table>
@@ -30,8 +32,9 @@
 		</div>
 		<div>
 			<h2 class="want">Totals and colors</h2>
-			<div class="drawing" aria-hidden="true">
+			<div class="drawing">
 				<table>
+					<caption class="sr-only">The same costs in gogoga Table, with a total and the Hotel cell in yellow</caption>
 					<thead><tr><th>Item</th><th>Cost</th><th>Paid by</th></tr></thead>
 					<tbody>
 						{#each costs as cells, i}<tr>{#each cells as cell, j}<td class:yellow={i === 1 && j === 0}>{cell}</td>{/each}</tr>{/each}
@@ -39,14 +42,15 @@
 					</tbody>
 				</table>
 			</div>
-			<pre aria-label="What is saved in the note">{saved.gogoga}</pre>
+			<pre class="wrap" aria-label="What is saved in the note">{saved.gogoga}</pre>
 			<p><a href="/plugins/gogoga-table">gogoga Table</a> keeps a plain table, with its extras in a comment below it.</p>
 		</div>
 		<div>
 			<h2 class="want">A real spreadsheet</h2>
-			<div class="drawing" aria-hidden="true">
+			<div class="drawing">
 				<table class="sheet">
-					<thead><tr><th></th><th>A</th><th>B</th><th>C</th></tr></thead>
+					<caption class="sr-only">The same costs in Sheet Plus, with the cell of the total selected</caption>
+					<thead><tr><td></td><th>A</th><th>B</th><th>C</th></tr></thead>
 					<tbody>
 						{#each [['Item', 'Cost', 'Paid by'], ...costs, ['Total', '375', '']] as cells, i}
 							<tr><th>{i + 1}</th>{#each cells as cell, j}<td class:chosen={i === 4 && j === 1}>{cell}</td>{/each}</tr>
@@ -59,15 +63,17 @@
 		</div>
 		<div>
 			<h2 class="want">A list of notes</h2>
-			<div class="drawing" aria-hidden="true">
+			<div class="drawing">
 				<table>
+					<caption class="sr-only">The same costs in Bases, where each name opens a note</caption>
 					<thead><tr><th>Name</th><th>cost</th><th>paid by</th></tr></thead>
 					<tbody>
 						{#each costs as [name, cost, by]}<tr><td class="note">{name}</td><td>{cost}</td><td>{by}</td></tr>{/each}
 					</tbody>
 				</table>
 			</div>
-			<pre aria-label="What is saved in one of the notes">{saved.notes}</pre>
+			<p class="file">Hotel.md</p>
+			<pre class="named" aria-label="What is saved in Hotel.md, one of the notes">{saved.notes}</pre>
 			<p><a href="/guides/bases">Bases</a>, a part of Obsidian, makes each row from a note of its own.</p>
 		</div>
 	</div>
@@ -118,7 +124,8 @@
 		background: #fde68a;
 		color: #1c1917;
 	}
-	.sheet th {
+	.sheet th,
+	.sheet thead td {
 		width: 1px;
 		background: hsl(var(--muted));
 		color: hsl(var(--muted-foreground));
@@ -151,6 +158,20 @@
 		font-size: 11px;
 		line-height: 1.6;
 	}
+	.four .wrap {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	.four .file {
+		margin-top: 14px;
+		color: hsl(var(--muted-foreground));
+		font-size: 13px;
+		line-height: 20px;
+	}
+	.four .named {
+		height: 122px;
+		margin-top: 6px;
+	}
 	@media (max-width: 1100px) {
 		.four {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -161,6 +182,7 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.drawing,
+		.four .named,
 		.four pre {
 			height: auto;
 		}
