@@ -468,7 +468,7 @@ test.describe('Answers', () => {
 		}).listen(Number(new URL(gateway!).port));
 		try {
 			for (const [path, box] of [
-				['/this-week', '#week-search'],
+				['/guides/task-management', '#guide-search'],
 				['/', '#home-search']
 			]) {
 				await page.goto(path, { waitUntil: 'networkidle' });
