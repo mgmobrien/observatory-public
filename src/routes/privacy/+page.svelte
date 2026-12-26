@@ -137,7 +137,8 @@
 		<p>
 			<a class="underline" href="/loadouts">Loadout pages</a> describe the tools that people have
 			said in public that they use. We write them only from what each person has published, and link
-			to the source. If a page is about you,
+			to the source. People can also send a loadout themselves, and then the page shows what they sent.
+			If a page is about you,
 			<a class="underline" href="https://system3.md/contact">contact us</a> to correct it, take it over
 			or have it removed.
 		</p>
