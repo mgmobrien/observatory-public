@@ -2592,7 +2592,7 @@ const vaultDots = (vaults: VaultsPageData['vaults'], plugins: VaultsPageData['pl
 		.map(({ name }, row) => {
 			const y = box.y + (row + 0.5) * high;
 			return (
-				text(56, y + 9, shorten(readable(name), 27, from - 76), { size: 27 }) +
+				text(56, y + 9, shorten(readable(name), from - 76, 27), { size: 27 }) +
 				columns
 					.map(({ runs }, i) => {
 						const on = runs.includes(row);

@@ -9,7 +9,7 @@ Only vaults whose maker clearly means them for others: a template, a starter, an
 ## How a vault gets here
 
 1. Someone adds one file to `src/lib/data/shared-vaults/`. The button on the page opens it on GitHub with the lines to fill in, and agents follow [/loadouts.md](https://observatory.md/loadouts.md#share-a-vault). The file's name is the vault's id and its address, so it can't change later.
-2. `tests/shared-vaults.spec.ts` checks the file. `problemsOf` in `src/lib/shared-vaults.ts` has the rules. Whoever merges opens the vault and checks that it belongs here and that the sentence about it is true.
+2. `tests/shared-vaults.spec.ts` checks the file. (Several tests open `research-vault`, so give them another example if that one ever goes.) `problemsOf` in `src/lib/shared-vaults.ts` has the rules. Whoever merges opens the vault and checks that it belongs here and that the sentence about it is true.
 3. `scripts/shared-vaults/collect.ts` reads the vault itself: which plugins are turned on, its folders, its newest change, stars and license. It runs in the nightly update and writes `src/lib/data/observatory-derived/shared-vaults.json`. The page appears with the release after that. To have it at once, run `npx tsx scripts/shared-vaults/collect.ts {id}` and send its file along.
 
 New vaults are read the next night and the others about once a week. The script only fetches the list of files and the list of plugins. It never runs anything from a vault.
