@@ -91,9 +91,9 @@
 <p class="mb-3 flex items-baseline gap-2 text-sm text-muted-foreground">
 	<span class="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true"></span>
 	<span>
-		The plugin is turned on in that vault, and each column is one {shown.length < ofUse.length
+		Turned on in that vault, with one column for each {shown.length < ofUse.length
 			? `of ${shown.length} vaults with many stars on GitHub`
-			: 'vault'}{shown.length < vaults.length ? `, while the numbers count all ${vaults.length}` : ''}. Pick plugins to find the vaults that run them all.
+			: 'vault'}{shown.length < vaults.length ? `, while the numbers count all ${vaults.length}` : ''}
 	</span>
 </p>
 <div class="grid grid-cols-[6.75rem_minmax(0,1fr)_1.5rem] gap-x-2 sm:grid-cols-[12rem_minmax(0,1fr)_2rem] sm:gap-x-3" data-testid="vault-chart">

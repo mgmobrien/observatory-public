@@ -20,7 +20,6 @@
 	import type { PluginPageData } from '$lib/page-data';
 	import type { DownloadSeries } from '$lib/downloads/series';
 	import type { PluginOpening as Opening } from '$lib/plugin-opening';
-	import Rankings from '$lib/components/observatory/PluginOpening/Rankings.svelte';
 	import PluginOpening from '$lib/components/observatory/PluginOpening/PluginOpening.svelte';
 	import PluginWriteUp from '$lib/components/observatory/PluginWriteUp/PluginWriteUp.svelte';
 	import type { WriteUp } from '$lib/plugin-profile';
@@ -179,7 +178,7 @@
 					<DepartureNotice {departure} name={metadata.name} repo={metadata.repo} />
 				</div>
 			{/if}
-			<PluginOpening plugin={metadata} {opening}>
+			<PluginOpening plugin={metadata} {opening} hasChart={!!chart}>
 				{#if $page.state.found}
 					<p class="mt-3 text-sm text-muted-foreground" data-testid="found">
 						{$page.state.found.stars} people have starred it on GitHub. Plugins with about as many downloads usually
@@ -321,7 +320,6 @@
 			{/if}
 			{#if next}
 				{#key metadata.id}
-					<div class="page-part"><Rankings plugin={metadata} {opening} /></div>
 					<WhereNext plugin={metadata} {next} {dataDate} />
 				{/key}
 			{/if}

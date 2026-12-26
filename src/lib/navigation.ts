@@ -55,7 +55,8 @@ export const navGroups: NavGroup[] = [
 			{
 				path: '/loadouts',
 				label: 'Loadouts',
-				about: 'Vaults to open, and what people use'
+				about: 'Vaults to open, and what people use',
+				pinned: 'phone'
 			},
 			{
 				path: '/makers',

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	// The plugins most like this one, each with its last six months. ComparePlugins has them on one chart.
 	import { describeWeek, formatCount } from '$lib/downloads/axis';
 	import { percentText } from '$lib/downloads/change';
@@ -32,9 +33,17 @@
 </script>
 
 <section id="similar" aria-labelledby="similar-title" class="scroll-mt-20">
-	<h2 id="similar-title" class="max-w-3xl text-balance text-2xl font-semibold tracking-tight">
-		{title}
-	</h2>
+	<div class="flex items-start justify-between gap-4">
+		<h2 id="similar-title" class="max-w-3xl text-balance text-2xl font-semibold tracking-tight">
+			{title}
+		</h2>
+		<HelpTip
+			label="How we match plugins"
+			notes={[
+				'We match plugins by what they do and what people would search for to find them. A plugin with more downloads moves up a little.'
+			]}
+		/>
+	</div>
 
 	<ul class="mt-6 grid grid-cols-2 gap-x-8 gap-y-3 lg:grid-cols-4">
 		{#each similar as plugin, i (plugin.id)}
@@ -78,8 +87,4 @@
 			Show {similar.length - PHONE_CARDS} more similar plugins
 		</button>
 	{/if}
-	<p class="mt-3 text-sm text-muted-foreground">
-		We match plugins by what they do and what people would search for to find them. A plugin with
-		more downloads moves up a little. Being on this list says nothing about quality.
-	</p>
 </section>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	// Every category beside one chart. The reader picks a category, a period, and whether to see the
 	// most downloaded, the fastest growing or the new plugins. The page holds the opening choice, and
 	// the rest of a category is one file, fetched when someone asks for it.
@@ -7,7 +8,6 @@
 	import { replaceState } from '$app/navigation';
 	import { dateTicks, formatCompact, formatCount, formatRounded, formatDate, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
 	import { changeOf, compareText, percentText } from '$lib/downloads/change';
-	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import ChartKey from '$lib/downloads/ChartKey.svelte';
 	import LineRows from '$lib/downloads/LineRows.svelte';
@@ -28,7 +28,7 @@
 		type ExplorerRange,
 		type View
 	} from '$lib/downloads/explorer';
-	import { DIP, DIP_NOTE } from '$lib/downloads/notes';
+	import { DIP, AUTOMATED_NOTE, DIP_NOTE } from '$lib/downloads/notes';
 	import RangePicker from '$lib/downloads/RangePicker.svelte';
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
 	import { AUTOMATED_REQUESTS, RANGE_DAYS, RANGE_LENGTHS, isByWeek, toDate, toDay } from '$lib/downloads/series';
@@ -45,8 +45,6 @@
 	};
 	const LIST_LABELS: Record<View, string> = { downloads: 'Downloads', growing: 'Change', new: 'New plugins' };
 	const TOGETHER = 'together';
-	const AUTOMATED_NOTE =
-		'Part of these changes comes from automated requests, which grew from July 2026 and mostly stopped in early November.';
 
 	interface Choice {
 		view: View;
@@ -409,9 +407,8 @@
 			<p class="mr-auto min-w-0 flex-1 text-pretty text-muted-foreground" aria-live="polite">
 				{#if failed}That didn't load, so this is still what you saw before. Please try again.{:else}{finding}{/if}
 			</p>
-			{#if notes.length}<HelpTip><span class="block space-y-2">
-				{#each notes as note (note)}<p>{note}</p>{/each}
-			</span></HelpTip>{/if}
+			<div class="flex items-center gap-1">
+			<HelpTip {notes} />
 			<ShareButton chart="explorer" choice={{
 					view,
 					measure: view === 'downloads' && measure !== usualMeasure(range) ? measure : undefined,
@@ -419,6 +416,7 @@
 					category: category.id,
 					hide: listHidden(hidden)
 				}} />
+			</div>
 		</div>
 		{#if lines.length}
 			<div class="mt-3 transition-opacity {wanted === shown ? '' : 'opacity-50'}">

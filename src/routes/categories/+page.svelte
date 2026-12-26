@@ -129,18 +129,12 @@
 		label="Categories by downloads"
 		shape="full"
 		{describe}
+		notes={[
+			'Downloads include updates. A plugin can be in up to three categories and counts in full in each.',
+			'Gray categories have too many new plugins to compare.'
+		]}
 		share="map"
-	>
-		<p>Tiles are sized by downloads, including updates. Green ones grew on the period before and orange ones shrank.</p>
-		<p>
-			A plugin can be in up to three categories and counts in full in each, so together they add up to more than the
-			total.
-		</p>
-		<p>
-			Changes count only the plugins that Obsidian counted in both periods. Gray tiles have too many plugins that are
-			newer than that, and a total is too low when it missed a day.
-		</p>
-	</PeriodTreemap>
+	/>
 
 	<CategoryGrowth growth={data.metrics.growth} />
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import { onMount } from 'svelte';
 	import { askedOf, listHidden, pickFrom, readHidden } from '$lib/share';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
@@ -111,6 +112,13 @@
 				]}
 				bind:value={measure}
 			/>
+			<HelpTip
+				notes={[
+					`Raycast's line jumps around because it has the fewest projects${raycastNewest === null ? '' : `, ${formatCount(raycastNewest)} in ${monthName(newest)}`}.`,
+					boom.leftOut.length > 0 &&
+						`We leave out ${list.format(leftOut)}, because the count more than doubled from the month before. When we looked into WordPress in November 2026, a few accounts had uploaded many projects at once.`
+				]}
+			/>
 			<ShareButton
 				chart="projects"
 				choice={{ measure: measure === 'growth' ? undefined : measure, hide: listHidden(projectsHidden) }}
@@ -128,17 +136,6 @@
 				: 'New public GitHub projects each month'}
 			format={measure === 'growth' ? (value) => `${+value.toFixed(1)}×` : formatCompact}
 		/>
-		<p class="mt-3 max-w-3xl text-sm text-muted-foreground">
-			Raycast's line jumps around because it has the fewest projects{#if raycastNewest !== null}, {formatCount(
-					raycastNewest
-				)} in {monthName(newest)}{/if}.
-		</p>
-		{#if boom.leftOut.length}
-			<p class="mt-3 max-w-3xl text-sm text-muted-foreground">
-				We leave out {list.format(leftOut)}, because the count more than doubled from the month before.
-				When we looked into WordPress in November 2026, a few accounts had uploaded many projects at once.
-			</p>
-		{/if}
 	</section>
 
 	<div class="mt-14 grid grid-cols-1 gap-x-14 gap-y-14 lg:grid-cols-2">
@@ -148,14 +145,19 @@
 					<h2 id="ai" class="text-2xl font-semibold tracking-tight">
 						More code changes credit an AI tool
 					</h2>
-					<ShareButton chart="ai" />
+					<div class="flex shrink-0 items-center gap-1">
+						<HelpTip
+							notes={[
+								'The share jumps around, because one busy project can move it. Many people use AI tools without leaving a credit, so the real share made with AI is probably higher.'
+							]}
+						/>
+						<ShareButton chart="ai" />
+					</div>
 				</div>
 				<p class="mb-5 mt-1 text-sm text-muted-foreground">
 					Of {formatCount(boom.commitCount)} public code changes that mentioned "obsidian plugin" from
 					{period}, {percent(creditedNow)} named an AI tool as a co-author{#if creditedBefore !== null},
-						compared with {percent(creditedBefore)} in the same months a year earlier{/if}. The share jumps
-					around, because one busy project can move it. Many people use AI tools without leaving a credit,
-					so the real share made with AI is probably higher.
+						compared with {percent(creditedBefore)} in the same months a year earlier{/if}.
 				</p>
 				<MonthLines
 					{months}
@@ -173,15 +175,19 @@
 				<h2 id="queue" class="text-2xl font-semibold tracking-tight">
 					Obsidian's list makes the boom look bigger
 				</h2>
-				<ShareButton chart="queue" choice={{ hide: listHidden(queueHidden) }} />
+				<div class="flex shrink-0 items-center gap-1">
+					<HelpTip
+						notes={['The waiting submissions include themes and plugins that failed the review, so fewer reached the list.']}
+					/>
+					<ShareButton chart="queue" choice={{ hide: listHidden(queueHidden) }} />
+				</div>
 			</div>
 			<p class="mb-5 mt-1 text-sm text-muted-foreground">
 				Obsidian added <a class="text-link" href="/new">{formatCount(listedNow)} plugins</a> from {period}, up
 				from {formatCount(listedBefore)} in the same months a year earlier, but new plugins used to wait in a long queue. In May 2026 Obsidian began reviewing them automatically and
 				<a class="text-link" href="https://obsidian.md/blog/future-of-plugins/"
 					>went through more than 2,300 waiting submissions</a
-				> in a few days. Themes and plugins that failed the review are part of that number, so fewer
-				reached the list.
+				> in a few days.
 			</p>
 			<MonthLines
 				{months}
@@ -203,11 +209,15 @@
 					<h2 id="kit" class="text-2xl font-semibold tracking-tight">
 						The developer kit is downloaded {times(kitGrowth)} as often
 					</h2>
-					<ShareButton chart="kit" />
+					<div class="flex shrink-0 items-center gap-1">
+						<HelpTip
+							notes={['Most downloads probably come from automated builds, so the number shows activity and not people.']}
+						/>
+						<ShareButton chart="kit" />
+					</div>
 				</div>
 				<p class="mb-5 mt-1 text-sm text-muted-foreground">
-					Anyone who builds an Obsidian plugin usually installs this small package first. Most
-					downloads probably come from automated builds, so the number shows activity and not people.
+					Anyone who builds an Obsidian plugin usually installs this small package first.
 				</p>
 				<MonthLines
 					{months}

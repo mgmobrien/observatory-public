@@ -1,9 +1,10 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
+	import { UPDATES_NOTE } from '$lib/downloads/notes';
 	// A plugin's growth as one line, colored by the version that was the newest at the time
 	import { goto } from '$app/navigation';
 	import { onMount, tick } from 'svelte';
 	import { dateTicks, formatCount, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
-	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import { LINE_COLORS } from '$lib/downloads/colors';
 	import RangePicker from '$lib/downloads/RangePicker.svelte';
@@ -218,25 +219,24 @@
 			/>
 		{/if}
 	{/if}
-	<HelpTip class="ml-auto"><span class="block space-y-2">
-<p>
-	{zoomed
-		? `Each color is one version of ${zoomed.name}, while it was the newest.`
-		: detail === 'each'
-			? 'Each color is the version that was the newest at the time.'
-			: 'Each color is a group of versions, while one of them was the newest. Open a group to see each version.'}
-</p>
-<p>
-	Updates count as downloads, so a new version often lifts the line.
-	{#if measure === 'total' && !since && !zoomed && keptNote}{keptNote}{/if}
-	{#if measure === 'total' && drops.length}
-		{drops.length === 1
-			? `The drop on ${longDate(dayOf(line, drops[0]))} is Obsidian lowering its count.`
-			: 'The drops are Obsidian lowering its count.'}
-	{/if}
-	{#if guessedAny}Where GitHub gives no usable release date, a version starts on the day we first saw it.{/if}
-</p>
-	</span></HelpTip>
+	<HelpTip
+		class="ml-auto"
+		notes={[
+			zoomed
+				? `Each color is one version of ${zoomed.name}, while it was the newest.`
+				: detail === 'each'
+					? 'Each color is one version, while it was the newest.'
+					: 'Each color is a group of versions, while one of them was the newest.',
+			UPDATES_NOTE,
+			measure === 'total' && !since && !zoomed && keptNote,
+			measure === 'total' &&
+				drops.length > 0 &&
+				(drops.length === 1
+					? `The drop on ${longDate(dayOf(line, drops[0]))} is Obsidian lowering its count.`
+					: 'The drops are Obsidian lowering its count.'),
+			guessedAny && 'Where GitHub gives no usable release date, a version starts on the day we first saw it.'
+		]}
+	/>
 </div>
 
 <ul

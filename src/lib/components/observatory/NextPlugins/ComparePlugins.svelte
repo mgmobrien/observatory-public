@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	// The plugin on one chart with the leaders of its category, the plugins most like it, or any
 	// plugin that someone adds. A name in the key above the chart hides or shows its line, and the
 	// arrow beside it opens the plugin's page.
@@ -21,7 +22,6 @@
 		type View
 	} from '$lib/compare';
 	import { dateTicks, formatCount, shortDate } from '$lib/downloads/axis';
-	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import { LINE_COLORS } from '$lib/downloads/colors';
 	import LineRows from '$lib/downloads/LineRows.svelte';
@@ -452,22 +452,17 @@
 		<h2 id="compare-title" class="text-2xl font-semibold tracking-tight">
 			{maker ? `How ${maker}'s plugins compare` : own ? `How ${name} compares` : `Plugins like ${name}`}
 		</h2>
-		<div class="flex shrink-0">
-			{#if byDay || from <= DIP.to || lateStart || source === 'all'}<HelpTip><span class="block space-y-2">	{#if byDay}
-		<p>
-			Each point is the average of the seven days up to it, so that weekends don't make the lines
-			zigzag.
-		</p>
-	{:else if from <= DIP.to}
-		<p>{DIP_NOTE}</p>
-	{/if}
-	{#if lateStart}<p>{lateStart}</p>{/if}
-	{#if source === 'all' && (view === 'share' || view === 'rank')}
-		<p>
-			Plugins that have since left Obsidian's directory aren't counted.
-		</p>
-	{/if}
-</span></HelpTip>{/if}
+		<div class="flex shrink-0 items-center gap-1">
+			<HelpTip
+				notes={[
+					byDay && 'Each point is the average of the seven days up to it.',
+					!byDay && from <= DIP.to && DIP_NOTE,
+					lateStart,
+					source === 'all' &&
+						(view === 'share' || view === 'rank') &&
+						"Plugins that have since left Obsidian's directory aren't counted."
+				]}
+			/>
 			<ShareButton chart="compare" choice={shareChoice} />
 		</div>
 	</div>
