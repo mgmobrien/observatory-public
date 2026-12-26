@@ -7,9 +7,12 @@ import type { EntryGenerator, PageServerLoad } from './$types';
 // Built once per deploy, except for the addresses of vaults that are gone
 export const prerender = 'auto';
 
+/** The hand-written files. Only their names are used here. */
+const files = import.meta.glob('/src/lib/data/shared-vaults/*.json');
+
 export const entries: EntryGenerator = () =>
 	Object.entries(vaults as Record<string, VaultFound>)
-		.filter(([, vault]) => !isGone(vault) && vault.plugins.length)
+		.filter(([id, vault]) => !isGone(vault) && vault.plugins.length && `/src/lib/data/shared-vaults/${id}.json` in files)
 		.map(([vault]) => ({ vault }));
 
 export const load = (async ({ fetch, params }) => {

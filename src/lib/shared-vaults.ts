@@ -114,7 +114,7 @@ const REPO = /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9_][\w.-]*$/;
 export const PLUGIN_ID = /^[\w.-]{1,80}$/;
 const FIELDS = ['repo', 'use', 'name', 'about', 'path', 'why'];
 /** Characters that nobody sees, such as those that turn the text after them around */
-const UNSEEN = /[\p{Cc}\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069]/u;
+export const UNSEEN = /[\p{Cc}\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069]/gu;
 const LINK = /https?:|www\.|\]\(|<[a-z/]/i;
 
 /** What is wrong with a file someone wrote, in words that say how to fix it */
@@ -125,7 +125,7 @@ export function problemsOf(id: string, entry: unknown): string[] {
 	const text = (field: string, value: unknown, [from, to]: [number, number]) => {
 		if (typeof value !== 'string' || value.trim() !== value || value.length < from || value.length > to)
 			problems.push(`"${field}" must be ${from} to ${to} characters, without spaces around them`);
-		else if (LINK.test(value) || UNSEEN.test(value))
+		else if (LINK.test(value) || value.search(UNSEEN) >= 0)
 			problems.push(`"${field}" must be plain text on one line, without links`);
 	};
 	if (!ID.test(id) || id === 'my-vault')
@@ -166,13 +166,16 @@ const SIMILAR = 3;
 export function prepareVaults(
 	entries: Record<string, VaultEntry>,
 	found: Record<string, VaultFound>,
-	known: (plugin: string) => KnownPlugin | undefined
+	known: (plugin: string) => KnownPlugin | undefined,
+	/** Plugins we never show, src/lib/blocked-plugins.ts */
+	blocked: ReadonlySet<string>
 ) {
 	const uses = Object.keys(USES);
 	const vaults = Object.entries(entries)
 		.flatMap(([id, entry]) => {
-			const inside = found[id];
-			if (!inside || isGone(inside) || !inside.plugins.length) return [];
+			if (!found[id] || isGone(found[id])) return [];
+			const inside = { ...found[id], plugins: found[id].plugins.filter((plugin) => !blocked.has(plugin)) };
+			if (!inside.plugins.length) return [];
 			const card: VaultCard = {
 				id,
 				name: entry.name,

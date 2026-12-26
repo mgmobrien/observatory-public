@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { isGone, PLUGIN_ID, type VaultEntry, type VaultFound } from '../../src/lib/shared-vaults';
+import { isGone, PLUGIN_ID, UNSEEN, type VaultEntry, type VaultFound } from '../../src/lib/shared-vaults';
 import { FOUND_FILE, readEntries, readFound } from './read';
 
 const AT_ONCE = 8;
@@ -75,8 +75,8 @@ async function readVault({ repo, path }: VaultEntry): Promise<Omit<VaultFound, '
 		const folders = new Set<string>();
 		for (const file of files) {
 			const inside = file.startsWith(vault) ? file.slice(vault.length).split('/') : [];
-			if (inside.length > 1 && !/^[._]?(git|obsidian|trash|vscode)|^\./.test(inside[0]) && !NOT_NOTES.has(inside[0]))
-				folders.add(inside[0].slice(0, 80));
+			const name = inside[0]?.replace(UNSEEN, '').trim();
+			if (inside.length > 1 && name && !name.startsWith('.') && !NOT_NOTES.has(name)) folders.add(name.slice(0, 80));
 		}
 		return {
 			repo,

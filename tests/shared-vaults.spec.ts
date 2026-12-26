@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { blockedPlugins } from '../src/lib/blocked-plugins';
 import { ADD_VAULT, isGone, prepareVaults, problemsOf, type VaultEntry, type VaultFound } from '../src/lib/shared-vaults';
 
 const DIR = 'src/lib/data/shared-vaults';
@@ -78,7 +79,7 @@ test.describe('The list of shared vaults', () => {
 		const known = (id: string) =>
 			id === 'dataview' ? { name: 'Dataview', listed: true } : id === 'lost' ? { name: 'Lost', listed: false } : undefined;
 		const pages = (more: Partial<VaultFound>) =>
-			prepareVaults({ garden: entry() as VaultEntry }, { garden: vault(more) }, known).pages;
+			prepareVaults({ garden: entry() as VaultEntry }, { garden: vault(more) }, known, new Set()).pages;
 		expect(pages({ missing: '2026-12-13' })).toHaveLength(0);
 		const [page] = pages({ missing: '2026-12-15' });
 		expect(page.groups.flatMap(({ plugins }) => plugins.map(({ id }) => id))).toEqual(['dataview']);
@@ -87,6 +88,19 @@ test.describe('The list of shared vaults', () => {
 			['never-heard-of', undefined]
 		]);
 	});
+});
+
+test('A blocked plugin is left out of the vaults that turn it on', () => {
+	const known = (id: string) => ({ name: id, listed: id === 'dataview' });
+	const { pages, list, seen } = prepareVaults(
+		{ garden: entry() as VaultEntry },
+		{ garden: vault({ plugins: ['dataview', 'copied'] }) },
+		known,
+		new Set(['copied'])
+	);
+	expect(JSON.stringify([pages, list])).not.toContain('copied');
+	expect(pages[0].vault.plugins).toBe(1);
+	expect(seen('copied')).toBeUndefined();
 });
 
 test('The chart and the list narrow down to the vaults that run the picked plugins', async ({ page }) => {
@@ -117,7 +131,9 @@ test('A vault’s page shows its plugins and leads to the vault', async ({ page,
 	await page.goto('/loadouts/vaults/research-vault');
 	await expect(page.locator('h1')).toHaveText('Research Vault');
 	const plugins = page.getByTestId('vault-plugins');
-	await expect(plugins.locator('li')).toHaveCount(found['research-vault'].plugins.length);
+	await expect(plugins.locator('li')).toHaveCount(
+		found['research-vault'].plugins.filter((id) => !blockedPlugins.has(id)).length
+	);
 	for (const href of await plugins.locator('a[href^="/plugins/"]').evaluateAll((all) => all.map((a) => a.getAttribute('href')!)))
 		expect((await request.head(href)).status(), href).toBe(200);
 	await expect(page.getByRole('link', { name: 'Open the vault on GitHub' })).toHaveAttribute(

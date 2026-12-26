@@ -1542,7 +1542,7 @@ async function main() {
 			listed: true,
 			category: category ? { id: category, name: categoryNames.get(category) ?? category } : undefined
 		};
-	});
+	}, blockedPlugins);
 	write('shared-vaults', sharedVaults.list);
 	for (const page of sharedVaults.pages) write(`vaults/${page.vault.id}`, page);
 
