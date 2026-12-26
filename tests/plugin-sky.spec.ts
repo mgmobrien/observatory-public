@@ -217,7 +217,7 @@ test('A box drawn with the mouse zooms in and opens no plugin', async ({ page })
 	await page.mouse.move(box.x + 300, box.y + 330);
 	await page.mouse.up();
 	await expect(page.locator('#sky-title')).toHaveText(/^[\d,]+ plugins arrived from .+ to .+$/);
-	await expect(page).toHaveURL(/\/plugins$/);
+	await expect(page).toHaveURL(/\/plugins\/chart\/sky\?at=[\d-]+,[\d-]+$/);
 });
 
 test('Zooming out counts every plugin that comes back', async ({ page }) => {

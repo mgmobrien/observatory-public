@@ -44,7 +44,9 @@ test('Stars show in dark mode only', async ({ page }) => {
 
 test('A visit gets up to 100 times as many stars, keeps that from page to page, and fetches no more than it needs', async ({ browser }) => {
 	const amount = async (chance: number) => {
-		const page = await browser.newPage({ colorScheme: 'dark', reducedMotion: 'reduce' });
+		const page = await browser.newPage({ colorScheme: 'dark', reducedMotion: 'reduce', timezoneId: 'UTC' });
+		// How many are above the hills depends on the hour and the place
+		await page.clock.setFixedTime(new Date('2026-12-25T06:00:00Z'));
 		await page.addInitScript((chance) => {
 			// The sky looks up its canvases, and right after that it decides what kind of visit this is
 			const { querySelectorAll } = Element.prototype;
