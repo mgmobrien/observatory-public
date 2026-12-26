@@ -1,9 +1,10 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	// One row for each of a maker's plugins on a shared time axis: downloads a week, and a mark for
 	// each week with a new version. Pointing at a week reads it in every row at once.
 	import { dateTicks, formatCount, longDate, shortDate } from '$lib/downloads/axis';
 	import ChartKey, { type KeyItem } from '$lib/downloads/ChartKey.svelte';
-	import { DIP, DIP_NOTE } from '$lib/downloads/notes';
+	import { DIP, DIP_NOTE, UPDATES_NOTE } from '$lib/downloads/notes';
 	import { RANGE_DAYS, toDate, toDay, type Period, type Range } from '$lib/downloads/series';
 	import { nearest } from '$lib/downloads/pointing';
 	import RangePicker from '$lib/downloads/RangePicker.svelte';
@@ -160,13 +161,16 @@
 		<RangePicker {ranges} bind:value={range} />
 	</div>
 {/if}
-<div class="mb-4 mt-4 space-y-1">
+<div class="mb-4 mt-4 flex items-start justify-between gap-4">
 	<ChartKey items={key} bind:hidden />
-	{#if rows.length > 1}
-		<p class="text-sm text-muted-foreground">
-			Every row has its own scale, so compare the numbers and not the heights.
-		</p>
-	{/if}
+	<HelpTip
+		notes={[
+			UPDATES_NOTE,
+			rows.length > 1 && 'Every row has its own scale, so compare the numbers and not the heights.',
+			'A gap means there was no count.',
+			showDip && DIP_NOTE
+		]}
+	/>
 </div>
 <!-- svelte-ignore a11y-no-noninteractive-tabindex a11y-no-noninteractive-element-interactions -->
 <div
@@ -285,10 +289,3 @@
 {#if rows.length > FIRST_ROWS && !showAll}
 	<button class="link-button mt-3" on:click={() => (showAll = true)}>Show all {rows.length} plugins</button>
 {/if}
-<div class="mt-4 max-w-3xl space-y-1 text-sm text-muted-foreground">
-	<p>
-		Obsidian counts updates as downloads, so a new version often brings a wave of them.
-		A gap means there was no count.
-	</p>
-	{#if showDip}<p>{DIP_NOTE}</p>{/if}
-</div>

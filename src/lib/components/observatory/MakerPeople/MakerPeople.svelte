@@ -215,7 +215,3 @@
 		{/each}
 	</ul>
 </div>
-<p class="mt-3 max-w-3xl text-sm text-muted-foreground">
-	A thicker line means more commits on GitHub. Only people who make plugins themselves are shown, from three
-	commits up.
-</p>

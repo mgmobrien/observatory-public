@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	// Plays back which plugins were ahead. The page comes with the newest step, and
 	// everything before it is loaded when someone presses play, drags the slider or picks a view.
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
@@ -182,7 +183,15 @@
 <section aria-labelledby="replay-title" data-testid="leaders-replay">
 	<div class="flex items-start justify-between gap-4">
 		<h2 id="replay-title" class="text-2xl font-semibold tracking-tight">{title}</h2>
-		<ShareButton chart="replay" {choice} />
+		<div class="flex shrink-0 items-center gap-1">
+			<HelpTip
+				notes={[
+					"Plugins that have since left Obsidian's directory aren't shown.",
+					film && dateOf(0) <= DIP.to && DIP_NOTE
+				]}
+			/>
+			<ShareButton chart="replay" {choice} />
+		</div>
 	</div>
 	{#if finding}<p class="mt-1 max-w-3xl text-muted-foreground">{finding}</p>{/if}
 
@@ -263,10 +272,4 @@
 			{/each}
 		</ol>
 	</div>
-	{#if film && dateOf(0) <= DIP.to}
-		<p class="mt-2 text-sm text-muted-foreground">{DIP_NOTE}</p>
-	{/if}
-	<p class="mt-2 text-sm text-muted-foreground">
-		Plugins that have since left Obsidian's directory aren't shown.
-	</p>
 </section>
