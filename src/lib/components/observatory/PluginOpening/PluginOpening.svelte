@@ -107,7 +107,7 @@
 			<p class={small}>downloads this week{week.change}</p>
 			{#if weeks.length >= FEWEST_WEEKS}
 				<p class="mt-3 text-xs text-muted-foreground">
-					{weeks.length === 26 ? 'The last six months, by week' : 'By week since the first count'}
+					{weeks.length === 26 ? 'Weekly downloads in the last six months' : 'Weekly downloads since the first count'}
 				</p>
 				<PointChart
 					place="below"

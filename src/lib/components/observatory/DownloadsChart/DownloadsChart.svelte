@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import { onMount, tick } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
@@ -15,7 +16,7 @@
 		type Range
 	} from '$lib/downloads/series';
 	import { dateTicks, formatCount, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
-	import { DIP, DIP_NOTE, countNotes, keptNote } from '$lib/downloads/notes';
+	import { DIP, DIP_NOTE, UPDATES_NOTE, countNotes, keptNote } from '$lib/downloads/notes';
 	import { compareText, dayCount } from '$lib/downloads/change';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import ChartKey, { type KeyItem } from '$lib/downloads/ChartKey.svelte';
@@ -228,11 +229,27 @@
 			>
 			<span class="text-lg font-medium sm:text-xl">{headline}</span>
 		</h2>
-		{#if enough}<ShareButton chart="downloads" choice={{
+		{#if enough}<div class="flex shrink-0 items-center gap-1">
+				<HelpTip
+					notes={[
+						UPDATES_NOTE,
+						lineBefore &&
+							shownRange !== 'all' &&
+							!hidden.has('before') &&
+							!!sum.compared?.skipped &&
+							`The change leaves out ${dayCount(sum.compared.skipped)} that Obsidian didn't count properly in one of the two periods.`,
+						bars.some(({ counted }) => counted) &&
+							'Obsidian missed some days in the lighter weeks, so they are estimated from the days it did count.',
+						showDip && DIP_NOTE,
+						...notes
+					]}
+				/>
+				<ShareButton chart="downloads" choice={{
 					measure: showTotal ? measure : undefined,
 					period: showTotal ? undefined : shownRange,
 					hide: listHidden(hidden)
-				}} />{/if}
+				}} />
+			</div>{/if}
 	</div>
 
 	{#if bars.length && !enough}
@@ -265,7 +282,7 @@
 				count={bars.length}
 				{max}
 				valueLines={valueTicks(max)}
-				unit={showTotal ? 'Total downloads' : byDay ? 'Downloads a day' : 'Downloads a week'}
+				unit={showTotal ? 'Total downloads' : byDay ? 'Daily downloads' : 'Weekly downloads'}
 				{dates}
 				choose={showVersions}
 				choosable={(index) => releaseDays.includes(index)}
@@ -370,38 +387,6 @@
 			</ChartFrame>
 		</div>
 
-		<div class="mt-4 space-y-1 text-sm text-muted-foreground">
-			{#if lineBefore && shownRange !== 'all' && !hidden.has('before')}
-				<p>
-					The gray line is the {RANGE_LENGTHS[shownRange]} before, {byDay ? 'day by day' : 'week by week'}.
-					{#if sum.compared?.skipped}
-						The change leaves out {dayCount(sum.compared.skipped)} that Obsidian didn't count properly in one of the
-						two periods.
-					{/if}
-				</p>
-			{/if}
-			{#if releases.length}
-				<p>
-					{releases.length === 1
-						? 'One version was'
-						: `${formatCount(releases.length)} versions were`} released in this period. Obsidian counts updates
-					as downloads, so a new version often brings a wave of them.
-				</p>
-			{/if}
-			{#if bars.some(({ counted }) => counted)}
-				<p>
-					Obsidian missed some days in the lighter weeks, so they are estimated from the days it did count.
-				</p>
-			{/if}
-			{#if showDip}
-				<p>
-					{DIP_NOTE}
-				</p>
-			{/if}
-			{#each notes as note (note)}
-				<p>{note}</p>
-			{/each}
-		</div>
 	{/if}
 
 	{#if versions.length}

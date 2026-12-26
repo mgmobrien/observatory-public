@@ -12,7 +12,7 @@
 	export let count: number;
 	export let max: number;
 	export let valueLines: number[];
-	/** What the values count, such as "Downloads a week" */
+	/** What the values count, such as "Weekly downloads" */
 	export let unit: string;
 	export let dates: Array<DateTick & { position: number }>;
 	/** Svelte only uses a default at the start, so a caller that goes back to undefined needs this */

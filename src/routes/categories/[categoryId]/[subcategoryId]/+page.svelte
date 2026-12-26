@@ -126,7 +126,7 @@
 					</p>
 				{/if}
 				<p class="mb-3 mt-5 text-sm text-muted-foreground">
-					The charts show each plugin’s downloads a week over the last three months.
+					The charts show each plugin’s weekly downloads over the last three months.
 				</p>
 				<News news={data.news} {dataDate} />
 			</section>
@@ -149,10 +149,6 @@
 			{:else}
 				<PluginList {plugins} {dataDate} />
 			{/if}
-			<p class="mt-3 text-xs text-muted-foreground">
-				A plugin that does several things counts in full in each place it is listed. Obsidian counts
-				updates as downloads, so a plugin that releases often climbs higher than one that doesn’t.
-			</p>
 		</section>
 
 		{#if siblings.length}

@@ -15,7 +15,7 @@
 	import AgentAnswer from '$lib/answers/AgentAnswer.svelte';
 	import { BY_US, isOurs } from '$lib/answers/api';
 	import { createAsker } from '$lib/answers/ask';
-	import { onDestroy } from 'svelte';
+	import { afterUpdate, beforeUpdate, onDestroy, tick } from 'svelte';
 	import { createSearchRecorder } from '$lib/search/record';
 	import { hiddenFilters, listAddress } from '$lib/search/list-address';
 	import debounce from 'lodash-es/debounce';
@@ -62,9 +62,35 @@
 		direction: params.get('direction') ?? 'desc'
 	};
 
-	let searchInput = browser
-		? ((hiddenFilters($page.url) ?? $page.url.searchParams).get('search') ?? '')
-		: '';
+	let searchInput = '';
+	let bar: HTMLElement;
+
+	// A link to a search opens on its results, without the picture above them. The picture stays
+	// for a search typed here, because the box would jump away from under the typing otherwise.
+	let openedWithSearch = false;
+	let ownAddress = '';
+	$: arrive($page.url);
+
+	function arrive(url: URL) {
+		if (browser && url.pathname + url.search + url.hash === ownAddress) return;
+		const search = ((browser && hiddenFilters(url)) || url.searchParams).get('search') ?? '';
+		ownAddress = '';
+		openedWithSearch = !!search.trim();
+		if (browser) searchInput = search;
+	}
+
+	// The picture of a category can be higher or lower than the last one, and the box stays put
+	let top: number | undefined;
+	beforeUpdate(() => (top ??= ownAddress ? bar?.getBoundingClientRect().top : undefined));
+	afterUpdate(async () => {
+		// The picture draws itself once more after it has measured its own width
+		await tick();
+		if (top === undefined || !bar) return;
+		const moved = bar.getBoundingClientRect().top - top;
+		top = undefined;
+		if (Math.abs(moved) > 1 && !openedWithSearch) window.scrollBy(0, moved);
+	});
+
 	let searchInputRef: HTMLInputElement;
 	let isSearching = false;
 
@@ -118,7 +144,8 @@
 
 		loading = { state: 'loading', isLoading: true };
 
-		return goto(listAddress({ ...activeFilters, page: data.currentPage, ...updates }), {
+		ownAddress = listAddress({ ...activeFilters, page: data.currentPage, ...updates });
+		return goto(ownAddress, {
 			replaceState: true,
 			noScroll: true,
 			keepFocus: true
@@ -154,7 +181,11 @@
 <svelte:window on:pagehide={recorder.finish} />
 
 <div class="space-y-4">
-	<div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+	{#if !openedWithSearch}
+		<slot />
+	{/if}
+
+	<div bind:this={bar} class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
 		<div class="sm:flex-1">
 			<Input
 				type="search"
@@ -180,8 +211,6 @@
 			/>
 		{/if}
 	</div>
-
-	<slot />
 
 	{#if failed}
 		<p class="text-sm text-destructive" role="alert">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	// Compares plugins over a period the reader picks. The period also decides which plugins are
 	// shown, unless `picked` lists some.
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
@@ -157,10 +158,10 @@
 
 	function units(measure: string, range: Range, shareOf: string, from: string): string {
 		if (measure === 'running')
-			return range === 'all' ? 'Downloads since each plugin appeared' : `Downloads added up since ${longDate(from)}`;
-		if (measure === 'share') return `Share of downloads across ${shareOf}, by ${range === 'week' ? 'day' : 'week'}`;
-		if (isAverage(range)) return 'Downloads a day, averaged over seven days';
-		return `Downloads, by ${range === 'week' ? 'day' : 'week'}`;
+			return range === 'all' ? 'Total downloads' : `Total downloads since ${longDate(from)}`;
+		if (measure === 'share') return `Share of downloads across ${shareOf}, each ${range === 'week' ? 'day' : 'week'}`;
+		if (isAverage(range)) return 'Daily downloads, as a 7-day average';
+		return `${range === 'week' ? 'Daily' : 'Weekly'} downloads`;
 	}
 
 	const formatShare = (value: number) => `${value.toFixed(value < 10 ? 1 : 0)}%`;
@@ -192,15 +193,28 @@
 			class={level === 1 ? 'text-balance text-3xl font-semibold tracking-tight sm:text-4xl' : 'text-2xl font-semibold tracking-tight'}
 			>{title}</svelte:element
 		>
-		<ShareButton
-			chart="trends"
-			choice={{
-				measure: measure === 'downloads' ? undefined : measure,
-				period: range,
-				with: picked?.map(({ id }) => id).join(','),
-				hide: listHidden(hidden)
-			}}
-		/>
+		<div class="flex shrink-0 items-center gap-1">
+			<HelpTip
+				notes={[
+					explain && "Downloads include updates, so a plugin that releases often climbs higher than one that doesn't.",
+					showBefore &&
+						!showShare &&
+						lines.some(({ sum }) => sum.compared?.skipped) &&
+						"A day that Obsidian didn't count properly is left out of the change in both periods.",
+					from <= DIP.from && DIP_NOTE,
+					...notes
+				]}
+			/>
+			<ShareButton
+				chart="trends"
+				choice={{
+					measure: measure === 'downloads' ? undefined : measure,
+					period: range,
+					with: picked?.map(({ id }) => id).join(','),
+					hide: listHidden(hidden)
+				}}
+			/>
+		</div>
 	</div>
 	<p class="mt-1 text-muted-foreground">
 		{#if picked}
@@ -351,25 +365,10 @@
 			{/each}
 			{#if showBefore && !showShare}
 				<li class="list-none pt-2 text-xs text-muted-foreground">
-					The numbers are for the last {length}, and the changes are against the {length} before. {#if lines.some(({ sum }) => sum.compared?.skipped)}A
-						day that Obsidian didn't count properly is left out of the change in both periods.{/if}
+					Changes are against the {length} before.
 				</li>
 			{/if}
 		</ol>
 	</div>
 
-	<div class="mt-4 space-y-1 text-sm text-muted-foreground">
-		{#if explain}
-			<p>
-				Obsidian counts updates as downloads, so a plugin that releases often climbs higher than one that
-				doesn't. The numbers run through {longDate(trends.end)}.
-			</p>
-		{/if}
-		{#if from <= DIP.from}
-			<p>{DIP_NOTE}</p>
-		{/if}
-		{#each notes as note (note)}
-			<p>{note}</p>
-		{/each}
-	</div>
 </section>

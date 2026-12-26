@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { formatCount, formatDate } from '$lib/downloads/axis';
@@ -29,7 +30,7 @@
 	);
 
 	const title = 'Obsidian plugins updated this week | Observatory';
-	$: description = `New versions of Obsidian plugins from the last seven days, by day. ${formatCount(count)} plugins were updated in the week to ${formatDate(dataDate, { month: 'long', day: 'numeric', year: 'numeric' })}.`;
+	$: description = `${formatCount(count)} Obsidian plugins got a new version in the week to ${formatDate(dataDate, { month: 'long', day: 'numeric', year: 'numeric' })}. See which ones, with their downloads day by day.`;
 </script>
 
 <PageMeta {title} {description} path="/updates" />
@@ -43,23 +44,28 @@
 			These are the {formatCount(plugins.length)} most downloaded of them.
 		{/if}
 		A version is listed on the day it first appeared in Obsidian's counts, which can be a day or two after its
-		release. The page is updated daily.
+		release.
 	</p>
 
 	{#if waves.length}
 		<section class="mt-10" aria-labelledby="waves-title">
 			<div class="flex items-start justify-between gap-4">
 				<h2 id="waves-title" class="text-2xl font-semibold tracking-tight">
-					The biggest waves of downloads after a new version
+					The biggest jumps in downloads after a new version
 				</h2>
-				<ShareButton chart="waves" />
+				<div class="flex shrink-0 items-center gap-1">
+					<HelpTip
+						notes={[
+							'Of the plugins listed here with at least 50 downloads a day, these gained the largest percentage after a new version, compared with the seven days before it. Part of each wave is people updating a plugin that they already have.'
+						]}
+					/>
+					<ShareButton chart="waves" />
+				</div>
 			</div>
 			<p class="mt-1 text-sm text-muted-foreground">
-				Each bar is a day, up to {shortDay(dataDate)}, and the
-				<span class="font-semibold text-orange-800 dark:text-orange-400">orange</span> ones are days when a new version
-				first appeared. Of the plugins listed here with at least 50 downloads a day, these gained the largest
-				percentage after a new version, compared with the seven days before it.
-				Part of each wave is people updating a plugin that they already have.
+				Downloads a day up to {shortDay(dataDate)}, with
+				<span class="font-semibold text-orange-800 dark:text-orange-400">orange</span> for days when a new version first
+				appeared
 			</p>
 			<ul class="mt-4 grid grid-cols-1 gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each waves as plugin (plugin.id)}
@@ -97,7 +103,7 @@
 				<h2 id={date} class="text-2xl font-semibold tracking-tight">{day(date)}</h2>
 				<ChartKey
 					items={[
-						{ id: 'day', fixed: true, label: 'Downloads a day', shape: 'bar', tone: 'bg-blue-600/50 dark:bg-blue-400/60' },
+						{ id: 'day', fixed: true, label: 'Daily downloads', shape: 'bar', tone: 'bg-blue-600/50 dark:bg-blue-400/60' },
 						{ id: 'version', fixed: true, label: 'New version', shape: 'bar', tone: 'bg-orange-500' }
 					]}
 				/>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	// The plugin on one chart with the leaders of its category, the plugins most like it, or any
 	// plugin that someone adds. A name in the key above the chart hides or shows its line, and the
 	// arrow beside it opens the plugin's page.
@@ -451,7 +452,19 @@
 		<h2 id="compare-title" class="text-2xl font-semibold tracking-tight">
 			{maker ? `How ${maker}'s plugins compare` : own ? `How ${name} compares` : `Plugins like ${name}`}
 		</h2>
-		<ShareButton chart="compare" choice={shareChoice} />
+		<div class="flex shrink-0 items-center gap-1">
+			<HelpTip
+				notes={[
+					byDay && 'Each point is the average of the seven days up to it.',
+					!byDay && from <= DIP.to && DIP_NOTE,
+					lateStart,
+					source === 'all' &&
+						(view === 'share' || view === 'rank') &&
+						"Plugins that have since left Obsidian's directory aren't counted."
+				]}
+			/>
+			<ShareButton chart="compare" choice={shareChoice} />
+		</div>
 	</div>
 	{#if finding}<p class="mt-1 max-w-3xl text-muted-foreground">{finding}</p>{/if}
 
@@ -632,20 +645,6 @@
 			</svelte:fragment>
 		</ChartFrame>
 	</div>
-	{#if byDay}
-		<p class="mt-2 text-sm text-muted-foreground">
-			Each point is the average of the seven days up to it, so that weekends don't make the lines
-			zigzag.
-		</p>
-	{:else if from <= DIP.to}
-		<p class="mt-2 text-sm text-muted-foreground">{DIP_NOTE}</p>
-	{/if}
-	{#if lateStart}<p class="mt-2 text-sm text-muted-foreground">{lateStart}</p>{/if}
-	{#if source === 'all' && (view === 'share' || view === 'rank')}
-		<p class="mt-2 text-sm text-muted-foreground">
-			Plugins that have since left Obsidian's directory aren't counted.
-		</p>
-	{/if}
 	{#if unloaded.length}
 		<p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" role="alert">
 			{joined(unloaded.map(({ name }) => name))} didn't load for this period.

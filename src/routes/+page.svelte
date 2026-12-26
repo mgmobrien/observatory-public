@@ -2,6 +2,7 @@
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import HomeExplorer from '$lib/components/observatory/HomeExplorer/HomeExplorer.svelte';
 	import HomeNews from '$lib/components/observatory/HomeExplorer/HomeNews.svelte';
+	import InUse from '$lib/components/observatory/InUse/InUse.svelte';
 	import SearchOrAsk from '$lib/components/observatory/SearchOrAsk/SearchOrAsk.svelte';
 	import { formatCount, formatDate } from '$lib/downloads/axis';
 
@@ -67,7 +68,9 @@
 
 	<HomeExplorer opening={home.opening} categories={home.categories} />
 
-	<div class="mt-14"><HomeNews {home} {added} /></div>
+	<InUse data={home.inUse} />
+
+	<div class="mt-16"><HomeNews {home} {added} /></div>
 
 	<p class="mt-12 max-w-4xl text-sm text-muted-foreground">
 		Since our records began, the most downloaded plugins are {#each home.allTime as { id, name, downloads }, i (id)}{i

@@ -207,7 +207,7 @@
 				<section class="mt-12" id="versions">
 					<div class="flex items-start justify-between gap-4">
 						<h2 class="text-xl font-semibold">
-							{showVersions ? `How ${metadata.name} grew, version by version` : 'What has been changing'}
+							{showVersions ? `How ${metadata.name} grew` : 'What has been changing'}
 						</h2>
 						{#if chart && showVersions}<ShareButton chart="versions" choice={versionsChoice} />{/if}
 					</div>

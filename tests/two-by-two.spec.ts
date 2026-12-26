@@ -100,8 +100,10 @@ test('A scored plugin is marked on its own page, and others keep the scatter plo
 });
 
 test('The chart of a subcategory stands on its page, and a plugin leads to it', async ({ page }) => {
-	await page.goto('/plugins/obsidian-pandoc');
-	await page.getByRole('link', { name: 'See how they were scored' }).click();
+	await page.goto('/plugins/obsidian-pandoc', { waitUntil: 'networkidle' });
+	const map = page.locator('section[aria-labelledby=map-title]');
+	await map.getByRole('button', { name: 'About this chart' }).click();
+	await map.getByRole('link', { name: 'See how each plugin was scored' }).click();
 	await expect(page).toHaveURL('/categories/publishing-export/documents#apart-documents');
 	await expect(page.locator('#apart-documents .plot')).toBeVisible();
 	await page.goto('/categories/publishing-export');
@@ -113,7 +115,8 @@ test('Every page whose chart holds Relay says who makes it', async ({ page }) =>
 		.locator('section[aria-labelledby=map-title]')
 		.getByText('Relay is made by System 3, which also makes this site.');
 	for (const id of ['system3-relay', 'peerdraft']) {
-		await page.goto(`/plugins/${id}`);
+		await page.goto(`/plugins/${id}`, { waitUntil: 'networkidle' });
+		await page.locator('section[aria-labelledby=map-title]').getByRole('button', { name: 'About this chart' }).click();
 		await expect(disclosure).toBeVisible();
 	}
 	await page.goto('/plugins/omnisearch');

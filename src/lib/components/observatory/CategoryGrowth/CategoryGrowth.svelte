@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	// How the categories changed beside each other: as bands that share out each week's downloads, as
 	// lines of downloads, or as places. Eight categories have a color. The others are one gray band, or
 	// thin gray lines that can still be pointed at.
@@ -264,11 +265,11 @@
 	$: detail = byId.get(chosen)!;
 	$: change = changes.find(({ id }) => id === chosen)!;
 	$: place = 1 + categories.findIndex(({ id }) => id === chosen);
-	$: stepText = steps.size === 1 ? 'by week' : `averaged over ${steps.size} weeks`;
+	$: stepText = steps.size === 1 ? 'each week' : `as a ${steps.size}-week average`;
 	$: units = {
 		share: `Share of all downloads, ${stepText}`,
-		downloads: `Downloads a week${steps.size === 1 ? '' : `, ${stepText}`}`,
-		rank: `Place among the ${lowest} categories by downloads, in steps of ${steps.size} weeks`
+		downloads: `Weekly downloads${steps.size === 1 ? '' : `, ${stepText}`}`,
+		rank: `Rank among the ${lowest} categories by downloads`
 	}[drawnView];
 	$: hiddenNames = [...hidden].map((id) => (id === OTHERS ? 'the others' : nameOf(id)));
 	$: choice = {
@@ -284,7 +285,29 @@
 		<h2 id="growth-title" class="text-2xl font-semibold tracking-tight">
 			How the categories changed over time
 		</h2>
-		<ShareButton chart="growth" {choice} />
+		<div class="flex shrink-0 items-center gap-1">
+			<HelpTip>
+				<p>
+					Each plugin counts once here, in its main category, so that the shares add up to 100%. Plugins that have
+					since left Obsidian's list are included for the time they were in it.
+				</p>
+				{#if drawnRange === 'all'}
+					<p>
+						There are few counts from August to September 2021 and from December 2021 to February 2022, so the chart
+						joins the months on both sides.
+					</p>
+				{/if}
+				{#if drawnView === 'downloads' && from <= DIP.to && end >= DIP.from}<p>{DIP_NOTE}</p>{/if}
+				{#if from <= AUTOMATED_REQUESTS.to && end >= AUTOMATED_REQUESTS.from}
+					<p>
+						Automated requests raised the counts of most plugins from July to early November 2026, so part of the
+						changes in those months isn't people.
+						<a class="text-link" href="/guides/falling-downloads">What happened to the counts</a>
+					</p>
+				{/if}
+			</HelpTip>
+			<ShareButton chart="growth" {choice} />
+		</div>
 	</div>
 	<p class="mt-1 max-w-3xl text-muted-foreground" data-testid="growth-finding">
 		{DURING[drawnRange]},
@@ -331,7 +354,6 @@
 			bind:hidden
 		/>
 		<div class="mb-3 mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-			<p>Select a name to hide it.</p>
 			<label class="flex items-center gap-2">
 				Color another one
 				<select
@@ -456,10 +478,6 @@
 								? ' and '
 								: ', '
 							: ''}<a class="text-link" href="/plugins/{id}">{name}</a> ({shareText(share)}{i ? '' : ' of the category'}){/each}.
-					{#if detail.leaders.some(({ id }) => id === 'system3-relay')}
-						<a href="https://system3.md" class="underline hover:text-foreground">System 3</a> makes both
-						Relay and this site.
-					{/if}
 				</p>
 			{/if}
 		</div>
@@ -468,27 +486,4 @@
 		>
 	</div>
 
-	<div class="mt-3 max-w-3xl space-y-1 text-sm text-muted-foreground">
-		<p>
-			Here each plugin counts once, in its main category, so that the shares add up to 100%.
-			Elsewhere on this page a plugin counts in every category it belongs to. Plugins that have since
-			left Obsidian's list are included for the time they were in it.
-		</p>
-		{#if drawnRange === 'all'}
-			<p>
-				There are few counts from August to September 2021 and from December 2021 to February 2022, so
-				the chart joins the months on both sides.
-			</p>
-		{/if}
-		{#if drawnView === 'downloads' && from <= DIP.to && end >= DIP.from}
-			<p>{DIP_NOTE}</p>
-		{/if}
-		{#if from <= AUTOMATED_REQUESTS.to && end >= AUTOMATED_REQUESTS.from}
-			<p>
-				Automated requests raised the counts of most plugins from July to early November 2026, so part
-				of the changes in those months isn't people.
-				<a class="text-link" href="/guides/falling-downloads">What happened to the counts</a>
-			</p>
-		{/if}
-	</div>
 </section>

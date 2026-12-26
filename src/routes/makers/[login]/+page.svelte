@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import type { ShareChoice } from '$lib/share';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
@@ -126,7 +127,7 @@
 		<section class="mt-9" aria-labelledby="plugins">
 			<div class="flex items-start justify-between gap-4">
 				<h2 id="plugins" class="text-2xl font-semibold tracking-tight">
-					{plugins.length === 1 ? 'Their plugin' : 'Their plugins'}, week by week
+					Weekly downloads of their {plugins.length === 1 ? 'plugin' : 'plugins'}
 				</h2>
 				<ShareButton chart="timeline" choice={timelineChoice} />
 			</div>
@@ -230,9 +231,17 @@
 
 	{#if people.length || groups.length}
 		<section class="mt-14 scroll-mt-20" id="people" aria-labelledby="people-title">
-			<h2 id="people-title" class="max-w-3xl text-balance text-2xl font-semibold tracking-tight">
-				{peopleTitle || (isGroup ? 'Who is in it' : 'Who they work with')}
-			</h2>
+			<div class="flex items-start justify-between gap-4">
+				<h2 id="people-title" class="max-w-3xl text-balance text-2xl font-semibold tracking-tight">
+					{peopleTitle || (isGroup ? 'Who is in it' : 'Who they work with')}
+				</h2>
+				<HelpTip
+					notes={[
+						people.length > 0 &&
+							'A thicker line means more commits on GitHub. Only people who make plugins themselves are shown, from three commits up.'
+					]}
+				/>
+			</div>
 			{#if groups.length}
 				<p class="mt-2 max-w-3xl">
 					{isGroup ? 'Public members who make plugins:' : 'On GitHub they belong to'}
