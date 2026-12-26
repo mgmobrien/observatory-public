@@ -139,6 +139,8 @@ export interface PluginPageData {
 	writeUp?: WriteUp;
 	/** What visitors told us about using it, or why they stopped */
 	said?: VisitorLine[];
+	/** Visitors who sent a loadout with it, but no reason */
+	turnedOn?: string[];
 	/** The vaults that people shared in which it is turned on */
 	vaults?: SeenInVaults;
 	/** It does a job that Relay does too, which we say because we make Relay */

@@ -10,6 +10,7 @@
 import { usesOfPlugin } from "./loadouts/people";
 import type { PluginProfile, Voice } from "./plugin-profile";
 import { LINES_REPO, type VisitorLine } from "./visitor-lines";
+import { loadoutPath } from "./visitor-loadouts";
 
 export type Lane = "use" | "left" | "problem";
 
@@ -357,11 +358,18 @@ export function whoUsesIt(
 
   // Their own words come first, because they were written for this page
   const toSaid = (line: VisitorLine): Said => ({
-    person: { name: line.who, href: `https://github.com/${line.who}` },
+    person: {
+      name: line.who,
+      href: line.loadout
+        ? loadoutPath(line.who)
+        : `https://github.com/${line.who}`,
+    },
     visitor: {
       more: [
         line.since &&
           `Since ${line.since.length > 4 ? month(`${line.since}-01`, "long") : line.since}.`,
+        line.until &&
+          `Stopped in ${line.until.length > 4 ? month(`${line.until}-01`, "long") : line.until}.`,
         line.instead && `Now uses ${line.instead.replace(/[.\s]+$/, "")}.`,
       ]
         .filter(Boolean)
