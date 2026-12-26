@@ -4,6 +4,7 @@ import {
 	familyOf,
 	mainColor,
 	placeDots,
+	findDepartedThemes,
 	prepareThemePages,
 	prepareThemes,
 	themeIds,
@@ -92,19 +93,37 @@ test('The page of a theme shows what looks like it, and stays when the theme lea
 		() => false
 	);
 	const gone = { name: 'Gone', author: 'G', repo: 'g/gone', modes: ['dark' as const] };
-	const pages = prepareThemePages(themes, file, {
-		gone: { ...gone, taken: '2026-12-25', app: '1.16.2', pictures: ['dark'] }
-	});
+	const pages = prepareThemePages(
+		themes,
+		file,
+		{ gone: { ...gone, taken: '2026-12-25', app: '1.16.2', pictures: ['dark'] } },
+		// Never photographed, and one that came back
+		{ plain: { ...gone, name: 'Plain' }, wine: { ...gone, name: 'Wine' } }
+	);
 	expect(pages.map(({ theme, left }) => [theme.id, left])).toEqual([
 		['wine', undefined],
 		['night', undefined],
 		['navy', undefined],
+		['plain', true],
 		['gone', true]
 	]);
 	const navy = pages.find(({ theme }) => theme.id === 'navy')!;
 	expect(navy.others.map(({ id }) => id)).toEqual(['wine']);
 	expect(navy.similar.map(({ id }) => id)).toEqual(['wine', 'night']);
 	expect(pages.at(-1)).toMatchObject({ similar: [], photographed: { pictures: ['dark'] } });
+});
+
+test('A theme is remembered when it leaves the list, until it comes back', () => {
+	const [one, two, three] = ['One', 'Two', 'Three'].map((name) => ({
+		name,
+		author: 'A',
+		repo: `a/${name}`,
+		modes: ['dark' as const]
+	}));
+	const left = findDepartedThemes([[one, two], [two]], { three });
+	expect(left).toEqual({ one, three });
+	// The site's own copy holds only the newest list
+	expect(findDepartedThemes([[two, three]], left)).toEqual({ one });
 });
 
 test('No two dots touch, and all stay inside the chart', () => {
