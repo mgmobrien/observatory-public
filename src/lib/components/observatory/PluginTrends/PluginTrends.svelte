@@ -157,10 +157,10 @@
 
 	function units(measure: string, range: Range, shareOf: string, from: string): string {
 		if (measure === 'running')
-			return range === 'all' ? 'Downloads since each plugin appeared' : `Downloads added up since ${longDate(from)}`;
-		if (measure === 'share') return `Share of downloads across ${shareOf}, by ${range === 'week' ? 'day' : 'week'}`;
-		if (isAverage(range)) return 'Downloads a day, averaged over seven days';
-		return `Downloads, by ${range === 'week' ? 'day' : 'week'}`;
+			return range === 'all' ? 'Total downloads' : `Total downloads since ${longDate(from)}`;
+		if (measure === 'share') return `Share of downloads across ${shareOf}, each ${range === 'week' ? 'day' : 'week'}`;
+		if (isAverage(range)) return 'Daily downloads, as a 7-day average';
+		return `${range === 'week' ? 'Daily' : 'Weekly'} downloads`;
 	}
 
 	const formatShare = (value: number) => `${value.toFixed(value < 10 ? 1 : 0)}%`;

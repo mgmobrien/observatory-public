@@ -299,7 +299,7 @@
 			? `Downloads in those ${threeMonths ? 'three months' : 'four weeks'}`
 			: range === 'all'
 				? 'All downloads so far'
-				: `Downloads added up since ${shortDate(film ? toDate(toDay(dateOf(0)) - 6) : opening.end)}`}
+				: `Total downloads since ${shortDate(film ? toDate(toDay(dateOf(0)) - 6) : opening.end)}`}
 	</p>
 
 	<div class="mt-4">

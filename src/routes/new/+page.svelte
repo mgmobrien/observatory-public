@@ -58,7 +58,7 @@
 	}
 
 	const title = 'New Obsidian plugins this week | Observatory';
-	$: description = `${formatCount(plugins.length)} plugins that joined Obsidian's list from ${shortDay(start)} to ${shortDay(dataDate)}, by day and by downloads. Updated daily.`;
+	$: description = `${formatCount(plugins.length)} new plugins joined Obsidian's list from ${shortDay(start)} to ${shortDay(dataDate)}. See what they are for and which are downloaded most, updated daily.`;
 </script>
 
 <PageMeta {title} {description} path="/new" />
@@ -81,12 +81,12 @@
 			<section aria-labelledby="leaders">
 				<div class="flex items-start justify-between gap-4">
 					<h2 id="leaders" class="text-2xl font-semibold tracking-tight">
-						<a class="text-link" href="/plugins/{leaders[0].id}">{leaders[0].name}</a> leads the newcomers
+						<a class="text-link" href="/plugins/{leaders[0].id}">{leaders[0].name}</a> leads the new plugins
 					</h2>
 					<ShareButton chart="newcomers" choice={{ hide: listHidden(leadersHidden) }} />
 				</div>
 				<p class="mb-5 mt-1 text-sm text-muted-foreground">
-					Downloads since the first count, for the {leaders.length} most downloaded
+					Total downloads of the {leaders.length} most downloaded new plugins
 				</p>
 				<NewcomerLines plugins={leaders} bind:hidden={leadersHidden} />
 			</section>
@@ -95,13 +95,13 @@
 			<section aria-labelledby="spread">
 				<div class="flex items-start justify-between gap-4">
 					<h2 id="spread" class="text-2xl font-semibold tracking-tight">
-						A typical newcomer has {formatCount(middle)} downloads
+						A typical new plugin has {formatCount(middle)} downloads
 					</h2>
 					<ShareButton chart="spread" />
 				</div>
 				<p class="mb-5 mt-1 text-sm text-muted-foreground">
-					Number of plugins by downloads since their first count, without the newest day. The darkest
-					column holds the typical one.
+					How many plugins have reached each number of downloads, without those from the newest day. The
+					darkest column holds the typical plugin.
 				</p>
 				<DownloadHistogram downloads={counted} />
 			</section>
@@ -179,7 +179,7 @@
 
 	<section class="mt-14" aria-labelledby="weeks">
 		<div class="mb-4 flex items-start justify-between gap-4">
-			<h2 id="weeks" class="text-2xl font-semibold tracking-tight">New plugins week by week</h2>
+			<h2 id="weeks" class="text-2xl font-semibold tracking-tight">New plugins each week</h2>
 			<ShareButton chart="weeks" choice={weeksChoice} />
 		</div>
 		<WeeklyArrivals {week} bind:choice={weeksChoice} />

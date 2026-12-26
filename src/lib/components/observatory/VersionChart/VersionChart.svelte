@@ -254,14 +254,14 @@
 	<ChartFrame
 		label="{name}'s {measure === 'total'
 			? 'total downloads'
-			: 'downloads in the seven days up to each day'}, {longDate(dayOf(line, from))} to {longDate(
+			: 'weekly downloads'}, {longDate(dayOf(line, from))} to {longDate(
 			dayOf(line, to)
 		)}, colored by the version that was the newest. Use the arrow keys to read single days."
 		{count}
 		{max}
 		valueLines={valueTicks(max)}
 		unit={measure === 'weekly'
-			? 'Downloads in the past seven days'
+			? 'Weekly downloads'
 			: since
 				? `Downloads since ${longDate(dayOf(line, from))}`
 				: 'Total downloads'}
@@ -306,11 +306,11 @@
 				<p>{when(stretch)}</p>
 				<p class="mt-1 tabular-nums">{earned(stretch)}</p>
 				<p class="mt-1 tabular-nums opacity-75">
-					{shortDate(dayOf(line, from + index))}: {value === null
+					{measure === 'weekly' ? 'Week to ' : ''}{shortDate(dayOf(line, from + index))}: {value === null
 						? 'no count'
 						: measure === 'total'
 							? `${formatCount(Math.round(totals[from + index]))} in total`
-							: `${formatCount(value)} in the past seven days`}
+							: plural(value, 'download')}
 				</p>
 			{/if}
 		</svelte:fragment>

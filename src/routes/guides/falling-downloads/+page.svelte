@@ -98,7 +98,7 @@
 			count={weeks.length}
 			{max}
 			valueLines={valueTicks(max)}
-			unit="Downloads of all plugins, by week"
+			unit="Weekly downloads of all plugins"
 			dates={months}
 			bind:hovered={hoveredWeek}
 		>

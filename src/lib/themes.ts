@@ -326,13 +326,30 @@ const point = (hex: string): Point => {
 	return [lightness, 2 * strength * Math.cos(angle), 2 * strength * Math.sin(angle)];
 };
 
+/** Themes that stood in Obsidian's list once and don't now, by the address of their page */
+export type DepartedThemes = Record<string, Pick<ListedTheme, 'name' | 'author' | 'repo' | 'modes'>>;
+
+/** Adds the themes that left to those known before, from the lists of several days, oldest first */
+export function findDepartedThemes(days: ListedTheme[][], before: DepartedThemes): DepartedThemes {
+	const themes = { ...before };
+	for (const listed of days) {
+		for (const [i, id] of themeIds(listed).entries()) {
+			const { name, author, repo, modes } = listed[i];
+			themes[id] = { name, author, repo, modes };
+		}
+	}
+	for (const id of themeIds(days.at(-1) ?? [])) delete themes[id];
+	return Object.fromEntries(Object.entries(themes).sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
 export function prepareThemePages(
 	{ date, total, themes }: ThemesData,
 	colors: ThemeColorsFile,
-	photographed: PhotographedThemes
+	photographed: PhotographedThemes,
+	departed: DepartedThemes
 ): ThemePageData[] {
 	const listed = new Set(themes.map(({ id }) => id));
-	const left = Object.entries(photographed)
+	const left = Object.entries({ ...departed, ...photographed })
 		.filter(([id]) => !listed.has(id))
 		.map(
 			([id, { name, author, repo, modes }]): Theme => ({ id, name, author, repo, modes, downloads: null, rank: 0 })

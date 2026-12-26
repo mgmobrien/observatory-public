@@ -284,7 +284,7 @@ test.describe('on a phone', () => {
 
 	for (const [path, chart, words] of [
 		['/plugins/realclaudian', 'section[aria-labelledby=downloads-title] [role=img]', 'New version'],
-		['/makers/yishentu', '[role=group][aria-label^="Downloads a week"]', 'New version'],
+		['/makers/yishentu', '[role=group][aria-label^="Weekly downloads"]', 'New version'],
 		['/leaders', 'section[aria-labelledby=trends-title] [role=img]', 'Copilot']
 	]) {
 		test(`the key of the chart on ${path} is on the screen when the chart comes up`, async ({ page }) => {
@@ -460,7 +460,7 @@ test('The leaders can be added up over any period', async ({ page }) => {
 	await page.goto('/leaders', { waitUntil: 'networkidle' });
 	const trends = page.locator('section[aria-labelledby=trends-title]');
 	const chart = trends.getByRole('img', { name: /^Line chart/ });
-	await expect(trends.getByText('Downloads, by week')).toBeVisible();
+	await expect(trends.getByText('Weekly downloads', { exact: true })).toBeVisible();
 	await trends.getByRole('button', { name: 'Running total' }).click();
 	for (const period of ['Week', 'Month', '3 months', '6 months', 'Year', 'All time']) {
 		await trends.getByRole('button', { name: period, exact: true }).click();
@@ -472,9 +472,9 @@ test('The leaders can be added up over any period', async ({ page }) => {
 		await expect(chart, period).toContainText(await leader.locator('a').innerText());
 	}
 	await trends.getByRole('button', { name: 'Month', exact: true }).click();
-	await expect(trends.getByText(/^Downloads added up since/)).toBeVisible();
+	await expect(trends.getByText(/^Total downloads since/)).toBeVisible();
 	await trends.getByRole('button', { name: 'Per day' }).click();
-	await expect(trends.getByText('Downloads a day, averaged over seven days')).toBeVisible();
+	await expect(trends.getByText('Daily downloads, as a 7-day average')).toBeVisible();
 });
 
 test('A click on a name in the key hides its line, and the scale follows', async ({ page }) => {
@@ -554,7 +554,7 @@ test("A maker's chart opens with its period marked, also when every plugin is yo
 	for (const login of ['yishentu', 'zsviczian']) {
 		await page.goto(`/makers/${login}`, { waitUntil: 'networkidle' });
 		const periods = page
-			.getByRole('region', { name: /week by week/ })
+			.getByRole('region', { name: /^Weekly downloads of/ })
 			.getByRole('group', { name: 'Period' })
 			.getByRole('button');
 		await expect(periods.and(page.locator('[aria-pressed=true]'))).toHaveCount(1);

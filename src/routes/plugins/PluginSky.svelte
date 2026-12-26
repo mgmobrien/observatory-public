@@ -7,6 +7,7 @@
 	import Minus from 'lucide-svelte/icons/minus';
 	import Plus from 'lucide-svelte/icons/plus';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import { mode } from 'mode-watcher';
 	import { onDestroy, onMount, tick as afterUpdate } from 'svelte';
 	import { AUTOMATIC_REVIEW_DATE } from '$lib/departed-plugins';
@@ -1266,22 +1267,17 @@
 							>
 						{/if}
 					{:else if laid === 'arrival'}
-						Each dot is a plugin, in the order they arrived, {category
+						Each dot is a plugin, {category
 							? `with those in ${category} stronger and ${ranked} higher`
 							: `with ${ranked} higher and larger`}.
 					{:else if laid === 'category'}
-						Each plugin is in the cluster of its main category, with the most downloaded in the middle.
-						Click a category to look closer.
+						Each plugin is in its main category, with the most downloaded in the middle.
 					{:else if laid === 'updated'}
-						Further right means a more recent version, and higher means more {downloads}. The popular plugins
-						on the left have been quiet for the longest time.
+						Further right means a more recent version, and higher means more {downloads}.
 					{:else if laid === 'stars'}
-						Further right means more stars, and higher means more {downloads}. The ones above the crowd are
-						downloaded a lot for the stars they have.
-						{#if starred < count}We know the stars of {formatCount(starred)} plugins so far.{/if}
+						Further right means more stars, and higher means more {downloads}.
 					{:else}
-						Further right means more versions released on GitHub, and higher means more {downloads}. The
-						ones at the lower right have had many versions and few downloads.
+						Further right means more versions released on GitHub, and higher means more {downloads}.
 					{/if}
 					{#if reviewed < count && (laid !== 'arrival' || view.x1 * (count - 1) >= reviewed)}
 						<span class={opening ? 'mt-1 block' : 'whitespace-nowrap'}>
@@ -1448,20 +1444,13 @@
 			>
 		</div>
 	</div>
-	<div class="mt-3 flex flex-wrap items-start justify-between gap-x-10 gap-y-3">
-		<p class="max-w-3xl flex-[1_1_20rem] text-sm text-muted-foreground">
-			{laid === 'category'
-				? 'Click a category to zoom in'
-				: laid === 'arrival'
-					? 'Click a date to zoom in, down to a single day'
-					: 'Click a label below the picture to zoom in'}, or pinch with two fingers. Once you are closer, drag
-			to move<span class="hidden sm:inline">, or hold Shift to draw a box around a part</span>. When you point at a plugin, a line leads to the others by its maker. Downloads include
-			updates{laid === 'stars' || laid === 'versions'
+	<div class="mt-1 flex items-center justify-end gap-2 sm:px-3">
+		<HelpTip>
+			Downloads include updates{laid === 'stars' || laid === 'versions'
 				? ', and a plugin that moved to another place on GitHub starts from zero there'
-				: ''}{#if names.some(({ at }) => at === picture.alwaysNamed)}, and Relay has its name here because
-				<a class="text-link" href="/how-we-make-this">we make it</a>{/if}. You can also
-			<a class="text-link font-medium" href="/leaders">compare the most downloaded plugins over time</a>.
-		</p>
+				: ''}.
+			{#if laid === 'stars' && starred < count}We know the stars of {formatCount(starred)} plugins so far.{/if}
+		</HelpTip>
 		{#if !category}<ShareButton chart="sky" {choice} />{/if}
 	</div>
 	{#if failed}

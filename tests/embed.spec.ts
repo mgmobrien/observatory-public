@@ -269,8 +269,8 @@ test('The numbers of a frozen day and those of today never stand in for each oth
 	writeFileSync(old, JSON.stringify(makers));
 	const chart = async (on = '') => (await request.get(`/embed/makers/chart/map${on}`)).text();
 	for (let i = 0; i < 2; i++) {
-		expect(await chart('?on=2026-12-20')).toContain('of 7 makers with several plugins');
-		expect(await chart()).not.toContain('of 7 makers with several plugins');
+		expect(await chart('?on=2026-12-20')).toContain('out of 7 with several plugins');
+		expect(await chart()).not.toContain('out of 7 with several plugins');
 		expect(await (await request.get('/makers')).text()).not.toMatch(/\b7 makers\b/);
 	}
 });

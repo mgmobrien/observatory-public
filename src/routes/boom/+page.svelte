@@ -82,7 +82,7 @@
 	$: description = `${obsidianGrowth === null ? 'New Obsidian plugin projects on GitHub, month by month.' : `New Obsidian plugin projects on GitHub reached ${times(obsidianGrowth)} last year's number in ${period}.`} See how that compares with other tools, how often code changes credit an AI tool, and why the count of new plugins makes it look even bigger.`;
 </script>
 
-<PageMeta {title} {description} path="/boom" type="article" />
+<PageMeta {title} preview="The boom in new Obsidian plugins" {description} path="/boom" type="article" />
 
 <div class="container pb-12 pt-10">
 	<h1 class="max-w-4xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -124,8 +124,8 @@
 				boom.projects.map(({ name }) => name)
 			)} in each month. The key above gives each one's growth in a year. Use the arrow keys to read single months."
 			unit={measure === 'growth'
-				? `New projects a month, as a multiple of each tool's average from ${monthName(months[months.length - 15], false)} to ${monthName(months[months.length - 13])}`
-				: 'New public GitHub projects a month'}
+				? `New projects each month, where 1× is a tool's average from ${monthName(months[months.length - 15], false)} to ${monthName(months[months.length - 13])}`
+				: 'New public GitHub projects each month'}
 			format={measure === 'growth' ? (value) => `${+value.toFixed(1)}×` : formatCompact}
 		/>
 		<p class="mt-3 max-w-3xl text-sm text-muted-foreground">
@@ -190,7 +190,7 @@
 					lineOf({ ...obsidian, name: 'New projects on GitHub' }, 0)
 				]}
 				label="Plugins added to Obsidian's list and new Obsidian plugin projects on GitHub, by month. Use the arrow keys to read single months."
-				unit="Plugins or projects a month"
+				unit="New plugins or projects each month"
 				format={formatCompact}
 				bind:hidden={queueHidden}
 				mark={{ month: AUTOMATIC_REVIEW_DATE.slice(0, 7), text: 'Automatic reviews began and the queue was cleared' }}
@@ -213,7 +213,7 @@
 					{months}
 					lines={[lineOf({ id: 'kit', name: 'Downloads', values: boom.kit }, 2)]}
 					label="Downloads of the obsidian package on npm, by month. Use the arrow keys to read single months."
-					unit="Downloads of the obsidian package on npm, by month"
+					unit="Monthly downloads of the obsidian package on npm"
 					format={formatCompact}
 				/>
 			</section>

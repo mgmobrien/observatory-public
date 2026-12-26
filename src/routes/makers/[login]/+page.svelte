@@ -126,7 +126,7 @@
 		<section class="mt-9" aria-labelledby="plugins">
 			<div class="flex items-start justify-between gap-4">
 				<h2 id="plugins" class="text-2xl font-semibold tracking-tight">
-					{plugins.length === 1 ? 'Their plugin' : 'Their plugins'}, week by week
+					Weekly downloads of their {plugins.length === 1 ? 'plugin' : 'plugins'}
 				</h2>
 				<ShareButton chart="timeline" choice={timelineChoice} />
 			</div>

@@ -38,6 +38,7 @@
 
 <PageMeta
 	title="{vault.name}: an Obsidian vault by {vault.owner}, with its plugins | Observatory"
+	preview="{vault.name}: an Obsidian vault by {vault.owner}"
 	description="{vault.about} See its {plugins}, its folders and the vaults most like it."
 	path={vaultPath(vault.id)}
 />
