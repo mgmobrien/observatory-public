@@ -10,6 +10,7 @@
 	import { LINE_COLORS } from '$lib/downloads/colors';
 	import Sparkline from '$lib/downloads/Sparkline.svelte';
 	import Treemap from '$lib/downloads/Treemap.svelte';
+	import { TILE_TONES } from '$lib/downloads/tile-tones';
 	import DownloadHistogram from './DownloadHistogram.svelte';
 	import NewcomerLines from './NewcomerLines.svelte';
 	import WeeklyArrivals from './WeeklyArrivals.svelte';
@@ -37,21 +38,8 @@
 		note: formatCount(tile.value),
 		detail: `${formatCount(tile.value)} new ${tile.value === 1 ? 'plugin' : 'plugins'} this week`,
 		hint: tile.id === category?.id ? 'Show all categories' : 'List only these',
-		tone: `${TONES[i % TONES.length]} text-white ${category && tile.id !== category.id ? 'opacity-40' : ''}`
+		tone: `${TILE_TONES[i % TILE_TONES.length]} text-white ${category && tile.id !== category.id ? 'opacity-40' : ''}`
 	}));
-
-	const TONES = [
-		'bg-blue-700',
-		'bg-teal-700',
-		'bg-violet-700',
-		'bg-pink-700',
-		'bg-orange-700',
-		'bg-sky-800',
-		'bg-emerald-800',
-		'bg-fuchsia-800',
-		'bg-amber-800',
-		'bg-indigo-700'
-	];
 
 	function describeCount({ name, date, counts }: NewPlugin, index: number) {
 		const count = counts[index];
