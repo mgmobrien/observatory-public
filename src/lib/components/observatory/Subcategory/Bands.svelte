@@ -206,7 +206,7 @@
 	<p class="mb-2 mt-1 text-xs text-muted-foreground">
 		{measure === 'share' ? 'Share of each week’s downloads' : 'Weekly downloads'}{hiddenNames.length
 			? `, without ${new Intl.ListFormat('en').format(hiddenNames.map((name) => (name === 'All others' ? 'all others' : name)))}`
-			: ''} (select a name to hide it)
+			: ''}
 	</p>
 	{#if drawn.length}
 		<!-- svelte-ignore a11y-no-noninteractive-tabindex a11y-no-noninteractive-element-interactions -->

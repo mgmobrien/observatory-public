@@ -144,6 +144,7 @@ const BOOM_FILE = 'src/lib/data/plugin-boom.json';
 const THEMES_DIR = 'src/lib/data/observatory-raw/obsidian-themes-metadata';
 const THEME_COUNTS_DIR = 'src/lib/data/observatory-raw/obsidian-themes-downloads';
 const THEME_COLORS_FILE = 'src/lib/data/theme-colors.json';
+const DEPARTED_THEMES_FILE = 'src/lib/data/observatory-derived/departed-themes.json';
 const THEME_PHOTOGRAPHS_FILE = 'src/lib/data/theme-photographs.json';
 const PLACEMENTS_DIR = 'src/lib/data/observatory-derived/categories';
 const AWARDS_DIR = 'src/lib/data/observatory-derived/awards';
@@ -1164,7 +1165,8 @@ async function main() {
 	write('themes', { ...themes, themes: themes.themes.slice(0, IN_CHART) });
 	write('all-themes', themes);
 	const photographed = JSON.parse(fs.readFileSync(THEME_PHOTOGRAPHS_FILE, 'utf-8'));
-	for (const page of prepareThemePages(themes, themeColors, photographed)) {
+	const departedThemes = JSON.parse(fs.readFileSync(DEPARTED_THEMES_FILE, 'utf-8'));
+	for (const page of prepareThemePages(themes, themeColors, photographed, departedThemes)) {
 		write(`themes/${page.theme.id}`, page);
 	}
 

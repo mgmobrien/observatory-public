@@ -49,6 +49,46 @@ test.describe('Functional tests — search, pagination, navigation', () => {
       await expect(title).toHaveCount(0);
     });
 
+    for (const [device, width, height] of [
+      ['a computer', 1280, 900],
+      ['a phone', 390, 844]
+    ] as const) {
+      test(`The search box stands on top of the list on ${device}, and stays there`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await page.goto('/plugins', { waitUntil: 'networkidle' });
+        const main = page.getByRole('main');
+        const input = main.getByPlaceholder('Search plugins...');
+        const top = async () => (await input.boundingBox())!.y;
+        const chart = (await page.locator('#sky-title').boundingBox())!;
+        const list = (await page.locator('thead').boundingBox())!;
+        expect(await top()).toBeGreaterThan(chart.y);
+        expect(list.y - (await top())).toBeLessThan(170);
+
+        await input.evaluate((element) => window.scrollBy(0, element.getBoundingClientRect().top - 200));
+        let before = await top();
+        const stays = async () => expect(Math.abs((await top()) - before)).toBeLessThan(3);
+        await input.pressSequentially('kanban', { delay: 50 });
+        await expect(page.locator('tbody tr').first()).toContainText('Kanban');
+        await stays();
+        await expect(input).toBeFocused();
+        // Few results make the page short
+        await input.fill('xqzzv blorp');
+        await expect(page.getByText('No results.')).toBeVisible();
+        await stays();
+        await input.fill('');
+        await expect(page.locator('tbody tr').first()).toContainText('Copilot');
+        await stays();
+        await main.getByRole('button', { name: 'Filter by category' }).click();
+        // The menu slides open, and a click before it has settled would scroll the page
+        await page.waitForTimeout(400);
+        // Bringing the button into view can already have scrolled the page a little
+        before = await top();
+        await page.getByRole('menuitem', { name: 'AI Assistance' }).click();
+        await expect(page.locator('#sky-title')).toContainText('of the AI Assistance plugins');
+        await stays();
+      });
+    }
+
     test('The directory fits a phone and shows a line for each plugin', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto('/plugins', { waitUntil: 'networkidle' });

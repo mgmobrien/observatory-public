@@ -28,7 +28,7 @@ test('The check finds the forms it is for, and leaves ordinary text alone', () =
 	])
 		expect(choppyRuns(text), text).not.toEqual([]);
 	for (const text of [
-		'59 downloads since [A-Z][a-z]+ 20\d\d, with a new color for each (version|group of versions)',
+		'59 downloads since August 2026, with a new color for each version',
 		'Copilot leads with 2,732,443 downloads in the last 3 months',
 		'The numbers come from the stats that Obsidian publishes on GitHub. Observatory collects them once a day.'
 	])

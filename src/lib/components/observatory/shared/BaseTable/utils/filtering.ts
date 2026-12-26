@@ -81,30 +81,3 @@ function matchesDateRange(plugin: Plugin, startDate?: string, endDate?: string):
 
 	return true;
 }
-
-// Memoized search for performance
-export const memoizedSearch = (() => {
-	const cache = new Map<string, Plugin[]>();
-	const MAX_CACHE_SIZE = 100;
-
-	return (plugins: Plugin[], filters: FilterConfig) => {
-		const cacheKey = JSON.stringify(filters);
-
-		if (cache.has(cacheKey)) {
-			const result = cache.get(cacheKey);
-			if (result) return result;
-		}
-
-		const results = filterPlugins(plugins, filters);
-
-		if (cache.size >= MAX_CACHE_SIZE) {
-			const firstKey = cache.keys().next().value;
-			if (firstKey) {
-				cache.delete(firstKey);
-			}
-		}
-
-		cache.set(cacheKey, results);
-		return results;
-	};
-})();

@@ -88,8 +88,7 @@
 	</h1>
 	<p class="mt-3 max-w-3xl text-muted-foreground">
 		<slot />
-		Each dot below is one of the {IN_CHART} most downloaded themes, in its main color and larger when it has more
-		downloads.
+		Each dot is one of the {IN_CHART} most downloaded themes, in its main color and sized by its downloads.
 	</p>
 
 	<nav class="mt-5 flex flex-wrap gap-x-5 text-sm" aria-label="Themes by color">
@@ -161,8 +160,7 @@
 			</div>
 		</div>
 		<p class="mt-2 max-w-3xl text-sm text-muted-foreground">
-			Each small window shows sample text in the theme's own colors, in dark and light mode if it has both. Open a theme
-			to see how it looks in Obsidian.
+			Sample text in each theme's own colors
 		</p>
 		{#if problem}
 			<p class="mt-4 text-sm" role="alert">
