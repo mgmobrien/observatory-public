@@ -30,11 +30,15 @@ export function calmFrame(parts: Parts): string {
 		y -= small * 0.55;
 	}
 	const head = link(drawn.join(''));
-	if (unit) {
+	const by = card.by ? shorten(`Chart by ${card.by}`, room * 0.6, least) : '';
+	if (unit || by) {
 		y += least * 1.15;
 		y += titled ? 4 : 0;
 	}
-	const counted = unit ? text(margin, y, shorten(unit, room, least), { size: least, fill: FAINT }) : '';
+	const beside = room - (by ? textWidth(by, least) + 24 : 0);
+	const counted =
+		(unit ? text(margin, y, shorten(unit, beside, least), { size: least, fill: FAINT }) : '') +
+		(by ? text(width - margin, y, by, { size: least, fill: SOFT, anchor: 'end' }) : '');
 	const start = y + 20;
 	const base = height - margin * 0.85;
 	const free = room - textWidth('Observatory', least, 'Medium') - 50;
