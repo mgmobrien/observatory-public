@@ -27,7 +27,7 @@
 		shortDate,
 		valueTicks
 	} from '$lib/downloads/axis';
-	import ChartHelp from '$lib/downloads/ChartHelp.svelte';
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import ChartKey from '$lib/downloads/ChartKey.svelte';
 	import { LINE_COLORS } from '$lib/downloads/colors';
@@ -285,7 +285,7 @@
 		<h2 id="growth-title" class="text-2xl font-semibold tracking-tight">
 			How the categories changed over time
 		</h2>
-		<div class="flex shrink-0"><ChartHelp>		<p>
+		<div class="flex shrink-0"><HelpTip><span class="block space-y-2">		<p>
 			Here each plugin counts once, in its main category, so that the shares add up to 100%.
 			Elsewhere on this page a plugin counts in every category it belongs to. Plugins that have since
 			left Obsidian's list are included for the time they were in it.
@@ -306,7 +306,7 @@
 				<a class="text-link" href="/guides/falling-downloads">What happened to the counts</a>
 			</p>
 		{/if}
-		</ChartHelp><ShareButton chart="growth" {choice} /></div>
+		</span></HelpTip><ShareButton chart="growth" {choice} /></div>
 	</div>
 	<p class="mt-1 max-w-3xl text-muted-foreground" data-testid="growth-finding">
 		{DURING[drawnRange]},

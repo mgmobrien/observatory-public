@@ -5,7 +5,6 @@
 	import LeadersReplay from '$lib/components/observatory/LeadersReplay/LeadersReplay.svelte';
 	import PluginTrends from '$lib/components/observatory/PluginTrends/PluginTrends.svelte';
 	import WhatSetsThemApart from '$lib/components/observatory/TwoByTwo/WhatSetsThemApart.svelte';
-	import { BaseStats } from '$lib/components/observatory/shared/BaseStats';
 	import CategoryNav from '$lib/components/observatory/shared/CategoryNav/CategoryNav.svelte';
 	import { pluginStore } from '$lib/components/observatory/CategoryPluginsTable/stores/pluginStore';
 	import { createChartSelection } from '$lib/components/observatory/CategoryPluginsTable/stores/chartSelection';
@@ -18,6 +17,8 @@
 	import { askedOf } from '$lib/share';
 	import { onMount } from 'svelte';
 	import { get } from 'svelte/store';
+
+	import type { MetricStatCard } from '$lib/components/observatory/shared/BaseStats/types';
 
 	export let data;
 
@@ -36,6 +37,19 @@
 
 	$: ({ category, categoryCards, allCategories, topPlugins, trends, replay, subcategories, twoByTwos } =
 		data);
+	$: facts = factsOf(categoryCards);
+	function factsOf(cards: typeof categoryCards) {
+		const card = cards.find(({ type }) => type === 'metric') as MetricStatCard;
+		const { mainMetric, supportingMetrics = [] } = card;
+		return [
+			{ value: category.pluginCount.toLocaleString('en-US'), label: 'plugins' },
+			...(mainMetric.change ? [{ value: String(mainMetric.change.value), label: mainMetric.change.label ?? '' }] : []),
+			...supportingMetrics.map(({ value, label = '' }) => ({
+				value: typeof value === 'number' ? value.toLocaleString('en-US') : value,
+				label
+			}))
+		];
+	}
 	$: pluginStore.initialize(category.id, topPlugins);
 
 	// The page is built in advance, so only the browser knows the address
@@ -113,8 +127,11 @@
 <div class="pb-6">
 	<div class="container">
 		<div class="pt-8">
-			<h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{category?.name || 'Category'}</h1>
-			<div class="mb-6 mt-2 max-w-3xl space-y-1 text-muted-foreground">
+			<div class="flex flex-wrap items-baseline justify-between gap-x-8">
+				<h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">{category?.name || 'Category'}</h1>
+				<div class="-mb-6"><CategoryNav categories={allCategories} /></div>
+			</div>
+			<div class="mb-8 mt-3 max-w-3xl space-y-1 text-muted-foreground">
 				<p>{category.description}</p>
 				{#if category.id === 'collaboration-teamwork'}
 					<p>
@@ -123,7 +140,14 @@
 					</p>
 				{/if}
 			</div>
-			<CategoryNav categories={allCategories} />
+			<dl class="mb-10 grid grid-cols-2 gap-x-8 gap-y-6 sm:flex sm:gap-x-14" data-testid="category-facts">
+				{#each facts as { value, label } (label)}
+					<div>
+						<dd class="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{value}</dd>
+						<dt class="text-sm text-muted-foreground">{label}</dt>
+					</div>
+				{/each}
+			</dl>
 
 			<div>
 				{#key category.id}
@@ -160,7 +184,6 @@
 			{/if}
 
 				</div>
-				<div class="part"><BaseStats cards={categoryCards} columns={2} /></div>
 				{#each twoByTwos as twoByTwo (twoByTwo.title)}
 					<div class="part">
 						<WhatSetsThemApart data={twoByTwo} />

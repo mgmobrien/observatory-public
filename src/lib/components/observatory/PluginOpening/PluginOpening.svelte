@@ -1,6 +1,6 @@
 <script lang="ts">
 	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
-	import ChartHelp from '$lib/downloads/ChartHelp.svelte';
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import { formatCount, longDate } from '$lib/downloads/axis';
 	import { writePicks } from '$lib/following';
 	import { ordinal, type PluginOpening } from '$lib/plugin-opening';
@@ -31,6 +31,9 @@
 				})
 			)
 		: [];
+
+	/** The numbers already say it for the leaders of a category */
+	$: says = category && category.rank <= 10 ? null : headline;
 
 	const big = 'text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl';
 	const small = 'text-sm text-muted-foreground';
@@ -68,17 +71,11 @@
 	</div>
 </header>
 
-{#if headline}
-	<p class="mt-6 max-w-3xl text-pretty text-lg" data-testid="plugin-headline">
-		{headline}{#if note}<ChartHelp label="What this means" class="-my-2"><p>{note}</p></ChartHelp>{/if}
-	</p>
-{/if}
-
 <dl class="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-14" data-testid="plugin-facts">
 	{#if week}
-		<div>
+		<div class="max-w-56">
 			<dd class={big}>{week.value === null ? 'Unknown' : formatCount(week.value)}</dd>
-			<dt class={small}>downloads this week</dt>
+			<dt class={small}>downloads this week{week.change.startsWith('. ') ? '' : week.change}</dt>
 		</div>
 	{/if}
 	<div>
@@ -88,13 +85,13 @@
 	{#if category}
 		<div>
 			<dd class={big}>{ordinal(category.rank)}</dd>
-			<dt class={small}>in <a href="#rankings-title" class="underline-offset-4 hover:underline">{category.name}</a></dt>
+			<dt class={small}>of {formatCount(category.of)} in <a href="#rankings-title" class="underline-offset-4 hover:underline">{category.name}</a></dt>
 		</div>
 	{/if}
 	{#if lastVersion}
 		<div>
 			<dd class={big}>{lastVersion.ago}</dd>
-			<dt class={small}>since version {lastVersion.label}</dt>
+			<dt class="{small} flex items-center">since version {lastVersion.label}{#if note}<HelpTip label="What this means" class="-my-2">{note}</HelpTip>{/if}</dt>
 		</div>
 	{/if}
 	{#if lastCounted}
@@ -110,3 +107,4 @@
 		</div>
 	{/if}
 </dl>
+{#if says}<p class="mt-6 text-muted-foreground" data-testid="plugin-headline">{says}</p>{/if}

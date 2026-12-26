@@ -17,7 +17,7 @@
 	import { dateTicks, formatCount, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
 	import { DIP, DIP_NOTE, countNotes, keptNote } from '$lib/downloads/notes';
 	import { compareText, dayCount } from '$lib/downloads/change';
-	import ChartHelp from '$lib/downloads/ChartHelp.svelte';
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import ChartKey, { type KeyItem } from '$lib/downloads/ChartKey.svelte';
 	import { pointing } from '$lib/downloads/pointing';
@@ -234,7 +234,7 @@
 			<span class="text-base text-muted-foreground">{headline}</span>
 		</h2>
 		{#if enough}<div class="flex shrink-0">
-			<ChartHelp>
+			<HelpTip><span class="block space-y-2">
 			{#if lineBefore && shownRange !== 'all' && !hidden.has('before')}
 				<p>
 					The gray line is the {RANGE_LENGTHS[shownRange]} before, {byDay ? 'day by day' : 'week by week'}.
@@ -265,7 +265,7 @@
 			{#each notes as note (note)}
 				<p>{note}</p>
 			{/each}
-			</ChartHelp>
+			</span></HelpTip>
 			<ShareButton chart="downloads" choice={{
 					measure: showTotal ? measure : undefined,
 					period: showTotal ? undefined : shownRange,

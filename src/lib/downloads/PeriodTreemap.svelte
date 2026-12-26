@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import { askedOf, pickFrom } from '$lib/share';
 	import { PAGE_DATA_PATH, type LongerPeriods, type PeriodTile, type PeriodTiles } from '$lib/page-data';
-	import ChartHelp from './ChartHelp.svelte';
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import ChangeScale from './ChangeScale.svelte';
 	import RangePicker from './RangePicker.svelte';
 	import Treemap from './Treemap.svelte';
@@ -77,14 +77,14 @@
 	<RangePicker ranges={PERIODS} bind:value={picked} />
 	<p class="text-sm text-muted-foreground" data-testid="period">{shortDate(from)} to {shortDate(end)}</p>
 	<div class="ml-auto flex">
-		{#if automated || $$slots.default}<ChartHelp><slot />
+		{#if automated || $$slots.default}<HelpTip><span class="block space-y-2"><slot />
 {#if automated}
 	<p data-testid="automated-note">
 		Part of these changes comes from automated requests, which grew from July 2026 and mostly stopped in early
 		November.
 	</p>
 {/if}
-</ChartHelp>{/if}
+</span></HelpTip>{/if}
 		<ShareButton chart={share} choice={{ period }} /></div>
 </div>
 {#if failed}

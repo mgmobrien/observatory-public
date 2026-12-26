@@ -97,7 +97,7 @@
 		if (!asked) return;
 		view = asked.id;
 		await tick();
-		if (hash) document.getElementById(asked.id)?.scrollIntoView();
+		if (hash) document.getElementById('charts')?.scrollIntoView();
 	});
 	// Reactive, because this page stays mounted when a link leads to another plugin
 	$: ({ chart, versions, versionLine, releases, opening, writeUp, who, media, next, awards, leaders, dataDate, metadata, maintenance, departure } = data);
@@ -197,11 +197,11 @@
 			{/if}
 			{#if views.length > 1}
 				<div class="part"></div>
-				<div class="flex gap-x-6 border-b sm:gap-x-8" role="group" aria-label="Charts of {metadata.name}">
+				<div id="charts" class="-mt-2 flex scroll-mt-4 gap-x-6 sm:gap-x-8" role="group" aria-label="Charts of {metadata.name}">
 					{#each views as { id, label } (id)}
 						<button
 							type="button"
-							class="-mb-px whitespace-nowrap border-b-2 pb-2.5 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring {view ===
+							class="whitespace-nowrap border-b-2 pb-2 text-lg font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring {view ===
 							id
 								? 'border-emerald-600 text-foreground'
 								: 'border-transparent text-muted-foreground hover:text-foreground'}"
@@ -245,6 +245,7 @@
 					{#if chart && versionLine && showVersions}
 						{#key metadata.id}
 							<VersionChart
+								visible={view === 'versions'}
 								name={metadata.name}
 								line={versionLine}
 								steps={chart.series.steps}

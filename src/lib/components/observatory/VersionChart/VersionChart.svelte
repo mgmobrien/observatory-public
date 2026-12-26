@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { onMount, tick } from 'svelte';
 	import { dateTicks, formatCount, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
-	import ChartHelp from '$lib/downloads/ChartHelp.svelte';
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import { LINE_COLORS } from '$lib/downloads/colors';
 	import RangePicker from '$lib/downloads/RangePicker.svelte';
@@ -25,6 +25,8 @@
 	} from '$lib/version-line';
 
 	export let name: string;
+	/** Whether the chart is on the screen, and not behind another view */
+	export let visible = true;
 	export let line: VersionLine;
 	/** Days when the total jumped or fell in a way that downloads don't explain */
 	export let steps: TotalStep[];
@@ -180,7 +182,7 @@
 	}
 	// The newest one is marked, so bring it into view
 	onMount(showNewest);
-	$: showNewest(detail, period, zoomed);
+	$: showNewest(detail, period, zoomed, visible);
 	async function showNewest(..._: unknown[]) {
 		await tick();
 		key?.scrollTo({ left: key.scrollWidth, top: key.scrollHeight });
@@ -216,7 +218,7 @@
 			/>
 		{/if}
 	{/if}
-	<ChartHelp class="ml-auto">
+	<HelpTip class="ml-auto"><span class="block space-y-2">
 <p>
 	{zoomed
 		? `Each color is one version of ${zoomed.name}, while it was the newest.`
@@ -234,7 +236,7 @@
 	{/if}
 	{#if guessedAny}Where GitHub gives no usable release date, a version starts on the day we first saw it.{/if}
 </p>
-	</ChartHelp>
+	</span></HelpTip>
 </div>
 
 <ul

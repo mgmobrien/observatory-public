@@ -231,7 +231,7 @@
 	<div class="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-[1fr_19rem]">
 		<div class="min-w-0">
 			<ChartKey
-				class="mb-3"
+				class="mb-3 lg:hidden"
 				items={lines.map(({ id, name, color }) => ({
 					id,
 					label: name,

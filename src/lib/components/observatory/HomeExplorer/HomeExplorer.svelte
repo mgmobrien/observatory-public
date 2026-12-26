@@ -7,7 +7,7 @@
 	import { replaceState } from '$app/navigation';
 	import { dateTicks, formatCompact, formatCount, formatRounded, formatDate, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
 	import { changeOf, compareText, percentText } from '$lib/downloads/change';
-	import ChartHelp from '$lib/downloads/ChartHelp.svelte';
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import ChartKey from '$lib/downloads/ChartKey.svelte';
 	import LineRows from '$lib/downloads/LineRows.svelte';
@@ -350,7 +350,7 @@
 						href={item.id === ALL ? '/plugins' : `/categories/${item.id}`}
 						aria-current={isShown ? 'true' : undefined}
 						class="relative flex items-baseline justify-between gap-2 rounded-md px-2.5 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring lg:py-2 {isShown
-							? 'font-medium text-foreground'
+							? 'bg-muted font-medium text-foreground'
 							: 'text-foreground hover:bg-muted'}"
 						on:click={(event) => pick(event, item.id)}
 					>
@@ -404,14 +404,14 @@
 			</div>
 		</div>
 
-		<div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
+		<div class="mt-4 flex items-start gap-x-1">
 			<h2 id="explorer-title" class="sr-only">{title}</h2>
-			<p class="mr-auto max-w-2xl flex-1 text-pretty text-muted-foreground max-sm:basis-full" aria-live="polite">
+			<p class="mr-auto min-w-0 flex-1 text-pretty text-muted-foreground" aria-live="polite">
 				{#if failed}That didn't load, so this is still what you saw before. Please try again.{:else}{finding}{/if}
 			</p>
-			{#if notes.length}<ChartHelp>
+			{#if notes.length}<HelpTip><span class="block space-y-2">
 				{#each notes as note (note)}<p>{note}</p>{/each}
-			</ChartHelp>{/if}
+			</span></HelpTip>{/if}
 			<ShareButton chart="explorer" choice={{
 					view,
 					measure: view === 'downloads' && measure !== usualMeasure(range) ? measure : undefined,

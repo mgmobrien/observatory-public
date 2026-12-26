@@ -21,7 +21,7 @@
 		type View
 	} from '$lib/compare';
 	import { dateTicks, formatCount, shortDate } from '$lib/downloads/axis';
-	import ChartHelp from '$lib/downloads/ChartHelp.svelte';
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import { LINE_COLORS } from '$lib/downloads/colors';
 	import LineRows from '$lib/downloads/LineRows.svelte';
@@ -453,7 +453,7 @@
 			{maker ? `How ${maker}'s plugins compare` : own ? `How ${name} compares` : `Plugins like ${name}`}
 		</h2>
 		<div class="flex shrink-0">
-			{#if byDay || from <= DIP.to || lateStart || source === 'all'}<ChartHelp>	{#if byDay}
+			{#if byDay || from <= DIP.to || lateStart || source === 'all'}<HelpTip><span class="block space-y-2">	{#if byDay}
 		<p>
 			Each point is the average of the seven days up to it, so that weekends don't make the lines
 			zigzag.
@@ -467,7 +467,7 @@
 			Plugins that have since left Obsidian's directory aren't counted.
 		</p>
 	{/if}
-</ChartHelp>{/if}
+</span></HelpTip>{/if}
 			<ShareButton chart="compare" choice={shareChoice} />
 		</div>
 	</div>
