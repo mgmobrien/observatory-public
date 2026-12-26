@@ -8,13 +8,15 @@
 	export let description: string;
 	/** The page's own address, such as /plugins/dataview */
 	export let path: string;
+	/** What a link preview says as its headline, when the title has more words for people who search */
+	export let preview = '';
 	export let type: 'website' | 'article' | 'profile' = 'website';
-	/** What the preview says, without the name of the site, which stands beside it already */
 	// An app that runs the page's scripts still gets the picture of the chart the link led to
 	const opened = browser ? readChartPath(location.pathname) : null;
 	const choice = browser ? readChoice(new URLSearchParams(location.search)) : {};
 	$: chart = opened && opened.page === path ? opened.chart : undefined;
-	$: heading = title.replace(/ \| Observatory$/, '');
+	// Without the name of the site, which stands beside it already
+	$: heading = preview || title.replace(/ \| Observatory$/, '');
 </script>
 
 <svelte:head>

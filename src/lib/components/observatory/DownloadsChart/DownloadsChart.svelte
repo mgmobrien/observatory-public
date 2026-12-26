@@ -265,7 +265,7 @@
 				count={bars.length}
 				{max}
 				valueLines={valueTicks(max)}
-				unit={showTotal ? 'Total downloads' : byDay ? 'Downloads a day' : 'Downloads a week'}
+				unit={showTotal ? 'Total downloads' : byDay ? 'Daily downloads' : 'Weekly downloads'}
 				{dates}
 				choose={showVersions}
 				choosable={(index) => releaseDays.includes(index)}

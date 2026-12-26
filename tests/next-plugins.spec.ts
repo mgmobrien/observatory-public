@@ -233,7 +233,7 @@ test('people can switch what a plugin is compared with, how, and add any plugin'
 	const key = compare.getByTestId('compare-key');
 	await expect(async () => {
 		await compare.getByRole('button', { name: 'Rank' }).click();
-		await expect(chart).toHaveAccessibleName(/Place among all plugins/, { timeout: 500 });
+		await expect(chart).toHaveAccessibleName(/Rank among all plugins/, { timeout: 500 });
 	}).toPass();
 	await chart.hover({ position: { x: 300, y: 100 } });
 	await expect(compare.getByText(/^Week to /)).toBeVisible();
@@ -280,7 +280,7 @@ test('the chart says when a plugin did not load, and shows a plugin added from a
 	}).toPass();
 	await compare.getByLabel('Find a plugin to compare').fill('Dataview');
 	await compare.getByTestId('compare-add').getByRole('button', { name: /^Dataview / }).first().click();
-	await expect(chart).toHaveAccessibleName(/Downloads a week.*Dataview/);
+	await expect(chart).toHaveAccessibleName(/Weekly downloads.*Dataview/);
 
 	await page.route('**/plugins/copilot/compared.json', (route) => route.abort());
 	await compare.getByRole('button', { name: 'Year', exact: true }).click();

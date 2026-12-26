@@ -26,7 +26,7 @@ export interface Parts {
 	theme: Theme;
 	/** Whether the title and the finding are shown */
 	titled: boolean;
-	/** What is counted, such as "Downloads a week". Can be empty. */
+	/** What is counted, such as "Weekly downloads". Can be empty. */
 	unit: string;
 	/** "Updated daily, through Dec 23, 2026", or the day a chart was frozen. Always has to be shown. */
 	dated: string;

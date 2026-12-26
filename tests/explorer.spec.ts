@@ -156,7 +156,7 @@ test('One line that towers over the others leaves the scale to them', async ({ p
 	const lines = periods.all.new.lines.map(({ id, running }: { id: string; running: number[] }) => ({ id, values: running }));
 	const beyond = offScale<{ id: string; values: number[] }>(lines);
 	await page.goto('/#view=new&period=all&category=all', { waitUntil: 'networkidle' });
-	await expect(page.locator('#explorer-title')).toHaveText('Plugins with the biggest starts');
+	await expect(page.locator('#explorer-title')).toHaveText('Biggest plugin launches');
 	const label = page.getByTestId('off-scale');
 	await expect(label).toHaveCount(beyond ? 1 : 0);
 	if (!beyond) return;
@@ -175,7 +175,7 @@ test('Every view has all time, and the address and the share link keep it', asyn
 	await expect(explorer).toContainText('in a typical week of its first three months');
 	await expect(explorer.locator('[role=img] path')).toHaveCount(7);
 	await explorer.getByRole('button', { name: 'New plugins' }).click();
-	await expect(explorer.getByRole('heading')).toHaveText('Plugins with the biggest starts');
+	await expect(explorer.getByRole('heading')).toHaveText('Biggest plugin launches');
 	await expect(explorer.locator('[role=img]').locator('xpath=..')).toContainText('2 months');
 	for (const view of ['growing', 'new']) {
 		const picture = await page.request.get(`/og/chart/explorer.png?view=${view}&period=all`);

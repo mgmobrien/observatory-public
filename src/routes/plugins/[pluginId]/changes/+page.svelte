@@ -30,7 +30,7 @@
 	$: description = `${summary ? `${summary.headline} ` : ''}${pace}. Read the release notes of ${versions.length === 1 ? 'its version' : `all ${versions.length.toLocaleString('en-US')} versions`} of this Obsidian plugin in one place.`;
 </script>
 
-<PageMeta {title} {description} path="/plugins/{id}/changes" />
+<PageMeta {title} preview="What changed in {name}" {description} path="/plugins/{id}/changes" />
 <svelte:head>
 	<link rel="alternate" type="text/markdown" href="/plugins/{id}/changes.md" />
 </svelte:head>

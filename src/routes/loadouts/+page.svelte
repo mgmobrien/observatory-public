@@ -18,6 +18,7 @@
 
 <PageMeta
 	title="See inside {data.shared.vaults.length} Obsidian vaults: plugins, templates and setups | Observatory"
+	preview="See inside {data.shared.vaults.length} Obsidian vaults"
 	description="Obsidian vaults that people put on GitHub for others to use, with the plugins each one turns on, and what known people use and why."
 	path="/loadouts"
 />

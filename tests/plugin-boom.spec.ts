@@ -67,5 +67,5 @@ test('The boom page shows its numbers when someone points at a chart', async ({ 
 	await expect(chart).not.toContainText('Chrome');
 	await chrome.click();
 	await page.getByRole('button', { name: 'Projects a month' }).click();
-	await expect(page.getByText('New public GitHub projects a month')).toBeVisible();
+	await expect(page.getByText('New public GitHub projects each month')).toBeVisible();
 });

@@ -281,7 +281,7 @@ function standing({ plugin: { totalRank, categoryWeek, categoryName } }: OpenPlu
 	if (totalRank && totalRank.rank <= 1000)
 		return `#${formatCount(totalRank.rank)} of all Obsidian plugins by downloads`;
 	if (categoryWeek && categoryName && categoryWeek.rank <= Math.max(10, categoryWeek.of / 4))
-		return `#${formatCount(categoryWeek.rank)} of ${formatCount(categoryWeek.of)} in ${categoryName} this week`;
+		return `#${formatCount(categoryWeek.rank)} of ${formatCount(categoryWeek.of)} ${categoryName} plugins by downloads this week`;
 	return null;
 }
 
@@ -349,8 +349,7 @@ function downloadsChart(
 function downloadsUnit(series: DownloadSeries, range: Range): string {
 	const shown = buckets(series, range);
 	const days = toDay(shown[1]?.to ?? shown[0].to) - toDay(shown[0].to);
-	const each = days <= 1 ? 'day' : days <= 7 ? 'week' : 'month';
-	return `Downloads a ${each}`;
+	return `${days <= 1 ? 'Daily' : days <= 7 ? 'Weekly' : 'Monthly'} downloads`;
 }
 
 const pluginPage: Maker = async (asked) => {
@@ -376,11 +375,11 @@ const pluginPage: Maker = async (asked) => {
 		stat: total
 			? {
 					value: formatCompact(total),
-					label: 'downloads of all time',
-					told: `${formatCompact(total)} downloads of all time${placed}`
+					label: 'total downloads',
+					told: `${formatCompact(total)} total downloads${placed}`
 				}
 			: undefined,
-		corner: chart ? 'Obsidian plugin, downloads a week' : 'Each star is an Obsidian plugin',
+		corner: chart ? 'Obsidian plugin, weekly downloads' : 'Each star is an Obsidian plugin',
 		chart,
 		unit: series ? downloadsUnit(series, range) : undefined,
 		// Too new for a chart, so it is shown among all the others
@@ -397,9 +396,9 @@ const pluginDownloads: Maker = async (asked) => {
 	if (asked.choice.measure === 'total') {
 		const totals = weeklyTotals(opened.points);
 		const dates = { from: toDate(toDay(series.end) - 7 * (totals.length - 1)), to: series.end };
-		const line = `Total downloads at the end of each week since ${formatDate(series.start, { month: 'long', year: 'numeric' })}`;
+		const line = `Counted since ${formatDate(series.start, { month: 'long', year: 'numeric' })}`;
 		return {
-			title: `${name} downloads in total`,
+			title: `Total downloads of ${name}`,
 			line,
 			stat: {
 				value: formatCompact(opened.total),
@@ -417,7 +416,7 @@ const pluginDownloads: Maker = async (asked) => {
 	const versions = opened.plugin.history?.versions ?? [];
 	const marked = versions.some(([, date]) => date >= from && date <= series.end);
 	const findings = [
-		change !== null && range !== 'all' && `${percentText(change)} on the ${RANGE_LENGTHS[range as Period]} before`,
+		change !== null && range !== 'all' && `${percentText(change)} compared with the ${RANGE_LENGTHS[range as Period]} before`,
 		asked.hide.has('versions')
 			? ''
 			: marked
@@ -437,6 +436,11 @@ const pluginDownloads: Maker = async (asked) => {
 		chart: downloadsChart(opened, range, true, asked.hide)
 	};
 };
+
+/** The line under a chart of versions: its period, and what the colors are */
+const colorsOf = (when: string, each: boolean) =>
+	`${when}, with a new color for each ${each ? 'version' : 'group of versions'}`;
+const capital = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
 
 /** The chart of versions with what someone changed on it, as in VersionChart.svelte */
 function versionsAs(
@@ -477,12 +481,16 @@ function versionsAs(
 			: `since ${formatDate(line.start, { month: 'long', year: 'numeric' })}`;
 	const got = Math.max(0, Math.round(totals[to] - since));
 	return {
-		title: weekly ? `Downloads of ${name}, version by version` : `How ${name} grew, version by version`,
-		line: `${weekly ? 'Downloads in seven days' : 'Downloads'} ${when}, colored by version`,
-		stat: { value: formatCompact(got), label: 'downloads', told: `${formatCompact(got)} downloads ${when}` },
+		title: weekly ? `Weekly downloads of ${name}` : `How ${name} grew`,
+		line: capital(colorsOf(when, detail === 'each')),
+		stat: {
+			value: formatCompact(got),
+			label: since || group ? 'downloads in that time' : 'total downloads',
+			told: `${formatCompact(got)} downloads ${colorsOf(when, detail === 'each')}`
+		},
 		corner: through(end),
 		unit: weekly
-			? 'Downloads in the past seven days'
+			? 'Weekly downloads'
 			: since
 				? `Downloads since ${shortDate(dayOf(line, from))}`
 				: 'Total downloads',
@@ -493,7 +501,7 @@ function versionsAs(
 				weekly ? weeklyRate(totals, falls(totals)) : totals.map((total) => Math.max(0, total - since)),
 				line.start,
 				end,
-				{ from, to, jumps: weekly ? jumps : [], says: weekly ? 'in seven days' : '' }
+				{ from, to, jumps: weekly ? jumps : [], says: weekly ? 'that week' : '' }
 			)
 		)
 	};
@@ -513,16 +521,17 @@ const pluginVersions: Maker = async (asked) => {
 	const detail = bestDetail(line.versions, 0, last);
 	const stretches = cutLine(line.versions, detail, last);
 	const top = Math.max(...totals) * 1.04;
+	const since = `since ${formatDate(line.start, { month: 'long', year: 'numeric' })}`;
 	return {
-		title: `How ${name} grew, version by version`,
-		line: 'All downloads so far, colored by version',
+		title: `How ${name} grew`,
+		line: capital(colorsOf(since, detail === 'each')),
 		stat: {
 			value: formatCompact(totals[last]),
-			label: 'downloads',
-			told: `${formatCompact(totals[last])} downloads so far, colored by version`
+			label: 'total downloads',
+			told: `${formatCompact(totals[last])} downloads ${colorsOf(since, detail === 'each')}`
 		},
 		corner: through(series.end),
-		unit: `Total downloads, colored by ${detail === 'each' ? 'the newest version' : 'groups of versions'}`,
+		unit: 'Total downloads',
 		glow: COLORS[0],
 		chart: onPage(pageVersions(stretches, totals, line.start, series.end), (box: Box) => {
 			const plot = { ...box, height: box.height - 50 };
@@ -618,7 +627,8 @@ async function comparison(
 	similar: ComparedPlugin[],
 	category: ComparedCategory | undefined,
 	dataDate: string,
-	maker = false
+	/** Whose plugins these are, on the page of a maker */
+	maker?: string
 ): Promise<Draft> {
 	const drawable = (plugins: ComparedPlugin[]) =>
 		plugins.filter(({ id, weeks }) => id !== own.id && weeks.length > 1).slice(0, 4);
@@ -683,12 +693,17 @@ async function comparison(
 	});
 	const days = range === 'month' ? 1 : 7;
 	const dates = { from: toDate(toDay(dataDate) - days * (steps - 1 - compared.from)), to: dataDate };
-	const over = { month: 'the last month', half: 'six months', year: 'the last year', all: 'all time' }[range];
+	const over = {
+		month: 'in the last month',
+		half: 'in the last six months',
+		year: 'in the last year',
+		all: 'since counting began'
+	}[range];
 	const what = {
-		downloads: range === 'month' ? 'Downloads a day over the last month' : `Downloads a week over ${over}`,
-		growth: `Downloads a week, as a multiple of where each plugin started, over ${over}`,
-		rank: `Rank among all Obsidian plugins over ${over}`,
-		share: `Share of all downloads in ${category?.name} over ${over}`
+		downloads: `${range === 'month' ? 'Daily' : 'Weekly'} downloads ${over}`,
+		growth: `How much ${range === 'month' ? 'daily' : 'weekly'} downloads grew ${over}`,
+		rank: `Rank among all Obsidian plugins ${over}`,
+		share: `Share of all downloads in ${category?.name} ${over}`
 	}[view];
 	const latest = compared.stacked ? compared.values.get(own.id)?.at(-1) : undefined;
 	const finding = latest
@@ -698,7 +713,7 @@ async function comparison(
 		.slice(0, 2)
 		.map((other) => readable(other.name) || other.id);
 	return {
-		title: maker && !chosen.length ? `${name} beside their other plugins` : [name, ...rivals].join(' vs. '),
+		title: maker && !chosen.length ? `How ${maker}'s plugins compare` : [name, ...rivals].join(' vs. '),
 		line: finding,
 		corner: latest ? `Share of downloads, ${through(dataDate)}` : through(dataDate),
 		unit: compared.unit,
@@ -755,8 +770,8 @@ const pluginTogether: Maker = async (asked) => {
 	return {
 		title: `What people use with ${name}`,
 		line: asked.hide.has('share')
-			? 'Share of all public vaults that have each plugin'
-			: `Share of the public vaults with ${name} that also have each plugin`,
+			? 'How often each plugin appears in public vaults'
+			: `How often other plugins appear in public vaults that have ${name}`,
 		corner: `${formatCount(together.vaults)} public vaults`,
 		chart: asked.hide.size
 			? asPicture(page)
@@ -788,6 +803,9 @@ const AGES: Array<[days: number, label: string]> = [
 const OLDEST = 2200;
 const placeAge = (days: number) => 98 - (Math.log(Math.min(days, OLDEST) / 3 + 1) / Math.log(OLDEST / 3 + 1)) * 96;
 
+/** The name of a scale, such as "How it finds a match", inside a sentence */
+const inside = (name: string) => `${name.charAt(0).toLowerCase()}${name.slice(1)}`;
+
 const pluginMap: Maker = async (asked) => {
 	const { plugin, name, id, dataDate } = await openPlugin(asked);
 	const chart = plugin.next?.twoByTwo;
@@ -795,7 +813,7 @@ const pluginMap: Maker = async (asked) => {
 		const shown = withGroups(chart, asked.hide, id);
 		return {
 			title: `Where ${name} stands ${chart.among ? `among ${chart.among}` : `in ${plugin.categoryName}`}`,
-			line: `${chart.y.name} against ${chart.x.name.charAt(0).toLowerCase()}${chart.x.name.slice(1)}`,
+			line: `Compared by ${inside(chart.y.name)} and ${inside(chart.x.name)}`,
 			corner: through(dataDate),
 			glow: COLORS[0],
 			chart: onPage(pageTwoByTwo(chart, id, asked.hide), twoByTwo(shown, id, asked.hide))
@@ -1016,7 +1034,7 @@ const halvesOf = (range: Period): [string, string] => [
 	`Last ${RANGE_LENGTHS[range]}`
 ];
 
-const lineUnit = (range: Range) => (isByWeek(range) ? 'Downloads a week' : 'Downloads a day');
+const lineUnit = (range: Range) => (isByWeek(range) ? 'Weekly downloads' : 'Daily downloads');
 function trendCard(
 	trends: Trends,
 	where: string,
@@ -1029,17 +1047,17 @@ function trendCard(
 	const each = range === 'week' ? 'day' : 'week';
 	const averaged = range === 'month' || range === 'quarter';
 	const counts = {
-		downloads: averaged ? 'Downloads a day, averaged over seven days' : `Downloads, by ${each}`,
+		downloads: averaged ? 'Daily downloads, as a 7-day average' : `${range === 'week' ? 'Daily' : 'Weekly'} downloads`,
 		running:
 			range === 'all'
-				? 'Downloads since each plugin appeared'
-				: `Downloads added up since ${shortDate(toDate(toDay(trends.end) - RANGE_DAYS[range] + 1))}`,
-		share: `Share of downloads across ${shareOf}, by ${each}`
+				? 'Total downloads'
+				: `Total downloads since ${shortDate(toDate(toDay(trends.end) - RANGE_DAYS[range] + 1))}`,
+		share: `Share of downloads across ${shareOf}, each ${each}`
 	}[measure];
 	return {
 		title: picked ? `${where} compared ${LAST[range]}` : `The most downloaded ${where} ${LAST[range]}`,
 		line: leader ? `${leader.name} leads with ${formatCount(leader.value)} downloads` : 'Nothing has been counted yet',
-		corner: `${{ downloads: lineUnit(range), running: 'Downloads added up', share: 'Share of downloads' }[measure]}, ${through(trends.end)}`,
+		corner: `${{ downloads: lineUnit(range), running: 'Total downloads', share: 'Share of downloads' }[measure]}, ${through(trends.end)}`,
 		unit: counts,
 		glow,
 		chart
@@ -1063,7 +1081,7 @@ const categoryPage: Maker = async (asked) => {
 	return {
 		title: `${category.name} plugins for Obsidian`,
 		line: leader
-			? `${leader.name} leads ${formatCount(category.pluginCount)} plugins over the last year`
+			? `${leader.name} had the most downloads in the last year`
 			: category.description,
 		stat: week
 			? {
@@ -1102,7 +1120,7 @@ const categoryApart: Maker = async (asked) => {
 	if (!chart) return categoryPage(asked);
 	return {
 		title: chart.title,
-		line: `${plural(chart.plugins.length, 'plugin')} in ${category.name}, scored on the two questions that divide them`,
+		line: `${plural(chart.plugins.length, 'plugin')} in ${category.name}, placed by what sets them apart`,
 		corner: through(trends.end),
 		glow: COLORS[0],
 		chart: onPage(pageTwoByTwo(chart, undefined, asked.hide), twoByTwo(withGroups(chart, asked.hide), undefined, asked.hide))
@@ -1140,7 +1158,7 @@ async function replayAs(
 				? `Downloads in the ${months} to ${until}`
 				: range === 'all'
 					? `All downloads up to ${until}`
-					: `Downloads added up from ${shortDate(toDate(toDay(endOf(0)) - 6))} to ${until}`
+					: `Total downloads from ${shortDate(toDate(toDay(endOf(0)) - 6))} to ${until}`
 	};
 }
 
@@ -1199,7 +1217,7 @@ const subcategoryPage: Maker = async ({ fetch, ids: [, id], choice, hide }) => {
 				}
 			: undefined,
 		corner: `${plural(count, 'plugin')} in ${category.name}`,
-		unit: share ? 'Share of each week’s downloads' : 'Downloads a week',
+		unit: share ? 'Share of each week’s downloads' : 'Weekly downloads',
 		glow: cut[0]?.color,
 		chart: cut.length
 			? bandChart(
@@ -1225,7 +1243,7 @@ const subcategoryApart: Maker = async (asked) => {
 	if (!chart) return subcategoryPage(asked);
 	return {
 		title: chart.title,
-		line: `${plural(chart.plugins.length, 'plugin')} in ${subcategory.name}, scored on the two questions that divide them`,
+		line: `${plural(chart.plugins.length, 'plugin')} in ${subcategory.name}, placed by what sets them apart`,
 		corner: through(dataDate),
 		glow: COLORS[0],
 		chart: onPage(pageTwoByTwo(chart, undefined, asked.hide), twoByTwo(withGroups(chart, asked.hide), undefined, asked.hide))
@@ -1271,8 +1289,8 @@ const explorer: Maker = async ({ fetch, choice, hide }) => {
 		return {
 			title: `The fastest growing ${where} ${during}`,
 			line: `${nameOf(first.id)} went from ${formatCount(first.before)} to ${formatCount(first.now)} downloads in a typical week`,
-			corner: `Multiple of a typical ${isAll ? 'week at the start' : 'earlier week'}, ${through(data.end)}`,
-			unit: `Weekly downloads, as a multiple of a typical week in ${isAll ? 'each plugin’s first three months' : `the ${RANGE_LENGTHS[range as Period]} before`}`,
+			corner: `Growth in weekly downloads, ${through(data.end)}`,
+			unit: `Growth in weekly downloads, where 1× is a typical week in ${isAll ? 'each plugin’s first three months' : `the ${RANGE_LENGTHS[range as Period]} before`}`,
 			glow: colorOf(first.color),
 			chart: onPage(
 				lines(
@@ -1332,7 +1350,7 @@ const explorer: Maker = async ({ fetch, choice, hide }) => {
 			);
 		};
 		return {
-			title: isAll ? `The biggest starts of ${where}` : `The biggest new ${where} ${during}`,
+			title: isAll ? `The biggest launches of ${where}` : `The biggest new ${where} ${during}`,
 			line: isAll ? start : `${nameOf(first.id)} leads the newcomers with ${formatCount(first.value)} downloads`,
 			stat: {
 				value: formatCount(added.compared ?? added.count),
@@ -1342,7 +1360,7 @@ const explorer: Maker = async ({ fetch, choice, hide }) => {
 					: `${nameOf(first.id)} leads ${plural(added.count, 'new plugin')} with ${formatCount(first.value)} downloads`
 			},
 			corner: `Downloads ${isAll ? 'since arriving' : 'so far'}, ${through(data.end)}`,
-			unit: `Downloads since each plugin arrived${isAll ? ', by the time since then' : ''}`,
+			unit: isAll ? 'Total downloads in each plugin’s first three months' : 'Total downloads since each plugin arrived',
 			glow: colorOf(first.color),
 			chart: onPage(starts(seen(added.lines, hide)), starts(seen(added.lines, hide).slice(0, 6), true))
 		};
@@ -1358,14 +1376,12 @@ const explorer: Maker = async ({ fetch, choice, hide }) => {
 		line: first
 			? `${nameOf(first.id)} leads with ${formatCount(first.value)} downloads${isAll ? '' : ` ${during}`}`
 			: 'Nothing here has been counted yet',
-		corner: `${isRunning ? (isAll ? 'Total downloads' : 'Downloads added up') : 'Downloads a week'}, ${through(data.end)}`,
+		corner: `${isRunning ? 'Total downloads' : 'Weekly downloads'}, ${through(data.end)}`,
 		unit: isRunning
 			? isAll
 				? 'Total downloads'
-				: 'Downloads added up since the period began'
-			: isByWeek(range)
-				? 'Downloads a week'
-				: 'Downloads in the seven days up to each date',
+				: 'Total downloads since the period began'
+			: 'Weekly downloads',
 		glow: colorOf(first?.color ?? 0),
 		chart:
 			first &&
@@ -1412,7 +1428,7 @@ const movers: Maker = async ({ fetch, choice }) => {
 			| undefined;
 	const [up, down] = [best(1), best(-1)];
 	return {
-		title: `Who gained and who lost ${during(period)}`,
+		title: `Which Obsidian plugins gained and lost the most ${during(period)}`,
 		line: [
 			up && `${up.name} gained ${formatCount(up.value)} downloads`,
 			down && `${down.name} lost ${formatCount(down.value)}`
@@ -1459,12 +1475,12 @@ const places: Maker = async ({ fetch, hide }) => {
 	const LAST_PLACE = 11;
 	const weeks = plugins[0].ranks.length;
 	return {
-		title: `The race for the top of Obsidian`,
+		title: `The ${plugins.length} most downloaded Obsidian plugins`,
 		line:
 			streak > 1
 				? `${plugins[0].name} has led for ${streak} weeks in a row`
 				: `${plugins[0].name} just took first place`,
-		corner: `Places by weekly downloads, ${through(dataDate)}`,
+		corner: `Rank by weekly downloads, ${through(dataDate)}`,
 		glow: COLORS[0],
 		chart: onPage(
 			pagePlaces(plugins, dataDate, hide),
@@ -1509,17 +1525,17 @@ const newest: Maker = async ({ fetch, hide }) => {
 		1 + ((toDay(date) - toDay(first)) / Math.max(1, toDay(dataDate) - toDay(first))) * 98;
 	const added = week.weeks[week.weeks.length - 1].added;
 	return {
-		title: 'New Obsidian plugins of the last four weeks',
-		line: 'Plugins with more downloads this week are higher, and the ones that arrived this week are orange',
+		title: 'New Obsidian plugins from the last four weeks',
+		line: 'This week’s arrivals are orange, and higher means more downloads',
 		stat: added
 			? {
 					value: formatCount(added),
 					label: 'new this week',
-					told: `The ${formatCount(added)} that arrived this week are orange, and plugins with more downloads are higher`
+					told: `The ${formatCount(added)} that arrived this week are orange, and higher means more downloads`
 				}
 			: undefined,
 		corner: through(dataDate),
-		unit: 'Downloads this week, by the day each plugin arrived',
+		unit: 'Downloads this week',
 		glow: COLORS[0],
 		chart: onPage(
 			pageScatter(
@@ -1622,12 +1638,12 @@ const newcomers: Maker = async (asked) => {
 	const { plugins, dataDate } = await openNew(asked);
 	return {
 		title: `${readable(plugins[0].name) || plugins[0].id} leads this week's new plugins`,
-		line: 'Downloads since the first count, for the biggest newcomers',
-		unit: 'Downloads since the first count',
+		line: 'Total downloads since each plugin arrived',
+		unit: 'Total downloads',
 		stat: {
 			value: formatCount(plugins[0].downloads),
 			label: 'downloads so far',
-			told: `It has ${formatCount(plugins[0].downloads)} downloads so far, shown with the next biggest newcomers`
+			told: `It has ${formatCount(plugins[0].downloads)} downloads so far, shown with the other most downloaded new plugins`
 		},
 		corner: through(dataDate),
 		chart: newcomerLines(plugins, dataDate, asked.hide)
@@ -1653,9 +1669,9 @@ const spread: Maker = async (asked) => {
 	);
 	return {
 		title: `A typical new plugin gets ${formatCount(middle)} downloads`,
-		line: `This week's new Obsidian plugins by their downloads so far, where the typical one stands out`,
+		line: `How many downloads this week's new Obsidian plugins have so far`,
 		corner: through(dataDate),
-		unit: 'New plugins, by how many downloads they have',
+		unit: 'Number of new plugins, by downloads so far',
 		glow: COLORS[0],
 		chart: onPage(
 			pageColumns(
@@ -1738,18 +1754,18 @@ const arrivals: Maker = async (asked) => {
 	const range = oneOf(['half', 'year', 'all'] as const, asked.choice.period, 'year');
 	const shown = week.weeks.slice({ half: -26, year: -52, all: 0 }[range]);
 	const counts = shown.map(({ added }) => added);
-	const over = { half: 'the last six months', year: 'the last year', all: 'the time since we began counting' }[range];
+	const over = { half: 'in the last six months', year: 'in the last year', all: 'since we began counting' }[range];
 	const dates = { from: toDate(toDay(dataDate) - 7 * (shown.length - 1)), to: dataDate };
 	return {
-		title: 'New Obsidian plugins, week by week',
-		line: `Plugins added to Obsidian’s list in each week of ${over}`,
+		title: 'New Obsidian plugins each week',
+		line: `Plugins added to Obsidian’s list ${over}`,
 		stat: {
 			value: formatCount(counts[counts.length - 1] ?? 0),
 			label: 'this week',
-			told: `${formatCount(counts[counts.length - 1] ?? 0)} plugins arrived this week, shown beside the rest of ${over}`
+			told: `${formatCount(counts[counts.length - 1] ?? 0)} plugins arrived this week, shown with every other week ${over}`
 		},
 		corner: through(dataDate),
-		unit: 'New plugins a week',
+		unit: 'New plugins each week',
 		chart: onPage(pageBars(counts, dates, { lit: counts.length - 1 }), bars(counts, { color: GREEN, dates }))
 	};
 };
@@ -1762,7 +1778,7 @@ const updatesPage: Maker = async ({ fetch }) => {
 	return {
 		title: `${formatCount(count)} Obsidian plugins got a new version this week`,
 		line: top
-			? `${top.name} went from ${formatCount(wave.before)} to ${formatCount(wave.after)} downloads a day after ${top.version}`
+			? `${top.name} went from ${formatCount(wave.before)} to ${formatCount(wave.after)} downloads a day after version ${top.version}`
 			: 'See what each version changed',
 		corner: through(dataDate),
 		glow: COLORS[0],
@@ -1784,10 +1800,10 @@ const wavesCard: Maker = async (asked) => {
 	if (!shown.length) return updatesPage(asked);
 	return {
 		title: 'What a new version does to downloads',
-		line: 'The biggest rises in downloads a day after a new version this week',
+		line: 'The biggest jumps in daily downloads after a new version this week',
 		corner: through(dataDate),
 		glow: COLORS[0],
-		unit: 'Downloads a day',
+		unit: 'Daily downloads',
 		chart: onPage(
 			pageWaves(
 				shown.map(({ before, after, ...plugin }) => ({
@@ -1928,8 +1944,8 @@ const skyPage: Maker = async (asked) => {
 	});
 	const stars = [...all.flatMap((_, at) => (named.has(at) ? [] : [star(at)])), ...[...named.keys()].map(star)];
 	return {
-		title: 'Every Obsidian plugin, as a star',
-		line: `Newer plugins are further right and more downloaded ones higher, with those since ${shortDate(AUTOMATIC_REVIEW_DATE)} in green`,
+		title: 'Every Obsidian plugin as a star',
+		line: `Newer plugins are further right, more downloaded ones are higher, and green ones arrived since ${shortDate(AUTOMATIC_REVIEW_DATE)}`,
 		corner: through(dataDate),
 		stars: 0,
 		glow: '#34d399',
@@ -1998,7 +2014,7 @@ const categoryGrowth: Maker = async ({ fetch, choice, hide }) => {
 	const span = { from: steps.dates[0], to: end };
 	const places = ranks(steps);
 	const lowest = categories.length;
-	const averaged = steps.size === 1 ? 'by week' : `averaged over ${steps.size} weeks`;
+	const averaged = steps.size === 1 ? 'each week' : `as a ${steps.size}-week average`;
 	const valuesOf = (id: string) =>
 		view === 'rank' ? places[id].map((place) => (place === null ? null : lowest + 1 - place)) : steps.values[id];
 	const quiet = hide.has('others')
@@ -2007,15 +2023,15 @@ const categoryGrowth: Maker = async ({ fetch, choice, hide }) => {
 	return {
 		title: `${categories.find(({ id }) => id === gained.id)!.name} went from ${shareText(gained.from)} to ${shareText(gained.to)} of plugin downloads ${GROWTH_DURING[range]}`,
 		line: {
-			share: 'What each category of Obsidian plugins has of all downloads',
-			downloads: 'Downloads a week in each category of Obsidian plugins',
-			rank: 'Categories of Obsidian plugins, ranked by downloads'
+			share: 'Each category’s share of all Obsidian plugin downloads',
+			downloads: 'Weekly downloads in each category of Obsidian plugins',
+			rank: 'Categories of Obsidian plugins ranked by downloads'
 		}[view],
 		corner: through(end),
 		unit: {
 			share: `Share of all downloads, ${averaged}`,
-			downloads: steps.size === 1 ? 'Downloads a week' : `Downloads a week, ${averaged}`,
-			rank: `Place among the ${lowest} categories by downloads`
+			downloads: steps.size === 1 ? 'Weekly downloads' : `Weekly downloads, ${averaged}`,
+			rank: `Rank among the ${lowest} categories by downloads`
 		}[view],
 		glow: COLORS[0],
 		chart:
@@ -2064,7 +2080,7 @@ const makersPage: Maker = async ({ fetch, choice }) => {
 	const { tiles, period, reach } = await periodTiles(fetch, 'makers', { typical, tiles: week }, choice);
 	return {
 		title: `The people behind Obsidian's plugins`,
-		line: `The most downloaded ${during(period)} of ${formatCount(makers.filter(({ place }) => place).length)} makers with several plugins`,
+		line: `The most downloaded makers ${during(period)}, out of ${formatCount(makers.filter(({ place }) => place).length)} with several plugins`,
 		corner: through(dataDate),
 		unit: `Downloads ${during(period)}`,
 		chart: onPage(
@@ -2103,20 +2119,20 @@ const makerPage: Maker = async ({ fetch, ids: [login], choice, hide }) => {
 		title: readable(name) || login,
 		line:
 			rank && rank.rank <= 100
-				? `${ordinal(rank.rank)} of ${formatCount(rank.of)} makers of Obsidian plugins this week`
+				? `The ${rank.rank === 1 ? '' : `${ordinal(rank.rank)} `}most downloaded of ${formatCount(rank.of)} makers of Obsidian plugins this week`
 				: plugins.length
 					? `Makes ${plural(plugins.length, 'Obsidian plugin')}`
 					: 'Maker of Obsidian plugins',
 		stat: total
 			? {
 					value: formatCompact(total),
-					label: 'downloads of all time',
-					told: `${formatCompact(total)} downloads of all time across ${plural(plugins.length, 'plugin')}`
+					label: 'total downloads',
+					told: `${formatCompact(total)} total downloads across ${plural(plugins.length, 'plugin')}`
 				}
 			: undefined,
-		corner: `Downloads a week, ${through(dataDate)}`,
+		corner: `Weekly downloads, ${through(dataDate)}`,
 		glow: COLORS[0],
-		unit: 'Downloads a week, where every row has its own scale',
+		unit: 'Weekly downloads, with each row on its own scale',
 		chart: shown.length
 			? onPage(
 					pageTimeline(timeline, weeks, dataDate),
@@ -2125,7 +2141,7 @@ const makerPage: Maker = async ({ fetch, ids: [login], choice, hide }) => {
 							id,
 							name: readable(name) || id,
 							values: weekly.slice(asked ? -weeks : -104),
-							note: total === null ? '' : `${formatCompact(total)} in all`,
+							note: total === null ? '' : `${formatCompact(total)} in total`,
 							color: colorOf(i)
 						}))
 					)
@@ -2143,7 +2159,7 @@ const makerCompare: Maker = async (asked) => {
 		maker.compare.others,
 		undefined,
 		maker.dataDate,
-		true
+		readable(maker.name) || asked.ids[0]
 	);
 };
 
@@ -2157,9 +2173,9 @@ const departedPage: Maker = async ({ fetch }) => {
 	const counts = months.map((month) => all.filter(({ lastListed }) => lastListed.startsWith(month)).length);
 	return {
 		title: `${formatCount(all.length)} plugins have left Obsidian's list`,
-		line: 'Plugins by the month in which Obsidian last listed them',
+		line: 'How many left in each month',
 		corner: through(listDate),
-		unit: 'Departures by month last listed',
+		unit: 'Plugins that left each month',
 		glow: COLORS[1],
 		chart: onPage(
 			pageColumns(counts, {
@@ -2236,7 +2252,7 @@ const boomCard =
 					: undefined,
 				corner,
 				glow: COLORS[2],
-				unit: 'Downloads of the obsidian package on npm, by month',
+				unit: 'Monthly downloads of the obsidian package on npm',
 				chart: onPage(
 					lines([{ name: 'Downloads', color: COLORS[2], values: boom.kit, width: 2.5 }], dates),
 					mountain(boom.kit, dates, { color: COLORS[2] })
@@ -2246,10 +2262,10 @@ const boomCard =
 		if (chart === 'queue')
 			return {
 				title: `Obsidian's list makes the boom look bigger`,
-				line: 'New plugins a month, with a peak in May 2026 when a long queue was cleared',
+				line: 'New plugins each month, with a peak in May 2026 when Obsidian cleared a long queue',
 				corner,
 				glow: COLORS[1],
-				unit: 'Plugins or projects a month',
+				unit: 'New plugins or projects each month',
 				chart: onPage(
 					lines(
 						[
@@ -2306,10 +2322,10 @@ const boomCard =
 		return {
 			title: boomHeadline(yearlyGrowth(obsidian.values)),
 			line: plain
-				? 'New public GitHub projects a month for each tool'
-				: 'New GitHub projects a month, as a multiple of a year earlier',
+				? 'New public GitHub projects for each tool, month by month'
+				: 'How much the number of new GitHub projects grew within a year',
 			corner,
-			unit: plain ? 'New public GitHub projects a month' : `New projects a month, where ${firstMonths} is 1×`,
+			unit: plain ? 'New public GitHub projects each month' : `New projects each month, where ${firstMonths} is 1×`,
 			glow: COLORS[0],
 			chart: onPage(drawn(true), drawn(false))
 		};
@@ -2340,7 +2356,7 @@ const unlistedPage: Maker = async ({ fetch }) => {
 	);
 	return {
 		title: `${formatCount(data.plugins.length)} Obsidian plugins that aren't in the store`,
-		line: 'Higher has more stars on GitHub, further right a more recent release',
+		line: 'Higher means more stars on GitHub, and further right means a more recent release',
 		corner: through(data.checkedAt),
 		glow: COLORS[0],
 		chart: (box) => (drawing.focus ? drawn(box) : placeKey(key, box, '', true) + drawn(below(box, keyHeight(key))))
@@ -2456,7 +2472,7 @@ const guidePage: Maker = async (asked) => {
 	if (compared.length < 2) return { title: guide.title, line: guide.answer, corner: 'Guide' };
 	return {
 		title: guide.title,
-		line: `Downloads a week of ${compared.length === 2 ? 'both' : 'the'} plugins it compares`,
+		line: `Weekly downloads of the ${compared.length === 2 ? 'two ' : ''}plugins it compares`,
 		corner: 'Guide',
 		glow: COLORS[0],
 		chart: lines(
@@ -2474,7 +2490,7 @@ const fallingWeeks: Maker = async () => {
 	return {
 		title: guides.find(({ slug }) => slug === 'falling-downloads')!.title,
 		line: 'Most of what looks like a fall is automated requests that stopped in November',
-		corner: 'Downloads of all plugins a week',
+		corner: 'Weekly downloads of all plugins',
 		chart: onPage(
 			pageStacks(
 				[
@@ -2512,10 +2528,10 @@ const fallingSeasons: Maker = async () => {
 	const { seasons } = fallingNumbers;
 	const seasonEnd = toDate(toDay('2026-11-03') + 7 * (seasons[0].weeks.length - 1));
 	return {
-		title: 'Five years of year-ends, compared',
-		line: 'Obsidian plugin downloads a week, as a percentage of the middle of November',
+		title: 'How downloads change at the end of each year',
+		line: 'Weekly downloads of all Obsidian plugins, compared with the middle of November',
 		corner: 'November to January',
-		unit: 'Downloads without automated requests, where mid-November is 100',
+		unit: 'Weekly downloads without automated requests, where mid-November is 100',
 		chart: onPage(
 			lines(
 				seasons.map(({ year, weeks }, i) => {
@@ -2747,7 +2763,7 @@ const awardPage: Maker = async ({ fetch, ids: [month, field] }) => {
 const AWARD_GLOW = '#ffb84d';
 const guidesPage: Maker = async () => ({
 	title: 'Which plugin should you use?',
-	line: `${formatCount(guides.length)} guides that compare Obsidian plugins job by job`,
+	line: `${formatCount(guides.length)} guides that compare Obsidian plugins for common jobs`,
 	corner: 'Guides',
 	chart: chips(guides.map(({ slug }) => GUIDE_JOBS[slug]).filter(Boolean))
 });
