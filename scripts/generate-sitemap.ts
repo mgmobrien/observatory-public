@@ -79,7 +79,7 @@ function getDynamicRoutes(): string[] {
 	const routes: string[] = [
 		...people.map((person) => `/loadouts/${person.id}`),
 		...Object.keys(vaults)
-			.filter((id) => id in vaultEntries && !isGone(vaults[id]) && vaults[id].plugins.length)
+			.filter((id) => id in vaultEntries && !isGone(vaults[id]) && vaults[id].plugins.some((plugin) => !blockedPlugins.has(plugin)))
 			.map(vaultPath),
 		...families.map(({ id }) => `/themes/${id}`)
 	];
