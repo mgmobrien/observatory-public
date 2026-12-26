@@ -229,14 +229,14 @@ export function buildCard(subcategory: NamedSubcategory, members: Member[]): Sub
 }
 
 /** Turns `[[plugin-id]]` into the plugin's name, which the page links */
-export function readText(text: string, names: Map<string, string>): Text {
+export function readText(text: string, nameOf: (id: string) => string | undefined): Text {
 	return text
 		.split(/(\[\[[^\]]+\]\])/)
 		.filter(Boolean)
 		.map((part) => {
 			const id = part.match(/^\[\[([^\]]+)\]\]$/)?.[1];
 			if (!id) return part;
-			const name = names.get(id);
+			const name = nameOf(id);
 			if (!name) throw new Error(`Unknown plugin in a subcategory's text: ${id}`);
 			return { id, name };
 		});
@@ -253,7 +253,9 @@ export function buildSubcategory(
 	dataDate: string,
 	jobs: Record<string, Job>,
 	/** Empty for a plugin without current counts */
-	memberOf: (id: string) => Member[]
+	memberOf: (id: string) => Member[],
+	/** Also of plugins that left Obsidian or moved to another subcategory after a note named them */
+	nameOf: (id: string) => string | undefined
 ): SubcategoryPageData {
 	const byWeek = [...members].sort(mostThisWeek);
 	const names = new Map(members.map((member) => [member.id, member.name]));
@@ -265,7 +267,7 @@ export function buildSubcategory(
 	const { opening, news } = findNews(byWeek, dataDate);
 	const note =
 		text?.note && toDay(dataDate) - toDay(text.note.end) < NOTE_DAYS
-			? { end: text.note.end, text: readText(text.note.text, names) }
+			? { end: text.note.end, text: readText(text.note.text, nameOf) }
 			: null;
 
 	const wanted =

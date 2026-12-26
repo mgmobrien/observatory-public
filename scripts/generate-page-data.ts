@@ -351,6 +351,8 @@ function writeSubcategories(
 	categoryNames: Map<string, string>,
 	/** Empty for a plugin without current counts */
 	memberOf: (id: string) => Member[],
+	/** Of any plugin that has a page, also one that left Obsidian */
+	pluginNameOf: (id: string) => string | undefined,
 	/** Main one first. Undefined for a plugin that the nightly update has not placed yet. */
 	placesOf: (id: string) => string[] | undefined,
 	pluginIds: string[],
@@ -399,7 +401,16 @@ function writeSubcategories(
 		write(
 			`subcategories/${subcategory.id}`,
 			{
-				...buildSubcategory(subcategory, placed, text, siblings, dataDate, jobs, memberOf),
+				...buildSubcategory(
+					subcategory,
+					placed,
+					text,
+					siblings,
+					dataDate,
+					jobs,
+					memberOf,
+					pluginNameOf
+				),
 				twoByTwo: twoByTwos.get(subcategory.id)
 			}
 		);
@@ -891,6 +902,7 @@ async function main() {
 				}
 			];
 		},
+		(id) => (classifications[id] ?? departed.plugins[id] ?? uncategorized.plugins[id])?.name,
 		(id) => classifications[id].subcategories,
 		Object.keys(classifications),
 		dates.at(-1)!,

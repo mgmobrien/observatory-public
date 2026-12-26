@@ -3,7 +3,12 @@ import { expect, test } from '@playwright/test';
 import { formatCount } from '../src/lib/downloads/axis';
 import type { Subcategory } from '../src/lib/subcategories';
 import { fillNote } from '../src/lib/subcategory-notes';
-import type { Job, SubcategoryPageData, SubcategoryText } from '../src/lib/subcategory-page';
+import {
+	readText,
+	type Job,
+	type SubcategoryPageData,
+	type SubcategoryText
+} from '../src/lib/subcategory-page';
 
 const CATEGORIES = 'src/lib/data/observatory-derived/categories';
 const TEXTS = 'src/lib/data/subcategory-texts';
@@ -68,6 +73,13 @@ test.describe('The weekly note', () => {
 		expect(() => fill('[[gap]] had {{gap.week}}.')).toThrow(/not known this week/);
 		expect(fill('[[gap-before]] rose {{gap-before.change}}.')).toBe('[[gap-before]] rose 25%.');
 		expect(() => fill('{{gap-before.before}}')).toThrow(/lacks a day/);
+	});
+
+	test('A plugin that has left since keeps its name and link, and a wrong id is refused', () => {
+		const names = new Map([['gone', 'Gone']]);
+		const read = (text: string) => readText(text, (id) => names.get(id));
+		expect(read('[[gone]] rose.')).toEqual([{ id: 'gone', name: 'Gone' }, ' rose.']);
+		expect(() => read('[[typo]] rose.')).toThrow(/typo/);
 	});
 });
 
