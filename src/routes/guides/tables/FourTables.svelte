@@ -156,7 +156,7 @@
 		background: none;
 		color: hsl(var(--muted-foreground));
 		font-size: 11px;
-		line-height: 1.6;
+		line-height: 16px;
 	}
 	.four .wrap {
 		white-space: pre-wrap;

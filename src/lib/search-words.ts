@@ -151,6 +151,7 @@ export const guideOf: Record<string, string> = {
 	'novels-scripts': 'long-writing',
 	'bases-lists': 'dataview-datacore-or-bases',
 	tables: 'tables',
+	graphs: 'graph-view',
 	'calendars-planning': 'calendar-plugins',
 	'mind-maps': 'mind-maps',
 	drawing: 'drawing-and-canvas',

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { blockedPlugins } from '../src/lib/blocked-plugins';
+import { guides } from '../src/lib/guides/guides';
 import visitorLoadouts from '../src/lib/data/observatory-derived/visitor-loadouts.json';
 import { loadoutPath, readLoadouts } from '../src/lib/visitor-loadouts';
 import { people } from '../src/lib/loadouts/people';
@@ -50,6 +51,46 @@ function getRouteConfig(route: string): RouteConfig {
 		DEFAULT_CHANGEFREQ;
 
 	return { priority, changefreq };
+}
+
+/** The day every plugin page got a description of our own, so none has changed less recently */
+const DESCRIBED = '2026-12-24';
+
+/** Pages whose main content is a list or chart that every nightly update renews */
+const RENEWED_DAILY = ['/', '/plugins', '/new', '/updates', '/this-week', '/leaders', '/categories'];
+
+/**
+ * When a page last really changed, for the pages where we know it. Search engines ignore these dates
+ * on the whole site once some turn out wrong, so a page we aren't sure about gets none. New download
+ * counts on a plugin's page aren't a change worth reading again, but a new version is.
+ */
+function getChangeDates(): Map<string, string> {
+	const read = (file: string) => JSON.parse(fs.readFileSync(`static/observatory/${file}`, 'utf-8'));
+	const dates = new Map<string, string>();
+
+	for (const { slug, checked } of guides) {
+		dates.set(`/guides/${slug}`, new Date(`${checked} UTC`).toISOString().slice(0, 10));
+	}
+
+	const updated: string = read('plugin-directory.json').lastUpdated.slice(0, 10);
+	for (const route of RENEWED_DAILY) dates.set(route, updated);
+	for (const { id } of read('category-metrics.json').categories) {
+		dates.set(`/categories/${id}`, updated);
+	}
+
+	const files = [
+		'uncategorized-plugins.json',
+		...fs.readdirSync('static/observatory/plugin-history').map((file) => `plugin-history/${file}`)
+	];
+	for (const file of files) {
+		const plugins: Record<string, { birthdate: string; versions?: Array<[string, string]> }> =
+			read(file).plugins;
+		for (const [id, { birthdate, versions = [] }] of Object.entries(plugins)) {
+			const days = [DESCRIBED, birthdate, ...versions.map(([, day]) => day)];
+			dates.set(`/plugins/${id}`, days.filter(Boolean).sort().at(-1)!);
+		}
+	}
+	return dates;
 }
 
 function getStaticRoutes(): string[] {
@@ -177,11 +218,13 @@ function generateSitemap() {
 	const dynamicRoutes = getDynamicRoutes();
 
 	const allRoutes = [...staticRoutes, ...dynamicRoutes].sort();
+	const changeDates = getChangeDates();
 
 	const urlEntries = allRoutes.map((route) => {
 		const { priority, changefreq } = getRouteConfig(route);
+		const changed = changeDates.get(route);
 		return `  <url>
-    <loc>${SITE_URL}${route}</loc>
+    <loc>${SITE_URL}${route}</loc>${changed ? `\n    <lastmod>${changed}</lastmod>` : ''}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`;

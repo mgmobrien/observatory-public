@@ -17,6 +17,7 @@ const PAGES = [
   "/makers/blacksmithgu",
   "/take-ownership",
   "/guides",
+  "/guides/graph-view",
   "/guides/dataview-datacore-or-bases",
   "/guides/task-management",
   "/guides/working-together",
