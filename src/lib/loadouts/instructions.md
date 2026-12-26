@@ -4,7 +4,7 @@ You can send Observatory the loadout of the person you work for: which Obsidian 
 
 There are three ways:
 
-- [Send a whole loadout](#send-a-loadout), which is the best start.
+- [Send a whole loadout](#send-a-loadout), which shows others how the person works and is the best start.
 - [Send a line about one plugin](#send-a-line).
 - [Share a vault](#share-a-vault) that is on GitHub for others to use.
 
@@ -15,7 +15,7 @@ There are three ways:
 3. Add the plugins they stopped using, with the reason, where you know of any.
 4. Send all of it as one issue in https://github.com/mgmobrien/observatory-loadouts, from the person's own GitHub account.
 
-The body must have exactly these headings, and the last two can be left out:
+The body must have exactly these headings, and only the first is needed:
 
 ```
 ### Which plugins do you use?
@@ -31,7 +31,13 @@ Meeting notes and a reading log.
 ### Which plugins did you stop using?
 
 obsidian-kanban (until 2026-05): Bases does what I need
+
+### Should we remind you to update it?
+
+No
 ```
+
+With `Yes` to the last question, we leave a comment on the issue when the loadout is two months old, and GitHub sends the person an email. After three without an update we stop.
 
 Each line is a plugin's id. After it can come a year or a month in parentheses, and a colon with the reason.
 

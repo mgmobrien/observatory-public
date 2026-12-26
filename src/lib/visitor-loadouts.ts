@@ -46,6 +46,8 @@ export interface LoadoutCard {
 }
 
 export interface LoadoutPageData extends LoadoutCard {
+	/** They make plugins too, and have a page for that */
+	isMaker?: true;
 	issue: number;
 	explained: LoadoutPlugin[];
 	/** Turned on without a reason, by category, with the largest first */
@@ -122,12 +124,27 @@ export const linesOf = (loadouts: SavedLoadout[]): SavedLine[] =>
 			)
 		);
 
+/** By plugin, the people who have it turned on without saying why */
+export function turnedOnBy(loadouts: SavedLoadout[]): Map<string, string[]> {
+	const people = new Map<string, string[]>();
+	for (const { who, ours, plugins } of loadouts)
+		if (!ours) for (const { id, why } of plugins) if (!why) people.set(id, [...(people.get(id) ?? []), who]);
+	return people;
+}
+
+const DAY = 86_400_000;
+/** After this many days a page asks whether it is still right */
+const OLD = 60;
+export const isOld = (date: string, today: string) => Date.parse(today) - Date.parse(date) >= OLD * DAY;
+
 /** Everything the pages show about the loadouts */
 export function prepareLoadouts(
 	saved: SavedLoadout[],
 	known: (plugin: string) => (KnownPlugin & { owner?: string }) | undefined,
 	/** Plugins we never show, src/lib/blocked-plugins.ts */
-	blocked: ReadonlySet<string>
+	blocked: ReadonlySet<string>,
+	/** Logins in lowercase that have a page as a maker */
+	makers: ReadonlySet<string> = new Set()
 ): LoadoutPageData[] {
 	return saved.flatMap(({ who, ours, date, issue, purpose, plugins, stopped = [] }): LoadoutPageData[] => {
 		const named = (list: SavedPlugin[]) =>
@@ -158,6 +175,7 @@ export function prepareLoadouts(
 				ours,
 				date,
 				issue,
+				...(makers.has(who.toLowerCase()) && { isMaker: true as const }),
 				purpose,
 				plugins: on.length,
 				reasons: on.filter(({ why }) => why).length,

@@ -103,7 +103,7 @@ import { buildPluginNames } from '../src/lib/plugin-names';
 import { prepareWriteUp } from '../src/lib/plugin-profile';
 import { describe, describeAll, readProfile } from '../src/lib/server/plugin-profiles';
 import { linesByPlugin, readLines } from '../src/lib/visitor-lines';
-import { cardOf, linesOf, prepareLoadouts, readLoadouts } from '../src/lib/visitor-loadouts';
+import { cardOf, linesOf, prepareLoadouts, readLoadouts, turnedOnBy } from '../src/lib/visitor-loadouts';
 import { prepareVaults, type KnownPlugin } from '../src/lib/shared-vaults';
 import { readEntries, readFound } from './shared-vaults/read';
 import {
@@ -1230,6 +1230,8 @@ async function main() {
 			...categories.map(({ id }) => [id, `/categories/${id}`] as const)
 		])
 	);
+	const visitorLoadouts = readLoadouts(JSON.parse(fs.readFileSync(VISITOR_LOADOUTS_FILE, 'utf8')));
+	const haveLoadout = new Set(visitorLoadouts.map(({ who }) => who.toLowerCase()));
 	for (const maker of makers) {
 		const login = maker.login.toLowerCase();
 		const [own, ...others] = maker.plugins
@@ -1247,6 +1249,7 @@ async function main() {
 		write(`makers/${login}`, {
 			...maker,
 			profile: profiles[login],
+			loadout: haveLoadout.has(login) || undefined,
 			compare,
 			awards: won.length ? won : undefined
 		});
@@ -1558,7 +1561,6 @@ async function main() {
 		}
 	}
 
-	const visitorLoadouts = readLoadouts(JSON.parse(fs.readFileSync(VISITOR_LOADOUTS_FILE, 'utf8')));
 	// Of two lines by one person about one plugin, the newer one counts
 	const said = linesByPlugin(
 		[...readLines(JSON.parse(fs.readFileSync(VISITOR_LINES_FILE, 'utf8'))), ...linesOf(visitorLoadouts)].sort((a, b) =>
@@ -1582,8 +1584,10 @@ async function main() {
 			const plugin = knownPlugin(id);
 			return plugin && { ...plugin, owner: classifications[id]?.repo?.split('/')[0] };
 		},
-		blockedPlugins
+		blockedPlugins,
+		makerLogins
 	);
+	const turnedOn = turnedOnBy(visitorLoadouts);
 	write('loadouts', loadouts.map(cardOf));
 	for (const loadout of loadouts) write(`loadouts/${loadout.who.toLowerCase()}`, loadout);
 	const sharedVaults = prepareVaults(readEntries(), readFound().vaults, knownPlugin, blockedPlugins);
@@ -1596,6 +1600,7 @@ async function main() {
 		write(`plugins/${id}`, {
 			awards: awards.get(id),
 			said: said.get(id),
+			turnedOn: turnedOn.get(id),
 			vaults: sharedVaults.seen(id),
 			besideRelay:
 				(!/^no-instructions\//i.test(metadata.repo ?? '') &&

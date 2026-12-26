@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { linesByPlugin } from '../src/lib/visitor-lines';
-import { ASK_AGENT, linesOf, loadoutPath, prepareLoadouts, readLoadouts } from '../src/lib/visitor-loadouts';
+import { ASK_AGENT, isOld, linesOf, loadoutPath, prepareLoadouts, readLoadouts, turnedOnBy } from '../src/lib/visitor-loadouts';
 
 const loadout = (more: object = {}) => ({
 	who: 'Someone',
@@ -51,13 +51,21 @@ test('reasons become lines, except those of people at System 3', () => {
 	expect(lines.get('dataview')?.[0]).toMatchObject({ who: 'Someone', lane: 'use', since: '2024-03', loadout: true });
 	expect(lines.get('kanban')?.[0]).toMatchObject({ lane: 'left', until: '2026-05' });
 	expect(linesOf(readLoadouts([loadout({ ours: true })]))).toEqual([]);
+	expect([...turnedOnBy(readLoadouts([loadout()])).keys()]).toEqual(['calendar', 'my-own']);
+	expect(turnedOnBy(readLoadouts([loadout({ ours: true })])).size).toBe(0);
+});
+
+test('knows an old loadout and a maker', () => {
+	expect([isOld('2026-12-26', '2027-02-23'), isOld('2026-12-26', '2027-02-24')]).toEqual([false, true]);
+	const makerOf = (makers: string[]) => prepareLoadouts(readLoadouts([loadout()]), known, new Set(), new Set(makers))[0].isMaker;
+	expect([makerOf(['someone']), makerOf(['other'])]).toEqual([true, undefined]);
 });
 
 test('the page asks for loadouts, and the guide it names says how', async ({ page, request }) => {
 	await page.goto('/loadouts#add');
 	await expect(page.getByText(ASK_AGENT)).toBeVisible();
 	const guide = await (await request.get('/loadouts.md')).text();
-	for (const heading of ['Which plugins do you use?', 'What do you use Obsidian for?', 'Which plugins did you stop using?'])
+	for (const heading of ['Which plugins do you use?', 'What do you use Obsidian for?', 'Which plugins did you stop using?', 'Should we remind you to update it?'])
 		expect(guide).toContain(`### ${heading}\n`);
 });
 

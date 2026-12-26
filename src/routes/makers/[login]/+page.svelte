@@ -8,6 +8,7 @@
 	import MakerTimeline from '$lib/components/observatory/MakerTimeline/MakerTimeline.svelte';
 	import { formatCount, formatDate, longDate, shortDate } from '$lib/downloads/axis';
 	import { writePicks } from '$lib/following';
+	import { loadoutPath } from '$lib/visitor-loadouts';
 	import { makerPath, ownershipPath, type UnlistedRepo } from '$lib/makers';
 
 	export let data;
@@ -109,6 +110,7 @@
 					>{plugins.length === 1 ? 'Follow this plugin' : `Follow ${plugins.length === 2 ? 'both' : `all ${plugins.length}`} plugins`}</a
 				>
 			{/if}
+			{#if maker.loadout}<a class="link-button" href={loadoutPath(login)}>What they use</a>{/if}
 			<a class="link-button" rel="nofollow" href={github}>GitHub</a>
 		</div>
 	</header>

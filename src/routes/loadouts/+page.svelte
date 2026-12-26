@@ -30,20 +30,25 @@
 		whole thing.
 	</p>
 	<p class="mb-6 mt-1 flex flex-wrap gap-x-6">
-		<a class="link-button" href="#add">Add yours</a>
+		<a class="link-button" href="#add">Show how you work</a>
 		<a class="link-button" href="#people">What people use, and why</a>
 	</p>
 
 	<VaultList data={data.shared} />
 
 	<section id="add" class="mt-14" aria-labelledby="add-title">
-		<h2 id="add-title" class="text-2xl font-bold tracking-tight">Add yours</h2>
-		<div class="mt-4 grid gap-x-14 gap-y-8 lg:grid-cols-2">
+		<h2 id="add-title" class="text-2xl font-bold tracking-tight">Work with the garage door up</h2>
+		<p class="mt-2 max-w-3xl text-lg leading-relaxed">
+			Show people how you use Obsidian, and someone will learn from it.
+			<a class="text-link" href="https://notes.andymatuschak.org/Work_with_the_garage_door_up">Andy Matuschak’s note</a>
+			says more about working this way.
+		</p>
+		<div class="mt-6 grid gap-x-14 gap-y-8 lg:grid-cols-2">
 			<div>
 				<h3 class="text-xl font-semibold">Have your agent write it</h3>
 				<p class="mt-2 leading-relaxed">
-					Your notes stay private. Your agent sends us the plugins you have turned on and why you use them, and you get a
-					page under your GitHub name that everyone can read.
+					It sends the plugins you have turned on and why you use them, which go on a public page under your GitHub name.
+					Your notes stay private.
 				</p>
 				<CopyMessage message={ASK_AGENT} main />
 				<a class="link-button ml-4" href={LOADOUT_FORM} rel="nofollow">Fill in the form yourself</a>
