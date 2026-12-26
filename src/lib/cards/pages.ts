@@ -797,7 +797,7 @@ const pluginMap: Maker = async (asked) => {
 			line: `${chart.y.name} against ${chart.x.name.charAt(0).toLowerCase()}${chart.x.name.slice(1)}`,
 			corner: through(dataDate),
 			glow: COLORS[0],
-			chart: onPage(pageTwoByTwo(chart, id, asked.hide), twoByTwo(shown, id))
+			chart: onPage(pageTwoByTwo(chart, id, asked.hide), twoByTwo(shown, id, asked.hide))
 		};
 	}
 	const all = plugin.next?.map ?? [];
@@ -895,7 +895,7 @@ const withGroups = (chart: TwoByTwoChart<NamedPlugin>, hide: Set<string>, self?:
 
 const GROUP_COLORS = [COLORS[0], COLORS[2], COLORS[1], '#c3c8d6'];
 
-function twoByTwo(chart: TwoByTwoChart<NamedPlugin>, self?: string) {
+function twoByTwo(chart: TwoByTwoChart<NamedPlugin>, self?: string, hide = new Set<string>()) {
 	// Plugins with the same two scores stand side by side
 	const seen = new Map<string, number>();
 	// Not beyond the edge at the right
@@ -915,7 +915,9 @@ function twoByTwo(chart: TwoByTwoChart<NamedPlugin>, self?: string) {
 			main: id === self
 		};
 	});
-	const groups = chart.groups.map((name, i) => ({ name, color: GROUP_COLORS[i] ?? GROUP_COLORS[3] }));
+	const inKey = chart.groups
+		.map((name, i) => ({ name, color: GROUP_COLORS[i] ?? GROUP_COLORS[3] }))
+		.filter((_, i) => !hide.has(`${i}`));
 	const drawn = dots(placed, {
 		inset: [30, 34, 30, 44],
 		size: 24,
@@ -933,8 +935,8 @@ function twoByTwo(chart: TwoByTwoChart<NamedPlugin>, self?: string) {
 		}
 	});
 	return (box: Box) =>
-		groups.length > 1
-			? placeKey(groups, box, chart.key, true) + drawn(below(box, keyHeight(groups, chart.key)))
+		chart.groups.length > 1 && inKey.length
+			? placeKey(inKey, box, chart.key, true) + drawn(below(box, keyHeight(inKey, chart.key)))
 			: drawn(box);
 }
 
@@ -1102,7 +1104,7 @@ const categoryApart: Maker = async (asked) => {
 		line: `${plural(chart.plugins.length, 'plugin')} in ${category.name}, scored on the two questions that divide them`,
 		corner: through(trends.end),
 		glow: COLORS[0],
-		chart: onPage(pageTwoByTwo(chart, undefined, asked.hide), twoByTwo(withGroups(chart, asked.hide)))
+		chart: onPage(pageTwoByTwo(chart, undefined, asked.hide), twoByTwo(withGroups(chart, asked.hide), undefined, asked.hide))
 	};
 };
 
@@ -1225,7 +1227,7 @@ const subcategoryApart: Maker = async (asked) => {
 		line: `${plural(chart.plugins.length, 'plugin')} in ${subcategory.name}, scored on the two questions that divide them`,
 		corner: through(dataDate),
 		glow: COLORS[0],
-		chart: onPage(pageTwoByTwo(chart, undefined, asked.hide), twoByTwo(withGroups(chart, asked.hide)))
+		chart: onPage(pageTwoByTwo(chart, undefined, asked.hide), twoByTwo(withGroups(chart, asked.hide), undefined, asked.hide))
 	};
 };
 
