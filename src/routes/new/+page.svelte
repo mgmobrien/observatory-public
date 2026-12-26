@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
 	import { onMount } from 'svelte';
 	import { askedOf, listHidden, readHidden, type ShareChoice } from '$lib/share';
@@ -69,7 +70,7 @@
 	</h1>
 	<p class="mt-3 max-w-3xl text-muted-foreground">
 		They were first counted from <time datetime={start}>{shortDay(start)}</time> to
-		<time datetime={dataDate}>{shortDay(dataDate)}</time>, and this page is updated daily.
+		<time datetime={dataDate}>{shortDay(dataDate)}</time>.
 		{#if added !== null && added > plugins.length}
 			{formatCount(plugins.length)} of them are listed below, because the others have already left the list or
 			have no details yet.
@@ -97,11 +98,17 @@
 					<h2 id="spread" class="text-2xl font-semibold tracking-tight">
 						A typical new plugin has {formatCount(middle)} downloads
 					</h2>
-					<ShareButton chart="spread" />
+					<div class="flex shrink-0 items-center gap-1">
+						<HelpTip
+							notes={[
+								'Plugins from the newest day are left out, because they have hardly been counted. The darkest column holds the typical plugin.'
+							]}
+						/>
+						<ShareButton chart="spread" />
+					</div>
 				</div>
 				<p class="mb-5 mt-1 text-sm text-muted-foreground">
-					How many plugins have reached each number of downloads, without those from the newest day. The
-					darkest column holds the typical plugin.
+					How many plugins have reached each number of downloads
 				</p>
 				<DownloadHistogram downloads={counted} />
 			</section>
@@ -119,14 +126,13 @@
 			</h2>
 			{#if !category}<ShareButton chart="kinds" />{/if}
 		</div>
-		<p class="mb-5 mt-1 text-sm text-muted-foreground">
-			{#if category}
+		{#if category}
+			<p class="mt-1 text-sm text-muted-foreground">
 				<a class="text-link" href="/new" data-sveltekit-noscroll>Show all categories</a>, or bookmark this
 				page to see what is new in this one.
-			{:else}
-				Pick a category to list only its plugins.
-			{/if}
-		</p>
+			</p>
+		{/if}
+		<div class="mb-5"></div>
 		<Treemap label="New plugins by category" {tiles} shape="flat" noscroll />
 	</section>
 

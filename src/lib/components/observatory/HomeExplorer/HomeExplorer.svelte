@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	// Every category beside one chart. The reader picks a category, a period, and whether to see the
 	// most downloaded, the fastest growing or the new plugins, or all downloads as one line. The page holds the opening choice, and
 	// the rest of a category is one file, fetched when someone asks for it.
@@ -27,7 +28,7 @@
 		type ExplorerRange,
 		type View
 	} from '$lib/downloads/explorer';
-	import { DIP, DIP_NOTE, MOMENTS } from '$lib/downloads/notes';
+	import { AUTOMATED_NOTE, DIP, DIP_NOTE, MOMENTS } from '$lib/downloads/notes';
 	import RangePicker from '$lib/downloads/RangePicker.svelte';
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
 	import { AUTOMATED_REQUESTS, RANGE_DAYS, RANGE_LENGTHS, isByWeek, toDate, toDay } from '$lib/downloads/series';
@@ -48,8 +49,6 @@
 	const LIST_LABELS: Record<View, string> = { downloads: 'Downloads', growing: 'Change', new: 'New plugins', total: 'Downloads' };
 	const TOGETHER = 'together';
 	const TOTAL = 'total';
-	const AUTOMATED_NOTE =
-		'Part of these changes comes from automated requests, which grew from July 2026 and mostly stopped in early November.';
 
 	interface Choice {
 		view: View;
@@ -441,6 +440,8 @@
 			<a class="text-link text-sm font-medium" href={isAll ? '/plugins' : `/categories/${category.id}`}
 				>{isAll ? 'Browse all' : `Open ${category.name},`} {formatCount(category.pluginCount)} plugins</a
 			>
+			<div class="flex items-center gap-1">
+			<HelpTip {notes} />
 			<ShareButton chart="explorer" choice={{
 					view,
 					measure: (view === 'downloads' || isTotal) && measure !== usualMeasure(shown) ? measure : undefined,
@@ -448,6 +449,7 @@
 					category: category.id,
 					hide: listHidden(hidden)
 				}} />
+			</div>
 		</div>
 		<p class="mt-1 max-w-3xl text-pretty text-muted-foreground" aria-live="polite">
 			{#if failed}That didn't load, so this is still what you saw before. Please try again.{:else}{finding}{/if}
@@ -590,11 +592,6 @@
 						{/each}
 					</tbody>
 				</table>
-				{/if}
-				{#if notes.length}
-					<div class="mt-3 space-y-1 text-xs text-muted-foreground">
-						{#each notes as note (note)}<p>{note}</p>{/each}
-					</div>
 				{/if}
 			</div>
 		{/if}

@@ -27,7 +27,7 @@
 	on:click={() => (open = true)}
 >
 	<SearchIcon class="h-4 w-4 xl:mr-2" aria-hidden="true" />
-	<span class="sr-only xl:not-sr-only">Search or ask</span>
+	<span class="sr-only xl:not-sr-only">Search or ask our agent</span>
 	<kbd
 		class="pointer-events-none absolute right-1.5 hidden h-5 select-none items-center gap-1 px-1.5 font-mono text-[10px] font-medium opacity-100 xl:flex"
 		aria-hidden="true"
@@ -41,7 +41,7 @@
 		<Dialog.Content
 			class="top-4 block max-h-[calc(100dvh-2rem)] max-w-2xl translate-y-0 overflow-y-auto p-4 sm:top-[12vh]"
 		>
-			<Dialog.Title class="mb-3 text-base font-semibold">Search or ask</Dialog.Title>
+			<Dialog.Title class="mb-3 text-base font-semibold">Search or ask our agent</Dialog.Title>
 			<SearchOrAsk id="header-search" />
 		</Dialog.Content>
 	</Dialog.Root>

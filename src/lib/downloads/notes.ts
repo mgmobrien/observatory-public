@@ -16,6 +16,12 @@ const overlaps = (period: { from: string; to: string }, from: string, to: string
 export const DIP_NOTE =
 	"Obsidian's counts fell for every plugin from March 13 to 25, 2026, and we don't know why.";
 
+export const AUTOMATED_NOTE =
+	'Part of these changes comes from automated requests, which grew from July 2026 and mostly stopped in early November.';
+
+/** Obsidian counts an update like a new download */
+export const UPDATES_NOTE = 'Downloads include updates, so a new version often brings a wave of them.';
+
 /** Marks on the line of all downloads, where it moves for a reason that is not people */
 export const MOMENTS: Array<{ from: string; to: string; says: string; href?: string }> = [
 	{ ...DIP, says: "Counts fell for every plugin, and we don't know why" },

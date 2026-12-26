@@ -8,6 +8,8 @@
 
 	/** What the help is about, for screen readers */
 	export let label = 'About this chart';
+	/** One paragraph for each. What doesn't apply is left out, and without any there is no button. */
+	export let notes: (string | false | null | undefined)[] = [];
 
 	const id = `help-${Math.random().toString(36).slice(2, 9)}`;
 	let around: HTMLElement;
@@ -17,6 +19,7 @@
 	let shift = 0;
 	let above = false;
 
+	$: said = notes.filter(Boolean);
 	$: open = hovered || pinned;
 	$: if (open) place();
 
@@ -39,13 +42,14 @@
 	on:click={(event) => pinned && event.target instanceof Node && !around.contains(event.target) && close()}
 />
 
+{#if said.length || $$slots.default}
 <!-- svelte-ignore a11y-no-static-element-interactions -->
-<span
+<div
 	bind:this={around}
 	class="relative inline-flex shrink-0 text-sm font-normal tracking-normal {$$props.class ?? ''}"
 	on:pointerenter={(event) => event.pointerType === 'mouse' && (hovered = true)}
 	on:pointerleave={() => (hovered = false)}
-	on:focusout={() => (pinned = false)}
+	on:focusout={({ relatedTarget }) => relatedTarget instanceof Node && !around.contains(relatedTarget) && (pinned = false)}
 >
 	<button
 		type="button"
@@ -55,7 +59,7 @@
 		aria-describedby={id}
 		on:click={() => (pinned = !pinned)}><CircleHelp class="h-4 w-4" aria-hidden="true" /></button
 	>
-	<span
+	<div
 		bind:this={panel}
 		{id}
 		hidden={!open}
@@ -63,6 +67,10 @@
 		class="absolute left-1/2 z-50 w-max max-w-72 {above ? 'bottom-full' : 'top-full'}"
 		style="transform:translateX(calc(-50% + {shift}px))"
 	>
-		<span class="block rounded-lg border bg-popover p-3 text-left text-popover-foreground shadow-lg"><slot /></span>
-	</span>
-</span>
+		<div class="space-y-2 rounded-lg border bg-popover p-3 text-left text-popover-foreground shadow-lg">
+			{#each said as note (note)}<p>{note}</p>{/each}
+			<slot />
+		</div>
+	</div>
+</div>
+{/if}
