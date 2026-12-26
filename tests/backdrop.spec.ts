@@ -179,7 +179,10 @@ async function lowestContrast(page: Page) {
 				return sum + share * (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
 			}, 0);
 		const gray = `hsl(${getComputedStyle(document.documentElement).getPropertyValue('--muted-foreground')})`;
-		const green = getComputedStyle(document.querySelector('.text-link')!).color;
+		const link = document.body.appendChild(document.createElement('a'));
+		link.className = 'text-link';
+		const green = getComputedStyle(link).color;
+		link.remove();
 		const texts = [gray, green].map((color) => {
 			context.fillStyle = color;
 			context.fillRect(0, 0, 1, 1);
