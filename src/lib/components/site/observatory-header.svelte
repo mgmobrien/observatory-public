@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import Dome from '$lib/components/site/Dome.svelte';
-	import ModeToggle from './mode-toggle.svelte';
 	import SiteMenu from './site-menu.svelte';
 	import Search from '$lib/components/observatory/ObservatoryHeader/components/Search/Search.svelte';
 	import { isMenuPage, pinnedPages, trailFor } from '$lib/navigation';
 	import { pagePath } from '$lib/share';
 
-	const WHEN = { always: '', phone: 'max-[374px]:hidden', wide: 'max-lg:hidden' };
+	const WHEN = { always: '', phone: 'max-[374px]:hidden', wide: 'max-md:hidden' };
 
 	// A page below one in the menu, such as a plugin's, marks the one it belongs to
 	$: trail = $page.error ? null : trailFor($page.route.id, pagePath($page.url.pathname), $page.data);
@@ -27,7 +26,7 @@
 
 		<nav
 			aria-label="Main"
-			class="ml-3 flex items-center gap-x-3 text-[13px] sm:ml-6 sm:gap-x-4 sm:text-sm"
+			class="ml-3 flex items-center gap-x-4 text-sm sm:ml-8 sm:gap-x-6"
 		>
 			{#each pinnedPages as { path, label, pinned }}
 				<a
@@ -38,12 +37,11 @@
 					{label}
 				</a>
 			{/each}
-			<SiteMenu {current} />
 		</nav>
 
-		<div class="ml-2 flex flex-1 items-center justify-end gap-2">
+		<div class="ml-2 flex flex-1 items-center justify-end gap-1">
 			<Search />
-			<ModeToggle />
+			<SiteMenu {current} />
 		</div>
 	</div>
 </header>

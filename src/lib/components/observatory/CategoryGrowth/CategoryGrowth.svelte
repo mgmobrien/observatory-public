@@ -27,6 +27,7 @@
 		shortDate,
 		valueTicks
 	} from '$lib/downloads/axis';
+	import ChartHelp from '$lib/downloads/ChartHelp.svelte';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import ChartKey from '$lib/downloads/ChartKey.svelte';
 	import { LINE_COLORS } from '$lib/downloads/colors';
@@ -279,12 +280,33 @@
 	};
 </script>
 
-<section aria-labelledby="growth-title" class="mt-12">
+<section aria-labelledby="growth-title" class="part">
 	<div class="flex items-start justify-between gap-4">
 		<h2 id="growth-title" class="text-2xl font-semibold tracking-tight">
 			How the categories changed over time
 		</h2>
-		<ShareButton chart="growth" {choice} />
+		<div class="flex shrink-0"><ChartHelp>		<p>
+			Here each plugin counts once, in its main category, so that the shares add up to 100%.
+			Elsewhere on this page a plugin counts in every category it belongs to. Plugins that have since
+			left Obsidian's list are included for the time they were in it.
+		</p>
+		{#if drawnRange === 'all'}
+			<p>
+				There are few counts from August to September 2021 and from December 2021 to February 2022, so
+				the chart joins the months on both sides.
+			</p>
+		{/if}
+		{#if drawnView === 'downloads' && from <= DIP.to && end >= DIP.from}
+			<p>{DIP_NOTE}</p>
+		{/if}
+		{#if from <= AUTOMATED_REQUESTS.to && end >= AUTOMATED_REQUESTS.from}
+			<p>
+				Automated requests raised the counts of most plugins from July to early November 2026, so part
+				of the changes in those months isn't people.
+				<a class="text-link" href="/guides/falling-downloads">What happened to the counts</a>
+			</p>
+		{/if}
+		</ChartHelp><ShareButton chart="growth" {choice} /></div>
 	</div>
 	<p class="mt-1 max-w-3xl text-muted-foreground" data-testid="growth-finding">
 		{DURING[drawnRange]},
@@ -331,7 +353,6 @@
 			bind:hidden
 		/>
 		<div class="mb-3 mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-			<p>Select a name to hide it.</p>
 			<label class="flex items-center gap-2">
 				Color another one
 				<select
@@ -468,27 +489,4 @@
 		>
 	</div>
 
-	<div class="mt-3 max-w-3xl space-y-1 text-sm text-muted-foreground">
-		<p>
-			Here each plugin counts once, in its main category, so that the shares add up to 100%.
-			Elsewhere on this page a plugin counts in every category it belongs to. Plugins that have since
-			left Obsidian's list are included for the time they were in it.
-		</p>
-		{#if drawnRange === 'all'}
-			<p>
-				There are few counts from August to September 2021 and from December 2021 to February 2022, so
-				the chart joins the months on both sides.
-			</p>
-		{/if}
-		{#if drawnView === 'downloads' && from <= DIP.to && end >= DIP.from}
-			<p>{DIP_NOTE}</p>
-		{/if}
-		{#if from <= AUTOMATED_REQUESTS.to && end >= AUTOMATED_REQUESTS.from}
-			<p>
-				Automated requests raised the counts of most plugins from July to early November 2026, so part
-				of the changes in those months isn't people.
-				<a class="text-link" href="/guides/falling-downloads">What happened to the counts</a>
-			</p>
-		{/if}
-	</div>
 </section>

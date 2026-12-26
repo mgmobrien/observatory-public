@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { onMount, tick } from 'svelte';
 	import { dateTicks, formatCount, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
+	import ChartHelp from '$lib/downloads/ChartHelp.svelte';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import { LINE_COLORS } from '$lib/downloads/colors';
 	import RangePicker from '$lib/downloads/RangePicker.svelte';
@@ -215,18 +216,30 @@
 			/>
 		{/if}
 	{/if}
-</div>
-
-<p class="mt-4 text-sm text-muted-foreground">
+	<ChartHelp class="ml-auto">
+<p>
 	{zoomed
 		? `Each color is one version of ${zoomed.name}, while it was the newest.`
 		: detail === 'each'
 			? 'Each color is the version that was the newest at the time.'
 			: 'Each color is a group of versions, while one of them was the newest. Open a group to see each version.'}
 </p>
+<p>
+	Updates count as downloads, so a new version often lifts the line.
+	{#if measure === 'total' && !since && !zoomed && keptNote}{keptNote}{/if}
+	{#if measure === 'total' && drops.length}
+		{drops.length === 1
+			? `The drop on ${longDate(dayOf(line, drops[0]))} is Obsidian lowering its count.`
+			: 'The drops are Obsidian lowering its count.'}
+	{/if}
+	{#if guessedAny}Where GitHub gives no usable release date, a version starts on the day we first saw it.{/if}
+</p>
+	</ChartHelp>
+</div>
+
 <ul
 	bind:this={key}
-	class="mt-2 flex gap-1.5 overflow-x-auto pb-2 text-sm sm:max-h-[5.5rem] sm:flex-wrap sm:overflow-y-auto"
+	class="mt-4 flex gap-0.5 overflow-x-auto pb-2 text-sm hide-scrollbar"
 	aria-label="Versions in the chart, oldest first"
 >
 	{#each shown as stretch (stretch.name)}
@@ -236,7 +249,7 @@
 				class="flex items-center gap-1.5 rounded-md border px-2 py-1 tabular-nums transition-colors hover:border-foreground/40 {reading?.name ===
 				stretch.name
 					? 'border-foreground/60'
-					: 'border-transparent bg-muted'}"
+					: 'border-transparent'}"
 				on:pointerenter={(event) => event.pointerType === 'mouse' && read(stretch)}
 				on:pointerleave={() => (hovered = null)}
 				on:focus={() => (picked = stretch)}
@@ -353,13 +366,3 @@
 		{/if}
 	</div>
 {/if}
-<p class="mt-3 text-sm text-muted-foreground">
-	Updates count as downloads, so a new version often lifts the line.
-	{#if measure === 'total' && !since && !zoomed && keptNote}{keptNote}{/if}
-	{#if measure === 'total' && drops.length}
-		{drops.length === 1
-			? `The drop on ${longDate(dayOf(line, drops[0]))} is Obsidian lowering its count.`
-			: 'The drops are Obsidian lowering its count.'}
-	{/if}
-	{#if guessedAny}Where GitHub gives no usable release date, a version starts on the day we first saw it.{/if}
-</p>

@@ -78,7 +78,7 @@
 				class="h-2.5 w-2.5 shrink-0 rounded-full {dotColors[maintenance.signal.level]}"
 				aria-hidden="true"
 			></span>
-			<span class="text-2xl font-bold" data-testid="maintenance-label"
+			<span class="text-lg font-semibold" data-testid="maintenance-label"
 				>{maintenance.signal.label}</span
 			>
 		</div>

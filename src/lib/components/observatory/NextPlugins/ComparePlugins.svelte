@@ -21,6 +21,7 @@
 		type View
 	} from '$lib/compare';
 	import { dateTicks, formatCount, shortDate } from '$lib/downloads/axis';
+	import ChartHelp from '$lib/downloads/ChartHelp.svelte';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import { LINE_COLORS } from '$lib/downloads/colors';
 	import LineRows from '$lib/downloads/LineRows.svelte';
@@ -451,7 +452,24 @@
 		<h2 id="compare-title" class="text-2xl font-semibold tracking-tight">
 			{maker ? `How ${maker}'s plugins compare` : own ? `How ${name} compares` : `Plugins like ${name}`}
 		</h2>
-		<ShareButton chart="compare" choice={shareChoice} />
+		<div class="flex shrink-0">
+			{#if byDay || from <= DIP.to || lateStart || source === 'all'}<ChartHelp>	{#if byDay}
+		<p>
+			Each point is the average of the seven days up to it, so that weekends don't make the lines
+			zigzag.
+		</p>
+	{:else if from <= DIP.to}
+		<p>{DIP_NOTE}</p>
+	{/if}
+	{#if lateStart}<p>{lateStart}</p>{/if}
+	{#if source === 'all' && (view === 'share' || view === 'rank')}
+		<p>
+			Plugins that have since left Obsidian's directory aren't counted.
+		</p>
+	{/if}
+</ChartHelp>{/if}
+			<ShareButton chart="compare" choice={shareChoice} />
+		</div>
 	</div>
 	{#if finding}<p class="mt-1 max-w-3xl text-muted-foreground">{finding}</p>{/if}
 
@@ -632,20 +650,6 @@
 			</svelte:fragment>
 		</ChartFrame>
 	</div>
-	{#if byDay}
-		<p class="mt-2 text-sm text-muted-foreground">
-			Each point is the average of the seven days up to it, so that weekends don't make the lines
-			zigzag.
-		</p>
-	{:else if from <= DIP.to}
-		<p class="mt-2 text-sm text-muted-foreground">{DIP_NOTE}</p>
-	{/if}
-	{#if lateStart}<p class="mt-2 text-sm text-muted-foreground">{lateStart}</p>{/if}
-	{#if source === 'all' && (view === 'share' || view === 'rank')}
-		<p class="mt-2 text-sm text-muted-foreground">
-			Plugins that have since left Obsidian's directory aren't counted.
-		</p>
-	{/if}
 	{#if unloaded.length}
 		<p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" role="alert">
 			{joined(unloaded.map(({ name }) => name))} didn't load for this period.

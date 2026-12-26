@@ -200,12 +200,11 @@
 	<button
 		bind:this={button}
 		type="button"
-		class="-mr-2 inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-emerald-700 {chart ? 'max-sm:-my-0.5 max-sm:w-9 max-sm:justify-center max-sm:px-0' : ''} transition-colors hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/60"
+		class="-mr-2 grid h-9 w-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
 		aria-expanded={open}
 		aria-label={chart ? 'Share or embed this chart' : 'Share this page'}
-		on:click={toggle}><Share2 class="h-4 w-4" aria-hidden="true" /><span class={chart ? 'max-sm:hidden' : ''}
-			>{chart ? 'Share or embed' : 'Share'}</span
-		></button
+		title={chart ? 'Share or embed' : 'Share'}
+		on:click={toggle}><Share2 class="h-4 w-4" aria-hidden="true" /></button
 	>
 
 	{#if open}

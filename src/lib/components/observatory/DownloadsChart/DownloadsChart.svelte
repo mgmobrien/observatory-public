@@ -17,6 +17,7 @@
 	import { dateTicks, formatCount, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
 	import { DIP, DIP_NOTE, countNotes, keptNote } from '$lib/downloads/notes';
 	import { compareText, dayCount } from '$lib/downloads/change';
+	import ChartHelp from '$lib/downloads/ChartHelp.svelte';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import ChartKey, { type KeyItem } from '$lib/downloads/ChartKey.svelte';
 	import { pointing } from '$lib/downloads/pointing';
@@ -42,6 +43,9 @@
 	export let dataDate: string;
 	/** Leads versions to their release notes on GitHub until `onGitHub` is known */
 	export let repo: string | undefined = undefined;
+
+	/** Brings the chart onto the page where it can be out of sight */
+	export let reveal: () => void = () => {};
 
 	const BAR_WIDTH = 0.8;
 	/** Fewer days than this make a chart of one or two huge blocks */
@@ -169,6 +173,7 @@
 
 	/** Marks a day's bar, or that of its week, and brings the chart into view */
 	async function show(date: string) {
+		reveal();
 		measure = 'downloads';
 		range = ranges.includes('year') && toDay(series.end) - toDay(date) < 364 ? 'year' : 'all';
 		await tick();
@@ -223,16 +228,50 @@
 	<div class="flex items-start justify-between gap-4">
 		<h2 id="downloads-title" class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
 			<span
-				class="text-3xl font-semibold tracking-tight text-emerald-600 dark:text-emerald-500 sm:text-4xl"
+				class="text-2xl font-semibold tracking-tight"
 				>{sum.value === null ? 'Unknown' : formatCount(sum.value)}</span
 			>
-			<span class="text-lg font-medium sm:text-xl">{headline}</span>
+			<span class="text-base text-muted-foreground">{headline}</span>
 		</h2>
-		{#if enough}<ShareButton chart="downloads" choice={{
+		{#if enough}<div class="flex shrink-0">
+			<ChartHelp>
+			{#if lineBefore && shownRange !== 'all' && !hidden.has('before')}
+				<p>
+					The gray line is the {RANGE_LENGTHS[shownRange]} before, {byDay ? 'day by day' : 'week by week'}.
+					{#if sum.compared?.skipped}
+						The change leaves out {dayCount(sum.compared.skipped)} that Obsidian didn't count properly in one of the
+						two periods.
+					{/if}
+				</p>
+			{/if}
+			{#if releases.length}
+				<p>
+					{releases.length === 1
+						? 'One version was'
+						: `${formatCount(releases.length)} versions were`} released in this period. Obsidian counts updates
+					as downloads, so a new version often brings a wave of them.
+				</p>
+			{/if}
+			{#if bars.some(({ counted }) => counted)}
+				<p>
+					Obsidian missed some days in the lighter weeks, so they are estimated from the days it did count.
+				</p>
+			{/if}
+			{#if showDip}
+				<p>
+					{DIP_NOTE}
+				</p>
+			{/if}
+			{#each notes as note (note)}
+				<p>{note}</p>
+			{/each}
+			</ChartHelp>
+			<ShareButton chart="downloads" choice={{
 					measure: showTotal ? measure : undefined,
 					period: showTotal ? undefined : shownRange,
 					hide: listHidden(hidden)
-				}} />{/if}
+				}} />
+		</div>{/if}
 	</div>
 
 	{#if bars.length && !enough}
@@ -370,43 +409,11 @@
 			</ChartFrame>
 		</div>
 
-		<div class="mt-4 space-y-1 text-sm text-muted-foreground">
-			{#if lineBefore && shownRange !== 'all' && !hidden.has('before')}
-				<p>
-					The gray line is the {RANGE_LENGTHS[shownRange]} before, {byDay ? 'day by day' : 'week by week'}.
-					{#if sum.compared?.skipped}
-						The change leaves out {dayCount(sum.compared.skipped)} that Obsidian didn't count properly in one of the
-						two periods.
-					{/if}
-				</p>
-			{/if}
-			{#if releases.length}
-				<p>
-					{releases.length === 1
-						? 'One version was'
-						: `${formatCount(releases.length)} versions were`} released in this period. Obsidian counts updates
-					as downloads, so a new version often brings a wave of them.
-				</p>
-			{/if}
-			{#if bars.some(({ counted }) => counted)}
-				<p>
-					Obsidian missed some days in the lighter weeks, so they are estimated from the days it did count.
-				</p>
-			{/if}
-			{#if showDip}
-				<p>
-					{DIP_NOTE}
-				</p>
-			{/if}
-			{#each notes as note (note)}
-				<p>{note}</p>
-			{/each}
-		</div>
 	{/if}
 
 	{#if versions.length}
 		<details class="mt-4 text-sm" bind:this={list}>
-			<summary class="cursor-pointer font-medium">
+			<summary class="cursor-pointer text-muted-foreground hover:text-foreground">
 				{versions.length === 1 ? 'The one version' : `All ${formatCount(versions.length)} versions`} we
 				have seen
 			</summary>

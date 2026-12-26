@@ -28,7 +28,7 @@
 </script>
 
 <section aria-labelledby="in-use" data-testid="plugin-media">
-	<h2 id="in-use" class="text-xl font-semibold">See {name} in use</h2>
+	<h2 id="in-use" class="text-2xl font-semibold tracking-tight">See {name} in use</h2>
 	<div
 		class="mt-4 grid gap-3 {items.length > 1
 			? 'lg:grid-cols-[minmax(0,1fr)_14rem]'

@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import type { ShareChoice } from '$lib/share';
+	import { tick } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
+	import { askedOf, type ShareChoice } from '$lib/share';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { keptNote } from '$lib/downloads/notes';
@@ -18,6 +20,7 @@
 	import type { PluginPageData } from '$lib/page-data';
 	import type { DownloadSeries } from '$lib/downloads/series';
 	import type { PluginOpening as Opening } from '$lib/plugin-opening';
+	import Rankings from '$lib/components/observatory/PluginOpening/Rankings.svelte';
 	import PluginOpening from '$lib/components/observatory/PluginOpening/PluginOpening.svelte';
 	import PluginWriteUp from '$lib/components/observatory/PluginWriteUp/PluginWriteUp.svelte';
 	import type { WriteUp } from '$lib/plugin-profile';
@@ -76,6 +79,26 @@
 
 	export let data: PageData;
 	let versionsChoice: ShareChoice = {};
+
+	/** The charts share one place, because each answers another question about the same downloads */
+	type View = 'downloads' | 'versions' | 'compare';
+	let view: View = 'downloads';
+	$: views = [
+		{ id: 'downloads' as const, label: 'Downloads', there: true },
+		{ id: 'versions' as const, label: 'Versions', there: !!releases?.page || showVersions },
+		{ id: 'compare' as const, label: 'Compare', there: !!next && (next.similar.length > 0 || !!leaders) }
+	].filter(({ there }) => there);
+	// Another plugin's page starts with its downloads again
+	$: startOver(metadata.id);
+	const startOver = (_: string) => (view = 'downloads');
+	afterNavigate(async ({ to }) => {
+		const { hash } = to?.url ?? location;
+		const asked = views.find(({ id }) => id !== 'downloads' && (hash === `#${id}` || askedOf(id)));
+		if (!asked) return;
+		view = asked.id;
+		await tick();
+		if (hash) document.getElementById(asked.id)?.scrollIntoView();
+	});
 	// Reactive, because this page stays mounted when a link leads to another plugin
 	$: ({ chart, versions, versionLine, releases, opening, writeUp, who, media, next, awards, leaders, dataDate, metadata, maintenance, departure } = data);
 	$: showVersions = drawsVersions(versionLine);
@@ -156,7 +179,7 @@
 					<DepartureNotice {departure} name={metadata.name} repo={metadata.repo} />
 				</div>
 			{/if}
-			<PluginOpening plugin={metadata} {opening} hasChart={!!chart}>
+			<PluginOpening plugin={metadata} {opening}>
 				{#if $page.state.found}
 					<p class="mt-3 text-sm text-muted-foreground" data-testid="found">
 						{$page.state.found.stars} people have starred it on GitHub. Plugins with about as many downloads usually
@@ -166,26 +189,33 @@
 				{#if awards}{#key metadata.id}<div class="mt-3"><PluginAwards {awards} /></div>{/key}{/if}
 			</PluginOpening>
 			{#if media.length}
-				<div class="mt-12">
+				<div class="part">
 					{#key metadata.id}
 						<PluginMedia name={metadata.name} items={media} />
 					{/key}
 				</div>
 			{/if}
-			{#if next?.similar.length}
-				<p class="mt-8 text-sm" data-testid="similar-links">
-					<span class="font-semibold">Similar plugins:</span>
-					{#each next.similar.slice(0, 4) as { id, name }, i (id)}{i ? ', ' : ''}<a
-							class="text-link"
-							href="/plugins/{id}">{name}</a
-						>{/each}
-					(<a class="text-link font-semibold" href="#compare">compare them</a>)
-				</p>
+			{#if views.length > 1}
+				<div class="part"></div>
+				<div class="flex gap-x-6 border-b sm:gap-x-8" role="group" aria-label="Charts of {metadata.name}">
+					{#each views as { id, label } (id)}
+						<button
+							type="button"
+							class="-mb-px whitespace-nowrap border-b-2 pb-2.5 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring {view ===
+							id
+								? 'border-emerald-600 text-foreground'
+								: 'border-transparent text-muted-foreground hover:text-foreground'}"
+							aria-pressed={view === id}
+							on:click={() => (view = id)}>{label}</button
+						>
+					{/each}
+				</div>
 			{/if}
 			{#if chart}
-				<div class="mt-12">
+				<div class="mt-7" class:hidden={view !== 'downloads'}>
 					{#key metadata.id}
 						<DownloadsChart
+							reveal={() => (view = 'downloads')}
 							id={metadata.id}
 							onGitHub={releases}
 							runningTotal={!showVersions}
@@ -197,16 +227,16 @@
 					{/key}
 				</div>
 			{:else}
-				<p class="mt-8 text-muted-foreground">
+				<p class="mt-8 text-muted-foreground" class:hidden={view !== 'downloads'}>
 					{departure
 						? 'Obsidian never reported downloads by version for this plugin, so there is no chart.'
 						: 'A chart will appear here once Obsidian has counted downloads of this plugin for a few days.'}
 				</p>
 			{/if}
 			{#if releases?.page || showVersions}
-				<section class="mt-12" id="versions">
+				<section class="mt-7" id="versions" class:hidden={view !== 'versions'}>
 					<div class="flex items-start justify-between gap-4">
-						<h2 class="text-xl font-semibold">
+						<h2 class="text-2xl font-semibold tracking-tight">
 							{showVersions ? `How ${metadata.name} grew` : 'What has been changing'}
 						</h2>
 						{#if chart && showVersions}<ShareButton chart="versions" choice={versionsChoice} />{/if}
@@ -232,7 +262,7 @@
 				</section>
 			{/if}
 			{#if next && (next.similar.length || leaders)}
-				<div class="mt-14">
+				<div class="mt-7" class:hidden={view !== 'compare'}>
 					{#key metadata.id}
 						<ComparePlugins
 							id={metadata.id}
@@ -249,7 +279,17 @@
 					{/key}
 				</div>
 			{/if}
-			<div class="mt-14">
+			{#if writeUp}
+				<div class="part">
+					<PluginWriteUp name={metadata.name} {writeUp} repo={metadata.repo} />
+				</div>
+			{/if}
+			{#if maintenance}
+				<div class="mt-10">
+					<PluginMaintenance {maintenance} />
+				</div>
+			{/if}
+			<div class="part">
 				{#key metadata.id}
 					<WhoUsesIt
 						id={metadata.id}
@@ -261,22 +301,12 @@
 				{/key}
 			</div>
 			{#if data.vaults}
-				<div class="mt-14">
+				<div class="part">
 					<SeenInVaults name={metadata.name} seen={data.vaults} />
 				</div>
 			{/if}
-			{#if writeUp}
-				<div class="mt-14">
-					<PluginWriteUp name={metadata.name} {writeUp} repo={metadata.repo} />
-				</div>
-			{/if}
-			{#if maintenance}
-				<div class="mt-12">
-					<PluginMaintenance {maintenance} />
-				</div>
-			{/if}
 			{#if next?.similar.length}
-				<div class="mt-14">
+				<div class="part">
 					{#key metadata.id}
 						<SimilarPlugins
 							name={metadata.name}
@@ -290,6 +320,7 @@
 			{/if}
 			{#if next}
 				{#key metadata.id}
+					<div class="part"><Rankings plugin={metadata} {opening} /></div>
 					<WhereNext plugin={metadata} {next} {dataDate} />
 				{/key}
 			{/if}

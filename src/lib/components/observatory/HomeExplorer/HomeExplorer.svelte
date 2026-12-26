@@ -7,6 +7,7 @@
 	import { replaceState } from '$app/navigation';
 	import { dateTicks, formatCompact, formatCount, formatRounded, formatDate, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
 	import { changeOf, compareText, percentText } from '$lib/downloads/change';
+	import ChartHelp from '$lib/downloads/ChartHelp.svelte';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import ChartKey from '$lib/downloads/ChartKey.svelte';
 	import LineRows from '$lib/downloads/LineRows.svelte';
@@ -349,8 +350,8 @@
 						href={item.id === ALL ? '/plugins' : `/categories/${item.id}`}
 						aria-current={isShown ? 'true' : undefined}
 						class="relative flex items-baseline justify-between gap-2 rounded-md px-2.5 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring lg:py-2 {isShown
-							? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-zinc-950'
-							: 'text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40'}"
+							? 'font-medium text-foreground'
+							: 'text-foreground hover:bg-muted'}"
 						on:click={(event) => pick(event, item.id)}
 					>
 						{#if size}
@@ -358,8 +359,8 @@
 								aria-hidden="true"
 								data-size-bar
 								class="absolute inset-y-0.5 left-0 min-w-[3px] rounded transition-[width] duration-300 motion-reduce:transition-none {isShown
-									? 'bg-white/20 dark:bg-zinc-950/20'
-									: 'bg-emerald-600/15 dark:bg-emerald-400/20'}"
+									? 'bg-emerald-600/30 dark:bg-emerald-400/30'
+									: 'bg-emerald-600/10 dark:bg-emerald-400/10'}"
 								style:width="{(size / largest) * 100}%"
 							></span>
 						{/if}
@@ -404,10 +405,13 @@
 		</div>
 
 		<div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
-			<h2 id="explorer-title" class="mr-auto text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2>
-			<a class="text-link text-sm font-medium" href={isAll ? '/plugins' : `/categories/${category.id}`}
-				>{isAll ? 'Browse all' : `Open ${category.name},`} {formatCount(category.pluginCount)} plugins</a
-			>
+			<h2 id="explorer-title" class="sr-only">{title}</h2>
+			<p class="mr-auto max-w-2xl flex-1 text-pretty text-muted-foreground max-sm:basis-full" aria-live="polite">
+				{#if failed}That didn't load, so this is still what you saw before. Please try again.{:else}{finding}{/if}
+			</p>
+			{#if notes.length}<ChartHelp>
+				{#each notes as note (note)}<p>{note}</p>{/each}
+			</ChartHelp>{/if}
 			<ShareButton chart="explorer" choice={{
 					view,
 					measure: view === 'downloads' && measure !== usualMeasure(range) ? measure : undefined,
@@ -416,10 +420,6 @@
 					hide: listHidden(hidden)
 				}} />
 		</div>
-		<p class="mt-1 max-w-3xl text-pretty text-muted-foreground" aria-live="polite">
-			{#if failed}That didn't load, so this is still what you saw before. Please try again.{:else}{finding}{/if}
-		</p>
-
 		{#if lines.length}
 			<div class="mt-3 transition-opacity {wanted === shown ? '' : 'opacity-50'}">
 				<div class="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -542,11 +542,9 @@
 						{/each}
 					</tbody>
 				</table>
-				{#if notes.length}
-					<div class="mt-3 space-y-1 text-xs text-muted-foreground">
-						{#each notes as note (note)}<p>{note}</p>{/each}
-					</div>
-				{/if}
+				<a class="link-button mt-2" href={isAll ? '/plugins' : `/categories/${category.id}`}
+				>{isAll ? 'Browse all' : `Open ${category.name},`} {formatCount(category.pluginCount)} plugins</a
+			>
 			</div>
 		{/if}
 	</div>
