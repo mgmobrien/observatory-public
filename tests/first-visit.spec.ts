@@ -10,6 +10,7 @@ const BUILT_AHEAD = [
 	'guides',
 	'leaders',
 	'loadouts',
+	'loadouts/vaults/research-vault',
 	'privacy',
 	'requests',
 	'this-week',

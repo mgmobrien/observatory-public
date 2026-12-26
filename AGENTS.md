@@ -23,6 +23,7 @@ Small changes ship fastest. These need a decision by the people who run the site
 | [docs/awards.md](docs/awards.md) | You touch the monthly awards or their badges, whose addresses can never change |
 | [docs/custom-pages.md](docs/custom-pages.md) | You touch the pages that visitors' agents build |
 | [docs/visitor-lines.md](docs/visitor-lines.md) | You touch what visitors say about the plugins they use |
+| [docs/shared-vaults.md](docs/shared-vaults.md) | You add a vault that someone shares, or touch the vaults on `/loadouts` |
 | [keeper/README.md](keeper/README.md) | You touch the small program that holds the site's keys |
 | [docs/operations.md](docs/operations.md) | You want to know how changes are checked and published, or how the numbers get here |
 

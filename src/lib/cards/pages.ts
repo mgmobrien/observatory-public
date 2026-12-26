@@ -110,10 +110,13 @@ import {
 	loadTheme,
 	loadThisWeek,
 	loadUnlisted,
-	loadUpdates
+	loadUpdates,
+	loadVault,
+	loadVaults
 } from '$lib/server/page-data';
 import { charted } from '$lib/unlisted';
 import { pickFrom, readHidden, readPlaces, type ShareChoice } from '$lib/share';
+import type { VaultsPageData } from '$lib/shared-vaults';
 import type { ThisWeek } from '$lib/this-week';
 import type { NamedPlugin, TwoByTwoChart } from '$lib/two-by-two';
 import { decodeDownloads, sortVersions } from '$lib/utils/plugin-history';
@@ -2550,13 +2553,54 @@ const loadoutPage: Maker = async ({ ids: [id] }) => {
 		chart: chips(tools)
 	};
 };
-const loadoutsPage: Maker = async () => ({
-	title: 'What people use with Obsidian, and why',
-	line: 'Their plugins and tools, and what they switched from, with a link to every source',
-	corner: 'Loadouts',
-	glow: COLORS[6],
-	chart: chips(people.map(({ name }) => name).slice(0, 16))
-});
+const loadoutsPage: Maker = async ({ fetch }) => {
+	const { vaults, plugins } = await loadVaults(fetch);
+	return {
+		title: `See inside ${vaults.length} Obsidian vaults`,
+		line: 'Each column is a vault that someone shared, and a dot is a plugin it runs',
+		corner: 'Loadouts',
+		glow: COLORS[6],
+		chart: vaultDots(vaults, plugins)
+	};
+};
+const vaultPage: Maker = async ({ fetch, ids: [id] }) => {
+	const { vault, groups } = await loadVault(fetch, id);
+	const names = groups
+		.flatMap(({ plugins }) => plugins)
+		.sort((a, b) => b.count - a.count)
+		.map(({ name }) => readable(name))
+		.filter((name) => name.length < 26);
+	return {
+		title: `See inside ${readable(vault.name)}`,
+		line: readable(vault.about),
+		corner: 'Shared vault',
+		glow: COLORS[6],
+		chart: chips(names.slice(0, 16))
+	};
+};
+
+/** The chart on /loadouts, with as many rows and columns as can be read in a chat */
+const vaultDots = (vaults: VaultsPageData['vaults'], plugins: VaultsPageData['plugins']) => (box: Box) => {
+	const rows = plugins.slice(0, 9);
+	const columns = [...vaults].sort((a, b) => b.stars - a.stars).slice(0, 36).sort((a, b) => vaults.indexOf(a) - vaults.indexOf(b));
+	const from = 330;
+	const [wide, high] = [(WIDTH - 50 - from) / columns.length, (box.height - 10) / rows.length];
+	const radius = Math.min(wide, high) * 0.41;
+	return rows
+		.map(({ name }, row) => {
+			const y = box.y + (row + 0.5) * high;
+			return (
+				text(56, y + 9, shorten(readable(name), 27, from - 76), { size: 27 }) +
+				columns
+					.map(({ runs }, i) => {
+						const on = runs.includes(row);
+						return `<circle cx="${(from + (i + 0.5) * wide).toFixed(1)}" cy="${y.toFixed(1)}" r="${(on ? radius : 2).toFixed(1)}" fill="${on ? GREEN : FAINT}"/>`;
+					})
+					.join('')
+			);
+		})
+		.join('');
+};
 
 /** Names as colorful labels in rows */
 const chips = (names: string[]) => (box: Box) => {
@@ -2741,6 +2785,7 @@ const PAGES: Array<[page: RegExp, own: Maker, charts?: Record<string, Maker>]> =
 	[/^\/awards\/([^/]+)\/([^/]+)$/, awardPage],
 	[/^\/loadouts$/, loadoutsPage],
 	[/^\/loadouts\/([^/]+)$/, loadoutPage],
+	[/^\/loadouts\/vaults\/([^/]+)$/, vaultPage],
 	[
 		/^\/plugins\/([^/]+)$/,
 		pluginPage,

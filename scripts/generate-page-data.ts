@@ -103,6 +103,8 @@ import { buildPluginNames } from '../src/lib/plugin-names';
 import { prepareWriteUp } from '../src/lib/plugin-profile';
 import { describe, describeAll, readProfile } from '../src/lib/server/plugin-profiles';
 import { linesByPlugin } from '../src/lib/visitor-lines';
+import { prepareVaults, type KnownPlugin } from '../src/lib/shared-vaults';
+import { readEntries, readFound } from './shared-vaults/read';
 import {
 	buildCard,
 	buildSubcategory,
@@ -595,7 +597,8 @@ async function main() {
 		'periods',
 		'explorer',
 		'replay',
-		'subcategories'
+		'subcategories',
+		'vaults'
 	]) {
 		fs.mkdirSync(join(OUTPUT_DIR, dir), { recursive: true });
 	}
@@ -1530,12 +1533,26 @@ async function main() {
 		JSON.parse(fs.readFileSync(VISITOR_LINES_FILE, 'utf8')),
 		classifications
 	);
+	const sharedVaults = prepareVaults(readEntries(), readFound().vaults, (id): KnownPlugin | undefined => {
+		const plugin = classifications[id]?.category ? classifications[id] : uncategorized.plugins[id];
+		if (!plugin) return departed.plugins[id] && { name: departed.plugins[id].name, listed: false };
+		const { name, category } = plugin;
+		return {
+			name,
+			listed: true,
+			category: category ? { id: category, name: categoryNames.get(category) ?? category } : undefined
+		};
+	});
+	write('shared-vaults', sharedVaults.list);
+	for (const page of sharedVaults.pages) write(`vaults/${page.vault.id}`, page);
+
 	const relayJobs = classifications[RELAY]?.subcategories ?? [];
 	for (const id of ids) {
 		const metadata = classifications[id];
 		write(`plugins/${id}`, {
 			awards: awards.get(id),
 			said: said.get(id),
+			vaults: sharedVaults.seen(id),
 			besideRelay:
 				(!/^no-instructions\//i.test(metadata.repo ?? '') &&
 					metadata.subcategories?.some((job) => relayJobs.includes(job))) ||
@@ -1593,6 +1610,7 @@ async function main() {
 			maker: makerOf.get(id),
 			next: nextPlugins.get(id),
 			tracks: tracksOf(id),
+			vaults: sharedVaults.seen(id),
 			...extra
 		} satisfies PluginPageData);
 	};

@@ -55,7 +55,7 @@ export const navGroups: NavGroup[] = [
 			{
 				path: '/loadouts',
 				label: 'Loadouts',
-				about: 'What people use, and why'
+				about: 'Vaults to open, and what people use'
 			},
 			{
 				path: '/makers',
@@ -221,6 +221,10 @@ const childPages: Record<
 	'/loadouts/[person]': {
 		parent: () => '/loadouts',
 		label: (data) => data.person.name
+	},
+	'/loadouts/vaults/[vault]': {
+		parent: () => '/loadouts',
+		label: (data) => data.vault.name
 	},
 	'/themes/[theme]': {
 		parent: () => '/themes',

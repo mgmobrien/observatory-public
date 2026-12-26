@@ -2,7 +2,9 @@ import fs from 'fs';
 import path from 'path';
 import { blockedPlugins } from '../src/lib/blocked-plugins';
 import { people } from '../src/lib/loadouts/people';
+import { isGone, vaultPath } from '../src/lib/shared-vaults';
 import { families } from '../src/lib/themes';
+import { readEntries, readFound } from './shared-vaults/read';
 
 const SITE_URL = 'https://observatory.md';
 
@@ -72,8 +74,13 @@ function getStaticRoutes(): string[] {
 }
 
 function getDynamicRoutes(): string[] {
+	const vaultEntries = readEntries();
+	const { vaults } = readFound();
 	const routes: string[] = [
 		...people.map((person) => `/loadouts/${person.id}`),
+		...Object.keys(vaults)
+			.filter((id) => id in vaultEntries && !isGone(vaults[id]) && vaults[id].plugins.length)
+			.map(vaultPath),
 		...families.map(({ id }) => `/themes/${id}`)
 	];
 
