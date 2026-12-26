@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	// What is going on in a category: a short account, the two-by-two, and what each score rests on
 	import { onMount } from 'svelte';
 	import { askedOf, listHidden, readHidden } from '$lib/share';
@@ -28,7 +29,15 @@
 <section aria-labelledby="{anchor}-title" id={anchor}>
 	<div class="flex items-start justify-between gap-4">
 		<h2 id="{anchor}-title" class="text-2xl font-semibold tracking-tight">{title}</h2>
-		<ShareButton chart="apart" choice={{ view: anchor, hide: listHidden(hidden) }} />
+		<div class="flex shrink-0 items-center gap-1">
+			<HelpTip
+				notes={[
+					`The scores from 1 to 10 rest on what each maker says in writing, checked on ${day}. We haven't tested the plugins for this chart.`,
+					sharesSpot && 'Dots side by side have the same two scores.'
+				]}
+			/>
+			<ShareButton chart="apart" choice={{ view: anchor, hide: listHidden(hidden) }} />
+		</div>
 	</div>
 	<div class="mb-6 mt-2 max-w-3xl space-y-3">
 		{#each account as paragraph (paragraph)}
@@ -36,12 +45,6 @@
 		{/each}
 	</div>
 	<TwoByTwoChart chart={data} bind:hidden label="{title}, with two scores from 1 to 10 for each plugin" />
-	<p class="mt-4 max-w-3xl text-sm text-muted-foreground">
-		{plugins.length} plugins, scored from 1 to 10 on both questions.
-		{#if sharesSpot}Dots side by side have the same two scores.{/if}
-		The scores rest on what each maker says in writing, checked on {day}.
-		We haven't tested the plugins for this chart.
-	</p>
 	<details class="mt-4">
 		<summary class="text-link w-fit cursor-pointer font-medium">
 			How each plugin was scored

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	// The end of a plugin's page: other plugins to look at, and why
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import { onMount } from 'svelte';
@@ -90,14 +91,20 @@
 			<h2 id="map-title" class="text-2xl font-semibold tracking-tight">
 				Where {name} stands {twoByTwo.among ? `among ${twoByTwo.among}` : `in ${categoryName}`}
 			</h2>
-			<ShareButton chart="map" choice={{ hide: listHidden(mapHidden) }} />
+			<div class="flex shrink-0 items-center gap-1">
+				<HelpTip>
+					<p>
+						The scores from 1 to 10 rest on what each maker says in writing.
+						<a class="text-link" href="/categories/{twoByTwo.category}{twoByTwo.subcategory ? `/${twoByTwo.subcategory}` : ''}#{twoByTwo.anchor}">See how each plugin was scored</a>
+					</p>
+					{#if twoByTwo.plugins.some(({ id }) => id === 'system3-relay')}
+						<p>Relay is made by System 3, which also makes this site.</p>
+					{/if}
+				</HelpTip>
+				<ShareButton chart="map" choice={{ hide: listHidden(mapHidden) }} />
+			</div>
 		</div>
-		<p class="mt-2 max-w-3xl">{name} {twoByTwo.stands}</p>
-		<p class="mb-5 mt-2 max-w-3xl text-sm text-muted-foreground">
-			{name} is circled among {twoByTwo.among ?? `the plugins of ${categoryName}`} here, by the two questions that set them
-			apart. Each dot opens its plugin, and you can
-			<a class="text-link" href="/categories/{twoByTwo.category}{twoByTwo.subcategory ? `/${twoByTwo.subcategory}` : ''}#{twoByTwo.anchor}">see how they were scored</a>.
-		</p>
+		<p class="mb-5 mt-2 max-w-3xl">{name} {twoByTwo.stands}</p>
 		{#key id}
 			<TwoByTwoChart
 				chart={twoByTwo}
@@ -106,11 +113,6 @@
 				label="{name} and other plugins, each with two scores from 1 to 10"
 			/>
 		{/key}
-		{#if twoByTwo.plugins.some(({ id }) => id === 'system3-relay')}
-			<p class="mt-4 text-sm text-muted-foreground">
-				Relay is made by System 3, which also makes this site.
-			</p>
-		{/if}
 	</section>
 {:else if showMap}
 	<section class="mt-16" aria-labelledby="map-title">
@@ -121,9 +123,7 @@
 			<ShareButton chart="map" choice={{ hide: listHidden(mapHidden) }} />
 		</div>
 		<p class="mb-5 mt-1 max-w-3xl text-muted-foreground">
-			Higher means more downloads this week, on a scale where each step multiplies, and further right
-			means a more recent version. Besides the most downloaded plugins and the ones most like {name},
-			there are some of every size. Each dot opens its plugin.
+			Higher means more downloads this week, and further right means a more recent version.
 		</p>
 		<div class="h-[30rem]">
 			<CategoryMap {id} similar={similar.map(({ id }) => id)} {map} {categoryName} {dataDate} bind:hidden={mapHidden} />
@@ -184,8 +184,8 @@
 		</div>
 		{#if tiles}
 			<p class="mb-4 mt-1 max-w-3xl text-muted-foreground">
-				{formatCount(maker.count)} plugins, sized by downloads this week. Green had more than the week
-				before, orange had fewer, and gray is unchanged or unknown.
+				{formatCount(maker.count)} plugins, sized by downloads this week, in green if they had more than the week
+				before and in orange if they had fewer
 			</p>
 			<Treemap label="Plugins by {maker.name}, by downloads this week" {tiles} shape="flat" />
 		{:else}

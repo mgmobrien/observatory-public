@@ -241,28 +241,38 @@
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="relative" bind:this={container} on:focusin={() => (focused = true)} on:focusout={leave}>
 	<form action="/plugins" on:submit={submit}>
-		<label class="sr-only" for={id}>Search or ask</label>
+		<label class="sr-only" for={id}>Search or ask our agent</label>
 		<div
 			class="flex items-center gap-2 rounded-xl border border-zinc-300 bg-card p-1.5 pl-4 focus-within:border-emerald-600 focus-within:ring-4 focus-within:ring-emerald-600/20 dark:border-zinc-700 dark:focus-within:border-emerald-500"
 		>
 			<Search class="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-			<input
-				{id}
-				name="search"
-				type="search"
-				autocomplete="off"
-				maxlength={MAX_MESSAGE_LENGTH}
-				placeholder="Search or ask"
-				class="h-11 min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-muted-foreground"
-				role="combobox"
-				aria-expanded={open}
-				aria-controls="{id}-results"
-				aria-activedescendant={open && items[active] ? `${id}-${active}` : undefined}
-				bind:this={input}
-				bind:value
-				on:input={() => (focused = true)}
-				on:keydown={handleKeydown}
-			/>
+			<div class="relative min-w-0 flex-1">
+				<input
+					{id}
+					name="search"
+					type="search"
+					autocomplete="off"
+					maxlength={MAX_MESSAGE_LENGTH}
+					placeholder=" "
+					class="peer h-11 w-full bg-transparent text-lg outline-none"
+					role="combobox"
+					aria-expanded={open}
+					aria-controls="{id}-results"
+					aria-activedescendant={open && items[active] ? `${id}-${active}` : undefined}
+					bind:this={input}
+					bind:value
+					on:input={() => (focused = true)}
+					on:keydown={handleKeydown}
+				/>
+				<!-- Stands in for the placeholder. In a narrow box "our agent" wraps to a second line, which is cut off. -->
+				<span
+					class="pointer-events-none invisible absolute inset-0 overflow-hidden text-lg !leading-[2.75rem] text-muted-foreground peer-placeholder-shown:visible"
+					aria-hidden="true"
+				>
+					<span class="whitespace-nowrap">Search or ask</span>
+					<span class="whitespace-nowrap">our agent</span>
+				</span>
+			</div>
 			<button
 				type="submit"
 				class="link-button link-button-main min-w-20 shrink-0 justify-center aria-disabled:pointer-events-none aria-disabled:opacity-50"

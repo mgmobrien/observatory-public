@@ -107,6 +107,16 @@ A plugin page should make people want to go on to other plugins, with charts and
 - **Never change the order of the rows in the page while they move.** A browser drops the movement of an element that is taken out and put in elsewhere, so the row jumps. Only `transform` moves the rows, and the order in the page follows once they are at rest, for the keyboard and screen readers.
 - With reduced motion nothing slides, and the arrow says who moved up.
 
+## In use
+
+The homepage's second chart sets the most downloaded plugins beside the same ones by how many public vaults have them turned on. `src/lib/in-use.ts` prepares it, `InUse.svelte` draws it and `pageUse` draws it for embeds.
+
+- **Downloads and use are different questions.** Every update counts as a download, so a plugin with many versions stands higher on the left. The line between the two places shows it without a word of explanation.
+- **Vaults updated in the last 3 months come first.** In all public vaults, newer plugins look rare because half the vaults haven't changed for about 10 months.
+- **`src/lib/data/vault-use.json` holds totals only.** `collect_vault_use.py` finds the vaults with a plugin list, asks when each was last changed and counts each plugin. It takes about an hour and a half, because GitHub allows 10 code searches a minute, and it keeps no repository, owner or list of plugins. Downloads on the left follow the nightly numbers, and the vaults stay as they were on the day in the help beside the chart, so run it again every few months.
+- **Add a plugin that enters the 15 most downloaded** to that file, or the chart leaves it out. Git is left out on purpose, because it is how many of these vaults got to GitHub.
+- **Vaults on GitHub aren't typical,** so say "public vaults", never "users". Plugins that sync without GitHub look rarer than they are.
+
 ## Categories over time
 
 `src/lib/category-growth.ts` prepares the chart on `/categories`, and `CategoryGrowth.svelte` draws it.
@@ -162,7 +172,7 @@ A two-by-two puts the plugins of a category on a grid, rated from 1 to 10 on the
 - **Leave out plugins that are only filed there,** and say so in the account. Todoist Sync is not in the chart of task managers, for example.
 - **Translate a quote that isn't in English** in `xWhyEnglish` or `yWhyEnglish`. The page says that the translation is ours.
 - **Say where each plugin stands** in one sentence, `stands`, which opens the chart on the page of that plugin. Read the names of the four corners against every dot in them, since a name that fits most dots can be untrue for one.
-- **One rule for every plugin,** Relay included. Every plugin page whose chart holds Relay says that System 3 makes both Relay and the site. No step may be worded so that a high score means better.
+- **One rule for every plugin,** Relay included. On every plugin page whose chart holds Relay, the help beside it says that System 3 makes both Relay and the site. No step may be worded so that a high score means better.
 - **Give months, not "this week",** in the account, because the text doesn't change with the data. Work out every claim about downloads from `static/observatory/plugin-history/` for that month, never from a single week. Update `checked` when the scores have been read again.
 
 ## Known problems in the numbers
@@ -172,7 +182,7 @@ A two-by-two puts the plugins of a category on a grid, rated from 1 to 10 on the
 | When | What happened | What the charts do |
 | --- | --- | --- |
 | Before May 12, 2026 | Few plugins got through Obsidian's review queue. Arrivals jumped from almost none a week to hundreds when [automatic reviews began and Obsidian cleared over 2,300 waiting submissions](https://obsidian.md/blog/future-of-plugins/) | Don't compare new plugins with a time before then. The homepage uses the average of the four weeks before, and `/new` explains the jump |
-| March 13 to 25, 2026 | Counts fell to about a quarter for every plugin, for an unknown reason | Show them as reported, and say so under the chart |
+| March 13 to 25, 2026 | Counts fell to about a quarter for every plugin, for an unknown reason | Show them as reported, and say so in the help beside the chart |
 | June 15, 2026 | Versions left the counts of 503 plugins at once, taking 1.06 million downloads out of their totals. Checked against our 2025 archive, they were of two kinds: pre-releases (2,108 left and 3 stayed), and versions whose release had already been deleted from GitHub (129 left and 1 stayed). Of the normal releases that GitHub still listed in October 2025, 99.4% stayed. So Obsidian probably counted again from what GitHub listed that day, without pre-releases. We found no announcement | Keep the last count of each version in the running total, and say so |
 | Any time | A version leaves a plugin's counts, or comes back into them | The same rule for every plugin: its downloads happened, so they stay in, and they aren't new when it comes back |
 | Any time | Obsidian lowers a total without dropping versions | Leave the day empty and say so |

@@ -16,6 +16,12 @@ const overlaps = (period: { from: string; to: string }, from: string, to: string
 export const DIP_NOTE =
 	"Obsidian's counts fell for every plugin from March 13 to 25, 2026, and we don't know why.";
 
+export const AUTOMATED_NOTE =
+	'Part of these changes comes from automated requests, which grew from July 2026 and mostly stopped in early November.';
+
+/** Obsidian counts an update like a new download */
+export const UPDATES_NOTE = 'Downloads include updates, so a new version often brings a wave of them.';
+
 /** Why a total is higher than the one that Obsidian gives, or null when they are the same */
 export function keptNote(name: string, { kept, left, total }: DownloadSeries): string | null {
 	if (!kept) return null;

@@ -8,6 +8,7 @@ import { CHANGE_STEPS } from '$lib/downloads/change';
 import { placeNames } from '$lib/downloads/place-names';
 import { toDate, toDay } from '$lib/downloads/series';
 import type { LeaderPlaces, TilePlace } from '$lib/page-data';
+import { SHIFTS, climberOf, downloadsText, placesByUse, shareText, shiftOf, type InUse, type Shift, type UseRange } from '$lib/in-use';
 import { ordinal } from '$lib/plugin-opening';
 import type { NamedPlugin, TwoByTwoChart } from '$lib/two-by-two';
 import type { Stretch } from '$lib/version-line';
@@ -40,6 +41,7 @@ import {
 	FAINT,
 	GREEN,
 	INK,
+	MARGIN,
 	NIGHT,
 	ORANGE,
 	SOFT,
@@ -1058,6 +1060,69 @@ export function pagePlaces(plugins: LeaderPlaces['plugins'], end: string, hide =
 			})
 			.join('');
 		return `${left}${lines}${right}`;
+	};
+}
+
+const SHIFT_COLORS: Record<Shift, string> = { higher: GREEN, lower: ORANGE, same: TOGETHER };
+/** InUse.svelte: places by downloads at the left and by use at the right */
+export function pageUse({ plugins, vaults }: InUse, range: UseRange): Draw {
+	return (whole) => {
+		const places = placesByUse(plugins, range);
+		const all = focused(
+			plugins.map(({ name, id, downloads, vaults }, i) => ({
+				id,
+				name: readable(name) || id,
+				downloads,
+				used: vaults[range],
+				from: i,
+				to: places[i],
+				main: i === climberOf(places),
+				color: SHIFT_COLORS[shiftOf(i, places[i])]
+			}))
+		);
+		const key = drawing.focus
+			? []
+			: SHIFTS.map(({ id, label }, i) => ({ id, name: label, color: tint(i, SHIFT_COLORS[id], label) }));
+		const edge = drawing.calm ? drawing.edge : MARGIN;
+		const [drawnKey, rest] = drawing.calm ? keyed(key, whole) : ['', whole];
+		const row = Math.min(px(34), (rest.height - 12) / (all.length + 1));
+		const size = Math.min(usual(), row * (drawing.calm ? 0.78 : 0.92));
+		const names = Math.min(px(250), drawing.width * 0.34);
+		const [left, right] = [edge + names, drawing.width - edge - names];
+		const y = (place: number) => n(rest.y + (place + 1.5) * row);
+		const faded = fading(all);
+		const heads =
+			text(edge, rest.y + row * 0.6, 'Downloads, last year', { size: size * 0.86, fill: FAINT }) +
+			text(drawing.width - edge, rest.y + row * 0.6, 'Vaults with it turned on', {
+				size: size * 0.86,
+				fill: FAINT,
+				anchor: 'end'
+			});
+		spots(
+			all.flatMap(({ name, downloads, used, from, to }): Spot[] => {
+				const says = `${formatCount(downloads)} downloads, in ${formatCount(used)} of ${formatCount(vaults[range])} vaults`;
+				return [
+					[edge, y(from) - row / 2, names, row, name, says],
+					[right, y(to) - row / 2, names, row, name, says]
+				];
+			})
+		);
+		const drawn = all.map(({ id, name, downloads, used, from, to, color }) => {
+			const at = SHIFTS.findIndex((shift) => shift.id === shiftOf(from, to));
+			const ink = drawing.focus ? color : (drawing.colors[at] ?? color);
+			const [count, share] = [downloadsText(downloads), shareText(used, vaults[range])];
+			const words = (value: string, taken: string) => shorten(value, names - textWidth(taken, size) - size * 1.6, size);
+			const [start, end, bend] = [left, right, (right - left) * 0.45];
+			return fade(
+				text(edge, y(from) + size * 0.35, count, { size, fill: FAINT }) +
+					text(left - size * 0.5, y(from) + size * 0.35, words(name, count), { size, anchor: 'end' }) +
+					stroke(`M${n(start)} ${y(from)}C${n(start + bend)} ${y(from)} ${n(end - bend)} ${y(to)} ${n(end)} ${y(to)}`, ink, px(2.5)) +
+					text(right + size * 0.5, y(to) + size * 0.35, words(name, share), { size }) +
+					text(drawing.width - edge, y(to) + size * 0.35, share, { size, fill: FAINT, anchor: 'end' }),
+				faded({ id, name })
+			);
+		});
+		return drawnKey + heads + drawn.join('');
 	};
 }
 
