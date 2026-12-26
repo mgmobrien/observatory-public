@@ -522,7 +522,7 @@
 		2026 describes an older Copilot.
 	</p>
 	<p class="small">
-		Each dot is a day with a release, from our daily records. Point at one or tap it to see the date. Claudian and Agent Client are shown
+		Each dot is a day with a release, from our daily records. Claudian and Agent Client are shown
 		from after they joined Obsidian’s plugin list in May.
 	</p>
 

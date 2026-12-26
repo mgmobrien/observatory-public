@@ -123,14 +123,9 @@
 		<a class="text-link font-medium" href="/categories/{first.id}">{first.name}</a> had the most
 		downloads in the week to
 		<time datetime={dataDate}>{formatDate(dataDate, { month: 'long', day: 'numeric' })}</time>,
-		among {categories.length} categories with {formatCount(totalPlugins)} plugins. A plugin can be in
-		up to three categories and counts in full in each, so together they add up to more than that.
+		among {categories.length} categories with {formatCount(totalPlugins)} plugins.
 	</p>
-	<p class="mb-4 mt-6 text-xs text-muted-foreground">
-		Tiles are sized by downloads, including updates. Green ones grew on the period before and orange
-		ones shrank, counting only the plugins that Obsidian counted in both. Gray ones have too many
-		plugins that are newer than that. A total is too low when it missed a day of a plugin's counts.
-	</p>
+	<p class="mb-4 mt-6 text-sm text-muted-foreground">Sized by downloads</p>
 	<PeriodTreemap
 		kind="categories"
 		week={{ typical, tiles: categories }}
@@ -138,6 +133,10 @@
 		label="Categories by downloads"
 		shape="full"
 		{describe}
+		notes={[
+			'Downloads include updates. A plugin can be in up to three categories and counts in full in each.',
+			'Gray categories have too many new plugins to compare.'
+		]}
 		share="map"
 	/>
 
