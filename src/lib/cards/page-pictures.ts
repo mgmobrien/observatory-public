@@ -42,8 +42,8 @@ export interface SkyState {
 }
 
 /**
- * PluginSky.svelte, as it opens or in a changed state. The page also names Relay and says below that this is because we make
- * it. An embed has no room to say so, and names plugins only by their downloads.
+ * PluginSky.svelte, as it opens or in a changed state. The page also always names Relay, while a
+ * picture or an embed names plugins only by their downloads.
  */
 export function pageSky({
 	heights,

@@ -26,6 +26,8 @@ A short sentence is fine when it is a complete thought on its own. A label, a bu
 
 `node scripts/gate/check-sentences.mjs` finds two sentences with 12 words or fewer between them, or three with 24 or fewer, in every component and string, and in our write-ups of plugins and categories, where quotes are left as they are. `tests/choppy-words.spec.ts` runs it, and also reads finished pages whose words don't change every night. If it stops you, join the sentences. Its list of exceptions is only for names, examples of notes and messages to paste to an assistant. It can't hear rhythm, so whoever reviews a change also reads every new caption, subtitle and intro.
 
+**Leave it out.** Every sentence costs the reader time, so a page doesn't explain what someone can see or will find out by trying. Charts have no paragraph below them. See "Let the chart speak for itself" in [charts.md](charts.md).
+
 **Say it in the words people use.** A headline, a chart label or a link preview is often read alone, in a chat, by someone who has never seen the site.
 
 | Instead of | Write |
@@ -37,7 +39,7 @@ A short sentence is fine when it is a complete thought on its own. A label, a bu
 
 - A headline names one thing. How the chart is cut or colored goes in the line under it, never after a comma in the headline.
 - The line under it doesn't repeat the headline.
-- Name what is counted and how often: weekly, daily or total. How a point is worked out belongs in the notes below a chart.
+- Name what is counted and how often: weekly, daily or total. How a point is worked out belongs in the help beside a chart, if anywhere.
 
 To check a page, read its text aloud. If it sounds like an advertisement or a drum beat, join the sentences with the word that connects them, such as "because", "but", "while" or "up from".
 
