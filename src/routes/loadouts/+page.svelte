@@ -37,12 +37,10 @@
 	<VaultList data={data.shared} />
 
 	<section id="add" class="mt-14" aria-labelledby="add-title">
-		<h2 id="add-title" class="text-2xl font-bold tracking-tight">Work with the garage door up</h2>
-		<p class="mt-2 max-w-3xl text-lg leading-relaxed">
-			Show people how you use Obsidian, and someone will learn from it.
-			<a class="text-link" href="https://notes.andymatuschak.org/Work_with_the_garage_door_up">Andy Matuschak’s note</a>
-			says more about working this way.
-		</p>
+		<div class="flex flex-wrap items-baseline gap-x-3">
+			<h2 id="add-title" class="text-2xl font-bold tracking-tight">Work with the garage door up</h2>
+			<a class="text-xs text-muted-foreground" href="https://notes.andymatuschak.org/Work_with_the_garage_door_up">Andy Matuschak</a>
+		</div>
 		<div class="mt-6 grid gap-x-14 gap-y-8 lg:grid-cols-2">
 			<div>
 				<h3 class="text-xl font-semibold">Have your agent write it</h3>
