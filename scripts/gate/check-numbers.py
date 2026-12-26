@@ -4,7 +4,7 @@
 It shares no code with the site on purpose, so that a mistake there can't hide here. It reads the
 files that `npm run build` makes, so build first.
 
-The daily counts themselves are over 2 GB and not in this repository. Without them this starts from
+The daily counts themselves are over 2 GB, and `npm run history` gets them. Without them this starts from
 the totals in static/observatory/plugin-history/ and the files beside it. The nightly update runs it
 with the daily counts before it sends new numbers here, so those totals have been checked too.
 

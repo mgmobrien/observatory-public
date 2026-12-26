@@ -1,6 +1,6 @@
 # Add what someone uses in Obsidian
 
-People can say on https://observatory.md which Obsidian plugins they use, what for, and why they stopped using others. Each line appears on the plugin's page under "Who uses it", with the person's GitHub name. You can add these lines for the person you work for.
+People can say on https://observatory.md which Obsidian plugins they use, what for, and why they stopped using others. Each line appears on the plugin's page under "Who uses it", with the person's GitHub name. You can add these lines for the person you work for. If they share a whole vault on GitHub, you can [add that too](#share-a-vault).
 
 ## What helps other readers
 
@@ -87,3 +87,26 @@ dataview
 ```
 
 GitHub keeps earlier versions. People who want those erased too can write to https://system3.md/contact.
+
+## Share a vault
+
+https://observatory.md/loadouts lists vaults that people put on GitHub for others to use, such as templates, examples and published notes. To add one, send a pull request to https://github.com/mgmobrien/observatory-public with one new file, `src/lib/data/shared-vaults/garden-notes.json`, named after the vault:
+
+```
+{
+	"repo": "ana/garden-notes",
+	"use": "life",
+	"name": "Garden notes",
+	"about": "Plan a vegetable garden through the year, with a note for every bed.",
+	"why": {
+		"dataview": "Lists what to sow this month"
+	}
+}
+```
+
+- `use` is one of `start`, `life`, `research`, `study`, `work`, `games`, `publish`, `writing`, `agents`, `security` or `learn` (for learning one plugin).
+- `about` says in one sentence what someone can do with it, in 20 to 180 characters.
+- `why` can be left out. It gives the maker's own reason for a plugin, by the plugin's id, in up to 200 characters.
+- `path` is only needed when the repository holds several vaults, such as `"path": "vault/"`.
+
+The repository has to be public and contain `.obsidian/community-plugins.json`, because the plugins, folders and dates are read from there about once a week. Only add a vault that its maker clearly means for others, and not notes that happen to be public.

@@ -6,6 +6,8 @@ This is the code of [Observatory](https://observatory.md), which tracks the Obsi
 
 Open an issue for an idea or a mistake, and a pull request for something you have built. [README.md](README.md) says what to put in it. One idea at a time is easiest to answer and ship.
 
+Without an idea of your own, take a question from [docs/help-wanted.md](docs/help-wanted.md). `npm ci && npm start` gets all the data and runs the whole site.
+
 Small changes ship fastest. These need a decision by the people who run the site, so start with an issue: anything that touches the privacy page, stores something about visitors, adds a dependency or an outside service, changes how numbers are calculated, or removes a page.
 
 ## Read before you change something
@@ -14,6 +16,7 @@ Small changes ship fastest. These need a decision by the people who run the site
 | --- | --- |
 | [docs/style-guide.md](docs/style-guide.md) | You write anything a visitor reads, or change how a page looks |
 | [docs/charts.md](docs/charts.md) | You add or change a chart, or use the numbers |
+| [docs/history.md](docs/history.md) | You want Obsidian's daily files since 2020, or change how a number is calculated |
 | [docs/sharing.md](docs/sharing.md) | You touch link previews or share buttons |
 | [docs/plugin-media.md](docs/plugin-media.md) | You add a picture or video of a plugin |
 | [docs/subcategory-pages.md](docs/subcategory-pages.md) | You change the page of a subcategory |
@@ -23,6 +26,7 @@ Small changes ship fastest. These need a decision by the people who run the site
 | [docs/awards.md](docs/awards.md) | You touch the monthly awards or their badges, whose addresses can never change |
 | [docs/custom-pages.md](docs/custom-pages.md) | You touch the pages that visitors' agents build |
 | [docs/visitor-lines.md](docs/visitor-lines.md) | You touch what visitors say about the plugins they use |
+| [docs/shared-vaults.md](docs/shared-vaults.md) | You add a vault that someone shares, or touch the vaults on `/loadouts` |
 | [keeper/README.md](keeper/README.md) | You touch the small program that holds the site's keys |
 | [docs/operations.md](docs/operations.md) | You want to know how changes are checked and published, or how the numbers get here |
 
@@ -58,4 +62,4 @@ If you learn something the next agent will need, write it in one of these files 
 
 ## For the people who run the site, and their agents
 
-Plans, decisions and the raw data are in a private repository. Read its `AGENTS.md` too, and keep private things there. Work on a branch, open a pull request to `main`, and leave merging to someone other than the author.
+Plans, decisions and the job that collects the data are in a private repository. Read its `AGENTS.md` too, and keep private things there. Work on a branch, open a pull request to `main`, and leave merging to someone other than the author.

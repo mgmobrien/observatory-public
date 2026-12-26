@@ -19,7 +19,7 @@ Defined in `.github/workflows/check.yml`. One job builds the site, and the other
 - Nothing a visitor reads has very short sentences in a row. `scripts/gate/check-sentences.mjs` lists them with their file and line. The reviewer reads new captions and intros too, because a script can't hear rhythm.
 - There are no more type errors than `KNOWN_ERRORS` in `scripts/gate/check-types.mjs`. Lower that number when you fix some. Never raise it.
 - Existing addresses still load or redirect. `scripts/gate/addresses.txt` lists the pages that existed on December 23, 2026, and those of plugins that had left Obsidian's list by then. If you move a page, add a redirect. A plugin that Obsidian removes keeps its page, which then says when it left.
-- The numbers on the site match Obsidian's counts. `scripts/gate/check-numbers.py` works them out again and shares no code with the site, so a mistake in one doesn't hide in the other. Here it starts from the daily totals in `static/observatory/plugin-history/`. Each night it also starts from Obsidian's own files, before any new number reaches this repository.
+- The numbers on the site match Obsidian's counts. `scripts/gate/check-numbers.py` works them out again and shares no code with the site, so a mistake in one doesn't hide in the other. `npm run history` gets those counts. Without them it starts from the daily totals in `static/observatory/plugin-history/`. Each night it also starts from Obsidian's own files, before any new number reaches this repository.
 
 `main` also requires `words`, from `.github/workflows/words.yml`. See [Everything here can be read by anyone](#everything-here-can-be-read-by-anyone).
 
@@ -63,11 +63,20 @@ Never move the date without repeating the check.
 
 ## Publishing
 
-`.github/workflows/release.yml` runs after each merge. It moves the branch `live` to the version that passed. Vercel publishes that branch and no other. Then it waits for the version to be live, and checks the live site. That takes about four minutes. Never push to `live` yourself.
+`.github/workflows/release.yml` runs after each merge. It publishes the site that Check built and tested, waits for it to be live, and checks the live site.
 
-Nothing is published unless Check passed on that version. A pull request's Check runs on what merging it would put on `main`. If that is still what is being published, it isn't repeated, and `.github/scripts/already-checked.sh` confirms it. Otherwise the release runs Check first, which takes six to nine minutes more. That happens when anything that affects the site or its checks reached `main` after the pull request's last Check, and after a squash merge. So merge the newest `main` into a pull request before its last Check, combine reviewed pull requests on one branch when they are ready together, and use merge commits.
+- **The site is built once.** Check builds it with Vercel's own program and keeps it for a day. The release hands those files to Vercel, so what visitors get is what was tested.
+- **There is no key.** GitHub tells Vercel which workflow is running, and Vercel gives it access for ten minutes. A rule in the Vercel team's settings, under OIDC Policies, allows that only to `release.yml` on `main`, so renaming that file breaks it.
+- **If any of that fails, the old way takes over.** The release moves the branch `live` to the merged version, and Vercel builds and publishes that. It takes about two minutes longer, and the run shows a warning.
+- **After a pull request from outside, the release runs Check itself.** The author could leave files in the cache of the pull request's checks, and a later, reviewed commit would be built and tested with them.
+- **The branch `live` is usually behind.** It moves only when the old way is used. Never push to it, and never build it by hand, because that would publish an old version.
+- **`/_app/version.json` names the commit the site was built from.** When Check passed on a pull request, that is GitHub's trial merge, whose files are the same as the merged commit's. The release's step "Wait for it to go live" shows which one it waited for.
+
+Nothing is published unless Check passed on that version. A pull request's Check runs on what merging it would put on `main`. If that is still what is being published, it isn't repeated, and `.github/scripts/already-checked.sh` confirms it. Otherwise the release runs Check first, which takes six to nine minutes more. That happens when anything that affects the site or its checks reached `main` after the pull request's last Check, after a squash merge, and after a pull request from outside. So merge the newest `main` into a pull request before its last Check, combine reviewed pull requests on one branch when they are ready together, and use merge commits.
 
 Changes only to Markdown or `.github/` don't start a release.
+
+To publish again, start Release by hand on `main`. Running an old release again publishes only if `main` hasn't changed since. Otherwise it stops, because it could put an old version back.
 
 There is no automatic rollback yet. If a bad version goes live, revert its pull request, or use Instant Rollback in Vercel. Instant Rollback stops new versions going live until someone turns that back on in Vercel.
 
@@ -80,7 +89,7 @@ There is no automatic rollback yet. If a bad version goes live, revert its pull 
 
 ## Keeping releases fast
 
-The site is built twice for every release, once by Check and once by Vercel, so each second saved in `npm run build` counts double.
+Every check and every release that repeats one waits for `npm run build`, so each second saved there counts.
 
 - Import icons one by one: `import X from 'lucide-svelte/icons/x'`. `import { X } from 'lucide-svelte'` makes Vite read all 1,450 of them. The same goes for `lodash-es`.
 - The data scripts do their slowest work in threads (`scripts/build-data/`). Give a new slow step a thread of its own if nothing else depends on it.
@@ -111,7 +120,7 @@ A theme that leaves Obsidian's list keeps its page, which then says so, as long 
 
 ## Nightly data update
 
-Obsidian's daily counts since 2020 are over 2 GB, so they are in a repository of their own, together with the job that collects them. Each night that job runs the scripts of this repository on them, checks the results and opens a pull request here with the new numbers. It merges by itself once Check has passed, and the release follows.
+Obsidian's daily files since 2020 are over 2 GB, so they are in a repository of their own, together with the job that collects them. Each night it also puts them in the release `history` here, where anyone can get them: see [history.md](history.md). Each night that job runs the scripts of this repository on them, checks the results and opens a pull request here with the new numbers. It merges by itself once Check has passed, and the release follows.
 
 - `src/lib/utils/observatory-data-processing/` holds the collectors (`collection/`) and the scripts that turn counts into the site's files (`processing/`). The files they make are in `static/observatory/`, `src/lib/data/observatory-derived/` and `src/lib/data/observatory-raw/`. **Change the script, never the file.** The change shows after the next night.
 - `src/lib/data/observatory-derived/newest-counts.json` holds the little that the build needs from the daily counts and finds nowhere else (`src/lib/newest-counts.ts`).

@@ -5,7 +5,8 @@ import type { DirectoryPlugin } from '$lib/page-data';
 import { hasEveryWord, normalize, searchWords } from '$lib/search/words';
 import { findJobs } from './jobs';
 import { readPlugin } from './numbers';
-import { loadDeparted, loadDirectory, loadNumbers } from './page-data';
+import { USES, vaultPath } from '$lib/shared-vaults';
+import { loadDeparted, loadDirectory, loadNumbers, loadVaults } from './page-data';
 import { searchPlugins } from './search';
 
 const PLUGINS_PER_SEARCH = 8;
@@ -36,7 +37,7 @@ const pages = [
 	['/unlisted', 'Plugins outside the store', "Plugins that are only on GitHub, which Obsidian hasn't reviewed"],
 	['/themes', 'Obsidian themes', 'Every theme by downloads and color'],
 	['/awards', 'Awards', 'The most downloaded plugin of the month for each job'],
-	['/loadouts', 'Loadouts', 'What known people use, and why'],
+	['/loadouts', 'Loadouts', 'Vaults that people share for others to open, and what known people use and why'],
 	[
 		'/boom',
 		'The boom in Obsidian plugins',
@@ -130,6 +131,20 @@ const peopleNumbers = (): AnswerNumbers => ({
 	})
 });
 
+const MAX_VAULTS = 70;
+/** The vaults that people put on GitHub for others, those with the most stars first */
+async function vaultNumbers(fetch: typeof globalThis.fetch): Promise<AnswerNumbers> {
+	const { vaults } = await loadVaults(fetch);
+	return {
+		page: '/loadouts',
+		name: 'Shared vaults',
+		lines: [...vaults]
+			.sort((a, b) => b.stars - a.stars)
+			.slice(0, MAX_VAULTS)
+			.map(({ id, name, about, use, plugins }) => `[${name}](page:${vaultPath(id)}): ${about} For: ${USES[use]}. Plugins turned on: ${plugins}.`)
+	};
+}
+
 async function findNumbers(
 	fetch: typeof globalThis.fetch,
 	[question, ...searches]: string[],
@@ -146,7 +161,7 @@ async function findNumbers(
 		...sheets.filter(({ topic, about }) =>
 			about ? kinds.includes(about) : topics.includes(topic)
 		),
-		...(topics.includes('people') ? [peopleNumbers()] : [])
+		...(topics.includes('people') ? [peopleNumbers(), await vaultNumbers(fetch)] : [])
 	].map(({ page, name, lines }) => ({ page, name, lines }));
 }
 

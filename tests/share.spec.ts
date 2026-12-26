@@ -35,6 +35,7 @@ const PAGES = [
 	'/guides/falling-downloads',
 	'/loadouts',
 	'/loadouts/andrej-karpathy',
+	'/loadouts/vaults/research-vault',
 	'/requests',
 	'/take-ownership',
 	'/how-we-make-this',

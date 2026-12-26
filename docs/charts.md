@@ -23,6 +23,7 @@ What the charts on Observatory are for, how they are built, and what to watch fo
 - **Vary the kind of chart**, and pick the one that suits the question. Treemaps, lines, sparklines, scatter plots, histograms, and pies with a few parts all work well here. Don't lead a page with a bubble chart or rows of gray bars.
 - **Give every page a person reads something visual**, not only text and links.
 - **Give every chart a share button** and a picture for its link, as [sharing.md](sharing.md) describes.
+- **Name the maker** of a chart that someone outside sent, with a line in `src/lib/chart-credits.ts`. The name then stands beside the share button and in every embed.
 - **Make marks links** when each stands for a plugin.
 - **Answer the pointer, always.** Every chart on the site responds when someone points at it. Pointing shows the date and the value and marks the spot, a tap does the same on a phone, and the arrow keys do it from the keyboard. A `title` attribute is not enough, because it is slow and never shows on a phone. See [Pointing at a chart](#pointing-at-a-chart).
 - **Say which line is pointed at.** Someone who points at a green line wants to know which plugin it is, and shouldn't have to look for the same green in a list. On every chart with several lines or bands, the one pointed at is drawn stronger while the others fade, its name stands beside it, and its row in the box of numbers is marked. See [Pointing at a chart](#pointing-at-a-chart).

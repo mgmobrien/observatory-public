@@ -39,7 +39,8 @@ export const load = (async ({ params, fetch, url }) => {
 		next,
 		awards,
 		said,
-		besideRelay
+		besideRelay,
+		vaults
 	} = plugin;
 	if (!history) return redirectNameOr404(fetch, pluginId, '', url.search);
 
@@ -80,6 +81,7 @@ export const load = (async ({ params, fetch, url }) => {
 		writeUp: writeUp && (written as Omit<typeof writeUp, 'voices'>),
 		who: whoUsesIt({ id: pluginId, name: metadata.name }, voices, dataDate, said),
 		besideRelay,
+		vaults,
 		media: loadMedia(pluginId),
 		metadata: {
 			...metadata,

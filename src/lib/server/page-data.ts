@@ -22,6 +22,7 @@ import type { CategoryLeaders } from '$lib/next-plugins';
 import type { BoomPageData } from '$lib/plugin-boom';
 import type { ThemePageData, ThemesData } from '$lib/themes';
 import type { SubcategoryCard, SubcategoryPageData } from '$lib/subcategory-page';
+import type { VaultPageData, VaultsPageData } from '$lib/shared-vaults';
 import type { UnlistedPageData } from '$lib/unlisted';
 import { nameSlug } from '$lib/plugin-names';
 // Written by scripts/generate-page-data.ts, which runs before the build
@@ -254,4 +255,10 @@ export async function loadMaker(
 	const slug = nameSlug(requested);
 	if (Object.hasOwn(names, slug)) redirect(307, `/makers/${names[slug]}${extension}`);
 	throw error(404, `Maker not found: ${requested}`);
+}
+
+export const loadVaults = keptOnce((fetch) => loadPageData<VaultsPageData>(fetch, 'shared-vaults'));
+
+export function loadVault(fetch: Fetch, id: string): Promise<VaultPageData> {
+	return loadPageData(fetch, `vaults/${id}`, `Vault not found: ${id}`);
 }

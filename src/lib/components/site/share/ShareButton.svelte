@@ -13,6 +13,7 @@
 	import { version } from '$app/environment';
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/stores';
+	import { creditOf } from '$lib/chart-credits';
 	import { SITE, askedOf, chartPath, pagePath, picturePath, readChartPath, type ShareChoice } from '$lib/share';
 
 	export let chart: string | undefined = undefined;
@@ -33,6 +34,7 @@
 	let embedding = false;
 
 	$: path = pagePath($page.url.pathname);
+	$: credit = chart ? creditOf(path, chart) : undefined;
 	$: address = SITE + (chart ? chartPath(path, chart, choice) : path === '/' ? '' : path);
 	$: picture = picturePath(path, chart, choice, version.slice(0, 8));
 	$: if (picture) loaded = false;
@@ -190,6 +192,11 @@
 />
 
 <div class="relative shrink-0 text-base font-normal tracking-normal text-foreground" data-share={chart ?? 'page'}>
+	{#if credit}
+		<span class="mr-1 text-sm text-muted-foreground max-sm:float-left max-sm:mt-2 max-sm:max-w-28 max-sm:text-right max-sm:text-xs" data-credit
+			>Chart by <a class="text-link" href={credit.link} target="_blank" rel="noopener">{credit.name}</a></span
+		>
+	{/if}
 	<button
 		bind:this={button}
 		type="button"

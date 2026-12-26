@@ -1,7 +1,8 @@
 name: "Release"
 
 # The only way to publish the site. Runs after each merge to main, the nightly numbers included,
-# and can be started by hand. Vercel publishes the branch "live", which only this moves.
+# and can be started by hand. It publishes the build that the checks tested. If that fails, it
+# moves the branch "live", and Vercel builds and publishes that.
 on:
   push:
     branches: [main]
@@ -23,7 +24,9 @@ jobs:
       contents: read
       actions: read
     outputs:
-      result: ${{ steps.compare.outputs.result }}
+      run: ${{ steps.compare.outputs.run }}
+      tested: ${{ steps.compare.outputs.tested }}
+      attempt: ${{ steps.compare.outputs.attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,48 +40,126 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           result=$(.github/scripts/already-checked.sh "$GITHUB_SHA")
-          echo "result=$result" >> "$GITHUB_OUTPUT"
+          read -r run tested attempt <<< "$result"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "tested=$tested" >> "$GITHUB_OUTPUT"
+          echo "attempt=$attempt" >> "$GITHUB_OUTPUT"
 
   check:
     needs: already-checked
-    if: ${{ !cancelled() && needs.already-checked.outputs.result != 'true' }}
+    if: ${{ !cancelled() && !needs.already-checked.outputs.run }}
     uses: ./.github/workflows/check.yml
 
   publish:
     needs: [already-checked, check]
-    if: ${{ !cancelled() && (needs.check.result == 'success' || (needs.check.result == 'skipped' && needs.already-checked.outputs.result == 'true')) }}
+    if: ${{ !cancelled() && (needs.check.result == 'success' || (needs.check.result == 'skipped' && needs.already-checked.outputs.run)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: write # moves the branch "live"
+      actions: read # fetches the site from the run that checked it
+      id-token: write # signs in to Vercel, which lets only this workflow on main publish
     outputs:
       published: ${{ steps.publish.outputs.published }}
+      outdated: ${{ steps.newest.outputs.outdated }}
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      # Here and not in a job of its own, because "Re-run failed jobs" may repeat only this one
+      - name: Never publish an old version again
+        id: newest
+        if: ${{ github.run_attempt > 1 }}
+        run: |
+          newest=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          if [ "$newest" != "$GITHUB_SHA" ]; then
+            echo "outdated=true" >> "$GITHUB_OUTPUT"
+            echo "::error::main has a newer version than this release, so running it again could publish an old one. Start Release by hand on main instead."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
           sparse-checkout: scripts
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
 
-      # Releases wait for one another, so a later one always comes later here too
-      - name: Publish the checked version
-        id: publish
+      - name: Fetch the site that was checked
+        id: fetch
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: ${{ runner.temp }}
+          run-id: ${{ needs.already-checked.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
+      # Someone may have started that check again since, and its new build isn't tested yet
+      - name: Make sure it is still the build that passed
+        id: same
+        if: steps.fetch.outcome == 'success'
+        continue-on-error: true
+        env:
+          RUN: ${{ needs.already-checked.outputs.run }}
+          ATTEMPT: ${{ needs.already-checked.outputs.attempt }}
         run: |
+          if [ -z "$RUN" ]; then exit 0; fi # built and checked by this release
+          now=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq '"\(.run_attempt) \(.conclusion)"')
+          echo "The check is at attempt $now"
+          [ "$now" = "$ATTEMPT success" ]
+      # The two ids aren't keys. They are secrets so that they stay out of the logs, which anyone can read.
+      - name: Sign in to Vercel
+        id: sign-in
+        if: steps.same.outcome == 'success'
+        continue-on-error: true
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ secrets.VERCEL_ORG_ID }}
+      # Releases wait for one another, so a later one always comes later here too.
+      # Runs in a folder of its own, where Vercel's program finds nothing but the site.
+      - name: Publish the site that was checked
+        id: prebuilt
+        if: steps.sign-in.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: "" # Vercel's program has no use for it
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TELEMETRY_DISABLED: "1"
+          VERSION: ${{ needs.already-checked.outputs.tested || github.sha }}
+        shell: bash # stops when unpacking fails, which the default doesn't
+        run: |
+          mkdir -p "$RUNNER_TEMP/site/.vercel"
+          cd "$RUNNER_TEMP/site"
+          zstd -dc "$RUNNER_TEMP/site.tar.zst" | tar -x -C .vercel
+          built=$(jq -r .version .vercel/output/static/_app/version.json)
+          if [ "$built" != "$VERSION" ]; then
+            echo "The site was built from $built, but $VERSION was checked"
+            exit 1
+          fi
+          npx --yes vercel@69.10.0 deploy --prebuilt --prod --archive=tgz --yes --meta commit="$GITHUB_SHA"
+
+      - name: Let Vercel build it instead
+        id: rebuild
+        if: ${{ !cancelled() && steps.newest.outcome != 'failure' && steps.prebuilt.outcome != 'success' }}
+        run: |
+          echo "::warning::The site that was checked could not be published as it is, so Vercel builds it once more. That is safe, but takes about two minutes longer."
           gh api -X PATCH "repos/$GH_REPO/git/refs/heads/live" -f sha="$GITHUB_SHA" -F force=true --silent
-          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publishing has started
+        id: publish
+        run: echo "published=true" >> "$GITHUB_OUTPUT"
 
       - name: Wait for it to go live
-        if: steps.publish.outputs.published == 'true'
         env:
-          VERSION: ${{ github.sha }}
+          # The site names the commit it was built from. For a pull request, that is GitHub's trial merge.
+          VERSION: ${{ steps.prebuilt.outcome == 'success' && needs.already-checked.outputs.tested || github.sha }}
+          REBUILD: ${{ steps.rebuild.outcome == 'success' }}
         run: |
-          # Vercel needs over a minute, and it blocks a runner for 10 minutes
+          # Vercel needs over a minute to build, and it blocks a runner for 10 minutes
           # (403) if it asks every 5 seconds.
-          sleep 75
+          if [ "$REBUILD" = true ]; then sleep 75; fi
           for _ in $(seq 110); do
             live=$(curl -fsS --max-time 15 https://observatory.md/_app/version.json | jq -r .version || true)
             if [ "$live" = "$VERSION" ]; then
@@ -92,12 +173,12 @@ jobs:
           exit 1
 
       - name: Check the live site
-        if: steps.publish.outputs.published == 'true'
         run: node scripts/gate/check-addresses.mjs https://observatory.md --sample 100 --retry
 
   report:
     needs: [already-checked, check, publish]
-    if: ${{ !cancelled() }}
+    # Refusing to publish an old version is not a failed release
+    if: ${{ !cancelled() && !needs.publish.outputs.outdated }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -118,7 +199,7 @@ jobs:
           RESULT: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
         run: |
           scripts/gate/report-incident.sh "A release failed" "$RESULT" \
-            "Checks: ${{ needs.already-checked.outputs.result == 'true' && 'passed on the pull request' || needs.check.result }}. Publishing: ${{ needs.publish.result }}. If publishing was skipped, the previous version is still live."
+            "Checks: ${{ needs.already-checked.outputs.run && 'passed on the pull request' || needs.check.result }}. Publishing: ${{ needs.publish.result }}. If publishing was skipped, the previous version is still live."
 
       # Releases stop as well when the account's minutes run out. A public repository's are free.
       - name: Warn when most of the month's minutes are used

@@ -292,6 +292,25 @@
 	</section>
 
 	<section class="space-y-3">
+		<h2 class="text-xl font-semibold">Every daily file since 2020</h2>
+		<p>
+			The files that all of this is made from are public too: Obsidian's own counts and plugin lists,
+			unchanged, for nearly every day since October 2020. The
+			<a class="underline" href="https://github.com/mgmobrien/observatory-public/blob/main/docs/history.md"
+				>guide to the daily files</a
+			> says how to download them, and how to run this whole site on them with one command.
+		</p>
+		<p>
+			There is also a <a
+				class="underline"
+				href="https://github.com/mgmobrien/observatory-public/blob/main/docs/help-wanted.md"
+				>list of charts we'd love help with</a
+			>. If we use yours, your name and a link stand on it. If you publish something made from our data,
+			please link to observatory.md so that others can find it.
+		</p>
+	</section>
+
+	<section class="space-y-3">
 		<h2 class="text-xl font-semibold">Format of the history files</h2>
 		<p>
 			<code>dates</code> lists every collection day. Each plugin's <code>start</code> is the position
