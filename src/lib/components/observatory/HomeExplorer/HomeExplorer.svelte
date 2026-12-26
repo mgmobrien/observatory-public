@@ -1,11 +1,11 @@
 <script lang="ts">
 	// Every category beside one chart. The reader picks a category, a period, and whether to see the
-	// most downloaded, the fastest growing or the new plugins. The page holds the opening choice, and
+	// most downloaded, the fastest growing or the new plugins, or all downloads as one line. The page holds the opening choice, and
 	// the rest of a category is one file, fetched when someone asks for it.
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import { onMount } from 'svelte';
-	import { replaceState } from '$app/navigation';
-	import { dateTicks, formatCompact, formatCount, formatRounded, formatDate, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
+	import { goto, replaceState } from '$app/navigation';
+	import { dateTicks, formatAbout, formatCompact, formatCount, formatRounded, formatDate, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
 	import { changeOf, compareText, percentText } from '$lib/downloads/change';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
 	import ChartKey from '$lib/downloads/ChartKey.svelte';
@@ -27,7 +27,7 @@
 		type ExplorerRange,
 		type View
 	} from '$lib/downloads/explorer';
-	import { DIP, DIP_NOTE } from '$lib/downloads/notes';
+	import { DIP, DIP_NOTE, MOMENTS } from '$lib/downloads/notes';
 	import RangePicker from '$lib/downloads/RangePicker.svelte';
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
 	import { AUTOMATED_REQUESTS, RANGE_DAYS, RANGE_LENGTHS, isByWeek, toDate, toDay } from '$lib/downloads/series';
@@ -40,10 +40,14 @@
 	const VIEW_LABELS: Record<View, string> = {
 		downloads: 'Most downloaded',
 		growing: 'Fastest growing',
-		new: 'New plugins'
+		new: 'New plugins',
+		total: 'All downloads'
 	};
-	const LIST_LABELS: Record<View, string> = { downloads: 'Downloads', growing: 'Change', new: 'New plugins' };
+	/** So that all of them fit on one line on a phone */
+	const VIEW_SHORT_LABELS: Record<View, string> = { ...VIEW_LABELS, downloads: 'Top', growing: 'Growing', new: 'New' };
+	const LIST_LABELS: Record<View, string> = { downloads: 'Downloads', growing: 'Change', new: 'New plugins', total: 'Downloads' };
 	const TOGETHER = 'together';
+	const TOTAL = 'total';
 	const AUTOMATED_NOTE =
 		'Part of these changes comes from automated requests, which grew from July 2026 and mostly stopped in early November.';
 
@@ -89,7 +93,8 @@
 		return file;
 	}
 
-	const usualMeasure = (range: ExplorerRange) => (range === 'all' ? ('running' as const) : ('weeks' as const));
+	const usualMeasure = ({ view, range }: Pick<Choice, 'view' | 'range'>) =>
+		range === 'all' && view !== 'total' ? ('running' as const) : ('weeks' as const);
 
 	async function choose(change: Partial<Choice>) {
 		const next = { ...wanted, ...change };
@@ -110,7 +115,7 @@
 			}
 			return;
 		}
-		if (next.range !== shown.range) measure = usualMeasure(next.range);
+		if (next.range !== shown.range || usualMeasure(next) !== usualMeasure(shown)) measure = usualMeasure(next);
 		shown = next;
 		hidden = new Set();
 		focused = null;
@@ -148,8 +153,9 @@
 	$: during = range === 'all' ? '' : `in the last ${length}`;
 	/** Over all time, the new plugins are compared by how they started, each from its own first day */
 	$: isStarts = view === 'new' && range === 'all';
-	$: running = view === 'new' || (view === 'downloads' && measure === 'running');
-	$: showBefore = view === 'downloads' && !running && range !== 'all';
+	$: isTotal = view === 'total';
+	$: running = view === 'new' || ((view === 'downloads' || isTotal) && measure === 'running');
+	$: showBefore = (view === 'downloads' || isTotal) && !running && range !== 'all';
 
 	interface Drawn {
 		id: string;
@@ -160,7 +166,7 @@
 		cut: number[];
 	}
 	$: lines = linesOf(period, view, running);
-	function linesOf({ downloads, growing, new: added }: typeof period, view: View, running: boolean): Drawn[] {
+	function linesOf({ downloads, growing, new: added, total }: typeof period, view: View, running: boolean): Drawn[] {
 		const draw = (id: string, color: number, values: Drawn['values'], cut: number[] = []) => ({
 			id,
 			name: data.plugins[id].name,
@@ -168,6 +174,9 @@
 			values,
 			cut
 		});
+		if (view === 'total') {
+			return [{ id: TOTAL, name: 'All downloads', ...LINE_COLORS[0], values: running ? total.running : total.weeks, cut: [] }];
+		}
 		if (view === 'downloads') {
 			return downloads.map((line) =>
 				running ? draw(line.id, line.color, line.running) : draw(line.id, line.color, line.weeks, line.cut)
@@ -211,12 +220,13 @@
 	);
 	$: isAutomated =
 		view !== 'new' &&
+		!isTotal &&
 		!(view === 'downloads' && range === 'all') &&
 		comparedFrom <= AUTOMATED_REQUESTS.to &&
 		data.end >= AUTOMATED_REQUESTS.from;
 	$: notes = [
 		...(isAutomated ? [AUTOMATED_NOTE] : []),
-		...(range === 'all' || view === 'new' || days[0] > DIP.to ? [] : [DIP_NOTE]),
+		...(range === 'all' || view === 'new' || isTotal || days[0] > DIP.to ? [] : [DIP_NOTE]),
 		...(view === 'growing' && range === 'all'
 			? [`Our records begin on ${longDate(data.began)}, so plugins that are older than that start there.`]
 			: []),
@@ -226,6 +236,18 @@
 			: []),
 		...(view === 'downloads' ? [period.kept, ...period.downloads.map(({ note }) => note)] : [])
 	].filter(Boolean);
+
+	/** What moved the line of all downloads, with the point that is marked */
+	$: moments =
+		isTotal && !running
+			? MOMENTS.flatMap((moment) => {
+					const at = days.flatMap((day, i) => (day >= moment.from && day <= moment.to ? [i] : []));
+					const values = lines[0].values;
+					const middle = at[at.length >> 1];
+					return at.length && values[middle] !== null ? [{ ...moment, at, middle, value: values[middle]! }] : [];
+				})
+			: [];
+	$: momentAt = (index: number) => moments.find(({ at }) => at.includes(index));
 
 	function unitOf(view: View, range: ExplorerRange, running: boolean): string {
 		if (view === 'new') return range === 'all' ? "Total downloads in each plugin's first three months" : 'Total downloads since each plugin arrived';
@@ -259,9 +281,16 @@
 		range === 'all' ? monthYear(date) : range === 'year' ? shortDate(date) : formatDate(date, { month: 'short', day: 'numeric' });
 	const monthYear = (date: string) => formatDate(date, { month: 'short', year: 'numeric' });
 
-	$: title = `${{ downloads: 'Most downloaded plugins', growing: 'Fastest growing plugins', new: isStarts ? 'Biggest plugin launches' : 'Most downloaded new plugins' }[view]}${isAll ? '' : ` in ${category.name}`}`;
+	$: title = `${{ downloads: 'Most downloaded plugins', growing: 'Fastest growing plugins', new: isStarts ? 'Biggest plugin launches' : 'Most downloaded new plugins', total: isAll ? 'All Obsidian plugin downloads' : 'All plugin downloads' }[view]}${isAll ? '' : ` in ${category.name}`}`;
 	$: finding = describe(period, view, range);
-	function describe({ downloads, growing, new: added }: typeof period, view: View, range: ExplorerRange): string {
+	function describe({ downloads, growing, new: added, total }: typeof period, view: View, range: ExplorerRange): string {
+		if (view === 'total') {
+			const { value, previous } = total;
+			if (range === 'all') return `${formatAbout(value)} downloads so far`;
+			// The sentence gives the earlier number itself, rounded like the first
+			const change = previous ? compareText({ value, previous, skipped: 1 }, false) : null;
+			return `${formatAbout(value)} downloads ${during}${change ? `, ${change} ${change.startsWith('about') ? 'as' : `from ${formatAbout(previous!)} in`} the ${length} before` : ''}`;
+		}
 		if (view === 'downloads') {
 			const [first] = downloads;
 			if (!first) return 'Nothing here has been counted yet.';
@@ -292,10 +321,12 @@
 	$: columns = {
 		downloads: range === 'all' ? ['Total downloads', 'Counted since'] : ['Downloads', 'Change'],
 		growing: ['Growth', 'Weekly downloads'],
-		new: [isStarts ? 'First 3 months' : 'Downloads', 'Arrived']
+		new: [isStarts ? 'First 3 months' : 'Downloads', 'Arrived'],
+		total: []
 	}[view];
 	$: rows = rowsOf(period, view, range);
 	function rowsOf({ downloads, growing, new: added }: typeof period, view: View, range: ExplorerRange) {
+		if (view === 'total') return [];
 		const row = (id: string, value: string, detail: string) => ({ id, ...data.plugins[id], value, detail });
 		if (view === 'growing') {
 			return growing.lines.map(({ id, before, now }) =>
@@ -315,7 +346,8 @@
 	/** Categories have no growth over all time worth comparing, because plugins kept being added to them */
 	$: listed = view === 'growing' && range === 'all' ? ('downloads' as const) : view;
 	function listValue({ periods }: ExplorerCategory, view: View, range: ExplorerRange): string {
-		const { downloads, change, added } = periods[range];
+		const { downloads, change, added, total } = periods[range];
+		if (view === 'total') return formatRounded(total);
 		if (view === 'new') return formatCount(added);
 		if (view === 'growing') return change === null ? '' : percentText(change);
 		return formatRounded(downloads);
@@ -325,7 +357,7 @@
 	function sizeOf({ id, periods }: ExplorerCategory, view: View, range: ExplorerRange): number {
 		// All of them together would leave every other bar a sliver
 		if (id === ALL || view === 'growing') return 0;
-		return view === 'new' ? periods[range].added : periods[range].downloads;
+		return periods[range][view === 'new' ? 'added' : view === 'total' ? 'total' : 'downloads'];
 	}
 	$: largest = Math.max(1, ...categories.map((item) => sizeOf(item, listed, range)));
 </script>
@@ -394,7 +426,8 @@
 						option
 							? 'border-emerald-600 text-foreground'
 							: 'border-transparent text-muted-foreground hover:text-foreground'}"
-						on:click={() => choose({ view: option })}>{VIEW_LABELS[option]}</button
+						on:click={() => choose({ view: option })}
+						><span class="sm:hidden">{VIEW_SHORT_LABELS[option]}</span><span class="hidden sm:inline">{VIEW_LABELS[option]}</span></button
 					>
 				{/each}
 			</div>
@@ -410,7 +443,7 @@
 			>
 			<ShareButton chart="explorer" choice={{
 					view,
-					measure: view === 'downloads' && measure !== usualMeasure(range) ? measure : undefined,
+					measure: (view === 'downloads' || isTotal) && measure !== usualMeasure(shown) ? measure : undefined,
 					period: range,
 					category: category.id,
 					hide: listHidden(hidden)
@@ -423,11 +456,13 @@
 		{#if lines.length}
 			<div class="mt-3 transition-opacity {wanted === shown ? '' : 'opacity-50'}">
 				<div class="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-					<ChartKey
-						items={all.map(({ id, name, fill }) => ({ id, label: name, shape: 'line', tone: fill }))}
-						bind:hidden
-					/>
-					{#if view === 'downloads' && range !== 'all'}
+					{#if !isTotal}
+						<ChartKey
+							items={all.map(({ id, name, fill }) => ({ id, label: name, shape: 'line', tone: fill }))}
+							bind:hidden
+						/>
+					{/if}
+					{#if isTotal || (view === 'downloads' && range !== 'all')}
 						<SegmentedControl
 							label="How to count"
 							options={[
@@ -439,7 +474,7 @@
 					{/if}
 				</div>
 				<ChartFrame
-					label="Line chart: {title} {during}, with the same plugins in the table below"
+					label="Line chart: {title} {isTotal ? finding : `${during}, with the same plugins in the table below`}"
 					{count}
 					{max}
 					valueLines={valueTicks(max, smallest)}
@@ -452,6 +487,8 @@
 							const value = values[index];
 							return value == null || value > max ? [] : [{ id, name, value, fill }];
 						})}
+					choose={isTotal ? (index) => goto(momentAt(index)?.href ?? '') : undefined}
+					choosable={(index) => !!momentAt(index)?.href}
 					bind:hovered
 					bind:pointed
 				>
@@ -473,6 +510,13 @@
 						<line x1={hovered + 0.5} x2={hovered + 0.5} y1="0" y2={max} vector-effect="non-scaling-stroke" class="stroke-foreground/40" />
 					{/if}
 					<svelte:fragment slot="over">
+						{#each moments as { middle, value, from } (from)}
+							<span
+								class="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-foreground/70 bg-background"
+								style="left: {((middle + 0.5) / count) * 100}%; top: {100 - (value / max) * 100}%"
+								data-testid="moment"
+							></span>
+						{/each}
 						{#if beyond && hovered === null}
 							{@const { line, reaches, at } = beyond}
 							<p
@@ -497,6 +541,9 @@
 								.sort((a, b) => (b.values[index] ?? 0) - (a.values[index] ?? 0))
 								.map(({ id, name, fill, values }) => ({ id, name, fill, value: formatValue(values[index], view) }))}
 						/>
+						{#if momentAt(index)}
+							<p class="mt-1 max-w-44 text-pretty font-medium">{momentAt(index)?.says}</p>
+						{/if}
 					</svelte:fragment>
 					<div slot="above">
 						{#if showBefore}
@@ -509,6 +556,7 @@
 					<div slot="beneath" class="border-t border-foreground/40"></div>
 				</ChartFrame>
 
+				{#if rows.length}
 				<table class="mt-3 w-full text-left text-sm">
 					<thead class="text-xs text-muted-foreground">
 						<tr>
@@ -542,6 +590,7 @@
 						{/each}
 					</tbody>
 				</table>
+				{/if}
 				{#if notes.length}
 					<div class="mt-3 space-y-1 text-xs text-muted-foreground">
 						{#each notes as note (note)}<p>{note}</p>{/each}

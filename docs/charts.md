@@ -80,6 +80,15 @@ All time has no period before it, and over all time every plugin was new once. S
 - When one new plugin has more than three times the downloads of the next, in any period, the scale fits the others. Its line leaves the chart at the top, and a label there says how far it goes (`offScale`). Otherwise the other lines lie flat along the bottom.
 - The list of categories shows total downloads beside "Fastest growing", because categories grew mostly by getting more plugins.
 
+## All downloads
+
+"All downloads" on the homepage is one line for every plugin together, or for every plugin of a category. `src/lib/downloads/all-downloads.ts` adds it up.
+
+- **Plugins that have left Obsidian's list count** for the time they were in it, so its numbers are a little higher than the sums of listed plugins elsewhere (about 2% over three months, 7% over all time). The list of categories shows the same numbers while this view is open.
+- **The change includes new plugins,** because the question is how much people download altogether. The changes of categories elsewhere compare only plugins that were there in both periods.
+- **A plugin's missed day or one-day jump** takes the average of its days around it, or the line would fall whenever Obsidian missed a day for many plugins. That adds up to 5% in the summer of 2026, so the sum above the chart is rounded.
+- **No explanations stand beside it.** `MOMENTS` in `notes.ts` puts a small ring on the line where it moved for a reason that is not people, and pointing there says what happened.
+
 ## Where a plugin page leads
 
 A plugin page should make people want to go on to other plugins, with charts and not only lists. `src/lib/next-plugins.ts` chooses the plugins, and `scripts/generate-page-data.ts` saves them in each plugin's page data.

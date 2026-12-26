@@ -9,7 +9,7 @@ import { blockedPlugins } from '$lib/blocked-plugins';
 import { awardTitle, monthName } from '$lib/awards';
 import { arrangeStars } from '$lib/badges/stars';
 import { AUTOMATIC_REVIEW_DATE, type DepartedPluginsFile } from '$lib/departed-plugins';
-import { dateTicks, formatCompact, formatCount, formatDate, shortDate } from '$lib/downloads/axis';
+import { dateTicks, formatAbout, formatCompact, formatCount, formatDate, shortDate } from '$lib/downloads/axis';
 import { changeOf, changeReach, percentText } from '$lib/downloads/change';
 import { MAX_LINES, leaderColors, pickedColors } from '$lib/downloads/colors';
 import {
@@ -1362,6 +1362,26 @@ const explorer: Maker = async ({ fetch, choice, hide }) => {
 			unit: isAll ? 'Total downloads in each plugin’s first three months' : 'Total downloads since each plugin arrived',
 			glow: colorOf(first.color),
 			chart: onPage(starts(seen(added.lines, hide)), starts(seen(added.lines, hide).slice(0, 6), true))
+		};
+	}
+	if (view === 'total') {
+		const { total } = data.periods[range]!;
+		const { value, previous, weeks, running } = total;
+		const isRunning = choice.measure === 'running';
+		const what = isRunning ? 'Total downloads' : 'Weekly downloads';
+		const values = isRunning ? running : weeks;
+		const line = (shown: Values): NamedLine[] => [{ id: 'total', name: '', color: COLORS[0], values: shown }];
+		const change = previous ? value / previous - 1 : null;
+		return {
+			title: category.id === ALL ? 'All Obsidian plugin downloads' : `All plugin downloads in ${category.name}`,
+			line: `${formatAbout(value)} ${isAll ? 'so far' : during}${change === null ? '' : `, ${percentText(change)} compared with the ${RANGE_LENGTHS[range as Period]} before`}`,
+			corner: `${what}, ${through(data.end)}`,
+			unit: isRunning && !isAll ? 'Total downloads since the period began' : what,
+			glow: COLORS[0],
+			chart: onPage(
+				lines(line(values), span(values.length), isAll || isRunning ? {} : { page: { split: halvesOf(range as Period) } }),
+				lines(line(isAll || isRunning ? values : values.slice(values.length / 2)), span(isAll || isRunning ? values.length : values.length / 2))
+			)
 		};
 	}
 	const [first] = downloads;
