@@ -31,7 +31,8 @@
 		persistent: 'https://github.com/Sanqui/obsidian-persistent-graph',
 		three: 'https://github.com/Apoo711/obsidian-3d-graph',
 		brain: 'https://github.com/zsviczian/excalibrain',
-		infra: 'https://github.com/noduslabs/infranodus-obsidian-plugin'
+		infra: 'https://github.com/noduslabs/infranodus-obsidian-plugin',
+		infraNotes: 'https://github.com/noduslabs/infranodus-obsidian-plugin/blob/HEAD/src/utils/files.ts'
 	};
 
 	const lonely = `# Notes without links
@@ -64,7 +65,8 @@ views:
 				['New 3D Graph', link.three],
 				['Persistent Graph', link.persistent],
 				['ExcaliBrain', link.brain],
-				['InfraNodus AI Graph View', link.infra]
+				['InfraNodus AI Graph View', link.infra],
+				['InfraNodus: which notes it reads', link.infraNotes]
 			]
 		},
 		{
@@ -109,7 +111,7 @@ views:
 				<NoteGraph
 					graph={filtered}
 					colored
-					label="52 dots in four colored groups, Garden, Cooking, Lisbon and Books, with six dots around them that have no lines"
+					label="46 colored dots in four groups, Garden, Cooking, Lisbon and Books, with six gray dots around them that have no lines"
 				/>
 				<p>Without the daily notes, four topics appear, and the six loose dots are notes without any links.</p>
 			</div>
@@ -124,7 +126,7 @@ views:
 			</div>
 		</div>
 		<figcaption class="small mt-5">
-			The same made-up notes three times, where Obsidian placed them. Point at a dot to see its name and links.
+			The same made-up notes three times, where Obsidian placed them. One dot in the first is a note that only daily notes link to and nobody has written yet, so it goes when they do. Point at a dot to see its name and links.
 		</figcaption>
 	</figure>
 
@@ -154,8 +156,7 @@ views:
 			</p>
 			<ol>
 				<li>
-					<strong>Hide what links to everything.</strong> Under Filters, type <code>-path:Daily</code>, with the name of your own
-					folder.
+					<strong>Hide what links to everything.</strong> Under Filters, type <code>-path:"Daily/"</code>, with the name of your own folder.
 				</li>
 				<li>
 					<strong>Color what is left.</strong> Under Groups, click New group and type <code>tag:#garden</code> or
@@ -177,7 +178,7 @@ views:
 
 	<h2 id="unlinked">Find the notes you never linked</h2>
 	<p>
-		Loose dots at the edge of the graph are notes without links, and <a href={link.unlinked}>some people</a>
+		Loose dots have no links to anything the graph shows. If you filtered it, they may still link to notes you hid. In the whole graph they are notes without any links, and <a href={link.unlinked}>some people</a>
 		<a href={link.stragglers}>go through them</a> now and then to link them. A list is easier to work through than dots.
 		This one found the same six notes as our graph:
 	</p>
@@ -213,7 +214,7 @@ views:
 				<a href={link.moy}>Moy</a> calls it “the one true god of graph plugins”.
 			</p>
 			<p>
-				Two settings made us think it was broken. It does nothing if the graph has more than 20 notes until you raise
+				Two settings made us think it was broken. It does nothing while the graph has more than 20 dots, so filter the graph or raise
 				<strong>Maximum number of nodes</strong>, and every feature starts switched off. Afterwards, close the graph’s
 				settings and click the new button below the cog.
 			</p>
@@ -234,7 +235,7 @@ views:
 				</li>
 				<li>
 					<strong>A graph to fly through.</strong> <a href="/plugins/new-3d-graph">New 3D Graph</a> shows yours in 3D, to turn and zoom, with
-					<a href={link.three}>the same kinds of filters and color groups</a>. Of the plugins with that name it is the most recently updated, and we found it more fun than useful.
+					<a href={link.three}>filters and color groups</a> of its own that know folders and tags but not properties. Of the plugins with that name it is the most recently updated, and we found it more fun than useful.
 				</li>
 				<li>
 					<strong>Parents and children.</strong> <a href="/plugins/excalibrain">ExcaliBrain</a> draws a note’s
@@ -243,7 +244,10 @@ views:
 				</li>
 				<li>
 					<strong>Topics and the gaps between them.</strong> <a href="/plugins/infranodus-graph-view">InfraNodus</a> looks at the words in
-					your notes as well as the links. It <a href={link.infra}>sends the text you choose to its servers</a>, which it says don’t keep it, and costs money beyond a free allowance. We haven’t tried it.
+					your notes as well as the links. It <a href={link.infra}>sends the text you choose to its
+					servers</a>, and for an empty note also passages from <a href={link.infraNotes}>notes that link to it or mention it</a>.
+					Its maker says that the servers don’t keep the text, and that the AI features send some of it to OpenAI. Beyond a free
+					allowance it costs money. We haven’t tried it.
 				</li>
 				<li>
 					<strong>Older favorites.</strong> <a href="/plugins/juggl">Juggl</a> has had no new version since November 2023. It still opened a
@@ -256,7 +260,7 @@ views:
 
 	<h2 id="skip">When to leave the graph alone</h2>
 	<p>
-		At depth 1, the local graph shows the same links as the Backlinks and Outgoing links panes, only as a picture. If lists suit you
+		At depth 1, the local graph shows mostly the same links as the Backlinks and Outgoing links panes, only as a picture. If lists suit you
 		better, use those: <a href={link.off}>AlanG</a>, who doesn’t think in pictures, switched the graph off. Very large vaults can also be too much for it:
 		one person’s <a href={link.freeze}>froze when they zoomed in</a> on more than 6,000 notes, so filter by folder first if yours is slow.
 	</p>
