@@ -161,7 +161,7 @@
 					/>
 				{/key}
 
-				<div class="part">
+				<div class="page-part">
 			{#if subcategories.length}
 				<nav aria-label="Subcategories of {category.name}">
 					<h2 class="mb-3 text-2xl font-semibold tracking-tight">Kinds of plugins</h2>
@@ -185,12 +185,12 @@
 
 				</div>
 				{#each twoByTwos as twoByTwo (twoByTwo.title)}
-					<div class="part">
+					<div class="page-part">
 						<WhatSetsThemApart data={twoByTwo} />
 					</div>
 				{/each}
 
-				<div id="plugins" class="part flex scroll-mt-4 flex-wrap items-center justify-between gap-3">
+				<div id="plugins" class="page-part flex scroll-mt-4 flex-wrap items-center justify-between gap-3">
 					<h2 class="text-2xl font-semibold tracking-tight">{subcategory?.name ?? `Plugins in ${category.name}`}</h2>
 					{#if subcategories.length}
 						<SubcategoryFilter
@@ -229,7 +229,7 @@
 					onToggleShowAll={pluginStore.toggleShowAll}
 				/>
 
-				<div class="part">
+				<div class="page-part">
 					{#key category.id}
 						<LeadersReplay
 							title="The top plugins in {category.name} over time"
@@ -244,7 +244,7 @@
 						List of all {category.name} plugins
 					</a>
 				</p>
-				<section class="part">
+				<section class="page-part">
 					<h2 class="mb-3 text-2xl font-semibold tracking-tight">Looking for something else?</h2>
 					{#key category.id}
 						<SearchOrAsk id="category-search" />

@@ -53,7 +53,7 @@
 </script>
 
 {#if together || namedBy.length || names.length}
-	<section class="part" aria-labelledby="goes-with-title">
+	<section class="page-part" aria-labelledby="goes-with-title">
 		<div class="flex items-start justify-between gap-4">
 			<h2 id="goes-with-title" class="text-2xl font-semibold tracking-tight">Goes with {name}</h2>
 			{#if together}<ShareButton chart="together" choice={{ hide: listHidden(togetherHidden) }} />{/if}
@@ -85,7 +85,7 @@
 {/if}
 
 {#if twoByTwo}
-	<section class="part" aria-labelledby="map-title">
+	<section class="page-part" aria-labelledby="map-title">
 		<div class="flex items-start justify-between gap-4">
 			<h2 id="map-title" class="text-2xl font-semibold tracking-tight">
 				Where {name} stands {twoByTwo.among ? `among ${twoByTwo.among}` : `in ${categoryName}`}
@@ -113,7 +113,7 @@
 		{/if}
 	</section>
 {:else if showMap}
-	<section class="part" aria-labelledby="map-title">
+	<section class="page-part" aria-labelledby="map-title">
 		<div class="flex items-start justify-between gap-4">
 			<h2 id="map-title" class="text-2xl font-semibold tracking-tight">
 				Where {name} stands in {categoryName}
@@ -132,7 +132,7 @@
 {/if}
 
 {#if rising.length || arrivals.length}
-		<div class="part grid gap-x-14 gap-y-12" class:lg:grid-cols-2={both}>
+		<div class="page-part grid gap-x-14 gap-y-12" class:lg:grid-cols-2={both}>
 		{#if rising.length}
 			<section aria-labelledby="rising-title">
 				<h2 id="rising-title" class="text-2xl font-semibold tracking-tight">
@@ -175,7 +175,7 @@
 {/if}
 
 {#if maker}
-	<section class="part" aria-labelledby="maker-title">
+	<section class="page-part" aria-labelledby="maker-title">
 		<div class="flex items-start justify-between gap-4">
 			<h2 id="maker-title" class="text-2xl font-semibold tracking-tight">
 				More by <a class="text-link" href={makerPath(maker.login)}>{maker.name}</a>

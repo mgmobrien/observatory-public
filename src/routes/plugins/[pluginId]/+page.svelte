@@ -189,14 +189,14 @@
 				{#if awards}{#key metadata.id}<div class="mt-3"><PluginAwards {awards} /></div>{/key}{/if}
 			</PluginOpening>
 			{#if media.length}
-				<div class="part">
+				<div class="page-part">
 					{#key metadata.id}
 						<PluginMedia name={metadata.name} items={media} />
 					{/key}
 				</div>
 			{/if}
 			{#if views.length > 1}
-				<div class="part"></div>
+				<div class="page-part"></div>
 				<div id="charts" class="-mt-2 flex scroll-mt-4 gap-x-6 sm:gap-x-8" role="group" aria-label="Charts of {metadata.name}">
 					{#each views as { id, label } (id)}
 						<button
@@ -281,7 +281,7 @@
 				</div>
 			{/if}
 			{#if writeUp}
-				<div class="part">
+				<div class="page-part">
 					<PluginWriteUp name={metadata.name} {writeUp} repo={metadata.repo} />
 				</div>
 			{/if}
@@ -290,7 +290,7 @@
 					<PluginMaintenance {maintenance} />
 				</div>
 			{/if}
-			<div class="part">
+			<div class="page-part">
 				{#key metadata.id}
 					<WhoUsesIt
 						id={metadata.id}
@@ -302,12 +302,12 @@
 				{/key}
 			</div>
 			{#if data.vaults}
-				<div class="part">
+				<div class="page-part">
 					<SeenInVaults name={metadata.name} seen={data.vaults} />
 				</div>
 			{/if}
 			{#if next?.similar.length}
-				<div class="part">
+				<div class="page-part">
 					{#key metadata.id}
 						<SimilarPlugins
 							name={metadata.name}
@@ -321,7 +321,7 @@
 			{/if}
 			{#if next}
 				{#key metadata.id}
-					<div class="part"><Rankings plugin={metadata} {opening} /></div>
+					<div class="page-part"><Rankings plugin={metadata} {opening} /></div>
 					<WhereNext plugin={metadata} {next} {dataDate} />
 				{/key}
 			{/if}

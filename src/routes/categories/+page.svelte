@@ -144,7 +144,7 @@
 
 	<CategoryGrowth growth={data.metrics.growth} />
 
-	<div class="part flex flex-wrap items-center justify-between gap-3">
+	<div class="page-part flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-2xl font-semibold tracking-tight">
 			{LINE_TITLES[drawnRange]} in each category
 		</h2>

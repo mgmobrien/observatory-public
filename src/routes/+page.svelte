@@ -64,7 +64,7 @@
 
 	<HomeExplorer opening={home.opening} categories={home.categories} />
 
-	<div class="part"><HomeNews {home} {added} /></div>
+	<div class="page-part"><HomeNews {home} {added} /></div>
 
 	<p class="mt-16 max-w-3xl text-sm text-muted-foreground">
 		Since our records began, the most downloaded plugins are {#each home.allTime as { id, name, downloads }, i (id)}{i
