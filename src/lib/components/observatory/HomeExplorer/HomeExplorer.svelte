@@ -228,11 +228,11 @@
 	].filter(Boolean);
 
 	function unitOf(view: View, range: ExplorerRange, running: boolean): string {
-		if (view === 'new') return `Downloads since each plugin arrived${range === 'all' ? ', by the time since then' : ''}`;
-		if (view === 'growing' && range === 'all') return "Weekly downloads, as a multiple of a typical week in each plugin's first three months";
-		if (view === 'growing') return `Weekly downloads, as a multiple of a typical week in the ${RANGE_LENGTHS[range as 'month']} before`;
-		if (running) return range === 'all' ? 'Total downloads' : 'Downloads added up since the period began';
-		return isByWeek(range) ? 'Downloads a week' : 'Downloads in the seven days up to each date';
+		if (view === 'new') return range === 'all' ? "Total downloads in each plugin's first three months" : 'Total downloads since each plugin arrived';
+		if (view === 'growing' && range === 'all') return "Growth in weekly downloads, where 1× is a typical week in each plugin's first three months";
+		if (view === 'growing') return `Growth in weekly downloads, where 1× is a typical week in the ${RANGE_LENGTHS[range as 'month']} before`;
+		if (running) return range === 'all' ? 'Total downloads' : 'Total downloads since the period began';
+		return 'Weekly downloads';
 	}
 
 	function path(values: Drawn['values'], max: number): string {
@@ -259,7 +259,7 @@
 		range === 'all' ? monthYear(date) : range === 'year' ? shortDate(date) : formatDate(date, { month: 'short', day: 'numeric' });
 	const monthYear = (date: string) => formatDate(date, { month: 'short', year: 'numeric' });
 
-	$: title = `${{ downloads: 'Most downloaded plugins', growing: 'Fastest growing plugins', new: isStarts ? 'Plugins with the biggest starts' : 'Most downloaded new plugins' }[view]}${isAll ? '' : ` in ${category.name}`}`;
+	$: title = `${{ downloads: 'Most downloaded plugins', growing: 'Fastest growing plugins', new: isStarts ? 'Biggest plugin launches' : 'Most downloaded new plugins' }[view]}${isAll ? '' : ` in ${category.name}`}`;
 	$: finding = describe(period, view, range);
 	function describe({ downloads, growing, new: added }: typeof period, view: View, range: ExplorerRange): string {
 		if (view === 'downloads') {
@@ -276,7 +276,7 @@
 			if (range === 'all') {
 				const days = first.running.findLastIndex((value) => value !== null);
 				const start = days < START_DAYS ? `${days} days` : 'three months';
-				return `${data.plugins[first.id].name} was downloaded ${formatCount(first.value)} times in its first ${start}, the biggest start among the ${formatCount(added.compared!)} plugins compared here, which arrived since ${formatDate(data.began, { month: 'long', year: 'numeric' })}.`;
+				return `${data.plugins[first.id].name} was downloaded ${formatCount(first.value)} times in its first ${start}, the biggest launch among the ${formatCount(added.compared!)} plugins compared here, which arrived since ${formatDate(data.began, { month: 'long', year: 'numeric' })}.`;
 			}
 			return `${formatCount(added.count)} ${added.count === 1 ? 'plugin' : 'plugins'} arrived ${during}, and ${data.plugins[first.id].name} leads them with ${formatCount(first.value)} downloads so far.`;
 		}
@@ -291,7 +291,7 @@
 
 	$: columns = {
 		downloads: range === 'all' ? ['Total downloads', 'Counted since'] : ['Downloads', 'Change'],
-		growing: ['Growth', 'Downloads a week'],
+		growing: ['Growth', 'Weekly downloads'],
 		new: [isStarts ? 'First 3 months' : 'Downloads', 'Arrived']
 	}[view];
 	$: rows = rowsOf(period, view, range);

@@ -264,11 +264,11 @@
 	$: detail = byId.get(chosen)!;
 	$: change = changes.find(({ id }) => id === chosen)!;
 	$: place = 1 + categories.findIndex(({ id }) => id === chosen);
-	$: stepText = steps.size === 1 ? 'by week' : `averaged over ${steps.size} weeks`;
+	$: stepText = steps.size === 1 ? 'each week' : `as a ${steps.size}-week average`;
 	$: units = {
 		share: `Share of all downloads, ${stepText}`,
-		downloads: `Downloads a week${steps.size === 1 ? '' : `, ${stepText}`}`,
-		rank: `Place among the ${lowest} categories by downloads, in steps of ${steps.size} weeks`
+		downloads: `Weekly downloads${steps.size === 1 ? '' : `, ${stepText}`}`,
+		rank: `Rank among the ${lowest} categories by downloads`
 	}[drawnView];
 	$: hiddenNames = [...hidden].map((id) => (id === OTHERS ? 'the others' : nameOf(id)));
 	$: choice = {

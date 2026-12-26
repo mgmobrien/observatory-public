@@ -654,7 +654,7 @@ export function pageTimeline(rows: TimelineRow[], count: number, end: string): D
 		const some = all.some(({ releases }) => releases.some(([ago]) => ago < count));
 		const [drawnKey, rest] = keyed(
 			[
-				{ name: 'Downloads a week', color, shape: 'bar' },
+				{ name: 'Weekly downloads', color, shape: 'bar' },
 				...(some ? [{ name: 'New version', color: ORANGE, shape: 'tick' as const }] : [])
 			],
 			box
@@ -898,7 +898,7 @@ export function pageWaves(
 		const [day, version] = [tint(0, BLUE_DOT), tint(1, ORANGE)];
 		const [drawnKey, rest] = keyed(
 			[
-				{ name: 'Downloads a day', color: day, shape: 'bar' },
+				{ name: 'Daily downloads', color: day, shape: 'bar' },
 				{ name: 'New version', color: version, shape: 'bar' }
 			],
 			box

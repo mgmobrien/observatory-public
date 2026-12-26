@@ -41,7 +41,7 @@
 	count={values.length}
 	{max}
 	valueLines={valueTicks(max)}
-	unit="New plugins a week. Obsidian started automatic reviews on May 12, 2026, and cleared its queue."
+	unit="New plugins each week. Obsidian started automatic reviews on May 12, 2026, and cleared its queue."
 	{dates}
 	bind:hovered
 >

@@ -231,7 +231,7 @@ export function describeReplay(
 	if (!leads.length) return '';
 	const nameOf = (id: string) => plugins.find((plugin) => plugin.id === id)?.name ?? id;
 	if (measure === 'running') {
-		if (!overtaking) return `${nameOf(leads[0].id)} always had the highest running total ${PERIODS[range]}.`;
+		if (!overtaking) return `${nameOf(leads[0].id)} had the most total downloads from start to finish ${PERIODS[range]}.`;
 		const { index, by, from } = overtaking;
 		const date = shortDate(stepEnd(end, measure, range, frames.length - 1 - index));
 		return `${nameOf(by)} moved past ${nameOf(from)} into first place by ${date}${index < frames.length - 1 ? ', and has stayed there' : ''}.`;

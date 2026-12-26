@@ -25,11 +25,10 @@
 
 <div class="container pb-12 pt-10">
 	<h1 class="max-w-4xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-		{leader.name}'s plugins were the most downloaded this week, among {formatCount(total)} makers of several
-		plugins
+		{leader.name}'s plugins were the most downloaded this week
 	</h1>
 	<p class="mt-3 max-w-3xl text-muted-foreground">
-		Each tile is a maker, sized by the downloads of all their plugins. Green grew and orange fell on the period
+		Each tile is one of the {formatCount(total)} makers of several plugins, sized by the downloads of all their plugins. Green grew and orange fell on the period
 		before, counting only the plugins that Obsidian counted in both, and a stronger color is a bigger change.
 		Gray means that too many of them are newer than that.
 	</p>

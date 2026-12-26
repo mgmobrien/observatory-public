@@ -10,7 +10,7 @@ They read as AI slop. Short sentences or fragments lined up for effect are the p
 | --- | --- |
 | 367 new plugins this week. The average was 373. | 367 new plugins this week, down from an average of 373 a week in the four weeks before |
 | For tasks in Obsidian, start with Tasks. It is a close call | For tasks in Obsidian, we lean slightly toward starting with Tasks |
-| 59 downloads. All downloads so far. Each stretch of the line is one version | 59 downloads so far, colored by version |
+| 59 downloads. All downloads so far. Each stretch of the line is one version | 59 downloads since August 2026, with a new color for each version |
 | That period didn't load. Please try again. | That period didn't load, so please try again. |
 | Not counted yet. Claude Code asks for Markdown; Codex doesn't. | We don't count these yet, but we know that Claude Code asks for Markdown while Codex doesn't. |
 
@@ -25,6 +25,19 @@ A short sentence is fine when it is a complete thought on its own. A label, a bu
 **One sentence under a title.** The line under a chart, card or page title is a single sentence, and says only what the title and the chart don't. Never put one together by joining parts with a period. A chart's large number needs `told` in `src/lib/cards`, which says the number and the finding in one sentence for the looks that don't show the number large.
 
 `node scripts/gate/check-sentences.mjs` finds two sentences with 12 words or fewer between them, or three with 24 or fewer, in every component and string, and in our write-ups of plugins and categories, where quotes are left as they are. `tests/choppy-words.spec.ts` runs it, and also reads finished pages whose words don't change every night. If it stops you, join the sentences. Its list of exceptions is only for names, examples of notes and messages to paste to an assistant. It can't hear rhythm, so whoever reviews a change also reads every new caption, subtitle and intro.
+
+**Say it in the words people use.** A headline, a chart label or a link preview is often read alone, in a chat, by someone who has never seen the site.
+
+| Instead of | Write |
+| --- | --- |
+| Downloads in seven days | Weekly downloads |
+| Downloads of Dataview, version by version | Weekly downloads of Dataview |
+| Weekly downloads, as a multiple of a typical week in the 3 months before | Growth in weekly downloads, where 1× is a typical week in the 3 months before |
+| Downloads added up since November 3 | Total downloads since November 3 |
+
+- A headline names one thing. How the chart is cut or colored goes in the line under it, never after a comma in the headline.
+- The line under it doesn't repeat the headline.
+- Name what is counted and how often: weekly, daily or total. How a point is worked out belongs in the notes below a chart.
 
 To check a page, read its text aloud. If it sounds like an advertisement or a drum beat, join the sentences with the word that connects them, such as "because", "but", "while" or "up from".
 
