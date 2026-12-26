@@ -33,6 +33,8 @@ jobs:
     timeout-minutes: 30
     outputs:
       site: ${{ steps.changes.outputs.site }}
+      # The other jobs can run again without this one, so they can't work out the key themselves
+      key: ${{ steps.key.outputs.key }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -66,24 +68,31 @@ jobs:
         env:
           VERCEL_TELEMETRY_DISABLED: "1"
 
+      # A cache can't be replaced, so each attempt needs its own. Otherwise a second build would be
+      # published while the tests looked at the first.
+      - name: Name this build
+        id: key
+        run: echo "key=site-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       # A cache and not an artifact, because artifacts count towards the account's storage
       - name: Hand the site to the other jobs
         if: steps.changes.outputs.site == 'true'
         uses: actions/cache/save@v4
         with:
           path: .svelte-kit
-          key: site-${{ github.run_id }}-${{ github.sha }}
+          key: ${{ steps.key.outputs.key }}
 
       # An artifact, because a release can't read a pull request's cache. Without it the release
-      # still works: Vercel then builds the site once more.
+      # still works: Vercel then builds the site once more. But a second attempt that can't replace the
+      # first one's artifact has to fail, or the release would publish a build that wasn't the tested one.
       - name: Pack the site for the release
         id: pack
         if: steps.changes.outputs.site == 'true'
-        continue-on-error: true
+        continue-on-error: ${{ github.run_attempt == 1 }}
+        shell: bash # stops when tar fails, which the default doesn't
         run: tar -C .vercel -c output | zstd -T0 -o "$RUNNER_TEMP/site.tar.zst"
       - name: Keep the site for the release
         if: steps.pack.outcome == 'success'
-        continue-on-error: true
+        continue-on-error: ${{ github.run_attempt == 1 }}
         uses: actions/upload-artifact@v4
         with:
           name: site
@@ -101,6 +110,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/built-site
+        with:
+          key: ${{ needs.build.outputs.key }}
 
       # The nightly update does the same with Obsidian's own daily files before it sends anything here
       - name: Numbers match the counts
@@ -141,6 +152,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/built-site
+        with:
+          key: ${{ needs.build.outputs.key }}
       - run: npx playwright install --with-deps --only-shell chromium
       - name: Tests
         run: node scripts/gate/run-tests.mjs ${{ matrix.group }}/4
