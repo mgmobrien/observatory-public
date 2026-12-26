@@ -2,7 +2,7 @@
 
 Questions that the data can answer and that nobody has drawn yet. Take one, or bring a better one of your own. [history.md](history.md) says how to get all the data with one command.
 
-**What you get:** your name with a link beside the chart, on our page and in every copy that people embed on their own sites.
+**What you get:** your name beside the chart, with a link, on our page. The name also stands in every copy that people embed on their own sites.
 
 ## Open questions
 
