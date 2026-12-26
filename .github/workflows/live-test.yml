@@ -1,0 +1,30 @@
+name: "Live download counts test"
+
+# A one-time test: how often does GitHub change the download counts it gives out? Runs on its own
+# branch only and publishes nothing.
+on:
+  push:
+    branches: ["claude/project-thread-i9uh7p"]
+    paths: ["scripts/live-test/**", ".github/workflows/live-test.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-test
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        minutes: [8, 180]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Watch for ${{ matrix.minutes }} minutes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/live-test/watch.mjs ${{ matrix.minutes }}
