@@ -11,7 +11,7 @@ export const SITE = 'https://observatory.md';
 
 /** Pages with charts that can be shared, and the names of those charts */
 const CHARTS: Array<[page: RegExp, charts: string[]]> = [
-	[/^\/$/, ['explorer']],
+	[/^\/$/, ['explorer', 'use']],
 	[/^\/this-week$/, ['movers', 'places', 'newest', 'trends']],
 	[/^\/leaders$/, ['trends', 'replay']],
 	[/^\/plugins$/, ['sky']],

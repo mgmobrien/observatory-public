@@ -103,6 +103,7 @@ import { buildPluginNames } from '../src/lib/plugin-names';
 import { prepareWriteUp } from '../src/lib/plugin-profile';
 import { describe, describeAll, readProfile } from '../src/lib/server/plugin-profiles';
 import { linesByPlugin } from '../src/lib/visitor-lines';
+import { prepareInUse, type VaultUse } from '../src/lib/in-use';
 import { prepareVaults, type KnownPlugin } from '../src/lib/shared-vaults';
 import { readEntries, readFound } from './shared-vaults/read';
 import {
@@ -147,6 +148,7 @@ const THEME_PHOTOGRAPHS_FILE = 'src/lib/data/theme-photographs.json';
 const PLACEMENTS_DIR = 'src/lib/data/observatory-derived/categories';
 const AWARDS_DIR = 'src/lib/data/observatory-derived/awards';
 const SUBCATEGORY_TEXTS_DIR = 'src/lib/data/subcategory-texts';
+const USE_FILE = 'src/lib/data/vault-use.json';
 const PAIRS_FILE = 'src/lib/data/plugin-pairs.json';
 const SUBCATEGORIES_FILE = 'src/lib/data/observatory-derived/categories/subcategories.json';
 const UNLISTED_PLACEMENTS_FILE = `${PLACEMENTS_DIR}/unlisted.json`;
@@ -1434,6 +1436,16 @@ async function main() {
 		}
 	} satisfies ThisWeekPageData);
 
+	const sharedVaults = prepareVaults(readEntries(), readFound().vaults, (id): KnownPlugin | undefined => {
+		const plugin = classifications[id]?.category ? classifications[id] : uncategorized.plugins[id];
+		if (!plugin) return departed.plugins[id] && { name: departed.plugins[id].name, listed: false };
+		const { name, category } = plugin;
+		return {
+			name,
+			listed: true,
+			category: category ? { id: category, name: categoryNames.get(category) ?? category } : undefined
+		};
+	}, blockedPlugins);
 	const everything = explore(
 		ALL,
 		'All categories',
@@ -1459,7 +1471,16 @@ async function main() {
 		allTime: files
 			.map(({ id, name, downloads }) => ({ id, name, downloads: downloads.total ?? 0 }))
 			.sort((a, b) => b.downloads - a.downloads)
-			.slice(0, ALL_TIME_COUNT)
+			.slice(0, ALL_TIME_COUNT),
+		inUse: prepareInUse(
+			JSON.parse(fs.readFileSync(USE_FILE, 'utf-8')) as VaultUse,
+			(id) => {
+				const plugin = trendPlugins.get(id);
+				const downloads = plugin && sumRange(plugin.series, 'year').value;
+				return downloads ? { name: plugin.name, downloads } : null;
+			},
+			sharedVaults.list.vaults.length
+		)
 	} satisfies HomePageData);
 
 	write(
@@ -1559,16 +1580,6 @@ async function main() {
 		JSON.parse(fs.readFileSync(VISITOR_LINES_FILE, 'utf8')),
 		classifications
 	);
-	const sharedVaults = prepareVaults(readEntries(), readFound().vaults, (id): KnownPlugin | undefined => {
-		const plugin = classifications[id]?.category ? classifications[id] : uncategorized.plugins[id];
-		if (!plugin) return departed.plugins[id] && { name: departed.plugins[id].name, listed: false };
-		const { name, category } = plugin;
-		return {
-			name,
-			listed: true,
-			category: category ? { id: category, name: categoryNames.get(category) ?? category } : undefined
-		};
-	}, blockedPlugins);
 	write('shared-vaults', sharedVaults.list);
 	for (const page of sharedVaults.pages) write(`vaults/${page.vault.id}`, page);
 
