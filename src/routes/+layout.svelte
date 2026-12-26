@@ -9,6 +9,7 @@
 	import Breadcrumbs from '$lib/components/site/breadcrumbs.svelte';
 	import Backdrop from '$lib/sky/Backdrop.svelte';
 	import MoonButton from '$lib/sky/MoonButton.svelte';
+	import { pagePath } from '$lib/share';
 	import { ModeWatcher } from 'mode-watcher';
 
 	// Tells Plausible that a page held someone's attention for 30 seconds, so the
@@ -24,7 +25,7 @@
 	onMount(() => {
 		const timer = setInterval(() => {
 			if (document.visibilityState !== 'visible' || ++secondsVisible !== READ_SECONDS) return;
-			if (ANSWER_PAGE.test(location.pathname)) (window as any).plausible?.('Read for 30 seconds');
+			if (ANSWER_PAGE.test(pagePath(location.pathname))) (window as any).plausible?.('Read for 30 seconds');
 		}, 1000);
 		return () => clearInterval(timer);
 	});
@@ -41,10 +42,18 @@
 		plausible.init = plausible.init || function (i) {
 			plausible.o = i || {};
 		};
+		// Changing a chart puts it into the address, which is still a visit to the same page.
+		// Only a link that led straight to a chart counts under the chart's address.
+		window.arrivedAt = location.pathname;
 		// The part after "#" can hold the plugins someone follows, which stay in their browser
 		plausible.init({
 			transformRequest: function (request) {
 				request.u = request.u.split('#')[0];
+				var address = new URL(request.u);
+				if (address.pathname !== arrivedAt && /\/chart\/[a-z-]+$/.test(address.pathname)) {
+					address.pathname = address.pathname.replace(/\/chart\/[a-z-]+$/, '');
+					request.u = address.href;
+				}
 				// Links there lead to those plugins, so clicks on them aren't counted either
 				if (
 					location.pathname === '/following' &&
