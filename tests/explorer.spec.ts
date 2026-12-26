@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { ALL, HOME_RANGE, START_DAYS, biggestStarts, buildExplorer, growthOf, growthSinceStart, offScale, type ExplorerCategory, type ExplorerData } from '../src/lib/downloads/explorer';
+import { addSums, allDownloads, sumsOf } from '../src/lib/downloads/all-downloads';
+import { formatAbout } from '../src/lib/downloads/axis';
 import { buildSeries, toDate, toDay } from '../src/lib/downloads/series';
 
 const START = '2026-01-01';
@@ -13,6 +15,32 @@ const plugin = (id: string, perDay: number[]) => {
 	return { id, name: id, description: '', points, series: buildSeries(points)! };
 };
 const days = (count: number, perDay: number) => new Array<number>(count).fill(perDay);
+const noTotal = () => ({ value: 0, weeks: [], running: [] });
+
+test.describe('All downloads together', () => {
+	const dates = Array.from({ length: 183 }, (_, i) => toDate(toDay(START) + i));
+	const total = (...plugins: ReturnType<typeof plugin>[]) => addSums(plugins.map(({ points }) => sumsOf(points, dates)), dates);
+
+	test('a plugin that left counts for the time it was there, and a new one from its start', () => {
+		const stayed = plugin('stayed', days(182, 100));
+		const left = plugin('left', days(100, 50));
+		const { value, previous, weeks, running } = allDownloads(total(stayed, left), dates, 'quarter');
+		expect([value, previous]).toEqual([9100 + 9 * 50, 9100 + 91 * 50]);
+		expect(weeks).toHaveLength(182);
+		expect([weeks[90], weeks.at(-1)]).toEqual([1050, 700]);
+		expect(running.at(-1)).toBe(value);
+		expect(allDownloads(total(stayed, left), dates, 'all').value).toBe(1000 + 18_200 + 1000 + 5000);
+	});
+
+	test('a missed day and a one-day jump leave the line where it was', () => {
+		const perDay = days(182, 100);
+		perDay[150] = 0;
+		perDay[120] = 50_000;
+		const { value, weeks } = allDownloads(total(plugin('a', perDay)), dates, 'quarter');
+		expect(value).toBe(9100);
+		expect(new Set(weeks.slice(10))).toEqual(new Set([700]));
+	});
+});
 
 test.describe('What counts as growing', () => {
 	test('a lasting rise does, a single jump and a rise that is over do not', () => {
@@ -35,7 +63,7 @@ test.describe('What counts as growing', () => {
 		expect(growth.before).toBe(700);
 		expect(growth.now).toBeLessThan(1400);
 		const all = { daily: days(60, 200), weekly: days(9, 1400), uncounted: [], unknown: [], gaps: [], total: 0, kept: 0 };
-		const { growing } = buildExplorer('small', [spike, steady], all, steady.series.end, START).periods.month;
+		const { growing } = buildExplorer('small', [spike, steady], all, steady.series.end, START, noTotal).periods.month;
 		expect(growing.lines.map(({ id }) => id)).toEqual(['steady', 'spike']);
 	});
 
@@ -49,7 +77,7 @@ test.describe('What counts as growing', () => {
 		const rising = (id: string, perDay: number) => plugin(id, [...days(30, perDay), ...days(30, 2 * perDay)]);
 		const plugins = [rising('a', 100), rising('b', 9), rising('c', 8), rising('tiny', 1)];
 		const all = { daily: days(60, 118), weekly: days(9, 826), uncounted: [], unknown: [], gaps: [], total: 0, kept: 0 };
-		const { growing } = buildExplorer('small', plugins, all, plugins[0].series.end, START).periods.month;
+		const { growing } = buildExplorer('small', plugins, all, plugins[0].series.end, START, noTotal).periods.month;
 		expect(growing.floor).toBe(50);
 		expect(growing.lines.map(({ id }) => id).sort()).toEqual(['a', 'b', 'c']);
 	});
@@ -164,6 +192,29 @@ test('One line that towers over the others leaves the scale to them', async ({ p
 	await expect(label).toContainText(name);
 	await page.locator('section[aria-labelledby=explorer-title]').getByRole('button', { name, exact: true }).click();
 	await expect(label.filter({ hasText: name })).toHaveCount(0);
+});
+
+test('All downloads are one line, with the reason beside the marks on it', async ({ page, request }) => {
+	const { periods } = await (await request.get('/observatory/page-data/explorer/all.json')).json();
+	await page.goto('/', { waitUntil: 'networkidle' });
+	const explorer = page.locator('section[aria-labelledby=explorer-title]');
+	await explorer.getByRole('button', { name: 'All downloads' }).click();
+	await expect(explorer.getByRole('heading')).toHaveText('All Obsidian plugin downloads');
+	await expect(explorer).toContainText(`${formatAbout(periods.quarter.total.value)} downloads in the last 3 months`);
+	await expect(explorer.locator('table')).toHaveCount(0);
+	await explorer.getByRole('button', { name: 'All time' }).click();
+	await expect(page).toHaveURL('/chart/explorer?view=total&period=all&category=all');
+	const marks = explorer.getByTestId('moment');
+	await expect(marks).toHaveCount(2);
+	const chart = explorer.locator('[role=img]');
+	await chart.scrollIntoViewIfNeeded();
+	const at = (await marks.last().boundingBox())!;
+	await page.mouse.move(at.x + at.width / 2, at.y + 40);
+	await expect(page.getByTestId('chart-values')).toContainText('Automated downloads mostly stopped');
+	await page.mouse.click(at.x + at.width / 2, at.y + 40);
+	await expect(page).toHaveURL('/guides/falling-downloads');
+	for (const query of ['view=total', 'view=total&period=all', 'view=total&measure=running&category=backup-sync'])
+		expect((await page.request.get(`/og/chart/explorer.png?${query}`)).ok()).toBe(true);
 });
 
 test('Every view has all time, and the address and the share link keep it', async ({ page }) => {

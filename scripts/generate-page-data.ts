@@ -77,6 +77,7 @@ import {
 	openingOf,
 	type ExplorerCategory
 } from '../src/lib/downloads/explorer';
+import { addSums, allDownloads, sumsOf, type DownloadSums } from '../src/lib/downloads/all-downloads';
 import { buildReplay, openReplay } from '../src/lib/downloads/replay';
 import { buildTrends, type TrendPlugin } from '../src/lib/downloads/trends';
 import {
@@ -700,6 +701,26 @@ async function main() {
 		}
 	}
 
+	// Every plugin that was ever counted, for the line of all downloads
+	const sorted: Record<string, string> = JSON.parse(
+		fs.readFileSync(join(PLACEMENTS_DIR, 'departed.json'), 'utf-8')
+	);
+	const everCounted: Array<{ categories: string[]; sums: DownloadSums }> = [...histories].flatMap(
+		([category, { plugins }]) =>
+			Object.entries(plugins).map(([id, history]) => ({
+				categories: [category, ...(classifications[id]?.alsoIn ?? [])],
+				sums: sumsOf(decodeDownloads(dates, history), dates)
+			}))
+	);
+	const inHistories = new Set([...histories.values()].flatMap(({ plugins }) => Object.keys(plugins)));
+	for (const [id, { category, history }] of [
+		...Object.entries(departed.plugins).map(([id, one]) => [id, { ...one, category: sorted[id] ?? one.category }] as const),
+		...Object.entries(uncategorized.plugins).map(([id, one]) => [id, { ...one, category: undefined }] as const)
+	]) {
+		if (inHistories.has(id)) continue;
+		everCounted.push({ categories: category ? [category] : [], sums: sumsOf(decodeDownloads(dates, history), dates) });
+	}
+
 	const explore = (id: string, name: string, plugins: Array<{ id: string }>) => {
 		const listed = plugins.flatMap(({ id }) => {
 			const plugin = trendPlugins.get(id);
@@ -708,16 +729,23 @@ async function main() {
 			return [{ ...plugin, description, points: decodeDownloads(dates, historyOf(id)) }];
 		});
 		const series = listed.map(({ series }) => series);
-		const data = buildExplorer(id, listed, trendsOf(plugins).all, dates.at(-1)!, dates[0]);
+		const together = addSums(
+			everCounted.flatMap(({ categories, sums }) => (id === ALL || categories.includes(id) ? [sums] : [])),
+			dates
+		);
+		const data = buildExplorer(id, listed, trendsOf(plugins).all, dates.at(-1)!, dates[0], (range) =>
+			allDownloads(together, dates, range)
+		);
 		write(`explorer/${id}`, data);
 		const periods = Object.fromEntries(
 			EXPLORER_RANGES.map((range) => {
+				const total = data.periods[range].total.value;
 				if (range === 'all') {
 					const downloads = series.reduce((sum, { total }) => sum + total, 0);
-					return [range, { downloads, change: null, added: data.periods.all.new.count }];
+					return [range, { downloads, change: null, added: data.periods.all.new.count, total }];
 				}
 				const { value, change } = addUpPeriod(series, range);
-				return [range, { downloads: value, change, added: data.periods[range].new.count }];
+				return [range, { downloads: value, change, added: data.periods[range].new.count, total }];
 			})
 		) as ExplorerCategory['periods'];
 		return { data, category: { id, name, pluginCount: plugins.length, periods } };

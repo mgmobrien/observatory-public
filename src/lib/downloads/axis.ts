@@ -7,6 +7,15 @@ const compact = new Intl.NumberFormat('en-US', {
 	maximumFractionDigits: 1
 });
 
+/**
+ * "31 million", for a sum of so many plugins that part of it is an estimate, where the last digits
+ * would promise more than anyone knows.
+ */
+export function formatAbout(value: number): string {
+	const [size, word] = value >= 999_500 ? [1e6, ' million'] : [1, ''];
+	return `${Number((value / size).toPrecision(value / size >= 100 ? 3 : 2)).toLocaleString('en-US')}${word}`;
+}
+
 export const formatCount = (value: number) => number.format(value);
 const rounded = new Intl.NumberFormat('en-US', {
 	notation: 'compact',
