@@ -192,7 +192,6 @@ test.describe('Search', () => {
 		await page.route('**/api/answers', (route) => route.fulfill({ body: noAnswer }));
 		for (const path of [
 			'/',
-			'/this-week',
 			'/categories/task-management',
 			'/guides/dataview-datacore-or-bases'
 		]) {

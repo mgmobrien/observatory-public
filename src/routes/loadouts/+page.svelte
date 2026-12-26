@@ -36,7 +36,7 @@
 
 	<VaultList data={data.shared} />
 
-	<section id="add" class="mt-14" aria-labelledby="add-title">
+	<section id="add" class="page-part" aria-labelledby="add-title">
 		<div class="flex flex-wrap items-baseline gap-x-3">
 			<h2 id="add-title" class="text-2xl font-bold tracking-tight">Work with the garage door up</h2>
 			<a class="text-xs text-muted-foreground" href="https://notes.andymatuschak.org/Work_with_the_garage_door_up">Andy Matuschak</a>
@@ -62,7 +62,7 @@
 		</div>
 	</section>
 
-	<section id="people" class="mt-16" aria-labelledby="people-title">
+	<section id="people" class="page-part" aria-labelledby="people-title">
 		<h2 id="people-title" class="text-2xl font-bold tracking-tight">What people use, and why</h2>
 		{#if data.loadouts.length}
 			<p class="mt-2 max-w-3xl text-muted-foreground">These people or their agents told us what they have turned on, and why.</p>

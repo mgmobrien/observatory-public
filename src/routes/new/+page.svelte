@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LongList from '$lib/components/site/LongList.svelte';
 	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
 	import { onMount } from 'svelte';
@@ -22,6 +23,9 @@
 	let leadersHidden = new Set<string>();
 	let weeksChoice: ShareChoice = {};
 	onMount(() => (leadersHidden = readHidden(askedOf('newcomers'))));
+
+	/** How many of a day's plugins show at first */
+	const SHOWN = 10;
 
 	const day = (date: string) => formatDate(date, { weekday: 'long', month: 'long', day: 'numeric' });
 	const shortDay = (date: string) => formatDate(date, { month: 'long', day: 'numeric' });
@@ -55,7 +59,12 @@
 	function groupByDay(plugins: NewPlugin[]) {
 		const days = new Map<string, NewPlugin[]>();
 		for (const plugin of plugins) days.set(plugin.date, [...(days.get(plugin.date) ?? []), plugin]);
-		return [...days].sort(([a], [b]) => b.localeCompare(a));
+		return [...days]
+			.map(([date, list]): [string, NewPlugin[]] => [
+				date,
+				[...list].sort((a, b) => b.downloads - a.downloads || a.name.localeCompare(b.name))
+			])
+			.sort(([a], [b]) => b.localeCompare(a));
 	}
 
 	const title = 'New Obsidian plugins this week | Observatory';
@@ -115,7 +124,7 @@
 		{/if}
 	</div>
 
-	<section class="mt-14 scroll-mt-20" id="list" aria-labelledby="purpose">
+	<section class="page-part scroll-mt-20" id="list" aria-labelledby="purpose">
 		<div class="flex items-start justify-between gap-4">
 			<h2 id="purpose" class="text-2xl font-semibold tracking-tight">
 				{#if category}
@@ -136,7 +145,7 @@
 		<Treemap label="New plugins by category" {tiles} shape="flat" noscroll />
 	</section>
 
-	<nav class="mt-8 flex flex-wrap gap-x-6 gap-y-2" aria-label="Days">
+	<nav class="page-part flex flex-wrap gap-x-6 gap-y-2" aria-label="Days">
 		{#each days as [date, list] (date)}
 			<a class="link-button" href="#{date}"
 				>{shortDay(date)} <span class="text-muted-foreground">{formatCount(list.length)}</span></a
@@ -147,9 +156,10 @@
 	{#each days as [date, list] (date)}
 		<section class="mt-10" aria-labelledby={date}>
 			<h2 id={date} class="text-2xl font-semibold tracking-tight">{day(date)}</h2>
+			<LongList count={list.length} limit={SHOWN} things="plugins">
 			<ul class="mt-3 grid gap-x-8 md:grid-cols-2">
-				{#each list as plugin (plugin.id)}
-					<li class="flex items-center gap-4 border-b py-3">
+				{#each list as plugin, i (plugin.id)}
+					<li class="flex items-center gap-4 border-b py-3" class:rest={i >= SHOWN}>
 						<div class="min-w-0 flex-1">
 						<a
 							class="text-link font-semibold"
@@ -180,10 +190,11 @@
 					</li>
 				{/each}
 			</ul>
+			</LongList>
 		</section>
 	{/each}
 
-	<section class="mt-14" aria-labelledby="weeks">
+	<section class="page-part" aria-labelledby="weeks">
 		<div class="mb-4 flex items-start justify-between gap-4">
 			<h2 id="weeks" class="text-2xl font-semibold tracking-tight">New plugins each week</h2>
 			<ShareButton chart="weeks" choice={weeksChoice} />

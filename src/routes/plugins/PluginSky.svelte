@@ -1442,16 +1442,16 @@
 				aria-label="Zoom in"
 				on:click={() => closest || zoomIn()}><Plus class="h-4 w-4" aria-hidden="true" /></button
 			>
+			<span class="ml-2 flex items-center">
+			<HelpTip>
+				Downloads include updates{laid === 'stars' || laid === 'versions'
+					? ', and a plugin that moved to another place on GitHub starts from zero there'
+					: ''}.
+				{#if laid === 'stars' && starred < count}We know the stars of {formatCount(starred)} plugins so far.{/if}
+			</HelpTip>
+			{#if !category}<ShareButton chart="sky" {choice} />{/if}
+			</span>
 		</div>
-	</div>
-	<div class="mt-1 flex items-center justify-end gap-2 sm:px-3">
-		<HelpTip>
-			Downloads include updates{laid === 'stars' || laid === 'versions'
-				? ', and a plugin that moved to another place on GitHub starts from zero there'
-				: ''}.
-			{#if laid === 'stars' && starred < count}We know the stars of {formatCount(starred)} plugins so far.{/if}
-		</HelpTip>
-		{#if !category}<ShareButton chart="sky" {choice} />{/if}
 	</div>
 	{#if failed}
 		<p role="alert" class="mt-2 text-sm text-destructive">

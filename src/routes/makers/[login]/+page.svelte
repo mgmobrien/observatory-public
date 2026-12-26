@@ -80,7 +80,7 @@
 
 	const month = (date: string) => formatDate(date, { month: 'long', year: 'numeric' });
 	const tile = 'border-t-2 border-foreground pt-3';
-	const big = 'text-3xl font-semibold leading-tight tracking-tight tabular-nums sm:text-4xl';
+	const big = 'text-3xl font-semibold leading-tight tracking-tight tabular-nums';
 	const small = 'mt-1 text-sm text-muted-foreground';
 </script>
 
@@ -93,8 +93,8 @@
 <div class="container pb-12 pt-8">
 	<header class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
 		<div class="min-w-0">
-			<h1 class="break-words text-2xl font-semibold tracking-tight">{name}</h1>
-			<p class="mt-1 text-sm text-muted-foreground">
+			<h1 class="break-words text-4xl font-semibold tracking-tight sm:text-5xl">{name}</h1>
+			<p class="mt-2 text-sm text-muted-foreground">
 				{#if name.toLowerCase() !== login.toLowerCase()}{login} on GitHub{/if}{#if first}{name.toLowerCase() !==
 					login.toLowerCase()
 						? ', with'
@@ -117,44 +117,16 @@
 	</header>
 
 	<p
-		class="mt-6 max-w-4xl text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.08]"
+		class="mt-6 max-w-3xl text-balance text-xl font-semibold tracking-tight"
 		data-testid="maker-headline"
 	>
 		{opening}
 	</p>
-	{#if profile}<p class="mt-4 max-w-3xl text-lg" data-testid="maker-summary">{profile.summary}</p>{/if}
+	{#if profile}<p class="mt-2 max-w-3xl text-lg" data-testid="maker-summary">{profile.summary}</p>{/if}
 	{#if note}<p class="mt-3 max-w-2xl text-muted-foreground">{note}</p>{/if}
 
 	{#if plugins.length}
-		<section class="mt-9" aria-labelledby="plugins">
-			<div class="flex items-start justify-between gap-4">
-				<h2 id="plugins" class="text-2xl font-semibold tracking-tight">
-					Weekly downloads of their {plugins.length === 1 ? 'plugin' : 'plugins'}
-				</h2>
-				<ShareButton chart="timeline" choice={timelineChoice} />
-			</div>
-			{#key login}
-				<MakerTimeline {name} {plugins} dataDate={maker.dataDate} bind:choice={timelineChoice} />
-			{/key}
-		</section>
-
-		{#if maker.compare}
-			<div class="mt-14">
-				{#key login}
-					<ComparePlugins
-						maker={name}
-						id={maker.compare.own.id}
-						name={maker.compare.own.name}
-						own={maker.compare.own}
-						similar={maker.compare.others}
-						category={data.category}
-						dataDate={maker.dataDate}
-					/>
-				{/key}
-			</div>
-		{/if}
-
-		<div class="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+		<div class="mt-9 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
 			{#if maker.rank && place}
 				<div class={tile}>
 					<p class={big}>{place}</p>
@@ -184,11 +156,39 @@
 				</div>
 			{/if}
 		</div>
+
+		<section class="page-part" aria-labelledby="plugins">
+			<div class="flex items-start justify-between gap-4">
+				<h2 id="plugins" class="text-2xl font-semibold tracking-tight">
+					Weekly downloads of their {plugins.length === 1 ? 'plugin' : 'plugins'}
+				</h2>
+				<ShareButton chart="timeline" choice={timelineChoice} />
+			</div>
+			{#key login}
+				<MakerTimeline {name} {plugins} dataDate={maker.dataDate} bind:choice={timelineChoice} />
+			{/key}
+		</section>
+
+		{#if maker.compare}
+			<div class="page-part">
+				{#key login}
+					<ComparePlugins
+						maker={name}
+						id={maker.compare.own.id}
+						name={maker.compare.own.name}
+						own={maker.compare.own}
+						similar={maker.compare.others}
+						category={data.category}
+						dataDate={maker.dataDate}
+					/>
+				{/key}
+			</div>
+		{/if}
 	{/if}
 
 	{#if profile}
 		<section
-			class="mt-14 grid gap-x-12 {profile.about || profile.place || profile.now
+			class="page-part grid gap-x-12 {profile.about || profile.place || profile.now
 				? 'gap-y-8 lg:grid-cols-3'
 				: 'max-w-4xl gap-y-3'}"
 			aria-labelledby="work"
@@ -232,7 +232,7 @@
 	{/if}
 
 	{#if people.length || groups.length}
-		<section class="mt-14 scroll-mt-20" id="people" aria-labelledby="people-title">
+		<section class="page-part scroll-mt-20" id="people" aria-labelledby="people-title">
 			<div class="flex items-start justify-between gap-4">
 				<h2 id="people-title" class="max-w-3xl text-balance text-2xl font-semibold tracking-tight">
 					{peopleTitle || (isGroup ? 'Who is in it' : 'Who they work with')}
@@ -260,7 +260,7 @@
 	{/if}
 
 	{#if unlisted.length}
-		<section class="mt-14" aria-labelledby="unlisted">
+		<section class="page-part" aria-labelledby="unlisted">
 			<h2 id="unlisted" class="text-2xl font-semibold tracking-tight">Plugins that aren't in Obsidian's store</h2>
 			<p class="mt-1 max-w-3xl text-sm text-muted-foreground">
 				Found in {name}'s public repositories. Obsidian hasn't reviewed them, so read the page on GitHub before you
@@ -288,7 +288,7 @@
 	{/if}
 
 	{#if otherRepos.length}
-		<section class="mt-14" aria-labelledby="projects">
+		<section class="page-part" aria-labelledby="projects">
 			<h2 id="projects" class="text-2xl font-semibold tracking-tight">Other projects on GitHub</h2>
 			<p class="mt-1 text-sm text-muted-foreground">
 				{maker.publicRepos && maker.publicRepos > otherRepos.length
@@ -326,7 +326,7 @@
 	{/if}
 
 	{#if departed.length}
-		<section class="mt-14" aria-labelledby="departed">
+		<section class="page-part" aria-labelledby="departed">
 			<h2 id="departed" class="text-xl font-semibold">No longer in Obsidian's list</h2>
 			<ul class="mt-3 space-y-1 text-sm">
 				{#each departed as plugin (plugin.id)}

@@ -80,9 +80,9 @@
 	{/if}
 </div>
 
-<section class="mt-14 max-w-3xl" aria-labelledby="rule-title">
+<section class="page-part" aria-labelledby="rule-title">
 	<h2 id="rule-title" class="text-2xl font-semibold tracking-tight">How a plugin wins</h2>
-	<p class="mt-3">
+	<p class="mt-3 max-w-3xl">
 		The plugin with the most reported downloads in a calendar month wins, by the same rule for everyone. A category
 		or subcategory needs at least {rule.plugins} plugins, and the winner at least {formatCount(rule.downloads)}
 		downloads. A plugin counts in every place that lists it, and we save the

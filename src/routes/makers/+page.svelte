@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LongList from '$lib/components/site/LongList.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { formatCount } from '$lib/downloads/axis';
 	import { percentText } from '$lib/downloads/change';
@@ -7,6 +8,9 @@
 	import type { PeriodTile } from '$lib/page-data';
 
 	export let data;
+
+	/** How many makers show at first */
+	const SHOWN = 25;
 	$: ({ makers, tiles, typical, total, found, query, dataDate } = data);
 	$: [leader] = tiles;
 	const describe = ({ id, value, change }: PeriodTile, { during, before }: PeriodWords) => ({
@@ -43,7 +47,7 @@
 		/>
 	</div>
 
-	<section class="mt-14 scroll-mt-20" id="list" aria-labelledby="list-title">
+	<section class="page-part scroll-mt-20" id="list" aria-labelledby="list-title">
 		<div class="flex flex-wrap items-end justify-between gap-4">
 			<h2 id="list-title" class="text-2xl font-semibold tracking-tight">
 				{#if query}
@@ -75,6 +79,7 @@
 		{/if}
 		{#if makers.length}
 			<div class="mt-5">
+				<LongList count={makers.length} limit={SHOWN} things="makers">
 				<table class="w-full text-sm">
 					<thead class="text-left text-muted-foreground">
 						<tr class="border-b">
@@ -88,8 +93,8 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#each makers as maker (maker.login)}
-							<tr class="border-b">
+						{#each makers as maker, i (maker.login)}
+							<tr class="border-b" class:rest={i >= SHOWN}>
 								<td class="py-2.5 tabular-nums text-muted-foreground">{maker.place ?? ''}</td>
 								<td class="break-words py-2.5 font-medium">
 									<a class="text-link" href="/makers/{maker.login.toLowerCase()}">{maker.name}</a>
@@ -107,6 +112,7 @@
 						{/each}
 					</tbody>
 				</table>
+				</LongList>
 			</div>
 		{/if}
 	</section>

@@ -115,6 +115,7 @@
 	<section class="mt-5" data-chart aria-label="Themes by color and downloads">
 		<div class="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
 			<div class="flex flex-col justify-center">
+				{#if !family}<div class="flex justify-end"><ShareButton chart="colors" /></div>{/if}
 				<ColorChart themes={chart} {family} bind:picked />
 			</div>
 			<div class="flex flex-col" aria-live="off" data-picked>
@@ -139,10 +140,9 @@
 				</div>
 			</div>
 		</div>
-		{#if !family}<div class="-ml-2 mt-3"><ShareButton chart="colors" /></div>{/if}
 	</section>
 
-	<section class="mt-12 scroll-mt-20" id="list" aria-labelledby="list-title">
+	<section class="page-part scroll-mt-20" id="list" aria-labelledby="list-title">
 		<div class="flex flex-wrap items-end justify-between gap-4">
 			<h2 id="list-title" class="text-2xl font-semibold tracking-tight" aria-live="polite">
 				{formatCount(count)}
@@ -168,7 +168,7 @@
 				<button class="text-link" on:click={loadAll}>try again</button>.
 			</p>
 		{/if}
-		<div class="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+		<div class="mt-3 grid grid-cols-2 gap-x-5 gap-y-2 sm:gap-x-8 lg:grid-cols-3 xl:grid-cols-4">
 			{#each found.slice(0, shown) as theme (theme.name)}
 				<ThemeCard {theme} />
 			{:else}
@@ -180,7 +180,7 @@
 		{/if}
 	</section>
 
-	<section class="mt-12 max-w-3xl text-sm text-muted-foreground" aria-labelledby="about-title">
+	<section class="page-part max-w-3xl text-sm text-muted-foreground" aria-labelledby="about-title">
 		<h2 id="about-title" class="text-base font-medium text-foreground">Where this comes from</h2>
 		<p class="mt-2">
 			The list and the downloads are Obsidian's, read on {longDate(data.date.slice(0, 10))}. Downloads are all-time

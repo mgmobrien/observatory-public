@@ -101,7 +101,7 @@
 		{/if}
 
 		{#if data.about || data.choices.length}
-			<section class="mt-14" aria-labelledby="choose-title">
+			<section class="page-part" aria-labelledby="choose-title">
 				<h2 id="choose-title" class="text-2xl font-semibold tracking-tight">
 					{data.choices.length ? 'What do you want to do?' : 'What these plugins do'}
 				</h2>
@@ -113,11 +113,11 @@
 		{/if}
 
 		{#if data.twoByTwo}
-			<div class="mt-14"><WhatSetsThemApart data={data.twoByTwo} /></div>
+			<div class="page-part"><WhatSetsThemApart data={data.twoByTwo} /></div>
 		{/if}
 
 		{#if data.news.length || data.note}
-			<section class="mt-14" aria-labelledby="news-title">
+			<section class="page-part" aria-labelledby="news-title">
 				<h2 id="news-title" class="text-2xl font-semibold tracking-tight">What’s been going on</h2>
 				{#if data.note}
 					<p class="mt-3 max-w-3xl text-pretty text-lg"><Words text={data.note.text} /></p>
@@ -132,7 +132,7 @@
 			</section>
 		{/if}
 
-		<section class="mt-14" aria-labelledby="all-title">
+		<section class="page-part" aria-labelledby="all-title">
 			<h2 id="all-title" class="mb-4 text-2xl font-semibold tracking-tight">
 				{data.count === 1
 					? 'The only plugin here'
@@ -152,7 +152,7 @@
 		</section>
 
 		{#if siblings.length}
-			<section class="mt-14" aria-labelledby="more-title">
+			<section class="page-part" aria-labelledby="more-title">
 				<h2 id="more-title" class="text-2xl font-semibold tracking-tight">
 					More in {category.name}
 				</h2>
@@ -164,7 +164,7 @@
 			</section>
 		{/if}
 
-		<section class="mt-14 max-w-2xl">
+		<section class="page-part max-w-2xl">
 			<h2 class="mb-3 text-xl font-semibold">Looking for something else?</h2>
 			<SearchOrAsk id="subcategory-search" />
 		</section>

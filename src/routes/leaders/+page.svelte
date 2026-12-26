@@ -28,7 +28,7 @@
 		{trends}
 		{colors}
 	/>
-	<div class="mt-14">
+	<div class="page-part">
 		<LeadersReplay title="Watch the top plugins change places" source="all" opening={replay} />
 	</div>
 	<div class="mt-8 flex flex-wrap gap-x-6 gap-y-2">

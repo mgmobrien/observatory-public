@@ -123,7 +123,7 @@
 	</div>
 
 	{#if similar.length}
-		<section class="mt-14" aria-labelledby="similar-title">
+		<section class="page-part" aria-labelledby="similar-title">
 			<h2 id="similar-title" class="text-2xl font-semibold tracking-tight">Themes with similar colors</h2>
 			<div class="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
 				{#each similar as other (other.id)}<ThemeCard theme={other} />{/each}
@@ -131,7 +131,7 @@
 		</section>
 	{/if}
 	{#if others.length}
-		<section class="mt-14" aria-labelledby="others-title">
+		<section class="page-part" aria-labelledby="others-title">
 			<h2 id="others-title" class="text-2xl font-semibold tracking-tight">More themes by {theme.author}</h2>
 			<div class="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
 				{#each others as other (other.id)}<ThemeCard theme={other} />{/each}

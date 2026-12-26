@@ -138,7 +138,7 @@
 		/>
 	</section>
 
-	<div class="mt-14 grid grid-cols-1 gap-x-14 gap-y-14 lg:grid-cols-2">
+	<div class="page-part grid grid-cols-1 gap-x-14 gap-y-14 lg:grid-cols-2">
 		{#if creditedNow !== null}
 			<section aria-labelledby="ai">
 				<div class="flex items-start justify-between gap-4">
