@@ -56,6 +56,12 @@
 		({ id }) => id === $page.url.searchParams.get('subcategory')
 	);
 
+	// Words that are typed don't change the picture, so it keeps the category it last had
+	let sky: { picture: typeof data.picture; category: string | undefined } | null = null;
+	$: if (!(browser && hiddenFilters($page.url))) {
+		sky = { picture: data.picture, category: subcategory?.name ?? category?.name };
+	}
+
 	const schemaLd = {
 		'@context': 'https://schema.org',
 		'@type': 'CollectionPage',
@@ -104,9 +110,9 @@
 		<div class="pt-8">
 			<h1 class="text-3xl font-bold tracking-tight mb-6">Obsidian plugins</h1>
 			<PluginDirectory data={shown} {failed}>
-				{#if shown.picture?.shown}
-					{#key [category?.id, subcategory?.id].join()}
-						<PluginSky picture={shown.picture} category={subcategory?.name ?? category?.name} />
+				{#if sky?.picture?.shown}
+					{#key sky.category}
+						<PluginSky picture={sky.picture} category={sky.category} />
 					{/key}
 				{/if}
 			</PluginDirectory>
