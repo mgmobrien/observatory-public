@@ -113,6 +113,7 @@ import {
 	loadUnlisted,
 	loadUpdates,
 	loadVault,
+	loadLoadout,
 	loadVaults
 } from '$lib/server/page-data';
 import { charted } from '$lib/unlisted';
@@ -2625,6 +2626,19 @@ const loadoutPage: Maker = async ({ ids: [id] }) => {
 		chart: chips(tools)
 	};
 };
+const visitorLoadoutPage: Maker = async ({ fetch, ids: [login] }) => {
+	const { who, purpose, plugins, explained, others } = await loadLoadout(fetch, login);
+	const names = [...explained, ...others.flatMap(({ plugins }) => plugins)]
+		.map(({ id, name }) => readable(name ?? id))
+		.filter((name) => name.length < 26);
+	return {
+		title: `What ${who} uses in Obsidian`,
+		line: purpose ? readable(purpose) : `${plugins} plugins, and why`,
+		corner: 'Loadout',
+		glow: COLORS[6],
+		chart: chips(names.slice(0, 16))
+	};
+};
 const loadoutsPage: Maker = async ({ fetch }) => {
 	const { vaults, plugins } = await loadVaults(fetch);
 	return {
@@ -2857,6 +2871,7 @@ const PAGES: Array<[page: RegExp, own: Maker, charts?: Record<string, Maker>]> =
 	[/^\/awards\/([^/]+)\/([^/]+)$/, awardPage],
 	[/^\/loadouts$/, loadoutsPage],
 	[/^\/loadouts\/([^/]+)$/, loadoutPage],
+	[/^\/loadouts\/from\/([^/]+)$/, visitorLoadoutPage],
 	[/^\/loadouts\/vaults\/([^/]+)$/, vaultPage],
 	[
 		/^\/plugins\/([^/]+)$/,

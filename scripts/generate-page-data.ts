@@ -103,7 +103,8 @@ import {
 import { buildPluginNames } from '../src/lib/plugin-names';
 import { prepareWriteUp } from '../src/lib/plugin-profile';
 import { describe, describeAll, readProfile } from '../src/lib/server/plugin-profiles';
-import { linesByPlugin } from '../src/lib/visitor-lines';
+import { linesByPlugin, readLines } from '../src/lib/visitor-lines';
+import { cardOf, linesOf, prepareLoadouts, readLoadouts, turnedOnBy } from '../src/lib/visitor-loadouts';
 import { prepareInUse, type VaultUse } from '../src/lib/in-use';
 import { prepareVaults, type KnownPlugin } from '../src/lib/shared-vaults';
 import { readEntries, readFound } from './shared-vaults/read';
@@ -139,6 +140,7 @@ const DATA_DIR = 'static/observatory';
 const OUTPUT_DIR = join(DATA_DIR, 'page-data');
 const RELEASE_NOTES_DIR = 'src/lib/data/observatory-raw/github-release-notes';
 const VISITOR_LINES_FILE = 'src/lib/data/visitor-lines.json';
+const VISITOR_LOADOUTS_FILE = 'src/lib/data/observatory-derived/visitor-loadouts.json';
 const RELAY = 'system3-relay';
 const MAKERS_RAW_FILE = 'src/lib/data/observatory-raw/github-makers/makers.json';
 const BOOM_FILE = 'src/lib/data/plugin-boom.json';
@@ -614,7 +616,8 @@ async function main() {
 		'explorer',
 		'replay',
 		'subcategories',
-		'vaults'
+		'vaults',
+		'loadouts'
 	]) {
 		fs.mkdirSync(join(OUTPUT_DIR, dir), { recursive: true });
 	}
@@ -1259,6 +1262,8 @@ async function main() {
 			...categories.map(({ id }) => [id, `/categories/${id}`] as const)
 		])
 	);
+	const visitorLoadouts = readLoadouts(JSON.parse(fs.readFileSync(VISITOR_LOADOUTS_FILE, 'utf8')));
+	const haveLoadout = new Set(visitorLoadouts.map(({ who }) => who.toLowerCase()));
 	for (const maker of makers) {
 		const login = maker.login.toLowerCase();
 		const [own, ...others] = maker.plugins
@@ -1276,6 +1281,7 @@ async function main() {
 		write(`makers/${login}`, {
 			...maker,
 			profile: profiles[login],
+			loadout: haveLoadout.has(login) || undefined,
 			compare,
 			awards: won.length ? won : undefined
 		});
@@ -1466,7 +1472,7 @@ async function main() {
 		}
 	} satisfies ThisWeekPageData);
 
-	const sharedVaults = prepareVaults(readEntries(), readFound().vaults, (id): KnownPlugin | undefined => {
+	const knownPlugin = (id: string): KnownPlugin | undefined => {
 		const plugin = classifications[id]?.category ? classifications[id] : uncategorized.plugins[id];
 		if (!plugin) return departed.plugins[id] && { name: departed.plugins[id].name, listed: false };
 		const { name, category } = plugin;
@@ -1475,7 +1481,8 @@ async function main() {
 			listed: true,
 			category: category ? { id: category, name: categoryNames.get(category) ?? category } : undefined
 		};
-	}, blockedPlugins);
+	};
+	const sharedVaults = prepareVaults(readEntries(), readFound().vaults, knownPlugin, blockedPlugins);
 	const everything = explore(
 		ALL,
 		'All categories',
@@ -1606,10 +1613,25 @@ async function main() {
 		}
 	}
 
+	// Of two lines by one person about one plugin, the newer one counts
 	const said = linesByPlugin(
-		JSON.parse(fs.readFileSync(VISITOR_LINES_FILE, 'utf8')),
+		[...readLines(JSON.parse(fs.readFileSync(VISITOR_LINES_FILE, 'utf8'))), ...linesOf(visitorLoadouts)].sort((a, b) =>
+			b.date.localeCompare(a.date)
+		),
 		classifications
 	);
+	const loadouts = prepareLoadouts(
+		visitorLoadouts,
+		(id) => {
+			const plugin = knownPlugin(id);
+			return plugin && { ...plugin, owner: classifications[id]?.repo?.split('/')[0] };
+		},
+		blockedPlugins,
+		makerLogins
+	);
+	const turnedOn = turnedOnBy(visitorLoadouts);
+	write('loadouts', loadouts.map(cardOf));
+	for (const loadout of loadouts) write(`loadouts/${loadout.who.toLowerCase()}`, loadout);
 	write('shared-vaults', sharedVaults.list);
 	for (const page of sharedVaults.pages) write(`vaults/${page.vault.id}`, page);
 
@@ -1619,6 +1641,7 @@ async function main() {
 		write(`plugins/${id}`, {
 			awards: awards.get(id),
 			said: said.get(id),
+			turnedOn: turnedOn.get(id),
 			vaults: sharedVaults.seen(id),
 			besideRelay:
 				(!/^no-instructions\//i.test(metadata.repo ?? '') &&

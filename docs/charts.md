@@ -108,6 +108,14 @@ A plugin page should make people want to go on to other plugins, with charts and
 
 `src/lib/data/plugin-pairs.json` holds GitHub's estimates of how many public vaults list two plugins. `collect_plugin_pairs.py` makes it, keeps totals only, and continues where it stopped. A pair is shown when at least 30 vaults have both, and when the other plugin is at least 1.3 times as common there as in all public vaults. Without that second rule every page would list the same popular plugins. People who publish a vault are not typical, many of these vaults are old, and new plugins are undercounted.
 
+## Plugins changing places
+
+`LeadersReplay.svelte` plays back which plugins were ahead, on `/leaders` and on every category page.
+
+- **Show one plugin passing another, not only the result.** The row that moves up is lifted and slides over the one it passes, and an arrow stays beside its name for a moment. The weeks go by more slowly meanwhile.
+- **Never change the order of the rows in the page while they move.** A browser drops the movement of an element that is taken out and put in elsewhere, so the row jumps. Only `transform` moves the rows, and the order in the page follows once they are at rest, for the keyboard and screen readers.
+- With reduced motion nothing slides, and the arrow says who moved up.
+
 ## In use
 
 The homepage's second chart sets the most downloaded plugins beside the same ones by how many public vaults have them turned on. `src/lib/in-use.ts` prepares it, `InUse.svelte` draws it and `pageUse` draws it for embeds.

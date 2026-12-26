@@ -23,6 +23,7 @@ import type { BoomPageData } from '$lib/plugin-boom';
 import type { ThemePageData, ThemesData } from '$lib/themes';
 import type { SubcategoryCard, SubcategoryPageData } from '$lib/subcategory-page';
 import type { VaultPageData, VaultsPageData } from '$lib/shared-vaults';
+import type { LoadoutCard, LoadoutPageData } from '$lib/visitor-loadouts';
 import type { UnlistedPageData } from '$lib/unlisted';
 import { nameSlug } from '$lib/plugin-names';
 // Written by scripts/generate-page-data.ts, which runs before the build
@@ -255,6 +256,13 @@ export async function loadMaker(
 	const slug = nameSlug(requested);
 	if (Object.hasOwn(names, slug)) redirect(307, `/makers/${names[slug]}${extension}`);
 	throw error(404, `Maker not found: ${requested}`);
+}
+
+/** What visitors sent, newest first */
+export const loadLoadouts = keptOnce((fetch) => loadPageData<LoadoutCard[]>(fetch, 'loadouts'));
+
+export function loadLoadout(fetch: Fetch, login: string): Promise<LoadoutPageData> {
+	return loadPageData(fetch, `loadouts/${login.toLowerCase()}`, `Loadout not found: ${login}`);
 }
 
 export const loadVaults = keptOnce((fetch) => loadPageData<VaultsPageData>(fetch, 'shared-vaults'));
