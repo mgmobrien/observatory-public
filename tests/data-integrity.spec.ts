@@ -132,7 +132,7 @@ test.describe('Growth and page weight', () => {
   test('Home page plugin count matches the directory', async ({ page, request }) => {
     const directory = await (await request.get('/observatory/plugin-directory.json')).json();
     await page.goto('/');
-    await expect(page.getByText(/^Daily numbers for/)).toContainText(
+    await expect(page.getByText(/plugins, updated/)).toContainText(
       directory.plugins.length.toLocaleString('en-US')
     );
   });
