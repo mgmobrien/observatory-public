@@ -30,7 +30,7 @@
 </svelte:head>
 
 {#if trail}
-	<div data-breadcrumbs class="container flex items-center justify-between gap-4 {shows ? '-mb-3 pt-4' : 'relative z-10 h-0'} {trail.width}">
+	<div data-breadcrumbs class:alone={!shows} class="container flex items-center justify-between gap-4 {shows ? '-mb-3 pt-4' : 'relative z-10 h-0'} {trail.width}">
 	<nav aria-label="Breadcrumbs" class={shows ? 'min-w-0' : 'sr-only'}>
 		<ol class="flex items-center gap-1 text-sm">
 			{#each trail.crumbs as { label, path }, i}
@@ -51,3 +51,15 @@
 	{#if !$page.error && !NOT_SHARED.includes($page.route.id ?? '')}<div class={shows ? '' : 'absolute right-4 top-8 sm:right-8'}><ShareButton /></div>{/if}
 	</div>
 {/if}
+
+<style>
+	/* Without the trail, the share button stands beside the page's title, which must not run under it */
+	.alone:global(:has(button) + main h1) {
+		padding-right: 3rem;
+	}
+	@media (max-width: 639px) {
+		.alone:global(:has(button) + main h1 + p) {
+			padding-right: 3rem;
+		}
+	}
+</style>

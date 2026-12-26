@@ -52,6 +52,7 @@ When a page, a Markdown file, an error or a prompt to paste speaks to an AI agen
 Black text that only shows itself as a link under the pointer makes a page feel like a printed report. Every page should make it plain where a visitor can go next.
 
 - **A link in text, a list or a table** is green: the `text-link` class.
+- **A row that is plainly a menu** can be gray, so that it stays quieter than what it belongs to: the breadcrumbs, the footer, and the subcategories on a category's card, whose name is the green link.
 - **Something to pick**, such as a plugin or a category, is a row or block that lights up under the pointer and can be clicked anywhere: `link-card` with `cover-link` on its main link.
 - **A link that leaves the site** shows a small arrow after its last word. `globals.css` adds it to every link to another host, with words for screen readers, so never add an icon or “opens GitHub” by hand. Links inside the site never have one, and neither does a chart or a mark in it that is itself a link: give that `data-mark`.
 - **The next step** is a button that says where it goes, such as "See the newest plugins": `link-button`, and `link-button-main` for at most one per section.

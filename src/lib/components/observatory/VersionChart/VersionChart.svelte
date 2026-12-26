@@ -241,7 +241,7 @@
 
 <ul
 	bind:this={key}
-	class="mt-4 flex gap-0.5 overflow-x-auto pb-2 text-sm hide-scrollbar"
+	class="mt-4 flex gap-0.5 overflow-x-auto pb-2 text-sm [scrollbar-width:thin]"
 	aria-label="Versions in the chart, oldest first"
 >
 	{#each shown as stretch (stretch.name)}
