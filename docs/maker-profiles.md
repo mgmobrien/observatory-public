@@ -36,4 +36,5 @@ This is done by hand:
 - **What counts:** a manifest with a description, a README of some length, a release or a mention of BRAT, and a repository that isn't archived (`isPresentable`). One that joins Obsidian's list leaves the page with the next nightly update, and so do blocked plugins and makers who asked to be removed.
 - **Text from Obsidian's sample plugin is not a description.** Many makers never replace it, so the page shows what the repository says instead, or nothing (`unlistedDescription`).
 - **Say that Obsidian hasn't reviewed them,** wherever they are shown, and link to GitHub, since they have no page here.
+- **Categories** are the same as in the store. `classify_unlisted_plugins.py` sorts each new one once a night, into `observatory-derived/categories/unlisted.json`. To move a plugin, change its line there, and it stays that way. An empty line means that its maker says too little to tell.
 - **Stars are not downloads.** We have no download counts for them. The chart needs a release and at least five stars, because most have one or none.

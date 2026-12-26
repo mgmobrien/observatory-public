@@ -3,13 +3,15 @@
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PluginScatter from '$lib/downloads/PluginScatter.svelte';
+	import Treemap from '$lib/downloads/Treemap.svelte';
+	import { TILE_TONES } from '$lib/downloads/tile-tones';
 	import { dateTicks, formatCount, longDate, shortDate } from '$lib/downloads/axis';
 	import { toDay } from '$lib/downloads/series';
 	import { CHART_STARS, SORTS, unlistedNote, type Sort } from '$lib/unlisted';
 
 	export let data;
 
-	$: ({ query, sort, checkedAt, looked, total, betas, withBrat, found, plugins } = data);
+	$: ({ query, sort, category, categories, checkedAt, looked, total, betas, withBrat, found, plugins } = data);
 	$: from = data.dots.reduce((first, { released }) => (released < first ? released : first), checkedAt);
 	$: place = (date: string) => 1 + ((toDay(date) - toDay(from)) / Math.max(1, toDay(checkedAt) - toDay(from))) * 98;
 	$: dots = data.dots.map(({ repo, name, stars, released, beta }) => ({
@@ -21,14 +23,33 @@
 		href: `https://github.com/${repo}`,
 		note: `stars, latest release ${longDate(released)}`
 	}));
+	$: asked = { query, sort, category: category?.id };
+	$: tiles = categories.map((tile, i) => {
+		const chosen = tile.id === category?.id;
+		return {
+			...tile,
+			href: address({ ...asked, category: chosen ? undefined : tile.id }),
+			note: formatCount(tile.value),
+			detail: `${formatCount(tile.value)} ${tile.value === 1 ? 'plugin' : 'plugins'}`,
+			hint: chosen ? 'Show all categories' : 'List only these',
+			tone: `${TILE_TONES[i % TILE_TONES.length]} text-white ${category && !chosen ? 'opacity-40' : ''}`
+		};
+	});
 	$: recent = data.dots.filter(({ released }) => toDay(checkedAt) - toDay(released) <= 365).length;
 
 	const sorts = Object.entries(SORTS) as Array<[Sort, string]>;
-	const address = (change: { sort?: Sort; all?: boolean }, query: string, sort: Sort) => {
+	interface Asked {
+		query: string;
+		sort: Sort;
+		category?: string;
+		all?: boolean;
+	}
+	const address = ({ query, sort, category, all }: Asked) => {
 		const params = new URLSearchParams();
+		if (category) params.set('category', category);
 		if (query) params.set('q', query);
-		if ((change.sort ?? sort) !== 'stars') params.set('sort', change.sort ?? sort);
-		if (change.all) params.set('all', '1');
+		if (sort !== 'stars') params.set('sort', sort);
+		if (all) params.set('all', '1');
 		return `/unlisted${params.size ? `?${params}` : ''}#list`;
 	};
 
@@ -49,7 +70,23 @@
 		plugin that installs others from GitHub.
 	</p>
 
-	<section class="mt-8" aria-labelledby="chart-title">
+	<section class="mt-8 scroll-mt-20" id="kinds" aria-labelledby="kinds-title">
+		<div class="flex items-start justify-between gap-4">
+			<div>
+				<h2 id="kinds-title" class="text-2xl font-semibold tracking-tight">What they are for</h2>
+				<p class="mt-1 max-w-3xl text-sm text-muted-foreground">
+					Pick a category to list only its plugins. The larger the tile, the more plugins it has, and a plugin can be
+					in up to three.
+				</p>
+			</div>
+			<ShareButton chart="kinds" />
+		</div>
+		<div class="mt-4">
+			<Treemap label="Plugins outside the store by category" {tiles} shape="flat" />
+		</div>
+	</section>
+
+	<section class="mt-14" aria-labelledby="chart-title">
 		<div class="flex items-start justify-between gap-4">
 			<div>
 				<h2 id="chart-title" class="text-2xl font-semibold tracking-tight">Stars and latest releases</h2>
@@ -88,14 +125,17 @@
 		<div class="flex flex-wrap items-end justify-between gap-4">
 			<h2 id="list-title" class="text-2xl font-semibold tracking-tight">
 				{#if query}
-					{found === 1 ? '1 plugin matches' : `${formatCount(found)} plugins match`} “{query}”
+					{found === 1 ? '1 plugin matches' : `${formatCount(found)} plugins match`} “{query}”{category ? ` in ${category.name}` : ''}
 				{:else if plugins.length < found}
-					The {plugins.length} with {sort === 'stars' ? 'the most stars' : 'the latest releases'}
+					The {plugins.length} with {sort === 'stars' ? 'the most stars' : 'the latest releases'}{category
+						? ` in ${category.name}`
+						: ''}
 				{:else}
-					All {formatCount(found)} plugins
+					{#if category}{formatCount(found)} in {category.name}{:else}All {formatCount(found)} plugins{/if}
 				{/if}
 			</h2>
 			<form class="flex gap-2" action="/unlisted#list">
+				{#if category}<input type="hidden" name="category" value={category.id} />{/if}
 				{#if sort !== 'stars'}<input type="hidden" name="sort" value={sort} />{/if}
 				<input
 					class="h-11 w-56 rounded-lg border bg-background px-3 text-sm"
@@ -114,10 +154,10 @@
 					class={id === sort ? 'font-semibold underline underline-offset-4' : 'text-link'}
 					aria-current={id === sort ? 'true' : undefined}
 					data-sveltekit-noscroll
-					href={address({ sort: id }, query, sort)}>{label}</a
+					href={address({ ...asked, sort: id })}>{label}</a
 				>
 			{/each}
-			{#if query}<a class="text-link" href="/unlisted#list">Show all of them</a>{/if}
+			{#if query || category}<a class="text-link" data-sveltekit-noscroll href="/unlisted#list">Back to all {formatCount(total)}</a>{/if}
 		</p>
 		<ul class="mt-5 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
 			{#each plugins as plugin (plugin.repo)}
@@ -137,13 +177,18 @@
 					</p>
 					{#if plugin.description}<p class="mt-1 line-clamp-3 break-words text-sm">{plugin.description}</p>{/if}
 					<p class="mt-auto pt-3 text-xs text-muted-foreground">
+						{#each plugin.categories as { id, name }, i (id)}{i ? ', ' : ''}<a
+								class="relative z-10 text-link"
+								href="/categories/{id}">{name}</a
+							>{/each}
+						{#if plugin.categories.length}<br />{/if}
 						{[plugin.released && `Released ${shortDate(plugin.released)}`, unlistedNote(plugin)].filter(Boolean).join(', ')}
 					</p>
 				</li>
 			{/each}
 		</ul>
 		{#if plugins.length < found}
-			<a class="link-button mt-6" data-sveltekit-noscroll href={address({ all: true }, query, sort)}
+			<a class="link-button mt-6" data-sveltekit-noscroll href={address({ ...asked, all: true })}
 				>Show all {formatCount(found)}</a
 			>
 		{/if}
