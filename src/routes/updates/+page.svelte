@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LongList from '$lib/components/site/LongList.svelte';
 	import HelpTip from '$lib/components/site/HelpTip.svelte';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
@@ -9,6 +10,9 @@
 	import type { UpdateWave } from '$lib/page-data';
 
 	export let data;
+
+	/** How many of a day's plugins show at first */
+	const SHOWN = 12;
 
 	const day = (date: string) => formatDate(date, { weekday: 'long', month: 'long', day: 'numeric' });
 
@@ -97,8 +101,8 @@
 		</section>
 	{/if}
 
-	{#each days as [date, list] (date)}
-		<section class="mt-10" aria-labelledby={date}>
+	{#each days as [date, list], i (date)}
+		<section class={i ? 'mt-12' : 'page-part'} aria-labelledby={date}>
 			<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
 				<h2 id={date} class="text-2xl font-semibold tracking-tight">{day(date)}</h2>
 				<ChartKey
@@ -108,9 +112,11 @@
 					]}
 				/>
 			</div>
+			<LongList count={list.length} limit={SHOWN} things="plugins">
 			<ul class="mt-3 grid grid-cols-1 gap-x-8 md:grid-cols-2 lg:grid-cols-3">
-				{#each list as plugin (plugin.id)}
+				{#each list as plugin, j (plugin.id)}
 					<li
+						class:rest={j >= SHOWN}
 						class="relative flex items-baseline justify-between gap-3 border-b px-2 py-2.5 transition-colors hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
 					>
 						<a
@@ -126,6 +132,7 @@
 					</li>
 				{/each}
 			</ul>
+			</LongList>
 		</section>
 	{/each}
 

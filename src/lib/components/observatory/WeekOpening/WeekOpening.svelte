@@ -12,7 +12,6 @@
 	import type { WeekChanges, MoverTile, PeriodTile, PeriodTiles } from '$lib/page-data';
 	import type { ThisWeek } from '$lib/this-week';
 	import ArrivalScatter from './ArrivalScatter.svelte';
-	import SearchOrAsk from '$lib/components/observatory/SearchOrAsk/SearchOrAsk.svelte';
 	import LeadersChart from './LeadersChart.svelte';
 	import { prepareStories, storyOfTheDay } from './stories';
 
@@ -104,31 +103,16 @@
 	].filter(({ rows }) => rows.length);
 </script>
 
-<section
-	class="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
-	aria-labelledby="opening"
->
-	<div>
-		<h1
-			id="opening"
-			class="text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl"
-		>
-			This week in Obsidian plugins
-		</h1>
-		<p class="mt-4 max-w-xl text-lg text-muted-foreground">
-			See who gained, who leads and what is new, or look up any of
-			{formatCount(pluginCount)} plugins to see how it is doing. The numbers are updated daily.
-		</p>
-		<div class="mt-6"><SearchOrAsk id="week-search" floating /></div>
-		<p class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-			<a class="text-link font-medium" href="/following">Follow the plugins you use</a>
-			<a class="text-link font-medium" href="/plugins">Browse all plugins</a>
-			<a class="text-link font-medium" href="/categories">Explore the categories</a>
-			<a class="text-link font-medium" href="/loadouts">See how people use Obsidian</a>
-		</p>
-	</div>
+<section aria-labelledby="opening">
+	<h1 id="opening" class="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+		This week in Obsidian plugins
+	</h1>
+	<p class="mt-2 text-muted-foreground">
+		<time datetime={week.start}>{monthDay(week.start)}</time> to
+		<time datetime={week.end}>{monthDay(week.end)}</time>
+	</p>
 
-	<div class="min-w-0">
+	<div class="mt-8 min-w-0">
 		<SegmentedControl
 			label="Story"
 			options={stories.map(({ label }, i) => ({ value: String(i), label }))}
@@ -183,12 +167,8 @@
 	</div>
 </section>
 
-<section class="mt-14" aria-labelledby="changes">
+<section class="page-part" aria-labelledby="changes">
 	<h2 id="changes" class="text-2xl font-semibold tracking-tight">What changed this week</h2>
-	<p class="mt-1 text-muted-foreground">
-		<time datetime={week.start}>{monthDay(week.start)}</time> to
-		<time datetime={week.end}>{monthDay(week.end)}</time>, with updates included in the downloads
-	</p>
 	<div class="mt-5 grid gap-x-10 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
 		{#each lists as { title, href, more, rows } (title)}
 			<div class="flex min-w-0 flex-col border-t pt-4">

@@ -82,7 +82,7 @@
 		</div>
 	</section>
 
-	<section class="mt-14" aria-labelledby="chart-title">
+	<section class="page-part" aria-labelledby="chart-title">
 		<div class="flex items-start justify-between gap-4">
 			<div>
 				<h2 id="chart-title" class="text-2xl font-semibold tracking-tight">Stars and latest releases</h2>
@@ -117,7 +117,7 @@
 		</div>
 	</section>
 
-	<section class="mt-14 scroll-mt-20" id="list" aria-labelledby="list-title">
+	<section class="page-part scroll-mt-20" id="list" aria-labelledby="list-title">
 		<div class="flex flex-wrap items-end justify-between gap-4">
 			<h2 id="list-title" class="text-2xl font-semibold tracking-tight">
 				{#if query}

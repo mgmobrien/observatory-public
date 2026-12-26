@@ -56,7 +56,7 @@
 	{/if}
 
 	{#if summary}
-		<section class="mt-12" aria-labelledby="themes">
+		<section class="page-part" aria-labelledby="themes">
 			<h2 id="themes" class="text-2xl font-semibold tracking-tight">What the work has been about</h2>
 			<p class="mt-1 text-sm text-muted-foreground">
 				{summary.basis === 'code'
@@ -81,7 +81,7 @@
 		</section>
 	{/if}
 
-	<section class="mt-12" aria-labelledby="versions">
+	<section class="page-part" aria-labelledby="versions">
 		<h2 id="versions" class="text-2xl font-semibold tracking-tight">Every version</h2>
 		<p class="mt-1 max-w-3xl text-sm text-muted-foreground">
 			The notes are the maker's own words, from <a

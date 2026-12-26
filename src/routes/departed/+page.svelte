@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LongList from '$lib/components/site/LongList.svelte';
 	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
@@ -11,6 +12,9 @@
 	export let data;
 
 	const url = 'https://observatory.md/departed';
+	/** How many of a month's plugins show at first */
+	const SHOWN = 12;
+
 	const title = 'Plugins that left the Obsidian plugin list | Observatory';
 
 	$: ({ listDate, total, withReason, withNote, chart, months } = data);
@@ -36,7 +40,7 @@
 <PageMeta {title} {description} path="/departed" />
 
 <div class="container pb-6 pt-8">
-	<h1 class="mb-2 text-3xl font-bold tracking-tight">Departed plugins</h1>
+	<h1 class="mb-2 text-3xl font-semibold tracking-tight sm:text-4xl">Departed plugins</h1>
 	<p class="mb-6 max-w-3xl text-muted-foreground">
 		{total.toLocaleString('en-US')} plugins that Obsidian once listed were missing from its list on
 		{formatDay(listDate)}.
@@ -106,14 +110,15 @@
 		</p>
 	</div>
 
-	{#each months as { month, plugins }}
-		<h2 id={month} class="mb-2 mt-8 scroll-mt-20 text-xl font-semibold">
+	{#each months as { month, plugins }, i}
+		<h2 id={month} class="mb-2 scroll-mt-20 text-xl font-semibold {i ? 'mt-10' : 'page-part'}">
 			{formatMonth(month)}
 			<span class="text-sm font-normal text-muted-foreground">({plugins.length})</span>
 		</h2>
+		<LongList count={plugins.length} limit={SHOWN} things="plugins">
 		<ul class="space-y-1 text-sm">
-			{#each plugins as plugin}
-				<li>
+			{#each plugins as plugin, j}
+				<li class:rest={j >= SHOWN}>
 					<a href="/plugins/{plugin.id}" class="text-link font-medium">{plugin.name}</a>
 					{#if plugin.author}by <MakerName name={plugin.author} maker={plugin.maker} />{/if}
 					<span class="text-muted-foreground"
@@ -126,5 +131,6 @@
 				</li>
 			{/each}
 		</ul>
+		</LongList>
 	{/each}
 </div>

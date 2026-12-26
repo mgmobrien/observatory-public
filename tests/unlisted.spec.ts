@@ -70,11 +70,11 @@ test('The page leads to every plugin on GitHub, and to its maker', async ({ page
 	await expect(page.getByText('Open it on GitHub')).toBeVisible();
 
 	const cards = page.locator('#list li.link-card');
-	await expect(cards).toHaveCount(60);
+	await expect(cards).toHaveCount(30);
 	await page.getByRole('link', { name: 'Latest release', exact: true }).click();
 	await expect(page.locator('#list-title')).toContainText('latest releases');
 	await page.getByRole('link', { name: /^Show all \d/ }).click();
-	await expect.poll(() => cards.count()).toBeGreaterThan(60);
+	await expect.poll(() => cards.count()).toBeGreaterThan(30);
 
 	await page.goto('/unlisted?q=nothing-is-called-this-xyzzy');
 	await expect(page.locator('#list-title')).toContainText('0 plugins match');

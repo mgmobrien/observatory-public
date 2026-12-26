@@ -3,7 +3,7 @@ import { loadUnlisted } from '$lib/server/page-data';
 import { SORTS, charted, findUnlisted, type Sort } from '$lib/unlisted';
 import type { PageServerLoad } from './$types';
 
-const SHOWN = 60;
+const SHOWN = 30;
 const MAX_QUERY_LENGTH = 100;
 
 export const load = (async ({ fetch, url }) => {

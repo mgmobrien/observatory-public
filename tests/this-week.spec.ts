@@ -61,11 +61,9 @@ test('The page of the week keeps its charts and lists, and the homepage leads to
 	await page.getByRole('link', { name: 'This week in Obsidian plugins' }).click();
 	await expect(page).toHaveURL(/\/this-week$/);
 
-	// A card can be clicked anywhere, not only on its name
-	const cards = page.locator('.link-card');
-	expect(await cards.count()).toBeGreaterThanOrEqual(18);
-	await cards.filter({ hasText: 'Data & Analytics' }).last().click({ position: { x: 5, y: 5 } });
-	await expect(page).toHaveURL(/\/categories\/data-analytics$/);
+	// What the page leaves to others is one click away
+	const main = page.getByRole('main');
+	await expect(main.getByRole('link', { name: 'leaders in each category', exact: true })).toHaveAttribute('href', '/categories');
 });
 
 test('The page of the week fits a phone', async ({ page }) => {

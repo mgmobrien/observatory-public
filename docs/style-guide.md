@@ -70,6 +70,7 @@ A page is easy to read when someone can tell at a glance what matters most and w
 - **Charts that answer different questions about the same thing share one place,** as the Downloads, Versions and Compare views of a plugin do. A link to any of them opens its view.
 - **The bar at the top holds five links at most** (`pinned` in `src/lib/navigation.ts`), with the search and the menu. Everything else is in the menu, with names only.
 - **Controls are quieter than what they control.** The share button is an icon, and its words are for screen readers. A button that shows the rest of a list stands at the end of that list.
+- **A long list shows its start.** `LongList.svelte` hides everything past a limit behind "Show all" at its end. The whole list stays in the page's HTML, for search engines, agents and browsers without scripts.
 
 ## The sky behind the pages
 
