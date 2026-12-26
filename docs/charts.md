@@ -99,6 +99,16 @@ A plugin page should make people want to go on to other plugins, with charts and
 
 `src/lib/data/plugin-pairs.json` holds GitHub's estimates of how many public vaults list two plugins. `collect_plugin_pairs.py` makes it, keeps totals only, and continues where it stopped. A pair is shown when at least 30 vaults have both, and when the other plugin is at least 1.3 times as common there as in all public vaults. Without that second rule every page would list the same popular plugins. People who publish a vault are not typical, many of these vaults are old, and new plugins are undercounted.
 
+## In use
+
+The homepage's second chart sets the most downloaded plugins beside the same ones by how many public vaults have them turned on. `src/lib/in-use.ts` prepares it, `InUse.svelte` draws it and `pageUse` draws it for embeds.
+
+- **Downloads and use are different questions.** Every update counts as a download, so a plugin with many versions stands higher on the left. The line between the two places shows it without a word of explanation.
+- **Vaults updated in the last 3 months come first.** In all public vaults, newer plugins look rare because half the vaults haven't changed for about 10 months.
+- **`src/lib/data/vault-use.json` holds totals only.** `collect_vault_use.py` finds the vaults with a plugin list, asks when each was last changed and counts each plugin. It takes about an hour and a half, because GitHub allows 10 code searches a minute, and it keeps no repository, owner or list of plugins. Downloads on the left follow the nightly numbers, and the vaults stay as they were on the day in the help beside the chart, so run it again every few months.
+- **Add a plugin that enters the 15 most downloaded** to that file, or the chart leaves it out. Git is left out on purpose, because it is how many of these vaults got to GitHub.
+- **Vaults on GitHub aren't typical,** so say "public vaults", never "users". Plugins that sync without GitHub look rarer than they are.
+
 ## Categories over time
 
 `src/lib/category-growth.ts` prepares the chart on `/categories`, and `CategoryGrowth.svelte` draws it.
