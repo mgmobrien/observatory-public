@@ -20,7 +20,7 @@ export interface Palette {
 
 /** The parts of a picture, ready to be placed */
 export interface Parts {
-	card: Pick<Card, 'title' | 'line' | 'stat'>;
+	card: Pick<Card, 'title' | 'line' | 'stat' | 'by'>;
 	width: number;
 	height: number;
 	theme: Theme;

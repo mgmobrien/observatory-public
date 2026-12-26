@@ -19,7 +19,7 @@ Defined in `.github/workflows/check.yml`. One job builds the site, and the other
 - Nothing a visitor reads has very short sentences in a row. `scripts/gate/check-sentences.mjs` lists them with their file and line. The reviewer reads new captions and intros too, because a script can't hear rhythm.
 - There are no more type errors than `KNOWN_ERRORS` in `scripts/gate/check-types.mjs`. Lower that number when you fix some. Never raise it.
 - Existing addresses still load or redirect. `scripts/gate/addresses.txt` lists the pages that existed on December 23, 2026, and those of plugins that had left Obsidian's list by then. If you move a page, add a redirect. A plugin that Obsidian removes keeps its page, which then says when it left.
-- The numbers on the site match Obsidian's counts. `scripts/gate/check-numbers.py` works them out again and shares no code with the site, so a mistake in one doesn't hide in the other. Here it starts from the daily totals in `static/observatory/plugin-history/`. Each night it also starts from Obsidian's own files, before any new number reaches this repository.
+- The numbers on the site match Obsidian's counts. `scripts/gate/check-numbers.py` works them out again and shares no code with the site, so a mistake in one doesn't hide in the other. `npm run history` gets those counts. Without them it starts from the daily totals in `static/observatory/plugin-history/`. Each night it also starts from Obsidian's own files, before any new number reaches this repository.
 
 `main` also requires `words`, from `.github/workflows/words.yml`. See [Everything here can be read by anyone](#everything-here-can-be-read-by-anyone).
 
@@ -111,7 +111,7 @@ A theme that leaves Obsidian's list keeps its page, which then says so, as long 
 
 ## Nightly data update
 
-Obsidian's daily counts since 2020 are over 2 GB, so they are in a repository of their own, together with the job that collects them. Each night that job runs the scripts of this repository on them, checks the results and opens a pull request here with the new numbers. It merges by itself once Check has passed, and the release follows.
+Obsidian's daily files since 2020 are over 2 GB, so they are in a repository of their own, together with the job that collects them. Each night it also puts them in the release `history` here, where anyone can get them: see [history.md](history.md). Each night that job runs the scripts of this repository on them, checks the results and opens a pull request here with the new numbers. It merges by itself once Check has passed, and the release follows.
 
 - `src/lib/utils/observatory-data-processing/` holds the collectors (`collection/`) and the scripts that turn counts into the site's files (`processing/`). The files they make are in `static/observatory/`, `src/lib/data/observatory-derived/` and `src/lib/data/observatory-raw/`. **Change the script, never the file.** The change shows after the next night.
 - `src/lib/data/observatory-derived/newest-counts.json` holds the little that the build needs from the daily counts and finds nowhere else (`src/lib/newest-counts.ts`).
