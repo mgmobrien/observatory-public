@@ -33,3 +33,19 @@ test('the description of a plugin opens with what it does', async ({ page }) => 
 	await page.goto('/plugins/rss-dashboard');
 	await expect(description).toHaveAttribute('content', /^Collects RSS feeds/);
 });
+
+test('The sitemap says when guides and plugins last changed, and never names a day to come', async ({
+	request
+}) => {
+	const sitemap = await (await request.get('/sitemap.xml')).text();
+	const dates = new Map(
+		[...sitemap.matchAll(/<loc>https:\/\/observatory\.md([^<]+)<\/loc>\s*<lastmod>([^<]+)</g)].map(
+			([, page, date]) => [page, date]
+		)
+	);
+	for (const { slug } of guides) expect(dates.get(`/guides/${slug}`), slug).toMatch(/^\d{4}-\d\d-\d\d$/);
+	expect(dates.get('/plugins/dataview')).toBeTruthy();
+	expect(dates.has('/privacy')).toBe(false);
+	const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+	expect([...dates.values()].filter((date) => date > tomorrow)).toEqual([]);
+});

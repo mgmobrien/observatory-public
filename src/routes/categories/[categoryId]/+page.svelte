@@ -55,7 +55,8 @@
 	// The page is built in advance, so only the browser knows the address
 	$: chosenId = browser ? $page.url.searchParams.get(SUBCATEGORY_PARAM) : null;
 	$: subcategory = subcategories.find(({ id }) => id === chosenId);
-	$: if (subcategory) pluginStore.loadRemaining();
+	let searching = false;
+	$: if (subcategory || (searching && category)) pluginStore.loadRemaining();
 
 	function chooseSubcategory(id: string) {
 		goto(id ? subcategoryTableLink({ id, category: category.id }) : `/categories/${category.id}`, {
@@ -80,7 +81,7 @@
 		: topPlugins;
 	$: plugins = subcategory
 		? loaded.filter(({ subcategories }) => subcategories.includes(subcategory.id))
-		: $pluginStore.showingAll
+		: $pluginStore.showingAll || searching
 			? loaded
 			: topPlugins;
 
@@ -227,6 +228,7 @@
 					loadError={$pluginStore.error}
 					totalCount={subcategory?.count ?? category.pluginCount}
 					onToggleShowAll={pluginStore.toggleShowAll}
+					bind:searching
 				/>
 
 				<div class="page-part">

@@ -221,6 +221,10 @@ const childPages: Record<
 		parent: () => '/loadouts',
 		label: (data) => data.person.name
 	},
+	'/loadouts/from/[login]': {
+		parent: () => '/loadouts',
+		label: (data) => data.loadout.who
+	},
 	'/loadouts/vaults/[vault]': {
 		parent: () => '/loadouts',
 		label: (data) => data.vault.name

@@ -59,6 +59,17 @@ Black text that only shows itself as a link under the pointer makes a page feel 
 
 The classes are in `src/styles/globals.css`.
 
+## One thing leads, and every part has a start
+
+A page is easy to read when someone can tell at a glance what matters most and where each part begins.
+
+- **One thing leads on every page.** Its name is the largest text on it. Below it come one line or a few facts, and then the first chart or list.
+- **`page-part` marks where a large part of a page starts:** wide open space and one long line, without a box. Inside a part, keep the heading, its controls and its chart close together. A page with parts in it uses nothing else to separate them.
+- **Say everything once.** Before adding a number or a list, look for it elsewhere on the page. Cut what repeats, and keep the real content.
+- **Charts that answer different questions about the same thing share one place,** as the Downloads, Versions and Compare views of a plugin do. A link to any of them opens its view.
+- **The bar at the top holds five links at most** (`pinned` in `src/lib/navigation.ts`), with the search and the menu. Everything else is in the menu, with names only.
+- **Controls are quieter than what they control.** The share button is an icon, and its words are for screen readers. A button that shows the rest of a list stands at the end of that list.
+
 ## The sky behind the pages
 
 There is a gentle sky behind the whole site: stars and a trace of northern lights in dark mode, a little of the daytime sky in light mode, never the same twice and always very subtle. Nobody should notice it moving. `src/lib/sky/` draws it.

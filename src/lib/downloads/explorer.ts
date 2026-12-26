@@ -1,9 +1,10 @@
 /**
  * What the homepage's explorer shows: the plugins that lead a category by downloads, by growth or
- * among the new ones, over a chosen period.
+ * among the new ones, and all of its downloads together, over a chosen period.
  *
  * Imports here are relative because the build script runs outside Vite.
  */
+import type { AllDownloads } from './all-downloads';
 import type { DateTick } from './axis';
 import { withKept, type DownloadPoint } from '../utils/plugin-history';
 import { assignColors, MAX_LINES } from './colors';
@@ -23,7 +24,7 @@ import {
 } from './series';
 import type { Trends } from './trends';
 
-export const VIEWS = ['downloads', 'growing', 'new'] as const;
+export const VIEWS = ['downloads', 'growing', 'new', 'total'] as const;
 export type View = (typeof VIEWS)[number];
 
 export const EXPLORER_RANGES = ['month', 'quarter', 'year', 'all'] as const;
@@ -87,6 +88,8 @@ export interface ExplorerPeriodData {
 	};
 	/** `compared` is for all time: `count` without the plugins whose start was a jump in the counts */
 	new: { count: number; compared?: number; lines: NewLine[] };
+	/** Every plugin added up, with the ones that have left Obsidian's list */
+	total: AllDownloads;
 }
 
 /** page-data/explorer/<category>.json, and `all` for every plugin */
@@ -105,7 +108,8 @@ export interface ExplorerCategory {
 	id: string;
 	name: string;
 	pluginCount: number;
-	periods: Record<ExplorerRange, { downloads: number; change: number | null; added: number }>;
+	/** `total` also has the plugins that have left Obsidian's list */
+	periods: Record<ExplorerRange, { downloads: number; change: number | null; added: number; total: number }>;
 }
 
 export interface ExplorerPlugin {
@@ -433,12 +437,14 @@ export function buildExplorer(
 	plugins: ExplorerPlugin[],
 	all: Trends['all'],
 	end: string,
-	began: string
+	began: string,
+	totalOf: (range: ExplorerRange) => AllDownloads
 ): ExplorerData & { periods: Record<ExplorerRange, ExplorerPeriodData> } {
 	const periodOf = (range: ExplorerPeriod): ExplorerPeriodData => ({
 		downloads: mostDownloaded(plugins, range, end),
 		growing: growing(plugins, all, range, id === ALL),
-		new: newest(plugins, range, end)
+		new: newest(plugins, range, end),
+		total: totalOf(range)
 	});
 	const ever = mostDownloaded(plugins, 'all', end);
 	const totals = ever.map(({ id }) => plugins.find((plugin) => plugin.id === id)!);
@@ -450,7 +456,8 @@ export function buildExplorer(
 			downloads: ever,
 			kept: keptNotes(totals) ?? undefined,
 			growing: growingSinceStart(plugins),
-			new: biggestStarts(plugins, began, end)
+			new: biggestStarts(plugins, began, end),
+			total: totalOf('all')
 		}
 	};
 	const { month, quarter, year, all: allTime } = periods;

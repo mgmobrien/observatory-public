@@ -81,23 +81,50 @@ All time has no period before it, and over all time every plugin was new once. S
 - When one new plugin has more than three times the downloads of the next, in any period, the scale fits the others. Its line leaves the chart at the top, and a label there says how far it goes (`offScale`). Otherwise the other lines lie flat along the bottom.
 - The list of categories shows total downloads beside "Fastest growing", because categories grew mostly by getting more plugins.
 
+## All downloads
+
+"All downloads" on the homepage is one line for every plugin together, or for every plugin of a category. `src/lib/downloads/all-downloads.ts` adds it up.
+
+- **Plugins that have left Obsidian's list count** for the time they were in it, so its numbers are a little higher than the sums of listed plugins elsewhere (about 2% over three months, 7% over all time). The list of categories shows the same numbers while this view is open.
+- **The change includes new plugins,** because the question is how much people download altogether. The changes of categories elsewhere compare only plugins that were there in both periods.
+- **A plugin's missed day or one-day jump** takes the average of its days around it, or the line would fall whenever Obsidian missed a day for many plugins. That adds up to 5% in the summer of 2026, so the sum above the chart is rounded.
+- **No explanations stand beside it.** `MOMENTS` in `notes.ts` puts a small ring on the line where it moved for a reason that is not people, and pointing there says what happened.
+
 ## Where a plugin page leads
 
 A plugin page should make people want to go on to other plugins, with charts and not only lists. `src/lib/next-plugins.ts` chooses the plugins, and `scripts/generate-page-data.ts` saves them in each plugin's page data.
 
 - **Similar** plugins share uncommon words in their names, tags and our own profiles: the description, what people do with the plugin and what they would search for (`src/lib/similar.ts`). A plugin without a profile is matched on its maker's description. An alternative that a maker names gets a nudge, and so do more downloads. Plugins that only work together are left out, and an alternative never counts as going together, even when a description names the other plugin. Compared by eye on 22 plugins, this beat the makers' words alone, and adding the map of jobs made it no better. This says what a plugin is about, never how good it is, and the rule is the same for every plugin, Relay included.
 - **To use better matches,** replace the call to `findSimilar` in `prepareNextPlugins`. It returns ids by plugin, closest first, and nothing on the page depends on how they were chosen. If the matching no longer uses words, change the sentence under the cards in `SimilarPlugins.svelte` too.
-- **The comparison** (`ComparePlugins.svelte`, with the arithmetic in `src/lib/compare.ts`) comes right after the plugin's own downloads, because people miss it further down on a phone. It opens with the four most downloaded plugins of the category. A plugin with less than a twentieth of their downloads opens with similar plugins instead, and one with at least 5% of its category opens with the shares.
+- **The comparison** (`ComparePlugins.svelte`, with the arithmetic in `src/lib/compare.ts`) is a view beside the plugin's own downloads and versions, because people miss it further down on a phone. It opens with the four most downloaded plugins of the category. A plugin with less than a twentieth of their downloads opens with similar plugins instead, and one with at least 5% of its category opens with the shares.
 - **Growth** starts at the first week that every plugin on the chart has, after the first two weeks of a young one, because a launch would make any later week look weak. Plugins with fewer than 20 downloads in that week are left out by name.
 - **Rank** is counted among all listed plugins in every week, so that plugins of different categories can share the chart.
 - **Time ranges** open on six months, which the page already holds. `/plugins/[id]/compared.json` and `/categories/[id]/totals.json` bring the others when someone picks one. A month shows days, each with the average of the seven days up to it. When a plugin's longer range doesn't load, the chart says so and ranks nobody.
-- **The plugin's own charts come first.** Its downloads stand above the comparison and its maintenance above the similar plugins. Phones show four similar cards until someone asks for the rest.
+- **The plugin's own charts come first.** Its page opens on its downloads, one tap from its versions and the comparison, and its maintenance stands above the similar plugins. Phones show four similar cards until someone asks for the rest.
 - **Goes with** needs evidence: plugins found together in public vaults, or a description that names the other plugin. Without either, the section is left out.
 - **Rising** needs a week that can be compared with the one before, at least 100 downloads and more than a month of counts, because small plugins double by chance.
 
 ### Plugins found together
 
 `src/lib/data/plugin-pairs.json` holds GitHub's estimates of how many public vaults list two plugins. `collect_plugin_pairs.py` makes it, keeps totals only, and continues where it stopped. A pair is shown when at least 30 vaults have both, and when the other plugin is at least 1.3 times as common there as in all public vaults. Without that second rule every page would list the same popular plugins. People who publish a vault are not typical, many of these vaults are old, and new plugins are undercounted.
+
+## Plugins changing places
+
+`LeadersReplay.svelte` plays back which plugins were ahead, on `/leaders` and on every category page.
+
+- **Show one plugin passing another, not only the result.** The row that moves up is lifted and slides over the one it passes, and an arrow stays beside its name for a moment. The weeks go by more slowly meanwhile.
+- **Never change the order of the rows in the page while they move.** A browser drops the movement of an element that is taken out and put in elsewhere, so the row jumps. Only `transform` moves the rows, and the order in the page follows once they are at rest, for the keyboard and screen readers.
+- With reduced motion nothing slides, and the arrow says who moved up.
+
+## In use
+
+The homepage's second chart sets the most downloaded plugins beside the same ones by how many public vaults have them turned on. `src/lib/in-use.ts` prepares it, `InUse.svelte` draws it and `pageUse` draws it for embeds.
+
+- **Downloads and use are different questions.** Every update counts as a download, so a plugin with many versions stands higher on the left. The line between the two places shows it without a word of explanation.
+- **Vaults updated in the last 3 months come first.** In all public vaults, newer plugins look rare because half the vaults haven't changed for about 10 months.
+- **`src/lib/data/vault-use.json` holds totals only.** `collect_vault_use.py` finds the vaults with a plugin list, asks when each was last changed and counts each plugin. It takes about an hour and a half, because GitHub allows 10 code searches a minute, and it keeps no repository, owner or list of plugins. Downloads on the left follow the nightly numbers, and the vaults stay as they were on the day in the help beside the chart, so run it again every few months.
+- **Add a plugin that enters the 15 most downloaded** to that file, or the chart leaves it out. Git is left out on purpose, because it is how many of these vaults got to GitHub.
+- **Vaults on GitHub aren't typical,** so say "public vaults", never "users". Plugins that sync without GitHub look rarer than they are.
 
 ## Categories over time
 

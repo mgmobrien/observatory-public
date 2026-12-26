@@ -41,6 +41,7 @@
  *
  * Imports here are relative because the build script runs outside Vite.
  */
+import type { InUse } from './in-use';
 import type { SeenInVaults } from '$lib/shared-vaults';
 import type { VisitorLine } from './visitor-lines';
 import type { PluginAward } from './awards';
@@ -138,6 +139,8 @@ export interface PluginPageData {
 	writeUp?: WriteUp;
 	/** What visitors told us about using it, or why they stopped */
 	said?: VisitorLine[];
+	/** Visitors who sent a loadout with it, but no reason */
+	turnedOn?: string[];
 	/** The vaults that people shared in which it is turned on */
 	vaults?: SeenInVaults;
 	/** It does a job that Relay does too, which we say because we make Relay */
@@ -419,4 +422,5 @@ export interface HomePageData {
 	arrivals: Array<Pick<NewPlugin, 'id' | 'name' | 'description' | 'date' | 'downloads'>>;
 	/** By recorded total */
 	allTime: Array<{ id: string; name: string; downloads: number }>;
+	inUse: InUse;
 }

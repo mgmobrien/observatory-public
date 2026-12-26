@@ -69,6 +69,7 @@
 		who: Who | null;
 		besideRelay?: boolean;
 		vaults?: PluginPageData['vaults'];
+		turnedOn?: PluginPageData['turnedOn'];
 		/** Pictures and videos of it in use. Empty for most plugins. */
 		media: MediaItem[];
 		metadata: PluginMetadata;
@@ -297,6 +298,7 @@
 						{who}
 						repo={metadata.repo}
 						besideRelay={data.besideRelay}
+						turnedOn={data.turnedOn}
 					/>
 				{/key}
 			</div>

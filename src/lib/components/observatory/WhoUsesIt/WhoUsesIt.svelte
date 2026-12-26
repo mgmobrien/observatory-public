@@ -3,6 +3,7 @@
 	import AddLine from './AddLine.svelte';
 	import Lines from './Lines.svelte';
 	import Mark from './Mark.svelte';
+	import { loadoutPath } from '$lib/visitor-loadouts';
 
 	export let id: string;
 	export let name: string;
@@ -11,6 +12,8 @@
 	export let repo: string | undefined;
 	/** The plugin does a job that Relay does too */
 	export let besideRelay = false;
+	/** People who sent a loadout with it, without a reason */
+	export let turnedOn: string[] = [];
 
 	const titles: Record<Lane, string> = {
 		use: 'Use it or speak well of it',
@@ -21,6 +24,7 @@
 	const wide = ['', 'max-w-3xl', 'lg:grid-cols-2', 'lg:grid-cols-3'];
 	/** Lines that show before "More" */
 	const SHOWN = 3;
+	const PEOPLE = 12;
 
 	$: lanes = who?.lanes ?? { use: [], left: [], problem: [] };
 	$: chart = who?.chart;
@@ -43,7 +47,7 @@
 		<p class="mt-2 max-w-3xl text-pretty text-lg">
 			{who.headline}
 		</p>
-	{:else}
+	{:else if !turnedOn.length}
 		<p class="mt-2">Nobody has told us yet, so you could be the first if you have used it.</p>
 	{/if}
 	{#if note || ours || besideRelay}
@@ -129,6 +133,15 @@
 				{/each}
 			</div>
 		</details>
+	{/if}
+	{#if turnedOn.length}
+		<p class="mt-5 max-w-3xl break-words leading-relaxed" data-testid="turned-on">
+			{who ? 'Also turned on by' : 'Turned on by'}
+			{#each turnedOn.slice(0, PEOPLE) as person, i}{i ? ', ' : ''}<a class="text-link" href={loadoutPath(person)}>{person}</a>{/each}{turnedOn.length >
+			PEOPLE
+				? ` and ${turnedOn.length - PEOPLE} more`
+				: ''}, who didn’t say why.
+		</p>
 	{/if}
 	<AddLine {id} {name} />
 </section>

@@ -268,6 +268,15 @@ export const guides: Guide[] = [
 		plugins: ['gogoga-table', 'sheet-plus', 'table-editor-obsidian', 'sheets', 'table-calc', 'powertables', 'table-checkbox-renderer', 'csv-lite']
 	},
 	{
+		slug: 'graph-view',
+		title: 'What is Obsidian’s graph view good for?',
+		searchTitle: 'Obsidian graph view: how to make it useful, and the best plugins',
+		answer:
+			'Keep the local graph of the note you’re in beside your writing. Filter and color the big graph before you read anything into it, and add Extended Graph only if you want more than links in it.',
+		checked: 'December 26, 2026',
+		plugins: ['extended-graph', 'persistent-graph', 'new-3d-graph', 'juggl', 'excalibrain', 'infranodus-graph-view']
+	},
+	{
 		slug: 'first-plugins',
 		title: 'Which Obsidian plugins should you install first?',
 		searchTitle: 'Best Obsidian plugins to install first',

@@ -9,7 +9,7 @@ import { blockedPlugins } from '$lib/blocked-plugins';
 import { awardTitle, monthName } from '$lib/awards';
 import { arrangeStars } from '$lib/badges/stars';
 import { AUTOMATIC_REVIEW_DATE, type DepartedPluginsFile } from '$lib/departed-plugins';
-import { dateTicks, formatCompact, formatCount, formatDate, shortDate } from '$lib/downloads/axis';
+import { dateTicks, formatAbout, formatCompact, formatCount, formatDate, shortDate } from '$lib/downloads/axis';
 import { changeOf, changeReach, percentText } from '$lib/downloads/change';
 import { MAX_LINES, leaderColors, pickedColors } from '$lib/downloads/colors';
 import {
@@ -87,6 +87,7 @@ import type { CategoriesPageData, CategoryPageData, LongerPeriods, PeriodTile, P
 import { PAGE_DATA_PATH } from '$lib/page-data';
 import { boomHeadline, times, yearlyGrowth } from '$lib/plugin-boom';
 import { families, modesText, placeDots, unpack } from '$lib/themes';
+import { USE_RANGE, USE_RANGES, USE_TITLE, describeUse } from '$lib/in-use';
 import { ordinal } from '$lib/plugin-opening';
 import { SPANS } from '$lib/subcategory-page';
 import {
@@ -112,6 +113,7 @@ import {
 	loadUnlisted,
 	loadUpdates,
 	loadVault,
+	loadLoadout,
 	loadVaults
 } from '$lib/server/page-data';
 import { charted } from '$lib/unlisted';
@@ -196,6 +198,7 @@ import {
 	pageTimeline,
 	pageTogether,
 	pageTwoByTwo,
+	pageUse,
 	pageVersions,
 	pageWaves
 } from './page-charts';
@@ -1364,6 +1367,26 @@ const explorer: Maker = async ({ fetch, choice, hide }) => {
 			chart: onPage(starts(seen(added.lines, hide)), starts(seen(added.lines, hide).slice(0, 6), true))
 		};
 	}
+	if (view === 'total') {
+		const { total } = data.periods[range]!;
+		const { value, previous, weeks, running } = total;
+		const isRunning = choice.measure === 'running';
+		const what = isRunning ? 'Total downloads' : 'Weekly downloads';
+		const values = isRunning ? running : weeks;
+		const line = (shown: Values): NamedLine[] => [{ id: 'total', name: '', color: COLORS[0], values: shown }];
+		const change = previous ? value / previous - 1 : null;
+		return {
+			title: category.id === ALL ? 'All Obsidian plugin downloads' : `All plugin downloads in ${category.name}`,
+			line: `${formatAbout(value)} ${isAll ? 'so far' : during}${change === null ? '' : `, ${percentText(change)} compared with the ${RANGE_LENGTHS[range as Period]} before`}`,
+			corner: `${what}, ${through(data.end)}`,
+			unit: isRunning && !isAll ? 'Total downloads since the period began' : what,
+			glow: COLORS[0],
+			chart: onPage(
+				lines(line(values), span(values.length), isAll || isRunning ? {} : { page: { split: halvesOf(range as Period) } }),
+				lines(line(isAll || isRunning ? values : values.slice(values.length / 2)), span(isAll || isRunning ? values.length : values.length / 2))
+			)
+		};
+	}
 	const [first] = downloads;
 	// Only the period itself, because a picture has no room to explain the one before it
 	const isRunning = oneOf(['weeks', 'running'] as const, choice.measure, isAll ? 'running' : 'weeks') === 'running';
@@ -1394,6 +1417,20 @@ const explorer: Maker = async ({ fetch, choice, hide }) => {
 						),
 				lines(draw(left, values), span(values(first).length))
 			)
+	};
+};
+
+const use: Maker = async ({ fetch, choice }) => {
+	const { inUse } = await loadHome(fetch);
+	// A day that was frozen before the chart existed
+	if (!inUse) throw error(404, 'This chart began on December 26, 2026');
+	const range = oneOf(USE_RANGES, choice.period, USE_RANGE);
+	return {
+		title: USE_TITLE,
+		line: describeUse(inUse.plugins, range, false),
+		corner: `${formatCount(inUse.vaults[range])} public vaults${range === 'all' ? '' : `, updated in the last ${range === 'year' ? 'year' : '3 months'}`}`,
+		glow: GREEN,
+		chart: pageUse(inUse, range)
 	};
 };
 
@@ -2589,6 +2626,19 @@ const loadoutPage: Maker = async ({ ids: [id] }) => {
 		chart: chips(tools)
 	};
 };
+const visitorLoadoutPage: Maker = async ({ fetch, ids: [login] }) => {
+	const { who, purpose, plugins, explained, others } = await loadLoadout(fetch, login);
+	const names = [...explained, ...others.flatMap(({ plugins }) => plugins)]
+		.map(({ id, name }) => readable(name ?? id))
+		.filter((name) => name.length < 26);
+	return {
+		title: `What ${who} uses in Obsidian`,
+		line: purpose ? readable(purpose) : `${plugins} plugins, and why`,
+		corner: 'Loadout',
+		glow: COLORS[6],
+		chart: chips(names.slice(0, 16))
+	};
+};
 const loadoutsPage: Maker = async ({ fetch }) => {
 	const { vaults, plugins } = await loadVaults(fetch);
 	return {
@@ -2786,7 +2836,7 @@ const leftOut: Maker = async (asked) => ({
 
 /** Pages by address, and the charts on them. A page without a match gets its name in the menu. */
 const PAGES: Array<[page: RegExp, own: Maker, charts?: Record<string, Maker>]> = [
-	[/^\/$/, homePage, { explorer }],
+	[/^\/$/, homePage, { explorer, use }],
 	[/^\/this-week$/, movers, { movers, places, newest, trends: thisWeekTrends }],
 	[
 		/^\/leaders$/,
@@ -2821,6 +2871,7 @@ const PAGES: Array<[page: RegExp, own: Maker, charts?: Record<string, Maker>]> =
 	[/^\/awards\/([^/]+)\/([^/]+)$/, awardPage],
 	[/^\/loadouts$/, loadoutsPage],
 	[/^\/loadouts\/([^/]+)$/, loadoutPage],
+	[/^\/loadouts\/from\/([^/]+)$/, visitorLoadoutPage],
 	[/^\/loadouts\/vaults\/([^/]+)$/, vaultPage],
 	[
 		/^\/plugins\/([^/]+)$/,

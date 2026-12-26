@@ -85,6 +85,7 @@ There is no automatic rollback yet. If a bad version goes live, revert its pull 
 - **Titles.** A subcategory's page title uses the words people type into Google, from `src/lib/search-words.ts`. Its heading keeps the site's own name. A new subcategory needs words there, and a test fails without them.
 - **Descriptions.** Google shows about 150 characters, so a plugin's description opens with what it does.
 - **Bing.** `.github/workflows/indexnow.yml` sends Bing and other search engines the new and updated plugins once a day through IndexNow. Run by hand with `all` turned on, it sends every page in the sitemap. The key file in `static/` is public on purpose. Google doesn't take part and finds changes through the sitemap.
+- **Change dates.** The sitemap says when a page last really changed: a guide on the day it was checked, a plugin on the day of its newest version, and the lists after each nightly update. `scripts/generate-sitemap.ts` decides. Leave the date out where we don't know it, because search engines stop trusting all of them once some are wrong.
 - **Data.** `/data` describes the files as a schema.org `Dataset`, which is how Google Dataset Search finds them. `static/openapi.json` describes them for directories of APIs and agents. It is written by hand, so change it when a file, field or limit changes. Neither names a licence, because none has been decided.
 
 ## Keeping releases fast
@@ -116,7 +117,7 @@ Every release empties the caches, so most visits are the first one to a page. Th
 
 on Linux. It photographs only what is new, and `--all` takes about ten minutes for all of them. Run it together with the colors above, about once a month. All pictures together are 44 MB, so run `--all` seldom: Git keeps the old ones too.
 
-A theme that leaves Obsidian's list keeps its page, which then says so, as long as it stands in `theme-photographs.json`. Seven listed themes have no style sheet on GitHub, so they have neither colors nor pictures.
+A theme that leaves Obsidian's list keeps its page, which then says so. The nightly update remembers these themes in `src/lib/data/observatory-derived/departed-themes.json` (`process-departed-themes.ts`), also those that were never photographed. Seven listed themes have no style sheet on GitHub, so they have neither colors nor pictures.
 
 ## Nightly data update
 

@@ -171,6 +171,23 @@ test.describe('Search', () => {
 		await expect(page).toHaveURL(/\/plugins\/./);
 	});
 
+	test('the box says it has an agent where that fits, and never half of it', async ({ page }) => {
+		for (const [width, fits] of [
+			[1280, true],
+			[320, false]
+		] as const) {
+			await page.setViewportSize({ width, height: 800 });
+			await page.goto('/', { waitUntil: 'networkidle' });
+			const form = page.getByRole('main').locator('form', { has: page.getByRole('combobox') });
+			const field = (await form.getByRole('combobox').boundingBox())!;
+			const words = (await form.getByText('our agent', { exact: true }).boundingBox())!;
+			if (fits) expect(words.x + words.width).toBeLessThanOrEqual(field.x + field.width);
+			expect(words.y < field.y + field.height, `at ${width} pixels`).toBe(fits);
+			await form.getByRole('combobox').fill('dataview');
+			await expect(form.getByText('our agent', { exact: true })).toBeHidden();
+		}
+	});
+
 	test('the box is the same on every page that has one', async ({ page }) => {
 		await page.route('**/api/answers', (route) => route.fulfill({ body: noAnswer }));
 		for (const path of [

@@ -17,6 +17,7 @@ import {
 	type GrowthWeeks,
 	type ShareChange
 } from './category-growth';
+import { formatAbout } from './downloads/axis';
 import type { DepartedPluginsFile } from './departed-plugins';
 import type {
 	ExplorerCategory,
@@ -465,6 +466,13 @@ function listSheets({
 			name: 'All plugins',
 			lines: [
 				`Obsidian lists ${count(categories.totalPlugins)} plugins with ${count(categories.totalDownloads)} downloads in total.`,
+				...COMPARED.flatMap((range) => {
+					const { value, previous } = periods[range]?.total ?? {};
+					return value
+						? `All plugins together had about ${formatAbout(value)} downloads in ${PERIODS[range]}${previous ? `${change(value / previous - 1)} from ${formatAbout(previous)} in the same time before` : ''}, also counting plugins that have left the list. ${page('Chart of all downloads', '/chart/explorer?view=total')}.`
+						: [];
+				}),
+				NOT_PEOPLE,
 				`Plugins in the list at the end of each year: ${yearEnds.map(({ date, count: total }) => `${count(total)} on ${date}`).join('; ')}.`,
 				...COMPARED.flatMap((range) => {
 					const arrived = periods[range]?.new;

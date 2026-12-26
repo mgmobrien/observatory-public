@@ -23,12 +23,13 @@
 
 <Button
 	variant="ghost"
-	title="Search or ask"
-	class="h-9 w-9 p-0"
+	title="Search or ask our agent (⌘K)"
+	class="h-9 w-9 gap-2 p-0 font-normal text-muted-foreground lg:w-auto lg:px-3"
 	on:click={() => (open = true)}
 >
-	<SearchIcon class="h-5 w-5" aria-hidden="true" />
-	<span class="sr-only">Search or ask</span>
+	<SearchIcon class="h-5 w-5 lg:h-4 lg:w-4" aria-hidden="true" />
+	<span class="lg:hidden sr-only">Search or ask our agent</span>
+	<span class="hidden lg:inline">Search or ask</span>
 </Button>
 
 {#if browser}
@@ -36,7 +37,7 @@
 		<Dialog.Content
 			class="top-4 block max-h-[calc(100dvh-2rem)] max-w-2xl translate-y-0 overflow-y-auto p-4 sm:top-[12vh]"
 		>
-			<Dialog.Title class="mb-3 text-base font-semibold">Search or ask</Dialog.Title>
+			<Dialog.Title class="mb-3 text-base font-semibold">Search or ask our agent</Dialog.Title>
 			<SearchOrAsk id="header-search" />
 		</Dialog.Content>
 	</Dialog.Root>

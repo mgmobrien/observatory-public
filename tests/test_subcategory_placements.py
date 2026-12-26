@@ -16,7 +16,7 @@ from classify_new_plugins import (  # noqa: E402
     create_prompt,
     validate_classification,
 )
-from classify_unlisted_plugins import find_unlisted, still_there  # noqa: E402
+from classify_unlisted_plugins import find_unlisted, read_answer, still_there  # noqa: E402
 
 CATEGORIES_DIR = ROOT / 'src/lib/data/observatory-derived/categories'
 CATEGORIES = json.loads((CATEGORIES_DIR / 'categories.json').read_text())['categories']
@@ -47,6 +47,17 @@ class SubcategoryPlacementsTest(unittest.TestCase):
             plugins, {'ada/tool': {'name': 'A tool', 'author': 'Ada', 'description': 'Does it', 'repo': 'Ada/Tool'}}
         )
         self.assertEqual(still_there({'ada/tool': ['git'], 'ada/gone': ['git']}, plugins), {'ada/tool': ['git']})
+
+    def test_one_bad_answer_leaves_the_others_sorted(self):
+        answer = {
+            'a/good': {'subcategories': ['git', 'git', 'made-up']},
+            'a/category': {'subcategories': ['vault-organization']},
+            'a/unclear': {'subcategories': []},
+            'a/broken': 'git',
+            'a/not-asked': {'subcategories': ['git']},
+        }
+        asked = ['a/good', 'a/category', 'a/unclear', 'a/missing', 'a/broken']
+        self.assertEqual(read_answer(answer, asked, SUBCATEGORIES), {'a/good': ['git'], 'a/unclear': []})
 
     def test_blocked_plugins_have_no_placement(self):
         self.assertFalse(set(BLOCKED['plugins']) & set(PLACEMENTS))

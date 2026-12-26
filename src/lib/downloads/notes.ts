@@ -22,6 +22,17 @@ export const AUTOMATED_NOTE =
 /** Obsidian counts an update like a new download */
 export const UPDATES_NOTE = 'Downloads include updates, so a new version often brings a wave of them.';
 
+/** Marks on the line of all downloads, where it moves for a reason that is not people */
+export const MOMENTS: Array<{ from: string; to: string; says: string; href?: string }> = [
+	{ ...DIP, says: "Counts fell for every plugin, and we don't know why" },
+	{
+		from: '2026-11-01',
+		to: '2026-11-12',
+		says: 'Automated downloads mostly stopped',
+		href: '/guides/falling-downloads'
+	}
+];
+
 /** Why a total is higher than the one that Obsidian gives, or null when they are the same */
 export function keptNote(name: string, { kept, left, total }: DownloadSeries): string | null {
 	if (!kept) return null;

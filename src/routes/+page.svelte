@@ -2,6 +2,7 @@
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import HomeExplorer from '$lib/components/observatory/HomeExplorer/HomeExplorer.svelte';
 	import HomeNews from '$lib/components/observatory/HomeExplorer/HomeNews.svelte';
+	import InUse from '$lib/components/observatory/InUse/InUse.svelte';
 	import SearchOrAsk from '$lib/components/observatory/SearchOrAsk/SearchOrAsk.svelte';
 	import { formatCount, formatDate } from '$lib/downloads/axis';
 
@@ -63,6 +64,8 @@
 	</div>
 
 	<HomeExplorer opening={home.opening} categories={home.categories} />
+
+	<InUse data={home.inUse} />
 
 	<div class="page-part"><HomeNews {home} {added} /></div>
 
