@@ -226,8 +226,7 @@ test('shares leave out plugins of other categories', () => {
 test('people can switch what a plugin is compared with, how, and add any plugin', async ({
 	page
 }) => {
-	await page.goto('/plugins/dataview');
-	await expect(page.getByTestId('similar-links').getByRole('link')).toHaveCount(5);
+	await page.goto('/plugins/dataview#compare');
 	const compare = page.locator('#compare');
 	const chart = compare.getByRole('img', { name: / chart\. / });
 	const key = compare.getByTestId('compare-key');
@@ -270,7 +269,7 @@ test('people can switch what a plugin is compared with, how, and add any plugin'
 test('the chart says when a plugin did not load, and shows a plugin added from another category', async ({
 	page
 }) => {
-	await page.goto('/plugins/claudian');
+	await page.goto('/plugins/claudian#compare');
 	const compare = page.locator('#compare');
 	const chart = compare.getByRole('img', { name: / chart\. / });
 	await expect(chart).toHaveAccessibleName(/Share of all downloads/);
@@ -299,7 +298,12 @@ test('a phone shows the plugin\'s own chart first, and four similar cards until 
 	await page.goto('/plugins/dataview');
 	const similar = page.locator('#similar');
 	const top = async (selector: string) => (await page.locator(selector).boundingBox())!.y;
-	expect(await top('#downloads-title')).toBeLessThan(await top('#compare'));
+	expect(await top('#downloads-title')).toBeLessThan(await top('#similar'));
+	await expect(page.locator('#compare')).toBeHidden();
+	await expect(async () => {
+		await page.locator('#charts').getByRole('button', { name: 'Compare' }).click();
+		await expect(page.locator('#compare')).toBeVisible({ timeout: 500 });
+	}).toPass();
 	expect(await top('#compare')).toBeLessThan(await top('#similar'));
 	// The key and the chart fit on one screen
 	expect((await page.locator('#compare').boundingBox())!.height).toBeLessThan(844);
