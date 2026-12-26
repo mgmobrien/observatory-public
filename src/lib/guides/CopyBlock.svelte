@@ -53,6 +53,12 @@
 		padding-top: 56px;
 		white-space: pre-wrap;
 	}
+	/* On a phone the button would cover the end of the first line */
+	@media (max-width: 560px) {
+		.block pre {
+			padding-top: 56px;
+		}
+	}
 	@media (max-width: 860px) {
 		pre {
 			max-height: 270px;

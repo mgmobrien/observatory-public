@@ -48,7 +48,7 @@ import {
 	type MakersIndex,
 	type PluginSource
 } from '../src/lib/makers';
-import { buildUnlisted } from '../src/lib/unlisted';
+import { buildUnlisted, countCategories, type UnlistedPageData } from '../src/lib/unlisted';
 import { prepareBoom } from '../src/lib/plugin-boom';
 import { IN_CHART, prepareThemePages, prepareThemes } from '../src/lib/themes';
 import { packLine } from '../src/lib/downloads/packed-line';
@@ -147,6 +147,7 @@ const AWARDS_DIR = 'src/lib/data/observatory-derived/awards';
 const SUBCATEGORY_TEXTS_DIR = 'src/lib/data/subcategory-texts';
 const PAIRS_FILE = 'src/lib/data/plugin-pairs.json';
 const SUBCATEGORIES_FILE = 'src/lib/data/observatory-derived/categories/subcategories.json';
+const UNLISTED_PLACEMENTS_FILE = `${PLACEMENTS_DIR}/unlisted.json`;
 
 /** Rows in a category page's table when it opens */
 const TOP_PLUGIN_COUNT = 10;
@@ -1093,13 +1094,26 @@ async function main() {
 		}))
 	);
 	const accounts: MakersFile['accounts'] = JSON.parse(fs.readFileSync(MAKERS_RAW_FILE, 'utf-8'));
-	write(
-		'unlisted',
-		buildUnlisted(makers, {
+	const unlistedPlacements: Record<string, string[]> = JSON.parse(fs.readFileSync(UNLISTED_PLACEMENTS_FILE, 'utf-8'));
+	const unlisted = buildUnlisted(
+		makers,
+		{
 			makers: Object.values(accounts).filter(({ unlisted }) => unlisted).length,
 			of: Object.keys(accounts).length
-		})
+		},
+		(repo) =>
+			[...new Set((unlistedPlacements[repo] ?? []).flatMap((id) => subcategoryById.get(id)?.category ?? []))].map(
+				(id) => ({ id, name: categoryNames.get(id) ?? id })
+			)
 	);
+	write('unlisted', {
+		...unlisted,
+		categories: layOutTiles(
+			// A category can only be picked if it has a tile
+			countCategories(unlisted.plugins).map((category) => ({ ...category, noteLength: 3, keep: true })),
+			'flat'
+		)
+	} satisfies UnlistedPageData);
 	write('maker-names', buildMakerNames(makers));
 	// Accounts whose plugins moved to another one: to its page, or else to the plugin's
 	const withPage = new Set(makers.map(({ login }) => login.toLowerCase()));
@@ -1625,6 +1639,7 @@ async function main() {
 			explorers: [ALL, ...allCategories.map(({ id }) => id)]
 				.filter((id) => fs.existsSync(join(OUTPUT_DIR, 'explorer', `${id}.json`)))
 				.map((id) => made(`explorer/${id}`)),
+			directory: made<DirectoryPageData>('directory').plugins,
 			thisWeek: made('this-week'),
 			leftThisWeek: readJson<{ left: number }>('this-week.json').left,
 			newcomers: made('new'),
