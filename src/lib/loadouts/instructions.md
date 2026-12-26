@@ -128,7 +128,7 @@ If you can't use GitHub, make a link that opens the form with the words filled i
 
 - A loadout has up to 400 plugins, and at least three of them are in Obsidian's directory.
 - `Plugin` is the plugin's id, the last part of its address on observatory.md/plugins. To find it, see https://observatory.md/llms.txt.
-- Each reason, and what they use Obsidian for, has up to 280 characters of plain text, without links, code or email addresses. Any language is fine.
+- Each reason, and what they use Obsidian for, has up to 280 characters of plain text, without links, code, email addresses or an `@` in front of a name. Any language is fine.
 - `Since when?` is a year or a month, such as `2024` or `2024-03`. It and `What do you use instead?` can be left empty.
 - Someone who helps make the plugin says `Yes`. The line is then marked and not counted.
 - One person has one loadout, and one line for each plugin. Sending either again replaces the old one, and the newer of two reasons for the same plugin is shown.
