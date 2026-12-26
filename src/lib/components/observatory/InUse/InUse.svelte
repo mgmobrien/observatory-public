@@ -60,7 +60,7 @@
 		note: `Turned on in ${formatCount(vaults[range])} of ${formatCount(data.vaults[range])} vaults, and downloaded ${formatCount(downloads)} times in the last year`
 	});
 	const faded = (id: string, lit: string | null) => (lit && lit !== id ? 'opacity-30' : '');
-	const link = 'truncate font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring';
+	const link = 'text-link truncate font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring';
 </script>
 
 <section aria-labelledby="use-title" class="page-part scroll-mt-4">
