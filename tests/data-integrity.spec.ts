@@ -151,7 +151,18 @@ test.describe('Growth and page weight', () => {
     const rows = page.locator('table tbody tr');
     await expect(rows).toHaveCount(10);
 
-    await page.getByRole('button', { name: /Show all/ }).click();
+    // The box looks through the whole category, not only the rows that show
+    const search = page.getByRole('main').getByPlaceholder('Search plugins...');
+    const everyPlugin = await (await request.get(`${path}/plugins.json`)).json();
+    const { id, name } = everyPlugin[300];
+    await search.fill(name);
+    await expect(page.locator(`tbody a[href="/plugins/${id}"]`).first()).toBeVisible();
+    await search.fill('');
+    await expect(rows).toHaveCount(10);
+
+    const showAll = page.getByRole('button', { name: /^Show all/ });
+    expect((await showAll.boundingBox())!.y).toBeGreaterThan((await rows.last().boundingBox())!.y);
+    await showAll.click();
     await expect(rows).toHaveCount(category.pluginCount, { timeout: 20000 });
 
     // Charting a plugin outside the top 10 fetches only that plugin's history
