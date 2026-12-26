@@ -7,6 +7,7 @@ import { drawEmbed } from '$lib/cards/embed';
 import { cardFor } from '$lib/cards/pages';
 import { renderSvg } from '$lib/cards/render';
 import { lookOf, themeOf } from '$lib/cards/looks';
+import { creditOf } from '$lib/chart-credits';
 import { embedDocument } from '$lib/embed/document';
 import { SIZES, readOptions } from '$lib/embed/options';
 import { fetchFrozen } from '$lib/server/frozen';
@@ -42,13 +43,14 @@ export const GET: RequestHandler = async ({ params, url, fetch }) => {
 		const today = dates[dates.length - 1];
 		const day = options.on || today;
 		const load = options.on ? fetchFrozen(day, today) : fetch;
-		const card = await cardFor(
+		const drawn = await cardFor(
 			load,
 			page,
 			chart,
 			choice,
 			options.on ? dates.filter((date) => date <= day) : dates
 		);
+		const card = { ...drawn, by: creditOf(page, chart)?.name };
 
 		if (isPicture) {
 			const theme = themeOf(lookOf(options.look), options.theme === 'light' ? 'light' : 'dark');

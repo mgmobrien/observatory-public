@@ -203,6 +203,8 @@ export interface Card {
 	chart?: (box: Box) => string;
 	/** Drawn behind the words */
 	behind?: string;
+	/** Who made the chart, when someone outside sent it in */
+	by?: string;
 	/** What the picture shows, for people who can't see it */
 	alt: string;
 }
