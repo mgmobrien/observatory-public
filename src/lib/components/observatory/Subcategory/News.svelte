@@ -63,7 +63,7 @@
 			{#if known.length > 1}
 				<PointChart
 					{at}
-					label="Downloads a week over the last three months"
+					label="Weekly downloads over the last three months"
 					describe={(index) => ({
 						...describeWeek(weeks[index], dataDate, weeks.length - 1 - index),
 						hint: 'See this week on its page'

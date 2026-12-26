@@ -142,7 +142,7 @@
 	}
 
 	$: key = [
-		{ id: 'downloads', fixed: true, label: 'Downloads a week', shape: 'bar', tone: 'bg-[#257de0] dark:bg-[#338ced]' },
+		{ id: 'downloads', fixed: true, label: 'Weekly downloads', shape: 'bar', tone: 'bg-[#257de0] dark:bg-[#338ced]' },
 		rows.some(({ marks }) => marks.length) && {
 			id: 'versions',
 			label: 'New version',
@@ -173,7 +173,7 @@
 	class="touch-pan-y outline-none focus-visible:ring-2 focus-visible:ring-ring"
 	role="group"
 	tabindex="0"
-	aria-label="Downloads a week of {name}'s plugins, {longDate(start)} to {longDate(
+	aria-label="Weekly downloads of {name}'s plugins, {longDate(start)} to {longDate(
 		dataDate
 	)}. Use the arrow keys to read single weeks."
 	on:pointermove={pointAt}

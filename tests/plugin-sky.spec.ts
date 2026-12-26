@@ -497,7 +497,7 @@ test('A chosen category only offers years with plugins in it, and the keyboard k
 	await expect(title).toBeFocused();
 });
 
-test('Relay has its name in every arrangement, and the page says why', async ({ page }) => {
+test('Relay has its name in every arrangement', async ({ page }) => {
 	for (const size of [
 		{ width: 1280, height: 900 },
 		{ width: 390, height: 844 }
@@ -507,7 +507,6 @@ test('Relay has its name in every arrangement, and the page says why', async ({ 
 		const section = sectionOf(page);
 		const relay = section.locator('span.sky-name', { hasText: /^Relay$/ });
 		await expect(relay).toHaveCount(1);
-		await expect(section.getByRole('link', { name: 'we make it' })).toBeVisible();
 		const arrange = section.getByRole('group', { name: 'Arrange the plugins by' }).getByRole('button');
 		for (let at = 1; at < 5; at++) {
 			await arrange.nth(at).click();
@@ -520,4 +519,28 @@ test('Relay has its name in every arrangement, and the page says why', async ({ 
 	// A category without it doesn't name it
 	await page.goto('/plugins?category=ai-assistance', { waitUntil: 'networkidle' });
 	await expect(sectionOf(page).locator('span.sky-name', { hasText: /^Relay$/ })).toHaveCount(0);
+});
+
+test('The help beside the sky opens under the mouse, on a tap and from the keyboard, and stays on the screen', async ({ page }) => {
+	for (const width of [1280, 390]) {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto('/plugins', { waitUntil: 'networkidle' });
+		const button = sectionOf(page).getByRole('button', { name: 'About this chart' });
+		const help = sectionOf(page).getByTestId('help');
+		await expect(help).toBeHidden();
+		await button.focus();
+		await page.keyboard.press('Enter');
+		await expect(help).toContainText('Downloads include updates');
+		const { x, width: wide } = (await help.boundingBox())!;
+		expect(x).toBeGreaterThanOrEqual(0);
+		expect(x + wide).toBeLessThanOrEqual(width);
+		await page.keyboard.press('Escape');
+		await expect(help).toBeHidden();
+		await button.dispatchEvent('click');
+		await expect(help).toBeVisible();
+		await page.getByRole('heading', { level: 1 }).click();
+		await expect(help).toBeHidden();
+		await button.hover();
+		await expect(help).toBeVisible();
+	}
 });

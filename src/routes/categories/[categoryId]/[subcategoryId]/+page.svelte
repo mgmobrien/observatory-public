@@ -126,7 +126,7 @@
 					</p>
 				{/if}
 				<p class="mb-3 mt-5 text-sm text-muted-foreground">
-					The charts show each plugin’s downloads a week over the last three months.
+					The charts show each plugin’s weekly downloads over the last three months.
 				</p>
 				<News news={data.news} {dataDate} />
 			</section>

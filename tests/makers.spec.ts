@@ -201,7 +201,7 @@ test.describe('Maker pages', () => {
 		expect(await value.textContent()).not.toBe(newest);
 		await page.mouse.move(0, 0);
 		await expect(week).toHaveText('Downloads this week');
-		const chart = page.getByRole('group', { name: /Downloads a week/ });
+		const chart = page.getByRole('group', { name: /Weekly downloads/ });
 		await chart.focus();
 		await chart.press('ArrowLeft');
 		await expect(value).toHaveText(newest!.trim());
