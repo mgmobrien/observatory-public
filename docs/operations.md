@@ -76,6 +76,8 @@ Nothing is published unless Check passed on that version. A pull request's Check
 
 Changes only to Markdown or `.github/` don't start a release.
 
+To publish again, start Release by hand on `main`. Running an old release again publishes only if `main` hasn't changed since. Otherwise it stops, because it could put an old version back.
+
 There is no automatic rollback yet. If a bad version goes live, revert its pull request, or use Instant Rollback in Vercel. Instant Rollback stops new versions going live until someone turns that back on in Vercel.
 
 ## Being found in search engines

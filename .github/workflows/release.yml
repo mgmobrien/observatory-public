@@ -26,6 +26,7 @@ jobs:
     outputs:
       run: ${{ steps.compare.outputs.run }}
       tested: ${{ steps.compare.outputs.tested }}
+      attempt: ${{ steps.compare.outputs.attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,9 +40,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           result=$(.github/scripts/already-checked.sh "$GITHUB_SHA")
-          read -r run tested <<< "$result"
+          read -r run tested attempt <<< "$result"
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "tested=$tested" >> "$GITHUB_OUTPUT"
+          echo "attempt=$attempt" >> "$GITHUB_OUTPUT"
 
   check:
     needs: already-checked
@@ -59,10 +61,23 @@ jobs:
       id-token: write # signs in to Vercel, which lets only this workflow on main publish
     outputs:
       published: ${{ steps.publish.outputs.published }}
+      outdated: ${{ steps.newest.outputs.outdated }}
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      # Here and not in a job of its own, because "Re-run failed jobs" may repeat only this one
+      - name: Never publish an old version again
+        id: newest
+        if: ${{ github.run_attempt > 1 }}
+        run: |
+          newest=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
+          if [ "$newest" != "$GITHUB_SHA" ]; then
+            echo "outdated=true" >> "$GITHUB_OUTPUT"
+            echo "::error::main has a newer version than this release, so running it again could publish an old one. Start Release by hand on main instead."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
           sparse-checkout: scripts
@@ -80,10 +95,23 @@ jobs:
           path: ${{ runner.temp }}
           run-id: ${{ needs.already-checked.outputs.run || github.run_id }}
           github-token: ${{ github.token }}
+      # Someone may have started that check again since, and its new build isn't tested yet
+      - name: Make sure it is still the build that passed
+        id: same
+        if: steps.fetch.outcome == 'success'
+        continue-on-error: true
+        env:
+          RUN: ${{ needs.already-checked.outputs.run }}
+          ATTEMPT: ${{ needs.already-checked.outputs.attempt }}
+        run: |
+          if [ -z "$RUN" ]; then exit 0; fi # built and checked by this release
+          now=$(gh api "repos/$GH_REPO/actions/runs/$RUN" --jq '"\(.run_attempt) \(.conclusion)"')
+          echo "The check is at attempt $now"
+          [ "$now" = "$ATTEMPT success" ]
       # The two ids aren't keys. They are secrets so that they stay out of the logs, which anyone can read.
       - name: Sign in to Vercel
         id: sign-in
-        if: steps.fetch.outcome == 'success'
+        if: steps.same.outcome == 'success'
         continue-on-error: true
         uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
         with:
@@ -114,7 +142,7 @@ jobs:
 
       - name: Let Vercel build it instead
         id: rebuild
-        if: ${{ !cancelled() && steps.prebuilt.outcome != 'success' }}
+        if: ${{ !cancelled() && steps.newest.outcome != 'failure' && steps.prebuilt.outcome != 'success' }}
         run: |
           echo "::warning::The site that was checked could not be published as it is, so Vercel builds it once more. That is safe, but takes about two minutes longer."
           gh api -X PATCH "repos/$GH_REPO/git/refs/heads/live" -f sha="$GITHUB_SHA" -F force=true --silent
@@ -149,7 +177,8 @@ jobs:
 
   report:
     needs: [already-checked, check, publish]
-    if: ${{ !cancelled() }}
+    # Refusing to publish an old version is not a failed release
+    if: ${{ !cancelled() && !needs.publish.outputs.outdated }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
