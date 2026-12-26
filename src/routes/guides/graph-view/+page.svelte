@@ -246,8 +246,8 @@ views:
 					<strong>Topics and the gaps between them.</strong> <a href="/plugins/infranodus-graph-view">InfraNodus</a> looks at the words in
 					your notes as well as the links. It <a href={link.infra}>sends the text you choose to its
 					servers</a>, and for an empty note also passages from <a href={link.infraNotes}>notes that link to it or mention it</a>.
-					Its maker says that the servers don’t keep the text, and that the AI features send some of it to OpenAI. Beyond a free
-					allowance it costs money. We haven’t tried it.
+					Its maker says that the servers don’t keep the text, and that the AI features send some of it to OpenAI. We haven’t tried it, and it costs money beyond
+					a free allowance.
 				</li>
 				<li>
 					<strong>Older favorites.</strong> <a href="/plugins/juggl">Juggl</a> has had no new version since November 2023. It still opened a
