@@ -2,11 +2,14 @@ import { test, expect } from "@playwright/test";
 import fs from "fs";
 import { people, usesOfPlugin } from "../src/lib/loadouts/people";
 
-const pluginIds = new Set(
-  JSON.parse(
-    fs.readFileSync("static/observatory/plugin-directory.json", "utf-8"),
-  ).plugins.map((p: { id: string }) => p.id),
-);
+const read = (file: string) =>
+  JSON.parse(fs.readFileSync(`static/observatory/${file}`, "utf-8"));
+
+// A plugin that left Obsidian's list keeps its page
+const pluginIds = new Set([
+  ...read("plugin-directory.json").plugins.map((p: { id: string }) => p.id),
+  ...Object.keys(read("departed-plugins.json").plugins),
+]);
 
 for (const person of people) {
   test(`${person.name}: every line has a source and every plugin has a page`, async ({

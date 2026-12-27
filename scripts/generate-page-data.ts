@@ -682,7 +682,11 @@ async function main() {
 	const typicalOf = (period: Period) =>
 		typicalChange([...trendPlugins.values()].map(({ series }) => series.compared[period]));
 	const weekOf = (id: string) => {
-		const series = trendPlugins.get(id)?.series;
+		// A plugin that waits for its category is in no chart, but its downloads are counted
+		const waiting = uncategorized.plugins[id];
+		const series =
+			trendPlugins.get(id)?.series ??
+			(waiting && buildSeries(decodeDownloads(dates, waiting.history), dates.at(-1)!));
 		return series ? sumRange(series, 'week').value : null;
 	};
 	const totalRanks = rankByTotal(files, (id) =>
@@ -950,8 +954,9 @@ async function main() {
 		replay: openReplay(replayOfAll)
 	} satisfies LeadersPageData);
 
+	// The picture can be arranged by category, so a plugin that waits for one isn't in it yet
 	const byArrival = directory.plugins
-		.filter(({ birthdate }) => birthdate)
+		.filter(({ birthdate, category }) => birthdate && categoryNames.has(category))
 		.sort((a, b) => a.birthdate!.localeCompare(b.birthdate!) || a.id.localeCompare(b.id));
 	const skyPlaces = new Map(byArrival.map(({ id }, at) => [id, at]));
 	const skyTop = Math.max(...byArrival.map(({ downloads }) => downloads));

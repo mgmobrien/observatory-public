@@ -68,7 +68,6 @@
 
 	const { plugin, weeks, changes, get, chart, el, number, percent, date, dayBefore } = observatory;
 	const $ = (id) => document.getElementById(id);
-	const ids = [MINE, ...RIVALS];
 	const link = (id, name) => el('a', { href: `/plugins/${id}` }, name);
 	const change = (value) =>
 		el('span', { class: value >= 0.005 ? 'up' : value <= -0.005 ? 'down' : '' }, percent(value));
@@ -79,9 +78,15 @@
 			$('summary').textContent = 'It may be too new. Or check the id: it is the last part of the plugin\'s address on Observatory, with the same capital letters.';
 			throw error;
 		});
-	const all = await Promise.all(ids.map(known));
+	const me = await known(MINE);
 	const facts = await plugin(MINE);
-	const [me, ...rivals] = all;
+	// A rival can leave Obsidian's list, and the page goes on with the others
+	const found = await Promise.all(RIVALS.map((id) => weeks(id).catch(() => null)));
+	const missing = RIVALS.filter((id, i) => !found[i]);
+	if (missing.length === RIVALS.length) await known(missing[0]);
+	const rivals = found.filter(Boolean);
+	const all = [me, ...rivals];
+	const ids = all.map(({ id }) => id);
 	const today = facts.dataDate;
 
 	const before = me.downloads.at(-2);
@@ -99,6 +104,7 @@
 			? `${ahead.length < others.length ? `${ahead.length} of ${others.length} rivals` : others.length === 1 ? 'Your rival' : `All ${others.length} rivals`} did better: ${ahead.map((other) => `${other.name} (${percent(other.change)})`).join(', ')}, against ${percent(me.change)} for ${me.name}.`
 			: `No rival did better than ${percent(me.change)}.`) +
 		(me.change != null && others.length && others.length < rivals.length ? ' The rest are too new to compare.' : '') +
+		(missing.length ? ` We have no weekly numbers for ${missing.join(', ')}.` : '') +
 		` Data through ${date(today)}. Downloads include updates.`;
 
 	const { dates } = all.reduce((a, b) => (b.dates.length > a.dates.length ? b : a));

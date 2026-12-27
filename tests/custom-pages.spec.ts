@@ -3,6 +3,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { gzipSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
+import { isListed } from './listed';
 
 // The headers that Vercel adds, because the frame also relies on them
 const { headers } = JSON.parse(fs.readFileSync('vercel.json', 'utf-8')).headers[0];
@@ -26,9 +27,10 @@ const example = fs.readFileSync('src/lib/custom-pages/example.html', 'utf-8');
 test('the example opens as a page of its own, with real numbers', async ({ page }) => {
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
+	const rivals: string[] = [...example.match(/const RIVALS = \[(.*)\]/)![1].matchAll(/[\w-]+/g)].map(String);
 	const frame = await openPage(page, example);
 	await expect(frame.locator('#headline')).toContainText(/TaskNotes had [\d,]+ downloads this week/);
-	await expect(frame.locator('#table tbody tr')).toHaveCount(5);
+	await expect(frame.locator('#table tbody tr')).toHaveCount(1 + rivals.filter(isListed).length);
 	await expect(frame.locator('#versions li').first()).toBeVisible();
 	await expect(frame.locator('#new-title')).toContainText(/new plugins in/);
 	await expect(page.getByTestId('custom-bar')).toHaveText(/Made by a visitor, not by us\s+TaskNotes and its rivals/);
@@ -41,8 +43,8 @@ test('the example opens as a page of its own, with real numbers', async ({ page 
 
 test('a link inside a custom page leads to the plugin, and Back returns to the page', async ({ page }) => {
 	const frame = await openPage(page, example);
-	await frame.locator('#table a', { hasText: 'Operon' }).click();
-	await expect(page).toHaveURL(/\/plugins\/operon$/);
+	await frame.locator('#table a', { hasText: 'Kanban' }).click();
+	await expect(page).toHaveURL(/\/plugins\/obsidian-kanban$/);
 	await expect(page.locator('body header').first()).toBeVisible();
 	await page.goBack();
 	// The plugin's page has frames too
@@ -228,7 +230,7 @@ test('touching a chart shows its values and leaves them there', async ({ browser
 	const frame = await openPage(page, example);
 	await frame.locator('#race svg').tap();
 	await expect(frame.locator('.chart-tip')).toBeVisible();
-	await expect(frame.locator('.chart-tip')).toContainText('Operon');
+	await expect(frame.locator('.chart-tip')).toContainText('TaskNotes');
 	await context.close();
 });
 
@@ -249,6 +251,10 @@ test('a short link shows any plugin against its rivals, and takes nothing but id
 	await expect(page.frameLocator('iframe').locator('#headline')).toContainText('Dataview had');
 	await expect(page.frameLocator('iframe').locator('#table tbody tr')).toHaveCount(2);
 	await expect(page.getByRole('alert')).toHaveCount(0);
+	await page.goto('/data');
+	await page.goto('/customize#rivals=dataview,datacore,no-such-plugin');
+	await expect(page.frameLocator('iframe').locator('#summary')).toContainText('no weekly numbers for no-such-plugin');
+	await expect(page.frameLocator('iframe').locator('#table tbody tr')).toHaveCount(2);
 	await page.goto('/data');
 	await page.goto('/customize#rivals=dataview, no-such-plugin');
 	await expect(page.frameLocator('iframe').locator('#headline')).toContainText('"no-such-plugin"');

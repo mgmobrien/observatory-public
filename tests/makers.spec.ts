@@ -291,12 +291,15 @@ test("A maker's plugins stand on one chart, with the category's leaders a click 
 	const chart = page.locator('#compare');
 	await expect(chart.getByRole('heading')).toHaveText(/^How .+'s plugins compare$/);
 	const key = chart.getByTestId('compare-key');
-	await expect(key.getByRole('link', { name: 'Open Theme Design Utilities' })).toHaveAttribute('href', '/plugins/obsidian-theme-design-utilities');
-	await expect(key.getByRole('link', { name: 'Open Quadro' })).toBeVisible();
+	const linked = () =>
+		key.getByRole('link', { name: /^Open / }).evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+	await expect(key.getByRole('link', { name: /^Open / }).nth(1)).toBeVisible();
+	const own = await linked();
+	for (const href of own) expect(href).toMatch(/^\/plugins\/[\w-]+$/);
 
 	await expect(async () => {
 		await chart.getByText(/^Top in /).click();
-		await expect(key.getByRole('link', { name: 'Open Quadro' })).toBeHidden({ timeout: 1000 });
+		await expect.poll(linked, { timeout: 1000 }).not.toEqual(own);
 	}).toPass();
 	await chart.getByText('All time', { exact: true }).click();
 	await expect(chart.getByTestId('compare-period')).toHaveText(/20(1|2)\d to /);

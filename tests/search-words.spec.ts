@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { isListed } from './listed';
 import { guideOf, searched } from '../src/lib/search-words';
 import { guides } from '../src/lib/guides/guides';
 
@@ -30,8 +31,10 @@ test('the description of a plugin opens with what it does', async ({ page }) => 
 	await page.goto('/plugins/dataview');
 	const description = page.locator('meta[name="description"]');
 	await expect(description).toHaveAttribute('content', /^Treats your vault .* See its history of [\d,]+ downloads/);
-	await page.goto('/plugins/rss-dashboard');
-	await expect(description).toHaveAttribute('content', /^Collects RSS feeds/);
+	if (isListed('rss-dashboard')) {
+		await page.goto('/plugins/rss-dashboard');
+		await expect(description).toHaveAttribute('content', /^Collects RSS feeds/);
+	}
 });
 
 test('The sitemap says when guides and plugins last changed, and never names a day to come', async ({
