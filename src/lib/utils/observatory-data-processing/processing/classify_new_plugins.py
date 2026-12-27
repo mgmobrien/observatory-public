@@ -246,7 +246,7 @@ def keep_valid(classification, plugin_ids, subcategories, tags):
         answer = {plugin_id: classification[plugin_id]}
         try:
             validate_classification(answer, [plugin_id], subcategories, tags)
-        except ValueError as e:
+        except (TypeError, ValueError) as e:
             print(f"Unusable answer for {plugin_id}: {e}")
             continue
         valid.update(answer)

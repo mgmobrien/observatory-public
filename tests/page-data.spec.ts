@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { categoryPath, namedCategories } from '../src/lib/directory-page';
 
 test.describe('Page data', () => {
 	test('Pages load from small files', async ({ request }) => {
@@ -37,6 +38,22 @@ test.describe('Page data', () => {
 		filled.delete('uncategorized');
 		for (const id of filled) {
 			expect(page).toContain(`href="/categories/${id}"`);
+		}
+	});
+
+	test('A plugin that waits for its category links to none', async ({ request }) => {
+		const names = new Map([['b', 'Backup'], ['a', 'AI']]);
+		expect(namedCategories(['b', 'uncategorized', 'a', 'b'], names)).toEqual([
+			{ id: 'a', name: 'AI' },
+			{ id: 'b', name: 'Backup' }
+		]);
+		expect(categoryPath({ category: 'uncategorized', categoryName: '' })).toBeNull();
+		expect(categoryPath({ category: 'b', categoryName: 'Backup' })).toBe('/categories/b');
+
+		const { plugins } = await (await request.get('/observatory/plugin-directory.json')).json();
+		const waiting = plugins.find(({ category }: { category: string }) => category === 'uncategorized');
+		for (const path of ['/plugins', ...(waiting ? [`/plugins?search=${waiting.id}`] : [])]) {
+			expect(await (await request.get(path)).text(), path).not.toContain('/categories/uncategorized');
 		}
 	});
 

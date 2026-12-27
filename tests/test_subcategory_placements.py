@@ -31,10 +31,15 @@ PLACEMENTS = json.loads((CATEGORIES_DIR / 'placements.json').read_text())
 class SubcategoryPlacementsTest(unittest.TestCase):
     def test_a_plugin_without_an_answer_is_asked_about_again_and_costs_the_others_nothing(self):
         good = {'subcategories': [SUBCATEGORIES[0]['id']], 'tags': []}
-        chunk = {id: {'name': id} for id in ('fine', 'forgotten', 'wrong', 'never')}
+        chunk = {id: {'name': id} for id in ('fine', 'forgotten', 'wrong', 'odd', 'never')}
         replies = [
-            {'fine': good, 'wrong': {'subcategories': ['made-up'], 'tags': []}, 'stranger': good},
-            {'forgotten': good, 'wrong': good},
+            {
+                'fine': good,
+                'wrong': {'subcategories': ['made-up'], 'tags': []},
+                'odd': {'subcategories': [{'id': 'x'}], 'tags': []},
+                'stranger': good,
+            },
+            {'forgotten': good, 'wrong': good, 'odd': good},
         ]
         asked = []
 
@@ -44,8 +49,8 @@ class SubcategoryPlacementsTest(unittest.TestCase):
             return keep_valid(reply, plugins, SUBCATEGORIES, {'tags': {}})
 
         answers = enrich_classifications(chunk, ask_twice(chunk, ask))
-        self.assertEqual(asked, [['fine', 'forgotten', 'wrong', 'never'], ['forgotten', 'wrong', 'never']])
-        self.assertEqual(set(answers), {'fine', 'forgotten', 'wrong'})
+        self.assertEqual(asked, [list(chunk), ['forgotten', 'wrong', 'odd', 'never']])
+        self.assertEqual(set(answers), {'fine', 'forgotten', 'wrong', 'odd'})
         self.assertEqual(answers['fine']['category'], SUBCATEGORIES[0]['category'])
 
     def test_the_first_answers_stay_when_asking_again_fails(self):

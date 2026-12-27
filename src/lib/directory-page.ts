@@ -85,6 +85,24 @@ function pictureOf(sky: SkyData, plugins: DirectoryPlugin[], category: string) {
 	};
 }
 
+/** The categories that plugins are in, by name. A new plugin can wait a night for one, which has no page. */
+export const namedCategories = (
+	ids: string[],
+	names: Map<string, string>
+): Array<{ id: string; name: string }> =>
+	[...new Set(ids)]
+		.flatMap((id) => (names.has(id) ? [{ id, name: names.get(id)! }] : []))
+		.sort((a, b) => a.name.localeCompare(b.name));
+
+/** The page of a plugin's category, or null while the plugin waits for one */
+export const categoryPath = ({
+	category,
+	categoryName
+}: {
+	category?: string;
+	categoryName?: string;
+}): string | null => (category && categoryName ? `/categories/${category}` : null);
+
 /**
  * `sky` is null when the view has no picture, and `found` holds the plugins that match a
  * search, best first.
