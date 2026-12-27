@@ -1,4 +1,5 @@
 import type { Column } from '../../shared/BaseTable/types';
+import { categoryPath } from '$lib/directory-page';
 import { categoryIcons } from '$lib/config/observatory/categoryIcons';
 import { formatCompact, formatDate } from '$lib/downloads/axis';
 import AboutCell from '../cells/AboutCell.svelte';
@@ -50,6 +51,8 @@ export const defaultColumns: Column[] = [
 		width: '21%',
 		class: 'hidden md:table-cell',
 		render: (plugin) => {
+			const href = categoryPath(plugin);
+			if (!href) return { text: '-', wrapperClass: 'text-muted-foreground' };
 			const categoryId = plugin.category || '';
 			const Icon = categoryIcons[categoryId];
 
@@ -64,9 +67,9 @@ export const defaultColumns: Column[] = [
 					'aria-label': plugin.categoryName,
 					title: plugin.categoryName
 				},
-				after: plugin.categoryName || categoryId,
+				after: plugin.categoryName,
 				wrapperClass: 'flex items-center gap-2 truncate text-muted-foreground',
-				href: `/categories/${categoryId}`,
+				href,
 				tooltipText: plugin.categoryName
 			};
 		}

@@ -61,7 +61,7 @@ function describe(plugin: DirectoryPlugin) {
 		id: plugin.id,
 		name: plugin.name,
 		does: plugin.description,
-		category: plugin.categoryName,
+		category: plugin.categoryName || undefined,
 		downloads: plugin.downloads,
 		week: plugin.week ?? undefined,
 		lastUpdate: plugin.lastUpdated
