@@ -12,8 +12,11 @@ from plugin_listing import BLOCKED  # noqa: E402
 from classify_new_plugins import (  # noqa: E402
     MAX_SUBCATEGORIES_PER_PLUGIN,
     apply_placements,
+    ask_twice,
     categories_of,
     create_prompt,
+    enrich_classifications,
+    keep_valid,
     validate_classification,
 )
 from classify_unlisted_plugins import find_unlisted, read_answer, still_there  # noqa: E402
@@ -26,6 +29,38 @@ PLACEMENTS = json.loads((CATEGORIES_DIR / 'placements.json').read_text())
 
 
 class SubcategoryPlacementsTest(unittest.TestCase):
+    def test_a_plugin_without_an_answer_is_asked_about_again_and_costs_the_others_nothing(self):
+        good = {'subcategories': [SUBCATEGORIES[0]['id']], 'tags': []}
+        chunk = {id: {'name': id} for id in ('fine', 'forgotten', 'wrong', 'odd', 'never')}
+        replies = [
+            {
+                'fine': good,
+                'wrong': {'subcategories': ['made-up'], 'tags': []},
+                'odd': {'subcategories': [{'id': 'x'}], 'tags': []},
+                'stranger': good,
+            },
+            {'forgotten': good, 'wrong': good, 'odd': good},
+        ]
+        asked = []
+
+        def ask(plugins):
+            asked.append(list(plugins))
+            reply = json.loads(json.dumps(replies[len(asked) - 1]))
+            return keep_valid(reply, plugins, SUBCATEGORIES, {'tags': {}})
+
+        answers = enrich_classifications(chunk, ask_twice(chunk, ask))
+        self.assertEqual(asked, [list(chunk), ['forgotten', 'wrong', 'odd', 'never']])
+        self.assertEqual(set(answers), {'fine', 'forgotten', 'wrong', 'odd'})
+        self.assertEqual(answers['fine']['category'], SUBCATEGORIES[0]['category'])
+
+    def test_the_first_answers_stay_when_asking_again_fails(self):
+        def ask(plugins):
+            if len(plugins) == 1:
+                raise RuntimeError('rate limit')
+            return {'fine': {}}
+
+        self.assertEqual(ask_twice({'fine': {}, 'forgotten': {}}, ask), {'fine': {}})
+
     def test_every_category_has_subcategories_and_ids_are_unique(self):
         self.assertEqual({s['category'] for s in SUBCATEGORIES}, {c['id'] for c in CATEGORIES})
         ids = [s['id'] for s in SUBCATEGORIES]

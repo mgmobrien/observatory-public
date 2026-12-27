@@ -38,7 +38,7 @@ import type {
 	PluginPageData,
 	LeaderPlaces
 } from '../src/lib/page-data';
-import { directoryPage, OPENING_VIEW } from '../src/lib/directory-page';
+import { directoryPage, namedCategories, OPENING_VIEW } from '../src/lib/directory-page';
 import { chartOnly, readTwoByTwos, type TwoByTwo } from '../src/lib/two-by-two';
 import {
 	buildMakerNames,
@@ -1083,12 +1083,14 @@ async function main() {
 				sky: skyPlaces.get(plugin.id),
 				week: weekOf(plugin.id),
 				weeks: packLine(Array.from({ length: LINE_WEEKS }, (_, i) => weekly.at(i - LINE_WEEKS) ?? null)),
-				categoryName: categoryNames.get(plugin.category) ?? plugin.category
+				// Empty while a new plugin waits for its category
+				categoryName: categoryNames.get(plugin.category) ?? ''
 			};
 		}),
-		allCategories: [...new Set(directory.plugins.map((plugin) => plugin.category))]
-			.map((id) => ({ id, name: categoryNames.get(id) ?? id }))
-			.sort((a, b) => a.name.localeCompare(b.name)),
+		allCategories: namedCategories(
+			directory.plugins.map((plugin) => plugin.category),
+			categoryNames
+		),
 		subcategories: Object.fromEntries(
 			allCategories.map(({ id }) => [
 				id,
