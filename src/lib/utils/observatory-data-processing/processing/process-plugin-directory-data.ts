@@ -23,7 +23,7 @@ async function processData() {
 		.sort();
 
 	// Get latest data
-	const latestMetadataFile = metadataFiles.pop();
+	const latestMetadataFile = metadataFiles.at(-1);
 
 	const metadataArray = JSON.parse(
 		fs.readFileSync(join(METADATA_DIR, latestMetadataFile || ''), 'utf-8')
@@ -32,7 +32,7 @@ async function processData() {
 	// Build birthdates index
 	const birthdatesIndex = new Map<string, string>();
 
-	// Process files from oldest to newest
+	// From oldest to newest, with the latest day too, or a plugin would have no date on its first day
 	for (const file of metadataFiles) {
 		const data = JSON.parse(fs.readFileSync(join(METADATA_DIR, file), 'utf-8'));
 		const date = file.replace('metadata-', '').replace('.json', '');

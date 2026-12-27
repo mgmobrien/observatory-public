@@ -1,5 +1,6 @@
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test';
 import { readFileSync } from 'fs';
+import { isListed } from './listed';
 import { hasEveryWord, stem } from '../src/lib/search/words';
 
 const { plugins } = JSON.parse(readFileSync('static/observatory/plugin-directory.json', 'utf-8'));
@@ -26,6 +27,7 @@ test.describe('Search', () => {
 		['heatmap calender', 'heatmap-calendar', 'spelling']
 	]) {
 		test(`"${query}" finds ${id} first`, async ({ request }) => {
+			test.skip(!isListed(id), 'It left the list');
 			const results = await search(request, query);
 			expect(results.kind).toBe(kind);
 			expect(results.plugins[0].id).toBe(id);
@@ -39,6 +41,7 @@ test.describe('Search', () => {
 		['make slides from notes', 'obsidian-advanced-slides']
 	]) {
 		test(`"${query}" finds ${id}, which does that job`, async ({ request }) => {
+			test.skip(!isListed(id), 'It left the list');
 			const { plugins } = await search(request, query);
 			expect(plugins.slice(0, 3).map((plugin: { id: string }) => plugin.id)).toContain(id);
 		});
@@ -57,6 +60,7 @@ test.describe('Search', () => {
 
 	for (const query of ['folder notes plugin', 'obsidian folder notes', 'notes folder']) {
 		test(`"${query}" still finds the plugin with that name first`, async ({ request }) => {
+			test.skip(!isListed('folder-notes'), 'It left the list');
 			const { plugins } = await search(request, query);
 			expect(plugins[0].id).toBe('folder-notes');
 		});
@@ -278,8 +282,8 @@ test.describe('Search', () => {
 	});
 
 	test('the plugins page lists the best match first until a column is chosen', async ({ page }) => {
-		await page.goto('/plugins?search=sync+with+google+calendar');
-		await expect(page.locator('tbody tr').first()).toContainText('Sync Google Calendar');
+		await page.goto('/plugins?search=is+dataview+abandoned');
+		await expect(page.locator('tbody tr').first()).toContainText('Dataview');
 		await page.goto('/plugins?search=excaldraw');
 		await expect(page.getByText('match a similar spelling')).toBeVisible();
 		await page.goto('/plugins?search=kanban&sort=name&direction=desc');

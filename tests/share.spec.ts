@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { firstListed } from './listed';
 import { chartPath, chartsOn, pagePath, picturePath, readChoice } from '../src/lib/share';
 
 const tag = (html: string, name: string) =>
@@ -58,7 +59,7 @@ const CHART_LINKS = [
 	'/themes',
 	'/boom',
 	'/guides/falling-downloads',
-	'/plugins/tag-wrangler',
+	`/plugins/${firstListed('tag-wrangler', 'table-editor-obsidian')}`,
 	'/makers/zsviczian',
 	'/categories/ai-assistance',
 	'/categories/search-discovery/text-search'
