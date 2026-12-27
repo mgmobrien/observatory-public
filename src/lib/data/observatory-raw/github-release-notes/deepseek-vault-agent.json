@@ -1,9 +1,44 @@
 {
  "repo": "raf-159357/deepseek-vault-agent",
  "status": "ok",
- "checkedAt": "2026-12-24T03:10:34Z",
- "obsidianUpdated": 1796817784000,
+ "checkedAt": "2026-12-27T06:54:53Z",
+ "obsidianUpdated": 1798268463000,
  "releases": [
+  {
+   "tag": "1.1.4",
+   "name": "1.1.4",
+   "publishedAt": "2026-12-26T07:01:03Z",
+   "prerelease": false,
+   "notes": "## What's New in 1.1.4 / 1.1.4 社区插件商店合规与可复现构建修复\n\n### Community Plugins Automated Scan & Reproducible Build / 消除自动扫描样式风险并恢复商店收录\n\n- **Resolved `obsidianmd/no-static-styles-assignment` Scanner Risks (`0` remaining) / 彻底清零社区商店扫描样式风险**：\n  - Moved FAB progress-ring SVG `stroke-dasharray` and `stroke-dashoffset` assignments in `src/main.ts` to CSS custom properties (`--dsv-ring-dash`, `--dsv-ring-offset`) consumed in `styles.css`.\n  - Migrated optical WebGL canvas dimming and custom background photo opacity/blur to CSS classes (`.dsv-bg-gl.is-dimmed`, `.dsv-bg-photo.is-active`, `.has-blur`) + CSS custom properties (`--dsv-photo-opacity`, `--dsv-photo-blur`), also removing 3 unnecessary `!important` rules.\n- **Deterministic Reproducible Build / 支持商店门户逐字节构建校验**：\n  - Replaced the wall-clock build timestamp in `esbuild.config.mjs` with deterministic `v${pkg.version}` and normalized LF newlines, and committed `package-lock.json` so `community.obsidian.md` can verify `main.js` byte-for-byte.\n- **Preserves Full 1.1.3 iPhone & Desktop Experience / 完整保留 1.1.3 真机修复与全部功能**：\n  - Keeps iOS WebKit `createSvg` token-by-token class fix, v1.0.6 `48×48` Big Fat Fish FAB with mobile safe-area bounds & auto-recovery, Reading View launch safety, SAG2 local vault retrieval, custom skills, and live ⚙️ appearance drawer.\n\n---\n\n> Verified with `npm run build`, `eslint-plugin-obsidianmd` (`0` errors), all 18 automated test suites, static AST style checks (`0` hits), and Playwright iOS WebKit + desktop E2E verification."
+  },
+  {
+   "tag": "1.1.3",
+   "name": "1.1.3",
+   "publishedAt": "2026-12-24T07:18:15Z",
+   "prerelease": false,
+   "notes": "## What's New in 1.1.3 / 1.1.3 iPhone 关键崩溃修复\n\n### Critical iOS Safari / WebKit Fix / 根治苹果真机弹窗空白与悬浮球兼容问题\n\n- **Fixes Empty Modal Crash on iPhone (`createSvg` `InvalidCharacterError`) / 根治弹窗打开变空白的真机崩溃**：\n  - Fixed `src/ui/icons.ts` passing space-separated class strings to Obsidian's `createSvg()`, which threw `InvalidCharacterError` on iOS WebKit and aborted `AgentModal`, `NotebookModal`, and `AppearanceDrawer` right after the first icon. Classes are now added one token at a time with full `try/catch` safety.\n- **Hardened v1.0.6 Big Fat Fish FAB Positioning & Visibility / 大肥鱼悬浮球双写定位与 49 层级加固**：\n  - Keeps exact `1.0.6` `48×48` (`object-fit: contain`) appearance & animations while adding CSS variable defaults (`right: var(--dsv-fab-right, 16px); bottom: var(--dsv-fab-bottom, 112px)`), dual `setCssProps` + `setCssStyles` coordinate writes, `z-index: 49` (above all mobile toolbars, strictly below `--layer-modal: 50`), delayed cold-boot layout checks (`500ms` / `1600ms`), and live status feedback on Settings → **Reset position (重置回右下角)**.\n- **Cleaner Mobile Top Header / 消除原生 `✕` 与提示文字重叠**：\n  - Higher-specificity suppression of Obsidian's native `.modal-close-button` on `.dsv-sheet-modal` and cleaner grabber bar without colliding corner hint text.\n\n---\n\n> Passed `eslint-plugin-obsidianmd` (0 errors), all 18 automated test suites, and strict real-Obsidian `createSvg` E2E mobile + desktop verification."
+  },
+  {
+   "tag": "1.1.2",
+   "name": "1.1.2",
+   "publishedAt": "2026-12-24T05:46:14Z",
+   "prerelease": false,
+   "notes": "## What's New in 1.1.2 / 1.1.2 移动端兼容修复与稳定加固\n\n### Hotfix & Mobile Compatibility / iPhone 与安卓真机修复\n\n- **Restores Exact v1.0.6 Big Fat Fish FAB + Safe-Area Auto-Recovery / 悬浮球完全延续 1.0.6 尺寸动效并根治消失与卡顶**：\n  - Restores the exact `1.0.6` `48×48` (`object-fit: contain`) FAB icon appearance and classic breathing/walking/tap/landing animations.\n  - Adds safe-area coordinate clamping (`minRight: 12px`, `minBottom: 96px` above the mobile bottom bar, `maxBottom` clearing the top status bar / Dynamic Island) and **automatic self-healing** on launch so any previously trapped top-edge coordinates immediately snap back to bottom-right (`16px, 112px`).\n  - Inserts the FAB cleanly before any open `.modal-container` (so enabling the plugin in Settings never overlaps the Settings title), and auto-verifies DOM attachment & safe coordinates on `layout-change`, `active-leaf-change`, `resize`, and `visibilitychange` so returning to normal note pages always keeps it visible.\n  - Adds a **Reset position (重置回右下角)** button and **Gentle walk (悬浮球小步走动)** toggle in Settings.\n- **Fixes Reading View Launch Crash / 修复阅读视图下点不开弹窗的崩溃**：\n  - Guards `view.editor` in `buildContext()` so tapping the FAB or running commands from Reading View, non-editor panes, or empty workspaces always opens cleanly.\n- **Zero-Overhead Default Rendering & Faster Mobile Startup / 零负担按需 WebGL 与无卡顿冷启动**：\n  - Default `静谧纸墨 (Washi)` theme allocates zero WebGL contexts and runs zero idle RAF ticks; WebGL activates on demand only when selecting dynamic optical themes (`窗边树影 / 窗前微雨 / 晴光水影 / 丝绸流光`), wrapped with defensive `try/catch` fallbacks.\n  - Defers cold-start SAG2 vault scan by 600ms so app launch and plugin enable never block mobile UI.\n- **Header & Sticky Footer Polish / 细节修复**：\n  - Fixes `学习资料 AI 分析` header subtitle truncation on narrow phones and aligns the sticky footer flush on both Mobile and Desktop.\n\n---\n\n> Passed `eslint-plugin-obsidianmd` (0 errors), all 18 automated test suites, and end-to-end mobile/desktop Chromium verification."
+  },
+  {
+   "tag": "1.1.1",
+   "name": "1.1.1",
+   "publishedAt": "2026-12-24T05:03:00Z",
+   "prerelease": false,
+   "notes": "## What's New in 1.1.1 / 1.1.1 更新亮点\n\n### Visual & Interactive Overhaul (Desktop & Mobile) / 双端全面视觉与交互升级\n\n- **Live In-Modal Appearance Drawer (⚙️)**: Customize everything live inside `AI Command` or `Study Material AI Analysis` without leaving the dialog — upload/clear your own background photo, drag **Opacity (10%–88%)** & **Blur (0–12px)** sliders, switch **Lucide / Phosphor Duotone** open-source icon packs, pick from **5 procedural WebGL optical themes** (`Washi`, `Komorebi`, `Rain`, `Caustics`, `Fluid`), choose **Linear Top Skylight / Apple Breathing Glow**, adjust subtle tactile press feels (no bounce-drop), and set close button placement.\n- **Unified Top Segmented Switcher & Single-Row Header**: Clean `AI 指令 | 学习资料 AI 分析` switcher at the top, circular colored droplet skill selector (`考 期末复习 ▾`), glowing `SAG2 · N 篇` pill, ⚙️ live appearance trigger, and safe-area `收起 ✕` button (avoiding mobile top-right Control Center gestures and hiding Obsidian's redundant `×` on both Desktop and Mobile).\n- **Floating 3-Metric SAG2 Vault Drawer**: Tap `SAG2 · N 篇` to inspect indexed notes, section chunks, cumulative saved chars, try built-in abbreviation pills (`甲减`, `心梗`, `休克`, `胸水`, `慢粒`), run 0-Token instant local search, and quote any hit straight into your prompt.\n- **Refined Card Hierarchy**: Compact note-context composer card, Smart Hero card (`智能资料袋` + `溯源问答` sub-cards) + 2×2 semantic quick tiles, Studio 2×3 cards with clear subtitles and Phosphor semantic tinting, 3 clickable AI analysis guide rows in Smart Deck, and the Big Fat Fish avatar embedded in the primary CTA button.\n- **Built on 1.1.0 SAG2 + Custom Skills**: Includes zero-dependency local SAG2 incremental indexing, 0-Token multi-hop + DPP deduplication, deterministic cache-friendly vault map prefix, DeepSeek web-research custom skill builder, and NotebookLM clickable `[1][2]` citation drawers.\n\n---\n\n> Passed `eslint-plugin-obsidianmd` (0 errors) and all 18 automated test suites."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "1.1.0",
+   "publishedAt": "2026-12-24T03:36:58Z",
+   "prerelease": false,
+   "notes": "# Release 1.1.0 — SAG2 本地仓库预处理引擎 & 移动端全面体验升级\n\n## 核心亮点\n\n### 1. SAG2 零依赖本地仓库预处理检索与省 Token 缓存优化\n- **全平台原生离线索引**：iPhone、Android、桌面端开箱即用，无需本地 Ollama 或外部向量库。安装启用后自动扫描全库 Markdown 笔记并持久化增量索引（`sag2-index.json`），实时监听笔记创建、修改、重命名与删除（含插件自动写入的笔记）。\n- **本地 0 Token 简称展开 + 多跳 DPP 召回**：内置医学/通用高频简称词表（如 `甲减 → 甲状腺功能减退`、`心梗 → 心肌梗死`）并支持设置页自定义 `简称=全称` 规则；结合 YAML `aliases`/`tags`、`[[双链]]`、标题分块、BM25 倒排打分、2-Hop 多跳扩展与贪心 DPP 去重，在严格句界字符预算内向 DeepSeek 回灌最高信息密度片段。\n- **DeepSeek Prompt Cache 命中率提升**：注入按字典序固定的稳定仓库知识地图前缀（不含易变时间戳），减少整篇长文重复读入，显著降低 Token 消耗。\n- **弹窗内 SAG2 直查抽屉**：点击顶部 `SAG2 · N 篇` 胶囊即可离线 0 Token 试搜全库、查看累计免整篇读取字数，并一键引用片段提问或重建索引。\n\n### 2. 自定义学习技能 & DeepSeek 联网调研构建\n- 完整保留 `学习拆解`、`期末复习`、`文献拆解`、`手帐打卡`、`思维框架提取`、`其他` 六大内置技能。\n- 支持自由新建、编辑、删除自定义学习技能，并新增 **「DeepSeek 联网调研并生成」**：描述你的备考或科研场景，DeepSeek 可联网调研学习法并自动生成专属目录契约、章节骨架与检索规范。\n\n### 3. NotebookLM 风格溯源问答与空态智能工作台\n- `溯源问答` 新增 **SAG2 全库联动开关**、多轮记录折叠、可点击的 `[1] [2]` 原文摘录抽屉及一键追问建议。\n- 消除首页与智能资料袋大面积留白，新增 **「学习资料 AI 分析 · 智能资料袋」** 主卡与高频快捷入口。\n\n### 4. 移动端防误触安全区抽屉、大肥鱼全覆盖与全面自定义外观\n- 抽屉顶部自动避开手机右上角系统下滑热区，支持按住顶栏下滑关闭，并可在设置中自由切换关闭键位置（安全区右上 / 底部左侧 / 仅下滑关闭）。\n- 顶部技能栏收纳进左上角水滴胶囊，弹出层挂在顶层杜绝遮挡与卡顿。\n- 大肥鱼悬浮球整圆全覆盖无文字遮挡，完整延续真机验证稳定的 iOS / Android 点击防误触与自由拖动定位。\n- 设置页全面开放：开源图标风格（Lucide 极简线稿 / Phosphor Duotone 双色）、用户自定义背景照片上传 + 透明度与轻柔雾化调节、5 套纯代码光学背景、环境灯光（Linear 顶光 / Apple 边缘光 / 无）与按压触感反馈（无弹跳落地）。"
+  },
   {
    "tag": "1.0.6",
    "name": "1.0.6",

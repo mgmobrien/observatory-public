@@ -1,9 +1,37 @@
 {
  "repo": "gibsonchan-5/fleur-epub",
  "status": "ok",
- "checkedAt": "2026-12-25T07:26:34Z",
- "obsidianUpdated": 1797994124000,
+ "checkedAt": "2026-12-27T06:54:53Z",
+ "obsidianUpdated": 1798281757000,
  "releases": [
+  {
+   "tag": "0.2.59",
+   "name": "0.2.59",
+   "publishedAt": "2026-12-27T04:10:13Z",
+   "prerelease": false,
+   "notes": "## Revert page-turn style options & community review fix\n\n- **Removed the page-turn effect setting** — the 「翻页效果」 row (slide / fade / zoom / none) is gone from the Aa appearance panel, along with the `pageTurnStyle` setting. Paginated page turns always use the default compositor slide animation (the previous default), so behavior is identical to 0.2.58's default. A leftover `pageTurnStyle` key in existing data.json is simply ignored.\n- **Community review fix** — removed the fade/zoom branch that assigned inline styles directly (`obsidianmd/no-static-styles-assignment`, vendor/foliate-js/paginator.js); the remaining slide animation uses only WAAPI `animate()` keyframes.\n- No other behavior changes; desktop and mobile tap/swipe page turning are untouched."
+  },
+  {
+   "tag": "0.2.58",
+   "name": "0.2.58",
+   "publishedAt": "2026-12-26T12:26:52Z",
+   "prerelease": false,
+   "notes": "## Page-turn effects & mobile menu fix\n\n- **Page-turn style setting** — the Aa appearance panel (mobile and desktop) now has a 「翻页效果」 row with four effects for paginated mode: **平移** (slide, default), **淡入** (fade), **缩放** (zoom), and **无动画** (none). The choice is saved as `pageTurnStyle` and applied live to the paginator; 「恢复默认排版」 resets it to slide. Fade/zoom/slide run on compositor-friendly WAAPI animations, and rapid taps finish the in-flight animation and start the next page immediately.\n- **Mobile: tapping the book page now closes the open Aa/font panel** — once mobile taps were routed on `touchend`, the iframe no longer emitted the synthetic `mousedown` that used to dismiss the panel. Touching the book text now closes the panel immediately and that tap is consumed (no accidental page turn or chrome toggle); swiping still turns pages as usual."
+  },
+  {
+   "tag": "0.2.57",
+   "name": "0.2.57",
+   "publishedAt": "2026-12-26T12:12:37Z",
+   "prerelease": false,
+   "notes": "## Mobile page turns\n\n- **Tap-to-turn now responds on release** — mobile paginated mode routes taps on `touchend` instead of waiting for the system-synthesized `click` (which Android WebView delays and foliate's touchmove handling could swallow when a finger jitters). Links, annotations, text selection and interactive elements keep their native click path; the following trusted click is suppressed so a tap turns exactly one page.\n- **No more snap fight on light taps** — the paginator now has an 8px drag slop: finger jitter below the threshold no longer enters scrolling, prevents clicks or triggers a 300ms snap-back at touch end; pure taps skip snap entirely.\n- **Snappier page animation** — mobile page turns and gesture snaps are 220ms with `easeOutCubic` (was 400ms ease-in-out), so turns start immediately and rapid taps feel responsive.\n- **Less per-turn work** — TTS is stopped on page turn only when read-aloud is actually active."
+  },
+  {
+   "tag": "0.2.56",
+   "name": "0.2.56",
+   "publishedAt": "2026-12-26T10:42:37Z",
+   "prerelease": false,
+   "notes": "## Mobile & reading\n\n- **Mobile font picker** — the font selector on mobile is now an in-page scrollable overlay instead of the system `<select>`, fixing landscape lists that would not scroll and portrait selections that did not apply on tablets (e.g. vivo). Selection, download-on-pick and local-font scanning keep working.\n- **Annotation location groups** — annotations are grouped by their full location path (collection sub-book › chapter) in the sidebar, mobile annotation sheet and exported notes, with legacy annotations resolved by CFI.\n\n## Privacy & security hardening\n\n- **Remote Markdown images blocked by default** — comments, AI answers and exported notes show a placeholder for remote images instead of contacting third-party hosts; can be allowed in Settings → Privacy & Security.\n- **CSS input guards** — custom reading backgrounds must be raster base64 data URIs and font stacks are sanitized before entering chapter CSS.\n- **Explicit key-host binding** — startup auto-binding removed; typing a key only binds an existing matching host or the provider's official preset host, while custom endpoints require explicitly saving the Base URL. Settings now shows the bound host.\n- **CSV export** guards against formula injection; **AI error bodies** are truncated; **Qwen TTS** audio URLs must be public HTTPS without credentials.\n- README privacy notes updated to match the implementation."
+  },
   {
    "tag": "0.2.55",
    "name": "0.2.55",
