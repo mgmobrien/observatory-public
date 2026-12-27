@@ -236,11 +236,42 @@ def validate_classification(classification, plugin_ids, subcategories, tags):
             print(f"Dropping invalid tags for {plugin_id}: {dropped_tags}")
         data['tags'] = sorted(set(valid_tags))
 
+def keep_valid(classification, plugin_ids, subcategories, tags):
+    """The answers that can be used. One bad or missing answer must not cost the others theirs."""
+    valid = {}
+    for plugin_id in plugin_ids:
+        if not isinstance(classification.get(plugin_id), dict):
+            print(f"No answer for {plugin_id}")
+            continue
+        answer = {plugin_id: classification[plugin_id]}
+        try:
+            validate_classification(answer, [plugin_id], subcategories, tags)
+        except ValueError as e:
+            print(f"Unusable answer for {plugin_id}: {e}")
+            continue
+        valid.update(answer)
+    return valid
+
+def ask_twice(plugins, ask):
+    """Asks once more about the plugins that got no usable answer. `ask` returns the usable ones."""
+    answers = ask(plugins)
+    left = {id: data for id, data in plugins.items() if id not in answers}
+    if left and answers:
+        print(f"Asking again about {', '.join(left)}")
+        try:
+            answers.update(ask(left))
+        except Exception as e:
+            # The first answers are paid for and good. A limit stops the next chunk as well.
+            print(f"Asking again failed: {e}")
+    return answers
+
 def enrich_classifications(chunk, chunk_classifications):
     """Merge model output with source metadata stored locally."""
     enriched = {}
     for plugin_id, source_data in chunk.items():
-        model_data = chunk_classifications[plugin_id]
+        model_data = chunk_classifications.get(plugin_id)
+        if not model_data:
+            continue
         enriched[plugin_id] = {
             "category": model_data["category"],
             "alsoIn": model_data["alsoIn"],
@@ -553,20 +584,22 @@ def classify_new_plugins(
         print(f"\nProcessing chunk {chunk_num}/{total_chunks} ({len(chunk)} plugins)")
         print(f"Plugins in this chunk: {', '.join(chunk.keys())}")
 
-        try:
+        def ask(plugins):
             print("Sending to Claude for classification...")
             response = client.messages.create(
                 model=model_name,
-                max_tokens=output_token_limit(len(chunk)),
+                max_tokens=output_token_limit(len(plugins)),
                 messages=[{
                     "role": "user",
-                    "content": create_prompt(chunk, subcategories, tags)
+                    "content": create_prompt(plugins, subcategories, tags)
                 }]
             )
 
             print("Parsing Claude's response...")
-            chunk_classifications = parse_classification_response(response)
-            validate_classification(chunk_classifications, chunk.keys(), subcategories, tags)
+            return keep_valid(parse_classification_response(response), plugins, subcategories, tags)
+
+        try:
+            chunk_classifications = ask_twice(chunk, ask)
             chunk_classifications = enrich_classifications(chunk, chunk_classifications)
             print(f"Successfully classified {len(chunk_classifications)} plugins in this chunk")
 

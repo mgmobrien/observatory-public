@@ -32,7 +32,10 @@ test.describe('Page data', () => {
 		const read = async (path: string) => (await request.get(`/observatory/${path}.json`)).json();
 		const { plugins } = await read('plugin-directory');
 		const page = await (await request.get('/categories')).text();
-		for (const id of new Set(plugins.map(({ category }: { category: string }) => category))) {
+		const filled = new Set(plugins.map(({ category }: { category: string }) => category));
+		// New plugins can wait a night for their category, and those have no page together
+		filled.delete('uncategorized');
+		for (const id of filled) {
 			expect(page).toContain(`href="/categories/${id}"`);
 		}
 	});
