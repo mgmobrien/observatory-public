@@ -294,8 +294,8 @@
 	<section class="space-y-3">
 		<h2 class="text-xl font-semibold">Every daily file since 2020</h2>
 		<p>
-			The files that all of this is made from are public too: Obsidian's own counts and plugin lists,
-			unchanged, for nearly every day since October 2020. The
+			The files that all of this is made from are public too: Obsidian's own counts and plugin lists
+			for nearly every day since October 2020. The
 			<a class="underline" href="https://github.com/mgmobrien/observatory-public/blob/main/docs/history.md"
 				>guide to the daily files</a
 			> says how to download them, and how to run this whole site on them with one command.

@@ -681,6 +681,13 @@ def process_file(headers: Dict[str, str], filepath: str, file_type: str, stats: 
                             raise
                         logger.warning(f"Keeping the saved copy of {date_str}: {filepath}")
 
+                if saved and data and file_type == 'metadata':
+                    # A plugin can arrive, get its page, and leave the list on the same day. Without
+                    # its entry the site would forget it, so this file can hold a few plugins more
+                    # than Obsidian's own list at the end of the day.
+                    now = {plugin.get('id') for plugin in data}
+                    data = data + [plugin for plugin in saved if plugin.get('id') not in now]
+
                 if data:
                     if save_json_file(data, filename, force or data != saved):
                         stats.successful_downloads += 1
