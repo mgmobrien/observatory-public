@@ -249,14 +249,4 @@ test.describe("Who uses it", () => {
       ).toBeLessThanOrEqual(0);
     }
   });
-
-  test("says who makes Relay", async ({ request }) => {
-    const ours = "is made by System 3, which also makes this site.";
-    expect(
-      await (await request.get("/plugins/system3-relay")).text(),
-    ).toContain(`Relay ${ours}`);
-    expect(
-      await (await request.get("/plugins/obsidian-git")).text(),
-    ).not.toContain(ours);
-  });
 });

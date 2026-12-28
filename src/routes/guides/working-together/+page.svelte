@@ -170,8 +170,7 @@
 		>To share a whole vault with people you trust, use Obsidian Sync. To type in the same note at
 		the same time, use Relay if everyone has Obsidian, or Peerdraft if some people don’t. Relay’s
 		paid plans also let you choose who sees each folder and who can only read it. If your group
-		already works in GitHub, keep the vault there. We make Relay, so weigh what we say about it with
-		that in mind.</svelte:fragment
+		already works in GitHub, keep the vault there.</svelte:fragment
 	>
 
 	<figure>

@@ -39,7 +39,6 @@ export const load = (async ({ params, fetch, url }) => {
 		next,
 		awards,
 		said,
-		besideRelay,
 		vaults,
 		turnedOn
 	} = plugin;
@@ -81,7 +80,6 @@ export const load = (async ({ params, fetch, url }) => {
 		}),
 		writeUp: writeUp && (written as Omit<typeof writeUp, 'voices'>),
 		who: whoUsesIt({ id: pluginId, name: metadata.name }, voices, dataDate, said),
-		besideRelay,
 		vaults,
 		turnedOn,
 		media: loadMedia(pluginId),

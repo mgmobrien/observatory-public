@@ -134,12 +134,6 @@
 			</div>
 			<div class="mb-8 mt-3 max-w-3xl space-y-1 text-muted-foreground">
 				<p>{category.description}</p>
-				{#if category.id === 'collaboration-teamwork'}
-					<p>
-						<a href="https://system3.md" class="underline hover:text-foreground">System 3</a> makes both
-						Observatory and Relay.
-					</p>
-				{/if}
 			</div>
 			<dl class="mb-10 grid grid-cols-2 gap-x-8 gap-y-6 sm:flex sm:gap-x-14" data-testid="category-facts">
 				{#each facts as { value, label } (label)}

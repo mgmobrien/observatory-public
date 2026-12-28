@@ -34,7 +34,7 @@
 			date
 		)}.
 		{#if isMaker}They also <a class="text-link" href={makerPath(who)}>make plugins</a>.{/if}
-		{#if ours}They work at System 3, which makes Observatory and the plugin Relay.{/if}
+		{#if ours}They work at System 3.{/if}
 	</p>
 
 	<div class="mt-8 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">

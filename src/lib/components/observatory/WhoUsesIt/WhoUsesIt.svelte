@@ -9,9 +9,6 @@
 	export let name: string;
 	/** Null when we know of nobody, and then this only invites people to say something */
 	export let who: WhoUsesIt | null;
-	export let repo: string | undefined;
-	/** The plugin does a job that Relay does too */
-	export let besideRelay = false;
 	/** People who sent a loadout with it, without a reason */
 	export let turnedOn: string[] = [];
 
@@ -29,7 +26,6 @@
 	$: lanes = who?.lanes ?? { use: [], left: [], problem: [] };
 	$: chart = who?.chart;
 	$: note = who?.note;
-	$: ours = repo?.toLowerCase().startsWith('no-instructions/');
 	$: groups = LANES.map((lane) => ({ lane, lines: lanes[lane] })).filter(({ lines }) => lines.length);
 	$: hidden = groups.filter(({ lines }) => lines.length > SHOWN);
 
@@ -50,12 +46,8 @@
 	{:else if !turnedOn.length}
 		<p class="mt-2">Nobody has told us yet, so you could be the first if you have used it.</p>
 	{/if}
-	{#if note || ours || besideRelay}
-		<p class="mt-3 max-w-3xl text-pretty leading-relaxed">
-			{note ?? ''}
-			{#if ours}{name} is made by System 3, which also makes this site.{/if}
-			{#if besideRelay}We make Relay, a plugin that does some of the same jobs.{/if}
-		</p>
+	{#if note}
+		<p class="mt-3 max-w-3xl text-pretty leading-relaxed">{note}</p>
 	{/if}
 
 	{#if chart}

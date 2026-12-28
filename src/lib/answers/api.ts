@@ -20,8 +20,6 @@ export interface Answer {
 	/** The plugins, guides and people that the text names, in order */
 	textLinks: TextLink[];
 	links: AnswerLink[];
-	/** Whether it names Relay, whose makers also make this site */
-	hasRelay: boolean;
 	/** Whether the person may be in danger. Never save such a question. */
 	isUrgent?: boolean;
 }
@@ -72,13 +70,6 @@ export interface AnswerFacts {
 		usedBy?: Array<{ name: string; job: string; reason?: string }>;
 	}>;
 }
-
-/** Says beside a plugin of ours, in an answer that links to it, who makes it */
-export const BY_US = 'by us, the people behind Observatory';
-
-const OUR_PAGES = ['/plugins/system3-relay', '/plugins/relay-comments'];
-
-export const isOurs = ({ href }: { href: string }) => OUR_PAGES.includes(href);
 
 /**
  * What POST /api/answers returns for {"question": "..."}: one of these on each line, as it happens.

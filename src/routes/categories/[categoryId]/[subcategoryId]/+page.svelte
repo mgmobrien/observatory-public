@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { OUR_PLUGINS } from '$lib/our-plugins';
 	import type { ShareChoice } from '$lib/share';
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
@@ -26,8 +25,6 @@
 	};
 
 	$: ({ category, subcategory, dataDate, plugins, siblings } = data);
-	/** Plugins from the company behind this site, which the page says */
-	$: ours = plugins.filter(({ id }) => OUR_PLUGINS.includes(id));
 	$: address = `https://observatory.md/categories/${category.id}/${subcategory.id}`;
 	$: ({ title, guide } = data);
 	$: leaders = new Intl.ListFormat('en').format(plugins.slice(0, 3).map(({ name }) => name));
@@ -82,13 +79,6 @@
 				<p class="mt-3">
 					Our guide helps you choose:
 					<a class="text-link font-semibold" href="/guides/{guide.slug}">{guide.title}</a>
-				</p>
-			{/if}
-			{#if ours.length}
-				<p class="mt-1 text-sm text-muted-foreground">
-					<a class="text-link" href="https://system3.md">System 3</a> makes Observatory and also
-					{new Intl.ListFormat('en').format(ours.map(({ name }) => name))}. Every plugin here is
-					counted by the same rules.
 				</p>
 			{/if}
 		</header>

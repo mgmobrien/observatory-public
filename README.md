@@ -1,6 +1,6 @@
 # Observatory
 
-The code of [observatory.md](https://observatory.md), which tracks the Obsidian plugin ecosystem and explains it to people and to AI agents. System 3 makes it, and also makes Relay, one of the plugins on it. Relay gets the same treatment as every other plugin.
+The code of [observatory.md](https://observatory.md), which tracks the Obsidian plugin ecosystem and explains it to people and to AI agents. System 3 makes it.
 
 ## Tell us what should be better
 

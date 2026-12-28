@@ -47,7 +47,7 @@
 			</p>
 			<p>
 				<strong class="font-semibold">What do we remove?</strong> We remove spam, attacks on people, private details and
-				fakes. We never remove a line for being negative, and that includes lines about Relay, which we make.
+				fakes. We never remove a line for being negative.
 			</p>
 		</div>
 	</details>

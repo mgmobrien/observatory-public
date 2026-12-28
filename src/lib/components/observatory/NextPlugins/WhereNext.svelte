@@ -97,9 +97,6 @@
 						The scores from 1 to 10 rest on what each maker says in writing.
 						<a class="text-link" href="/categories/{twoByTwo.category}{twoByTwo.subcategory ? `/${twoByTwo.subcategory}` : ''}#{twoByTwo.anchor}">See how each plugin was scored</a>
 					</p>
-					{#if twoByTwo.plugins.some(({ id }) => id === 'system3-relay')}
-						<p>Relay is made by System 3, which also makes this site.</p>
-					{/if}
 				</HelpTip>
 				<ShareButton chart="map" choice={{ hide: listHidden(mapHidden) }} />
 			</div>

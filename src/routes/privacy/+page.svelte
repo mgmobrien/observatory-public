@@ -16,7 +16,7 @@
 	<div class="-mx-4">
 		<PageHeader
 			title="Privacy"
-			description="Observatory is made by System 3, the company behind Relay. You don't need an account to use it. We don't use cookies, show ads, or sell data about visitors."
+			description="Observatory is made by System 3. You don't need an account to use it. We don't use cookies, show ads, or sell data about visitors."
 		/>
 	</div>
 

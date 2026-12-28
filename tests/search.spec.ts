@@ -145,7 +145,7 @@ test.describe('Search', () => {
 		return { dialog, input: dialog.getByRole('combobox', { name: 'Search or ask' }) };
 	}
 
-	const noAnswer = `${JSON.stringify({ answer: { text: '', textLinks: [], links: [], hasRelay: false } })}\n`;
+	const noAnswer = `${JSON.stringify({ answer: { text: '', textLinks: [], links: [] } })}\n`;
 
 	test('Enter asks the Observatory agent instead of opening a poor match', async ({ page }) => {
 		const asked: string[] = [];
@@ -229,9 +229,6 @@ test.describe('Search', () => {
 		await expect(dialog.getByRole('option').first()).toContainText('Excalidraw');
 		expect(addresses.filter((url) => url.includes('excal'))).toEqual([]);
 		expect(addresses.filter((url) => url.includes('plugin-directory.json'))).toEqual([]);
-
-		await input.fill('relay');
-		await expect(dialog.getByText('Made by System 3, which also makes this site.')).toHaveCount(2);
 
 		await input.fill('');
 		await expect(dialog.getByRole('option')).toHaveCount(0);
