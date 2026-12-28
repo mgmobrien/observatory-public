@@ -104,7 +104,7 @@ Every release empties the caches, so most visits are the first one to a page. Th
 - Pages whose address takes no choices are built during the release: put `export const prerender = true` in their `+page.ts` or `+page.server.ts`. Such a page can't read `url.searchParams`.
 - Pages that do take choices, such as `/plugins`, and plugin pages run on the server. Give them a small file from `scripts/generate-page-data.ts` instead of a large one to search through.
 - Security headers are in `vercel.json`, because `src/hooks.server.ts` never runs for a page built ahead of time.
-- What most visitors never open loads when someone reaches for it: the search box, the share window, and the charts behind the buttons on a plugin page. `src/lib/components/site/Later.svelte` does this for a part of a page. Before you import something in `+layout.svelte` or in anything it uses, remember that every page then loads it.
+- What most visitors never open loads when someone reaches for it: the search box, the share window, and the charts behind the buttons on a plugin page. `src/lib/components/site/Later.svelte` does this for a part of a page. The search box keeps what someone types while it loads. Before you import something in `+layout.svelte` or in anything it uses, remember that every page then loads it.
 - Each page carries only the styles for the classes in its HTML (`src/lib/server/page-styles.ts`), and the complete styles follow without holding anything up. A class that only a script adds has its styles a moment later, so nothing that shows at once may depend on one.
 - The font is cut in two (`scripts/fonts/split.sh`), and most pages need only the first half.
 

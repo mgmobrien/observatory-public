@@ -21,7 +21,7 @@
 
 	/** Tells two boxes on one page apart */
 	export let id: string;
-	let value = '';
+	export let value = '';
 	/** Shows the results over the page while the box has focus, instead of under the box */
 	export let floating = false;
 	/** How many plugins to show before "See all" */

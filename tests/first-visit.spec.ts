@@ -82,6 +82,61 @@ test.describe('First visits', () => {
 		await expect(page.locator('#versions li').first()).toBeVisible();
 	});
 
+	test('Nothing typed is lost while the search box loads', async ({ page }) => {
+		await page.route('**/_app/immutable/**/*.js', async (route) => {
+			await new Promise((resolve) => setTimeout(resolve, 300));
+			await route.continue().catch(() => {});
+		});
+		const box = page.getByRole('dialog').getByRole('combobox');
+		const button = page.getByRole('banner').getByRole('button', { name: 'Search or ask' });
+		const ways = [() => page.keyboard.press('Control+k'), () => button.click()];
+
+		for (const open of ways) {
+			await page.goto('/privacy', { waitUntil: 'networkidle' });
+			await open();
+			await page.keyboard.type('datax', { delay: 60 });
+			await page.keyboard.press('Backspace');
+			await page.keyboard.type('view tasks calendar', { delay: 60 });
+			await expect(box).toHaveValue('dataview tasks calendar');
+			await expect(box).toBeFocused();
+
+			// Once loaded it opens at once, empty
+			await page.keyboard.press('Escape');
+			await expect(box).toHaveCount(0);
+			await open();
+			await page.keyboard.type('kanban');
+			await expect(box).toHaveValue('kanban');
+		}
+
+		await page.goto('/privacy', { waitUntil: 'networkidle' });
+		await page.keyboard.press('Control+k');
+		await page.keyboard.type('da');
+		await page.keyboard.press('Escape');
+		await page.waitForLoadState('networkidle');
+		await page.waitForTimeout(1500);
+		await expect(box).toHaveCount(0);
+	});
+
+	test('The search box waits for the complete styles', async ({ page }) => {
+		let release = () => {};
+		const held = new Promise<void>((resolve) => (release = resolve));
+		await page.route('**/_app/immutable/**/*.css', async (route) => {
+			await held;
+			await route.continue();
+		});
+		await page.goto('/privacy', { waitUntil: 'commit' });
+		await expect(page.getByRole('banner')).toBeVisible();
+		await expect(async () => {
+			await page.keyboard.press('Control+k');
+			await expect(page.locator('input[tabindex="-1"]')).toBeFocused({ timeout: 300 });
+		}).toPass();
+		await page.keyboard.type('dataview');
+		await page.waitForTimeout(700);
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		release();
+		await expect(page.getByRole('dialog').getByRole('combobox')).toHaveValue('dataview');
+	});
+
 	test('Styles are left out only when a page has none of their classes', () => {
 		const css =
 			'a{color:red}.a,.b\\:c:hover{color:red}.d .e{color:red}.f:not(.g){color:red}.h:is(.dark *){color:red}' +

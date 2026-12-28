@@ -7,17 +7,48 @@
 	/** Most visitors never open it, so it doesn't slow down every page. It loads as the pointer arrives. */
 	let Dialog: ComponentType | null = null;
 
-	const load = async () => (Dialog ??= (await import('./SearchDialog.svelte')).default);
+	const load = async () => {
+		if (Dialog) return;
+		const [module] = await Promise.all([import('./SearchDialog.svelte'), completeStyles()]);
+		Dialog = module.default;
+	};
 	const loadAhead = () => load().catch(() => {});
 
+	/** Without them the box would stand at the end of the page. See src/lib/server/page-styles.ts. */
+	async function completeStyles() {
+		const end = Date.now() + 10_000;
+		while (document.querySelector('link[rel="stylesheet"][media="print"]')) {
+			if (Date.now() > end) throw new Error('The styles did not load');
+			await new Promise((resolve) => setTimeout(resolve, 30));
+		}
+	}
+
+	/**
+	 * Takes what someone types until the box is there, which then starts with those words. Phones also
+	 * show their keyboard only for a field that gets the focus right when it is asked for.
+	 */
+	let waiting: HTMLInputElement;
+	let words = '';
+	let focusedBefore: Element | null = null;
+
 	async function show() {
+		focusedBefore = document.activeElement;
 		open = true;
+		words = waiting.value = '';
+		waiting.hidden = false;
+		waiting.focus({ preventScroll: true });
 		try {
 			await load();
 		} catch {
 			// Without a connection, or after a new release, the plugin list still has a search box
-			location.href = '/plugins';
+			if (open) location.href = `/plugins?search=${encodeURIComponent(waiting.value)}`;
 		}
+	}
+
+	function close() {
+		const isWaiting = document.activeElement === waiting;
+		open = false;
+		if (isWaiting && focusedBefore instanceof HTMLElement) focusedBefore.focus();
 	}
 
 	// A result that was clicked opens without reloading the page, so the box has to close itself
@@ -26,7 +57,7 @@
 	function handleKeydown(e: KeyboardEvent) {
 		if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
 			e.preventDefault();
-			if (open) open = false;
+			if (open) close();
 			else show();
 		}
 	}
@@ -47,6 +78,20 @@
 	<span class="hidden lg:inline">Search or ask</span>
 </button>
 
+<!-- It hands its words over only when the box takes the focus, because the dialog then selects what
+the box holds, and the next letter would replace it. 16 pixels keep iPhones from zooming in. -->
+<input
+	type="search"
+	autocomplete="off"
+	tabindex="-1"
+	aria-label="Search or ask our agent"
+	class="pointer-events-none fixed left-1/2 top-4 w-px text-base opacity-0"
+	hidden={!open}
+	bind:this={waiting}
+	on:blur={() => (words = waiting.value)}
+	on:keydown={(event) => event.key === 'Escape' && close()}
+/>
+
 {#if Dialog}
-	<svelte:component this={Dialog} bind:open />
+	<svelte:component this={Dialog} bind:open bind:words />
 {/if}
