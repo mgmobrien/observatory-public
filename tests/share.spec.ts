@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { firstListed } from './listed';
+import { firstListed, justListed } from './listed';
 import { chartPath, chartsOn, pagePath, picturePath, readChoice } from '../src/lib/share';
 
 const tag = (html: string, name: string) =>
@@ -119,6 +119,15 @@ test.describe('A link to a chart shows that chart', () => {
 			expect(html).toContain(`<link rel="canonical" href="https://observatory.md${page === '/' ? '' : page}"`);
 		});
 	}
+});
+
+test('A plugin that was only just listed has its pictures, before there is anything to chart', async ({ request }) => {
+	for (const id of justListed())
+		for (const part of ['', '/changes', '/chart/downloads', '/chart/versions', '/chart/compare']) {
+			const picture = await request.get(`/og/plugins/${id}${part}.png`);
+			expect(picture.status(), `${id}${part}`).toBe(200);
+			expect((await request.get(`/plugins/${id}${part}`)).status(), `${id}${part}`).toBe(200);
+		}
 });
 
 test('Unknown charts lead to the page, and unknown pages have no picture', async ({ request }) => {
