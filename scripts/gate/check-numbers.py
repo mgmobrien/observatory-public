@@ -245,8 +245,10 @@ def main():
     first_seen = defaultdict(int)
     # The site leaves these out of its lists and totals
     seen = set(read(OUT / 'blocked-plugins.json')['plugins'])
+    # A plugin that Obsidian counted but never listed has no record on the site, and isn't new either
+    recorded = read(DERIVED / 'newest-counts.json')['plugins'].keys()
     for day, entries in days:
-        for id in entries.keys() - seen:
+        for id in (entries.keys() & recorded) - seen:
             first_seen[day] += 1
         seen |= entries.keys()
     week = read(OUT / 'this-week.json')
