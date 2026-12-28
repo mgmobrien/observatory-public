@@ -651,6 +651,8 @@ def process_file(headers: Dict[str, str], filepath: str, file_type: str, stats: 
     # Get last commit for each date
     commits_by_date = filter_stats_commits_by_date(commits) if file_type == 'downloads' else filter_commits_by_date(commits)
     stats.processed_dates[file_type] = []
+    # The update can run before a day is over, so the newest two are asked for again
+    unfinished = sorted(commits_by_date)[-2:]
 
     for date_str, commit in commits_by_date.items():
         try:
@@ -664,16 +666,23 @@ def process_file(headers: Dict[str, str], filepath: str, file_type: str, stats: 
                                   f'{file_type}-{date_str}.json')
 
             try:
+                saved = None
                 if os.path.exists(filename) and not force:
-                    # Asking for every past day each night got us refused when GitHub was busy
                     with open(filename) as f:
-                        data = json.load(f)
-                else:
+                        saved = json.load(f)
+                # Asking for every past day each night got us refused when GitHub was busy
+                data = saved
+                if saved is None or date_str in unfinished:
                     logger.info(f"Getting content for {filepath} at commit {commit['sha'][:7]} ({date_str})")
-                    data = fetch_file(headers, filepath, commit['sha'], f"{date_str}: {filepath}")
+                    try:
+                        data = fetch_file(headers, filepath, commit['sha'], f"{date_str}: {filepath}") or saved
+                    except requests.RequestException:
+                        if saved is None:
+                            raise
+                        logger.warning(f"Keeping the saved copy of {date_str}: {filepath}")
 
                 if data:
-                    if save_json_file(data, filename, force):
+                    if save_json_file(data, filename, force or data != saved):
                         stats.successful_downloads += 1
                         stats.processed_dates[file_type].append(date_str)
 

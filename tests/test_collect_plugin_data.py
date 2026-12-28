@@ -90,6 +90,17 @@ class NewestDay(unittest.TestCase):
         self.assertNotIn(("files", "sha25"), self.asked)
         self.assertEqual(stats.missing, [])
 
+    def test_replaces_a_day_that_was_saved_before_it_was_over(self):
+        (self.folder / "downloads-2026-12-26.json").write_text('{"early": {"downloads": 1}}')
+        self.collect()
+        self.assertEqual(self.saved()["2026-12-26"], ["sha26"])
+
+    def test_keeps_the_saved_copy_when_the_day_is_refused(self):
+        (self.folder / "downloads-2026-12-27.json").write_text('{"early": {"downloads": 1}}')
+        stats = self.collect(lambda path, sha: sha == "sha27")
+        self.assertEqual(self.saved()["2026-12-27"], ["early"])
+        self.assertEqual(stats.missing, [])
+
     def test_asks_the_api_when_the_file_server_is_busy(self):
         stats = self.collect(lambda path, sha: path.startswith("/files"))
         self.assertEqual(self.saved()["2026-12-27"], ["sha27"])
