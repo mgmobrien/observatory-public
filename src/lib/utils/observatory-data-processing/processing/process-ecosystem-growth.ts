@@ -27,10 +27,16 @@ function readJson(dir: string, file: string) {
 const readDownloads = (date: string) =>
 	withoutBlocked<any>(readJson(DOWNLOADS_DIR, `downloads-${date}.json`));
 
-const readListed = (date: string): Array<{ id: string }> =>
-	readJson(METADATA_DIR, `metadata-${date}.json`).filter(
+/** Every plugin that was in the lists read so far */
+const everListed = new Set<string>();
+
+function readListed(date: string): Array<{ id: string }> {
+	const listed = readJson(METADATA_DIR, `metadata-${date}.json`).filter(
 		(plugin: { id: string; repo?: string }) => !isBlocked(plugin)
 	);
+	for (const { id } of listed) everListed.add(id);
+	return listed;
+}
 
 function processData() {
 	const downloadDates = listDates(DOWNLOADS_DIR, 'downloads-');
@@ -59,6 +65,12 @@ function processData() {
 		})
 		// A few early snapshots are empty
 		.filter(({ count }) => count > 0);
+
+	// Now and then Obsidian counts a plugin for a day that never gets into its list. The site has no
+	// page and no record of it, so it doesn't count as new.
+	const counted = new Set(downloadDates);
+	for (const date of metadataDates) if (!counted.has(date)) readListed(date);
+	for (const id of firstSeen.keys()) if (!everListed.has(id)) firstSeen.delete(id);
 
 	fs.writeFileSync(
 		OUTPUT_FILE,
