@@ -63,14 +63,41 @@ import pytz
 from datetime import datetime, timedelta
 from typing import Dict, Any, List, Set, Optional
 from dataclasses import dataclass, field
+from requests.adapters import HTTPAdapter
+from urllib3.util import Retry
 
 logger = None
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 RAW_DATA_DIR = os.path.join(BASE_DIR, '../../../../lib/data/observatory-raw')
 
 
+REPO_API = "https://api.github.com/repos/obsidianmd/obsidian-releases"
+REPO_FILES = "https://raw.githubusercontent.com/obsidianmd/obsidian-releases"
+
+
 class CommitFetchError(Exception):
     """Raised when commit history cannot be fetched safely."""
+
+
+class MissingDayError(Exception):
+    """Raised when the newest day that Obsidian published could not be saved."""
+
+
+def build_session(backoff: float = 2) -> requests.Session:
+    """GitHub is sometimes too busy for a moment, so every request is tried a few times."""
+    session = requests.Session()
+    retry = Retry(
+        total=3,
+        backoff_factor=backoff,
+        status_forcelist=(429, 500, 502, 503, 504),
+        respect_retry_after_header=False,
+    )
+    for scheme in ('https://', 'http://'):
+        session.mount(scheme, HTTPAdapter(max_retries=retry))
+    return session
+
+
+session = build_session()
 
 def get_utc_range_for_local_date(local_date: datetime) -> tuple[datetime, datetime]:
     """Convert a local (Pacific) date into UTC start/end times for that local day."""
@@ -107,6 +134,7 @@ class CollectionStats:
     plugins_only_in_metadata: Set[str] = field(default_factory=set)
     mismatch_details: List[Dict[str, Any]] = field(default_factory=list)
     mismatch_dates: Dict[str, Dict[str, List[str]]] = field(default_factory=dict)
+    missing: List[str] = field(default_factory=list)
 
     def __post_init__(self):
         self.error_details = []
@@ -338,38 +366,14 @@ def should_retry_without_auth(response: requests.Response, headers: Dict[str, st
     )
 
 def validate_commits_response(response: requests.Response, context: str) -> list:
-    """Validate GitHub commits API response"""
-    try:
-        if not response.ok:
-            if response.status_code == 404:
-                logger.error(f"File not found for {context}")
-            elif response.status_code == 403:
-                logger.error(f"Access denied for {context}")
-                raise CommitFetchError(
-                    f"GitHub API access denied for {context} (403). Check token permissions/rate limits."
-                )
-            elif response.status_code == 401:
-                logger.error(f"Authentication failed for {context}")
-                raise CommitFetchError(
-                    f"GitHub API authentication failed for {context} (401). Check token configuration."
-                )
-            else:
-                logger.error(f"HTTP error {response.status_code} for {context}: {response.text}")
-            return []
-
-        data = response.json()
-        if not isinstance(data, list):
-            logger.error(f"Invalid commits response format for {context}: expected list, got {type(data)}")
-            return []
-
-        return data
-
-    except json.JSONDecodeError as e:
-        logger.error(f"JSON decode error for commits {context}: {str(e)}")
-        return []
-    except Exception as e:
-        logger.error(f"Unexpected error processing commits {context}: {str(e)}")
-        return []
+    """The commits in GitHub's answer. Anything else is an error, because an empty list would look
+    like a quiet day."""
+    if not response.ok:
+        raise CommitFetchError(f"GitHub answered {response.status_code} for the commits of {context}")
+    data = response.json()
+    if not isinstance(data, list):
+        raise CommitFetchError(f"GitHub gave no list of commits for {context}")
+    return data
 
 def validate_json_response(response: requests.Response, context: str) -> Dict[str, Any]:
     """Validate JSON response and handle errors"""
@@ -527,7 +531,7 @@ def filter_stats_commits_by_date(commits: List[Dict]) -> Dict[str, Dict]:
 def get_commits(headers: Dict[str, str], filepath: str, start_date: datetime, end_date: datetime) -> list:
     """Get commits for a specific file within date range"""
     try:
-        url = "https://api.github.com/repos/obsidianmd/obsidian-releases/commits"
+        url = f"{REPO_API}/commits"
 
         # Convert local date range to UTC
         utc_start, _ = get_utc_range_for_local_date(start_date)
@@ -547,13 +551,13 @@ def get_commits(headers: Dict[str, str], filepath: str, start_date: datetime, en
             params['page'] = page
             logger.info(f"Fetching page {page} of commits for {filepath}...")
 
-            response = requests.get(url, params=params, headers=headers)
+            response = session.get(url, params=params, headers=headers, timeout=60)
             if should_retry_without_auth(response, headers):
                 logger.warning(
                     "Authenticated request failed for %s; retrying without auth against public GitHub endpoints.",
                     filepath,
                 )
-                response = requests.get(url, params=params, headers=build_github_headers())
+                response = session.get(url, params=params, headers=build_github_headers(), timeout=60)
             commits = validate_commits_response(response, filepath)
 
             if not commits:
@@ -575,12 +579,8 @@ def get_commits(headers: Dict[str, str], filepath: str, start_date: datetime, en
 
     except CommitFetchError:
         raise
-    except requests.RequestException as e:
-        logger.error(f"Request failed for {filepath}: {str(e)}")
-        return []
-    except Exception as e:
-        logger.error(f"Unexpected error getting commits for {filepath}: {str(e)}")
-        return []
+    except (requests.RequestException, ValueError) as e:
+        raise CommitFetchError(f"The commits of {filepath} could not be read: {e}") from e
 
 def check_rate_limit(headers: Dict[str, str]) -> None:
     """Check GitHub API rate limit status"""
@@ -622,6 +622,25 @@ def save_json_file(data: Dict[str, Any], filename: str, force: bool = False) -> 
         logger.error(f"Failed to save {filename}: {str(e)}")
         return False
 
+def fetch_file(headers: Dict[str, str], filepath: str, sha: str, context: str) -> Any:
+    """One version of a file, or something empty when GitHub doesn't give it."""
+    try:
+        response = session.get(f"{REPO_FILES}/{sha}/{filepath}", headers=headers, timeout=60)
+        data = validate_json_response(response, context)
+        if data:
+            return data
+    except requests.RequestException as e:
+        logger.warning(f"{context}: {type(e).__name__}")
+    # The busy spells of the file server can outlast the retries. GitHub's API has the same files.
+    logger.warning(f"Asking GitHub's API for {context} instead")
+    response = session.get(
+        f"{REPO_API}/contents/{filepath}",
+        params={'ref': sha},
+        headers={**headers, 'Accept': 'application/vnd.github.raw+json'},
+        timeout=60,
+    )
+    return validate_json_response(response, context)
+
 def process_file(headers: Dict[str, str], filepath: str, file_type: str, stats: CollectionStats,
                 start_date: datetime, end_date: datetime, force: bool = False) -> None:
     """Process a single file type (downloads, metadata, or removed)"""
@@ -644,16 +663,14 @@ def process_file(headers: Dict[str, str], filepath: str, file_type: str, stats: 
             filename = os.path.join(RAW_DATA_DIR, f'obsidian-plugins-{file_type}',
                                   f'{file_type}-{date_str}.json')
 
-            logger.info(f"Downloading {filepath} for {date_str}")
-            url = f"https://raw.githubusercontent.com/obsidianmd/obsidian-releases/{commit['sha']}/{filepath}"
-            logger.info(f"Getting content for {filepath} at commit {commit['sha'][:7]} ({date_str})")
-
             try:
-                response = requests.get(url, headers=headers)
-                if date_str == "2024-09-01" and filepath.endswith('community-plugins.json'):
-                    logger.info(f"Content preview for Sept 1 file (first 1000 chars):\n{response.text[:1000]}")
-
-                data = validate_json_response(response, f"{filepath} at {date_str}")
+                if os.path.exists(filename) and not force:
+                    # Asking for every past day each night got us refused when GitHub was busy
+                    with open(filename) as f:
+                        data = json.load(f)
+                else:
+                    logger.info(f"Getting content for {filepath} at commit {commit['sha'][:7]} ({date_str})")
+                    data = fetch_file(headers, filepath, commit['sha'], f"{date_str}: {filepath}")
 
                 if data:
                     if save_json_file(data, filename, force):
@@ -679,6 +696,12 @@ def process_file(headers: Dict[str, str], filepath: str, file_type: str, stats: 
         except Exception as e:
             stats.add_error(date_str, file_type, 'processing_error', str(e))
             continue
+
+    # An older day that is missing is asked for again every night. Without the newest one the site
+    # would show old numbers as if they were new.
+    in_range = [d for d in commits_by_date if start_date <= datetime.strptime(d, "%Y-%m-%d") <= end_date]
+    if in_range and max(in_range) not in stats.processed_dates[file_type]:
+        stats.missing.append(f"{file_type} of {max(in_range)}")
 
 @click.command()
 @click.option('--token', envvar=['GITHUB_TOKEN', 'OBSERVATORY_GITHUB_TOKEN'], help='GitHub token')
@@ -740,6 +763,8 @@ def historical_collection(
 
         # Generate and save report
         logger.info("\nCollection completed. Generating report...")
+        if stats.missing:
+            raise MissingDayError(f"Obsidian published these, but they were not saved: {', '.join(stats.missing)}")
         stats.save_report(RAW_DATA_DIR)
 
     except Exception as e:
