@@ -79,9 +79,9 @@
 </button>
 
 <!-- It hands its words over only when the box takes the focus, because the dialog then selects what
-the box holds, and the next letter would replace it. 16 pixels keep iPhones from zooming in. -->
+the box holds, and the next letter would replace it. 16 pixels keep iPhones from zooming in.
+It isn't of the type search, so that programs which look for a search field find the real one. -->
 <input
-	type="search"
 	autocomplete="off"
 	tabindex="-1"
 	aria-label="Search or ask our agent"
