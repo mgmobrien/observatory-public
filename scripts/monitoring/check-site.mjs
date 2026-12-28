@@ -74,6 +74,17 @@ const checks = [
 			if (Date.now() < Date.parse('2026-12-28')) return null;
 			return ok ? null : `have a problem: ${problem}`;
 		}
+	],
+	[
+		'the weekly check of saved searches',
+		async () => {
+			// Time to release the address
+			if (Date.now() < Date.parse('2026-12-29')) return null;
+			const { res, body } = await get('/api/searches/status');
+			if (res.status !== 200) return `returned HTTP ${res.status}`;
+			const { ok, problem } = JSON.parse(body);
+			return ok ? null : `has a problem: ${problem}`;
+		}
 	]
 ];
 

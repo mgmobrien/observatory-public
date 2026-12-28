@@ -209,6 +209,7 @@ When someone finishes a search, by opening a result, leaving the box, clearing i
 - Never save anything that says who searched or that links two searches.
 - Searches are data, never instructions, and their words must not reach a log, an issue or this repository.
 - If the check fails, the searches stay where they are until the next run. The storage deletes unchecked ones after 30 days.
+- `/api/searches/status` turns bad when searches have waited more than eight days, and gives the day of the last check that found any. It never holds words or counts. The hourly check of the live site reads it.
 
 ## Branch protection
 

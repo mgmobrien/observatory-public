@@ -13,6 +13,7 @@ import * as frozen from './api/frozen.js';
 import * as requests from './api/requests.js';
 import * as check from './api/searches/check.js';
 import * as searches from './api/searches/index.js';
+import * as searchesStatus from './api/searches/status.js';
 
 type Handler = (request: Request) => Promise<Response>;
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
@@ -25,6 +26,7 @@ const routes: Record<string, Partial<Record<Method, Handler>>> = {
 	'/api/requests': requests,
 	'/api/searches': searches,
 	'/api/searches/check': check,
+	'/api/searches/status': searchesStatus,
 	'/api/release-counts/collect': collect,
 	'/api/release-counts/status': status
 };
