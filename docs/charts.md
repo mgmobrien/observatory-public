@@ -181,7 +181,7 @@ A two-by-two puts the plugins of a category on a grid, rated from 1 to 10 on the
 - **Leave out plugins that are only filed there,** and say so in the account. Todoist Sync is not in the chart of task managers, for example.
 - **Translate a quote that isn't in English** in `xWhyEnglish` or `yWhyEnglish`. The page says that the translation is ours.
 - **Say where each plugin stands** in one sentence, `stands`, which opens the chart on the page of that plugin. Read the names of the four corners against every dot in them, since a name that fits most dots can be untrue for one.
-- **One rule for every plugin,** Relay included. On every plugin page whose chart holds Relay, the help beside it says that System 3 makes both Relay and the site. No step may be worded so that a high score means better.
+- **One rule for every plugin,** Relay included. No step may be worded so that a high score means better.
 - **Give months, not "this week",** in the account, because the text doesn't change with the data. Work out every claim about downloads from `static/observatory/plugin-history/` for that month, never from a single week. Update `checked` when the scores have been read again.
 
 ## Known problems in the numbers

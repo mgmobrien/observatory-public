@@ -66,8 +66,7 @@
 		<p>
 			Observatory is made by <a class="text-link" href="https://system3.md">System 3</a>, which also
 			makes <a class="text-link" href="/plugins/system3-relay">Relay</a>, a plugin for working
-			together in Obsidian. Relay is listed and judged by the same rules as every other plugin, and
-			any guide that includes it says that we make it. The star chart of
+			together in Obsidian. Relay is listed and judged by the same rules as every other plugin. The star chart of
 			<a class="text-link" href="/plugins">all plugins</a> always shows Relay's name, however many downloads it
 			has.
 		</p>

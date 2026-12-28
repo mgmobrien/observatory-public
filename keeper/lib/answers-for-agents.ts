@@ -18,7 +18,7 @@ function toMarkdown({ text, textLinks }: Answer) {
 
 /** The whole answer at once, with links that work anywhere and the day our data goes up to */
 export function forAgents(answer: Answer, dataDate: string) {
-	const { links, hasRelay, isUrgent } = answer;
+	const { links, isUrgent } = answer;
 	return {
 		answer: toMarkdown(answer),
 		pages: links.map(({ href, name, why }) => ({
@@ -29,7 +29,6 @@ export function forAgents(answer: Answer, dataDate: string) {
 			markdown: href.startsWith('/plugins/') ? `${SITE}${href}.md` : undefined
 		})),
 		dataDate,
-		note: hasRelay ? 'Relay is made by System 3, which also makes Observatory.' : undefined,
 		tellUs: isUrgent ? undefined : TELL_US
 	};
 }

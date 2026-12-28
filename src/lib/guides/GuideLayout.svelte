@@ -38,10 +38,6 @@
 			</div>
 		{/each}
 	</div>
-	<p class="small mt-10">
-		Observatory is made by System 3, the company behind Relay. Relay is listed and judged by the
-		same rules as every other plugin.
-	</p>
 </article>
 
 <!-- Outside the article, whose styles are for its text -->

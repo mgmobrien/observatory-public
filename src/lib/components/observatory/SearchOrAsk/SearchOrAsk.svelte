@@ -4,12 +4,11 @@
 	// The highlighted one says what Enter does.
 	// Finished searches are saved without who made them. Without scripts it submits to the plugin list.
 	import { onDestroy, tick, type ComponentType } from 'svelte';
-	import { OUR_PLUGINS } from '$lib/our-plugins';
 	import CornerDownLeft from 'lucide-svelte/icons/corner-down-left';
 	import Search from 'lucide-svelte/icons/search';
 	import Dome from '$lib/components/site/Dome.svelte';
 	import { formatDay } from '$lib/departed-plugins';
-	import { BY_US, isOurs, type AnswerLink } from '$lib/answers/api';
+	import type { AnswerLink } from '$lib/answers/api';
 	import { createAsker, needsAnswer } from '$lib/answers/ask';
 	import { MAX_MESSAGE_LENGTH } from '$lib/requests/api';
 	import { isPoorAnswer, MATCH_NOTES, type SearchResponse } from '$lib/search/api';
@@ -29,16 +28,12 @@
 	export let limit = 6;
 	export let input: HTMLInputElement | undefined = undefined;
 
-	/** Said beside plugins from the company behind this site */
-	const OUR_NOTE = 'Made by System 3, which also makes this site.';
-
 	interface Item {
 		/** Empty for the one that asks the Observatory agent */
 		href: string;
 		title: string;
 		by?: string;
 		detail: string;
-		note?: string;
 		/** Shows all of `detail` instead of one line */
 		isWrapped?: boolean;
 		/** Said above the first item of a kind */
@@ -135,7 +130,6 @@
 			href,
 			title: name,
 			detail: why,
-			by: isOurs({ href }) ? BY_US : undefined,
 			isWrapped: true
 		}));
 		const plugins = results.plugins.slice(0, limit);
@@ -161,7 +155,6 @@
 				title: name,
 				by: `by ${author}`,
 				detail: description,
-				note: OUR_PLUGINS.includes(id) ? OUR_NOTE : undefined,
 				heading: i || !groups.length ? undefined : 'Plugins'
 			})),
 			results.total > plugins.length
@@ -363,9 +356,6 @@
 											class="block text-sm text-muted-foreground {item.isWrapped ? '' : 'truncate'}"
 											>{item.detail}</span
 										>
-									{/if}
-									{#if item.note}
-										<span class="block text-sm text-muted-foreground">{item.note}</span>
 									{/if}
 								</span>
 								{#if i === active}

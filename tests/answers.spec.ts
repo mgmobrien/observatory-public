@@ -160,8 +160,7 @@ test.describe('Answers', () => {
 		const answer = {
 			text: 'AI grew, says this chart.',
 			textLinks: [{ start: 14, end: 24, href }],
-			links: [{ href, name: 'How the categories grew', why: 'Ranks every category' }],
-			hasRelay: false
+			links: [{ href, name: 'How the categories grew', why: 'Ranks every category' }]
 		};
 		await page.route('**/api/answers', (route) =>
 			route.fulfill({ body: `${JSON.stringify({ answer })}\n` })
@@ -177,17 +176,6 @@ test.describe('Answers', () => {
 			await expect(page).toHaveURL(/\/categories/);
 			await expect(page).toHaveTitle(/categor/i);
 		}
-	});
-
-	test('says who makes Relay when an answer only names it', () => {
-		const offered = offer({ id: 'obsidian-git', name: 'Git' });
-		const picks = [{ id: 'obsidian-git', why: 'Keeps versions' }];
-		const relay = toAnswer(
-			{ text: 'Relay shares folders, and Git keeps versions.', picks },
-			offered
-		);
-		expect(relay.hasRelay).toBe(true);
-		expect(toAnswer({ text: 'Git keeps versions.', picks }, offered).hasRelay).toBe(false);
 	});
 
 	test('starts for questions and poor results only', () => {
@@ -234,7 +222,7 @@ test.describe('Answers', () => {
 			await isReady;
 			const links = [{ href: '/plugins/dataview', name: 'Dataview', why: 'Lists notes' }];
 			await route.fulfill({
-				body: `${JSON.stringify({ answer: { text: 'Try Dataview.', textLinks: [], links, hasRelay: false } })}\n`
+				body: `${JSON.stringify({ answer: { text: 'Try Dataview.', textLinks: [], links } })}\n`
 			});
 		});
 		await page.goto('/', { waitUntil: 'networkidle' });
@@ -284,7 +272,7 @@ test.describe('Answers', () => {
 			'https://observatory.md/plugins/system3-relay.md',
 			'https://observatory.md/guides/sync'
 		]);
-		expect(reply).toMatchObject({ dataDate: '2026-12-23', note: expect.stringContaining('Relay') });
+		expect(reply).toMatchObject({ dataDate: '2026-12-23' });
 	});
 
 	test('saves an answer once, with the links pressed and what came next', async ({ page }) => {
@@ -298,8 +286,7 @@ test.describe('Answers', () => {
 		const answer = {
 			text,
 			textLinks: [{ start: 0, end: 8, href }],
-			links: [{ href, name: 'Dataview', why: 'Lists' }],
-			hasRelay: false
+			links: [{ href, name: 'Dataview', why: 'Lists' }]
 		};
 		await page.route('**/api/answers', (route) => {
 			const { question } = route.request().postDataJSON();
@@ -382,7 +369,7 @@ test.describe('Answers', () => {
 			const reply = await ask(person);
 			expect(reply.status()).toBe(200);
 			expect(await reply.json()).toEqual({
-				answer: { text: '', textLinks: [], links: [], hasRelay: false }
+				answer: { text: '', textLinks: [], links: [] }
 			});
 			writeFileSync(file, JSON.stringify({ people: 51, agents: 99 }));
 			expect((await ask(person)).status()).toBe(503);
@@ -390,35 +377,6 @@ test.describe('Answers', () => {
 			provider.close();
 			provider.closeAllConnections();
 			writeFileSync(file, before);
-		}
-	});
-
-	test('says who makes Relay once, and only when an answer names it', async ({ page }) => {
-		const relay = { href: '/plugins/system3-relay', name: 'Relay', why: 'Shares folders' };
-		const git = { href: '/plugins/obsidian-git', name: 'Git', why: 'Keeps versions' };
-		const answers = [
-			{ text: 'Relay shares folders.', textLinks: [], links: [relay, git], hasRelay: true },
-			{
-				text: 'Git keeps versions, and Relay shares folders.',
-				textLinks: [],
-				links: [git],
-				hasRelay: true
-			},
-			{ text: 'Git keeps versions.', textLinks: [], links: [git], hasRelay: false }
-		];
-		let asked = 0;
-		await page.route('**/api/answers', (route) =>
-			route.fulfill({ body: `${JSON.stringify({ answer: answers[asked++] })}\n` })
-		);
-		await page.goto('/', { waitUntil: 'networkidle' });
-		const input = page.locator('#home-search');
-		const results = page.locator('#home-search-results');
-		for (const [i, count] of [1, 1, 0].entries()) {
-			await input.fill(`how do I xqzzv ${i}`);
-			await expect(results.getByText('Enter to ask')).toBeVisible();
-			await input.press('Enter');
-			await expect(results.getByText("Tell us if this isn't what you needed")).toBeVisible();
-			await expect(results.getByText('by us, the people behind Observatory')).toHaveCount(count);
 		}
 	});
 

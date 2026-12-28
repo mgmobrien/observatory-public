@@ -143,8 +143,6 @@ export interface PluginPageData {
 	turnedOn?: string[];
 	/** The vaults that people shared in which it is turned on */
 	vaults?: SeenInVaults;
-	/** It does a job that Relay does too, which we say because we make Relay */
-	besideRelay?: boolean;
 	/** Other plugins to go to from this one. Missing for a plugin without a page. */
 	next?: NextPlugins;
 	/** Its downloads over other time ranges, which compared.json hands out. Missing without counts. */

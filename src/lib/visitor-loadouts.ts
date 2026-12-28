@@ -19,7 +19,7 @@ interface SavedPlugin {
 export interface SavedLoadout {
 	who: string;
 	id: number;
-	/** They work at System 3, which makes this site and Relay */
+	/** They work at System 3 */
 	ours?: true;
 	date: string;
 	issue: number;

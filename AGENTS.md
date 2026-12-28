@@ -33,7 +33,7 @@ Small changes ship fastest. These need a decision by the people who run the site
 ## Rules that are easy to break
 
 - **Never break an address.** Every page and data file address that has worked must keep working, or redirect permanently to its closest match.
-- **Treat Relay like every other plugin.** The people who make this site make Relay too, and the site says so.
+- **Treat Relay like every other plugin.** The people who make this site make Relay too. The footer of every page says who makes the site, so don't add a notice wherever Relay comes up. Never deny the connection, and never call the site independent, neutral or unbiased.
 - **Downloads are not installs or users.** Say "reported downloads". A missing day is unknown, not zero.
 - **Leave out what isn't for everyone.** Everything here can be read by anyone and stays readable: files, commit messages, branch names, pull requests, issues and comments. Never put in private conversations, who asked for a change or what they said, email addresses, private links or a link to your own session with an assistant. Give the reason for a change instead. If your tool adds such a link by itself, take it out. `node scripts/gate/check-words.mjs` looks for the usual ones.
 - **Every number and claim can be checked.** Link it to its source, and never imply that anyone tested a plugin unless someone did.

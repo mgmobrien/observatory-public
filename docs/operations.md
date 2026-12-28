@@ -200,7 +200,7 @@ AI agents ask with the same `POST /api/answers`, as `llms.txt` and `/data` expla
 - The model sees only part of our data, so its instructions forbid it to say that we don't have something. It gives the closest number and the page where the person can look further.
 - The model marks each plugin, guide and page in its text as `[name](id)`, and `keeper/lib/answer-links.ts` turns the ids that we offered into links. Names it left unmarked are linked too.
 - Never name the AI company on the site. Say "an AI provider".
-- Relay is judged like every other plugin, and an answer that links to it says who makes it.
+- Relay is judged like every other plugin, without a notice beside it. The model is told who makes Relay and this site, so that it answers truthfully when someone asks.
 - Only providers that keep nothing are used (`zeroDataRetention` in `keeper/lib/ai.ts`), because the privacy page says so.
 
 ## Saved searches

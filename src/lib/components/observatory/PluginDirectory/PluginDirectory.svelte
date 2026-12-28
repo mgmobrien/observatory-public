@@ -13,7 +13,6 @@
 	import type { MatchKind } from '$lib/search';
 	import { MATCH_NOTES } from '$lib/search/api';
 	import AgentAnswer from '$lib/answers/AgentAnswer.svelte';
-	import { BY_US, isOurs } from '$lib/answers/api';
 	import { createAsker } from '$lib/answers/ask';
 	import { afterUpdate, beforeUpdate, onDestroy, tick } from 'svelte';
 	import { createSearchRecorder } from '$lib/search/record';
@@ -259,7 +258,6 @@
 						{#each $asker.answer.links as { href, name, why } (href)}
 							<li>
 								<a {href} class="text-link font-semibold">{name}</a>
-								{#if isOurs({ href })}<span class="text-muted-foreground">{BY_US}</span>{/if}
 								<span class="block text-muted-foreground">{why}</span>
 							</li>
 						{/each}

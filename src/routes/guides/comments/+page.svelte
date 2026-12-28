@@ -285,7 +285,7 @@ Ben (…): QA needs a day.
 				This rests on its documentation and on having the most reported downloads of the
 				CriticMarkup plugins we compared. <a href="/plugins/tandem-comments">Tandem Comments</a>
 				and <a href="/plugins/relay-comments">Relay Comments</a> are reasonable alternatives,
-				<a href="#alternatives">compared below</a>. We make Relay and Relay Comments.
+				<a href="#alternatives">compared below</a>.
 			</p>
 		</div>
 		<div>

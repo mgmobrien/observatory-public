@@ -16,16 +16,13 @@ for (const id of Object.keys(
   pluginIds.add(id);
 
 for (const guide of guides) {
-  test(`${guide.slug}: links work, sources are listed and Relay is disclosed`, async ({
+  test(`${guide.slug}: links work and sources are listed`, async ({
     page,
   }) => {
     const response = await page.goto(`/guides/${guide.slug}`);
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveText(guide.title);
     await expect(page.getByText(`Checked ${guide.checked}`)).toBeVisible();
-    await expect(
-      page.locator("article").getByText("the company behind Relay"),
-    ).toBeVisible();
 
     const links = await page
       .locator("article a")

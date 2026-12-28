@@ -174,8 +174,7 @@
 	<svelte:fragment slot="lead"
 		>Give the team’s notes a vault or folder of their own, apart from anyone’s private notes, and
 		settle early whether everyone may see and change all of it. If they may, start with one team
-		vault, and if not, share folders, so that access can differ from one folder to the next. We make Relay, so weigh what we say about it
-		with that in mind.</svelte:fragment
+		vault, and if not, share folders, so that access can differ from one folder to the next.</svelte:fragment
 	>
 
 	<figure>

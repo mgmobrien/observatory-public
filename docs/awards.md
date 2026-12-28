@@ -7,7 +7,7 @@ Each month, the most downloaded plugin in every category and subcategory gets an
 - The plugin with the most reported downloads in the calendar month wins. Days on which Obsidian corrected a total are left out, as they are on the charts.
 - A category or subcategory needs at least 20 plugins with a count, and the winner at least 500 downloads.
 - A plugin counts in full in every category and subcategory that lists it.
-- The rule is the same for every plugin. Relay's award pages say that we make it.
+- The rule is the same for every plugin.
 
 A badge says what its plugin was the most downloaded Obsidian plugin for, in the largest letters. That is what we counted. "Best" would be a judgment that nobody made.
 

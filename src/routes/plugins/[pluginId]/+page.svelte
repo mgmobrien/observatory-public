@@ -66,7 +66,6 @@
 		/** Without what people said, which is in `who` */
 		writeUp?: Omit<WriteUp, 'voices'>;
 		who: Who | null;
-		besideRelay?: boolean;
 		vaults?: PluginPageData['vaults'];
 		turnedOn?: PluginPageData['turnedOn'];
 		/** Pictures and videos of it in use. Empty for most plugins. */
@@ -319,8 +318,6 @@
 						id={metadata.id}
 						name={metadata.name}
 						{who}
-						repo={metadata.repo}
-						besideRelay={data.besideRelay}
 						turnedOn={data.turnedOn}
 					/>
 				{/key}
