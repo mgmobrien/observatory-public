@@ -2,9 +2,10 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 // On Vercel these addresses lead to the keeper (vercel.json). Here, `npm run dev:keeper` answers them.
+// The site itself takes /api/searches/notes.
 const proxy = Object.fromEntries(
-	['answers', 'pages', 'requests', 'searches', 'release-counts'].map((name) => [
-		`/api/${name}`,
+	['answers', 'pages', 'requests', 'searches(?!/notes)', 'release-counts'].map((name) => [
+		`^/api/${name}`,
 		process.env.KEEPER_URL || 'http://localhost:5181'
 	])
 );

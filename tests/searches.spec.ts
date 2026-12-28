@@ -218,7 +218,7 @@ test.describe('Saved searches', () => {
 			});
 
 			works = true;
-			expect(await (await run()).json()).toEqual({ saved: 2, deleted: 1 });
+			expect(await (await run()).json()).toEqual({ saved: 2, deleted: 1, sent: true });
 			expect(savedFiles('new').flat()).toMatchObject([{ query: 'later' }]);
 			expect(
 				savedFiles('kept')
@@ -229,8 +229,18 @@ test.describe('Saved searches', () => {
 				saved: 2,
 				deleted: 1,
 				notFound: 1,
-				wants: [{ need: 'query notes', searches: 1 }]
+				wants: [{ need: 'query notes', searches: 1 }],
+				asked: { people: expect.any(Number), agents: expect.any(Number) }
 			});
+			// Anyone can use this address, and only the real notes may reach the site's log
+			const send = (data: unknown) => request.post('/api/searches/notes', { data });
+			const [notes] = savedFiles('notes');
+			expect((await send(notes)).status()).toBe(200);
+			const changed = await send({ ...notes, saved: 3 });
+			expect(changed.status()).toBe(403);
+			// The site's own words, which show that the keeper didn't answer directly
+			expect(await changed.json()).toEqual({ message: 'Only our weekly check can send its notes' });
+			expect((await send([])).status()).toBe(403);
 			expect(await status()).toEqual({ ok: true, problem: null, lastCheck: today() });
 		} finally {
 			provider.close();

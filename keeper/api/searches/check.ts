@@ -8,8 +8,8 @@ import {
 	sortSearches,
 	type SavedSearch
 } from '../../lib/searches/index.js';
-import { sortOut, type SearchToCheck, type Verdict } from '../../lib/searches/check.js';
-import { searchSite, type SitePlugin } from '../../lib/site.js';
+import { sortOut, type SearchNotes, type SearchToCheck, type Verdict } from '../../lib/searches/check.js';
+import { searchSite, sendNotes, type SitePlugin } from '../../lib/site.js';
 import { deleteFiles, listFiles, readFile, saveFile } from '../../lib/storage.js';
 
 export const config = { maxDuration: 300 };
@@ -105,20 +105,22 @@ export async function GET(request: Request) {
 		wants: verdicts.flatMap(({ wants }) => wants)
 	};
 
-	const { kept, notes } = sortOut(searches, verdict, today);
+	const { kept, notes: found } = sortOut(searches, verdict, today);
 	const asked = { people: 0, agents: 0 };
 	for (const path of (await listFiles(ANSWER_COUNTS)).sort().slice(-8, -1)) {
 		const day = await readFile<AnswerCount>(path);
 		asked.people += day?.people ?? 0;
 		asked.agents += day?.agents ?? 0;
 	}
+	const notes: SearchNotes = { ...found, asked };
 	// Named by day and time, so that a second run on one day can't replace the first
 	const name = `${new Date().toISOString().slice(0, 16).replace(':', '-')}.json`;
 	await saveFile(KEPT_SEARCHES + name, sortSearches(kept));
 	await saveFile(SEARCH_NOTES + name, notes);
 	await deleteFiles(paths);
 
-	// Our own words only. This is how the notes reach the backlog.
-	console.log(`Weekly search notes: ${JSON.stringify({ ...notes, asked })}`);
-	return json({ saved: notes.saved, deleted: notes.deleted });
+	// Our own words only. The site's log is where the notes are read, and this one is a second copy.
+	console.log(`Weekly search notes: ${JSON.stringify(notes)}`);
+	const sent = await sendNotes(notes);
+	return json({ saved: notes.saved, deleted: notes.deleted, sent });
 }

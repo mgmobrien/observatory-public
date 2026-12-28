@@ -10,6 +10,7 @@ A small program of its own that holds the site's keys: the store with visitors' 
 | `/api/pages` and below | Saves, shows, changes, deletes and reports the pages visitors make ([rules](../docs/custom-pages.md)) |
 | `GET /api/frozen` | Keeps our own data files of a day for frozen charts ([rules](../docs/sharing.md#charts-on-other-peoples-sites)). Only the site's server asks |
 | `GET /api/searches/check` | The weekly check of saved searches, for the schedule only |
+| `POST /api/searches/notes` | Tells the site whether notes it was sent are those of the last weekly check. Only the site's server asks |
 | `GET /api/searches/status` | Says whether that check works, without words or counts |
 | `GET /api/release-counts/collect` | Counts release downloads, for the schedule only |
 | `GET /api/release-counts/status` | Says whether that count works |
