@@ -23,6 +23,8 @@ export interface SearchNotes {
 	answers: { given: number; empty: number; pressed: number; askedAgain: number; feedback: number };
 	/** What people wanted, in our own words, most common first */
 	wants: Verdict['wants'];
+	/** Questions to the Observatory agent in the last seven full days */
+	asked: { people: number; agents: number };
 }
 
 /**
@@ -38,7 +40,7 @@ export function sortOut(searches: SavedSearch[], { checks, wants }: Verdict, dat
 
 	const answers = kept.flatMap(({ answer }) => answer ?? []);
 	const count = (is: (answer: AnswerUse) => boolean) => answers.filter(is).length;
-	const notes: SearchNotes = {
+	const notes: Omit<SearchNotes, 'asked'> = {
 		date,
 		saved: kept.length,
 		deleted: deleted.length,

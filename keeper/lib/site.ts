@@ -1,4 +1,5 @@
 import type { AnswerFacts, AnswerTopic } from '../../src/lib/answers/api';
+import type { SearchNotes } from './searches/check.js';
 
 /**
  * Asks the public site what it knows. The site's code can come from anyone, so what it says is
@@ -38,6 +39,20 @@ export const searchSite = (query: string) => ask<SiteSearch>('/api/search', { qu
 /** The question comes first. A site that is older than this doesn't know topics, and leaves out their numbers. */
 export const factsFor = (searches: string[], topics: AnswerTopic[]) =>
 	ask<AnswerFacts>('/api/facts', { searches, topics });
+
+/** Puts what people wanted, in our own words, in the site's log. Says whether that worked. */
+export async function sendNotes(notes: SearchNotes) {
+	for (let attempt = 1; attempt <= 3; attempt++) {
+		try {
+			await ask('/api/searches/notes', notes);
+			return true;
+		} catch (err) {
+			console.error('The site did not take the notes:', err instanceof Error ? err.message : 'unknown error');
+			await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+		}
+	}
+	return false;
+}
 
 /** The day our data goes up to */
 export async function dataDate(): Promise<string> {
