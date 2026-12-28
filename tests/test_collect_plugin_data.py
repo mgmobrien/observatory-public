@@ -35,7 +35,7 @@ class NewestDay(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
 
-    def collect(self, refused=lambda path, sha: False):
+    def collect(self, refused=lambda path, sha: False, path=STATS, kind="downloads"):
         """Collects from a server that answers 503 to what `refused` says"""
         self.asked = []
         asked = self.asked
@@ -61,7 +61,8 @@ class NewestDay(unittest.TestCase):
                     ]
                     status, body = 200, json.dumps(commits).encode()
                 else:
-                    status, body = 200, json.dumps({sha: {"downloads": 2}}).encode()
+                    content = [{"id": sha}] if kind == "metadata" else {sha: {"downloads": 2}}
+                    status, body = 200, json.dumps(content).encode()
                 self.send_response(status)
                 self.end_headers()
                 self.wfile.write(body)
@@ -78,7 +79,7 @@ class NewestDay(unittest.TestCase):
         with mock.patch.multiple(
             c, REPO_API=f"{address}/api", REPO_FILES=f"{address}/files", session=c.build_session(0)
         ):
-            c.process_file({}, STATS, "downloads", stats, datetime(2026, 12, 1), datetime(2026, 12, 28))
+            c.process_file({}, path, kind, stats, datetime(2026, 12, 1), datetime(2026, 12, 28))
         return stats
 
     def saved(self):
@@ -88,6 +89,26 @@ class NewestDay(unittest.TestCase):
         stats = self.collect()
         self.assertEqual(self.saved(), {"2026-12-25": ["kept"], "2026-12-26": ["sha26"], "2026-12-27": ["sha27"]})
         self.assertNotIn(("files", "sha25"), self.asked)
+        self.assertEqual(stats.missing, [])
+
+    def test_replaces_a_day_that_was_saved_before_it_was_over(self):
+        (self.folder / "downloads-2026-12-26.json").write_text('{"early": {"downloads": 1}}')
+        self.collect()
+        self.assertEqual(self.saved()["2026-12-26"], ["sha26"])
+
+    def test_keeps_a_plugin_that_left_the_list_on_the_same_day(self):
+        lists = self.folder.parent / "obsidian-plugins-metadata"
+        lists.mkdir()
+        file = lists / "metadata-2026-12-27.json"
+        file.write_text('[{"id": "gone"}, {"id": "sha27"}]')
+        for _ in range(2):
+            self.collect(path="community-plugins.json", kind="metadata")
+            self.assertEqual([p["id"] for p in json.loads(file.read_text())], ["sha27", "gone"])
+
+    def test_keeps_the_saved_copy_when_the_day_is_refused(self):
+        (self.folder / "downloads-2026-12-27.json").write_text('{"early": {"downloads": 1}}')
+        stats = self.collect(lambda path, sha: sha == "sha27")
+        self.assertEqual(self.saved()["2026-12-27"], ["early"])
         self.assertEqual(stats.missing, [])
 
     def test_asks_the_api_when_the_file_server_is_busy(self):
