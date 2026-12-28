@@ -265,14 +265,16 @@ const below = (box: Box, height: number): Box => ({ ...box, y: box.y + height, h
 async function openPlugin({ fetch, ids: [id], dates }: Asked) {
 	const plugin = await loadPlugin(fetch, id);
 	const points = decodeDownloads(dates, plugin.history ?? undefined);
-	const series = buildSeries(points);
+	const counts = buildSeries(points);
+	// Downloads on a day need the count of the day before, so a plugin counted once has nothing to draw
+	const series = counts?.daily.length ? counts : null;
 	return {
 		id,
 		plugin,
 		points,
 		series,
 		name: readable(plugin.metadata.name) || id,
-		total: plugin.metadata.totalDownloads || (series?.total ?? 0),
+		total: plugin.metadata.totalDownloads || (counts?.total ?? 0),
 		dataDate: dates[dates.length - 1]
 	};
 }
