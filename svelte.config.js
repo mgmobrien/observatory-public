@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process';
-import adapter from '@sveltejs/adapter-cloudflare';
+import adapter from '@sveltejs/adapter-vercel';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
 // Vercel's skew protection would set a __vdpl cookie on every page load.

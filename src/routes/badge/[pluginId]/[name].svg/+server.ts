@@ -1,4 +1,3 @@
-import { prepareRenderer } from '$lib/cards/resvg';
 import { error } from '@sveltejs/kit';
 import { isMonth, monthName } from '$lib/awards';
 import { BADGE_LOOKS, badgeColor, type Badge, type BadgeLook, type BadgeTheme } from '$lib/badges/badge';
@@ -16,7 +15,6 @@ const DRAW: Record<BadgeLook, (badge: Badge, theme: BadgeTheme, color?: string) 
 
 /** A badge for a README, such as /badge/dataview/2026-11-bases-lists.svg. See docs/awards.md. */
 export const GET: RequestHandler = async ({ params, url, fetch }) => {
-	await prepareRenderer();
 	const [month, field] = [params.name.slice(0, 7), params.name.slice(8)];
 	if (!isMonth(month) || params.name[7] !== '-') throw error(404, `No such badge: ${params.name}`);
 	const { award } = await loadAward(fetch, month, field);

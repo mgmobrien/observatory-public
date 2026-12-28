@@ -2,7 +2,11 @@
  * Turns the words of a drawing into shapes. An SVG inside someone else's page can't load our fonts,
  * so without this its words would show in whatever font the reader has, at another width.
  */
-import { open } from './resvg';
+import { Resvg } from '@resvg/resvg-js';
+import { fontFiles } from './font-files';
+
+const open = (svg: string) =>
+	new Resvg(svg, { font: { loadSystemFonts: false, fontFiles: fontFiles(), defaultFontFamily: 'Geist' } });
 
 /** The same path in steps from point to point, which takes half the room of whole coordinates */
 function relative(path: string): string {

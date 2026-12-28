@@ -5,7 +5,6 @@
 import { error, isHttpError } from '@sveltejs/kit';
 import { drawEmbed } from '$lib/cards/embed';
 import { cardFor } from '$lib/cards/pages';
-import { prepareRenderer } from '$lib/cards/resvg';
 import { renderSvg } from '$lib/cards/render';
 import { lookOf, themeOf } from '$lib/cards/looks';
 import { creditOf } from '$lib/chart-credits';
@@ -54,7 +53,6 @@ export const GET: RequestHandler = async ({ params, url, fetch }) => {
 		const card = { ...drawn, by: creditOf(page, chart)?.name };
 
 		if (isPicture) {
-			await prepareRenderer();
 			const theme = themeOf(lookOf(options.look), options.theme === 'light' ? 'light' : 'dark');
 			const { svg } = drawEmbed(card, SIZES[options.shape].picture, theme, options, day);
 			return new Response(new Uint8Array(renderSvg(svg, SIZES[options.shape].picture[0] * 1.5)), {
