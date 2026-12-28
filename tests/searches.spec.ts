@@ -209,6 +209,13 @@ test.describe('Saved searches', () => {
 			expect((await run()).status()).toBe(500);
 			expect(savedFiles('new')).toHaveLength(3);
 			expect(savedFiles('kept')).toEqual([]);
+			// Anyone can open it, so it says nothing about the searches themselves
+			const status = async () => (await request.get('/api/searches/status')).json();
+			expect(await status()).toEqual({
+				ok: false,
+				problem: 'searches older than 8 days wait for their check',
+				lastCheck: null
+			});
 
 			works = true;
 			expect(await (await run()).json()).toEqual({ saved: 2, deleted: 1 });
@@ -224,6 +231,7 @@ test.describe('Saved searches', () => {
 				notFound: 1,
 				wants: [{ need: 'query notes', searches: 1 }]
 			});
+			expect(await status()).toEqual({ ok: true, problem: null, lastCheck: today() });
 		} finally {
 			provider.close();
 		}
