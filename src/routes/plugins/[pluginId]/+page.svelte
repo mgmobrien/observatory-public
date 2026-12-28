@@ -251,6 +251,7 @@
 								bind:this={later.versions}
 								load={() => import('$lib/components/observatory/VersionChart/VersionChart.svelte')}
 								wanted={view === 'versions'}
+								anchor="versions"
 								what="This chart"
 								let:part
 							>
@@ -281,6 +282,7 @@
 							bind:this={later.compare}
 							load={() => import('$lib/components/observatory/NextPlugins/ComparePlugins.svelte')}
 							wanted={view === 'compare'}
+							anchor="compare"
 							what="This chart"
 							let:part
 						>

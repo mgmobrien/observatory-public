@@ -68,6 +68,20 @@ test.describe('First visits', () => {
 			}
 	});
 
+	test('A chart or share window that fails to load can be loaded again', async ({ page }) => {
+		await page.goto('/plugins/dataview');
+		await page.waitForLoadState('networkidle');
+		await page.route('**/_app/immutable/**', (route) => route.abort());
+		await page.locator('[data-share="page"] button').click();
+		await expect(page.getByRole('alert')).toContainText("didn't load");
+		await page.keyboard.press('Escape');
+		await page.getByRole('button', { name: 'Versions', exact: true }).click();
+		await expect(page.locator('#versions').getByRole('alert')).toContainText("didn't load");
+		await page.unroute('**/_app/immutable/**');
+		await page.locator('#versions').getByRole('button', { name: 'Reload the page' }).click();
+		await expect(page.locator('#versions li').first()).toBeVisible();
+	});
+
 	test('Styles are left out only when a page has none of their classes', () => {
 		const css =
 			'a{color:red}.a,.b\\:c:hover{color:red}.d .e{color:red}.f:not(.g){color:red}.h:is(.dark *){color:red}' +

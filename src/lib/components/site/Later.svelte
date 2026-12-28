@@ -8,6 +8,8 @@
 	export let wanted: boolean;
 	/** What failed to load, as in "This chart" */
 	export let what = 'This part';
+	/** The part of the address after "#" that opens this part again */
+	export let anchor: string;
 
 	let part: ComponentType | null = null;
 	let failed = false;
@@ -22,6 +24,11 @@
 			failed = true;
 		}
 	}
+	/** Browsers remember that a script failed and don't ask for it again until the page reloads */
+	function reload() {
+		location.hash = anchor;
+		location.reload();
+	}
 	// Once opened, it stays, so that a reader who comes back finds it as they left it
 	let opened = false;
 	$: if (mounted && wanted) {
@@ -35,7 +42,7 @@
 {:else if wanted && failed}
 	<p class="py-6 text-sm" role="alert">
 		{what} didn't load, so please check your connection.
-		<button type="button" class="text-link" on:click={ahead}>Try again</button>
+		<button type="button" class="text-link" on:click={reload}>Reload the page</button>
 	</p>
 {:else if wanted}
 	<div class="min-h-[28rem]" aria-busy="true"></div>

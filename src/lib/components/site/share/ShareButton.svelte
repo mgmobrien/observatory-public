@@ -16,6 +16,7 @@
 	let panel: HTMLElement | undefined;
 	let opened: { fail: (message: string) => void } | undefined;
 	let open = false;
+	let failed = false;
 	let title = '';
 	/** Every page has a share button and few visitors press it, so what it opens loads as the pointer arrives */
 	let Panel: ComponentType | null = null;
@@ -104,8 +105,7 @@
 				?.textContent?.replace(/\s+/g, ' ')
 				.trim() || document.title;
 		open = true;
-		// Without a connection nothing opens, and the next press tries again
-		load().catch(() => (open = false));
+		load().catch(() => (failed = true));
 	}
 	function close(returnFocus = true) {
 		open = false;
@@ -150,7 +150,17 @@
 		on:click={toggle}><Share2 class="h-4 w-4" aria-hidden="true" /></button
 	>
 
-	{#if open && Panel}
+	{#if open && failed}
+		<!-- Browsers remember that a script failed and don't ask for it again until the page reloads -->
+		<p
+			bind:this={panel}
+			role="alert"
+			class="absolute right-0 top-11 z-50 w-64 rounded-xl border bg-popover p-4 text-sm text-popover-foreground shadow-xl"
+		>
+			This didn't load, so please check your connection.
+			<button type="button" class="text-link" on:click={() => location.reload()}>Reload the page</button>
+		</p>
+	{:else if open && Panel}
 		<svelte:component
 			this={Panel}
 			bind:this={opened}
