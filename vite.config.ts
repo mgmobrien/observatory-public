@@ -16,11 +16,12 @@ export default defineConfig(({ command }) => ({
 	preview: { proxy },
 	// Packages are built into the server's own files. Loading them one small file at a time
 	// made the first visit after a quiet spell wait. resvg is a compiled program, so it can't be.
+	build: { rollupOptions: { external: [/\.wasm$/] } },
 	ssr:
 		command === 'build'
 			? {
 					noExternal: true,
-					external: ['@resvg/resvg-js']
+					external: ['@resvg/resvg-wasm/index_bg.wasm']
 				}
 			: {}
 }));
