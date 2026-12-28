@@ -3,13 +3,12 @@
 	// offer to ask the Observatory agent: first when nothing surely fits or the words are a question, else last.
 	// The highlighted one says what Enter does.
 	// Finished searches are saved without who made them. Without scripts it submits to the plugin list.
-	import { onDestroy, tick } from 'svelte';
+	import { onDestroy, tick, type ComponentType } from 'svelte';
 	import { OUR_PLUGINS } from '$lib/our-plugins';
 	import CornerDownLeft from 'lucide-svelte/icons/corner-down-left';
 	import Search from 'lucide-svelte/icons/search';
 	import Dome from '$lib/components/site/Dome.svelte';
 	import { formatDay } from '$lib/departed-plugins';
-	import AgentAnswer from '$lib/answers/AgentAnswer.svelte';
 	import { BY_US, isOurs, type AnswerLink } from '$lib/answers/api';
 	import { createAsker, needsAnswer } from '$lib/answers/ask';
 	import { MAX_MESSAGE_LENGTH } from '$lib/requests/api';
@@ -56,6 +55,12 @@
 		asker.clear();
 	});
 
+	/** Shows the agent's answer. It loads once someone uses the box, because most visitors never do. */
+	let AgentAnswer: ComponentType | null = null;
+	const loadAnswer = async () => {
+		AgentAnswer ??= (await import('$lib/answers/AgentAnswer.svelte')).default;
+	};
+
 	let focused = false;
 	/** Enter was pressed before the results came, so it acts when they do */
 	let entered = false;
@@ -100,7 +105,13 @@
 		// The button that was pressed goes away. Losing the focus with it would close the results.
 		if (resultsBox.contains(document.activeElement)) resultsBox.focus();
 		chosen = undefined;
+		loadAnswer().catch(() => (failed = true));
 		recorder.ask(query);
+	}
+
+	function focus() {
+		focused = true;
+		loadAnswer().catch(() => {});
 	}
 
 	function find(value: string) {
@@ -239,7 +250,7 @@
 <svelte:window on:pagehide={recorder.finish} />
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
-<div class="relative" bind:this={container} on:focusin={() => (focused = true)} on:focusout={leave}>
+<div class="relative" bind:this={container} on:focusin={focus} on:focusout={leave}>
 	<form action="/plugins" on:submit={submit}>
 		<label class="sr-only" for={id}>Search or ask our agent</label>
 		<div
@@ -299,7 +310,7 @@
 			<p class="p-4 text-sm" role="status">Search isn't working right now, so please try again.</p>
 		{:else if results}
 			{#if isAsked}
-				<AgentAnswer state={$asker} hasResults={items.length > 0} bind:isWritten on:retry={ask} />
+				<svelte:component this={AgentAnswer} state={$asker} hasResults={items.length > 0} bind:isWritten on:retry={ask} />
 			{/if}
 			<ul
 				role="listbox"

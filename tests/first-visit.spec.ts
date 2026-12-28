@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { slimStyles } from '../src/lib/server/page-styles';
 
 const BUILT_AHEAD = [
 	'index',
@@ -26,12 +27,64 @@ test.describe('First visits', () => {
 	});
 
 	test('Pages can be drawn without waiting for a style sheet', async ({ request }) => {
-		for (const path of ['/', '/plugins', '/plugins/dataview']) {
+		for (const path of ['/', '/plugins', '/plugins/dataview', '/themes/minimal']) {
 			const html = await (await request.get(path)).text();
 			const sheets = html.match(/<link[^>]+rel="stylesheet"[^>]*>/g) ?? [];
-			expect(sheets.filter((link) => !link.includes('disabled')), path).toEqual([]);
-			expect(html, path).toContain('<style');
+			// The complete styles come later, without holding anything up
+			expect(sheets.length, path).toBeGreaterThan(0);
+			expect(sheets.filter((link) => !link.includes('media="print"')), path).toEqual([]);
+			expect(html.indexOf('rel="stylesheet"'), path).toBeGreaterThan(html.indexOf('</style>'));
+			const [, styles] = html.match(/<style>(.*?)<\/style>/s) ?? [];
+			expect(styles, path).toContain('.container{');
+			expect(styles.length, path).toBeLessThan(50_000);
 		}
+	});
+
+	test('A page looks the same before and after its complete styles arrive', async ({ browser }) => {
+		for (const path of ['/', '/plugins/dataview', '/themes/minimal', '/makers', '/plugins/dataview/changes'])
+			for (const width of [390, 1280]) {
+				// Without scripts, only the styles can change something
+				const context = await browser.newContext({ viewport: { width, height: 900 }, javaScriptEnabled: false });
+				const page = await context.newPage();
+				await page.goto(path);
+				const looks = () =>
+					page.evaluate(() =>
+						[...document.querySelectorAll('body *')].map((element) => {
+							const { x, y, width, height } = element.getBoundingClientRect();
+							const { color, backgroundColor, display, fontSize, fontWeight, borderTopWidth, opacity } = getComputedStyle(element);
+							return [element.tagName, x, y, width, height, color, backgroundColor, display, fontSize, fontWeight, borderTopWidth, opacity].join(' ');
+						})
+					);
+				await page.evaluate(() => document.fonts.ready);
+				const before = await looks();
+				await page.evaluate(async () => {
+					const sheets = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')];
+					for (const sheet of sheets) sheet.media = 'all';
+					while (sheets.some(({ sheet }) => !sheet)) await new Promise((resolve) => setTimeout(resolve, 20));
+				});
+				const after = await looks();
+				expect(after.filter((look, i) => look !== before[i]).slice(0, 3), `${path} at ${width}`).toEqual([]);
+				await context.close();
+			}
+	});
+
+	test('Styles are left out only when a page has none of their classes', () => {
+		const css =
+			'a{color:red}.a,.b\\:c:hover{color:red}.d .e{color:red}.f:not(.g){color:red}.h:is(.dark *){color:red}' +
+			'.w-1\\/2{width:50%}.x{content:"}.y{"}@media (min-width:1px){.sm\\:p{color:red}.z{color:red}}@media print{.z{color:red}}' +
+			'@keyframes spin{to{rotate:1turn}}.dark{color:red}';
+		const page = (classes: string) =>
+			slimStyles(
+				`<head><link href="/a.css" rel="stylesheet" disabled media="(max-width: 0)">\n<style>${css}</style></head><p class="${classes}">`
+			).match(/<style>(.*)<\/style>/)![1];
+		const always = 'a{color:red}@keyframes spin{to{rotate:1turn}}.dark{color:red}';
+		expect(page('')).toBe(always);
+		expect(page('b:c e')).toBe(always.replace('}@', '}.a,.b\\:c:hover{color:red}@'));
+		expect(page('d e')).toContain('.d .e{');
+		expect(page('f h')).toContain('.f:not(.g){color:red}.h:is(.dark *){color:red}');
+		expect(page('w-1/2 x sm:p')).toContain(
+			'.w-1\\/2{width:50%}.x{content:"}.y{"}@media (min-width:1px){.sm\\:p{color:red}}@keyframes'
+		);
 	});
 
 	test('The plugins page opens the same with and without choices spelled out', async ({ request }) => {

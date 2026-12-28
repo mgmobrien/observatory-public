@@ -6,7 +6,7 @@
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { keptNote } from '$lib/downloads/notes';
-	import VersionChart from '$lib/components/observatory/VersionChart/VersionChart.svelte';
+	import Later from '$lib/components/site/Later.svelte';
 	import { drawsVersions, type VersionLine } from '$lib/version-line';
 	import { versionUrl } from '$lib/versions';
 	import DownloadsChart from '$lib/components/observatory/DownloadsChart/DownloadsChart.svelte';
@@ -27,7 +27,6 @@
 	import type { MediaItem } from '$lib/plugin-media';
 
 	import PluginAwards from '$lib/components/observatory/Awards/PluginAwards.svelte';
-	import ComparePlugins from '$lib/components/observatory/NextPlugins/ComparePlugins.svelte';
 	import SimilarPlugins from '$lib/components/observatory/NextPlugins/SimilarPlugins.svelte';
 	import WhereNext from '$lib/components/observatory/NextPlugins/WhereNext.svelte';
 	import type { CategoryLeaders, NextPlugins } from '$lib/next-plugins';
@@ -83,6 +82,8 @@
 	/** The charts share one place, because each answers another question about the same downloads */
 	type View = 'downloads' | 'versions' | 'compare';
 	let view: View = 'downloads';
+	/** The charts behind the other two buttons, which load when the pointer reaches their button */
+	let later: Partial<Record<View, Later>> = {};
 	$: views = [
 		{ id: 'downloads' as const, label: 'Downloads', there: true },
 		{ id: 'versions' as const, label: 'Versions', there: !!releases?.page || showVersions },
@@ -206,6 +207,8 @@
 								? 'border-emerald-600 text-foreground'
 								: 'border-transparent text-muted-foreground hover:text-foreground'}"
 							aria-pressed={view === id}
+							on:pointerenter={() => later[id]?.ahead()}
+							on:focus={() => later[id]?.ahead()}
 							on:click={() => (view = id)}>{label}</button
 						>
 					{/each}
@@ -244,15 +247,24 @@
 					{#if releases?.headline}<p class="mt-2 max-w-3xl">{releases.headline}</p>{/if}
 					{#if chart && versionLine && showVersions}
 						{#key metadata.id}
-							<VersionChart
-								visible={view === 'versions'}
-								name={metadata.name}
-								line={versionLine}
-								steps={chart.series.steps}
-								keptNote={keptNote(metadata.name, chart.series)}
-								{notesUrl}
-								bind:choice={versionsChoice}
-							/>
+							<Later
+								bind:this={later.versions}
+								load={() => import('$lib/components/observatory/VersionChart/VersionChart.svelte')}
+								wanted={view === 'versions'}
+								what="This chart"
+								let:part
+							>
+								<svelte:component
+									this={part}
+									visible={view === 'versions'}
+									name={metadata.name}
+									line={versionLine}
+									steps={chart.series.steps}
+									keptNote={keptNote(metadata.name, chart.series)}
+									{notesUrl}
+									bind:choice={versionsChoice}
+								/>
+							</Later>
 						{/key}
 					{/if}
 					{#if releases?.page}<p class="mt-4">
@@ -265,18 +277,27 @@
 			{#if next && (next.similar.length || leaders)}
 				<div class="mt-7" class:hidden={view !== 'compare'}>
 					{#key metadata.id}
-						<ComparePlugins
-							id={metadata.id}
-							name={metadata.name}
-							own={next.self}
-							similar={next.similar}
-							category={leaders && {
-								id: metadata.category,
-								name: metadata.categoryName ?? metadata.category,
-								...leaders
-							}}
-							{dataDate}
-						/>
+						<Later
+							bind:this={later.compare}
+							load={() => import('$lib/components/observatory/NextPlugins/ComparePlugins.svelte')}
+							wanted={view === 'compare'}
+							what="This chart"
+							let:part
+						>
+							<svelte:component
+								this={part}
+								id={metadata.id}
+								name={metadata.name}
+								own={next.self}
+								similar={next.similar}
+								category={leaders && {
+									id: metadata.category,
+									name: metadata.categoryName ?? metadata.category,
+									...leaders
+								}}
+								{dataDate}
+							/>
+						</Later>
 					{/key}
 				</div>
 			{/if}

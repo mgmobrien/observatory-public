@@ -1,4 +1,5 @@
 import type { Handle, HandleFetch } from '@sveltejs/kit';
+import { slimStyles } from '$lib/server/page-styles';
 import { errorForPrograms, isForPrograms } from '$lib/requests/agents';
 
 export const handle: Handle = async ({ event, resolve }) => {
@@ -9,7 +10,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// No route takes this address, so there is no need to build the whole page that says so
 	if (forPrograms && !event.route.id) return errorForPrograms(pathname, 404);
 
-	const response = await resolve(event);
+	const response = await resolve(event, { transformPageChunk: ({ html }) => slimStyles(html) });
 
 	if (forPrograms && (response.status === 404 || response.status >= 500)) {
 		const isJson = response.headers.get('content-type')?.includes('application/json');
