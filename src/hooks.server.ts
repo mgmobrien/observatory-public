@@ -40,8 +40,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// For immutable assets, let SvelteKit/Vercel's default caching work
 	// (they already have correct long-lived cache headers)
 
-	// Pages built ahead of time are files, which the network compresses itself
-	return isHtmlPage && !building && !dev ? compress(event.request, response) : response;
+	// Pages built ahead of time are files, which the network compresses itself. For now only an
+	// address with ?try=compressed gets this, until it is clear on the live site that the network
+	// never hands a kept copy to someone who can't read its format.
+	const packs = isHtmlPage && !building && !dev && event.url.searchParams.get('try') === 'compressed';
+	return packs ? compress(event.request, response) : response;
 };
 
 /**
