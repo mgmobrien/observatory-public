@@ -1,0 +1,43 @@
+{
+ "repo": "phoenine/obsidian-glean",
+ "status": "ok",
+ "checkedAt": "2026-12-29T08:02:43Z",
+ "obsidianUpdated": null,
+ "releases": [
+  {
+   "tag": "1.3.0",
+   "name": "Glean 1.3.0",
+   "publishedAt": "2026-12-29T06:00:15Z",
+   "prerelease": false,
+   "notes": "## 1.3.0 - 2026-12-29\n\n### Added\n\n- 思考卡片六步 AI 思考引导：结合原书上下文生成引导内容，支持隐藏标题图标入口、主题与类比候选点击填入、引导便签，以及最终解释自检。\n- 支持拖选复制摘抄原文与批注文本。\n- 设置页底部新增 GitHub 加星入口。\n\n### Changed\n\n- 高亮导入页删除两段冗长说明文案。\n- 思考卡片空态去重，仅保留「开始填写」入口，并移除空白卡「起点问题」兜底入口。\n\n### Fixed\n\n- 修复推荐类比候选长文本溢出问题。\n- 修复点击思考卡片时页面偏移问题，并避免单击打开与拖选复制相互误触。\n- 思考引导复用 AI JSON 解析并统一类比隐私说明。"
+  },
+  {
+   "tag": "1.2.1",
+   "name": "Glean 1.2.1",
+   "publishedAt": "2026-12-29T01:53:30Z",
+   "prerelease": false,
+   "notes": "## 1.2.1 - 2026-12-29\n\n### Fixed\n\n- Automated review blockers: `onunload` no longer detaches Glean leaves, so Obsidian keeps the workspace layout across reloads.\n- Declared `minAppVersion` `1.7.2` and mapped version `1.2.1` to it in `versions.json`, matching the Obsidian APIs used (`removeCommand`, `Leaf.isDeferred`, `Leaf.loadIfDeferred`).\n- Settings hints (AI disabled notice and Dataview card wall notice) now toggle the `hidden` attribute with scoped CSS instead of setting inline styles.\n\n### Changed\n\n- Release workflow publishes only `main.js`, `manifest.json`, and `styles.css`, without an extra ZIP asset.\n- Note card (`x-card`) mood theming now writes CSS custom properties directly to matching cards (`data-zz-mood` and legacy `x-mood-*`) and consumes them from `styles.css`, instead of injecting a runtime `<style>` element; light/dark colors and legacy class compatibility are preserved.\n- Automated review warning cleanup: popout-safe `window` timers, Obsidian `createSpan` / `createDiv` DOM helpers, `Error` promise rejections, `Vault.configDir` usage, simplified regex escapes, and removal of the `builtin-modules` dev dependency.\n\n### Removed\n\n- Unused imports and variables in the Apple Books reader, book service, import service, import view, and delete excerpt modal.\n\n### Retained warnings\n\nThe following automated review findings remain intentionally unchanged in 1.2.1:\n\n- CSS `!important` (7), `:has()` (2), and multi-column (`column-count`) rules: these affect visual/layout behavior across themes and user snippets; changing them without real Obsidian visual verification risks regressions.\n- `unsafe-any` and type-aware Obsidian API lint findings (cached frontmatter `any`, `require(\"electron\")` desktop integration, and legacy dynamic loading paths): tightening them needs wider typed wrappers or runtime probes; dynamic loading is kept for desktop/platform safety.\n- Declarative settings API (`getSettingDefinitions`): migrating the four-section settings UI is a large refactor deferred to a later release.\n- `getLanguage` guard (`@since 1.8.7` vs `minAppVersion` 1.7.2): the call is guarded with `typeof getLanguage === \"function\"` and lives under `src/i18n/**`, which the official rule documents as an accepted compatibility guard.\n- Recommendations not implemented in 1.2.1: release artifact attestations/provenance and Clipboard / vault-enumeration disclosure wording. These need separate workflow and privacy review decisions rather than blocking error fixes.\n- Residual recommended lint findings in unrelated code (`@typescript-eslint/no-unnecessary-type-assertion`, `obsidianmd/prefer-active-doc`, `obsidianmd/prefer-instanceof`, `no-control-regex`, `no-unsafe-finally`, `no-empty-object-type`): recorded as warning-level follow-ups and not changed during this release-blocking fix."
+  },
+  {
+   "tag": "1.2.0",
+   "name": "Glean 1.2.0",
+   "publishedAt": "2026-12-28T13:28:27Z",
+   "prerelease": false,
+   "notes": "## 1.2.0 - 2026-12-28\n\n### Added\n\n- Welcome start card for empty vaults (storage folders, import highlights, add your first book) and single unified defaults (`Books/` for books, `Excerpts/` for excerpts).\n- Built-in `zhaizhai-book` excerpt card wall with responsive waterfall layout, mood palettes, and click/keyboard navigation.\n- Legacy `dataviewjs` card wall compatibility and the `Glean: convert legacy card walls` command, which previews affected books and requires confirmation before replacing legacy blocks with `zhaizhai-book`.\n- TauriView local library import (desktop, read-only): reads `library.json` and `*.annotations.json` from the auto-detected books folder or a user-selected folder/files; bookmarks are not imported.\n- Cross-source same-book merge confirmation: overlapping excerpts from different sources require an explicit per-item decision (merge, skip, or create a separate card) with a preview; the existing quote is kept by default, extending or replacing it requires explicit confirmation, and no local edits are overwritten silently.\n- Import ledger stored in the plugin folder (`import-state.json`) with records of imported items, book mappings, and ignored/skipped entries; deleted imported excerpts are skipped on re-import and never come back, with ledger and restore controls in the import workspace.\n- Bilingual interface: Follow Obsidian / 简体中文 / English, applying immediately without changing saved notes or frontmatter values.\n- AI coach privacy and safety: off by default, confirmation dialog before enabling a provider, API URL validation, safe endpoint display and secret redaction in errors, redaction of keys in status messages, and a \"Test connection\" check that sends no excerpt content.\n\n### Changed\n\n- Redesigned the settings page into four plain-language sections.\n- Mood names and colors are editable; the default palette provides WCAG AA contrast in light and dark themes, and custom moods are stored in plugin `data.json` rather than notes.\n- AI configuration fields are disabled while AI is off.\n- New books can include the built-in card wall, no card wall, or the legacy Dataview-compatible block; new book filenames can optionally be wrapped in `《》`."
+  },
+  {
+   "tag": "1.1.0",
+   "name": "拾墨 Glean 1.1.0",
+   "publishedAt": "2026-12-25T09:12:14Z",
+   "prerelease": false,
+   "notes": "## What's Changed\n* fix: 防止重复 AI 教练点评覆盖后续笔记 by @phoenine in https://github.com/phoenine/obsidian-glean/pull/1\n* fix: 防止过期的删除确认误删同路径新摘抄 by @phoenine in https://github.com/phoenine/obsidian-glean/pull/2\n\n## New Contributors\n* @phoenine made their first contribution in https://github.com/phoenine/obsidian-glean/pull/1\n\n**Full Changelog**: https://github.com/phoenine/obsidian-glean/compare/1.0.0...1.1.0"
+  },
+  {
+   "tag": "1.0.0",
+   "name": "拾墨 Glean 1.0.0",
+   "publishedAt": "2026-12-24T01:15:37Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/phoenine/zhaizhai/commits/1.0.0"
+  }
+ ]
+}

@@ -1,0 +1,162 @@
+{
+ "repo": "borjaip/medha",
+ "status": "ok",
+ "checkedAt": "2026-12-29T08:02:43Z",
+ "obsidianUpdated": 1798495112000,
+ "releases": [
+  {
+   "tag": "0.7.1",
+   "name": "Medha 0.7.1",
+   "publishedAt": "2026-12-28T23:16:29Z",
+   "prerelease": false,
+   "notes": "- The Hermes package carries its nine skills as directories under `hermes/skills/`. The Agent\n  Plugins v1 loader reads them there and ignores a `skills` key in `plugin.json`, so the 0.7.0\n  package installed with no skill in it.\n- The `medha-run` skill runs `medha verify` before `medha review`, and `medha-done` documents\n  closing a merged batch: `queue --accept-merged`, `--merged <N>` and `lint --receipts`."
+  },
+  {
+   "tag": "nightly",
+   "name": "nightly (0.7.1+49619e8)",
+   "publishedAt": "2026-12-28T23:12:22Z",
+   "prerelease": true,
+   "notes": "Built from main at 49619e84f3a85622ec405b65b84d08be03c5b194. Not a release: install it only to try a fix."
+  },
+  {
+   "tag": "0.7.0",
+   "name": "Medha 0.7.0",
+   "publishedAt": "2026-12-28T21:58:32Z",
+   "prerelease": false,
+   "notes": "- The guides and diagrams now show how to use Medha with your own workflow. A task's\n  description records intent; existing tasks need no migration.\n- Set `trace.docs: docs/tasks` in `config.md` to snapshot Markdown documents there.\n  Trace prints `doc_snapshot` and `doc` (`doc_snapshots` and `docs` in JSON). For 0.7,\n  an unconfigured repository with `odd/tasks/` gets both sets of names and a migration warning.\n- The long-description lint warning now points to `notes/`.\n- Run and goal briefs separate the goal, intent and acceptance criteria and show applicable constraints.\n- `medha add --goal` marks a task for goal mode.\n- `medha add --verify <script>` records a task-specific check after the project check.\n- `medha cleanup` refuses to remove a worktree holding the only copy of an ignored document\n  named in a task's trace.\n- A `trace.docs` that names an existing file is a usage error instead of an empty snapshot.\n- A `boundary:` line in `loop.md` that does not parse is a contract error at its line, not\n  a constraint silently dropped from the brief."
+  },
+  {
+   "tag": "0.5.6",
+   "name": "Medha 0.5.6",
+   "publishedAt": "2026-12-07T10:20:16Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **`uvx medha`**: the ledger as a Python package, so one command works on Windows, macOS and\n  Linux without curl, without WSL and without cloning. `medha init`, `list`, `ready`, `add`,\n  `start`, `done` and `status` call the same `board.py` the Hermes plugin loads.\n- Two tests: one fails if `src/medha/board.py` and `hermes/board.py` ever differ by a byte,\n  the other drives a whole task round-trip through the installed entry point in a throwaway\n  vault. `init` writes `~/.config/medha/config.md` on first run, because that file is what\n  allows the vault path in the first place.\n- `.github/workflows/pypi.yml` publishes from the same tag that carries the plugin assets, using\n  PyPI trusted publishing: no token in the repository and no way for the package and the plugin\n  to be built from different commits."
+  },
+  {
+   "tag": "0.5.3",
+   "name": "Medha 0.5.3",
+   "publishedAt": "2026-12-05T22:19:33Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **The Copy button no longer sits on top of the command.** The input and the button in a task's\n  `Command` field had no layout of their own, so the input's default full width ran underneath the\n  button. They are a flex row now: the input shrinks, the button keeps its width, and below 460px\n  the button drops to its own line. **Open in note** and **Delete task** got the spacing they were\n  missing."
+  },
+  {
+   "tag": "0.5.2",
+   "name": "Medha 0.5.2",
+   "publishedAt": "2026-12-05T21:38:53Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **The board reads its notes again.** `vault.read()` takes a `TFile`; handing it a path string makes\n  a current build dereference `file.path` and throw `Cannot read properties of undefined (reading\n  'startsWith')`, which is the error the 0.5.1 banner finally showed for every project. `walk()` now\n  collects the file objects and reads through `cachedRead`, with `read` as the fallback for a build\n  that only knows paths.\n- A source-level test fails if a path string is handed to the reader again."
+  },
+  {
+   "tag": "0.5.1",
+   "name": "Medha 0.5.1",
+   "publishedAt": "2026-12-05T21:16:18Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- **The board no longer fails to an empty pane.** An exception while reading the vault or building the\n  view used to leave a blank tab with nothing to look at, which is indistinguishable from a vault with\n  no projects. The view now catches it, prints the message and the `main.js` line, offers **Try again**\n  and logs the error to the console.\n- **One unreadable project does not hide the others.** `loadProjects` reads each `project.md` in its own\n  `try`, names the file that failed and keeps the rest of the board.\n\n### Added\n\n- **`/medha-track`**, the ninth skill: at the start of a session the agent asks the board what is open,\n  matches the work to an existing task, creates it when it is missing and records the follow-ups it\n  finds on the way. The rule is one line: if it is worth doing, it is worth being a line in the ledger.\n- `describeError` is exported and tested, so the message the banner shows is covered."
+  },
+  {
+   "tag": "0.5.0",
+   "name": "Medha 0.5.0",
+   "publishedAt": "2026-12-05T21:00:46Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- **`blocked_by::a,b` on the task line.** A task starts only when its blockers are settled and the\n  dependency graph survives an unattended night: settled means `done`, or `review` with a passing receipt\n  (`outcome passed`). Requiring `done` alone would deadlock the graph, because nothing is closed while no\n  human is awake; accepting a bare `review` would let unverified work unblock its children.\n- **`medha_ready`**, the sixth Hermes tool: the tasks an agent may start now, in priority order. An agent\n  asks what is ready instead of picking a task by eye.\n- **`milestone::`** as an optional token, so tasks can be grouped before the loop exists.\n- **Lint checks for the graph**: a `blocked_by` that names no task in the project, a task blocked by\n  itself and a cycle are errors. `tests/dependencies-test.sh` covers the four cases and the derived state.\n\n### Changed\n\n- `medha_start` refuses a waiting task and names the blockers in the message, the same way it refuses an\n  unknown slug.\n- `docs/protocol.md` documents the field, the derived states and the settling rule; the README and the\n  Hermes README list the sixth tool."
+  },
+  {
+   "tag": "0.4.11",
+   "name": "Medha 0.4.11",
+   "publishedAt": "2026-12-05T10:47:52Z",
+   "prerelease": false,
+   "notes": "### Security\n\n- A symlink **inside** the vault no longer carries a write outside it. The allowlist resolved the vault\n  root but trusted everything below: `<vault>/medha` or `<vault>/medha/<project>` pointing elsewhere let\n  `medha_add` write into that folder. Each `project.md` is resolved and dropped unless it lands inside the\n  resolved vault. Covered by `tests/hardening-test.sh`.\n- `medha-log.sh` folded a newline in the event text into a line of its own, so a text argument could forge\n  a `- <date> · done · <slug>` entry that the health report reads back. Control characters and newlines are\n  stripped now.\n- Reclaiming a stale lock no longer follows a symlink and no longer deletes a lock it did not inspect: the\n  pid is re-read after the rename and the directory is put back when it is not the one that was checked.\n- A NUL byte in a `vault` argument and a hand-written date in a log are plain errors instead of a traceback\n  out of the tool handler.\n\n### Fixed\n\n- `medha-start.sh` takes the write lock, as the skill documented and as every other writer does. It used two\n  `sed -i` rewrites with nothing protecting them, so a concurrent `medha_add` or `medha_done` was lost.\n- An agent write no longer turns `project.md` from `0664` into `0600`: the temporary file takes the mode of\n  the note before the rename, so a vault shared with a group keeps working.\n- `install.sh --obsidian` validates the vault before writing anything. A bad path used to leave the skills,\n  scripts and templates installed and then fail.\n- `install.sh --uninstall` with no `--tool` removes both trees; it defaulted to `claude` and left the codex\n  skills behind after a `--tool all` install.\n- `install.sh` installs `SKILL.md` with `0644` instead of inheriting the umask and reads `vault:` from the\n  config with quotes and CRLF stripped.\n- `medha_list` and friends report a malformed `repo`/`vault` as an error instead of raising.\n\n### Changed\n\n- The lock claim is now precise: a Hermes tool call and a shell script exclude each other; the Obsidian plugin\n  writes through Obsidian's own file API and does not take that lock.\n- `tests/run.sh` checks the version on all three manifests and that `versions.json` has an entry for it and it\n  runs `hermes/tests/test_tools.py`, which nothing was running.\n- The release workflow compares the tag against `manifest.json` and `hermes/plugin.yaml` as well and the tests\n  workflow asks for `contents: read`. A `dependabot.yml` keeps the actions current."
+  },
+  {
+   "tag": "0.4.10",
+   "name": "Medha 0.4.10",
+   "publishedAt": "2026-12-05T10:35:58Z",
+   "prerelease": false,
+   "notes": "### Security\n\n- The `vault=<path>` argument is confined to the configured vault and to the paths the owner\n  lists under `vaults:` in `~/.config/medha/config.md`. Before, any existing directory was\n  accepted, so a tool the model drives could be pointed at a folder that is not the user's\n  vault and asked to write `medha/*/project.md` notes there (reported in review by @teknium1).\n  Symlinks are resolved before the comparison.\n- `medha_list` declared `vault` twice in its parameter schema; the duplicate is gone.\n\n### Fixed\n\n- `tests/lock-cross-test.sh` waited a fixed 0.3 s for the background holder to take the lock. On a\n  loaded runner the holder had not taken it yet, the plugin acquired the lock it was supposed to be\n  denied and the suite failed for a reason that had nothing to do with the lock. It now polls for\n  the lock file and gives up with its own message after 20 s.\n\nNo change to `main.js` or to any tool. 0.4.9 was released with that test flaking: same code,\ngreen on the release job and red on the tests job, minutes apart."
+  },
+  {
+   "tag": "0.4.9",
+   "name": "Medha 0.4.9",
+   "publishedAt": "2026-12-02T23:32:42Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- The README opens with the hero illustration instead of the logo. The catalog image is the same\n  artwork without the wordmark, because the marketplace page prints the name and the sentence over\n  the left of the picture and type inside type collides.\n- One line describes the product everywhere: **A task board any agent can sign.** Obsidian is the\n  tool these notes live in, not a requirement: the vault is plain Markdown and any agent or editor\n  reads it.\n- No comma before \"and\" anywhere in the prose."
+  },
+  {
+   "tag": "0.4.8",
+   "name": "Medha 0.4.8",
+   "publishedAt": "2026-12-02T22:37:33Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- `install.sh --uninstall` no longer does a recursive delete of a glob under `$HOME`. The install\n  scanner reads that shape as a critical finding and refuses the plugin, with `--force` unable to\n  override it, so installing straight from GitHub was blocked for everyone. Files are removed, then\n  the empty directories: same result, and the scanner now returns `safe`."
+  },
+  {
+   "tag": "0.4.7",
+   "name": "Medha 0.4.7",
+   "publishedAt": "2026-12-02T22:13:35Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- The catalog hero is the board itself, at 1200x600, instead of a poster with the name on it:\n  the page is a marketplace listing, and a listing shows the product."
+  },
+  {
+   "tag": "0.4.6",
+   "name": "Medha 0.4.6",
+   "publishedAt": "2026-12-02T21:38:48Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- `docs/images/banner.png`, the 2:1 hero the Hermes catalog shows on the plugin page, and the\n  pin the page reads it from."
+  },
+  {
+   "tag": "0.4.5",
+   "name": "Medha 0.4.5",
+   "publishedAt": "2026-12-02T21:03:53Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- The Hermes plugin manifest (`hermes/plugin.yaml`) caught up with the release: it said\n  `0.3.0` and `requires_hermes >=0.21` while the tools had moved on. Its description now names\n  the `vault=<path>` argument and states plainly which folder the plugin touches."
+  },
+  {
+   "tag": "0.4.4",
+   "name": "Medha 0.4.4",
+   "publishedAt": "2026-12-02T18:15:49Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- The board walks its own folder instead of the vault: `loadProjects()` called\n  `vault.getMarkdownFiles()`, which hands the plugin every path in the vault, and then kept\n  the handful under `medha/`. It now reads `medha/` and nothing outside it, which is both\n  narrower and faster. A test fails if the plugin ever asks for the whole vault again.\n- Releases carry GitHub artifact attestations, so the origin of `main.js` and `styles.css`\n  can be verified against the workflow and commit that produced them."
+  },
+  {
+   "tag": "0.4.3",
+   "name": "Medha 0.4.3",
+   "publishedAt": "2026-12-02T16:05:31Z",
+   "prerelease": false,
+   "notes": "### Changed\n\n- The description ends with a full stop, which is the last thing the directory's automated\n  review asks for. Same plugin, same behaviour."
+  },
+  {
+   "tag": "0.4.2",
+   "name": "Medha 0.4.2",
+   "publishedAt": "2026-12-02T15:51:34Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- The manifest description now says what the plugin does: `A task board for your project\n  notes, kept as plain Markdown in your vault and readable from any editor`. The 0.4.1\n  sentence leaned on \"the app\", which asks the reader to guess which app — a guess that is\n  never in doubt in the directory the entry is read in. `tests/plugin-test.js` fails if the\n  description names the app it lives in, leans on \"the app\", or passes 250 characters.\n  Same plugin, same behaviour."
+  },
+  {
+   "tag": "0.4.1",
+   "name": "Medha 0.4.1",
+   "publishedAt": "2026-12-02T15:47:49Z",
+   "prerelease": false,
+   "notes": "### Fixed\n\n- The manifest description no longer names the app the plugin lives in. The community\n  directory's submission check reads that name as redundant and rejects the entry, so the\n  sentence is rewritten and `tests/plugin-test.js` now fails if the name ever comes back.\n  Same plugin, same behaviour."
+  },
+  {
+   "tag": "0.4.0",
+   "name": "Medha 0.4.0",
+   "publishedAt": "2026-12-02T15:36:56Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- The board shows the project's notes under a *Project notes* card: one row per note in\n  `notes/`, the folder shown when the note is nested, and a click opens it. `noteRows()` is\n  pure, so the rows are tested without a DOM.\n- `/medha-note` writes durable knowledge on demand: one note per subject, extended in place\n  when the subject already has one, linked from the project.\n- `vault=<path>` on every Hermes tool, so one session can read two vaults; the config stays\n  the default and the write lock follows the vault the call named.\n- A flow diagram in the README that separates what the agent harness produces from what Medha\n  records. CI fails if the SVG is missing, invalid or no longer embedded.\n- Secret hygiene in `scripts/medha-log.sh`, so the log is not a place where a\n  credential can land. An event whose text names a credential is not recorded at\n  all — a credential file (`.env`, `id_rsa`, `credentials.json`, `*.pem`, `*.key`,\n  `.netrc`, `secrets.yml`) or a secret-bearing value (`Bearer …`, `sk-…`,\n  `ghp_…`, `AKIA…`, a PEM header, a JWT, `HASS_TOKEN=…`) — and the refusal exits\n  `0` with one warning line on stderr naming what was dropped. A secret inside\n  text that is recorded is redacted in place: a long opaque token becomes\n  `[redacted]`, an `X=value` pair keeps the key and loses the value. `archive`\n  redacts the block it moves and leaves every other line verbatim.\n  `docs/protocol.md` section 8, \"Secrets in logs\"."
+  },
+  {
+   "tag": "v0.3.0",
+   "name": "Medha v0.3.0",
+   "publishedAt": "2026-12-01T21:52:06Z",
+   "prerelease": false,
+   "notes": "### Added\n\n- `medha_start` (Hermes plugin) and `scripts/medha-start.sh`: a task says\n  `in-progress` while it is being worked on and stamps when the work began. Before this,\n  work went `backlog -> done` and the board stayed wrong for as long as it lasted, which\n  also made a stuck task indistinguishable from an untouched one.\n- `docs/protocol.md` section 9: what a note under `notes/` is for, against logs as\n  receipts by date.\n- `scripts/medha-init.sh`: creates the project folder and its `notes/`.\n\n### Changed\n\n- The plugin takes the vault write lock itself (`vault_lock()` in `hermes/board.py`), with\n  the same directory name and protocol as `scripts/medha-lock.sh`. Installing the plugin\n  is now enough: two agents writing at once no longer interleave, and nobody has to\n  install the shell scripts for the lock to hold. `tests/lock-cross-test.sh` proves the\n  two implementations exclude each other in both directions.\n- The plugin description reads as an action, the way the Obsidian directory asks for.\n\n### Fixed\n\n- `medha-lock.sh`: a lock is only released or reclaimed by the process that owns it, and\n  the vault is identified by the last two path components (a checkout at\n  `.../medha/medha/` was read as the vault)."
+  },
+  {
+   "tag": "v0.2.0",
+   "name": "Medha 0.2.0",
+   "publishedAt": "2026-12-01T19:41:09Z",
+   "prerelease": false,
+   "notes": "## [0.2.0] - 2026-11-30\n\n### Added\n\n- The Medha mark as a hand-drawn SVG (`assets/medha.svg`): an M built from three stylus\n  strokes, the middle one ending in a dot at the baseline. Legible at 16 px, one ink, no\n  gradient.\n- CI (`.github/workflows/tests.yml`): runs `bash tests/run.sh` on every push to `main`\n  and every pull request, then lints a generated fixture vault.\n- A capture of the board (`docs/images/board.png`) in the README.\n- Issue forms (bug, feature) and a pull request template under `.github/`, so reports\n  carry the version and the reproduction instead of a paragraph of prose.\n\n### Changed\n\n- Renamed the project from Meridian to Medha everywhere it was written down: skills\n  (`medha-add`, `medha-run`, `medha-done`, `medha-daily`, `medha-init`, `medha-status`,\n  `medha-archive`), scripts (`medha-*.sh`), commands (`/medha-*`), documentation,\n  installer, templates and the Obsidian plugin id (`meridian` → `medha`).\n- Existing installs keep working: `install.sh` and `docs/configuration.md` still read the\n  `MERIDIAN_*` environment variables when the new names are unset.\n- Rebuilt the README around the product: what the ledger is for, the task and receipt\n  format, install, the board and the agent integration table.\n- Bumped the plugin manifest (`plugin/manifest.json`) to 0.2.0 so the plugin version\n  matches the repository.\n\n### Removed\n\n- The Hermes illustrations and the comparison document, which were not part of the\n  product."
+  }
+ ]
+}
