@@ -137,12 +137,15 @@ test.describe('First visits', () => {
 				(document.activeElement as HTMLInputElement).value = 'kanban';
 			});
 			await expect(page, path).toHaveURL('/plugins#search=kanban');
-			await expect.poll(() => page.evaluate(() => 'isOld' in window), path).toBe(false);
+			// Asking in the middle of the change to the new page fails, so ask again
+			await expect.poll(() => page.evaluate(() => 'isOld' in window).catch(() => true), path).toBe(false);
 			await expect(page.getByRole('main').getByRole('searchbox'), path).toHaveValue('kanban');
 			await expect(page.getByRole('main').locator('a[href="/plugins/obsidian-kanban"]').first(), path).toBeVisible();
 		}
 		expect(asked.length).toBeGreaterThan(20);
 		expect(asked.filter((address) => address.includes('kanban') && !address.includes('/plugins#'))).toEqual([]);
+		// Scripts still on their way when the test ends would fail it
+		await page.unrouteAll({ behavior: 'ignoreErrors' });
 	});
 
 	test('The search box waits for the complete styles', async ({ page }) => {
