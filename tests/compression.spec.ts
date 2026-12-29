@@ -24,7 +24,8 @@ test('A smaller page unpacks to the same page', async () => {
 	expect(br.headers.get('content-encoding')).toBe('br');
 	expect(br.headers.get('content-length')).toBe(String(packed.length));
 	expect(br.headers.get('etag')).toBe('"a"');
-	expect(br.headers.get('vary')).toBe('Accept-Encoding');
+	// It would make the network keep a copy per spelling of the header
+	expect(br.headers.has('vary')).toBe(false);
 	expect(packed.length).toBeLessThan(page.length / 10);
 	expect(brotliDecompressSync(packed).toString()).toBe(page);
 
