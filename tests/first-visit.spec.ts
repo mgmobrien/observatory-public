@@ -117,6 +117,34 @@ test.describe('First visits', () => {
 		await expect(box).toHaveCount(0);
 	});
 
+	test('Without the search box, the plugin list opens with the words, and no server sees them in an address', async ({ page }) => {
+		// Only the script that holds the box fails, as after a new release
+		await page.route('**/_app/immutable/**/*.js', async (route) => {
+			const response = await route.fetch();
+			const isBox = (await response.text()).includes('header-search');
+			await (isBox ? route.abort() : route.fulfill({ response }));
+		});
+		const asked: string[] = [];
+		page.on('request', (request) => asked.push(request.url(), request.headers().referer ?? ''));
+
+		for (const path of ['/privacy', '/plugins', '/plugins?category=appearance', '/plugins#search=calendar']) {
+			await page.goto(path, { waitUntil: 'networkidle' });
+			await page.evaluate(() => Object.assign(window, { isOld: true }));
+			// Typed at once, so that the words are there before the script fails
+			await page.evaluate(() => {
+				const event = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true });
+				document.body.dispatchEvent(event);
+				(document.activeElement as HTMLInputElement).value = 'kanban';
+			});
+			await expect(page, path).toHaveURL('/plugins#search=kanban');
+			await expect.poll(() => page.evaluate(() => 'isOld' in window), path).toBe(false);
+			await expect(page.getByRole('main').getByRole('searchbox'), path).toHaveValue('kanban');
+			await expect(page.getByRole('main').locator('a[href="/plugins/obsidian-kanban"]').first(), path).toBeVisible();
+		}
+		expect(asked.length).toBeGreaterThan(20);
+		expect(asked.filter((address) => address.includes('kanban') && !address.includes('/plugins#'))).toEqual([]);
+	});
+
 	test('The search box waits for the complete styles', async ({ page }) => {
 		let release = () => {};
 		const held = new Promise<void>((resolve) => (release = resolve));
