@@ -113,8 +113,10 @@ export const isChosen = (name: string, id?: string): boolean =>
 		return is;
 	}).length > 0;
 
+type Named = { name: string; id?: string };
+
 /** Fades what is not chosen, but only when something in this chart is */
-export function fading<T extends { name: string; id?: string }>(all: T[]): (one: T) => boolean {
+export function fading(all: Named[]): (one: Named) => boolean {
 	const any = all.filter(({ name, id }) => isChosen(name, id)).length > 0;
 	return (one) => any && !isChosen(one.name, one.id);
 }

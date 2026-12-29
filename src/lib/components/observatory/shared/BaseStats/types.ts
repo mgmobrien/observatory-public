@@ -44,9 +44,3 @@ export interface CustomCard {
 }
 
 export type StatCard = MetricStatCard | ListStatCard | CustomCard;
-
-export interface BaseStatsProps {
-	cards: StatCard[];
-	columns?: 2 | 3 | 4;
-	columnWidths?: string[];
-}

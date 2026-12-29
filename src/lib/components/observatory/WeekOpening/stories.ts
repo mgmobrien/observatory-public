@@ -1,5 +1,4 @@
 import { formatCount } from '$lib/downloads/axis';
-import { percentText } from '$lib/downloads/change';
 import { periodWords, toDay, type Period } from '$lib/downloads/series';
 import type { WeekChanges } from '$lib/page-data';
 import type { ThisWeek } from '$lib/this-week';

@@ -4,14 +4,13 @@
 	import MakerName from '$lib/components/observatory/shared/MakerName.svelte';
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { formatCount, longDate } from '$lib/downloads/axis';
-	import { COLOR_NAMES, families, MODES, modesText } from '$lib/themes';
+	import { COLOR_NAMES, families, MODES } from '$lib/themes';
 
 	export let data;
 
 	$: ({ theme, total, left, rankInFamily, photographed, similar, others } = data);
 	$: family = families.find(({ id }) => id === theme.family);
 	$: downloads = theme.downloads === null ? null : formatCount(theme.downloads);
-	$: modes = modesText(theme.modes).toLowerCase();
 	$: pictured = photographed?.pictures.length ? photographed : undefined;
 	$: palettes = MODES.flatMap((mode) => (data.colors[mode] ? [{ mode, colors: data.colors[mode] }] : []));
 	$: fonts = Object.entries(pictured?.fonts ?? {});

@@ -4,7 +4,7 @@ import type { Plugin } from '../types';
 const NUMERIC_FIELDS = ['downloads', 'dailyDownloads', 'week', 'totalDownloads'];
 const DATE_FIELDS = ['birthdate', 'lastUpdated'];
 
-interface TableState {
+export interface TableState {
 	sortKey: string | null;
 	sortDirection: 'asc' | 'desc';
 }

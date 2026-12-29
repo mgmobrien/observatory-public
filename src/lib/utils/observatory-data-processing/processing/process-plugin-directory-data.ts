@@ -1,13 +1,9 @@
 // src/lib/utils/observatory-data-processing/processing/process-plugin-directory-data.ts
 import fs from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { join } from 'path';
 import { describe } from '../../../server/plugin-profiles';
 import { buildDownloadHistory, listDownloadDates, readDownloadDays } from './download-history';
 import { isBlocked } from './blocked-plugins';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 
 // Paths
 const RAW_DATA_DIR = join(process.cwd(), 'src/lib/data/observatory-raw/obsidian-plugins-downloads');

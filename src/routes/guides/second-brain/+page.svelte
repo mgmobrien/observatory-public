@@ -474,14 +474,6 @@ ${settings}`;
 		font-size: 13px;
 		color: hsl(var(--muted-foreground));
 	}
-	.mock i {
-		display: inline-block;
-		margin: 2px 6px 0 0;
-		padding: 0 10px;
-		border-radius: 999px;
-		background: hsl(var(--card));
-		font-style: normal;
-	}
 	.due {
 		@apply font-semibold text-orange-800 dark:text-orange-300;
 	}

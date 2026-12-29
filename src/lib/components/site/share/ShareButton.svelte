@@ -6,6 +6,7 @@
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { creditOf } from '$lib/chart-credits';
+	import type SharePanel from './SharePanel.svelte';
 	import { askedOf, chartPath, pagePath, readChartPath, type ShareChoice } from '$lib/share';
 
 	export let chart: string | undefined = undefined;
@@ -14,12 +15,12 @@
 
 	let button: HTMLButtonElement;
 	let panel: HTMLElement | undefined;
-	let opened: { fail: (message: string) => void } | undefined;
+	let opened: SharePanel | undefined;
 	let open = false;
 	let failed = false;
 	let title = '';
 	/** Every page has a share button and few visitors press it, so what it opens loads as the pointer arrives */
-	let Panel: ComponentType | null = null;
+	let Panel: ComponentType<SharePanel> | null = null;
 	/** Fetched when someone wants to embed a chart, which most readers never do */
 	let Builder: ComponentType | null = null;
 	let embedding = false;

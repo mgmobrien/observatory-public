@@ -141,8 +141,8 @@
 	let waiting: { x: number; y: number } | null = null;
 
 	/** The places from 0 to 1 in this arrangement */
-	let placeX = across('arrival', count, null);
-	let placeY = Float32Array.from(totals);
+	let placeX: Float32Array = across('arrival', count, null);
+	let placeY: Float32Array = Float32Array.from(totals);
 	let clusters: Cluster[] = [];
 	/** What is on the screen now, in pixels. `light` is 0 for a plugin that isn't shown. */
 	interface Dots {

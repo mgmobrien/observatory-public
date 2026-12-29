@@ -1,11 +1,5 @@
 import type { StatCard, StatValue } from '../types';
 
-export function prepareGrowthRate(current: number, previous: number): number {
-    if (!previous) return 0;
-    const rate = ((current - previous) / previous) * 100;
-    return Math.min(Math.max(rate, -100), 1000); // Clamp between -100% and 1000%
-}
-
 export function createMetricCard(
     title: string,
     mainMetric: StatValue,

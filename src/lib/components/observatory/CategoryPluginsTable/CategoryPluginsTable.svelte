@@ -1,9 +1,8 @@
 <script lang="ts">
 	import BaseTable from '../shared/BaseTable/BaseTable.svelte';
-	import type { CategoryPlugin } from './types';
+	import type { CategoryPlugin, FilterConfig, LoadingStateInfo, Plugin } from './types';
 	import { categoryColumns } from './config/columns';
 	import { LINE_COLORS } from '$lib/downloads/colors';
-	import type { FilterConfig } from '../shared/BaseTable/types/filterConfig';
 	import { filterPlugins } from '../shared/BaseTable/utils/filtering';
 	import { tick } from 'svelte';
 
@@ -25,17 +24,12 @@
 	let filteredPlugins: CategoryPlugin[] = [];
 
 	$: visibleIds = new Set(chartColors.keys());
-	$: getPluginColor = (plugin: CategoryPlugin) =>
+	$: getPluginColor = (plugin: Plugin) =>
 		visibleIds.has(plugin.id) ? LINE_COLORS[chartColors.get(plugin.id)!].fill : '';
 
 	let activeFilters: FilterConfig = {
 		search: '',
 		tags: []
-	};
-
-	$: filterOptions = {
-		categories: [],
-		tags: Array.from(new Set(plugins.flatMap((p) => p.tags || [])))
 	};
 
 	$: searching = !!activeFilters.search?.trim();
@@ -56,8 +50,8 @@
 		toggleButton?.scrollIntoView({ block: 'center' });
 	}
 
-	let loading = {
-		state: isLoading ? 'loading' : ('idle' as const),
+	let loading: LoadingStateInfo = {
+		state: isLoading ? 'loading' : 'idle',
 		isLoading,
 		error: undefined
 	};
@@ -92,18 +86,12 @@
 
 	<BaseTable
 		plugins={filteredPlugins}
-		mode="category"
-		showControls={{
-			search: true,
-			toggles: true
-		}}
 		columns={categoryColumns}
 		{visibleIds}
 		{onToggleVisibility}
 		{getPluginColor}
 		{loading}
 		events={tableEvents}
-		{filterOptions}
 		{activeFilters}
 	/>
 	{#if searching}
