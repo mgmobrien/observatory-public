@@ -1,0 +1,120 @@
+{
+ "repo": "geno12415/obsidian-canvas-autofit",
+ "status": "ok",
+ "checkedAt": "2026-12-29T08:02:43Z",
+ "obsidianUpdated": 1798475743000,
+ "releases": [
+  {
+   "tag": "1.0.16",
+   "name": "1.0.16",
+   "publishedAt": "2026-12-28T16:35:43Z",
+   "prerelease": false,
+   "notes": "Community directory submission cleanup: removed duplicate download files from the repository root and replaced the deprecated workspace.activeLeaf with getMostRecentLeaf(). No functional changes to the plugin behaviour."
+  },
+  {
+   "tag": "1.0.15",
+   "name": "1.0.15",
+   "publishedAt": "2026-12-25T11:16:58Z",
+   "prerelease": false,
+   "notes": "- A node can no longer grow past its group. Its width stops at the group's inner\n  edge, its left edge and its label stay inside, and when the text needs more\n  width than the group allows the node takes the height instead - which is what\n  the group's own growth is for.\n- A node that already sticks out of its group (hand-made before the plugin ran)\n  pulls the group around itself instead of being shrunk: the group grows left,\n  right or up to take it in, and never shrinks.\n- Groups are fitted innermost first, so a nested group is the right size before\n  its parent is measured. A file or group node's label is drawn above its box, so\n  a group leaves header room above one.\n- The report names every node the group held back: \"held inside their group (took\n  height instead of width): <ids>\", and the per-node row says \"held by its group,\n  grew down instead\" or \"widened to the group edge, then grew down\".\n\n### What to look at\n\nA node whose text wanted more width than its group allows now stops at the group's edge and gets taller instead, so its left edge and its title stay inside the group.\nThe report lists those nodes under \"held inside their group\"."
+  },
+  {
+   "tag": "1.0.14",
+   "name": "1.0.14",
+   "publishedAt": "2026-12-25T11:12:49Z",
+   "prerelease": false,
+   "notes": "- A canvas that moves while it is being measured no longer cancels the fit. That\n  is normal on a phone - panning, zooming, a node settling - and it was throwing\n  away a whole 14-second measurement, so nothing was ever written. The pass now\n  plans again on the new state (twice at most) and then writes what it has.\n- Nodes the user moved or resized during the measurement keep their change: only\n  nodes that are still exactly as they were when they were planned are written.\n  The report says how many were left alone and how many times it re-measured.\n- The fit can no longer end with nothing written because the canvas moved.\n- Unchanged: the measurement (text block plus the centring space Obsidian keeps\n  above and below the text), the guard for a node being edited, the geometry, the\n  single write and save, and the undo.\n\n### What to look at\n\nOpen the canvas. The fit now finishes even if the canvas is still settling, and nodes whose text was cut should be taller.\nIf a node was moved while the fit was measuring, it keeps your move; the report says how many it left alone."
+  },
+  {
+   "tag": "1.0.13",
+   "name": "1.0.13",
+   "publishedAt": "2026-12-25T09:30:32Z",
+   "prerelease": false,
+   "notes": "Fixes the under-measurement that let \"already fits\" be reported for nodes whose\ntext is visibly cut.\n\n- The height a node needs now includes the space Obsidian keeps above and below a\n  canvas text node's text. Its content sits between two spacers, each\n  min(10% of the node's height - 3px, 16px), and a node shorter than its text plus\n  both spacers clips. The shell was measuring the text block alone, so it was\n  short by up to 32 px - about one line of Arabic text - on every node it looked\n  at.\n- The shell now carries the node's height as `--canvas-node-height`, which is the\n  variable those spacers are sized from, and reads the text block from the\n  markdown sizer itself rather than from the outer box.\n- An empty node is reported as empty instead of as a 2 px size.\n- The shell now renders with the node's own text direction (read from the node's\n  content element when it is mounted, `auto` otherwise), so Arabic line breaking\n  is measured as it is displayed instead of as left-to-right.\n- The report now prints the shell's own font size, line height and text width,\n  the text block height and the centring space separately, and the app's own\n  render of the same node (its text height, its text width, its box height and\n  its direction) so the two can be compared line by line.\n\n### What to look at\n\nOpen the canvas. Nodes whose text was cut at the top or the bottom should now be taller: the fit now adds the space Obsidian keeps above and below the text, which the previous build left out (up to 32 px, about one line).\nEmpty nodes are reported as empty instead of as a 2 px size.\nThe report now prints the shell's numbers and the app's own render of the same node side by side, so if anything still looks wrong we can compare them line by line."
+  },
+  {
+   "tag": "1.0.12",
+   "name": "1.0.12",
+   "publishedAt": "2026-12-25T09:20:43Z",
+   "prerelease": false,
+   "notes": "- Fixed the guard that stopped every fit on the phone. It read `isEditing` as a\n  bare property and tested every node type; on a device where a node reports it\n  as a method (or where an image or link node carries one) the guard was true for\n  ever and each pass ended in 0 ms with \"a node was being edited\". It now reads\n  the value whether it is a boolean, a getter or a method, and only for text and\n  markdown-note nodes, which are the only ones that can be edited.\n- A node that really is being edited no longer stops the whole pass: it is left\n  untouched and named in the report, and the rest of the canvas is still fitted.\n  When the edit ends, one cheap check (which only reads the edit state, never\n  measures) runs a full pass.\n- The report keeps the last finished pass even if the canvas view is recreated,\n  so \"no fit has finished\" no longer appears after switching files or tabs.\n- The probe now picks a node whose content is really in the DOM, prefers a text\n  node, and says how many of the canvas's nodes are mounted. It also prints, for\n  the first nodes, what the edit guard sees (`isEditing=boolean (true)` /\n  `isEditing=function (a function)`).\n- The measure test now runs on a text node with real text, and prints how much\n  markdown it measured.\n- Obsidian app version on mobile: neither `app.version` nor the user agent has\n  it, so it is read from the app's own Capacitor bridge (`App.getInfo()`), with\n  `app.version`, `app.manifest.version` and the user agent as fallbacks.\n- Opening a canvas no longer gives up silently: if the canvas object is not built\n  yet the wait is guarded (it used to throw and never try that view again), the\n  view is only marked as handled once the canvas is usable, and a canvas that is\n  still not ready after 10 s is recorded as skipped with that reason.\n\n### How to use it\n\n1. Update in BRAT, then open the canvas. It should fit by itself now.\n2. If it still does nothing, run **Canvas Auto-Fit: Show last auto-fit report** and send the text.\nThe report now names the nodes it left alone because they were being edited, and says how many nodes have their content on screen."
+  },
+  {
+   "tag": "1.0.11",
+   "name": "1.0.11",
+   "publishedAt": "2026-12-25T08:43:04Z",
+   "prerelease": false,
+   "notes": "Diagnostics only. The fitting code is unchanged from 1.0.10.\n\n- The report can no longer confuse \"the fit ran and wrote nothing\" with \"the fit\n  never ran\". It now opens with the plugin version, the Obsidian app version on\n  its own line (not only the API version), the platform (mobile or desktop), the\n  time the plugin loaded, how many fit attempts there were, and the last attempt\n  with its time, outcome (WROTE / RAN / SKIPPED / FAILED), reason, duration and\n  file.\n- A pass that stops early now records why: no canvas object, the pane has no\n  width yet, no nodes loaded, a node was being edited, the canvas changed while\n  measuring, or the plugin is switched off.\n- A pass that throws records the error instead of failing silently.\n- Hooking the canvas save (used to notice text edits) is now guarded: if the\n  canvas will not take the hook, the reason is recorded and the fit still runs.\n  Before, an exception there meant no fit ran at all and nothing was reported.\n- New live probe in the report: how many nodes the canvas has, the pane width,\n  which of the canvas/markdown class names exist in this app and how many of\n  each, the real class chain of one text node, and a live measurement of that\n  node (its height at its current width, or COULD NOT BE MEASURED with the\n  shell height, content height, rendered block count and markdown length).\n- \"Run auto-fit on the active canvas now\" says which case it hit: nodes resized,\n  everything already fits, or the fit did not run and why.\n\n### How to use it\n\n1. Update in BRAT, then open the canvas.\n2. Command palette -> **Canvas Auto-Fit: Show last auto-fit report**.\n3. Send me the whole text. It says whether the plugin loaded, whether a fit ran, why it stopped if it did, what the canvas really looks like, and whether one real node could be measured."
+  },
+  {
+   "tag": "1.0.10",
+   "name": "1.0.10",
+   "publishedAt": "2026-12-25T05:30:37Z",
+   "prerelease": false,
+   "notes": "Rebuilt from the root: a node's needed size is now computed from its markdown, never read back from the live node.\nThis release throws away the old measurement code and rebuilds the core on a\ndifferent principle: a node's needed size is computed from its markdown, never\nread back from the node itself.\n\n- Measurement: the node's markdown is rendered into a copy of a canvas node that\n  sits off-screen at a candidate width, and that copy's height is read. The live\n  node is never used as its own measuring stick, so a node can no longer feed its\n  own size back into the next measurement.\n- One pass per canvas open: measure every note, work out the whole layout on\n  plain data, then write the result once and save once. There is no retry ladder\n  and no DOM observer.\n- Idempotent: a node that already fits is not touched at all (4 px tolerance), so\n  running a second pass writes nothing. A pass that writes nothing leaves the\n  canvas and its undo history alone.\n- Rows for symmetry are decided from the layout as it was before the pass, so a\n  node that grows tall in the middle of a pass cannot merge two rows.\n- Group growth: a node first grows into the free space below it, then widens into\n  free space to its right (up to the max width), and only then inserts a\n  horizontal strip at its bottom edge. The strip pushes everything below it down\n  and stretches every group that crosses that line, so nothing overlaps and no\n  node leaves its group.\n- Long unbreakable text (URLs, file names) is handled by widening the node until\n  the token fits. If it cannot fit under the max width, the node keeps its width\n  and the report says which nodes are still too narrow.\n- One undo step per pass: the writes are followed by a single save and then a\n  forced flush of Obsidian's debounced canvas history push, so one undo puts the\n  whole pass back. A fresh canvas with no history entry gets its pre-edit state\n  pushed first, or its first edit would not be undoable.\n- Commands: **Show last auto-fit report** (per node: needed size, size before,\n  size after, what step did it), **Run auto-fit on the active canvas now**,\n  **Undo last auto-fit on this canvas**, and **Repair overlapping nodes on this\n  canvas** for overlaps that were already there before the plugin ran.\n- Removed: the importData wrapper, the retry delays, the DOM observer, the write\n  budget, the three-times ceiling and the session size table.\n\n### What to look at on your phone\n\n- Open a canvas: nodes fit on first open, with no edit and no reload.\n- Check that no box overlaps another and that nothing sits outside its group.\n- Tap a text node and type: the node re-fits after the edit.\n- Press undo once: the whole fit goes back.\n- If a node still clips, run **Show last auto-fit report** and send me what it says for that node.\n\nBuilt without Obsidian here: the geometry is covered by 15 tests over thousands of generated layouts with a simulated text measurer. The device test is yours.\n[main (2).js](https://github.com/user-attachments/files/36832913/main.2.js)"
+  },
+  {
+   "tag": "1.0.9",
+   "name": "Canvas Auto-Fit 1.0.9",
+   "publishedAt": "2026-12-25T05:18:20Z",
+   "prerelease": false,
+   "notes": "What went wrong in 1.0.8, and what stops it now.\n\nWidth grew without limit because the natural width was read from the node own box: a block element never reports itself narrower than it is, so every pass measured the width it had just been given and asked for more. Width and height are now measured on a detached copy of the content - the text on one line with no wrapping for the width, then the height it needs when wrapped at the chosen width. The box a node has can no longer feed its own measurement.\n\nGuarantees in this build:\n- A fit is a fixed point. Applying the same fit twice writes nothing the second time; the report shows \"written this pass: 0\".\n- A fit never shrinks a node.\n- A fit never passes the max width or max height, and never grows a node past three times the size it had when the canvas opened.\n- A node written five times in one session is skipped and reported as capped.\n- The DOM observer is gone: it was turning the plugin own writes into more passes.\n- A fit that cannot be made clean reverts only the nodes it wrote, and that canvas is left alone for a minute instead of fitting and reverting in a loop.\n- If the canvas was restored to smaller sizes, the smaller size becomes the new baseline, so a restored canvas is fitted from its restored sizes.\n\nThe report command still shows, per node, what was measured, on which pass, what was written, and which nodes were capped."
+  },
+  {
+   "tag": "1.0.8",
+   "name": "Canvas Auto-Fit 1.0.8",
+   "publishedAt": "2026-12-25T05:11:13Z",
+   "prerelease": false,
+   "notes": "Two real causes, from the report he sent.\n\n1. The \"already fitted\" record was skipping measurement. 22 of 27 nodes were never measured on open, and the 5 that were skipped as \"text unchanged\" are exactly the ones with clipped text. Every text and note node is now measured on every pass; a node is left alone only when its own measurement says nothing overflows.\n2. The measurement ran before Obsidian painted the text (first measurable content at 876 ms, but the retries stopped earlier). Retries now run at 0.1, 0.3, 0.6, 1, 1.5, 2.5, 4 and 6 seconds, stop at the first pass where every text node is measurable, and a pass also runs whenever the canvas DOM changes.\n\nThe report now says, per node, on which attempt it was measured, and its summary says which pass did the fitting and whether that was the open pass or a later one.\n\nOverflow under 4 px counts as fitting, so rounding cannot add padding twice.\n\nTests: 37 pass, including a node whose text only appears after 900 ms being fitted on a later pass, and a recorded node still being measured."
+  },
+  {
+   "tag": "1.0.7",
+   "name": "Canvas Auto-Fit 1.0.7 (diagnostic, commands fixed)",
+   "publishedAt": "2026-12-25T05:09:13Z",
+   "prerelease": false,
+   "notes": "Why the command was missing: it was registered with a checkCallback that returned false whenever no canvas was ready, and Obsidian hides a command from the palette in exactly that case. All three commands now register with a plain callback and always appear.\n\nSearch the palette for: Show last auto-fit report\n\nIt works with a canvas open, and also right after closing one. If nothing has run yet it says so instead of vanishing.\n\nFitting behaviour is unchanged from 1.0.5 - this is still a diagnostic build."
+  },
+  {
+   "tag": "1.0.6",
+   "name": "Canvas Auto-Fit 1.0.6 (diagnostic)",
+   "publishedAt": "2026-12-25T05:00:34Z",
+   "prerelease": false,
+   "notes": "Diagnostic build. Fitting behaviour is identical to 1.0.5 - nothing was changed or attempted.\n\nNew command: \"Show last auto-fit report\". Open it from the command palette while a canvas is open. It shows a panel with:\n- one summary line: how many nodes were found, how many were fitted, how many were skipped;\n- how many passes ran and what triggered the last one (open or edit);\n- how long the canvas took before anything was measurable;\n- how many overlapping pairs each verify round found;\n- then one line per node: id, type, fitted or skipped, the reason when skipped (group, not a text or note node, text unchanged since its last fit, could not measure, clipped even at the max width, still clipped after widening, needs no growth at this width), and the size and position before and after.\n\nThe same information goes to the developer console on every pass."
+  },
+  {
+   "tag": "1.0.5",
+   "name": "Canvas Auto-Fit 1.0.5",
+   "publishedAt": "2026-12-25T04:56:35Z",
+   "prerelease": false,
+   "notes": "This build cannot leave your canvas worse than it found it.\n\nBefore writing anything it keeps a snapshot. After writing it re-reads what Obsidian actually stored, not what it planned, and if any two boxes still intersect it puts the whole canvas back and tells you once. That is why the previous builds could leave boxes stacked: the separation loop gave up after three rounds and nothing checked the result afterwards.\n\nAlso fixed:\n- Separation now sweeps until a sweep changes nothing, bounded by the number of boxes, so crowded canvases converge instead of stopping early.\n- Arabic text running past the left edge was invisible to the measurement (RTL overflow); it is now measured from the box edges and the node widens.\n- New command: \"Undo last auto-fit on this canvas\" restores the exact sizes and positions from before the last fit, without depending on Obsidian undo."
+  },
+  {
+   "tag": "1.0.4",
+   "name": "Canvas Auto-Fit 1.0.4",
+   "publishedAt": "2026-12-25T04:50:57Z",
+   "prerelease": false,
+   "notes": "No more text cut off at the edge of a box.\n\nAfter a fit the plugin now compares the content scrollWidth with its clientWidth. If anything still runs past the right edge, the node gets exactly that much more width, up to the max width. A node that is still clipped at the cap is treated as unfitted, so it is never recorded as done and is retried on the next pass.\n\nLong unbreakable runs - file names, URLs, code tokens - are allowed to wrap inside the node instead of being cut off (styles.css). His notes mix Arabic with Latin tokens, which is exactly the case that clipped before.\n\nTests: a node whose text is clipped grows until nothing runs past the edge and then stops; a token longer than the cap is never recorded as fitted; widthForNode cases for room added, no change, and capped."
+  },
+  {
+   "tag": "1.0.2",
+   "name": "Canvas Auto-Fit 1.0.2",
+   "publishedAt": "2026-12-25T04:48:46Z",
+   "prerelease": false,
+   "notes": "Fixes: opening a canvas did nothing, so existing boxes were never fitted.\n\nCause: the fit ran once, 250 ms after the canvas view appeared, which on a phone is often before Obsidian has rendered the node contents. It measured nothing and never tried again, so only editing a node ever triggered a fit.\n\nNow: opening a canvas runs the fit at 0.15s, 0.9s, 2.2s and 4.5s, opening a file triggers it, and a canvas that is still loading is re-checked. A pass with nothing to do writes nothing.\n\nAlso: the \"already fitted\" record is keyed to the node text only, and a node whose size differs from the recorded one counts as unfitted, so an old record can never hold a node back.\n\nKnown and being fixed next: width fitting and overlapping boxes after a fit."
+  },
+  {
+   "tag": "1.0.1",
+   "name": "Canvas Auto-Fit 1.0.1",
+   "publishedAt": "2026-12-25T03:16:32Z",
+   "prerelease": false,
+   "notes": "Fixes a runaway growth bug in 1.0.0.\n\nWhat was wrong: when a node already fitted its text, the plugin still measured it as \"current height plus 24 pixels of padding\" and applied that. Every pass added another 24 pixels, and because the plugin resizes through Obsidian, that resize started another pass a moment later. On a real canvas the boxes kept growing.\n\nWhat now guarantees it cannot repeat:\n- A node only grows by the amount its text actually overflows. Text that fits returns nothing to add, so a pass has nothing to write.\n- The plugin remembers each node text and the size it fitted it to. Text that has not changed is never measured again, so an unchanged canvas cannot drift.\n- The plugin own resize no longer starts another pass.\n- Heights are capped (4000px by default, a new \"Max height\" setting).\n\nSame install route: BRAT, then \"Check for updates\"."
+  },
+  {
+   "tag": "1.0.0",
+   "name": "Canvas Auto-Fit 1.0.0",
+   "publishedAt": "2026-12-25T03:11:07Z",
+   "prerelease": false,
+   "notes": "Turn it on once and forget it: every canvas opens already fitted and re-fits itself after each edit.\n\n- Nodes grow to fit their text, in height and width.\n- Row symmetry, with its own switch (on by default).\n- Groups grow around their children, recursively.\n- Neighbours move aside instead of overlapping.\n- Grow-only: a node you sized by hand never shrinks.\n- Images, PDFs, web and audio nodes keep their size.\n- One undo puts the canvas back."
+  }
+ ]
+}

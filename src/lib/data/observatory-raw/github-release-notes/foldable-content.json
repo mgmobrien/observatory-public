@@ -1,9 +1,23 @@
 {
  "repo": "y-adrian/foldable-content",
  "status": "ok",
- "checkedAt": "2026-12-28T08:51:28Z",
- "obsidianUpdated": 1798355293000,
+ "checkedAt": "2026-12-29T08:02:43Z",
+ "obsidianUpdated": 1798459807000,
  "releases": [
+  {
+   "tag": "0.6.4",
+   "name": "0.6.4",
+   "publishedAt": "2026-12-29T02:47:28Z",
+   "prerelease": false,
+   "notes": "Performance release: less work per edit in Live Preview, with cached selection and Reading-view data. No syntax changes.\n\n### Changes\n\n- Plain same-line edits in Live Preview now reuse the previous document scan when the change cannot affect folds or containers; structural edits still trigger a full rescan.\n- Cursor-only updates reuse a cached selection span index, multi-cursor selections are covered, bulk fold-state changes copy the state map once, and each view now owns one ResizeObserver with coalesced animation frames instead of one observer per fold widget.\n- Reading-view reflow caches the scanned fold specs, line-to-wrapper mapping, and details index; width sync batches layout reads before style writes.\n- Added 10 Vitest tests (86 total), including scan-reuse guards, multi-cursor selection coverage, and cached selection indexes. The benchmark now includes same-line-edit reuse and a 1.1 MB large-document diagnostic.\n\n### Performance\n\n- Same-line reuse guard: about 5 µs per edit on a 378 KB document; a full shared scan of the same size is about 8.7 ms.\n- 1.1 MB full-scan diagnostic: about 30 ms.\n- Combined parser benchmark: about 15.6 ms against a 250 ms budget. These are parser/state-update measurements, not end-to-end paint timing.\n\n### Validation\n\n- 86 unit tests pass; type-check, production build, package verification, and the CI benchmark pass.\n- The 31-check desktop smoke suite passes on Obsidian 1.16.2 and 1.8.7 (minimum supported version); 0.6.4 smoke passed on 1.16.2.\n- Both ZIP archives and the manifest are stamped 0.6.4.\n\nInstall from this release's `main.js`, `manifest.json`, and `styles.css`, or use one of the ZIP archives."
+  },
+  {
+   "tag": "0.6.3",
+   "name": "0.6.3",
+   "publishedAt": "2026-12-28T12:10:07Z",
+   "prerelease": false,
+   "notes": "Performance and test release: faster fold scanning and Live Preview updates, with added regression coverage. No syntax changes.\n\n### Changes\n\n- Fold scanners now share one line-splitting and comment-masking pass. `scanDocument()` finds prose, blockquote, list-container, and code folds in a single pass, and list-container lookup is linear-time.\n- Live Preview reuses a cached document scan, rebuilds decorations when the document changes, and skips redundant rescanning and layout work on selection-only updates.\n- Expanded the desktop smoke suite from 27 to 31 checks with cursor entry/exit coverage for prose and code folds in Live Preview.\n- Added happy-dom tests for the shared fold DOM helpers and settings-data parsing; the unit suite now has 76 tests.\n\n### Performance\n\n- 378 KB mixed benchmark: about 8.6 ms to scan; combined benchmark about 15.6 ms against a 250 ms budget.\n- 800 list containers: about 1.6 ms (down from about 161 ms).\n- On a long document, moving the cursor no longer rescans the entire note or rebuilds fold decorations.\n\n### Validation\n\n- 76 unit tests pass; type-check, production build, package verification, and the CI parser benchmark pass.\n- The 31-check Obsidian smoke suite passes on Obsidian 1.8.7 (minimum supported version) and 1.16.2.\n- Both ZIP archives and the manifest are stamped 0.6.3."
+  },
   {
    "tag": "0.6.2",
    "name": "0.6.2",
