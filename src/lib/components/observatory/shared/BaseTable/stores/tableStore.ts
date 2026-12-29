@@ -10,12 +10,11 @@ export interface TableState {
 }
 
 function compareValues(a: any, b: any, direction: 'asc' | 'desc', key: string): number {
-	// Handle null/undefined values
-	if (a === null || a === undefined) return direction === 'asc' ? -1 : 1;
-	if (b === null || b === undefined) return direction === 'asc' ? 1 : -1;
-
 	// Handle numeric fields
 	if (NUMERIC_FIELDS.includes(key)) {
+		// What wasn't counted is unknown, not zero, so it goes last either way
+		const unknown = Number(a[key] == null) - Number(b[key] == null);
+		if (unknown) return unknown;
 		const numA = Number(a[key]) || 0;
 		const numB = Number(b[key]) || 0;
 		return direction === 'asc' ? numA - numB : numB - numA;
@@ -43,10 +42,11 @@ export function createTableStore() {
 
 	return {
 		subscribe: store.subscribe,
+		/** Names start at A, and numbers and dates with the highest */
 		toggleSort: (key: string) =>
-			store.update((state) => ({
-				key,
-				direction: state.key === key && state.direction === 'desc' ? 'asc' : 'desc'
-			}))
+			store.update((state) => {
+				if (state.key === key) return { key, direction: state.direction === 'desc' ? 'asc' : 'desc' };
+				return { key, direction: [...NUMERIC_FIELDS, ...DATE_FIELDS].includes(key) ? 'desc' : 'asc' };
+			})
 	};
 }

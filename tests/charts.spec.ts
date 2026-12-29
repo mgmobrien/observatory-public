@@ -356,6 +356,18 @@ test('The headings of the table on a category page sort it', async ({ page }) =>
 	await heading('Total downloads').click();
 	await expect(heading('Total downloads')).toContainText('↑');
 	expect(await column(2)).toEqual(falling(await column(2)).reverse());
+
+	await heading('Name').click();
+	await expect(heading('Name')).toContainText('↑');
+
+	// What wasn't counted is unknown, so it is never among the lowest
+	await page.getByRole('button', { name: /^Show all/ }).click();
+	await expect(table.getByText('Not counted').first()).toBeAttached();
+	for (const arrow of ['↓', '↑']) {
+		await heading('Last 7 days').click();
+		await expect(heading('Last 7 days')).toContainText(arrow);
+		await expect(table.locator('tbody tr').last()).toContainText('Not counted');
+	}
 });
 
 test('Chart pages fit a phone', async ({ page }) => {
