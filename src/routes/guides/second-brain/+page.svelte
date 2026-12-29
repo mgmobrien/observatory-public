@@ -323,7 +323,7 @@ ${settings}`;
 			</p>
 			<Confidence level="Leaning this way" />
 			<p class="small">
-				It suits people who read a lot on a few subjects. None of the accounts we found is from someone who has used one for long. <a href={link.kd05}>Kd05</a>’s author says a person still has to decide what is
+				It suits people who read a lot on a few subjects, and our <a href="/guides/llm-wiki">guide to LLM wikis</a> has the steps. <a href={link.kd05}>Kd05</a>’s author says a person still has to decide what is
 				worth keeping and which claim to trust, and <a href={link.bhatia}>Bhatia</a> found older pages
 				without their sources.
 			</p>

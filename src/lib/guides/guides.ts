@@ -281,6 +281,16 @@ export const guides: Guide[] = [
 		plugins: []
 	},
 	{
+		slug: 'llm-wiki',
+		topic: 'Work with AI',
+		title: 'How do you build an LLM wiki in Obsidian?',
+		searchTitle: 'LLM wiki in Obsidian: set up Karpathy’s idea',
+		answer:
+			'Save sources in one folder, let an assistant such as Claude Code or Codex write linked pages in another, and have it copy the sentence behind every claim so that you can check it.',
+		checked: 'December 29, 2026',
+		plugins: ['karpathywiki', 'gemma-litert-wiki', 'auto-llm-wiki', 'llm-wiki-tutor']
+	},
+	{
 		slug: 'bases',
 		topic: 'Organize your notes',
 		title: 'What can you do with Obsidian Bases?',

@@ -66,7 +66,8 @@
 				['Syncing for teams', 'https://obsidian.md/help/teams/sync'],
 				['Other ways to sync', 'https://obsidian.md/help/sync-notes'],
 				['Prices', 'https://obsidian.md/pricing'],
-				['Roadmap', 'https://obsidian.md/roadmap/']
+				['Roadmap', 'https://obsidian.md/roadmap/'],
+				['Survey of 2026, with its plan for 2027', 'https://obsidian.md/2026/']
 			]
 		},
 		{
@@ -364,6 +365,19 @@
 		<a href="/guides/team-vault">a shared team vault</a> has more on who can read what.
 	</p>
 
+	<h2>Should you wait for Obsidian’s own?</h2>
+	<p>
+		Not if you need it now. Obsidian says that it
+		<a href="https://obsidian.md/2026/">plans to bring collaboration in 2027</a>. Its
+		<a href="https://obsidian.md/roadmap/">roadmap</a> says only that you will be able to share notes and
+		edit them together, without a month, a price or who can see what. Your notes stay ordinary files with
+		every option here, so you can switch later.
+	</p>
+	<p>
+		In the same survey, few people work on notes with others today, but about half do or would like to, most
+		often with family or a partner.
+	</p>
+
 	<h2>How they compare</h2>
 	<Compare {options} {rows} />
 	<p class="small mt-3">
@@ -462,9 +476,7 @@
 
 	<h2>What would change this advice</h2>
 	<p>
-		Obsidian lists <a href="https://obsidian.md/roadmap/">multiplayer</a>, described as sharing
-		notes and editing them together, as planned but gives no date. If it arrives, many people may
-		need no plugin. More recent accounts from people using Peerdraft or Nectenda could also change
+		Once Obsidian’s own collaboration arrives, many people may need no plugin. More recent accounts from people using Peerdraft or Nectenda could also change
 		the order here.
 	</p>
 	<p class="small">
