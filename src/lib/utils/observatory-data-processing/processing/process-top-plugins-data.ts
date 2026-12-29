@@ -1,12 +1,8 @@
 import fs from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { join } from 'path';
 import { describe } from '../../../server/plugin-profiles';
 import { fillTotals } from './download-history';
 import { withoutBlocked } from './blocked-plugins';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 
 // Paths
 const RAW_DATA_DIR = join(process.cwd(), 'src/lib/data/observatory-raw/obsidian-plugins-downloads');
@@ -31,6 +27,7 @@ async function processData() {
 		.filter((file) => file.endsWith('.json'))
 		.sort()
 		.pop();
+	if (!latestMetadataFile) throw new Error('No metadata files found');
 	const metadata = JSON.parse(fs.readFileSync(join(METADATA_DIR, latestMetadataFile), 'utf-8'));
 	const classifications = JSON.parse(fs.readFileSync(CLASSIFICATIONS_FILE, 'utf-8'));
 	const categoriesData = JSON.parse(fs.readFileSync(CATEGORIES_FILE, 'utf-8'));

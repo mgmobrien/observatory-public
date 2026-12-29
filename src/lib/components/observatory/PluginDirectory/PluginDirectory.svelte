@@ -7,13 +7,11 @@
 	import type { CountedSubcategory } from '$lib/subcategories';
 	import { Input } from '$lib/components/ui/input';
 	import { defaultColumns } from './config/columns';
-	import type { Plugin } from './types';
-	import type { FilterConfig } from '../shared/BaseTable/types/filterConfig';
+	import type { FilterConfig, LoadingStateInfo, Plugin } from '../shared/BaseTable/types';
 	import { page } from '$app/stores';
 	import type { MatchKind } from '$lib/search';
 	import { MATCH_NOTES } from '$lib/search/api';
 	import AgentAnswer from '$lib/answers/AgentAnswer.svelte';
-	import { BY_US, isOurs } from '$lib/answers/api';
 	import { createAsker } from '$lib/answers/ask';
 	import { afterUpdate, beforeUpdate, onDestroy, tick } from 'svelte';
 	import { createSearchRecorder } from '$lib/search/record';
@@ -32,8 +30,8 @@
 		matchKind: undefined as MatchKind | undefined
 	};
 
-	let loading = {
-		state: 'loading' as const,
+	let loading: LoadingStateInfo = {
+		state: 'loading',
 		isLoading: true
 	};
 
@@ -43,11 +41,6 @@
 			loading = { state: 'idle', isLoading: false };
 		}
 	}
-
-	// Configure filter options using all categories from server
-	$: filterOptions = {
-		categories: data.allCategories
-	};
 
 	/** Whether the last search failed */
 	export let failed = false;
@@ -119,7 +112,7 @@
 	const debouncedSearch = debounce((value: string) => {
 		if (browser) {
 			isSearching = true;
-			updateURL({ ...activeFilters, search: value, page: 1 }).finally(() => {
+			updateURL({ ...activeFilters, search: value, page: 1 })?.finally(() => {
 				isSearching = false;
 				if (value.trim().length > 1) recorder.saw(value);
 				else recorder.cleared();
@@ -198,7 +191,7 @@
 		</div>
 
 		<CategoryFilter
-			categories={filterOptions.categories || []}
+			categories={data.allCategories || []}
 			value={activeFilters.category}
 			on:select={(e) =>
 				tableEvents.onFilter?.({ ...activeFilters, category: e.detail, subcategory: '' })}
@@ -259,7 +252,6 @@
 						{#each $asker.answer.links as { href, name, why } (href)}
 							<li>
 								<a {href} class="text-link font-semibold">{name}</a>
-								{#if isOurs({ href })}<span class="text-muted-foreground">{BY_US}</span>{/if}
 								<span class="block text-muted-foreground">{why}</span>
 							</li>
 						{/each}
@@ -273,7 +265,6 @@
 		plugins={data.items}
 		columns={defaultColumns}
 		{loading}
-		{filterOptions}
 		{activeFilters}
 		events={tableEvents}
 		useServerSort={true}
@@ -283,10 +274,6 @@
 			totalItems: data.total,
 			itemsPerPage: data.itemsPerPage
 		}}
-		showControls={{
-			search: false,
-			categoryFilter: false,
-			tags: false
-		}}
+		showControls={{ search: false }}
 	/>
 </div>

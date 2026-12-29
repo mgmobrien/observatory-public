@@ -5,7 +5,7 @@
 	// the rest of a category is one file, fetched when someone asks for it.
 	import ShareButton from '$lib/components/site/share/ShareButton.svelte';
 	import { onMount } from 'svelte';
-	import { goto, replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { dateTicks, formatAbout, formatCompact, formatCount, formatRounded, formatDate, longDate, shortDate, valueTicks } from '$lib/downloads/axis';
 	import { changeOf, compareText, percentText } from '$lib/downloads/change';
 	import ChartFrame from '$lib/downloads/ChartFrame.svelte';
@@ -31,7 +31,7 @@
 	import { AUTOMATED_NOTE, DIP, DIP_NOTE, MOMENTS } from '$lib/downloads/notes';
 	import RangePicker from '$lib/downloads/RangePicker.svelte';
 	import SegmentedControl from '$lib/downloads/SegmentedControl.svelte';
-	import { AUTOMATED_REQUESTS, RANGE_DAYS, RANGE_LENGTHS, isByWeek, toDate, toDay } from '$lib/downloads/series';
+	import { AUTOMATED_REQUESTS, RANGE_DAYS, RANGE_LENGTHS, toDate, toDay } from '$lib/downloads/series';
 	import { PAGE_DATA_PATH } from '$lib/page-data';
 	import { askedOf, listHidden, pickFrom, readChoice, readHidden } from '$lib/share';
 

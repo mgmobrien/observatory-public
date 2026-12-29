@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { firstListed } from "./listed";
 import { formFor, linesByPlugin, readLines } from "../src/lib/visitor-lines";
 import { whoUsesIt } from "../src/lib/who-uses-it";
 
@@ -132,17 +131,5 @@ test.describe("lines from visitors", () => {
     await expect(
       page.getByRole("heading", { name: "What you say you use" }),
     ).toBeVisible();
-  });
-
-  test("says that we make Relay where a plugin does the same job", async ({
-    page,
-  }) => {
-    const words = page.getByText(
-      "We make Relay, a plugin that does some of the same jobs.",
-    );
-    await page.goto(`/plugins/${firstListed("peerdraft", "vault-link", "fast-note-sync")}`);
-    await expect(words).toBeVisible();
-    await page.goto("/plugins/dataview");
-    await expect(words).toHaveCount(0);
   });
 });

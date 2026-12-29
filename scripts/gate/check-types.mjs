@@ -2,7 +2,7 @@
 // Lower KNOWN_ERRORS whenever errors are fixed; never raise it.
 import { spawnSync } from 'node:child_process';
 
-const KNOWN_ERRORS = 46;
+const KNOWN_ERRORS = 0;
 
 const { stdout } = spawnSync('npm', ['run', 'check', '--', '--output', 'machine'], {
 	encoding: 'utf8',

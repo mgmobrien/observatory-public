@@ -2,7 +2,6 @@
 import { bridge, outline, placeLabel, stack, type Band, type Layer } from '$lib/bands';
 import { dateTicks, formatCompact, formatCount, formatDate, valueTicks, type DateTick } from '$lib/downloads/axis';
 import { toDate, toDay } from '$lib/downloads/series';
-import type { TilePlace } from '$lib/page-data';
 import { FADED, drawing, fading, isChosen, tint } from './drawing';
 import { COLORS, FAINT, GREEN, INK, MARGIN, NIGHT, ORANGE, SOFT, shorten, text, textWidth, type Box } from './draw';
 

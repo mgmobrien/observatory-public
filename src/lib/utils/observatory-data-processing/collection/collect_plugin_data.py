@@ -133,7 +133,6 @@ class CollectionStats:
     plugins_only_in_downloads: Set[str] = field(default_factory=set)
     plugins_only_in_metadata: Set[str] = field(default_factory=set)
     mismatch_details: List[Dict[str, Any]] = field(default_factory=list)
-    mismatch_dates: Dict[str, Dict[str, List[str]]] = field(default_factory=dict)
     missing: List[str] = field(default_factory=list)
 
     def __post_init__(self):
@@ -145,7 +144,6 @@ class CollectionStats:
         self.plugins_only_in_downloads = set()
         self.plugins_only_in_metadata = set()
         self.mismatch_details = []
-        self.mismatch_dates = {}
 
     def add_error(self, date: str, file_type: str, error_type: str, details: str):
         self.error_details.append({
@@ -154,17 +152,6 @@ class CollectionStats:
             'error_type': error_type,
             'details': details
         })
-
-    def check_mismatch_for_date(self, date: str, downloads_plugins: Set[str], metadata_plugins: Set[str]):
-        """Track mismatches for a specific date"""
-        downloads_only = downloads_plugins - metadata_plugins
-        metadata_only = metadata_plugins - downloads_plugins
-
-        if downloads_only or metadata_only:
-            self.mismatch_dates[date] = {
-                'downloads_only': sorted(list(downloads_only)),
-                'metadata_only': sorted(list(metadata_only))
-            }
 
     def analyze_mismatches(self):
         """Analyze differences between downloads and metadata"""
@@ -268,20 +255,6 @@ class CollectionStats:
                     report.append(f"- {plugin['id']}")
                     report.append(f"  First seen: {plugin['first_seen']}")
                     report.append(f"  Last seen: {plugin['last_seen']}")
-
-        if self.mismatch_dates:
-            report.append("\nMismatch Timeline:")
-            for date in sorted(self.mismatch_dates.keys()):
-                mismatches = self.mismatch_dates[date]
-                report.append(f"\nDate: {date}")
-                if mismatches['downloads_only']:
-                    report.append("  In downloads only:")
-                    for plugin in mismatches['downloads_only']:
-                        report.append(f"  - {plugin}")
-                if mismatches['metadata_only']:
-                    report.append("  In metadata only:")
-                    for plugin in mismatches['metadata_only']:
-                        report.append(f"  - {plugin}")
 
         report.append("\nFiles Collected By Type:")
         for file_type, dates in self.processed_dates.items():

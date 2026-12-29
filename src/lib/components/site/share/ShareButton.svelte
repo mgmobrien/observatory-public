@@ -1,61 +1,37 @@
 <script lang="ts">
 	// Shares the page, or one chart on it when `chart` names one (src/lib/share.ts lists them). A link
-	// to a chart opens the page at this button's section. Nothing is loaded from the networks: they are
-	// plain links, and the picture is our own.
-	import Check from 'lucide-svelte/icons/check';
-	import Code from 'lucide-svelte/icons/code';
-	import Copy from 'lucide-svelte/icons/copy';
-	import Download from 'lucide-svelte/icons/download';
-	import Link from 'lucide-svelte/icons/link';
+	// to a chart opens the page at this button's section.
 	import Share2 from 'lucide-svelte/icons/share-2';
-	import X from 'lucide-svelte/icons/x';
-	import { onDestroy, onMount, tick, type ComponentType } from 'svelte';
-	import { version } from '$app/environment';
+	import { onDestroy, onMount, type ComponentType } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { creditOf } from '$lib/chart-credits';
-	import { SITE, askedOf, chartPath, pagePath, picturePath, readChartPath, type ShareChoice } from '$lib/share';
+	import type SharePanel from './SharePanel.svelte';
+	import { askedOf, chartPath, pagePath, readChartPath, type ShareChoice } from '$lib/share';
 
 	export let chart: string | undefined = undefined;
 	/** What the reader picked on the chart, so that others see the same */
 	export let choice: ShareChoice = {};
 
 	let button: HTMLButtonElement;
-	let panel: HTMLElement;
+	let panel: HTMLElement | undefined;
+	let opened: SharePanel | undefined;
 	let open = false;
+	let failed = false;
 	let title = '';
-	let done: 'link' | 'picture' | null = null;
-	let problem = '';
-	let canShare = false;
-	let canCopyPictures = false;
-	let loaded = false;
+	/** Every page has a share button and few visitors press it, so what it opens loads as the pointer arrives */
+	let Panel: ComponentType<SharePanel> | null = null;
 	/** Fetched when someone wants to embed a chart, which most readers never do */
 	let Builder: ComponentType | null = null;
 	let embedding = false;
 
 	$: path = pagePath($page.url.pathname);
 	$: credit = chart ? creditOf(path, chart) : undefined;
-	$: address = SITE + (chart ? chartPath(path, chart, choice) : path === '/' ? '' : path);
-	$: picture = picturePath(path, chart, choice, version.slice(0, 8));
-	$: if (picture) loaded = false;
-	$: text = encodeURIComponent(title);
-	$: link = encodeURIComponent(address);
-	$: networks = [
-		{ name: 'X', href: `https://x.com/intent/post?text=${text}&url=${link}` },
-		{ name: 'Bluesky', href: `https://bsky.app/intent/compose?text=${text}%20${link}` },
-		{ name: 'Reddit', href: `https://www.reddit.com/submit?type=LINK&title=${text}&url=${link}` },
-		{ name: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${link}` },
-		{ name: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${link}` },
-		{ name: 'WhatsApp', href: `https://wa.me/?text=${text}%20${link}` },
-		{ name: 'Email', href: `mailto:?subject=${text}&body=${link}` }
-	];
 
 	/** The nearest part of the page that is about this chart. `data-chart` marks one inside a larger section. */
 	const section = () => button.closest<HTMLElement>('[data-chart], section, figure');
 
 	onMount(() => {
-		canShare = typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches;
-		canCopyPictures = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
 		if (!chart) return;
 		const around = section();
 		const touch = () => (touched = true);
@@ -77,8 +53,8 @@
 	 * it is. It names one chart, the one that was changed last. A chart that is as the page opened
 	 * with it needs no address of its own.
 	 */
-	const opened = chart ? chartPath('', chart, choice) : '';
-	let kept: string | null = opened;
+	const atFirst = chart ? chartPath('', chart, choice) : '';
+	let kept: string | null = atFirst;
 	/** Set once the reader does something here. Until then, a change comes from the link or from loading. */
 	let touched = false;
 	let writing: ReturnType<typeof setTimeout> | undefined;
@@ -89,7 +65,7 @@
 		clearTimeout(writing);
 		// Browsers refuse too many in a row, as when someone drags a slider
 		writing = setTimeout(() => {
-			if (now !== opened) return replaceState(chartPath(path, chart!, choice), $page.state);
+			if (now !== atFirst) return replaceState(chartPath(path, chart!, choice), $page.state);
 			if (readChartPath(location.pathname)?.chart === chart) replaceState(path + (path === $page.url.pathname ? $page.url.search : ''), $page.state);
 		}, 200);
 	}
@@ -119,65 +95,31 @@
 		};
 	}
 
-	async function toggle() {
+	const load = async () => (Panel ??= (await import('./SharePanel.svelte')).default);
+	const loadAhead = () => load().catch(() => {});
+
+	function toggle() {
 		if (open) return close();
 		title =
 			(chart ? section() : document.querySelector('main'))
 				?.querySelector('h1, h2, h3')
 				?.textContent?.replace(/\s+/g, ' ')
 				.trim() || document.title;
-		done = null;
-		problem = '';
 		open = true;
-		await tick();
-		panel.focus({ preventScroll: true });
-		// The lower half of a chart near the end of the screen
-		const { bottom } = panel.getBoundingClientRect();
-		if (bottom > innerHeight) scrollBy({ top: bottom - innerHeight + 16, behavior: 'smooth' });
+		load().catch(() => (failed = true));
 	}
 	function close(returnFocus = true) {
 		open = false;
 		if (returnFocus) button.focus({ preventScroll: true });
 	}
 
-	async function copyLink() {
-		try {
-			await navigator.clipboard.writeText(address);
-			done = 'link';
-			problem = '';
-		} catch {
-			problem = 'Your browser didn’t allow copying, so here is the link.';
-		}
-	}
-	async function copyPicture() {
-		try {
-			// Handed over as a promise, because Safari only allows copying right after the click
-			const png = fetch(picture).then((response) => {
-				if (!response.ok) throw new Error(String(response.status));
-				return response.blob();
-			});
-			await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
-			done = 'picture';
-			problem = '';
-		} catch {
-			problem = 'The picture couldn’t be copied, but you can download it.';
-		}
-	}
 	async function embed() {
 		try {
 			Builder ??= (await import('./EmbedBuilder.svelte')).default;
 			close(false);
 			embedding = true;
 		} catch {
-			problem = 'That didn’t load, so please check your connection and try again.';
-		}
-	}
-	async function shareSheet() {
-		try {
-			await navigator.share({ title, url: address });
-			close();
-		} catch {
-			// Closed without sharing
+			opened?.fail('That didn’t load, so please check your connection and try again.');
 		}
 	}
 </script>
@@ -204,83 +146,33 @@
 		aria-expanded={open}
 		aria-label={chart ? 'Share or embed this chart' : 'Share this page'}
 		title={chart ? 'Share or embed' : 'Share'}
+		on:pointerenter={loadAhead}
+		on:focus={loadAhead}
 		on:click={toggle}><Share2 class="h-4 w-4" aria-hidden="true" /></button
 	>
 
-	{#if open}
-		<div
+	{#if open && failed}
+		<!-- Browsers remember that a script failed and don't ask for it again until the page reloads -->
+		<p
 			bind:this={panel}
-			tabindex="-1"
-			role="dialog"
-			aria-label={chart ? 'Share or embed this chart' : 'Share this page'}
-			class="z-50 rounded-xl border bg-popover p-4 text-popover-foreground shadow-xl outline-none max-sm:fixed max-sm:inset-x-3 max-sm:bottom-3 sm:absolute sm:right-0 sm:top-11 sm:w-[25rem]"
+			role="alert"
+			class="absolute right-0 top-11 z-50 w-64 rounded-xl border bg-popover p-4 text-sm text-popover-foreground shadow-xl"
 		>
-			<div class="mb-3 flex items-center justify-between gap-3">
-				<p class="text-sm text-muted-foreground">
-					{chart ? 'The link opens at this chart and shows this picture.' : 'The link shows this picture.'}
-				</p>
-				<button type="button" class="-m-2 p-2 text-muted-foreground hover:text-foreground" aria-label="Close" on:click={() => close()}
-					><X class="h-4 w-4" aria-hidden="true" /></button
-				>
-			</div>
-			<img
-				src={picture}
-				alt="Preview of the link"
-				width="1200"
-				height="630"
-				class="aspect-[1200/630] w-full rounded-lg bg-zinc-900 {loaded ? '' : 'animate-pulse'}"
-				on:load={() => (loaded = true)}
-				on:error={() => (loaded = true)}
-			/>
-			<div class="mt-3 flex gap-2">
-				{#if canShare}
-					<button type="button" class="link-button link-button-main flex-1 justify-center" on:click={shareSheet}
-						><Share2 class="h-4 w-4" aria-hidden="true" />Share</button
-					>
-				{/if}
-				<button
-					type="button"
-					class="link-button flex-1 justify-center {canShare ? 'rounded-lg bg-muted px-4' : 'link-button-main'}"
-					on:click={copyLink}
-				>
-					{#if done === 'link'}<Check class="h-4 w-4" aria-hidden="true" />Copied{:else}<Link
-							class="h-4 w-4"
-							aria-hidden="true"
-						/>Copy link{/if}
-				</button>
-			</div>
-			<div class="mt-2 flex gap-2">
-				{#if canCopyPictures}
-					<button type="button" class="link-button flex-1 justify-center rounded-lg bg-muted px-4" on:click={copyPicture}>
-						{#if done === 'picture'}<Check class="h-4 w-4" aria-hidden="true" />Copied{:else}<Copy
-								class="h-4 w-4"
-								aria-hidden="true"
-							/>Copy picture{/if}
-					</button>
-				{/if}
-				<a
-					class="link-button flex-1 justify-center rounded-lg bg-muted px-4"
-					href={picture}
-					download="observatory-{path.split('/').filter(Boolean).pop() ?? 'home'}{chart ? `-${chart}` : ''}.png"
-					><Download class="h-4 w-4" aria-hidden="true" />Download</a
-				>
-			</div>
-			{#if chart}
-				<button type="button" class="link-button mt-2 w-full justify-center rounded-lg bg-muted" on:click={embed}
-					><Code class="h-4 w-4" aria-hidden="true" />Embed on your site or in your notes</button
-				>
-			{/if}
-			<p class="sr-only" aria-live="polite">{done ? 'Copied' : ''}</p>
-			{#if problem}
-				<p class="mt-2 text-sm" role="alert">{problem}</p>
-				<p class="mt-1 break-all text-sm text-muted-foreground">{address}</p>
-			{/if}
-			<ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-				{#each networks as { name, href } (name)}
-					<li><a class="text-link inline-block py-1" {href} target="_blank" rel="noopener noreferrer">{name}</a></li>
-				{/each}
-			</ul>
-		</div>
+			This didn't load, so please check your connection.
+			<button type="button" class="text-link" on:click={() => location.reload()}>Reload the page</button>
+		</p>
+	{:else if open && Panel}
+		<svelte:component
+			this={Panel}
+			bind:this={opened}
+			bind:panel
+			{path}
+			{chart}
+			{choice}
+			{title}
+			on:close={() => close()}
+			on:embed={embed}
+		/>
 	{/if}
 
 	{#if Builder && embedding && chart}

@@ -4,7 +4,6 @@
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { formatCount, longDate } from '$lib/downloads/axis';
 	import { AUTOMATED_REQUESTS } from '$lib/downloads/series';
-	import { OUR_PLUGINS } from '$lib/our-plugins';
 
 	export let data;
 
@@ -17,7 +16,6 @@
 		: times >= 1.95
 			? `, with ${times >= 10 ? Math.round(times) : +times.toFixed(1)} times as many downloads as ${second.name} in second place`
 			: `, ahead of ${second.name} with ${formatCount(second.downloads)}`;
-	$: ours = award.places.filter(({ id }) => OUR_PLUGINS.includes(id));
 	$: others = months.filter((one) => one.month !== month);
 	$: inflated = `${month}-01` <= AUTOMATED_REQUESTS.to && lastDayOf(month) >= AUTOMATED_REQUESTS.from;
 	$: description = `${winner.name} had ${formatCount(winner.downloads)} reported downloads in ${when}, the most of ${formatCount(award.plugins)} Obsidian plugins in ${award.name}.`;
@@ -45,13 +43,6 @@
 				<a class="link-button link-button-main" href="/plugins/{winner.id}">See {winner.name}</a>
 				{#if fieldPage}<a class="link-button" href={fieldPage}>{award.name} now</a>{/if}
 			</p>
-			{#if ours.length}
-				<p class="mt-4 text-sm text-muted-foreground">
-					<a class="text-link" href="https://system3.md">System 3</a> makes Observatory and also
-					{new Intl.ListFormat('en').format(ours.map(({ name }) => name))}, and counts every plugin by the
-					same rule.
-				</p>
-			{/if}
 		</header>
 
 		<section class="mt-10" aria-labelledby="places-title">

@@ -11,7 +11,6 @@
 
 	export let data;
 
-	const url = 'https://observatory.md/departed';
 	/** How many of a month's plugins show at first */
 	const SHOWN = 12;
 

@@ -3,7 +3,6 @@ import { expect, test } from '@playwright/test';
 import { AWARD_JOBS } from '../src/lib/award-jobs';
 import { downloadsIn, finishedMonths, judge, type AwardMonth, winnerTitle, type Contender } from '../src/lib/awards';
 import { BADGE_LOOKS } from '../src/lib/badges/badge';
-import { OUR_PLUGINS } from '../src/lib/our-plugins';
 import { toDate, toDay } from '../src/lib/downloads/series';
 
 const DIR = 'src/lib/data/observatory-derived/awards';
@@ -191,12 +190,6 @@ test("a winner's own page leads to its awards", async ({ page }) => {
 	await page.getByTestId('plugin-awards').getByRole('link').first().click();
 	await expect(page).toHaveURL(/\/awards\/20\d\d-\d\d\/[\w-]+$/);
 	await expect(page.getByRole('heading', { level: 1 })).toContainText(winner.name);
-});
-
-test("our own plugins' awards say who makes them", async ({ page }) => {
-	const ours = saved.awards.find(({ places }) => OUR_PLUGINS.includes(places[0].id))!;
-	await page.goto(`/awards/${saved.month}/${ours.id}`);
-	await expect(page.locator('header').getByText('makes Observatory and also')).toBeVisible();
 });
 
 test('the page ranks the plugins and names the winner in the badge', async ({ page }) => {

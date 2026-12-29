@@ -1,6 +1,5 @@
 import type { Answer, AnswerFacts, AnswerLink, TextLink } from '../../src/lib/answers/api';
 
-const RELAY_ID = 'system3-relay';
 const MAX_LINKS = 4;
 
 export interface ModelAnswer {
@@ -23,7 +22,7 @@ const guidePage = (id: string) => `/guides/${encodeURIComponent(id.replace('guid
 const PAGE_ID = /^page:((?:\/[\w.-]+)+)$/;
 const pluginPage = (id: string) => `/plugins/${encodeURIComponent(id)}`;
 
-export const NO_ANSWER: Answer = { text: '', textLinks: [], links: [], hasRelay: false };
+export const NO_ANSWER: Answer = { text: '', textLinks: [], links: [] };
 
 /** Our page about a plugin that we offered or a guide, or nothing for an id that is made up */
 function findPage(id: string, offered: Offered) {
@@ -87,7 +86,6 @@ export function toAnswer({ text: marked, picks }: ModelAnswer, offered: Offered)
 	// Without a page of ours behind it, an answer has nothing to stand on
 	if (!shown.length) return NO_ANSWER;
 	const { text, textLinks } = readLinks(marked.trim(), offered);
-	const words = [text, ...shown.map(({ why }) => why)].join(' ');
 	return {
 		text,
 		textLinks: linkNames(text, textLinks, [
@@ -101,8 +99,7 @@ export function toAnswer({ text: marked, picks }: ModelAnswer, offered: Offered)
 				name
 			}))
 		]),
-		links: shown,
-		hasRelay: /\brelay\b/i.test(words) || shown.some(({ href }) => href === `/plugins/${RELAY_ID}`)
+		links: shown
 	};
 }
 

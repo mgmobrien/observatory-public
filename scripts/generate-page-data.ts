@@ -141,7 +141,6 @@ const OUTPUT_DIR = join(DATA_DIR, 'page-data');
 const RELEASE_NOTES_DIR = 'src/lib/data/observatory-raw/github-release-notes';
 const VISITOR_LINES_FILE = 'src/lib/data/visitor-lines.json';
 const VISITOR_LOADOUTS_FILE = 'src/lib/data/observatory-derived/visitor-loadouts.json';
-const RELAY = 'system3-relay';
 const MAKERS_RAW_FILE = 'src/lib/data/observatory-raw/github-makers/makers.json';
 const BOOM_FILE = 'src/lib/data/plugin-boom.json';
 const THEMES_DIR = 'src/lib/data/observatory-raw/obsidian-themes-metadata';
@@ -1642,7 +1641,6 @@ async function main() {
 	write('shared-vaults', sharedVaults.list);
 	for (const page of sharedVaults.pages) write(`vaults/${page.vault.id}`, page);
 
-	const relayJobs = classifications[RELAY]?.subcategories ?? [];
 	for (const id of ids) {
 		const metadata = classifications[id];
 		write(`plugins/${id}`, {
@@ -1650,10 +1648,6 @@ async function main() {
 			said: said.get(id),
 			turnedOn: turnedOn.get(id),
 			vaults: sharedVaults.seen(id),
-			besideRelay:
-				(!/^no-instructions\//i.test(metadata.repo ?? '') &&
-					metadata.subcategories?.some((job) => relayJobs.includes(job))) ||
-				undefined,
 			writeUp: writeUpOf(id, metadata.repo),
 			metadata,
 			categoryName: categoryNames.get(metadata.category),

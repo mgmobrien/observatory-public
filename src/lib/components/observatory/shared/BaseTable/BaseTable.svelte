@@ -6,10 +6,9 @@
 		TableEvents,
 		LoadingStateInfo,
 		FilterConfig,
-		FilterOptions,
 		PaginationState
 	} from './types';
-	import { createTableStore } from './stores/tableStore';
+	import { createTableStore, sortPlugins } from './stores/tableStore';
 	import { tick } from 'svelte';
 	import { filterPlugins } from './utils/filtering';
 	import SearchInput from './components/SearchInput/SearchInput.svelte';
@@ -19,19 +18,12 @@
 
 	export let plugins: Plugin[];
 	export let columns: Column[];
-	export let showControls: TableControls = {
-		search: true,
-		toggles: false,
-		categoryFilter: false,
-		tags: false
-	};
+	export let showControls: TableControls = { search: true };
 	export let visibleIds: Set<string> = new Set();
 	export let onToggleVisibility: ((id: string) => void) | undefined = undefined;
 	export let getPluginColor: ((plugin: Plugin) => string) | undefined = undefined;
 	export let loading: LoadingStateInfo = { state: 'idle', isLoading: false };
 	export let events: TableEvents = {};
-	export let mode: 'directory' | 'category' = 'directory';
-	export let filterOptions: FilterOptions | undefined = undefined;
 	export let activeFilters: FilterConfig | undefined = {
 		search: '',
 		category: '',
@@ -68,11 +60,7 @@
 	}
 
 	$: filteredPlugins = filterPlugins(plugins, activeFilters);
-	$: {
-		sortedPlugins = useServerSort ? plugins : table.sort(filteredPlugins);
-	}
-
-	let sortedPlugins: Plugin[] = plugins;
+	$: sortedPlugins = useServerSort ? plugins : sortPlugins(filteredPlugins, $table);
 </script>
 
 <div class="space-y-4">
@@ -106,7 +94,7 @@
 				activeSort={useServerSort
 					? {
 							key: activeFilters?.sort || (activeFilters?.search ? '' : 'week'),
-							direction: activeFilters?.direction || 'desc'
+							direction: activeFilters?.direction === 'asc' ? 'asc' : 'desc'
 						}
 					: undefined}
 			/>

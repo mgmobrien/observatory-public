@@ -99,11 +99,16 @@ Every check and every release that repeats one waits for `npm run build`, so eac
 
 ## Keeping first visits fast
 
-Every release empties the caches, so most visits are the first one to a page. Three rules keep them fast:
+Every release empties the caches, so most visits are the first one to a page. These rules keep them fast:
 
 - Pages whose address takes no choices are built during the release: put `export const prerender = true` in their `+page.ts` or `+page.server.ts`. Such a page can't read `url.searchParams`.
 - Pages that do take choices, such as `/plugins`, and plugin pages run on the server. Give them a small file from `scripts/generate-page-data.ts` instead of a large one to search through.
 - Security headers are in `vercel.json`, because `src/hooks.server.ts` never runs for a page built ahead of time.
+- What most visitors never open loads when someone reaches for it: the search box, the share window, and the charts behind the buttons on a plugin page. `src/lib/components/site/Later.svelte` does this for a part of a page. The search box keeps what someone types while it loads. Before you import something in `+layout.svelte` or in anything it uses, remember that every page then loads it.
+- Each page carries only the styles for the classes in its HTML (`src/lib/server/page-styles.ts`), and the complete styles follow without holding anything up. A class that only a script adds has its styles a moment later, so nothing that shows at once may depend on one.
+- The font is cut in two (`scripts/fonts/split.sh`), and most pages need only the first half.
+
+To see what a change does, compare it with `main` in a browser that is slowed down like a phone (Chrome's developer tools can do that), over HTTP/2 and with compressed files. Without those two, the many small script files look slower than they are.
 
 ## Theme colors
 
@@ -195,7 +200,7 @@ AI agents ask with the same `POST /api/answers`, as `llms.txt` and `/data` expla
 - The model sees only part of our data, so its instructions forbid it to say that we don't have something. It gives the closest number and the page where the person can look further.
 - The model marks each plugin, guide and page in its text as `[name](id)`, and `keeper/lib/answer-links.ts` turns the ids that we offered into links. Names it left unmarked are linked too.
 - Never name the AI company on the site. Say "an AI provider".
-- Relay is judged like every other plugin, and an answer that links to it says who makes it.
+- Relay is judged like every other plugin, without a notice beside it. The model is told who makes Relay and this site, so that it answers truthfully when someone asks.
 - Only providers that keep nothing are used (`zeroDataRetention` in `keeper/lib/ai.ts`), because the privacy page says so.
 
 ## Saved searches

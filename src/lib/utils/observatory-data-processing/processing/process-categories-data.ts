@@ -1,11 +1,18 @@
 import fs from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { join } from 'path';
 import { buildDownloadHistory, listDownloadDates, readDownloadDays } from './download-history';
 import { isBlocked } from './blocked-plugins';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+interface CategoryData {
+	id: string;
+	name: string;
+	description: string;
+	pluginCount: number;
+	totalDownloads: number;
+	dailyDownloads: number;
+	downloads: { last60Days: { date: string; count: number }[] };
+	plugins: Array<{ id: string; name: string; downloads: number; dailyDownloads: number; birthdate?: string }>;
+}
 
 async function processData() {
 	// Input paths
@@ -68,7 +75,7 @@ async function processData() {
 	);
 
 	// Initialize category data structure
-	const categoryData = categoriesData.categories.map((cat) => ({
+	const categoryData: CategoryData[] = categoriesData.categories.map((cat: any) => ({
 		id: cat.id,
 		name: cat.name,
 		description: cat.description,

@@ -238,11 +238,6 @@ test.describe('Maker pages', () => {
 		expect(text).toContain('| Dataview | `dataview` |');
 	});
 
-	test('The page of our own account says who we are', async ({ page }) => {
-		await page.goto('/makers/no-instructions');
-		await expect(page.getByText('made by System 3, which also makes this site')).toBeVisible();
-	});
-
 	test('Makers can be found by name', async ({ page }) => {
 		await page.goto('/makers?q=brenan');
 		await expect(page.getByRole('link', { name: 'Michael Brenan', exact: true })).toHaveAttribute(

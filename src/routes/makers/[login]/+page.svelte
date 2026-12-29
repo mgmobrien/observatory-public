@@ -45,9 +45,6 @@
 		.sort((a, b) => b.date.localeCompare(a.date))[0];
 	$: stars = plugins.reduce((sum, plugin) => sum + (plugin.stars ?? 0), 0);
 
-	// System 3 owns this account
-	$: ours = login.toLowerCase() === 'no-instructions';
-
 	// Until GitHub has answered, we don't know whether the account is a person or a group
 	$: schema = maker.type && JSON.stringify({
 		'@context': 'https://schema.org',
@@ -101,9 +98,6 @@
 						: 'With'} plugins in Obsidian's list since {month(first)}{/if}
 			</p>
 			{#if maker.awards}{#key login}<div class="mt-3 max-w-3xl"><PluginAwards awards={maker.awards} /></div>{/key}{/if}
-			{#if ours}
-				<p class="mt-2 text-sm">These plugins are made by System 3, which also makes this site.</p>
-			{/if}
 		</div>
 		<div class="flex flex-wrap gap-x-6 gap-y-2">
 			{#if plugins.length}

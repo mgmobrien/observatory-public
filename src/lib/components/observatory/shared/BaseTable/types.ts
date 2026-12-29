@@ -1,6 +1,22 @@
-import type { SvelteComponent } from 'svelte';
-import type { FilterConfig, FilterOptions } from './types/filterConfig';
-import type { LoadingStateInfo } from './types/loadingState';
+import type { ComponentType, SvelteComponent } from 'svelte';
+
+export interface FilterConfig {
+	search?: string;
+	category?: string;
+	subcategory?: string;
+	tags?: string[];
+	startDate?: string;
+	endDate?: string;
+	/** The column and order that the server sorted by */
+	sort?: string;
+	direction?: string;
+}
+
+export interface LoadingStateInfo {
+	state: 'idle' | 'loading' | 'error' | 'success';
+	error?: Error | string;
+	isLoading: boolean;
+}
 
 export interface PaginationState {
 	currentPage: number;
@@ -21,7 +37,7 @@ export interface Plugin {
 	weeks?: string;
 	dailyDownloads?: number;
 	totalDownloads?: number;
-	birthdate?: string;
+	birthdate?: string | null;
 	category?: string;
 	categoryName?: string;
 	tags?: string[];
@@ -36,7 +52,7 @@ export interface ColumnRenderHelpers {
 }
 
 export interface ComponentRenderResult {
-	component: typeof SvelteComponent;
+	component: ComponentType<SvelteComponent<any>> | null;
 	props: Record<string, unknown>;
 	after?: string;
 	href?: string;
@@ -64,27 +80,11 @@ export interface Column {
 
 export interface TableControls {
 	search?: boolean;
-	toggles?: boolean;
-	categoryFilter?: boolean;
-	tags?: boolean;
 }
 
 export interface TableEvents {
 	onSort?: (column: string) => void;
 	onFilter?: (filters: FilterConfig) => void;
-	onSelect?: (items: string[]) => void;
 	onError?: (error: Error) => void;
 	onPageChange?: (page: number) => void;
-}
-
-export interface TableProps {
-	plugins: Plugin[];
-	columns: Column[];
-	showControls?: TableControls;
-	loading?: LoadingStateInfo;
-	mode?: 'directory' | 'category';
-	filterOptions?: FilterOptions;
-	activeFilters?: FilterConfig;
-	pagination?: PaginationState;
-	events?: TableEvents;
 }

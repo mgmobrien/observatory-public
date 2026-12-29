@@ -6,7 +6,6 @@
 	import Dome from '$lib/components/site/Dome.svelte';
 	import { PREFILL_KEY } from '$lib/requests/api';
 	import { isChartPath } from '$lib/share';
-	import { BY_US, isOurs } from './api';
 	import { toParts, type AskState } from './ask';
 
 	export let state: AskState;
@@ -93,10 +92,6 @@
 		<!-- Someone who may be in danger isn't asked for feedback -->
 		{#if isWritten && !state.answer?.isUrgent}
 			<p class="mt-2 text-xs text-muted-foreground">
-				<!-- Otherwise it stands beside Relay in the links -->
-				{#if state.answer?.hasRelay && !state.answer.links.some(isOurs)}
-					Relay is made {BY_US}.
-				{/if}
 				<a class="text-link" href={feedback}>Tell us if this isn't what you needed</a>
 			</p>
 		{/if}

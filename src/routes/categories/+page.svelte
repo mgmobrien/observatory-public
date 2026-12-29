@@ -8,7 +8,7 @@
 	import RangePicker from '$lib/downloads/RangePicker.svelte';
 	import { RANGE_DAYS, type Period, type PeriodWords, type Range } from '$lib/downloads/series';
 	import { PAGE_DATA_PATH, type CategoryLines, type PeriodTile } from '$lib/page-data';
-	import { describeWeek, formatCount, formatDate } from '$lib/downloads/axis';
+	import { describeWeek, formatCount } from '$lib/downloads/axis';
 	import { percentText } from '$lib/downloads/change';
 	import { subcategoryLink } from '$lib/subcategories';
 
@@ -23,7 +23,6 @@
 	let order = 'week';
 
 	$: ({ categories, typical, dataDate } = data.metrics);
-	$: first = categories[0];
 	const describe = ({ id, value, change }: PeriodTile, { during, before }: PeriodWords) => ({
 		href: `/categories/${id}`,
 		note: change === null ? '' : percentText(change),

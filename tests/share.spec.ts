@@ -101,6 +101,12 @@ test.describe('Every page has one preview, with a picture of its own', () => {
 	}
 });
 
+test('One ready-made picture can stand in for all the drawn ones', async ({ request }) => {
+	const picture = await request.get('/link-picture.png');
+	expect(picture.status()).toBe(200);
+	expect(picture.headers()['content-type']).toBe('image/png');
+});
+
 test.describe('A link to a chart shows that chart', () => {
 	for (const { page, chart } of CHART_LINKS) {
 		test(`${page} ${chart}`, async ({ request }) => {

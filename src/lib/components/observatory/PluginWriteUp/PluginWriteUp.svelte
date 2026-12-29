@@ -3,7 +3,7 @@
 	import Pieces from './Pieces.svelte';
 
 	export let name: string;
-	export let writeUp: WriteUp;
+	export let writeUp: Omit<WriteUp, 'voices'>;
 	export let repo: string | undefined;
 
 	$: ({ about, uses, suits, needs, notes, changes, related } = writeUp);

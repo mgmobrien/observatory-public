@@ -152,15 +152,12 @@ import {
 	bars,
 	dotScale,
 	dots,
-	grid,
-	inset,
 	lines,
 	mountain,
 	keyHeight,
 	namedBars,
 	onPage,
 	placeKey,
-	px,
 	rows,
 	treemap,
 	type,
@@ -358,7 +355,7 @@ function downloadsUnit(series: DownloadSeries, range: Range): string {
 
 const pluginPage: Maker = async (asked) => {
 	const opened = await openPlugin(asked);
-	const { plugin, name, total, series, dataDate } = opened;
+	const { plugin, name, total, series } = opened;
 	const { metadata, departure } = plugin;
 	const by = metadata.author ? `by ${metadata.author}` : 'Obsidian plugin';
 	const range: Range = series && series.weekly.length > 52 ? 'year' : 'all';
@@ -2001,7 +1998,7 @@ const changeTiles = (tiles: PeriodTile[]) =>
 		note: tile.change === null ? formatCompact(tile.value) : percentText(tile.change)
 	}));
 const categoriesPage: Maker = async ({ fetch, choice }) => {
-	const { categories, typical, dataDate, totalPlugins } = await loadCategories<CategoriesPageData>(fetch);
+	const { categories, typical, dataDate } = await loadCategories<CategoriesPageData>(fetch);
 	const { tiles, period, reach } = await periodTiles(fetch, 'categories', { typical, tiles: categories }, choice);
 	return {
 		title: `What people add to Obsidian ${during(period)}`,

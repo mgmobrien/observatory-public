@@ -1,5 +1,4 @@
-import type { Plugin } from '../types';
-import type { FilterConfig } from '../types/filterConfig';
+import type { FilterConfig, Plugin } from '../types';
 import { hasEveryWord, normalize, searchWords } from '$lib/search/words';
 
 interface IndexedPlugin extends Plugin {
@@ -24,7 +23,7 @@ function createSearchText(plugin: Plugin): string {
 	);
 }
 
-export function initializeIndex(plugins: Plugin[]) {
+function initializeIndex(plugins: Plugin[]) {
 	const currentIds = new Set(plugins.map((p) => p.id));
 	const haveSamePlugins =
 		currentIds.size === lastPluginIds.size && [...currentIds].every((id) => lastPluginIds.has(id));

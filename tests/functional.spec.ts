@@ -13,9 +13,6 @@ test.describe('Functional tests — search, pagination, navigation', () => {
       const searchInput = page.locator('input[type="text"], input[type="search"], input[placeholder*="earch"], input[placeholder*="ilter"]').first();
 
       if (await searchInput.count() > 0) {
-        // Get initial content for comparison
-        const initialContent = await page.locator('body').textContent();
-
         // Type a search query
         await searchInput.fill('dataview');
         await page.waitForTimeout(500);

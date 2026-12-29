@@ -337,6 +337,39 @@ test('The table on a category page picks the lines in its chart', async ({ page 
 	await expect(section.locator('ol a')).toHaveCount(6);
 });
 
+test('The headings of the table on a category page sort it', async ({ page }) => {
+	await page.goto('/categories/text-editing', { waitUntil: 'networkidle' });
+	const table = page.locator('table').filter({ has: page.getByRole('button', { name: 'Total downloads' }) });
+	const heading = (name: string) => table.getByRole('button', { name });
+	const column = async (at: number) =>
+		(await table.locator(`tbody tr td:nth-child(${at})`).allInnerTexts()).map((text) => Number(text.replace(/\D/g, '')));
+	const falling = (numbers: number[]) => [...numbers].sort((a, b) => b - a);
+
+	await expect(heading('Last 7 days')).toContainText('↓');
+	expect(await column(3)).toEqual(falling(await column(3)));
+
+	await heading('Total downloads').click();
+	await expect(heading('Total downloads')).toContainText('↓');
+	await expect(heading('Last 7 days')).toContainText('↕');
+	expect(await column(2)).toEqual(falling(await column(2)));
+
+	await heading('Total downloads').click();
+	await expect(heading('Total downloads')).toContainText('↑');
+	expect(await column(2)).toEqual(falling(await column(2)).reverse());
+
+	await heading('Name').click();
+	await expect(heading('Name')).toContainText('↑');
+
+	// What wasn't counted is unknown, so it is never among the lowest
+	await page.getByRole('button', { name: /^Show all/ }).click();
+	await expect(table.getByText('Not counted').first()).toBeAttached();
+	for (const arrow of ['↓', '↑']) {
+		await heading('Last 7 days').click();
+		await expect(heading('Last 7 days')).toContainText(arrow);
+		await expect(table.locator('tbody tr').last()).toContainText('Not counted');
+	}
+});
+
 test('Chart pages fit a phone', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	for (const path of ['/', '/plugins/dataview', '/plugins/obsidian-linter']) {

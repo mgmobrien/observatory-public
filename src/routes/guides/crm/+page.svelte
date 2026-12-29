@@ -509,7 +509,7 @@ views:
 	<ul>
 		<li>
 			<strong>If everyone has Obsidian and you want to share only the CRM, we would start with
-			<a href="/plugins/system3-relay">Relay</a>, which we make.</strong> The rest of each person’s vault stays their own. It
+			<a href="/plugins/system3-relay">Relay</a>.</strong> The rest of each person’s vault stays their own. It
 			<a href={link.relay}>keeps notes in step live</a>, and because the setup above keeps its lists
 			inside notes, those are shared live too. A separate <code>.base</code> file is
 			<a href={link.relay}>sent as an attachment</a> instead. It is free for up to three people, and

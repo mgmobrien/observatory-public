@@ -54,5 +54,3 @@ export function createSearchStore() {
 		}
 	};
 }
-
-export const searchStore = createSearchStore();
