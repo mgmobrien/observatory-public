@@ -8,7 +8,7 @@
 		FilterConfig,
 		PaginationState
 	} from './types';
-	import { createTableStore } from './stores/tableStore';
+	import { createTableStore, sortPlugins } from './stores/tableStore';
 	import { tick } from 'svelte';
 	import { filterPlugins } from './utils/filtering';
 	import SearchInput from './components/SearchInput/SearchInput.svelte';
@@ -60,11 +60,7 @@
 	}
 
 	$: filteredPlugins = filterPlugins(plugins, activeFilters);
-	$: {
-		sortedPlugins = useServerSort ? plugins : table.sort(filteredPlugins);
-	}
-
-	let sortedPlugins: Plugin[] = plugins;
+	$: sortedPlugins = useServerSort ? plugins : sortPlugins(filteredPlugins, $table);
 </script>
 
 <div class="space-y-4">
