@@ -2,6 +2,7 @@
 	import type { ComponentType } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import SearchIcon from 'lucide-svelte/icons/search';
+	import { listAddress } from '$lib/search/list-address';
 
 	let open = false;
 	/** Most visitors never open it, so it doesn't slow down every page. It loads as the pointer arrives. */
@@ -41,8 +42,15 @@
 			await load();
 		} catch {
 			// Without a connection, or after a new release, the plugin list still has a search box
-			if (open) location.href = `/plugins?search=${encodeURIComponent(waiting.value)}`;
+			if (open) openList(waiting.value.trim());
 		}
+	}
+
+	function openList(search: string) {
+		const { pathname, search: filters } = location;
+		location.href = listAddress({ search });
+		// On the list itself only the part after the # changes, which loads nothing
+		if (search && pathname === '/plugins' && !filters) location.reload();
 	}
 
 	function close() {
