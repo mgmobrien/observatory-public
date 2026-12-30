@@ -18,8 +18,11 @@ export function formatFor(accepted: string | null): 'br' | 'gzip' | undefined {
 /**
  * Makes a finished page smaller before it leaves the server. The host charges for every byte
  * between the server and its network, and its own compression on that way is light: a plugin page
- * took about twice the bytes. The network keeps a copy per Accept-Encoding, so nobody gets a
- * format they can't read.
+ * took about twice the bytes.
+ *
+ * There is no `Vary: Accept-Encoding` on purpose. With it, the network keeps one copy for every
+ * spelling of that header, and each one means drawing the page again. Whether the network can turn
+ * a single packed copy into what each visitor reads is what the trial address has to show.
  */
 export async function compress(request: Request, response: Response): Promise<Response> {
 	const format = formatFor(request.headers.get('accept-encoding'));
@@ -40,7 +43,6 @@ export async function compress(request: Request, response: Response): Promise<Re
 	const headers = new Headers(response.headers);
 	headers.set('content-encoding', format);
 	headers.set('content-length', String(smaller.length));
-	headers.append('vary', 'Accept-Encoding');
 	return new Response(new Uint8Array(smaller), {
 		status: response.status,
 		statusText: response.statusText,
