@@ -1,9 +1,23 @@
 {
  "repo": "tommyuan404/tommyuan-canvas-enhancer",
  "status": "ok",
- "checkedAt": "2026-12-29T08:02:43Z",
- "obsidianUpdated": 1798464683000,
+ "checkedAt": "2026-12-30T07:38:13Z",
+ "obsidianUpdated": 1798558363000,
  "releases": [
+  {
+   "tag": "0.32.1",
+   "name": "Tommyuan Canvas Enhancer v0.32.1",
+   "publishedAt": "2026-12-29T15:32:43Z",
+   "prerelease": false,
+   "notes": "## Tommyuan Canvas Enhancer v0.32.1\n\n修复 Obsidian 社区目录审核警告：`Build output does not match the released main.js artifact`。\n\n### 根因\n- Windows 工作区中部分源码保留了 CRLF，而仓库按 LF 提交并在 Linux 干净检出。\n- esbuild 的 `sourcemap: 'inline'` 会保留输入源码的换行，导致 v0.32.0 的 `main.js` 在本机与审核环境重建时字节不一致。\n- 这不涉及功能代码差异；v0.32.0 的全部功能保持不变。\n\n### 修复\n- 恢复源码为仓库要求的 LF，并在 `esbuild.config.mjs` 中把输入 TS／JS 源码的 CRLF／CR 统一归一化为 LF，使 Windows 本地与 Linux CI 的产物一致。\n- 新增 GitHub Actions 发布工作流：Ubuntu、Node.js 24、按已提交的 `package-lock.json` 执行 `npm ci`，通过类型检查、lint、82 项测试与构建后，直接上传同一份构建产物到 GitHub Release。\n\n### 验证\n- CI 工作流全部成功：https://github.com/Tommyuan404/tommyuan-canvas-enhancer/actions/runs/52553303599\n- `main.js`：`2076444` 字节，SHA-256 `4d803e69c726a527abdc32afa4090f5cb33979b09e268e7b29a7251d90045b16`，CI 产物、本地规范构建、Release 资产摘要三者一致。\n- `manifest.json` 与 `styles.css` 的 Release 摘要也与 CI 一致；版本 `0.32.1`，最低 Obsidian `1.16.2`。\n- Obsidian 社区目录已重新扫描并通过：公共 Scorecard 显示 **Review Passed**、**Build reproduced the release main.js byte-for-byte**，原有的 `Build output does not match the released main.js artifact` 警告已清除。页面：https://community.obsidian.md/plugins/tommyuan-canvas-enhancer"
+  },
+  {
+   "tag": "0.32.0",
+   "name": "Tommyuan Canvas Enhancer v0.32.0",
+   "publishedAt": "2026-12-29T14:27:16Z",
+   "prerelease": false,
+   "notes": "## Tommyuan Canvas Enhancer v0.32.0\n\n这是自 v0.25.0 之后在 GitHub 上发布的累计更新，包含 v0.26.0–v0.32.0 的全部功能与修复。\n\n### v0.32.0 · 锁定分组：Alt + 点击拉出与转移\n- 同一开关升级为「Alt + 点击并入／拉出锁定分组」：落点在原锁定边框外时，把选中的节点、分组及其随行成员从原锁中移除；原边框只围住剩余成员，并按原留白收紧。\n- 从 A 锁定分组直接落到 B 锁定分组内时，同时从 A 移除并加入 B。\n- 已锁定分组可连同内部成员整体拉出或转入，自己的锁、成员与留白保持不变；整个分组一起移动时不会拆散自己的内部成员。\n- 最后一个成员被拉出后，空分组留在当时的位置与尺寸并自动解除锁定；原生撤销／重做可恢复位置、边框、成员名单与锁。\n\n### v0.31.0 · 锁定分组：Alt + 点击并入\n- 用 `Alt` + 点击把节点或未锁／已锁分组移入现有锁定分组，自动加入成员并按原留白贴合边框，无需解锁再重新锁定。\n- 可嵌套接入已锁分组；关闭开关后仅移动，不改变锁定成员。\n\n### v0.30.0–v0.30.1 · 鼠标拖动智能吸附对齐\n- 鼠标拖动节点或分组时自动吸附左／中／右、上／中／下同语义参考线；组内元素优先吸附外层分组中心，分组及其成员整体随行。\n- 中心线保持较深紫色强调，其余边缘线与原生 Canvas 吸附线同样深浅；可在设置中关闭。\n\n### v0.26.0–v0.29.0 · 连线颜色、分组对齐与精确居中\n- 新增「连线继承出口节点颜色」，与原有起点继承开关互斥；按拖拽最终落点着色并正确处理预览色。\n- 新增「优化分组对齐」：对齐、分布、排列时，所选分组连同全部成员整体移动，嵌套锁定分组不遗漏。\n- 支持半像素坐标，让普通节点与奇数尺寸锁定分组边框精确同心；撤销、重做、重开白板仍恢复。\n- 纠正水平／垂直居中方向：水平居中沿 X 轴左右居中，垂直居中沿 Y 轴上下居中；所选内容全在同一外层分组内时，以外层分组边框中心为基准。\n\n### 安装与验证\n- 在 Obsidian「设置 → 第三方插件 → 浏览」搜索 **Tommyuan Canvas Enhancer**，或从社区页面安装／更新：https://community.obsidian.md/plugins/tommyuan-canvas-enhancer\n- 手动安装：下载本 Release 的 `main.js`、`manifest.json`、`styles.css`，覆盖 `.obsidian/plugins/tommyuan-canvas-enhancer/` 后重载 Obsidian。\n- v0.32.0：`npm run typecheck`、`npm run lint`（0 errors / 0 warnings）、`npm test`（82 项）全部通过，并在 Obsidian 1.16.2 实测双向成员关系、嵌套分组、自动解锁及撤销／重做。"
+  },
   {
    "tag": "0.25.0",
    "name": "Tommyuan Canvas Enhancer v0.25.0",

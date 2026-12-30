@@ -1,9 +1,16 @@
 {
  "repo": "linxruan/Struct-LaTeX",
  "status": "ok",
- "checkedAt": "2026-12-28T08:51:28Z",
- "obsidianUpdated": 1798361672000,
+ "checkedAt": "2026-12-30T07:38:13Z",
+ "obsidianUpdated": 1798567493000,
  "releases": [
+  {
+   "tag": "1.2.7",
+   "name": "1.2.7",
+   "publishedAt": "2026-12-29T18:04:53Z",
+   "prerelease": false,
+   "notes": "### 新增：\n- **Obsidian 原生 Vim 模式模态联动兼容（Issue #6）**：新增统一 Vim 三态状态场（`\"off\"` / `\"insert\"` / `\"command\"`）与双通道原子同步桥（`src/editor/vimMode.ts`），仅读取当前 `EditorView` 的适配器与容器状态（不调用未公开配置 API，兼容多窗口与运行时开关 Vim）。在 Normal / Visual / Replace / `<C-o>` 等非插入态全面让权给源码（放行键盘劫持、智能输入/删除/跳转、所见即所得与被动护盾及自动规范化），切入 Insert 态时无缝进入所见即所得编辑。\n- **纯空白边距缩进块级公式所见即所得与列表带缩进自动规范化**：放宽 `isStandaloneBlockMath` 支持开/闭界行纯水平空白边距（`^[ \\t]*$`），与 Obsidian Live Preview 渲染范围对齐，实现进出零跳动、零双渲染；重写 `blockMathContainer.ts` 统一缩进解析（支持顶层 0–3 空格、列表项同行正文带缩进自动折行晋升、紧凑/松散/嵌套列表续行带缩进三行化、缩进围栏代码块及前置多行公式体扫描加固，同时跳过裸列表标记行与代码块），并引入 `blockLineIndent` 实现闭界行缩进对称清理。\n\n### 修复：\n- **修复初次点进数学公式块时光标在块最左端闪烁一次**：将 `.sl-visual-caret` 的显示与焦点态/选区态正交解耦，新增 `.is-positioned` 光标定位就绪门禁；抽离 `visualPendingClick.ts` 统一待定点击生命周期；在 `visualRenderController.ts` 增加 `mjx-container` 存在性守卫与 `hasSettledOnce` 门禁，杜绝首次未缓存 `flushFinishRenderMath()` 完成前 `ResizeObserver` 抢跑，并调整 `onGeometryUpdated` 为「先消费点击，再落定光标」，同时覆盖后台 `display: none` 标签页切回前台时的恢复定位与点击消费。\n- **修复 Vim 插入态原地切入偏移错位与代理退出死锁**：新增 `isVisualCaretAlignedForEntry`，在 `\\alp|ha`、`\\begin{b|matrix}` 或多行块公式首尾 `$$` 定界符行按 `i`/`A` 切入插入态时自动降级为临时源码编辑不跳位；可视化代理聚焦时拦截空选区 `Escape`、`Ctrl+[` 与 `Ctrl+C`，静默归还 `contentDOM` 焦点并原生退出至 Vim Normal 模式（非空选区时先收起选区，`Mod+C` 仍为复制）。\n- **修复缩进块级公式回车丢失缩进与去缩进点击坐标偏移**：`VisualEditSession.insertEnter()` 在缩进块级公式内续行保留前导缩进；块级公式规范化发生 `e.from < region.blockFrom` 编辑或同行折行下移时清理过期点击坐标。\n\n### 优化：\n- **模块职责收敛与文案同步**：抽离 `visualPendingClick.ts` 并移除旧的 `isBlockMathNormalizableTopLevel` 粗粒度规则；同步更新 `blockNewlines.desc` 中英文设置说明与项目规范文档。\n- **回归验证扩充**：全量单测扩充至 `490/490` 插件单测 + `20/20` 基建/调试工具单测全绿，`typecheck` / `build` 通过，ESLint 与 Obsidian 社区预发布扫描均保持既有基线（4 条告警）零新增。\n\n**Full Changelog**: https://github.com/LinXruan/Struct-LaTeX/compare/1.2.6...1.2.7"
+  },
   {
    "tag": "1.2.6",
    "name": "1.2.6",
