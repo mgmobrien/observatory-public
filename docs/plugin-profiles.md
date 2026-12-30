@@ -31,3 +31,12 @@ Our own words about each plugin: one JSON file per plugin in `src/lib/data/plugi
 3. Plugins whose notes were said to stay on the device, but whose documentation hinted at network use, were read a second time. Of 1,398, about 560 do go online for something else.
 4. A review found that some of the remaining "your notes stay on your device" lines said too much, so all 2,504 plugins that relied on that line were read again. About 125 got a sentence about what goes online, 30 one about what is sent, and about 230 lost the line because their documentation only said where files are kept.
 5. A second pass turned facts into sentences. A script looked for names and numbers that weren't in the facts.
+
+## How they stay current
+
+Once a week, up to 500 plugins get a new or updated profile:
+
+1. **New plugins** in Obsidian's list that have no profile yet, leaving out the ids in `src/lib/data/blocked-plugins.json`.
+2. **Changed READMEs**, the most downloaded first. The README's SHA-256 is compared with `writtenFrom`, and a README counts as changed when at least 60 of its words are different. The rest wait for a later week.
+
+The reader of a changed README also gets the current profile and keeps every sentence that is still true. A script then puts back our earlier sentence wherever the facts behind it are the same, and keeps `voices`, `changes` and corrections made by hand. Quotes, network use, "stays on your device" lines and short sentences get the same checks as in the first set.
