@@ -148,6 +148,7 @@
 			links: [
 				['Command line interface', 'https://obsidian.md/help/cli'],
 				['Roadmap', 'https://obsidian.md/roadmap/'],
+				['Survey of 2026', 'https://obsidian.md/2026/'],
 				['Official agent skills', 'https://github.com/kepano/obsidian-skills']
 			]
 		},
@@ -338,7 +339,8 @@
 					>forum member</a
 				>
 				has Claude maintain a vault from a terminal panel inside Obsidian. These are all fairly technical
-				people.
+				people. It is also the usual way in <a href="https://obsidian.md/2026/">Obsidian’s 2026 survey</a>, where
+				about a quarter of those who use AI have an AI plugin.
 			</p>
 		</div>
 		<div>

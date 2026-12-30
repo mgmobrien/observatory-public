@@ -65,6 +65,7 @@
 	const many = `${forum}/there-are-10-683-plugins-as-of-2026-11-21-feeling-sad-and-overwhelmed/118891`;
 
 	const link = {
+		survey: 'https://obsidian.md/2026/',
 		core: `${help}/Plugins/Core%20plugins.md`,
 		community: `${help}/Extending%20Obsidian/Community%20plugins.md`,
 		security: `${help}/Extending%20Obsidian/Plugin%20security.md`,
@@ -93,6 +94,7 @@
 		{
 			name: 'Obsidian',
 			links: [
+				['Survey of 2026', link.survey],
 				['Core plugins', link.core],
 				['Community plugins', link.community],
 				['Plugin security', link.security],
@@ -208,6 +210,14 @@
 			</p>
 		</div>
 	</div>
+
+	<h2>How many plugins do other people use?</h2>
+	<p>
+		Most often 6 to 15, according to <a href={link.survey}>Obsidian’s survey of October 2026</a>, and 1 to 5
+		is the next most common answer. About one in ten uses more than 30, and 228 people use none. The 3,785
+		people who took part mostly found the survey through Obsidian’s website and community, which makes them keener than most, so a typical number may
+		well be lower.
+	</p>
 
 	<h2>Popular plugins you may be able to skip</h2>
 	<p>

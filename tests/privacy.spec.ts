@@ -43,6 +43,7 @@ const PAGES = [
   "/guides/research",
   "/guides/lock-notes",
   "/guides/team-vault",
+  "/guides/llm-wiki",
   "/guides/second-brain",
   "/guides/falling-downloads",
   "/how-we-make-this",

@@ -18,7 +18,7 @@ const FINE = [
 	// Notes and questions made up as examples
 	/Met at the Lisbon meetup|Coffee with Ana|Garden shed hasn’t changed|Where in the cell|You share Garden plan/,
 	// What to give an assistant, which reads better as separate instructions
-	/It is a Git repository\. Don't change anything yet|This folder is my Obsidian vault|You check searches typed on/,
+	/It is a Git repository\. Don't change anything yet|This folder is my Obsidian vault|You check searches typed on|# How to keep this wiki|check the wiki\. Change nothing/,
 	/Grey porcelain/
 ];
 
