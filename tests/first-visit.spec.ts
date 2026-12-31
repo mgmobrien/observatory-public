@@ -55,14 +55,25 @@ test.describe('First visits', () => {
 							return [element.tagName, x, y, width, height, color, backgroundColor, display, fontSize, fontWeight, borderTopWidth, opacity].join(' ');
 						})
 					);
+				/** The browser first guesses the height of long lists, and draws what is on screen a moment later */
+				const settledLooks = async () => {
+					let last = await looks();
+					for (let same = 0; same < 3; ) {
+						await page.waitForTimeout(50);
+						const now = await looks();
+						same = now.join() === last.join() ? same + 1 : 0;
+						last = now;
+					}
+					return last;
+				};
 				await page.evaluate(() => document.fonts.ready);
-				const before = await looks();
+				const before = await settledLooks();
 				await page.evaluate(async () => {
 					const sheets = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')];
 					for (const sheet of sheets) sheet.media = 'all';
 					while (sheets.some(({ sheet }) => !sheet)) await new Promise((resolve) => setTimeout(resolve, 20));
 				});
-				const after = await looks();
+				const after = await settledLooks();
 				expect(after.filter((look, i) => look !== before[i]).slice(0, 3), `${path} at ${width}`).toEqual([]);
 				await context.close();
 			}
