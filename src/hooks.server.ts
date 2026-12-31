@@ -1,8 +1,6 @@
 import type { Handle, HandleFetch } from '@sveltejs/kit';
-import { building, dev } from '$app/environment';
 import { slimStyles } from '$lib/server/page-styles';
 import { errorForPrograms, isForPrograms } from '$lib/requests/agents';
-import { compress } from '$lib/server/compress';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const { pathname } = event.url;
@@ -41,11 +39,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// For immutable assets, let SvelteKit/Vercel's default caching work
 	// (they already have correct long-lived cache headers)
 
-	// Pages built ahead of time are files, which the network compresses itself. For now only an
-	// address with ?try=compressed gets this, until it is clear on the live site that the network
-	// never hands a kept copy to someone who can't read its format.
-	const packs = isHtmlPage && !building && !dev && event.url.searchParams.get('try') === 'compressed';
-	return packs ? compress(event.request, response) : response;
+	// Don't compress pages here. Tried on the live site: with `Vary: Accept-Encoding` the network
+	// keeps a copy for every spelling of that header, and without it a copy kept as gzip also went
+	// to visitors who can't read gzip. The network compresses pages for visitors by itself.
+	return response;
 };
 
 /**
