@@ -50,9 +50,36 @@ jobs:
     if: ${{ !cancelled() && !needs.already-checked.outputs.run }}
     uses: ./.github/workflows/check.yml
 
-  publish:
+  # When several pull requests are merged in a row, only the last release publishes, with all of them.
+  # Each release costs money, because Vercel then has to make every page again.
+  newer-release:
     needs: [already-checked, check]
-    if: ${{ !cancelled() && (needs.check.result == 'success' || (needs.check.result == 'skipped' && needs.already-checked.outputs.run)) }}
+    if: ${{ !cancelled() && (needs.check.result == 'success' || needs.check.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      waiting: ${{ steps.look.outputs.waiting }}
+    steps:
+      - name: Look for a newer release that is waiting
+        id: look
+        # If this fails, this release publishes
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Asks for releases and not for newer commits, because some commits start no release
+          newer=$(gh api "repos/$GH_REPO/actions/workflows/release.yml/runs?branch=main&per_page=20" \
+            --jq "[.workflow_runs[] | select(.run_number > $GITHUB_RUN_NUMBER and .status != \"completed\")][0].html_url // empty")
+          if [ -n "$newer" ]; then
+            echo "waiting=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Not published, because a newer release is waiting and includes these changes: $newer"
+          fi
+
+  publish:
+    needs: [already-checked, check, newer-release]
+    if: ${{ !cancelled() && needs.newer-release.outputs.waiting != 'true' && (needs.check.result == 'success' || (needs.check.result == 'skipped' && needs.already-checked.outputs.run)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
