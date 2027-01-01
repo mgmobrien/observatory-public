@@ -1,21 +1,107 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import CopyMessage from '$lib/components/site/CopyMessage.svelte';
-	import { formFor } from '$lib/visitor-lines';
+	import { adviceOn, formFor, formWith, MAX_TEXT } from '$lib/visitor-lines';
 	import { ASK_AGENT } from '$lib/visitor-loadouts';
 
 	export let id: string;
 	export let name: string;
+
+	let form: 'use' | 'stopped' | null = null;
+	let why = '';
+	let instead = '';
+	let field: HTMLTextAreaElement;
+	/** Advice waits until someone tries to go on */
+	let tried = false;
+
+	$: left = MAX_TEXT - [...why.trim()].length;
+	$: advice = left < 0 ? `Take out ${-left} ${left === -1 ? 'character' : 'characters'}.` : adviceOn(why);
+	$: id, close();
+
+	function close() {
+		form = null;
+		why = instead = '';
+		tried = false;
+	}
+
+	async function write(next: 'use' | 'stopped') {
+		form = next;
+		tried = false;
+		await tick();
+		field.focus();
+	}
+
+	function goOn(event: MouseEvent) {
+		if (!advice) return;
+		event.preventDefault();
+		tried = true;
+		field.focus();
+	}
 </script>
 
 <div class="mt-6" data-testid="add-line">
 	<div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-		<a class="link-button" href={formFor('use', id)} rel="nofollow">I use {name}</a>
-		<a class="link-button" href={formFor('stopped', id)} rel="nofollow">I stopped using it</a>
+		<button type="button" class="link-button" aria-expanded={form === 'use'} on:click={() => write('use')}>I use {name}</button>
+		<button type="button" class="link-button" aria-expanded={form === 'stopped'} on:click={() => write('stopped')}
+			>I stopped using it</button
+		>
 	</div>
+	{#if form}
+		<div class="mt-3 max-w-2xl" data-testid="write-line">
+			<label class="font-medium" for="line-why"
+				>{form === 'use' ? 'What do you use it for, and why this one?' : 'Why did you stop using it?'}</label
+			>
+			<textarea
+				id="line-why"
+				class="mt-2 block w-full rounded-lg border bg-background p-3 text-base leading-relaxed"
+				rows="3"
+				dir="auto"
+				aria-describedby="line-advice"
+				bind:this={field}
+				bind:value={why}
+			></textarea>
+			<p id="line-advice" class="mt-1 text-sm text-muted-foreground" aria-live="polite">
+				{#if (tried || left < 0) && advice}<span class="font-medium text-foreground">{advice}</span>{:else if left <= 60}{left} characters left{/if}
+			</p>
+			{#if form === 'stopped'}
+				<label class="mt-2 block font-medium" for="line-instead">What do you use instead?</label>
+				<input
+					id="line-instead"
+					class="mt-2 block min-h-11 w-full rounded-lg border bg-background px-3 text-base"
+					maxlength="60"
+					placeholder="You can leave this empty"
+					bind:value={instead}
+				/>
+			{/if}
+			{#if why.trim()}
+				<div class="mt-4 border-l-2 pl-4" data-testid="line-preview">
+					<p class="text-sm text-muted-foreground">On this page, it will read</p>
+					<p class="mt-1 break-words leading-relaxed">
+						<span class="font-medium">Your GitHub name</span> <span dir="auto">“{why.trim()}”</span>
+						{#if form === 'stopped' && instead.trim()}Now uses {instead.trim().replace(/[.\s]+$/, '')}.{/if}
+					</p>
+				</div>
+			{/if}
+			<div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+				<a
+					class="link-button link-button-main"
+					href={formWith(form, id, { why, instead })}
+					target="_blank"
+					rel="nofollow noopener"
+					on:click={goOn}>Post it with GitHub</a
+				>
+				<button type="button" class="link-button" on:click={close}>Cancel</button>
+			</div>
+			<p class="mt-2 text-sm text-muted-foreground">
+				GitHub opens with your words filled in, and they are public once you press Create there.
+			</p>
+		</div>
+	{/if}
 	<p class="mt-2 max-w-3xl text-sm text-muted-foreground">
-		This opens a short form on GitHub, where your name and what you write will be public. You can send the form
-		again to change your line, or <a class="text-link" href={formFor('remove', id)} rel="nofollow"
-			>take your line off</a
+		Your line appears here within a day, under your GitHub name. You can send another to change it, or <a
+			class="text-link"
+			href={formFor('remove', id)}
+			rel="nofollow">take it off</a
 		>, and our <a class="text-link" href="/privacy#what-you-use">privacy page</a> says what we keep.
 	</p>
 	<details class="mt-3">

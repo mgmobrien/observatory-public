@@ -6,7 +6,7 @@ They can also send a whole loadout, which is every plugin they have turned on, w
 
 ## How a line gets here
 
-1. Someone sends a form in [observatory-loadouts](https://github.com/mgmobrien/observatory-loadouts), a public repository apart from the site's code. The buttons on a plugin's page open it with the plugin filled in, and agents follow [/loadouts.md](https://observatory.md/loadouts.md).
+1. Someone sends a form in [observatory-loadouts](https://github.com/mgmobrien/observatory-loadouts), a public repository apart from the site's code. On a plugin's page people write their line first and see how it will read, and then GitHub opens with the form filled in. What they write stays in their browser until then, and `src/routes/+layout.svelte` cuts it out of the click that Plausible counts. Agents follow [/loadouts.md](https://observatory.md/loadouts.md).
 2. A program there checks the line, answers in the issue and saves good lines in `lines.json`. It has the rules and the tests for getting around them. Nothing from an issue is ever run or repeated.
 3. The nightly update copies the file to `src/lib/data/visitor-lines.json` with `scripts/visitor-lines/fetch.ts`. If that fails, yesterday's lines stay.
 4. `src/lib/visitor-lines.ts` checks every line once more when the pages are made, and adds the marks.

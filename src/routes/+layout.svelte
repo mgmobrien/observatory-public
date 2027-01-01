@@ -49,6 +49,22 @@
 		plausible.init({
 			transformRequest: function (request) {
 				request.u = request.u.split('#')[0];
+				// A link to one of our forms can hold what someone wrote. Only which form it is gets counted.
+				if (request.p && typeof request.p.url === 'string' && request.p.url.includes('/issues/new?')) {
+					var form = new URL(request.p.url);
+					var fields = ['template', 'plugin'].filter(function (name) {
+						return form.searchParams.has(name);
+					});
+					request.p.url =
+						form.origin +
+						form.pathname +
+						'?' +
+						fields
+							.map(function (name) {
+								return name + '=' + encodeURIComponent(form.searchParams.get(name));
+							})
+							.join('&');
+				}
 				var address = new URL(request.u);
 				if (address.pathname !== arrivedAt && /\/chart\/[a-z-]+$/.test(address.pathname)) {
 					address.pathname = address.pathname.replace(/\/chart\/[a-z-]+$/, '');
