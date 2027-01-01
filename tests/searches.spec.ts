@@ -4,6 +4,7 @@ import { createServer } from 'http';
 import { join } from 'path';
 import { sortOut } from '../keeper/lib/searches/check';
 import { looksPrivate } from '../keeper/lib/searches/private';
+import { KNOWN, weekLeader } from './listed';
 
 // Start the site with the same settings as in .github/workflows/check.yml, and set them here too
 const { REQUESTS_DIR: folder, CRON_SECRET: secret, AI_GATEWAY_URL: gateway } = process.env;
@@ -121,7 +122,7 @@ test.describe('Saved searches', () => {
 		await expect(page.locator('tbody tr').first()).toContainText('Kanban');
 		await expect(input).toHaveValue('kanban');
 		await input.fill('');
-		await expect(page.locator('tbody tr').first()).toContainText('Copilot');
+		await expect(page.locator('tbody tr').first()).toContainText(weekLeader);
 
 		expect(addresses.filter((url) => url.includes('kanban') && !url.includes('/plugins/'))).toEqual(
 			[]
@@ -168,15 +169,16 @@ test.describe('Saved searches', () => {
 		const wrong = { authorization: 'Bearer wrong' };
 		expect((await request.get('/api/searches/check', { headers: wrong })).status()).toBe(401);
 
+		const known = KNOWN.name.toLowerCase();
 		const root = join(folder!, 'searches');
 		rmSync(root, { recursive: true, force: true });
 		mkdirSync(join(root, 'new'), { recursive: true });
 		const save = (date: string, queries: string[]) =>
 			writeFileSync(
 				join(root, 'new', `${date}.json`),
-				JSON.stringify(queries.map((query) => ({ query, date, found: query === 'dataview' })))
+				JSON.stringify(queries.map((query) => ({ query, date, found: query === known })))
 			);
-		save('2026-12-01', ['dataview', 'my divorce']);
+		save('2026-12-01', [known, 'my divorce']);
 		save('2026-12-02', ['xqzzv']);
 		// Today's file may still change, so it has to wait
 		save(today(), ['later']);
@@ -190,8 +192,8 @@ test.describe('Saved searches', () => {
 			const { messages, providerOptions } = JSON.parse(body);
 			expect(providerOptions.gateway.zeroDataRetention).toBe(true);
 			const searches = JSON.parse(messages[0].content);
-			expect(searches.find((s: { text: string }) => s.text === 'dataview').knownAs).toBe(
-				'Dataview by Michael Brenan, also called blacksmithgu'
+			expect(searches.find((s: { text: string }) => s.text === known).knownAs).toBe(
+				`${KNOWN.name} by ${KNOWN.author}, also called ${KNOWN.maker}`
 			);
 			const checks = searches.map((s: { n: number; text: string }) => ({
 				n: s.n,
@@ -224,7 +226,7 @@ test.describe('Saved searches', () => {
 				savedFiles('kept')
 					.flat()
 					.map(({ query }) => query)
-			).toEqual(['dataview', 'xqzzv']);
+			).toEqual([known, 'xqzzv']);
 			expect(savedFiles('notes')[0]).toMatchObject({
 				saved: 2,
 				deleted: 1,

@@ -181,11 +181,16 @@ test('The list for agents has every theme', async ({ request }) => {
 });
 
 test('A theme has a page with pictures in both modes', async ({ page, request }) => {
+	// Themes leave the list too, so this takes the most downloaded one that is photographed in both modes
+	const { themes } = await (await request.get('/observatory/page-data/themes.json')).json();
+	const { id, name, author } = themes.find(
+		({ id }: { id: string }) => ['dark', 'light'].every((mode) => fs.existsSync(`static/theme-pictures/${id}-${mode}.avif`))
+	);
 	await page.goto('/themes', { waitUntil: 'networkidle' });
-	await page.locator('article h3').filter({ hasText: /^Minimal$/ }).getByRole('link').click();
-	await expect(page).toHaveURL(/\/themes\/minimal$/);
-	await expect(page.locator('h1')).toHaveText('Minimal');
-	await expect(page).toHaveTitle('Minimal: Obsidian theme by kepano | Observatory');
+	await page.locator('article h3').getByRole('link', { name, exact: true }).first().click();
+	await expect(page).toHaveURL(`/themes/${id}`);
+	await expect(page.locator('h1')).toHaveText(name);
+	await expect(page).toHaveTitle(`${name}: Obsidian theme by ${author} | Observatory`);
 
 	const dark = page.getByRole('img', { name: /in dark mode/ });
 	const light = page.getByRole('img', { name: /in light mode/ });
@@ -196,7 +201,7 @@ test('A theme has a page with pictures in both modes', async ({ page, request })
 	await expect(dark).toBeHidden();
 	await expect.poll(() => light.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1200);
 
-	expect(await (await request.get('/themes/minimal.md')).text()).toContain('/theme-pictures/minimal-dark.avif');
+	expect(await (await request.get(`/themes/${id}.md`)).text()).toContain(`/theme-pictures/${id}-dark.avif`);
 	expect((await request.get('/themes/no-such-theme')).status()).toBe(404);
 });
 

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { isListed } from './listed';
+import { KNOWN, isListed } from './listed';
 import { guideOf, searched } from '../src/lib/search-words';
 import { guides } from '../src/lib/guides/guides';
 
@@ -28,9 +28,10 @@ test('a subcategory is titled with those words and links to its guide', async ({
 });
 
 test('the description of a plugin opens with what it does', async ({ page }) => {
-	await page.goto('/plugins/dataview');
 	const description = page.locator('meta[name="description"]');
-	await expect(description).toHaveAttribute('content', /^Treats your vault .* See its history of [\d,]+ downloads/);
+	await page.goto(`/plugins/${KNOWN.id}`);
+	await expect(description).toHaveAttribute('content', / See its history of [\d,]+ downloads/);
+	if (isListed('dataview')) await expect(description).toHaveAttribute('content', /^Treats your vault /);
 	if (isListed('rss-dashboard')) {
 		await page.goto('/plugins/rss-dashboard');
 		await expect(description).toHaveAttribute('content', /^Collects RSS feeds/);
@@ -47,7 +48,7 @@ test('The sitemap says when guides and plugins last changed, and never names a d
 		)
 	);
 	for (const { slug } of guides) expect(dates.get(`/guides/${slug}`), slug).toMatch(/^\d{4}-\d\d-\d\d$/);
-	expect(dates.get('/plugins/dataview')).toBeTruthy();
+	expect(dates.get(`/plugins/${KNOWN.id}`)).toBeTruthy();
 	expect(dates.has('/privacy')).toBe(false);
 	const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
 	expect([...dates.values()].filter((date) => date > tomorrow)).toEqual([]);

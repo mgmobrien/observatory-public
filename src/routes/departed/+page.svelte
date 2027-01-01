@@ -28,6 +28,10 @@
 			retired: 'retired by its maker'
 		})[kind];
 
+	// On the first days of a month nothing has left yet, so that month has no section to lead to
+	$: sectionFor = (index: number) =>
+		(chart.slice(0, index + 1).findLast(({ count }) => count) ?? months[0]).month;
+
 	const formatMonth = (month: string, style: 'long' | 'short' = 'long') =>
 		new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-US', {
 			month: style,
@@ -62,7 +66,7 @@
 				note: formatMonth(chart[index].month),
 				hint: chart[index].count ? 'Show them below' : undefined
 			})}
-			href={(index) => `#${chart[index].month}`}
+			href={(index) => `#${sectionFor(index)}`}
 			let:index
 		>
 			<div class="flex h-full items-end gap-1">

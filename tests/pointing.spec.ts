@@ -10,6 +10,7 @@ import {
 	unpackMembers
 } from '../src/lib/downloads/sky';
 import { readWeekLink, weekLink } from '../src/lib/downloads/week-link';
+import { BUSY, KNOWN, weekLeader } from './listed';
 
 const tip = (page: Page) => page.getByTestId('chart-tip');
 
@@ -141,7 +142,7 @@ test('A link to a week holds its last day', () => {
 });
 
 test('The small charts of a plugin page show their values and lead on', async ({ page }) => {
-	await page.goto('/plugins/realclaudian', { waitUntil: 'networkidle' });
+	await page.goto(`/plugins/${BUSY}`, { waitUntil: 'networkidle' });
 	const facts = page.getByTestId('plugin-facts');
 
 	const releases = facts.getByLabel(/^Days with new versions/);
@@ -169,7 +170,7 @@ test('The small charts of a plugin page show their values and lead on', async ({
 });
 
 test('The keyboard reads a chart aloud and follows it', async ({ page }) => {
-	await page.goto('/plugins/dataview', { waitUntil: 'networkidle' });
+	await page.goto(`/plugins/${KNOWN.id}`, { waitUntil: 'networkidle' });
 	const weeks = page.getByTestId('plugin-facts').getByLabel(/^Downloads in each of the last/);
 	await weeks.focus();
 	await page.keyboard.press('Home');
@@ -194,7 +195,7 @@ test('A line in a list opens that week on the plugin page', async ({ page }) => 
 });
 
 test('Picking a week with releases marks them in the list of versions', async ({ page }) => {
-	await page.goto('/plugins/realclaudian', { waitUntil: 'networkidle' });
+	await page.goto(`/plugins/${BUSY}`, { waitUntil: 'networkidle' });
 	const section = page.locator('section[aria-labelledby=downloads-title]');
 	await section.locator('[data-testid=release-marks] span').last().click();
 	await expect(section.locator('[data-marked] a').first()).toBeInViewport();
@@ -215,7 +216,7 @@ for (const [path, chart, text] of [
 
 for (const [story, chart, text] of [
 	['Movers', 'ul[aria-label^="Plugins that gained"] a', /(more|fewer) downloads than the week before/],
-	['Weekly leaders', 'a[href*="#downloads-"]', /1st with [\d,]+ downloads in the week to/],
+	['Weekly leaders', 'a[href*="#downloads-"]', /\d(st|nd|rd|th) with [\d,]+ downloads in the week to/],
 	['New plugins', 'ul[aria-label^="New plugins by downloads"] a', /downloads this week, arrived on/]
 ] as const) {
 	test(`This week's ${story} chart answers the pointer`, async ({ page }) => {
@@ -227,7 +228,7 @@ for (const [story, chart, text] of [
 }
 
 test('A dot on a plugin page and a tile of a category say what they stand for', async ({ page }) => {
-	await page.goto('/plugins/dataview', { waitUntil: 'networkidle' });
+	await page.goto(`/plugins/${KNOWN.id}`, { waitUntil: 'networkidle' });
 	await pointAt(page, page.locator('ul[aria-label*="the age of their latest version"] a').first(), 0.5);
 	await expect(tip(page)).toContainText('latest version');
 	await page.goto('/categories', { waitUntil: 'networkidle' });
@@ -261,12 +262,12 @@ test.describe('on a phone', () => {
 	test.use({ viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true });
 
 	test('the first tap shows a value and the second one follows it', async ({ page }) => {
-		await page.goto('/plugins/dataview', { waitUntil: 'networkidle' });
+		await page.goto(`/plugins/${KNOWN.id}`, { waitUntil: 'networkidle' });
 		const weeks = page.getByTestId('plugin-facts').getByLabel(/^Downloads in each of the last/);
 		await weeks.scrollIntoViewIfNeeded();
 		await weeks.tap({ position: { x: 20, y: 30 } });
 		await expect(tip(page)).toContainText('Week to');
-		await expect(page).toHaveURL(/dataview$/);
+		await expect(page).toHaveURL(`/plugins/${KNOWN.id}`);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 		await weeks.tap({ position: { x: 20, y: 30 } });
 		await expect(page).toHaveURL(/#downloads-/);
@@ -283,9 +284,9 @@ test.describe('on a phone', () => {
 	});
 
 	for (const [path, chart, words] of [
-		['/plugins/realclaudian', 'section[aria-labelledby=downloads-title] [role=img]', 'New version'],
+		[`/plugins/${BUSY}`, 'section[aria-labelledby=downloads-title] [role=img]', 'New version'],
 		['/makers/yishentu', '[role=group][aria-label^="Weekly downloads"]', 'New version'],
-		['/leaders', 'section[aria-labelledby=trends-title] [role=img]', 'Copilot']
+		['/leaders', 'section[aria-labelledby=trends-title] [role=img]', weekLeader]
 	]) {
 		test(`the key of the chart on ${path} is on the screen when the chart comes up`, async ({ page }) => {
 			await page.goto(path, { waitUntil: 'networkidle' });
@@ -298,7 +299,7 @@ test.describe('on a phone', () => {
 	}
 
 	test('tapping a mark shows its version and date, and a second tap lists it', async ({ page }) => {
-		await page.goto('/plugins/realclaudian', { waitUntil: 'networkidle' });
+		await page.goto(`/plugins/${BUSY}`, { waitUntil: 'networkidle' });
 		const section = page.locator('section[aria-labelledby=downloads-title]');
 		const marks = section.getByTestId('release-marks');
 		await marks.scrollIntoViewIfNeeded();
@@ -318,7 +319,7 @@ test.describe('on a phone', () => {
 	});
 
 	test('the numbers of a bar stay on the screen, wherever the bar is', async ({ page }) => {
-		await page.goto('/plugins/realclaudian', { waitUntil: 'networkidle' });
+		await page.goto(`/plugins/${BUSY}`, { waitUntil: 'networkidle' });
 		const section = page.locator('section[aria-labelledby=downloads-title]');
 		const chart = section.locator('[role=img]');
 		await chart.scrollIntoViewIfNeeded();
@@ -501,7 +502,7 @@ test('A click on a name in the key hides its line, and the scale follows', async
 });
 
 test('The marks of new versions can be hidden and shown', async ({ page }) => {
-	await page.goto('/plugins/realclaudian', { waitUntil: 'networkidle' });
+	await page.goto(`/plugins/${BUSY}`, { waitUntil: 'networkidle' });
 	const section = page.locator('section[aria-labelledby=downloads-title]');
 	const versions = section.getByTestId('chart-key').getByRole('button', { name: 'New version' });
 	const marks = section.getByTestId('release-marks').locator('span');

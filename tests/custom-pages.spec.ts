@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { gzipSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
 import { examplePage, examplePlugins, fillInstructions } from '../src/lib/custom-pages/example';
+import { KNOWN, OTHER } from './listed';
 
 // The headers that Vercel adds, because the frame also relies on them
 const { headers } = JSON.parse(fs.readFileSync('vercel.json', 'utf-8')).headers[0];
@@ -179,10 +180,10 @@ test('a link to a part of the page scrolls there, and the page stays open', asyn
 
 test('a new plugin next to an old one keeps the right dates', async ({ page, request }) => {
 	const { plugins } = await (await request.get('/observatory/page-data/new.json')).json();
-	await page.goto(`/customize#rivals=${plugins[0].id},dataview`);
+	await page.goto(`/customize#rivals=${plugins[0].id},${KNOWN.id}`);
 	const frame = page.frameLocator('iframe');
 	await expect(frame.locator('#summary')).toContainText('is too new to compare');
-	await expect(frame.locator('#race')).toContainText('Dataview');
+	await expect(frame.locator('#race')).toContainText(KNOWN.name);
 	// One date alone means that the new plugin's few weeks set the scale
 	await expect.poll(async () => (await frame.locator('#race').innerText()).match(/[A-Z][a-z]{2} \d+/g)?.length).toBeGreaterThan(1);
 });
@@ -259,19 +260,19 @@ test('a category comes with what grew and what is new', async ({ page }) => {
 });
 
 test('a short link shows any plugin against its rivals, and takes nothing but ids', async ({ page }) => {
-	await page.goto('/customize#rivals=dataview,datacore');
-	await expect(page.frameLocator('iframe').locator('#headline')).toContainText('Dataview had');
+	await page.goto(`/customize#rivals=${KNOWN.id},${OTHER.id}`);
+	await expect(page.frameLocator('iframe').locator('#headline')).toContainText(`${KNOWN.name} had`);
 	await expect(page.frameLocator('iframe').locator('#table tbody tr')).toHaveCount(2);
 	await expect(page.getByRole('alert')).toHaveCount(0);
 	await page.goto('/data');
-	await page.goto('/customize#rivals=dataview,datacore,no-such-plugin');
+	await page.goto(`/customize#rivals=${KNOWN.id},${OTHER.id},no-such-plugin`);
 	await expect(page.frameLocator('iframe').locator('#summary')).toContainText('no weekly numbers for no-such-plugin');
 	await expect(page.frameLocator('iframe').locator('#table tbody tr')).toHaveCount(2);
 	await page.goto('/data');
-	await page.goto('/customize#rivals=dataview, no-such-plugin');
+	await page.goto(`/customize#rivals=${KNOWN.id}, no-such-plugin`);
 	await expect(page.frameLocator('iframe').locator('#headline')).toContainText('"no-such-plugin"');
 	await page.goto('/data');
-	await page.goto(`/customize#rivals=dataview,x';alert(1);'`);
+	await page.goto(`/customize#rivals=${KNOWN.id},x';alert(1);'`);
 	await expect(page.getByRole('heading', { name: 'This link is damaged' })).toBeVisible();
 });
 

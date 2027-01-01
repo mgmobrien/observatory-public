@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { KNOWN } from './listed';
 
 // What a reader changes on a chart is in the page's address at once, and that address, its link
 // picture and the embed all show the same. See "How it fits together" in docs/sharing.md.
@@ -21,7 +22,7 @@ const PAGES = [
 	'/plugins/dataview/chart/versions',
 	'/plugins/dataview/chart/compare',
 	'/plugins/dataview/chart/together',
-	'/plugins/dataview/chart/map',
+	`/plugins/${KNOWN.id}/chart/map`,
 	'/makers/zsviczian/chart/timeline',
 	'/makers/zsviczian/chart/compare',
 	'/categories/ai-assistance/chart/trends',

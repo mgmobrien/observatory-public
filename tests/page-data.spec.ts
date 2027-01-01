@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { categoryPath, namedCategories } from '../src/lib/directory-page';
+import { KNOWN } from './listed';
 
 test.describe('Page data', () => {
 	test('Pages load from small files', async ({ request }) => {
@@ -17,9 +18,9 @@ test.describe('Page data', () => {
 
 	test('Plugin page data matches the full data files', async ({ request }) => {
 		const read = async (path: string) => (await request.get(`/observatory/${path}.json`)).json();
-		const plugin = await read('page-data/plugins/dataview');
+		const plugin = await read(`page-data/plugins/${KNOWN.id}`);
 		const history = await read(`plugin-history/${plugin.metadata.category}`);
-		expect(plugin.history).toEqual(history.plugins.dataview);
+		expect(plugin.history).toEqual(history.plugins[KNOWN.id]);
 		expect(await read('page-data/dates')).toEqual(history.dates);
 	});
 

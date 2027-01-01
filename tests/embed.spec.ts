@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { dirname, join } from 'node:path';
+import { KNOWN } from './listed';
 import { expect, test } from '@playwright/test';
 import { LOOK_CHOICES as LOOKS } from '../src/lib/embed/looks';
 import { DEFAULTS, changeCode, embedPath, pictureCode, readCode, readOptions, websiteCode } from '../src/lib/embed/options';
@@ -179,8 +180,9 @@ test('People set up a chart, freeze it and change the code', async ({ page, cont
 	const copy = dialog.getByRole('button', { name: 'Copy the code' });
 	await expect(copy).toBeEnabled();
 	await dialog.getByRole('button', { name: 'One color', exact: true }).click();
-	await dialog.getByRole('button', { name: 'Copilot', exact: true }).click();
-	await expect(preview).toHaveAttribute('src', /look=focus&highlight=Copilot$/);
+	await dialog.locator('li button[aria-pressed]').first().click();
+	await expect(preview).toHaveAttribute('src', /look=focus&highlight=[^&]+$/);
+	const highlighted = (await preview.getAttribute('src'))!.split('&').at(-1)!;
 	await expect(copy).toBeEnabled();
 	await copy.click();
 	const pasted = await page.evaluate(() => navigator.clipboard.readText());
@@ -189,7 +191,7 @@ test('People set up a chart, freeze it and change the code', async ({ page, cont
 	expect((await page.request.get(local(/src="([^"]+)"/.exec(pasted)![1].replace(/&amp;/g, '&')))).status()).toBe(200);
 
 	await code.fill((await code.inputValue()).replace('look=focus', 'look=site').replace('width:100%', 'width:80%'));
-	await expect(preview).toHaveAttribute('src', /look=site&highlight=Copilot$/);
+	await expect.poll(async () => (await preview.getAttribute('src'))!.endsWith(`look=site&${highlighted}`)).toBe(true);
 	await expect(dialog.getByRole('button', { name: 'Like our site' })).toHaveAttribute('aria-pressed', 'true');
 	// The next choice keeps what they wrote themselves
 	await dialog.getByRole('button', { name: 'Square' }).click();
@@ -204,7 +206,7 @@ test('People set up a chart, freeze it and change the code', async ({ page, cont
 });
 
 test('A name that is not in the chart is reported', async ({ request }) => {
-	const html = await (await request.get('/embed/plugins/dataview/chart/compare?highlight=dataview,nonsense')).text();
+	const html = await (await request.get(`/embed/plugins/${KNOWN.id}/chart/compare?highlight=${encodeURIComponent(KNOWN.name)},nonsense`)).text();
 	expect(html).toContain('"missing":["nonsense"]');
 });
 

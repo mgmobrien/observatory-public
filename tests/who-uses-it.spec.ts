@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { PluginProfile, Voice } from "../src/lib/plugin-profile";
+import { isListed } from "./listed";
 import { prepareVoices, whoUsesIt } from "../src/lib/who-uses-it";
 
 type Stored = NonNullable<PluginProfile["voices"]>;
@@ -213,6 +214,7 @@ test.describe("Who uses it", () => {
   test("a mark says who, when and what, and there are no stars", async ({
     page,
   }) => {
+    test.skip(!isListed("dataview"), "It left the list");
     await page.goto("/plugins/dataview");
     const section = page.getByTestId("who-uses-it");
     await expect(

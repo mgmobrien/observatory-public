@@ -10,8 +10,9 @@ import {
 	writePicks,
 	type FollowedPlugin
 } from '../src/lib/following';
+import { KNOWN, OTHER, THIRD, mostDownloaded } from './listed';
 
-const LIST = '/following#plugins=dataview,templater-obsidian';
+const LIST = `/following#plugins=${KNOWN.id},${OTHER.id}`;
 const plugin = (id: string, name: string, extra: Partial<FollowedPlugin> = {}): FollowedPlugin => ({
 	id,
 	name,
@@ -115,19 +116,19 @@ test('Every listed plugin can be followed', async ({ request }) => {
 test('Without scripts the page explains itself and shows an example', async ({ request }) => {
 	const html = await (await request.get('/following')).text();
 	expect(html).toContain('Follow the plugins you use');
-	expect(html).toContain('href="/plugins/dataview"');
+	expect(html).toContain(`href="/plugins/${mostDownloaded()}"`);
 });
 
 test('Someone can pick plugins, change the list and come back to it', async ({ page }) => {
 	await page.goto('/following');
-	await page.getByLabel('Find a plugin').fill('dataview');
-	await page.getByRole('button', { name: /^Dataview by .* Follow$/ }).click();
-	await expect(page).toHaveURL(/#plugins=dataview$/);
-	await expect(page.getByRole('heading', { level: 1 })).toContainText('Dataview');
+	await page.getByLabel('Find a plugin').fill(KNOWN.name);
+	await page.getByRole('button', { name: new RegExp(`^${KNOWN.name} by .* Follow$`) }).click();
+	await expect(page).toHaveURL(new RegExp(`#plugins=${KNOWN.id}$`));
+	await expect(page.getByRole('heading', { level: 1 })).toContainText(KNOWN.name);
 
-	await page.getByLabel('Or add everything').fill('1: Templater v2.27.0\n2: Dataview v0.5.70\n3: Zzz Nobody v1');
+	await page.getByLabel('Or add everything').fill(`1: ${OTHER.name} v2.27.0\n2: ${KNOWN.name} v0.5.70\n3: Zzz Nobody v1`);
 	await page.getByRole('button', { name: 'Add these plugins' }).click();
-	await expect(page).toHaveURL(/#plugins=dataview,templater-obsidian$/);
+	await expect(page).toHaveURL(new RegExp(`#plugins=${KNOWN.id},${OTHER.id}$`));
 	await expect(page.getByTestId('followed-plugin')).toHaveCount(2);
 
 	await expect(page.getByRole('status')).toContainText('Zzz Nobody');
@@ -135,8 +136,8 @@ test('Someone can pick plugins, change the list and come back to it', async ({ p
 	await page.reload();
 	await expect(page.getByTestId('followed-plugin')).toHaveCount(2);
 	await expect(page.getByTestId('keep-list')).toContainText('Bookmark this page');
-	await page.getByRole('button', { name: 'Stop following Dataview' }).click();
-	await expect(page).toHaveURL(/#plugins=templater-obsidian$/);
+	await page.getByRole('button', { name: `Stop following ${KNOWN.name}` }).click();
+	await expect(page).toHaveURL(new RegExp(`#plugins=${OTHER.id}$`));
 	await expect(page.getByTestId('keep-list')).toContainText('bookmark this page again');
 });
 
@@ -178,8 +179,8 @@ test('The list never leaves the browser', async ({ page }) => {
 	await page.goto(LIST);
 	await counted;
 	await expect(page.getByTestId('followed-plugin')).toHaveCount(2);
-	await page.getByLabel('Find a plugin').fill('excalidraw');
-	await page.getByRole('button', { name: /^Excalidraw by/ }).click();
+	await page.getByLabel('Find a plugin').fill(THIRD.name);
+	await page.getByRole('button', { name: new RegExp(`^${THIRD.name} by`) }).click();
 	const rows = page.getByTestId('followed-plugin');
 	await expect(rows).toHaveCount(3);
 	for (const link of await rows.getByRole('link').all()) {
@@ -189,12 +190,12 @@ test('The list never leaves the browser', async ({ page }) => {
 	// Clicks on release notes would name the plugin
 	await page.route('https://github.com/**', (route) => route.abort());
 	const github = page.waitForRequest('https://github.com/**');
-	await rows.getByRole('link', { name: 'Release notes for Excalidraw' }).click();
+	await rows.getByRole('link', { name: `Release notes for ${THIRD.name}` }).click();
 	await github;
 	await page.waitForTimeout(300);
 
 	expect(sent.some((request) => request.includes('plausible.io/api/event'))).toBe(true);
-	expect(sent.filter((request) => !request.startsWith('https://github.com/') && /plugins=|dataview|templater|excalidraw/i.test(request))).toEqual([]);
+	expect(sent.filter((request) => !request.startsWith('https://github.com/') && (request.includes('plugins=') || [KNOWN, OTHER, THIRD].some(({ id }) => request.toLowerCase().includes(id))))).toEqual([]);
 });
 
 test('The page fits a phone', async ({ page }) => {

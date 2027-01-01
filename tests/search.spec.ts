@@ -1,6 +1,6 @@
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test';
 import { readFileSync } from 'fs';
-import { isListed } from './listed';
+import { KNOWN, OTHER, isListed, mostDownloaded, nameOf, weekLeader } from './listed';
 import { hasEveryWord, stem } from '../src/lib/search/words';
 
 const { plugins } = JSON.parse(readFileSync('static/observatory/plugin-directory.json', 'utf-8'));
@@ -48,11 +48,13 @@ test.describe('Search', () => {
 	}
 
 	test('the exact words of a job bring its best plugin first', async ({ request }) => {
+		test.skip(!isListed('obsidian-git'), 'It left the list');
 		const { plugins } = await search(request, 'back up my vault');
 		expect(plugins[0].id).toBe('obsidian-git');
 	});
 
 	test('a plugin’s name still finds it first', async ({ request }) => {
+		test.skip(!isListed('obsidian-style-settings'), 'It left the list');
 		const results = await search(request, 'style settings');
 		expect(results.plugins[0].id).toBe('obsidian-style-settings');
 		expect(results.sure).toBe(true);
@@ -207,10 +209,10 @@ test.describe('Search', () => {
 			await input.press('Enter');
 			await expect(main.getByText("I don't have anything that really fits that")).toBeVisible();
 			await expect(main.getByRole('link', { name: 'browse the categories' })).toBeVisible();
-			await input.fill('dataview');
-			await expect(main.getByRole('option').first()).toContainText('Dataview');
+			await input.fill(KNOWN.name);
+			await expect(main.getByRole('option').first()).toContainText(KNOWN.name);
 			await input.press('Enter');
-			await expect(page).toHaveURL('/plugins/dataview');
+			await expect(page).toHaveURL(`/plugins/${KNOWN.id}`);
 		}
 		await page.goto('/plugins?search=xqzzv+blorp', { waitUntil: 'networkidle' });
 		await expect(page.getByText('No results.')).toBeVisible();
@@ -236,8 +238,8 @@ test.describe('Search', () => {
 
 	test('Enter waits for the results of what was typed', async ({ page }) => {
 		const { dialog, input } = await openBox(page);
-		await input.fill('kanban');
-		await expect(dialog.getByRole('option').first()).toContainText('Kanban');
+		await input.fill(OTHER.name);
+		await expect(dialog.getByRole('option').first()).toContainText(OTHER.name);
 
 		let answer = () => {};
 		const held = new Promise<void>((resolve) => (answer = resolve));
@@ -245,13 +247,13 @@ test.describe('Search', () => {
 			await held;
 			await route.continue();
 		});
-		await input.fill('dataview');
+		await input.fill(KNOWN.name);
 		await input.press('Enter');
 		await page.waitForTimeout(300);
 		await expect(page).toHaveURL('/');
 
 		answer();
-		await expect(page).toHaveURL('/plugins/dataview');
+		await expect(page).toHaveURL(`/plugins/${KNOWN.id}`);
 	});
 
 	test('text in the homepage results can be selected', async ({ page }) => {
@@ -279,15 +281,15 @@ test.describe('Search', () => {
 	});
 
 	test('the plugins page lists the best match first until a column is chosen', async ({ page }) => {
-		await page.goto('/plugins?search=is+dataview+abandoned');
-		await expect(page.locator('tbody tr').first()).toContainText('Dataview');
+		await page.goto(`/plugins?search=is+${encodeURIComponent(KNOWN.name)}+abandoned`);
+		await expect(page.locator('tbody tr').first()).toContainText(KNOWN.name);
 		await page.goto('/plugins?search=excaldraw');
 		await expect(page.getByText('match a similar spelling')).toBeVisible();
 		await page.goto('/plugins?search=kanban&sort=name&direction=desc');
 		await expect(page.locator('tbody tr').first()).not.toContainText('Obsidian Kanban');
 		await page.goto('/plugins');
-		await expect(page.locator('tbody tr').first()).toContainText('Copilot');
+		await expect(page.locator('tbody tr').first()).toContainText(weekLeader);
 		await page.goto('/plugins?sort=downloads');
-		await expect(page.locator('tbody tr').first()).toContainText('Excalidraw');
+		await expect(page.locator('tbody tr').first()).toContainText(nameOf(mostDownloaded()));
 	});
 });

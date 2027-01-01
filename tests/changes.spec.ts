@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { countChanges, joinVersions, plain, readNotes, type Block } from '../src/lib/changes';
 import { describePace } from '../src/lib/versions';
+import { KNOWN } from './listed';
 
 const release = (tag: string, date: string, notes = '') => ({
 	tag,
@@ -116,8 +117,8 @@ test('A plugin without notes sends visitors to its own page, and an unknown one 
 });
 
 test('A maker with a page is linked wherever their name is printed', async ({ request }) => {
-	const link = '<a class="text-link" href="/makers/blacksmithgu">Michael Brenan</a>';
-	for (const path of ['/plugins/dataview', '/plugins/dataview/changes', '/following', '/plugins']) {
+	const link = `<a class="text-link" href="/makers/${KNOWN.maker}">${KNOWN.author}</a>`;
+	for (const path of [`/plugins/${KNOWN.id}`, `/plugins/${KNOWN.id}/changes`, '/following', '/plugins']) {
 		const html = (await (await request.get(path)).text()).replace(/<!--.*?-->/g, '');
 		expect(html, path).toContain(link);
 	}

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { slimStyles } from '../src/lib/server/page-styles';
+import { KNOWN } from './listed';
 
 const BUILT_AHEAD = [
 	'index',
@@ -135,6 +136,7 @@ test.describe('First visits', () => {
 			const isBox = (await response.text()).includes('header-search');
 			await (isBox ? route.abort() : route.fulfill({ response }));
 		});
+		const word = KNOWN.name.toLowerCase();
 		const asked: string[] = [];
 		page.on('request', (request) => asked.push(request.url(), request.headers().referer ?? ''));
 
@@ -142,19 +144,19 @@ test.describe('First visits', () => {
 			await page.goto(path, { waitUntil: 'networkidle' });
 			await page.evaluate(() => Object.assign(window, { isOld: true }));
 			// Typed at once, so that the words are there before the script fails
-			await page.evaluate(() => {
+			await page.evaluate((word) => {
 				const event = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true });
 				document.body.dispatchEvent(event);
-				(document.activeElement as HTMLInputElement).value = 'kanban';
-			});
-			await expect(page, path).toHaveURL('/plugins#search=kanban');
+				(document.activeElement as HTMLInputElement).value = word;
+			}, word);
+			await expect(page, path).toHaveURL(`/plugins#search=${word}`);
 			// Asking in the middle of the change to the new page fails, so ask again
 			await expect.poll(() => page.evaluate(() => 'isOld' in window).catch(() => true), path).toBe(false);
-			await expect(page.getByRole('main').getByRole('searchbox'), path).toHaveValue('kanban');
-			await expect(page.getByRole('main').locator('a[href="/plugins/obsidian-kanban"]').first(), path).toBeVisible();
+			await expect(page.getByRole('main').getByRole('searchbox'), path).toHaveValue(word);
+			await expect(page.getByRole('main').locator(`a[href="/plugins/${KNOWN.id}"]`).first(), path).toBeVisible();
 		}
 		expect(asked.length).toBeGreaterThan(20);
-		expect(asked.filter((address) => address.includes('kanban') && !address.includes('/plugins#'))).toEqual([]);
+		expect(asked.filter((address) => address.includes(word) && !address.includes('/plugins#'))).toEqual([]);
 		// Scripts still on their way when the test ends would fail it
 		await page.unrouteAll({ behavior: 'ignoreErrors' });
 	});

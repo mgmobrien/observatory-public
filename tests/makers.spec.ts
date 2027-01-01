@@ -13,6 +13,7 @@ import {
 	type PluginSource,
 	type UnlistedRepo
 } from '../src/lib/makers';
+import { KNOWN, isListed } from './listed';
 
 const DATA_DATE = '2026-12-22';
 const empty: MakersFile = { pages: [], people: {}, members: {}, accounts: {} };
@@ -180,17 +181,19 @@ test.describe('Who makes a plugin', () => {
 });
 
 test.describe('Maker pages', () => {
-	test('Dataview leads to its maker, whose page lists every plugin', async ({ page }) => {
-		await page.goto('/plugins/dataview');
-		await page.getByRole('link', { name: 'Michael Brenan' }).first().click();
-		await expect(page).toHaveURL(/\/makers\/blacksmithgu$/);
+	test('A plugin leads to its maker, whose page lists every plugin', async ({ page }) => {
+		await page.goto(`/plugins/${KNOWN.id}`);
+		await page.getByRole('link', { name: KNOWN.author }).first().click();
+		await expect(page).toHaveURL(`/makers/${KNOWN.maker}`);
 		await expect(page.getByTestId('maker-headline')).toContainText('downloads this week');
-		await expect(page.getByRole('link', { name: 'Dataview', exact: true }).first()).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Datacore', exact: true }).first()).toBeVisible();
+		await expect(page.getByRole('link', { name: KNOWN.name, exact: true }).first()).toBeVisible();
+		const makerOf = JSON.parse(readFileSync('static/observatory/page-data/maker-of.json', 'utf8'));
+		const theirs = Object.keys(makerOf).filter((id) => makerOf[id] === KNOWN.maker && isListed(id));
+		for (const id of theirs) await expect(page.locator(`main a[href="/plugins/${id}"]`).first()).toBeVisible();
 	});
 
 	test('Pointing at the chart, or the arrow keys, read one week in every row', async ({ page }) => {
-		await page.goto('/makers/blacksmithgu');
+		await page.goto(`/makers/${KNOWN.maker}`);
 		const week = page.getByTestId('timeline-week');
 		const value = page.getByTestId('timeline-value').first();
 		const newest = await value.textContent();
@@ -209,10 +212,11 @@ test.describe('Maker pages', () => {
 	});
 
 	test('Other spellings and names redirect, and unknown ones are a 404', async ({ request }) => {
+		const name = KNOWN.author.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 		for (const [from, status, to] of [
-			['/makers/BlacksmithGu', 308, '/makers/blacksmithgu'],
-			['/makers/michael-brenan', 307, '/makers/blacksmithgu'],
-			['/makers/michael-brenan.md', 307, '/makers/blacksmithgu.md']
+			[`/makers/${KNOWN.maker.toUpperCase()}`, 308, `/makers/${KNOWN.maker}`],
+			[`/makers/${name}`, 307, `/makers/${KNOWN.maker}`],
+			[`/makers/${name}.md`, 307, `/makers/${KNOWN.maker}.md`]
 		] as const) {
 			const response = await request.get(from, { maxRedirects: 0 });
 			expect(response.status()).toBe(status);
@@ -233,16 +237,16 @@ test.describe('Maker pages', () => {
 	});
 
 	test('Agents get the same facts as Markdown', async ({ request }) => {
-		const text = await (await request.get('/makers/blacksmithgu.md')).text();
-		expect(text).toContain('# Michael Brenan');
-		expect(text).toContain('| Dataview | `dataview` |');
+		const text = await (await request.get(`/makers/${KNOWN.maker}.md`)).text();
+		expect(text).toContain(`# ${KNOWN.author}`);
+		expect(text).toContain(`| ${KNOWN.name} | \`${KNOWN.id}\` |`);
 	});
 
 	test('Makers can be found by name', async ({ page }) => {
-		await page.goto('/makers?q=brenan');
-		await expect(page.getByRole('link', { name: 'Michael Brenan', exact: true })).toHaveAttribute(
+		await page.goto(`/makers?q=${encodeURIComponent(KNOWN.author)}`);
+		await expect(page.getByRole('link', { name: KNOWN.author, exact: true })).toHaveAttribute(
 			'href',
-			'/makers/blacksmithgu'
+			`/makers/${KNOWN.maker}`
 		);
 	});
 

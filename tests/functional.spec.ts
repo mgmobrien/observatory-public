@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { weekLeader } from './listed';
 
 test.describe('Functional tests — search, pagination, navigation', () => {
 
@@ -73,7 +74,7 @@ test.describe('Functional tests — search, pagination, navigation', () => {
         await expect(page.getByText('No results.')).toBeVisible();
         await stays();
         await input.fill('');
-        await expect(page.locator('tbody tr').first()).toContainText('Copilot');
+        await expect(page.locator('tbody tr').first()).toContainText(weekLeader);
         await stays();
         await main.getByRole('button', { name: 'Filter by category' }).click();
         // The menu slides open, and a click before it has settled would scroll the page

@@ -6,6 +6,7 @@ import {
 	type PluginProfile,
 	type Voice
 } from '../src/lib/plugin-profile';
+import { KNOWN } from './listed';
 
 const DIR = 'src/lib/data/plugin-profiles';
 const files = fs.readdirSync(DIR);
@@ -146,13 +147,13 @@ test.describe('Our own write-ups', () => {
 	});
 
 	test('appear on the page', async ({ request }) => {
-		const { description } = JSON.parse(fs.readFileSync(`${DIR}/dataview.json`, 'utf-8'));
-		const html = await (await request.get('/plugins/dataview')).text();
+		const { description } = JSON.parse(fs.readFileSync(`${DIR}/${KNOWN.id}.json`, 'utf-8'));
+		const html = await (await request.get(`/plugins/${KNOWN.id}`)).text();
 		expect(html).toContain('data-testid="write-up"');
 		expect(html).not.toContain('What people say</h3>');
 		expect(html).toContain(description);
 		for (const [, href] of html.matchAll(/<a[^>]*href="(https:[^"]+)"[^>]*title=/g)) {
-			expect(href).toMatch(/^https:\/\/github\.com\/blacksmithgu\/obsidian-dataview#/);
+			expect(href).toMatch(new RegExp(`^https://github\\.com/${KNOWN.maker}/`, 'i'));
 		}
 	});
 });
