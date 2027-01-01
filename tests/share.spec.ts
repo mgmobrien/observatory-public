@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { KNOWN, OTHER, ONE_OF_MANY, THIRD, justListed } from './listed';
+import { KNOWN, OTHER, WITH_EVERY_CHART, THIRD, justListed } from './listed';
 import { chartPath, chartsOn, pagePath, picturePath, readChoice } from '../src/lib/share';
 
 const tag = (html: string, name: string) =>
@@ -59,7 +59,7 @@ const CHART_LINKS = [
 	'/themes',
 	'/boom',
 	'/guides/falling-downloads',
-	`/plugins/${ONE_OF_MANY}`,
+	`/plugins/${WITH_EVERY_CHART}`,
 	'/makers/zsviczian',
 	'/categories/ai-assistance',
 	'/categories/search-discovery/text-search'

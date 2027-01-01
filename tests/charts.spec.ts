@@ -363,8 +363,7 @@ test('The headings of the table on a category page sort it', async ({ page }) =>
 
 	// What wasn't counted is unknown, so it is never among the lowest
 	await page.getByRole('button', { name: /^Show all/ }).click();
-	const rows = await table.locator('tbody tr').count();
-	expect(rows).toBeGreaterThan(20);
+	await expect.poll(() => table.locator('tbody tr').count()).toBeGreaterThan(20);
 	// Most nights some plugin here has no count yet
 	const uncounted = await table.getByText('Not counted').count();
 	for (const arrow of ['↓', '↑']) {

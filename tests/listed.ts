@@ -56,10 +56,15 @@ export function justListed(): string[] {
 	].map(({ id }) => id);
 }
 
-/** One whose maker has enough other plugins for a chart of them on its page */
-export const ONE_OF_MANY = [...plugins]
-	.sort((a, b) => b.downloads - a.downloads)
-	.find(({ id }) => makerOf[id] && plugins.filter((other) => makerOf[other.id] === makerOf[id]).length > 7)!.id;
+/** One whose page has all its charts: few plugins are found in enough shared vaults, or have a maker with enough others */
+export const WITH_EVERY_CHART = [
+	'tag-wrangler',
+	...[...plugins].sort((a, b) => b.downloads - a.downloads).map(({ id }) => id)
+].find((id) => {
+	if (!isListed(id)) return false;
+	const { next } = JSON.parse(readFileSync(`static/observatory/page-data/plugins/${id}.json`, 'utf-8'));
+	return next.together && next.map && next.maker?.tiles;
+})!;
 
 /** A plugin with new versions all the time, for the marks of releases on charts */
 export const BUSY = firstListed('realclaudian', 'copilot', 'obsidian-excalidraw-plugin', 'smart-connections');
