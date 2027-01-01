@@ -10,7 +10,20 @@ test('The home page names plugins, numbers and the data date in its HTML', async
 	const plugin = await (await request.get(`/observatory/plugins/${id}.json`)).json();
 	expect(html).toContain(`datetime="${plugin.dataDate}"`);
 	expect(html).toContain(`href="/plugins/${id}"`);
-	expect(text.replace(/\s+/g, ' ')).toMatch(/most downloaded plugins are .+?\(\d,\d{3},\d{3}\)/);
+
+	// The list of all time counts plugins that left Obsidian's list too
+	const departed = await (await request.get('/observatory/departed-plugins.json')).json();
+	const directory = await (await request.get('/observatory/plugin-directory.json')).json();
+	const ever = [
+		...directory.plugins,
+		...Object.values(departed.plugins as Record<string, { name: string; totalDownloads: number }>).map(
+			({ name, totalDownloads }) => ({ name, downloads: totalDownloads })
+		)
+	].sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0));
+	const list = text.slice(text.indexOf('the most downloaded plugins are')).replace(/\s+/g, ' ');
+	for (const { name, downloads } of ever.slice(0, 5)) {
+		expect(list).toContain(`${name} (${downloads.toLocaleString('en-US')})`);
+	}
 
 	expect(new Set(html.match(/href="\/plugins\/[^"]+"/g)).size).toBeGreaterThanOrEqual(10);
 	const { categories } = await (await request.get('/observatory/category-metrics.json')).json();
