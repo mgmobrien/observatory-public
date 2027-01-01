@@ -31,9 +31,7 @@
 		field.focus();
 	}
 
-	function goOn(event: MouseEvent) {
-		if (!advice) return;
-		event.preventDefault();
+	function advise() {
 		tried = true;
 		field.focus();
 	}
@@ -46,6 +44,13 @@
 			>I stopped using it</button
 		>
 	</div>
+	<noscript>
+		<p class="mt-2">
+			The buttons need JavaScript. Without it, use the forms on GitHub:
+			<a class="text-link" href={formFor('use', id)} rel="nofollow">I use {name}</a>,
+			<a class="text-link" href={formFor('stopped', id)} rel="nofollow">I stopped using it</a>.
+		</p>
+	</noscript>
 	{#if form}
 		<div class="mt-3 max-w-2xl" data-testid="write-line">
 			<label class="font-medium" for="line-why"
@@ -83,13 +88,17 @@
 				</div>
 			{/if}
 			<div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-				<a
-					class="link-button link-button-main"
-					href={formWith(form, id, { why, instead })}
-					target="_blank"
-					rel="nofollow noopener"
-					on:click={goOn}>Post it with GitHub</a
-				>
+				<!-- Not a link while there is something to change, because every press of a link counts as a click -->
+				{#if advice}
+					<button type="button" class="link-button link-button-main" on:click={advise}>Post it with GitHub</button>
+				{:else}
+					<a
+						class="link-button link-button-main"
+						href={formWith(form, id, { why, instead })}
+						target="_blank"
+						rel="nofollow noopener">Post it with GitHub</a
+					>
+				{/if}
 				<button type="button" class="link-button" on:click={close}>Cancel</button>
 			</div>
 			<p class="mt-2 text-sm text-muted-foreground">

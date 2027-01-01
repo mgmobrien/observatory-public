@@ -118,7 +118,7 @@ test.describe("lines from visitors", () => {
 
       // Nothing leaves the page while there is something to change
       const before = page.url();
-      await post.click();
+      await add.getByRole("button", { name: "Post it with GitHub" }).click();
       await expect(add.getByText("Write a few words first.")).toBeVisible();
       await why.fill("See https://example.com for all of my reasons");
       await expect(
@@ -172,13 +172,26 @@ test.describe("lines from visitors", () => {
     await page.goto("/plugins/dataview", { waitUntil: "networkidle" });
     const add = page.getByTestId("add-line");
     await add.getByRole("button", { name: /^I use / }).click();
-    await add
-      .getByLabel("What do you use it for, and why this one?")
-      .fill("Secretwords about my notes");
+    const why = add.getByLabel("What do you use it for, and why this one?");
+    // A press that stops at the advice isn't a start
+    const early = add.getByRole("button", { name: "Post it with GitHub" });
+    await early.click();
+    await early.click({ button: "middle" });
+    await why.fill("Secretwords are at https://example.com");
+    await early.click();
+    await expect(
+      add.getByText("Leave out links and email addresses."),
+    ).toBeVisible();
+    await why.fill("Secretwords about my notes");
     await add.getByRole("link", { name: "Post it with GitHub" }).click();
     await expect
       .poll(() => sent.find((event) => event.includes("Outbound Link")))
       .toContain("template=1-use.yml&plugin=dataview");
+    // Long enough for a second one to arrive
+    await page.waitForTimeout(500);
+    expect(
+      sent.filter((event) => event.includes("Outbound Link")),
+    ).toHaveLength(1);
     expect(sent.join()).not.toContain("Secretwords");
   });
 
