@@ -6,7 +6,7 @@ People can shape Observatory to their own needs, with a lot of freedom, by sendi
 
 - Someone copies a prompt at `/customize`. Their agent reads `/customize.md` (`src/lib/custom-pages/instructions.md`), writes one HTML file and opens it as `/customize#page=…`.
 - **The whole file is inside the link,** compressed. Browsers never send that part to a server, so unless someone saves the page we store nothing, and see only which data files the page asks for. The page reads our data each time, so its numbers stay current.
-- The helpers a page can use are in `src/lib/custom-pages/kit.js`, and its starting look in `kit.css`. The example is `example.html`, and `/customize#rivals=id,id` opens it for any plugins, without an agent.
+- The helpers a page can use are in `src/lib/custom-pages/kit.js`, and its starting look in `kit.css`. The example is `example.html`, and `/customize#rivals=id,id` opens it for any plugins, without an agent. `example.ts` picks the plugin it is about from a short list, so that a plugin leaving Obsidian's list doesn't break it.
 
 ## What keeps it safe
 

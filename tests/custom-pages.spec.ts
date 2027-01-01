@@ -3,7 +3,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { gzipSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
-import { isListed } from './listed';
+import { examplePage, examplePlugins, fillInstructions } from '../src/lib/custom-pages/example';
 
 // The headers that Vercel adds, because the frame also relies on them
 const { headers } = JSON.parse(fs.readFileSync('vercel.json', 'utf-8')).headers[0];
@@ -22,19 +22,31 @@ async function openPage(page: Page, html: string) {
 	return frame;
 }
 
-const example = fs.readFileSync('src/lib/custom-pages/example.html', 'utf-8');
+const { plugins: listed } = JSON.parse(fs.readFileSync('static/observatory/plugin-directory.json', 'utf-8'));
+const example = examplePage(fs.readFileSync('src/lib/custom-pages/example.html', 'utf-8'), listed);
+const { mine, rivals } = examplePlugins(listed);
+
+test('the example goes on with the next plugin when one leaves the list', () => {
+	const without = listed.filter(({ id }: { id: string }) => id !== mine.id && id !== rivals[0].id);
+	const next = examplePlugins(without);
+	expect(next.mine).toEqual(rivals[1]);
+	expect(next.rivals).not.toContainEqual(mine);
+	expect(examplePage(example, without)).toContain(`const MINE = '${rivals[1].id}';`);
+	expect(fillInstructions('{MINE} {RIVAL}', without)).toBe(`${rivals[1].id} ${next.rivals[0].id}`);
+});
 
 test('the example opens as a page of its own, with real numbers', async ({ page }) => {
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
-	const rivals: string[] = [...example.match(/const RIVALS = \[(.*)\]/)![1].matchAll(/[\w-]+/g)].map(String);
 	const frame = await openPage(page, example);
-	await expect(frame.locator('#headline')).toContainText(/TaskNotes had [\d,]+ downloads this week/);
-	await expect(frame.locator('#table tbody tr')).toHaveCount(1 + rivals.filter(isListed).length);
+	await expect(frame.locator('#headline')).toContainText(new RegExp(`${mine.name} had [\\d,]+ downloads this week`));
+	await expect(frame.locator('#table tbody tr')).toHaveCount(1 + rivals.length);
 	await expect(frame.locator('#versions li').first()).toBeVisible();
 	await expect(frame.locator('#new-title')).toContainText(/new plugins in/);
-	await expect(page.getByTestId('custom-bar')).toHaveText(/Made by a visitor, not by us\s+TaskNotes and its rivals/);
-	await expect(page).toHaveTitle('TaskNotes and its rivals | Observatory');
+	await expect(page.getByTestId('custom-bar')).toHaveText(
+		new RegExp(`Made by a visitor, not by us\\s+${mine.name} and its rivals`)
+	);
+	await expect(page).toHaveTitle(`${mine.name} and its rivals | Observatory`);
 	await expect(page.locator('body header')).toBeHidden();
 	await expect(page.getByRole('button', { name: 'Share this page' })).toBeHidden();
 	await expect(page.getByRole('alert')).toHaveCount(0);
@@ -43,12 +55,12 @@ test('the example opens as a page of its own, with real numbers', async ({ page 
 
 test('a link inside a custom page leads to the plugin, and Back returns to the page', async ({ page }) => {
 	const frame = await openPage(page, example);
-	await frame.locator('#table a', { hasText: 'Kanban' }).click();
-	await expect(page).toHaveURL(/\/plugins\/obsidian-kanban$/);
+	await frame.locator('#table a', { hasText: rivals[0].name }).first().click();
+	await expect(page).toHaveURL(new RegExp(`/plugins/${rivals[0].id}$`));
 	await expect(page.locator('body header').first()).toBeVisible();
 	await page.goBack();
 	// The plugin's page has frames too
-	await expect(page.frameLocator('iframe[sandbox]').locator('#headline')).toContainText('TaskNotes had');
+	await expect(page.frameLocator('iframe[sandbox]').locator('#headline')).toContainText(`${mine.name} had`);
 });
 
 /** Another site, which notes every request that reaches it */
@@ -200,7 +212,7 @@ test('a damaged link and an enormous page are turned away', async ({ page }) => 
 
 test('pasted HTML becomes a page with a link that keeps working', async ({ page, context }) => {
 	await page.goto('/customize', { waitUntil: 'networkidle' });
-	await expect(page.frameLocator('iframe').locator('#headline')).toContainText('TaskNotes had');
+	await expect(page.frameLocator('iframe').locator('#headline')).toContainText(`${mine.name} had`);
 	await page.getByLabel('The HTML of your page').fill('```html\n<title>Größe 日本</title><h1>Größe 日本</h1>\n```');
 	await page.getByRole('button', { name: 'Open my page' }).click();
 	await expect(page.getByTestId('custom-bar')).toContainText('Größe 日本');
@@ -219,7 +231,7 @@ test('the short page and the command in the instructions for agents work', async
 	const guide = await (await request.get('/customize.md')).text();
 	const html = /```html\n([\s\S]*?)```/.exec(guide)![1];
 	const frame = await openPage(page, html);
-	await expect(frame.locator('h1')).toContainText('TaskNotes had');
+	await expect(frame.locator('h1')).toContainText(`${mine.name} had`);
 	await expect(frame.locator('svg path')).toHaveCount(2);
 	await expect(page.getByRole('alert')).toHaveCount(0);
 });
@@ -230,7 +242,7 @@ test('touching a chart shows its values and leaves them there', async ({ browser
 	const frame = await openPage(page, example);
 	await frame.locator('#race svg').tap();
 	await expect(frame.locator('.chart-tip')).toBeVisible();
-	await expect(frame.locator('.chart-tip')).toContainText('TaskNotes');
+	await expect(frame.locator('.chart-tip')).toContainText(mine.name);
 	await context.close();
 });
 

@@ -12,7 +12,7 @@ You decide everything about the page: layout, charts, words, buttons, filters. T
 <div class="pane" id="chart"></div>
 <script type="module">
   const { weeks, chart, number, percent } = observatory;
-  const plugins = await Promise.all(['tasknotes', 'obsidian-tasks-plugin'].map(weeks));
+  const plugins = await Promise.all(['{MINE}', '{RIVAL}'].map(weeks));
   const [mine] = plugins;
   document.getElementById('top').textContent =
     `${mine.name} had ${number(mine.week)} downloads this week (${percent(mine.change)})`;
@@ -25,7 +25,7 @@ You decide everything about the page: layout, charts, words, buttons, filters. T
 
 Give it a `<title>`.
 
-There is a longer example for a plugin and its rivals, and it may be all that a plugin maker needs. `https://observatory.md/customize#rivals=tasknotes,obsidian-tasks-plugin,operon` opens it for the plugins with those ids, two to eight of them, with the person's own first. Its code is at https://observatory.md/customize-example.txt if you want to start from it.
+There is a longer example for a plugin and its rivals, and it may be all that a plugin maker needs. `https://observatory.md/customize#rivals={MINE},{RIVAL}` opens it for the plugins with those ids, two to eight of them, with the person's own first. Its code is at https://observatory.md/customize-example.txt if you want to start from it.
 
 ## Helpers
 
@@ -50,7 +50,7 @@ Find a plugin's id with `get('/observatory/plugin-lookup/ta.json')`, where `ta` 
 
 Useful files for `get`:
 
-- `/categories/task-management/downloads/tasknotes.json`: the total on every day since a plugin's first, for a plugin in that category.
+- `/categories/{CATEGORY}/downloads/{MINE}.json`: the total on every day since a plugin's first, for a plugin in that category.
 - `/observatory/page-data/new.json`: `plugins` first seen in the last seven days, each with `id`, `name`, `author`, `description`, `category` (`{ id, name }`), `date` and `downloads`.
 - `/observatory/plugin-history/ai-assistance.json`: every day for every plugin in one category, up to 2.4 MB. https://observatory.md/data explains the format.
 - `/observatory/plugin-maintenance.json`: stars, open issues and commits on GitHub, by plugin id. 1.3 MB.
