@@ -7,7 +7,6 @@
 	import CustomFrame from '$lib/custom-pages/CustomFrame.svelte';
 	import CustomPage from '$lib/custom-pages/CustomPage.svelte';
 	import Gallery from '$lib/custom-pages/Gallery.svelte';
-	import example from '$lib/custom-pages/example.html?raw';
 	import { titleOf } from '$lib/custom-pages/frame';
 	import { isPageLink, MAX_HTML, readPage, writePage } from '$lib/custom-pages/link';
 	import { isRivalsLink, rivalsPage } from '$lib/custom-pages/rivals';
@@ -263,13 +262,13 @@
 			<section aria-labelledby="example" class="min-w-0">
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-3">
 					<h2 id="example" class="text-xl font-semibold">
-						An example for the maker of <a href="/plugins/tasknotes" class="text-link">TaskNotes</a>
+						An example for the maker of <a href="/plugins/{data.example.id}" class="text-link">{data.example.name}</a>
 					</h2>
-					<button type="button" class="link-button" on:click={() => open(example)}>Open it full size</button>
+					<button type="button" class="link-button" on:click={() => open(data.example.html)}>Open it full size</button>
 				</div>
 				<div class="overflow-hidden rounded-xl border">
 					{#if exampleShown}
-						<CustomFrame html={example} title="Example of a custom page" class="h-[560px]" />
+						<CustomFrame html={data.example.html} title="Example of a custom page" class="h-[560px]" />
 					{:else}
 						<div class="h-[560px]"></div>
 					{/if}

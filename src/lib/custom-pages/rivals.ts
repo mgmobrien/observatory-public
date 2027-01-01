@@ -1,4 +1,5 @@
 import example from './example.html?raw';
+import { pageFor } from './example';
 
 /**
  * The example page for any plugin and its rivals, at an address short enough to type:
@@ -19,8 +20,5 @@ export function rivalsPage(hash: string): string {
 		throw new Error('Not a list of plugins');
 	}
 	const [mine, ...rivals] = ids;
-	return example
-		.replace(/<title>.*<\/title>/, '<title>My plugin and its rivals</title>')
-		.replace(/const MINE = .*;/, `const MINE = '${mine}';`)
-		.replace(/const RIVALS = .*;/, `const RIVALS = ${JSON.stringify(rivals)};`);
+	return pageFor(example, 'My plugin and its rivals', mine, rivals);
 }

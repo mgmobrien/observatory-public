@@ -29,7 +29,7 @@ If a finished total is all you need, `static/observatory/` is quicker. [observat
 | `obsidian-themes-metadata`, `obsidian-themes-downloads` | day, since December 23, 2026 | The same for themes. They are in the archives, and `npm run history` leaves them there |
 | `github-maintenance` | one file | What GitHub said about each plugin's repository when we last asked: stars, open issues, releases, last commit |
 
-We change nothing in them, with one exception: since December 28, 2026, a plugin that joins and leaves Obsidian's list on the same day can stay in our file for that day, at the end, if we had saved the list while it was there.
+We change nothing in them, with one exception: since December 28, 2026, a plugin that leaves Obsidian's list during a day can stay in our file for that day, at the end, if we had saved the list while it was still there.
 
 ## Before you draw anything
 
