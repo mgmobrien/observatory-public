@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { firstListed, justListed } from './listed';
+import { KNOWN, OTHER, ONE_OF_MANY, THIRD, justListed } from './listed';
 import { chartPath, chartsOn, pagePath, picturePath, readChoice } from '../src/lib/share';
 
 const tag = (html: string, name: string) =>
@@ -59,7 +59,7 @@ const CHART_LINKS = [
 	'/themes',
 	'/boom',
 	'/guides/falling-downloads',
-	`/plugins/${firstListed('tag-wrangler', 'table-editor-obsidian')}`,
+	`/plugins/${ONE_OF_MANY}`,
 	'/makers/zsviczian',
 	'/categories/ai-assistance',
 	'/categories/search-discovery/text-search'
@@ -187,10 +187,10 @@ test('A link keeps the period, the view and the plugins that were picked', async
 	await expect(page.locator('#explorer-title')).toContainText(/AI Assistance/i);
 	await expect(page.getByRole('button', { name: 'Fastest growing' })).toHaveAttribute('aria-pressed', 'true');
 
-	await page.goto('/plugins/dataview/chart/compare?view=rank&with=omnisearch,templater-obsidian');
+	await page.goto(`/plugins/${KNOWN.id}/chart/compare?view=rank&with=${OTHER.id},${THIRD.id}`);
 	const key = page.getByTestId('compare-key');
-	await expect(key).toContainText('Omnisearch');
-	await expect(key).toContainText('Templater');
+	await expect(key).toContainText(OTHER.name);
+	await expect(key).toContainText(THIRD.name);
 	await expect(key.locator('li')).toHaveCount(4);
 });
 

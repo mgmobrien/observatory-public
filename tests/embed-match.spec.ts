@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { KNOWN } from './listed';
 
 // The drawings of embedded charts are made on the server and copy what the pages draw in the
 // browser, so a change to one has to reach the other. See "Charts on other people's sites" in
@@ -50,7 +51,7 @@ const CHARTS = [
 	['/boom', 'projects'],
 	['/this-week/chart/newest', 'newest'],
 	['/plugins/dataview', 'downloads'],
-	['/plugins/dataview', 'map'],
+	[`/plugins/${KNOWN.id}`, 'map'],
 	['/makers/zsviczian', 'timeline'],
 	['/categories/ai-assistance', 'trends'],
 	['/categories/ai-assistance/ai-chat', 'bands']

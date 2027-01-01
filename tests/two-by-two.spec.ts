@@ -1,6 +1,7 @@
 import fs from 'fs';
 import { test, expect } from '@playwright/test';
 import { placeNames, type Size } from '../src/lib/downloads/place-names';
+import { KNOWN } from './listed';
 import { isBlocked } from '../src/lib/blocked-plugins';
 import { readTwoByTwos } from '../src/lib/two-by-two';
 
@@ -94,7 +95,7 @@ test('A scored plugin is marked on its own page, and others keep the scatter plo
 		'href',
 		'/plugins/realclaudian'
 	);
-	await page.goto('/plugins/dataview');
+	await page.goto(`/plugins/${KNOWN.id}`);
 	await expect(page.locator('.two-by-two')).toHaveCount(0);
 	await expect(page.locator('.scatter [aria-current=page]')).toHaveCount(1);
 });

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { pickNote, type StoredDepartureNote } from '../src/lib/departed-plugins';
+import { KNOWN } from './listed';
 
 test.describe('Departed plugins', () => {
 	test("A page gives Obsidian's reason in its own words", async ({ page }) => {
@@ -40,7 +41,7 @@ test.describe('Departed plugins', () => {
 	});
 
 	test('Listed plugins show no departure', async ({ page }) => {
-		await page.goto('/plugins/dataview');
+		await page.goto(`/plugins/${KNOWN.id}`);
 		await expect(page.getByTestId('departure')).toHaveCount(0);
 	});
 

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { KNOWN } from './listed';
 
 test.describe('Data integrity', () => {
 
@@ -97,16 +98,16 @@ test.describe('Data integrity', () => {
   });
 
   test('Plugin detail page shows plugin name and description', async ({ page }) => {
-    await page.goto('/plugins/dataview');
+    await page.goto(`/plugins/${KNOWN.id}`);
     await page.waitForTimeout(1000);
 
     const bodyText = await page.locator('body').textContent();
 
     // Should show the plugin name
-    expect(bodyText?.toLowerCase()).toContain('dataview');
+    expect(bodyText?.toLowerCase()).toContain(KNOWN.name.toLowerCase());
 
-    // Should show the author (Michael Brenan, not the GitHub handle blacksmithgu)
-    expect(bodyText?.toLowerCase()).toContain('michael brenan');
+    // Should show the author (such as Michael Brenan, not the GitHub handle blacksmithgu)
+    expect(bodyText?.toLowerCase()).toContain(KNOWN.author.toLowerCase());
   });
 
   test('Category detail shows plugins in that category', async ({ page }) => {

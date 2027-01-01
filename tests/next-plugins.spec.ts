@@ -13,6 +13,7 @@ import {
 	type Candidate
 } from '../src/lib/next-plugins';
 import { findSimilar, words } from '../src/lib/similar';
+import { KNOWN, leaderOf, nameOf } from './listed';
 
 const plugin = (id: string, over: Partial<Candidate> = {}): Candidate => ({
 	id,
@@ -226,7 +227,7 @@ test('shares leave out plugins of other categories', () => {
 test('people can switch what a plugin is compared with, how, and add any plugin', async ({
 	page
 }) => {
-	await page.goto('/plugins/dataview#compare');
+	await page.goto(`/plugins/${KNOWN.id}#compare`);
 	const compare = page.locator('#compare');
 	const chart = compare.getByRole('img', { name: / chart\. / });
 	const key = compare.getByTestId('compare-key');
@@ -262,14 +263,14 @@ test('people can switch what a plugin is compared with, how, and add any plugin'
 	await expect(chart).not.toHaveAccessibleName(/\bRelay\b/);
 	await key.getByRole('button', { name: 'Relay' }).click();
 	await expect(chart).toHaveAccessibleName(/\bRelay\b/);
-	await expect(page.getByRole('heading', { name: 'Goes with Dataview' })).toBeVisible();
-	await expect(page.getByRole('heading', { name: /^Where Dataview stands/ })).toBeVisible();
+	await expect(page.getByRole('heading', { name: `Goes with ${KNOWN.name}` })).toBeVisible();
+	await expect(page.getByRole('heading', { name: `Where ${KNOWN.name} stands` })).toBeVisible();
 });
 
 test('the chart says when a plugin did not load, and shows a plugin added from another category', async ({
 	page
 }) => {
-	await page.goto('/plugins/claudian#compare');
+	await page.goto(`/plugins/${leaderOf('ai-assistance')}/chart/compare?view=share`);
 	const compare = page.locator('#compare');
 	const chart = compare.getByRole('img', { name: / chart\. / });
 	await expect(chart).toHaveAccessibleName(/Share of all downloads/);
@@ -277,17 +278,22 @@ test('the chart says when a plugin did not load, and shows a plugin added from a
 		await compare.getByRole('button', { name: 'Add a plugin' }).click();
 		await expect(compare.getByTestId('compare-add')).toBeVisible({ timeout: 500 });
 	}).toPass();
-	await compare.getByLabel('Find a plugin to compare').fill('Dataview');
-	await compare.getByTestId('compare-add').getByRole('button', { name: /^Dataview / }).first().click();
-	await expect(chart).toHaveAccessibleName(/Weekly downloads.*Dataview/);
+	// One of the plugins that the chart compares with by itself
+	const other = compare.getByTestId('compare-key').getByRole('link').nth(1);
+	const otherId = (await other.getAttribute('href'))!.split('/').at(-1)!;
+	const otherName = nameOf(otherId);
 
-	await page.route('**/plugins/copilot/compared.json', (route) => route.abort());
+	await compare.getByLabel('Find a plugin to compare').fill(KNOWN.name);
+	await compare.getByTestId('compare-add').getByRole('button', { name: new RegExp(`^${KNOWN.name} `) }).first().click();
+	await expect(chart).toHaveAccessibleName(new RegExp(`Weekly downloads.*${KNOWN.name}`));
+
+	await page.route(`**/plugins/${otherId}/compared.json`, (route) => route.abort());
 	await compare.getByRole('button', { name: 'Year', exact: true }).click();
-	await expect(compare.getByText("Copilot didn't load for this period.")).toBeVisible();
+	await expect(compare.getByText(`${otherName} didn't load for this period.`)).toBeVisible();
 	await expect(compare.getByText(/more downloads than|most downloads/)).toHaveCount(0);
-	await page.unroute('**/plugins/copilot/compared.json');
+	await page.unroute(`**/plugins/${otherId}/compared.json`);
 	await compare.getByRole('button', { name: 'Try again' }).click();
-	await expect(chart).toHaveAccessibleName(/Copilot/);
+	await expect(chart).toHaveAccessibleName(new RegExp(otherName.replace(/[^\w ]/g, '.')));
 	await expect(compare.getByText("didn't load")).toHaveCount(0);
 });
 

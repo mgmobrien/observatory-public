@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { loadoutPath, readLoadouts } from '../src/lib/visitor-loadouts';
+import { KNOWN } from './listed';
 
 const [loadout] = readLoadouts(
 	JSON.parse(fs.readFileSync('src/lib/data/observatory-derived/visitor-loadouts.json', 'utf-8'))
@@ -67,8 +68,8 @@ const examples: Record<string, { path: string; crumbs: string[] }> = {
 		crumbs: ['Home', 'Themes', 'Pink themes']
 	},
 	'/makers/[login]': {
-		path: '/makers/blacksmithgu',
-		crumbs: ['Home', 'Plugin makers', 'Michael Brenan']
+		path: `/makers/${KNOWN.maker}`,
+		crumbs: ['Home', 'Plugin makers', KNOWN.author]
 	}
 };
 

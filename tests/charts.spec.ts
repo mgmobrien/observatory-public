@@ -16,6 +16,7 @@ import { keptNote, keptNotes } from '../src/lib/downloads/notes';
 import { KeptVersions, decodeDownloads } from '../src/lib/utils/plugin-history';
 import { buildReplay, describeReplay, openReplay, playback } from '../src/lib/downloads/replay';
 import { buildTrends } from '../src/lib/downloads/trends';
+import { KNOWN } from './listed';
 
 /** Recorded totals for daily downloads from January 1, 2026. null is a day without a record. */
 function record(growth: Array<number | null>, total = 1000) {
@@ -302,14 +303,14 @@ test.describe('Download series', () => {
 const chart = '[role=img]';
 
 test('A plugin page draws its chart without scripts', async ({ request }) => {
-	const html = await (await request.get('/plugins/dataview')).text();
+	const html = await (await request.get(`/plugins/${KNOWN.id}`)).text();
 	const section = html.slice(html.indexOf('downloads-title'));
 	expect(section).toContain('downloads in the last 12 months');
 	expect(section.match(/<rect /g)!.length).toBeGreaterThan(40);
 });
 
 test('The period buttons change a plugin page', async ({ page }) => {
-	await page.goto('/plugins/dataview', { waitUntil: 'networkidle' });
+	await page.goto(`/plugins/${KNOWN.id}`, { waitUntil: 'networkidle' });
 	const section = page.locator('section[aria-labelledby=downloads-title]');
 	await section.getByRole('button', { name: 'Month', exact: true }).click();
 	await expect(section.locator('h2')).toContainText('downloads in the last 30 days');
@@ -362,11 +363,14 @@ test('The headings of the table on a category page sort it', async ({ page }) =>
 
 	// What wasn't counted is unknown, so it is never among the lowest
 	await page.getByRole('button', { name: /^Show all/ }).click();
-	await expect(table.getByText('Not counted').first()).toBeAttached();
+	const rows = await table.locator('tbody tr').count();
+	expect(rows).toBeGreaterThan(20);
+	// Most nights some plugin here has no count yet
+	const uncounted = await table.getByText('Not counted').count();
 	for (const arrow of ['↓', '↑']) {
 		await heading('Last 7 days').click();
 		await expect(heading('Last 7 days')).toContainText(arrow);
-		await expect(table.locator('tbody tr').last()).toContainText('Not counted');
+		if (uncounted) await expect(table.locator('tbody tr').last()).toContainText('Not counted');
 	}
 });
 

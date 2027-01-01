@@ -9,6 +9,7 @@ import { needsAnswer, toParts } from '../src/lib/answers/ask';
 import type { SearchResponse } from '../src/lib/search/api';
 import { readLinksSoFar, readUnfinished, toAnswer } from '../keeper/lib/answer-links';
 import { forAgents } from '../keeper/lib/answers-for-agents';
+import { KNOWN } from './listed';
 
 // Start the site with the same settings as in .github/workflows/check.yml, and set them here too
 const { REQUESTS_DIR: folder, AI_GATEWAY_URL: gateway } = process.env;
@@ -393,17 +394,17 @@ test.describe('Answers', () => {
 			if (!stream) {
 				res.writeHead(200, { 'Content-Type': 'application/json' });
 				const content = [
-					{ type: 'text', text: JSON.stringify({ danger: false, searches: ['kanban'] }) }
+					{ type: 'text', text: JSON.stringify({ danger: false, searches: [KNOWN.name] }) }
 				];
 				res.end(JSON.stringify({ stop_reason: 'end_turn', content }));
 				return;
 			}
 			const picks = plugins
-				.filter(({ id }: { id: string }) => id === 'obsidian-kanban')
+				.filter(({ id }: { id: string }) => id === KNOWN.id)
 				.map(({ id }: { id: string }) => ({ id, why: 'Boards from Markdown' }));
 			const reply = JSON.stringify({
 				picks,
-				text: '[Kanban](obsidian-kanban) turns a note into a board.'
+				text: `[${KNOWN.name}](${KNOWN.id}) turns a note into a board.`
 			});
 			res.writeHead(200, { 'Content-Type': 'text/event-stream' });
 			const send = (event: { type: string }) =>
@@ -436,33 +437,33 @@ test.describe('Answers', () => {
 					'Ask the Observatory agent'
 				);
 				await page.locator(box).press('Enter');
-				await expect(results.getByText('Searched for kanban')).toBeVisible();
+				await expect(results.getByText(`Searched for ${KNOWN.name}`)).toBeVisible();
 				// Part of the answer shows before the rest is there
-				await expect(results.getByText('Kanban turns a note', { exact: true })).toBeVisible();
+				await expect(results.getByText(`${KNOWN.name} turns a note`, { exact: true })).toBeVisible();
 				finish();
-				await expect(results.getByText('Kanban turns a note into a board.')).toBeVisible();
+				await expect(results.getByText(`${KNOWN.name} turns a note into a board.`)).toBeVisible();
 				await expect(
-					results.getByRole('link', { name: 'Kanban', exact: true }).first()
-				).toHaveAttribute('href', '/plugins/obsidian-kanban');
+					results.getByRole('link', { name: KNOWN.name, exact: true }).first()
+				).toHaveAttribute('href', `/plugins/${KNOWN.id}`);
 				const first = results.getByRole('option').first();
 				await expect(first).toContainText('Boards from Markdown');
-				await expect(first.getByRole('link')).toHaveAttribute('href', '/plugins/obsidian-kanban');
+				await expect(first.getByRole('link')).toHaveAttribute('href', `/plugins/${KNOWN.id}`);
 			}
 
 			// A plugin's name opens the plugin, and the Observatory agent comes last
-			await page.locator('#home-search').fill('kanban');
+			await page.locator('#home-search').fill(KNOWN.name);
 			const results = page.locator('#home-search-results');
 			await expect(results.getByRole('option', { selected: true })).toContainText(
-				'Kanban by Obsidian Community'
+				`${KNOWN.name} by ${KNOWN.author}`
 			);
 			await expect(results.getByRole('option', { selected: true })).toContainText('Enter to open');
 			await expect(results.getByRole('option').last()).toContainText('Ask the Observatory agent');
 			const button = results.getByRole('button', { name: 'Ask the Observatory agent' });
 			await button.focus();
 			await page.keyboard.press('Enter');
-			await expect(results.getByText('Kanban turns a note', { exact: true })).toBeVisible();
+			await expect(results.getByText(`${KNOWN.name} turns a note`, { exact: true })).toBeVisible();
 			finish();
-			await expect(results.getByText('Kanban turns a note into a board.')).toBeVisible();
+			await expect(results.getByText(`${KNOWN.name} turns a note into a board.`)).toBeVisible();
 		} finally {
 			provider.close();
 		}

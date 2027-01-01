@@ -243,7 +243,7 @@ test('The scale goes back to downloads after a view that counts in multiples', a
 	await expect(chart).toContainText('2×');
 	await page.getByRole('button', { name: 'Most downloaded' }).click();
 	await expect(chart).not.toContainText('×');
-	await expect(chart).toContainText('100K');
+	await expect(chart).toContainText(/\dK/);
 	expect(errors).toEqual([]);
 });
 

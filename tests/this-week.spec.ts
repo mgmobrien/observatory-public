@@ -3,6 +3,7 @@ import { compareArrivals, storyOfTheDay, type Story } from '../src/lib/component
 import { newReleases } from '../src/lib/utils/plugin-history';
 import type { ThisWeek } from '../src/lib/this-week';
 import { summarizeWeek } from '../src/lib/utils/observatory-data-processing/processing/summarize-week';
+import { KNOWN } from './listed';
 
 test('The home page opens with a way to find a plugin and what changed, without scripts', async ({
 	request
@@ -41,11 +42,11 @@ test('New plugins are compared with recent weeks, not with last year', () => {
 test('The search on the home page opens a plugin with the keyboard', async ({ page }) => {
 	await page.goto('/', { waitUntil: 'networkidle' });
 	const field = page.getByRole('combobox', { name: 'Search or ask' });
-	await field.fill('dataview');
+	await field.fill(KNOWN.name);
 	const results = page.getByRole('listbox', { name: 'Results' });
-	await expect(results.getByRole('option').first()).toContainText('Dataview');
+	await expect(results.getByRole('option').first()).toContainText(KNOWN.name);
 	await field.press('Enter');
-	await expect(page).toHaveURL(/\/plugins\/dataview$/);
+	await expect(page).toHaveURL(`/plugins/${KNOWN.id}`);
 });
 
 test('The page of the week keeps its charts and lists, and the homepage leads to it', async ({ page, request }) => {
