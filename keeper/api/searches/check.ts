@@ -1,6 +1,7 @@
 import { askModel } from '../../lib/ai.js';
 import { ANSWER_COUNTS, type AnswerCount } from '../../lib/answer-limit.js';
 import { isFromSchedule, json, refuse } from '../../lib/http.js';
+import { countRequests } from '../../lib/requests.js';
 import {
 	KEPT_SEARCHES,
 	NEW_SEARCHES,
@@ -112,7 +113,7 @@ export async function GET(request: Request) {
 		asked.people += day?.people ?? 0;
 		asked.agents += day?.agents ?? 0;
 	}
-	const notes: SearchNotes = { ...found, asked };
+	const notes: SearchNotes = { ...found, asked, messages: await countRequests() };
 	// Named by day and time, so that a second run on one day can't replace the first
 	const name = `${new Date().toISOString().slice(0, 16).replace(':', '-')}.json`;
 	await saveFile(KEPT_SEARCHES + name, sortSearches(kept));

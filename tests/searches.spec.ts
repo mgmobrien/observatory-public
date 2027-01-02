@@ -183,6 +183,10 @@ test.describe('Saved searches', () => {
 		// Today's file may still change, so it has to wait
 		save(today(), ['later']);
 
+		const messages = join(folder!, 'requests', '2026-12-03');
+		mkdirSync(messages, { recursive: true });
+		for (const name of ['a', 'b']) writeFileSync(join(messages, `${name}.json`), '{}');
+
 		// Stands in for the AI provider
 		let works = false;
 		const provider = createServer(async (req, res) => {
@@ -232,7 +236,8 @@ test.describe('Saved searches', () => {
 				deleted: 1,
 				notFound: 1,
 				wants: [{ need: 'query notes', searches: 1 }],
-				asked: { people: expect.any(Number), agents: expect.any(Number) }
+				asked: { people: expect.any(Number), agents: expect.any(Number) },
+				messages: { '2026-12-03': 2 }
 			});
 			// Anyone can use this address, and only the real notes may reach the site's log
 			const send = (data: unknown) => request.post('/api/searches/notes', { data });

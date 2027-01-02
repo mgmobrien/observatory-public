@@ -25,6 +25,8 @@ export interface SearchNotes {
 	wants: Verdict['wants'];
 	/** Questions to the Observatory agent in the last seven full days */
 	asked: { people: number; agents: number };
+	/** Messages by day, for all that are kept, so that a week without notes loses none */
+	messages: Record<string, number>;
 }
 
 /**
@@ -40,7 +42,7 @@ export function sortOut(searches: SavedSearch[], { checks, wants }: Verdict, dat
 
 	const answers = kept.flatMap(({ answer }) => answer ?? []);
 	const count = (is: (answer: AnswerUse) => boolean) => answers.filter(is).length;
-	const notes: Omit<SearchNotes, 'asked'> = {
+	const notes: Omit<SearchNotes, 'asked' | 'messages'> = {
 		date,
 		saved: kept.length,
 		deleted: deleted.length,
