@@ -9,6 +9,7 @@ A small program of its own that holds the site's keys: the store with visitors' 
 | `POST /api/answers` | Lets the Observatory agent answer a question |
 | `/api/pages` and below | Saves, shows, changes, deletes and reports the pages visitors make ([rules](../docs/custom-pages.md)) |
 | `GET /api/frozen` | Keeps our own data files of a day for frozen charts ([rules](../docs/sharing.md#charts-on-other-peoples-sites)). Only the site's server asks |
+| `/api/inbox` | Shows the saved searches and messages to a browser that has a key, and lets one in with a link that still works (`lib/inbox.ts`) |
 | `GET /api/searches/check` | The weekly check of saved searches, for the schedule only |
 | `POST /api/searches/notes` | Tells the site whether notes it was sent are those of the last weekly check. Only the site's server asks |
 | `GET /api/searches/status` | Says whether that check works, without words or counts |

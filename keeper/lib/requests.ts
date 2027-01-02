@@ -1,5 +1,5 @@
 import type { RequestMessage } from '../../src/lib/requests/api';
-import { listFiles, saveFile } from './storage.js';
+import { listFiles, readIfWhole, saveFile } from './storage.js';
 
 /** The site's form allows the same (`src/lib/requests/api.ts`) */
 export const MAX_MESSAGE_LENGTH = 500;
@@ -32,4 +32,16 @@ export async function countRequests() {
 		counts[day] = (counts[day] ?? 0) + 1;
 	}
 	return counts;
+}
+
+/** Every message that is kept, newest day first. One odd file must not hide the others. */
+export async function readRequests() {
+	const files = await Promise.all(
+		(await listFiles(FOLDER)).map(async (path) => {
+			const saved = await readIfWhole<RequestMessage>(path);
+			const date = path.slice(FOLDER.length).split('/')[0];
+			return saved?.message ? [{ message: saved.message, from: saved.from, date }] : [];
+		})
+	);
+	return files.flat().sort((a, b) => b.date.localeCompare(a.date));
 }

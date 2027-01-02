@@ -100,6 +100,13 @@ export async function readFile<T>(path: string): Promise<T | null> {
 	return file?.stream ? new Response(file.stream).json() : null;
 }
 
+/** Null for a damaged file too, so that one can't hide the others. Other errors still stop everything. */
+export const readIfWhole = <T>(path: string) =>
+	readFile<T>(path).catch((err) => {
+		if (err instanceof SyntaxError) return null;
+		throw err;
+	});
+
 export async function deleteFiles(paths: string[]) {
 	if (!paths.length) return;
 	if (folder())
