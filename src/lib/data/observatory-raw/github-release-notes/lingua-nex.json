@@ -1,0 +1,78 @@
+{
+ "repo": "young-felix/Obsidian-LinguaNex-plugin",
+ "status": "ok",
+ "checkedAt": "2027-01-02T07:21:34Z",
+ "obsidianUpdated": 1798784117000,
+ "releases": [
+  {
+   "tag": "0.12.1",
+   "name": "0.12.1",
+   "publishedAt": "2027-01-01T06:15:17Z",
+   "prerelease": false,
+   "notes": "修复 Obsidian 社区目录审核 Error：设置标题去掉插件名、静态样式赋值改用 setCssStyles、eslint 禁用注释补说明。"
+  },
+  {
+   "tag": "0.12.0",
+   "name": "LinguaNex 0.12.0",
+   "publishedAt": "2026-12-30T17:32:05Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/YOUNG-FELIX/Obsidian-LinguaNex-plugin/compare/v0.11.2...0.12.0"
+  },
+  {
+   "tag": "v0.11.2",
+   "name": "LinguaNex v0.11.2",
+   "publishedAt": "2026-10-29T05:25:17Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/YOUNG-FELIX/Obsidian-LinguaNex-plugin/compare/0.11.1...v0.11.2"
+  },
+  {
+   "tag": "0.11.1",
+   "name": "LinguaNex 0.11.1",
+   "publishedAt": "2026-10-28T12:54:27Z",
+   "prerelease": false,
+   "notes": "## 安全\n\n- **密钥可设为不落盘**：新增「设置 → 隐私与安全 → 持久化保存密钥」。关闭后 **AI API Key 与欧路 Token 只保存在内存**，写盘副本中清空这两项，重启 Obsidian 后需重新填写；其余配置（模型列表、自定义预设、同步模式等）不受影响\n  - 说明：Obsidian 插件没有系统钥匙串可用，任何持久化都只能落在 vault 内，**无法做到真正的加密存储**；而 `data.json` 常被 Obsidian Sync / Git 同步，密钥默认会跟着同步。关掉这个开关是唯一能真正避免密钥落盘的方式\n- **词典 HTML 消毒**：释义内容（第三方 `.mdx` / 在线接口返回）此前未经处理即写入 `srcdoc` iframe，而该 iframe 的 sandbox 为 `allow-scripts allow-same-origin`，与 Obsidian **同源** —— 词典文件里的 `<script>`、内联 `on*=` 事件、`javascript:` 链接可直接操作宿主 DOM、读 localStorage、读写插件数据。新增 `src/core/sanitize.ts`，注入前剥离脚本、事件属性、伪协议 URL 与 `iframe/object/embed/form/base`；同时保留 `<link>`、`<img>`、`sound://` 等查词管线依赖的结构（12 条正反用例已验证）\n- **API Key 防泄露**：`API Base URL` 为明文 `http` 且非本地/内网地址时拒绝请求。内网段（localhost、127.0.0.1、10.x、192.168.x、172.16–31.x）豁免，兼容自建网关与 Ollama\n- 修掉有道在线释义中一处漏转义的插值（`g.pos` 直接来自接口响应）\n- API Key 与欧路 Token 输入框补充说明：会明文写入 `data.json` 并可能随同步外传\n\n## 修复\n\n- Toast 同 key 复用时只 `setMessage`，而 Notice 内部的自动隐藏计时不会重置，导致第二条提示在上一条的到期时刻就被收走、时长错乱；改为先收起旧的再用新时长重建\n\n## 文案\n\n- 命令名「开关选中取词工具条（本轮生效）」简化为「开关选中取词工具条」\n- 对应 toast 改为「工具条已开启 / 工具条已关闭」，设置项说明一并精简\n\n## 文档与仓库规范\n\n- 新增 `CHANGELOG.md`、`CONTRIBUTING.md`、`SECURITY.md`\n- 新增 Issue 模板（Bug 反馈 / 功能建议）与 PR 模板\n- 中英 README 同步更新，英文版补齐遗漏段落\n\n**Full Changelog**: https://github.com/YOUNG-FELIX/Obsidian-LinguaNex-plugin/compare/0.11.0...0.11.1"
+  },
+  {
+   "tag": "0.11.0",
+   "name": "LinguaNex 0.11.0",
+   "publishedAt": "2026-10-28T11:54:03Z",
+   "prerelease": false,
+   "notes": "## 新增\n\n- **单词笔记**：查词面板底部（‹ › 左侧）新增 📝 入口，点击展开浮层输入框（1 行起、最多 3 行、超出内部滚动）；复习面板的列表每行右上角与卡片右上角均有笔记预览区（约 3 行、可滑动查看）\n  - 移动端长按 500ms 进入编辑；桌面端双击或点 ✎ 进入编辑，非编辑态只滑动查看\n  - 笔记存在词条的 `note` 字段，随生词本 JSON 同步；**仅对已收藏的单词保存**，未收藏时只提示不写入\n- **选中取词工具条开关**：左侧栏图标与「开关选中取词工具条」命令可临时开/关悬浮工具条，仅本次会话有效（命令未预置热键，可在设置 → 快捷键自行绑定）\n- **AI 自定义 Provider 预设**：预设下拉新增「自定义…」，并可把当前 Base URL + 模型保存为命名预设、随时删除\n- **AI 模型一键获取**：填好 Base URL 与 API Key 后点「获取模型」，从 `/models` 拉取可用模型并缓存，模型栏切换为下拉选择（可切回手填）\n\n## 修复\n\n- ribbon ✕ 此前绑的是「关闭查词面板」，面板不可见时点击无任何反应；现改为功能条开关，点击必生效\n- 设置页「选中取词工具条」开关此前只写配置、从不回传工具条实例，开关形同虚设\n- 开启 AI 释义后查词面板与复习面板的 AI 入口需重启才出现；现在开关切换立即重建解释源并刷新已打开的视图，在线源启停同理\n- 追问条此前无条件常驻底部；现默认收起，仅在 AI 释义**生成结束后**才滑出\n- 所有 `new Notice()` 未传时长导致提示长期驻留；新增 ToastManager 统一时长、同类去重、卸载时全部收起\n- 面板底部状态文字（如「已收藏：xxx」）写入后从不清除；现按级别自动清除\n- 复习卡片中长单词换行会把发音按钮挤到右侧、被笔记区遮挡；发音按钮现固定在卡片左上角\n- 列表模式下长短语会把笔记区顶出行外；词行现可收缩换行\n- 连通性测试与实际释义走两条不同链路；现统一复用同一请求，结论一致\n\n## 清理\n\n- 移除设置页一处孤立的空设置行\n- 删除未被引用的 `src/core/ai_20261014_034112_946.ts` 与早期悬浮窗实现 `src/ui/hoverPopover.ts`\n\n**Full Changelog**: https://github.com/YOUNG-FELIX/Obsidian-LinguaNex-plugin/compare/v0.10.4...0.11.0"
+  },
+  {
+   "tag": "v0.10.4",
+   "name": "v0.10.4 收藏/热键/Esc 修复 + 学习热力图",
+   "publishedAt": "2026-10-27T02:49:12Z",
+   "prerelease": false,
+   "notes": "## v0.10.4\n\n本版集中修复查词与复习交互中的 7 个问题，并新增学习热力图。\n\n### 修复\n\n| # | 问题 | 处理 |\n|---|---|---|\n| 1 | 收藏 hotkey 只作用于编辑器选区，与查词面板无关 | 命令改为 `fav-toggle`：面板打开时切换「面板当前词」的收藏状态，面板未打开时回退到选中文字。一个热键完成收藏 / 取消收藏 |\n| 2 | 生词本里存了整段词典 HTML，体积大且无意义 | 所有收藏入口（面板星标 / 自动收藏 / 手动添加）只写单词与复习状态，不再写入释义内容；复习时按词实时查词典 |\n| 3 | 焦点在查词内容区时 Esc 关不掉面板 | Esc 监听改为 capture 阶段并在面板显示时注册、关闭时解绑，焦点在编辑器 / iframe 内也能关闭 |\n| 4 | 首次查词命中不到时只提示「未命中」 | 首次查词若当前词典无结果，自动切换到其他已启用词典中第一个命中的源；手动切换 tab 时不强制降级 |\n| 5 | 查词后无法直接用键盘切换词典 | 渲染完成后自动聚焦当前词典 tab，可用键盘在 tab 间切换 |\n| 6 | 卡片复习只有一次评级，缺少二次校准 | 恢复两段式：第一次点击评级 → 立即展开释义并高亮该按钮；看完释义后第二次点击评级 → 写入复习数据并进入下一词。手动「下一词」按钮已移除 |\n| 7 | 缺少复习数据可视化 | 复习页新增学习热力图：按月展示每日复习量（同词同日重复复习最多计 3 次），4 档颜色跟随主题强调色，支持年月切换；点击日期弹出当日面板（复习词数、去重词数、忘记 / 模糊 / 认识分布、平均熟练度、正确率、词条列表）。统计数据随词条存储，导出/备份生词本 json 即可带走全部复习历史 |\n\n### 使用提示\n\n- 命令 id 由 `fav-selection` 改为 `fav-toggle`，已绑定的热键需要在「设置 → 快捷键」里重新绑定一次。\n- 新增发音命令 `pronounce-current`（默认热键 `Mod+Shift+P`）：查词面板打开时朗读面板当前词，未打开时朗读选中文字；按需在「设置 → 快捷键」中改键。\n- 复习历史直接记录在各词条的 `hist` 字段里（`[日期, 评级, 当次熟练度]`），插件目录下只有生词本 json，不再有独立日志文件；同词同日最多保留 3 条记录，与热力图统计口径一致。\n- 生词本数据存放在**库根目录**下的 `linguanex/vocab/`（相对路径，不含库名，任何库通用）：仅在插件启用时创建一次；若启用后目录被删除，下次添加生词时会自动补建。\n- 发布资产只包含 `main.js`、`manifest.json`、`styles.css`，以及三者打包的 `lingua-nex-0.10.4.zip`。"
+  },
+  {
+   "tag": "0.10.3",
+   "name": "LinguaNex 0.10.3",
+   "publishedAt": "2026-10-17T06:06:44Z",
+   "prerelease": false,
+   "notes": "## 0.10.3\n\nReview fixes."
+  },
+  {
+   "tag": "0.10.2",
+   "name": "LinguaNex 0.10.2",
+   "publishedAt": "2026-10-17T05:34:01Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/YOUNG-FELIX/Obsidian-LinguaNex-plugin/compare/0.10.1...0.10.2"
+  },
+  {
+   "tag": "0.10.1",
+   "name": "LinguaNex 0.10.1",
+   "publishedAt": "2026-10-17T05:27:18Z",
+   "prerelease": false,
+   "notes": "**Full Changelog**: https://github.com/YOUNG-FELIX/Obsidian-LinguaNex-plugin/compare/0.9.9...0.10.1"
+  },
+  {
+   "tag": "0.9.9",
+   "name": "LinguaNex 0.9.9",
+   "publishedAt": "2026-10-16T07:02:58Z",
+   "prerelease": false,
+   "notes": "LinguaNex 0.9.9 — 首个正式发行版 / first public release.\n\n在本地 MDX/MDD 词典中查词、构建生词本，并通过间隔复习复习——桌面端与移动端均可用。\n\n- 离线 MDX/MDD 词典查词（MDict / GoldenDict 格式，含 .mdd 音频与图片）\n- 抽屉面板与悬浮窗两种查词形态，选区工具条（查词 / AI / 发音 / 收藏）\n- 在线词典（有道 / Free Dictionary）与整句翻译（MyMemory / 百度翻译）\n- 发音回退链：本地词典 → 有道 → Free Dictionary → 系统 TTS\n- 可选 AI 释义（OpenAI / DeepSeek / Moonshot / 智谱 GLM / 通义千问 / Groq / Ollama）\n- 生词本与 SM-2 间隔复习\n- 欧路词典同步\n- PDF 双击查词与右键菜单\n\nInstallation / 安装:\n- 手动安装：下载 `lingua-nex-0.9.9.zip`，解压到 `<vault>/.obsidian/plugins/lingua-nex/`，然后在 设置 → 社区插件 中启用。\n- 社区插件目录要求 tag 与 manifest 版本号完全一致（`0.9.9`，不带 v），本发行版即为该 tag。"
+  }
+ ]
+}
