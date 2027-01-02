@@ -65,8 +65,6 @@
 							})
 							.join('&');
 				}
-				// Our own page, where nothing is anyone's business but ours
-				if (location.pathname === '/inbox') return null;
 				var address = new URL(request.u);
 				if (address.pathname !== arrivedAt && /\/chart\/[a-z-]+$/.test(address.pathname)) {
 					address.pathname = address.pathname.replace(/\/chart\/[a-z-]+$/, '');

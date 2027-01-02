@@ -1,7 +1,6 @@
-import type { Inbox } from '../../src/lib/inbox/api';
 import { createFloodLimit } from '../lib/flood.js';
-import { addressOf, isJson, json, refuse } from '../lib/http.js';
-import { isHash, mayRead, maySetUp, saveKey } from '../lib/inbox.js';
+import { addressOf, json, refuse } from '../lib/http.js';
+import { mayRead } from '../lib/inbox.js';
 import { readRequests } from '../lib/requests.js';
 import { readSearches } from '../lib/searches/index.js';
 
@@ -16,29 +15,17 @@ function failed(err: unknown) {
 	return refuse(503, 'The inbox is not available right now');
 }
 
-/** What visitors searched for, asked and sent, for the people who run the site */
+/**
+ * What visitors searched for, asked and sent, newest day first. Only our own computer reads it
+ * (scripts/inbox/save.py), and no page shows it.
+ */
 export async function GET(request: Request) {
 	if (isFlood(addressOf(request))) return refuse(429, 'Too many tries, so please wait ten minutes');
 	try {
-		if (!(await mayRead(request))) return refuse(401, 'Only the people who run Observatory can read this');
+		if (!mayRead(request)) return refuse(401, 'Only the people who run Observatory can read this');
 		const [searches, messages] = await Promise.all([readSearches(), readRequests()]);
-		return json({ searches, messages } satisfies Inbox, PRIVATE);
+		return json({ searches, messages }, PRIVATE);
 	} catch (err) {
 		return failed(err);
 	}
-}
-
-/** Lets a browser with a link that still works use the key it made */
-export async function POST(request: Request) {
-	if (!isJson(request)) return refuse(415, 'Send JSON');
-	if (isFlood(addressOf(request))) return refuse(429, 'Too many tries, so please wait ten minutes');
-	const { setup, keyHash } = (await request.json().catch(() => null)) ?? {};
-	if (!maySetUp(setup)) return refuse(401, 'This link has run out');
-	if (!isHash(keyHash)) return refuse(400, 'Send the SHA-256 of a key');
-	try {
-		await saveKey(keyHash);
-	} catch (err) {
-		return failed(err);
-	}
-	return json({ saved: true }, { status: 201, ...PRIVATE });
 }
