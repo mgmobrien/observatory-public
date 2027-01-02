@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { INBOX_PATH, type Inbox } from '$lib/inbox/api';
 
 	// What visitors wrote is shown as plain text only, and their words never become a link or HTML.
@@ -93,8 +92,10 @@
 				cache: 'no-store'
 			});
 			if (response.status === 401) {
-				if (remembered() === key) localStorage.removeItem(REMEMBERED);
-				return (state = 'locked');
+				if (remembered() !== key) return (state = 'locked');
+				// That key was locked out, but a new link may still let this browser in
+				localStorage.removeItem(REMEMBERED);
+				return open();
 			}
 			if (!response.ok) throw new Error(`${response.status}`);
 			const inbox: Inbox = await response.json();
@@ -136,12 +137,10 @@
 
 <svelte:window on:hashchange={() => location.hash !== '#main' && open()} />
 
-<PageMeta
-	title="Inbox | Observatory"
-	description="A private page for the people who run Observatory."
-	path="/inbox"
-/>
+<!-- Without PageMeta, because nobody shares this page and it has no link picture -->
 <svelte:head>
+	<title>Inbox | Observatory</title>
+	<meta name="description" content="A private page for the people who run Observatory." />
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

@@ -41,9 +41,12 @@ test.describe('Inbox', () => {
 			JSON.stringify({ message: 'inbox-test message', from: 'agent', date: '2026-11-03' })
 		);
 		writeFileSync(join(folder!, 'requests/2026-11-03/odd.json'), '{}');
+		writeFileSync(join(folder!, 'requests/2026-11-03/damaged.json'), 'inbox-test damaged');
+		writeFileSync(join(folder!, 'searches/kept/2026-11-03.json'), 'inbox-test damaged');
 	});
 	test.afterAll(() => {
-		rmSync(join(folder!, 'searches/kept/2026-11-02.json'), { force: true });
+		for (const day of ['02', '03'])
+			rmSync(join(folder!, `searches/kept/2026-11-${day}.json`), { force: true });
 		rmSync(join(folder!, 'requests/2026-11-03'), { recursive: true, force: true });
 	});
 
@@ -125,6 +128,16 @@ test.describe('Inbox', () => {
 		const other = await (await browser.newContext()).newPage();
 		await other.goto(`/inbox#key=${key}`);
 		await expect(other.getByText('inbox-test message')).toBeVisible();
+
+		// Without its file the key is worth nothing, and a new link lets the browser in again
+		rmSync(join(folder!, `inbox-keys/${createHash('sha256').update(key).digest('hex')}.json`));
+		await page.goto('/privacy');
+		await page.goto(`/inbox#key=${key}`);
+		await expect(page.getByText('only for the people who run Observatory')).toBeVisible();
+		await page.goto('/privacy');
+		await page.evaluate((old) => localStorage.setItem('inbox-key', old), key);
+		await page.goto('/inbox#setup=test-setup');
+		await expect(entry('inbox-test message')).toBeVisible();
 	});
 
 	test('shows a stranger nothing', async ({ page }) => {
