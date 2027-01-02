@@ -1,4 +1,4 @@
-import { updateFile } from '../storage.js';
+import { listFiles, readFile, updateFile } from '../storage.js';
 import { looksPrivate } from './private.js';
 
 /** Not yet checked for anything private. The storage deletes these if the weekly check never runs. */
@@ -56,4 +56,18 @@ export async function saveSearch(query: string, found: boolean, answer?: AnswerU
 			sortSearches([...(searches ?? []), { query, date, found, answer }]).slice(0, MAX_PER_DAY),
 		{ keepDays: KEEP_UNCHECKED_DAYS }
 	);
+}
+
+/** A day each, or a week each once checked, so about a year. More would not fit in one reply. */
+const MAX_FILES = 60;
+
+/** The latest searches with their answers, newest day first */
+export async function readSearches() {
+	const paths = (await Promise.all([NEW_SEARCHES, KEPT_SEARCHES].map(listFiles))).flat();
+	const dayOf = (path: string) => path.slice(path.lastIndexOf('/') + 1);
+	const latest = paths.sort((a, b) => dayOf(b).localeCompare(dayOf(a))).slice(0, MAX_FILES);
+	const files = await Promise.all(latest.map((path) => readFile<SavedSearch[]>(path)));
+	return files
+		.flatMap((searches) => searches ?? [])
+		.sort((a, b) => b.date.localeCompare(a.date) || a.query.localeCompare(b.query));
 }

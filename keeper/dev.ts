@@ -10,6 +10,7 @@ import * as pages from './api/pages/index.js';
 import * as collect from './api/release-counts/collect.js';
 import * as status from './api/release-counts/status.js';
 import * as frozen from './api/frozen.js';
+import * as inbox from './api/inbox.js';
 import * as requests from './api/requests.js';
 import * as check from './api/searches/check.js';
 import * as searches from './api/searches/index.js';
@@ -21,6 +22,7 @@ type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 const routes: Record<string, Partial<Record<Method, Handler>>> = {
 	'/api/answers': answers,
 	'/api/frozen': frozen,
+	'/api/inbox': inbox,
 	'/api/pages': pages,
 	'/api/pages/[id]': page,
 	'/api/pages/[id]/report': report,

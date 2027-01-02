@@ -93,6 +93,9 @@ function getChangeDates(): Map<string, string> {
 	return dates;
 }
 
+/** For the people who run the site, and empty for everyone else */
+const PRIVATE_PAGES = ['/inbox'];
+
 function getStaticRoutes(): string[] {
 	const routes: string[] = [];
 	const routesDir = 'src/routes';
@@ -105,7 +108,7 @@ function getStaticRoutes(): string[] {
 				walk(fullPath);
 			} else if (entry.name === '+page.svelte') {
 				const route = dir.replace(routesDir, '').replace(/\[.*\]/, '*') || '/';
-				if (!route.includes('/*')) {
+				if (!route.includes('/*') && !PRIVATE_PAGES.includes(route)) {
 					routes.push(route);
 				}
 			}
