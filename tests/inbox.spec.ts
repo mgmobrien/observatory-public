@@ -11,7 +11,7 @@ const KEEPER = `${process.env.KEEPER_URL || 'http://localhost:5181'}/api/inbox`;
 // Long ago, so that no other test touches them
 const SEARCHES = [
 	{ query: 'inbox-test damaged', date: 'inbox-test damaged', found: false },
-	{ query: 'inbox-test www.example.com me@example.com \u202eright\u200b', date: '2026-11-01', found: true },
+	{ query: 'inbox-test\tww\u200bw.example.com me@example.com \u202eright\u200b', date: '2026-11-01', found: true },
 	{ query: 'inbox-test sourdough', date: '2026-11-01', found: false },
 	{
 		query: 'inbox-test `$= evil()` ![[x]] #tag\n```dataviewjs',
@@ -81,7 +81,7 @@ test.describe('Inbox', () => {
 		const read = (name: string) => readFileSync(join(notes, name), 'utf-8');
 		expect(read('Searches.md')).toContain('sourdough **(found nothing)**');
 		expect(read('Messages.md')).toContain('From an agent: inbox\\-test message');
-		expect(read('Searches.md')).toContain('www\\.example.com me\\@example.com right\n');
+		expect(read('Searches.md')).toContain('test www\\.example.com me\\@example.com right\n');
 		const asked = read('Questions to our agent.md');
 		expect(asked).toContain('/plugins/calendar **(pressed)**, /plugins/full\\-calendar');
 		expect(asked).toContain('\\`\\$\\= evil\\(\\)\\` \\!\\[\\[x\\]\\] \\#tag / \\`\\`\\`dataviewjs');

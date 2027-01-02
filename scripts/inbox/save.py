@@ -82,11 +82,11 @@ def whole(entries, words):
 
 def plain(text):
     """The same words, without anything a notes app would turn into code, a link, a tag or a picture"""
-    text = re.sub(r'([\\`*_{}\[\]<>()#!|~=$%^:&+@-])', r'\\\1', str(text))
-    text = re.sub(r'(www)\.', r'\1\\.', text, flags=re.IGNORECASE)
-    text = re.sub(r'\s*[\r\n\u2028\u2029]+\s*', ' / ', text)
-    # Without signs that can't be seen or that turn the direction of the text
-    return ''.join(c for c in text if unicodedata.category(c) not in ('Cc', 'Cf', 'Co', 'Cs')).strip()
+    text = re.sub(r'\s*[\r\n\u2028\u2029]+\s*', ' / ', str(text)).replace('\t', ' ')
+    # Signs that can't be seen or that turn the direction of the text go first, or they could hide a link
+    text = ''.join(c for c in text if unicodedata.category(c) not in ('Cc', 'Cf', 'Co', 'Cs')).strip()
+    text = re.sub(r'([\\`*_{}\[\]<>()#!|~=$%^:&+@-])', r'\\\1', text)
+    return re.sub(r'(www)\.', r'\1\\.', text, flags=re.IGNORECASE)
 
 
 def day(date):
