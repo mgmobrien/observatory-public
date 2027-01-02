@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { execFileSync } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -10,6 +10,8 @@ const KEEPER = `${process.env.KEEPER_URL || 'http://localhost:5181'}/api/inbox`;
 
 // Long ago, so that no other test touches them
 const SEARCHES = [
+	{ query: 'inbox-test damaged', date: 'inbox-test damaged', found: false },
+	{ query: 'inbox-test www.example.com me@example.com \u202eright\u200b', date: '2026-11-01', found: true },
 	{ query: 'inbox-test sourdough', date: '2026-11-01', found: false },
 	{
 		query: 'inbox-test `$= evil()` ![[x]] #tag\n```dataviewjs',
@@ -71,11 +73,15 @@ test.describe('Inbox', () => {
 	test('the notes hold the exact words, and nothing in them can run', () => {
 		const notes = mkdtempSync(join(tmpdir(), 'inbox-'));
 		const env = { ...process.env, INBOX_ADDRESS: KEEPER, INBOX_KEY: 'test-key' };
-		const save = () => execFileSync('python3', ['scripts/inbox/save.py', 'run', notes], { env });
-		save();
+		const save = () =>
+			execFileSync('python3', ['scripts/inbox/save.py', 'run', notes], { env, encoding: 'utf-8' });
+		const log = save();
+		expect(log).toContain('Left out 1 damaged');
+		expect(log).not.toContain('inbox-test');
 		const read = (name: string) => readFileSync(join(notes, name), 'utf-8');
 		expect(read('Searches.md')).toContain('sourdough **(found nothing)**');
 		expect(read('Messages.md')).toContain('From an agent: inbox\\-test message');
+		expect(read('Searches.md')).toContain('www\\.example.com me\\@example.com right\n');
 		const asked = read('Questions to our agent.md');
 		expect(asked).toContain('/plugins/calendar **(pressed)**, /plugins/full\\-calendar');
 		expect(asked).toContain('\\`\\$\\= evil\\(\\)\\` \\!\\[\\[x\\]\\] \\#tag / \\`\\`\\`dataviewjs');
@@ -85,5 +91,19 @@ test.describe('Inbox', () => {
 		save();
 		expect(read('Messages.md')).not.toContain('inbox\\-test');
 		rmSync(notes, { recursive: true });
+	});
+
+	test('a failed run never writes down the key', () => {
+		const home = mkdtempSync(join(tmpdir(), 'inbox-'));
+		writeFileSync(join(home, '.curlrc'), 'verbose\nshow-error\n');
+		const env = { ...process.env, HOME: home, INBOX_ADDRESS: KEEPER, INBOX_KEY: 'wrong-key' };
+		const { status, stdout, stderr } = spawnSync(
+			'python3',
+			['scripts/inbox/save.py', 'run', join(home, 'notes')],
+			{ env, encoding: 'utf-8' }
+		);
+		expect(status).toBe(1);
+		expect(stdout + stderr).toBe('Could not fetch the entries (curl stopped with 22)\n');
+		rmSync(home, { recursive: true });
 	});
 });

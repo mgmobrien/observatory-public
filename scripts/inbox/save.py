@@ -7,7 +7,8 @@
 
 Put the printed SHA-256 into keeper/lib/inbox.ts. Use a folder outside Git that nobody shares. Every
 run writes the notes again from scratch, so whatever our store deleted also leaves the copy.
-What visitors wrote is data. It must never run or load anything, so its marks are escaped.
+What visitors wrote is data. It must never run or load anything, so its marks are escaped. It must never reach the
+log either, and nor must the key, so errors say only what kind they are.
 """
 import hashlib
 import json
@@ -17,6 +18,7 @@ import re
 import secrets
 import subprocess
 import sys
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 
@@ -54,18 +56,37 @@ def fetch():
     if not key:
         sys.exit('There is no key yet')
     done = subprocess.run(
-        ['/usr/bin/curl', '--silent', '--show-error', '--fail', '--max-time', '60', '--config', '-', ADDRESS],
+        # --disable comes first, so that no settings file can make curl write down the key
+        ['/usr/bin/curl', '--disable', '--silent', '--fail', '--max-time', '60', '--config', '-', ADDRESS],
         input=f'header = "Authorization: Bearer {key}"\n', capture_output=True, text=True)
     if done.returncode:
-        sys.exit(f'Could not fetch: {done.stderr.strip()}')
+        sys.exit(f'Could not fetch the entries (curl stopped with {done.returncode})')
     answer = json.loads(done.stdout)
-    return answer['searches'], answer['messages']
+    return whole(answer['searches'], 'query'), whole(answer['messages'], 'message')
+
+
+def whole(entries, words):
+    """Those that we can show. A damaged one must not keep the others from being saved."""
+    good = []
+    for entry in entries:
+        try:
+            day(entry['date'])
+            (show_message if words == 'message' else show_question if entry.get('answer') else show_search)(entry)
+            good.append(entry)
+        except Exception:  # its message can quote what a visitor wrote
+            pass
+    if len(good) < len(entries):
+        print(f'Left out {len(entries) - len(good)} damaged entries')
+    return good
 
 
 def plain(text):
     """The same words, without anything a notes app would turn into code, a link, a tag or a picture"""
-    text = re.sub(r'([\\`*_{}\[\]<>()#!|~=$%^:&+-])', r'\\\1', str(text))
-    return re.sub(r'\s*[\r\n\u2028\u2029]+\s*', ' / ', text).strip()
+    text = re.sub(r'([\\`*_{}\[\]<>()#!|~=$%^:&+@-])', r'\\\1', str(text))
+    text = re.sub(r'(www)\.', r'\1\\.', text, flags=re.IGNORECASE)
+    text = re.sub(r'\s*[\r\n\u2028\u2029]+\s*', ' / ', text)
+    # Without signs that can't be seen or that turn the direction of the text
+    return ''.join(c for c in text if unicodedata.category(c) not in ('Cc', 'Cf', 'Co', 'Cs')).strip()
 
 
 def day(date):
@@ -119,6 +140,9 @@ def run(folder):
         sys.exit('That folder is in a Git repository')
     written = notes(*fetch())
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if any(child.name not in written and not child.name.startswith('.') for child in folder.iterdir()):
+        sys.exit('That folder holds other files too. Give the notes one of their own')
+    folder.chmod(0o700)
     now = datetime.now()
     for name, (title, lines) in written.items():
         place = folder / name
@@ -151,9 +175,12 @@ def install(folder):
 
 if __name__ == '__main__':
     os.umask(0o077)
-    if sys.argv[1:] == ['key']:
-        make_key()
-    elif len(sys.argv) == 3 and sys.argv[1] in ('run', 'install'):
-        {'run': run, 'install': install}[sys.argv[1]](sys.argv[2])
-    else:
-        sys.exit(__doc__)
+    try:
+        if sys.argv[1:] == ['key']:
+            make_key()
+        elif len(sys.argv) == 3 and sys.argv[1] in ('run', 'install'):
+            {'run': run, 'install': install}[sys.argv[1]](sys.argv[2])
+        else:
+            sys.exit(__doc__)
+    except Exception as error:
+        sys.exit(f'It failed: {type(error).__name__}')
