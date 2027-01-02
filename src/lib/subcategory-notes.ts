@@ -40,18 +40,21 @@ const AMOUNTS =
 	/\b(half|halved|twice|double[ds]?|doubling|triple[ds]?|thrice|quarter|third|two|three|four|five|six|seven|eight|nine|ten|dozens?|hundreds?|thousands?|millions?|percent)\b/i;
 const MAX_WORDS = 70;
 
+/** Refuses a text with a number of its own, where `[[…]]` and `{{…}}` stand for names and counts */
+export function refuseOwnNumbers(text: string, maxWords = MAX_WORDS) {
+	const own = text.replace(/\[\[[^\]]*\]\]|\{\{[^}]*\}\}/g, ' ');
+	const amount = own.match(/\d+/)?.[0] ?? own.match(AMOUNTS)?.[0];
+	if (amount) throw new Error(`"${amount}" has to come from the counts, as a token in {{…}}`);
+	if (own.split(/\s+/).filter(Boolean).length > maxWords) throw new Error(`more than ${maxWords} words`);
+}
+
 export function fillNote(
 	note: string,
 	{ plugins, week, count }: SubcategoryPageData,
 	formatCount: (value: number) => string,
 	formatDay: (date: string) => string
 ): string {
-	const own = note.replace(/\[\[[^\]]*\]\]|\{\{[^}]*\}\}/g, ' ');
-	const amount = own.match(/\d+/)?.[0] ?? own.match(AMOUNTS)?.[0];
-	if (amount) throw new Error(`"${amount}" has to come from the counts, as {{plugin-id.week}}`);
-	if (own.split(/\s+/).filter(Boolean).length > MAX_WORDS) {
-		throw new Error(`more than ${MAX_WORDS} words`);
-	}
+	refuseOwnNumbers(note);
 	const byId = new Map(plugins.map((plugin) => [plugin.id, plugin]));
 	for (const [, id] of note.matchAll(/\[\[([^\]]*)\]\]/g)) {
 		if (!byId.has(id)) throw new Error(`${id} is not one of its plugins`);

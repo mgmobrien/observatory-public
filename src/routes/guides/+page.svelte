@@ -2,7 +2,11 @@
 	import PageMeta from '$lib/components/site/PageMeta.svelte';
 	import { guides, TOPICS } from '$lib/guides/guides';
 
-	const groups = TOPICS.map((topic) => ({ topic, guides: guides.filter((guide) => guide.topic === topic) }));
+	const groups = TOPICS.map((topic) => ({
+		topic,
+		guides: guides.filter((guide) => guide.topic === topic && !guide.short)
+	}));
+	const short = guides.filter((guide) => guide.short);
 </script>
 
 <PageMeta
@@ -31,4 +35,16 @@
 			</ul>
 		</section>
 	{/each}
+
+	<section id="short" class="mt-12 grid gap-x-10 gap-y-2 border-t border-foreground/25 pt-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+		<h2 class="text-xl font-semibold tracking-tight">Short answers</h2>
+		<ul class="grid gap-x-12 md:grid-cols-2">
+			{#each short as guide}
+				<li class="link-card border-t-0 py-3 lg:pt-0.5">
+					<a class="cover-link text-link text-lg font-semibold leading-snug" href="/guides/{guide.slug}">{guide.title}</a>
+					<p class="mt-1 text-sm">{guide.answer}</p>
+				</li>
+			{/each}
+		</ul>
+	</section>
 </div>

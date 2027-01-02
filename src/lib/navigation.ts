@@ -270,7 +270,7 @@ export function trailFor(route: string | null, path: string, data: PageData): Tr
 		};
 	}
 
-	const guide = guides.find((guide) => route === `/guides/${guide.slug}`);
+	const guide = guides.find((guide) => path === `/guides/${guide.slug}`);
 	if (guide) {
 		return {
 			crumbs: [...trailTo('/guides', data), { label: guide.title, path }],

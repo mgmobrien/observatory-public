@@ -2500,6 +2500,9 @@ const guidePage: Maker = async (asked) => {
 	const guide = guides.find((guide) => guide.slug === slug);
 	if (!guide) throw error(404, `No such guide: ${slug}`);
 	if (slug === 'falling-downloads') return fallingWeeks(asked);
+	if (slug === 'fastest-growing-categories') {
+		return categoryGrowth({ ...asked, choice: { ...asked.choice, period: 'year' } });
+	}
 	const compared = (
 		await Promise.all(guide.plugins.slice(0, 6).map((id) => loadPlugin(fetch, id).catch(() => null)))
 	).flatMap((plugin) => (plugin?.next?.self ? [plugin.next.self] : []));
@@ -2798,7 +2801,7 @@ const awardPage: Maker = async ({ fetch, ids: [month, field] }) => {
 const AWARD_GLOW = '#ffb84d';
 const guidesPage: Maker = async () => ({
 	title: 'Which plugin should you use?',
-	line: `${formatCount(guides.length)} guides that compare Obsidian plugins for common jobs`,
+	line: `${formatCount(guides.filter(({ short }) => !short).length)} guides that compare Obsidian plugins for common jobs`,
 	corner: 'Guides',
 	chart: chips(guides.map(({ slug }) => GUIDE_JOBS[slug]).filter(Boolean))
 });

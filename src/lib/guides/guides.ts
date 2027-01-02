@@ -25,6 +25,8 @@ export interface Guide {
 	plugins: string[];
 	/** Set when it explains the numbers on this site instead of comparing plugins */
 	explains?: true;
+	/** A short answer to one question. Its text is in short/{slug}.md, and docs/short-guides.md has the rules. */
+	short?: true;
 }
 
 export const guides: Guide[] = [
@@ -369,6 +371,51 @@ export const guides: Guide[] = [
 		checked: 'December 24, 2026',
 		plugins: [],
 		explains: true
+	},
+	{
+		slug: 'track-books',
+		topic: 'Study, research and play',
+		title: 'How do you keep track of the books you read in Obsidian?',
+		searchTitle: 'How to track books and reading in Obsidian',
+		answer:
+			'Make one note per book with Book Search, and add Bookshelf if you also want to log pages and see statistics.',
+		checked: 'January 2, 2027',
+		plugins: ['obsidian-book-search-plugin', 'bookshelf', 'dogear'],
+		short: true
+	},
+	{
+		slug: 'edit-properties-in-many-notes',
+		topic: 'Organize your notes',
+		title: 'How do you change a property in many Obsidian notes at once?',
+		searchTitle: 'Bulk edit properties in Obsidian',
+		answer:
+			'Obsidian can rename a property everywhere by itself, and to set or remove a value in many notes you need a plugin such as MetaEdit or Multi Properties.',
+		checked: 'January 2, 2027',
+		plugins: ['multi-properties', 'metaedit', 'bases-toolbox'],
+		short: true
+	},
+	{
+		slug: 'sidenotes',
+		topic: 'Write, draw and publish',
+		title: 'How do you show footnotes as sidenotes in Obsidian?',
+		searchTitle: 'Sidenotes and margin notes in Obsidian',
+		answer:
+			'Keep writing ordinary footnotes and let Side-Notes show them in the margin, so that your notes still work without the plugin.',
+		checked: 'January 2, 2027',
+		plugins: ['side-notes', 'sidenotes', 'micropatches'],
+		short: true
+	},
+	{
+		slug: 'fastest-growing-categories',
+		topic: 'Understand the numbers',
+		title: 'Which kinds of Obsidian plugins are growing fastest?',
+		searchTitle: 'The fastest-growing Obsidian plugin categories',
+		answer:
+			'This page ranks every category by how its part of all plugin downloads changed in twelve months, and is worked out again every night.',
+		checked: 'January 2, 2027',
+		plugins: [],
+		explains: true,
+		short: true
 	}
 ];
 
