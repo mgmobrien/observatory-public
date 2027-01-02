@@ -1,9 +1,23 @@
 {
  "repo": "qihoo360/obsidian-yunpan-sync",
  "status": "ok",
- "checkedAt": "2026-12-31T07:40:03Z",
- "obsidianUpdated": 1798639431000,
+ "checkedAt": "2027-01-02T07:21:34Z",
+ "obsidianUpdated": 1798788374000,
  "releases": [
+  {
+   "tag": "1.0.20",
+   "name": "1.0.20",
+   "publishedAt": "2027-01-02T01:08:26Z",
+   "prerelease": false,
+   "notes": "## 同步保护、续传与移动端性能\n\n- 普通单向同步保留目标端独立编辑和删除，避免后续同步覆盖修改。改名、移动、历史任务和冲突操作同样遵守同步方向。\n- 预览明确标出删除、覆盖、目录替换和合并回写。涉及这些操作的预览需手动确认。取消预览保留同步基线，未确认的删除或覆盖不会在下一轮后台执行。\n- 删除目录前复查实际内容，先处理子项。修复桌面端清理空目录时反复报 `EISDIR` 的问题。删除前有新文件写入时保留目录。目录列表不完整时保护无法确认的路径。覆盖和回收前重新核对目标，反复变化的路径单独推迟。\n- 修正带冲突标记的合并遗漏原文、重复下载以及容量估算问题。文件与目录互换时确认最终类型后再更新同步记录。\n- 手动同步和单项重试复用兼容的续传记录。移动端减少无变化扫描的读取和整库写入，并根据预计传输大小调整并发。\n- 清理较早的普通已完成任务，加快大型队列调度。同步总结区分已处理、按规则排除和其他跳过项，手机预览分行展示操作与路径。\n\n### 安装与升级\n\n最低支持 Obsidian 1.11.4。手动升级请先备份并退出 Obsidian，仅替换笔记库 `.obsidian/plugins/yunpan-sync/` 下的 `main.js`、`manifest.json` 和 `styles.css`，保留原有设置、同步数据库和续传缓存。\n\n### 验证范围\n\n52 个测试文件中的 1,201 项自动化测试全部通过。模拟移动端升级和两库同步通过。另在 macOS 的 Obsidian 1.16.2 临时库中配合模拟云盘验证了目录删除、失败重试与 1,579 个附件的中断升级。详见[验证记录](https://github.com/Qihoo360/obsidian-yunpan-sync/blob/1.0.20/docs/sync-performance-verification.md)。\n\n### English\n\nOne-way sync protects independent edits and deletions. Destructive previews require explicit confirmation. Desktop sync can now remove empty folders without repeated `EISDIR` errors and preserves files added during deletion. This update also improves conflict handling, manual resume and scoped retries. Mobile scans reuse recent verified metadata, large transfers share a size budget, and completed task history is bounded. Local tests, macOS tests with a simulated cloud service and simulated mobile upgrades passed. \n\nRequires Obsidian 1.11.4 or later. For manual upgrades, back up your vault, quit Obsidian and replace only `main.js`, `manifest.json` and `styles.css` in `.obsidian/plugins/yunpan-sync/`. Keep the existing settings, database and transfer cache.\n\n[完整变更 / Full changelog](https://github.com/Qihoo360/obsidian-yunpan-sync/compare/1.0.19...1.0.20)"
+  },
+  {
+   "tag": "1.0.19",
+   "name": "1.0.19",
+   "publishedAt": "2027-01-01T07:26:14Z",
+   "prerelease": false,
+   "notes": "## 移动端文件变化与附件下载\n\n- 扫描时遇到文件被改写、替换或短暂消失，会重新读取该文件。若文件持续变化，本轮跳过并展示路径，保留两端内容和同步基线。传输时发现新编辑会重新检测，保留其他任务的进度。\n- 图片、PDF 等附件只在同步基线中保留元数据。升级时自动清理旧的附件内容缓存并压缩数据库。三方合并使用不超过 1 MiB 的 UTF-8 文本，超过限制或无法安全合并时按合并策略保留冲突副本。文件传输大小仍由同步设置决定。\n- 普通下载合并保存任务状态，单块文件直接校验并写入，多块文件继续支持断点续传。进度列表区分“校验中”和“保存中”。\n- 下载地址查询最多同时执行 3 个。遇到限流时，同一账号的请求一起退避，随后暂时恢复串行查询。\n\n本地构建通过 50 个测试文件中的 1,097 项自动化测试。模拟移动端下载 1,579 个附件后逐个比对内容并重新启动，第二次同步没有重复下载。详见[测试方法与结果](https://github.com/Qihoo360/obsidian-yunpan-sync/blob/1.0.19/docs/sync-performance-verification.md)。本版已在 iPhone 上进行手动测试，未记录真机测速数据或跨平台生产环境验收结果。\n\n最低支持 Obsidian 1.11.4。手动升级前请备份笔记库并关闭 Obsidian，只替换插件目录内的 `main.js`、`manifest.json` 和 `styles.css`。保留设置、数据库和恢复文件。"
+  },
   {
    "tag": "1.0.18",
    "name": "1.0.18",

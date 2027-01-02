@@ -1,9 +1,44 @@
 {
  "repo": "codel6i/obsidian-a-timeline",
  "status": "ok",
- "checkedAt": "2026-12-24T04:18:40Z",
- "obsidianUpdated": 1797855901000,
+ "checkedAt": "2027-01-02T07:21:34Z",
+ "obsidianUpdated": 1798802924000,
  "releases": [
+  {
+   "tag": "0.9.12",
+   "name": "A Timeline 0.9.12",
+   "publishedAt": "2027-01-01T11:28:44Z",
+   "prerelease": false,
+   "notes": "## [0.9.12] - 2027-01-01\n\n### Fixed（社区目录审核反馈：去掉直接写样式等 lint 问题）\n\n- **`obsidianmd/no-static-styles-assignment`（Error）**：`src/dropdown.ts` 里 7 处直接写 `el.style.width / left / top` 改成 Obsidian 的 `setCssStyles()`（`close()` / `applyWidth()` / `fitToMenu()` / `position()`）。\n- **`@typescript-eslint/no-unnecessary-type-assertion`**：去掉 7 处多余断言（`src/dropdown.ts`、`src/settings.ts`、`src/views/calendar-view.ts` ×3、`src/views/timeline-view.ts` ×2）；`querySelector` 改用泛型 `querySelector<HTMLElement>()`，并删掉 `src/settings.ts` 里因此不再使用的 `LanguageSetting` 导入。\n- **`obsidianmd/prefer-create-el`**：`Dropdown` 的菜单不再 `ownerDocument.createElement('div')`，改用 `createDiv()` 再 `remove()` 脱离 DOM。\n- **`@typescript-eslint/no-unsafe-assignment`**：`extractCover()` 里 `Array.isArray(candidate)` 的取值显式标注为 `unknown`。\n- **`@typescript-eslint/prefer-window-timers`**：`src/util.ts` 的 `debounce` 改用 `window.setTimeout / clearTimeout`，`timeline-view` 的动画帧改用 `window.requestAnimationFrame / cancelAnimationFrame`；`tests/util.test.ts` 改用 jsdom 环境。\n- **`obsidianmd/prefer-active-doc`**：`downloadText()` 把 `<a>` 挂到 `anchor.ownerDocument.body`，不再用全局 `document.body`。\n- **`@typescript-eslint/no-deprecated`**：设置页滑块去掉已废弃的 `setDynamicTooltip()`；`setWarning()` → `setDestructive()` 需要 Obsidian 1.13（minAppVersion 是 1.7.2），保留原样。\n- `exportMoods()` 不再声明为 `async`（内部没有 `await`）；`renderTrend()` 删掉未使用的 `lang`。\n- 版本 0.9.12；`main.js` 179,895 字节。（按约定：本轮**未打 tag、未发 Release**）\n\n### Tests\n\n- 无新增用例（重构保持行为不变）；`tests/util.test.ts` 加 `// @vitest-environment jsdom` → 24 个测试文件 / **290** 用例通过。\n- 本地用官方 `eslint-plugin-obsidianmd` 0.6.0 复跑 `src`：0 error；剩 2 条 warning（`prefer-setting-definitions`、`setWarning` deprecated）。`ItemView.onOpen/onClose` 的 `require-await` 是基类 `Promise<void>` 签名所致（Obsidian 官方样例同写法）。\n- 背景：community.obsidian.md 作者后台的自动审核在 0.9.11 上报了 1 个 Error（直接写样式，`src/dropdown.ts:145,164`）和 2 类 Warning（多余断言、`document.createElement`），按提示修完再发 0.9.12 重新送审。"
+  },
+  {
+   "tag": "0.9.11",
+   "name": "A Timeline 0.9.11",
+   "publishedAt": "2027-01-01T10:54:39Z",
+   "prerelease": false,
+   "notes": "## [0.9.11] - 2027-01-01\n\n### Changed（近 7 天心情条单格再放宽一点）\n\n- v0.9.10 收到 76px 后实测渲染约 93px，用户反馈仍偏窄 → `.a-tl-trend-day` 最大宽度 `76px → 88px`、左右内边距 `8px → 10px`（内部间距 6px、高度 40px、emoji 28px 不变）。\n- 按 content-box 估算渲染宽度约 93px → 110px：比上一版宽约 18px，比 v0.9.8 的 118px 仍略窄，两侧留白不再过多。\n- 窄容器（≤420px）的紧凑规则不变。\n- 版本 0.9.11；`main.js` 179,908 字节。\n\n---\n\n## 本次发布包含 0.9.2 之后的所有改动（0.9.3 → 0.9.11）\n\n| 版本 | 改动 |\n| --- | --- |\n| 0.9.3 | **心情颜色可自定义**（issue #1）：五级心情各一个取色器 + 「恢复默认颜色」，默认配色改为绿 → 红；图例 / 日历色点 / 弹窗 / 时间线统一读 `settings.moodColors` |\n| 0.9.4 | 改完颜色后视图实时变色（包括外部改 `data.json`）；筛选 chip 加色点；设置页不再跳回顶部 |\n| 0.9.5 | 卡片摘要清掉残留的 Markdown 记号（`- [ ]`、表格、分割线、与标题重复的首个标题） |\n| 0.9.6 | 全插件下拉框统一成自定义样式（图标 + 文字 + 对勾）；设置页 Banner 图库默认折叠；导入备份不再重建设置页 |\n| 0.9.7 | 下拉菜单与触发器等宽（隐藏选项副本撑宽、滚动条补偿、文字不折行不截断） |\n| 0.9.8 | 近 7 天心情条单格加宽（最大宽 70 → 96px，emoji 24 → 28px） |\n| 0.9.9 | 设置页「新建日记默认 Banner」下拉缩到自然宽度的 1/3（菜单仍按自然宽度展开并夹紧在视口内） |\n| 0.9.10 | 近 7 天心情条单格收紧两侧留白（96 → 76px） |\n| 0.9.11 | 近 7 天心情条单格再放宽（76 → 88px，内边距 8 → 10px） |\n\n下载下面的 `main.js`、`manifest.json`、`styles.css` 放进 `<vault>/.obsidian/plugins/a-timeline/` 即可；完整变更见 [CHANGELOG](https://github.com/codel6i/obsidian-a-timeline/blob/master/docs/CHANGELOG.md)。"
+  },
+  {
+   "tag": "0.9.2",
+   "name": "A Timeline 0.9.2",
+   "publishedAt": "2027-01-01T04:47:44Z",
+   "prerelease": false,
+   "notes": "## [0.9.2] - 2027-01-01\n\n### Added（新建日记「随机 Banner」）\n\n- 设置项「新建日记默认 Banner」新增 **「随机」** 选项（值 `random`）：选它以后，每次新建日记（点日历空格 → 确认创建，或命令「创建或打开今天的日记」）都会从 28 张内置 SVG banner 里随机挑一张，写进笔记的 `banner: a-timeline:<id>`；模板里已经写了 `banner:` 的仍然优先（`withDefaultBanner` 不动它）。\n  - `src/builtin-banners.ts`：新增 `RANDOM_BANNER_VALUE = 'random'`、`randomBuiltinBanner(random = Math.random)`（越界/异常 RNG 也安全）、`resolveDefaultBanner(setting, random)`。\n  - `src/settings.ts`：`normalizeSettings` 保留 `random` 哨兵（大小写、首尾空白不敏感），其它不认识的 banner 值照旧回落成空串。\n  - `src/plugin.ts`：`createDailyNote` 改用 `resolveDefaultBanner(this.settings.defaultBanner)`。\n  - `src/settings-tab.ts`：下拉在「无」后面插入选项「随机（每次新建随机一张内置 banner）」。\n  - `src/i18n.ts`：新增 `settings.defaultBannerRandom`，更新 `settings.defaultBannerDesc`（zh / en，183 词条）。\n- 版本 0.9.2；`main.js` 162,706 字节。\n\n### Tests\n\n- `builtin-banners.test.ts` +3（`randomBuiltinBanner` 的边界值 / 均匀铺满 28 张、`resolveDefaultBanner` 的 random 哨兵）；`settings.test.ts` 补 `random` 归一化断言；`settings-tab.test.ts` +1（下拉第 2 项是 `random`、共 30 个选项、选它保存 `{ defaultBanner: 'random' }`）→ 23 个测试文件 / **270** 用例通过。"
+  },
+  {
+   "tag": "0.9.1",
+   "name": "A Timeline 0.9.1",
+   "publishedAt": "2027-01-01T03:36:37Z",
+   "prerelease": false,
+   "notes": "## [0.9.1] - 2027-01-01\n\n### Fixed（代码审查发现的 6 个问题）\n\n- **换 `metadataPath` 后心情事件断线**：`reloadMoodStore()` 会 `initMoodStore()` 新建 `MoodStore`，但 `onDataChange` 订阅还挂在旧 store 上 → 之后保存/删除心情界面不刷新。现在把 `this.moods.onChange(...)` 挪进 `initMoodStore()`，`reloadMoodStore()` 只 `load()`（load 自己会 notify）。\n- **切换界面语言后时间线半中半英**：`buildLayout()` 只在 `onOpen` 跑；现在 `refresh()` 发现 `renderedLanguage !== plugin.language` 就重建 layout（标题 / 筛选标签 / 占位文字全部换语言，筛选状态保留）。\n- **「新建日记默认 Banner」配了模板就失效**：模板整段覆盖了默认内容。新增 `withDefaultBanner(content, banner)`：模板里没有 `banner:` 就补上，已有则不动。\n- **同日多篇笔记写错对象**：`syncMoodLabelsToNote` 现在优先写「当前编辑器打开的那篇」（`workspace.getActiveFile()`），找不到再回退 `getByDate(date)[0]`。\n- **frontmatter 可能用到旧缓存**：`refreshIndex` / `reindexFile` 不再传 `metadataCache` 的 frontmatter，改用刚读到的 `content` 自己 `parseFrontmatter`（metadataCache 是异步更新的）。\n- **只写单数 `tag:` 的笔记**：`syncMoodLabelsToNote` 现在 `tags` / `tag` 都认（新 `tagFieldKey()`），写回同一个字段，不再多造一个 `tags:`。\n- 版本 0.9.1；`main.js` 161,535 字节。\n\n### Tests\n\n- `create-note.test.ts` +3（`withDefaultBanner`）、`note-index.test.ts` +1（`tagFieldKey`）、`views.test.ts` +1（切语言重建 layout）→ 23 个测试文件 / **266** 用例通过。"
+  },
+  {
+   "tag": "0.9.0",
+   "name": "A Timeline 0.9.0",
+   "publishedAt": "2027-01-01T03:35:09Z",
+   "prerelease": false,
+   "notes": "## [0.9.0] - 2026-12-24\n\n### Added（心情标签 ↔ 日记 tags 关联）\n\n- **保存心情时把标签写进当天日记的 `tags` frontmatter**：心情弹窗里选的预设 chips（工作 / 学习 / 运动 / 家庭 / 朋友 / 休息 / 天气 / 旅行）和自定义标签，保存后会作为 Obsidian tags 出现在那篇 md 的「笔记属性 → tags」里。\n  - 新增纯函数：`frontmatterTagList()` / `labelsToTags()` / `mergeMoodTags()`（`src/note-index.ts`）—— 保留笔记原有 tags（如 工作日 / 努力 / up），只追加/移除**心情标签**；\n  - `setFrontmatterList()`（`src/frontmatter.ts`）把 `tags` 写成 YAML 块列表（原 inline `tags: [a, b]` 也会被规范成块列表）；\n  - `ATimelinePlugin.syncMoodLabelsToNote(date, prevLabels, nextLabels)`：改完 `vault.modify` + `reindexFile`，索引里的 tags 立刻刷新；\n  - 弹窗保存 / 删除记录都会同步：去掉某个 chip → 该标签也会从笔记 tags 里移除；无关的笔记 tag 不动。\n  - 标签含空格会自动转成 `-`（如「读书 打卡」→ `读书-打卡`）以符合 Obsidian tag 规则。\n  - 弹窗里加了一行提示：`mood.tagsHint`（i18n 182 词条）。\n- 版本 0.9.0；`main.js` 160,815 字节。\n\n### Tests\n\n- `note-index.test.ts` +3（frontmatterTagList / labelsToTags / mergeMoodTags）；`frontmatter.test.ts` +4（setFrontmatterList 各种形态）；`modals.test.ts` 补 `syncMoodLabelsToNote` 断言。\n- 23 个测试文件 / **261** 用例通过。"
+  },
   {
    "tag": "0.8.5",
    "name": "A Timeline 0.8.5",
