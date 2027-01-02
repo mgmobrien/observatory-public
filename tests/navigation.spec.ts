@@ -14,8 +14,6 @@ const routes = fs
 	.map((file) => `/${file.replace(/\/?\+page\.svelte$/, '')}`)
 	// A page someone saved fills the window, and its own bar leads back (tests/saved-pages.spec.ts)
 	.filter((route) => route !== '/p/[id]')
-	// Only for the people who run the site, so nothing leads there (tests/inbox.spec.ts)
-	.filter((route) => route !== '/inbox')
 	// These pages come from visitors, so there may be none
 	.filter((route) => route !== '/loadouts/from/[login]' || loadout);
 
