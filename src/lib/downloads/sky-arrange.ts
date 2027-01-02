@@ -181,7 +181,8 @@ export function arrivalLevels({ count, reviewed, reviewDate, years, arrived }: A
 	const wide = cut(
 		count,
 		[
-			...years.map(({ year, at }) => ({
+			// A year that began after the review date lies in the green part, which runs to today
+			...years.filter(({ at }) => at < reviewed).map(({ year, at }) => ({
 				at,
 				label: year,
 				year: [year, year] as [string, string],

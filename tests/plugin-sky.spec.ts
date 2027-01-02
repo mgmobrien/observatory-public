@@ -128,6 +128,26 @@ test('Years without room for a label of their own share one', () => {
 	expect(phone.x1).toBe(green.x0);
 });
 
+test('Years after the review date belong to the green part, which runs to today', () => {
+	const arrivals = {
+		count: 100,
+		reviewed: 40,
+		reviewDate: '2026-05-12',
+		years: ['2025', '2026', '2027', '2028'].map((year, i) => ({ year, at: [0, 30, 60, 99][i] })),
+		arrived: null
+	};
+	const [wide] = arrivalLevels(arrivals);
+	expect(wide.map(({ label }) => label)).toEqual(['2025', '2026', 'Since May 12, 2026']);
+	expect(wide[2].x1).toBeGreaterThanOrEqual(1);
+	for (let width = 150; width < 1500; width += 10) {
+		const parts = joinYears(wide, (x) => x * width, (label) => label.length * 6.6 + 8);
+		expect(parts.at(-1)).toEqual(wide[2]);
+	}
+	// The months inside it still show, with the year on the first one
+	const arrived = Array.from({ length: 100 }, (_, at) => (at < 30 ? '2025-11-03' : at < 40 ? '2026-04-02' : at < 60 ? '2026-12-30' : '2027-01-01'));
+	expect(arrivalLevels({ ...arrivals, arrived })[1].at(-1)!.label).toBe('Jan 2027');
+});
+
 test('Zooming keeps the point under the pointer and never leaves the picture', () => {
 	const near = zoomed(FULL, 0.5, 0.25, 0.5);
 	expect(near.x0 + 0.25 * (near.x1 - near.x0)).toBeCloseTo(0.25, 5);
