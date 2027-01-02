@@ -53,6 +53,10 @@ const examples: Record<string, { path: string; crumbs: string[] }> = {
 		path: '/awards/2026-11/bases-lists',
 		crumbs: ['Home', 'Awards', 'November 2026', 'Bases and lists of notes']
 	},
+	'/guides/[slug]': {
+		path: '/guides/sidenotes',
+		crumbs: ['Home', 'Guides', 'How do you show footnotes as sidenotes in Obsidian?']
+	},
 	'/loadouts/[person]': {
 		path: '/loadouts/andrej-karpathy',
 		crumbs: ['Home', 'Loadouts', 'Andrej Karpathy']

@@ -104,6 +104,12 @@
 		padding-left: 20px;
 		list-style: disc;
 	}
+	.guide :global(ol) {
+		max-width: 680px;
+		margin-bottom: 14px;
+		padding-left: 24px;
+		list-style: decimal;
+	}
 	.guide :global(li) {
 		margin: 6px 0;
 	}
@@ -125,6 +131,11 @@
 		border-radius: 8px;
 		background: hsl(var(--muted));
 		line-height: 1.5;
+	}
+	.guide :global(pre code) {
+		padding: 0;
+		background: none;
+		overflow-wrap: normal;
 	}
 	.guide :global(pre.wrap) {
 		white-space: pre-wrap;

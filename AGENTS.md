@@ -20,6 +20,7 @@ Small changes ship fastest. These need a decision by the people who run the site
 | [docs/sharing.md](docs/sharing.md) | You touch link previews or share buttons |
 | [docs/plugin-media.md](docs/plugin-media.md) | You add a picture or video of a plugin |
 | [docs/subcategory-pages.md](docs/subcategory-pages.md) | You change the page of a subcategory |
+| [docs/short-guides.md](docs/short-guides.md) | You answer a question with a short guide, or touch an answer that changes with the numbers |
 | [docs/plugin-profiles.md](docs/plugin-profiles.md) | You change our text about a plugin |
 | [docs/maker-profiles.md](docs/maker-profiles.md) | You change the page of a maker |
 | [docs/blocked-plugins.md](docs/blocked-plugins.md) | You wonder why a plugin is left out |

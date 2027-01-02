@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { blockedPlugins } from '../src/lib/blocked-plugins';
 import { guides } from '../src/lib/guides/guides';
+import { LIVE_GUIDE } from '../src/lib/guides/live';
 import visitorLoadouts from '../src/lib/data/observatory-derived/visitor-loadouts.json';
 import { loadoutPath, readLoadouts } from '../src/lib/visitor-loadouts';
 import { people } from '../src/lib/loadouts/people';
@@ -73,7 +74,7 @@ function getChangeDates(): Map<string, string> {
 	}
 
 	const updated: string = read('plugin-directory.json').lastUpdated.slice(0, 10);
-	for (const route of RENEWED_DAILY) dates.set(route, updated);
+	for (const route of [...RENEWED_DAILY, `/guides/${LIVE_GUIDE}`]) dates.set(route, updated);
 	for (const { id } of read('category-metrics.json').categories) {
 		dates.set(`/categories/${id}`, updated);
 	}
@@ -123,6 +124,7 @@ function getDynamicRoutes(): string[] {
 	const vaultEntries = readEntries();
 	const { vaults } = readFound();
 	const routes: string[] = [
+		...guides.filter(({ short }) => short).map(({ slug }) => `/guides/${slug}`),
 		...people.map((person) => `/loadouts/${person.id}`),
 		...readLoadouts(visitorLoadouts).map(({ who }) => loadoutPath(who)),
 		...Object.keys(vaults)
