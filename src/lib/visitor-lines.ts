@@ -154,4 +154,24 @@ export const formFor = (
   return `${LINES_REPO}/issues/new?template=${file}.yml${filled}`;
 };
 
+/** The same form with someone's words filled in, so that only "Create" is left to press on GitHub */
+export const formWith = (
+	form: 'use' | 'stopped',
+	plugin: string,
+	{ why, instead }: { why: string; instead?: string }
+) =>
+	`${formFor(form, plugin)}&why=${encodeURIComponent(why.trim())}${
+		form === 'stopped' && instead?.trim() ? `&instead=${encodeURIComponent(instead.trim())}` : ''
+	}`;
+
+/**
+ * What to change before sending, or nothing. The check in the other repository has all the rules,
+ * and this only saves people a trip there for the two that come up most.
+ */
+export function adviceOn(text: string): string | undefined {
+	if ((text.match(/\p{L}/gu) ?? []).length < 10) return 'Write a few words first.';
+	if (/:\/\/|www\.|[^\s@]+@[^\s@]+\.[^\s@]+/i.test(text)) return 'Leave out links and email addresses.';
+	if (/(?<![\p{L}\d_])@[a-z\d]/iu.test(text)) return 'Leave out the @, because GitHub would write to that person.';
+}
+
 export const FOR_AGENTS = "https://observatory.md/loadouts.md";

@@ -105,20 +105,94 @@ test.describe("lines from visitors", () => {
     );
   });
 
-  test("every plugin's page asks, and the form knows the plugin", async ({
+  test("people write on the plugin's page, and GitHub gets their words", async ({
     page,
   }) => {
     for (const id of ["dataview", "system3-relay"]) {
-      await page.goto(`/plugins/${id}`);
+      await page.goto(`/plugins/${id}`, { waitUntil: "networkidle" });
       const add = page.getByTestId("add-line");
-      await expect(add.getByRole("link", { name: /^I use / })).toHaveAttribute(
-        "href",
-        formFor("use", id),
-      );
+      const post = add.getByRole("link", { name: "Post it with GitHub" });
+      await add.getByRole("button", { name: /^I use / }).click();
+      const why = add.getByLabel("What do you use it for, and why this one?");
+      await expect(why).toBeFocused();
+
+      // Nothing leaves the page while there is something to change
+      const before = page.url();
+      await add.getByRole("button", { name: "Post it with GitHub" }).click();
+      await expect(add.getByText("Write a few words first.")).toBeVisible();
+      await why.fill("See https://example.com for all of my reasons");
       await expect(
-        add.getByRole("link", { name: "I stopped using it" }),
-      ).toHaveAttribute("href", formFor("stopped", id));
+        add.getByText("Leave out links and email addresses."),
+      ).toBeVisible();
+      await why.fill("word ".repeat(60));
+      await expect(add.getByText("Take out 19 characters.")).toBeVisible();
+      expect(page.url()).toBe(before);
+      expect(page.context().pages()).toHaveLength(1);
+
+      const words = "Notes & tables <b>100%</b> + “más”?";
+      await why.fill(words);
+      await expect(add.getByTestId("line-preview")).toContainText(
+        `Your GitHub name “${words}”`,
+      );
+      const use = new URL((await post.getAttribute("href"))!);
+      expect(use.searchParams.get("why")).toBe(words);
+      expect(use.href.startsWith(formFor("use", id))).toBe(true);
+
+      await add.getByRole("button", { name: "I stopped using it" }).click();
+      await add.getByLabel("What do you use instead?").fill("Bases");
+      const stopped = new URL((await post.getAttribute("href"))!);
+      expect(stopped.href.startsWith(formFor("stopped", id))).toBe(true);
+      expect(stopped.searchParams.get("instead")).toBe("Bases");
     }
+  });
+
+  test("what someone writes is never counted with the click", async ({
+    page,
+    context,
+  }) => {
+    const sent: string[] = [];
+    await page.addInitScript(() => {
+      Object.assign(window, { __plausible: true });
+    });
+    await context.route("https://github.com/**", (route) =>
+      route.fulfill({ body: "GitHub" }),
+    );
+    await page.route("https://plausible.io/api/event", (route) => {
+      sent.push(route.request().postData()!);
+      return route.fulfill({ status: 202 });
+    });
+    await page.route(/\/plugins\/dataview$/, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace(
+        "plausible.init({",
+        "plausible.init({ captureOnLocalhost: true,",
+      );
+      await route.fulfill({ response, body });
+    });
+    await page.goto("/plugins/dataview", { waitUntil: "networkidle" });
+    const add = page.getByTestId("add-line");
+    await add.getByRole("button", { name: /^I use / }).click();
+    const why = add.getByLabel("What do you use it for, and why this one?");
+    // A press that stops at the advice isn't a start
+    const early = add.getByRole("button", { name: "Post it with GitHub" });
+    await early.click();
+    await early.click({ button: "middle" });
+    await why.fill("Secretwords are at https://example.com");
+    await early.click();
+    await expect(
+      add.getByText("Leave out links and email addresses."),
+    ).toBeVisible();
+    await why.fill("Secretwords about my notes");
+    await add.getByRole("link", { name: "Post it with GitHub" }).click();
+    await expect
+      .poll(() => sent.find((event) => event.includes("Outbound Link")))
+      .toContain("template=1-use.yml&plugin=dataview");
+    // Long enough for a second one to arrive
+    await page.waitForTimeout(500);
+    expect(
+      sent.filter((event) => event.includes("Outbound Link")),
+    ).toHaveLength(1);
+    expect(sent.join()).not.toContain("Secretwords");
   });
 
   test("agents can read how, and the privacy page covers it", async ({
